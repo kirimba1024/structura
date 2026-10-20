@@ -30,7 +30,7 @@ package struct GroundLayer: Sendable {
             if protected.contains(local) { skipped += 1; continue }
             indices[i] = target; changed += 1
         }
-        let result = BlockClipboard(dataVersion: source.dataVersion,size: source.size,palette: palette,indices: indices,objects: source.objects,entities: source.entities)
+        let result = BlockClipboard(dataVersion: source.dataVersion,size: source.size,palette: palette,indices: indices,objects: source.objects,entities: source.entities,entityScope: source.anchorScope)
         return Self(value: try result.compactingPalette(),changed: changed,protected: skipped)
     }
     package init(value: BlockClipboard, changed: Int, protected: Int) {

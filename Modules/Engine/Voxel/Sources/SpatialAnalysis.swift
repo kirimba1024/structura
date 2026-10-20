@@ -96,7 +96,7 @@ package enum SpatialAnalysis {
             let p = object.position,i = p.x+p.z*value.size.x+p.y*value.size.x*value.size.z
             return indices[i] == value.indices[i]
         }
-        let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: objects,entities: value.entities)
+        let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: objects,entities: value.entities,entityScope: value.anchorScope)
         try result.validate(); return result
     }
 

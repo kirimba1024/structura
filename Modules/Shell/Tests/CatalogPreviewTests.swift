@@ -9,6 +9,19 @@ import WorldModel
 import XCTest
 
 @MainActor final class CatalogPreviewTests: XCTestCase {
+    func testChangingOtherSidesRetainsTheReadyFrameUntilItsReplacementIsComplete() async throws {
+        let materials = try TestResources.materials(),preview = CatalogPreview()
+        await preview.load("minecraft:pig",kind: "entity",materials: materials,motion: false)
+        let first = try XCTUnwrap(preview.frames.first)
+        let loading = Task { await preview.load("minecraft:pig",kind: "entity",materials: materials,motion: false,views: 4) }
+        await Task.yield()
+        XCTAssertTrue(preview.frames.first === first)
+        await loading.value
+        XCTAssertEqual(preview.frames.count,4)
+        let next = Task { await preview.load("minecraft:pig",kind: "entity",materials: materials,motion: false,views: 1) }
+        await Task.yield(); next.cancel(); await next.value
+        XCTAssertEqual(preview.frames.count,4)
+    }
     func testOneHoveredModelHasBoundedRotationFramesAndCanReturnToIcons() async throws {
         let materials = try TestResources.materials(),preview = CatalogPreview()
         for (id,kind) in [("minecraft:pig","entity"),("minecraft:diamond_sword","item"),("minecraft:area_effect_cloud","entity")] {

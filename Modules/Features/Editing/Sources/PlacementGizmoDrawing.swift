@@ -29,7 +29,7 @@ extension PlacementGizmo {
         else {
             drawHandles()
             if !hoveredHandle,let ring = projection.rings.first(where: { $0.continuous && $0.axis == hoveredAxis }) {
-                let value = ring.continuous ? ring.label+"  "+String(format: "%.1f°",ring.grabberAngle*180/Double.pi) : ring.label+" · 90° snap"
+                let value = ring.label+"  "+String(format: "%.1f°",ring.value)
                 let point = CGPoint(x: ring.grabber.x,y: (ring.points.map(\.y).max() ?? ring.grabber.y)+8)
                 drawReadout(value,at: point,color: NSColor(Appearance.sceneAxes[ring.axis]))
             }
@@ -51,7 +51,7 @@ extension PlacementGizmo {
             let background = NSBezierPath(roundedRect: turn.rect,xRadius: 4,yRadius: 4); background.fill()
             color.setStroke(); background.lineWidth = selected ? 2 : 1; background.stroke()
             let center = turn.point,radius: CGFloat = 7,path = NSBezierPath()
-            let sign = Double(turn.quarters)
+            let sign = turn.counterclockwise ? 1.0 : -1.0
             var points: [CGPoint] = []
             for i in 0...20 {
                 let angle = (Double.pi*0.2+Double(i)/20*Double.pi*1.5)*sign
@@ -60,7 +60,7 @@ extension PlacementGizmo {
             path.move(to: points[0]); for point in points.dropFirst() { path.line(to: point) }
             color.setStroke(); path.lineWidth = 2; path.stroke()
             drawArrow(at: points[20],from: points[17],color: color)
-            if turn.quarters < 0 { drawLabel(turn.axis.rawValue.uppercased(),at: CGPoint(x: turn.rect.minX-7,y: center.y),color: color) }
+            if turn.counterclockwise { drawLabel(turn.axis.rawValue.uppercased(),at: CGPoint(x: turn.rect.minX-7,y: center.y),color: color) }
         }
         guard let turn = hoveredTurn,let box = bodyBox else { return }
         let pivot = projection.center,path = NSBezierPath()
@@ -81,7 +81,7 @@ extension PlacementGizmo {
             if let a = projection.project(rotated(a)),let b = projection.project(rotated(b)) { path.move(to: a); path.line(to: b) }
         } } }
         NSColor.white.withAlphaComponent(0.9).setStroke(); path.lineWidth = 1.5; path.setLineDash([5,3],count: 2,phase: 0); path.stroke()
-        drawReadout(turn.axis.rawValue.uppercased()+(turn.quarters < 0 ? " −90°" : " +90°"),at: turn.point,color: NSColor(Appearance.sceneAxes[turn.axis.index]))
+        drawReadout(turn.axis.rawValue.uppercased()+(turn.counterclockwise ? " · Turn ↺" : " · Turn ↻"),at: turn.point,color: NSColor(Appearance.sceneAxes[turn.axis.index]))
     }
 
     private func drawLook(_ projection: GizmoProjection) {

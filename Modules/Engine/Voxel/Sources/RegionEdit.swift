@@ -15,6 +15,7 @@ package struct RegionEdit: Sendable {
     package var removeCreatures = false
     package var removeItems = false
     package var preserveEntityIDs = false
+    package var entityScope: ObjectAnchors.Scope { clipboard?.anchorScope ?? .structure }
     package var changesBlocks = true
     package var expandsStructure = false
     package var thickness = 1

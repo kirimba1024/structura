@@ -15,7 +15,8 @@ package struct GizmoProjection {
         package let rear: [Bool]
         package let grabberAngle: Double
         package let grabber: CGPoint
-        package init(axis: Int, label: String, continuous: Bool, plane: RotationPlane, points: [CGPoint], rear: [Bool], grabberAngle: Double, grabber: CGPoint) {
+        package let value: Double
+        package init(axis: Int, label: String, continuous: Bool, plane: RotationPlane, points: [CGPoint], rear: [Bool], grabberAngle: Double, grabber: CGPoint,value: Double = 0) {
             self.axis = axis
             self.label = label
             self.continuous = continuous
@@ -24,6 +25,7 @@ package struct GizmoProjection {
             self.rear = rear
             self.grabberAngle = grabberAngle
             self.grabber = grabber
+            self.value = value
         }
     }
     package let camera: CameraSnapshot
@@ -39,7 +41,7 @@ package struct GizmoProjection {
     }
     package let look: Look?
 
-    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = Set(BlockAxis.allCases),lookOrigin: SIMD3<Double>? = nil) {
+    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false) {
         self.camera = camera; self.bounds = bounds; self.center = center
         guard bounds.width > 1,bounds.height > 1,let projected = Self.project(center,camera: camera,bounds: bounds),
               bounds.insetBy(dx: -120,dy: -120).contains(projected) else { return nil }
@@ -49,7 +51,7 @@ package struct GizmoProjection {
         guard units.isFinite,units > 0 else { return nil }
         radius = max(80,min(150,extent/units+24))*units
         var planes: [(Int,String,SIMD3<Double>,SIMD3<Double>,Double)] = []
-        if let pose {
+        if let pose,!discrete {
             planes.append((1,"Facing",SIMD3(1,0,0),SIMD3(0,0,1),pose.yaw*Double.pi/180+Double.pi/2))
         } else {
             planes = [(0,"X",SIMD3(0,1,0),SIMD3(0,0,1),Double.pi/4),
@@ -65,9 +67,10 @@ package struct GizmoProjection {
             let points = vertices.compactMap { Self.project($0,camera: camera,bounds: bounds) }
             guard points.count == vertices.count,let grabber = Self.project(plane.point(at: angle),camera: camera,bounds: bounds) else { return nil }
             let rear = vertices.map { simd_dot($0-ringCenter,SIMD3<Double>(camera.forward)) > 0 }
-            return Ring(axis: axis,label: label,continuous: pose != nil,plane: plane,points: points,rear: rear,grabberAngle: angle,grabber: grabber)
+            let value = pose.map { atan2(sin($0.yaw*Double.pi/180),cos($0.yaw*Double.pi/180))*180/Double.pi } ?? 0
+            return Ring(axis: axis,label: label,continuous: pose != nil && !discrete,plane: plane,points: points,rear: rear,grabberAngle: angle,grabber: grabber,value: value)
         }
-        if let pose,pitch {
+        if let pose,pitch,!discrete {
             let origin = lookOrigin ?? pose.position+SIMD3(0,0.6,0)
             let end = origin+EntityLook.direction(yaw: pose.yaw,pitch: pose.pitch)*max(units*70,extent*0.8)
             if let anchor = Self.project(origin,camera: camera,bounds: bounds),let point = Self.project(end,camera: camera,bounds: bounds) {
@@ -103,16 +106,10 @@ package struct GizmoProjection {
 
     package func translation(axis: Int,origin: SIMD3<Double>,displacement: CGPoint) -> Double? {
         guard let center = project(origin) else { return nil }
-        var direction = SIMD3<Double>.zero; direction[axis] = 1
-        func parameter(_ point: CGPoint) -> Double? {
-            let ray = ray(at: point)
-            let parallel = simd_dot(direction,ray.direction),denominator = 1-parallel*parallel
-            guard denominator > 0.0199 else { return nil }
-            let offset = origin-ray.origin
-            return (parallel*simd_dot(ray.direction,offset)-simd_dot(direction,offset))/denominator
-        }
-        guard let start = parameter(center),let end = parameter(CGPoint(x: center.x+displacement.x,y: center.y+displacement.y)) else { return nil }
-        return end-start
+        let start = ray(at: center),end = ray(at: CGPoint(x: center.x+displacement.x,y: center.y+displacement.y))
+        guard ConstraintDrag.visible(axis: axis,facing: start.direction,previous: true),
+              let drag = ConstraintDrag(anchor: origin,axes: [axis],facing: -SIMD3<Double>(camera.forward),rayOrigin: start.origin,rayDirection: start.direction) else { return nil }
+        return drag.offset(origin: end.origin,direction: end.direction)?[axis]
     }
 
     private static func project(_ point: SIMD3<Double>,camera: CameraSnapshot,bounds: CGRect) -> CGPoint? {

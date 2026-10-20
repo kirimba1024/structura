@@ -21,6 +21,8 @@ import simd
     private var moving = false
     private var released = false
     var isDragging: Bool { moving || released }
+    var isActive: Bool { isDragging || work.running || plan != nil || blockSource != nil || entitySource || previewSource }
+    private var restore: (() -> Void)?
     private var immediate = false
     private weak var session: DocumentSession?
     private weak var editing: EditingSession?
@@ -29,6 +31,11 @@ import simd
         cancel()
         guard editing.brushModel.pointerTool == .select,!editing.busy else { return }
         self.editing = editing; self.session = session
+        let preview = editing.preview,checkpoint = session.map { session in session.entityTransform.checkpoint(in: session) }
+        restore = { [weak editing] in
+            guard let editing else { return }
+            editing.blockTransform.cancel(); checkpoint?(); editing.preview = preview
+        }
         if let placed = editing.preview?.placement {
             let bounds = placed.selection
             let box = previewBox(editing) ?? OutlineBox(bounds)
@@ -166,7 +173,9 @@ import simd
         cancel()
     }
 
-    func cancel() {
+    func cancel(restoring: Bool = false) {
+        if restoring { restore?() }
+        restore = nil
         work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; previewSource = false; blockAnchor = .zero; moving = false; released = false; immediate = false; editing = nil; session = nil
     }
 

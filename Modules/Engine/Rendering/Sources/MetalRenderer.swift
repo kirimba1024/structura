@@ -22,6 +22,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package let camera: CameraSnapshot
     package var selection: SelectionOverlay? = nil
     package var preview: RenderPreview? = nil
+    package var previewRotation: PreviewRotation? = nil
     package var bounds: BlockSelection? = nil
     package var isolation: BlockSelection?
     package var isolatedTerrain: IsolatedTerrain?
@@ -99,6 +100,7 @@ package struct CameraFrame {
     var isolationLower: SIMD4<Float> = .zero
     var isolationUpper: SIMD4<Float> = .zero
     var viewport: SIMD4<Float> = .zero
+    var previewRotation = SIMD4<Float>(0,0,1,0)
 
     package init(right: SIMD4<Float>,up: SIMD4<Float>,forward: SIMD4<Float>,projection: SIMD4<Float>,clip: SIMD4<Float> = .zero,
                  clip2: SIMD4<Float> = .zero,fog: SIMD4<Float> = .zero,atmosphere: SIMD4<Float> = .zero,
@@ -714,6 +716,12 @@ package actor MetalRenderer: TerrainDestination {
         }
         if let previewGeometry = preview {
             encoder.setRenderPipelineState(previewPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
+            if let rotation = submission.previewRotation {
+                let center = rotation.center-camera.position
+                var rotated = frame
+                rotated.previewRotation = SIMD4(Float(center.x),Float(center.z),Float(cos(rotation.radians)),Float(sin(rotation.radians)))
+                encoder.setVertexBytes(&rotated,length: MemoryLayout<CameraFrame>.stride,index: 1)
+            }
             var origin = SIMD4(SIMD3<Float>(previewGeometry.origin.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: 16,index: 2)
             encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
@@ -724,6 +732,7 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count)
             }
             encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
+            if submission.previewRotation != nil { encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1) }
         }
 
         stage(.preview)
@@ -749,6 +758,7 @@ package actor MetalRenderer: TerrainDestination {
         stage(.weather)
         if submission.view.effectPreviews != false {
             var active = Array((preview?.effects ?? []).prefix(EntityEffect.frameLimit))
+            if let rotation = submission.previewRotation { active = active.map { $0.translated(rotation.point($0.position)-$0.position) } }
             for column in ordered where active.count < EntityEffect.frameLimit {
                 let address = column.address
                 for effect in sceneGeometry[address]?.effects ?? [] where preview?.entities.contains(effect.key) != true && active.count < EntityEffect.frameLimit {

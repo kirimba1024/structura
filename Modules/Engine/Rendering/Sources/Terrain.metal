@@ -12,7 +12,7 @@ constant bool usesGrid = !is_function_constant_defined(terrainGrid) || terrainGr
 struct Quad { uint position; uint surface; uint tint; uint shape; uint light; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct PartMotion { float4 pivot; float4 axis; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; float4 previewRotation; };
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
     float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
@@ -291,6 +291,11 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
         point = motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
     }
     float3 relative = point+origin.xyz;
+    if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
+        float2 offset = relative.xz-camera.previewRotation.xy;
+        relative.xz = camera.previewRotation.xy+float2(offset.x*camera.previewRotation.z+offset.y*camera.previewRotation.w,
+            -offset.x*camera.previewRotation.w+offset.y*camera.previewRotation.z);
+    }
     PreviewOutput out;
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;

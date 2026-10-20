@@ -41,7 +41,16 @@ extension EntityItems {
         if kind == "item_frame" || kind == "glow_item_frame" {
             guard let frame = sprite("block/"+kind,entity: entity,size: SIMD2(repeating: 0.75)) else { return nil }
             let item = entity.data["Item"] ?? entity.data["item"]
-            return frame+(item.flatMap(stack).map { orient($0,entity: entity,scale: 0.5).map { $0.translated(SIMD3(0,0.1,0.02)) } } ?? [])
+            let angle = Float(entity.data["ItemRotation"]?.integer ?? 0)*Float.pi/4,c = cos(angle),s = sin(angle)
+            let content: [ObjectQuad] = item.flatMap(stack)?.map { quad in
+                let points = quad.points.map { p in
+                    let x = p.x*0.5,y = (p.y-0.5)*0.5
+                    return SIMD3(c*x-s*y,s*x+c*y,p.z*0.5+0.02)
+                }
+                let g = quad.geometry
+                return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
+            } ?? []
+            return frame+orient(content,entity: entity,scale: 1)
         }
         if kind == "text_display" { return text(entity) }
         return nil
@@ -49,7 +58,9 @@ extension EntityItems {
 
     private func sprite(_ texture: String,entity: WorldEntity,size: SIMD2<Float>,uvUpper: SIMD2<Float> = SIMD2(repeating: 1),tint: UInt32 = 0xffffffff) -> [ObjectQuad]? {
         guard library.atlas.tiles[texture] != nil else { return nil }
-        let points: [SIMD3<Float>] = [SIMD3(-size.x/2,0,0),SIMD3(size.x/2,0,0),SIMD3(size.x/2,size.y,0),SIMD3(-size.x/2,size.y,0)]
+        let attachment = try? EntityAttachment.read(entity.data)
+        let bottom: Float = attachment == nil ? 0 : -size.y/2
+        let points: [SIMD3<Float>] = [SIMD3(-size.x/2,bottom,0),SIMD3(size.x/2,bottom,0),SIMD3(size.x/2,bottom+size.y,0),SIMD3(-size.x/2,bottom+size.y,0)]
         let uv = [SIMD2<Float>(0,uvUpper.y),uvUpper,SIMD2(uvUpper.x,0),SIMD2.zero].map { library.atlas.uv($0,texture: texture,normalized: true) }
         return orient([ObjectQuad(points: points,uv: uv,tint: tint)],entity: entity,scale: 1)
     }
@@ -76,15 +87,24 @@ extension EntityItems {
     }
 
     private func orient(_ quads: [ObjectQuad],entity: WorldEntity,scale: Float) -> [ObjectQuad] {
-        let yaw = entity.yaw*Float.pi/180,pitch = Float(entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0)*Float.pi/180
-        let cy = cos(yaw),sy = sin(yaw),cp = cos(pitch),sp = sin(pitch)
+        let attachment = try? EntityAttachment.read(entity.data)
+        let angles = attachment?.angles
+        let yaw = Float(angles?.x ?? Double(entity.yaw))*Float.pi/180,pitch = Float(angles?.y ?? entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0)*Float.pi/180
+        let cy = cos(yaw),sy = sin(yaw),cp = cos(pitch),sp = sin(pitch),offset = attachmentOffset(entity,attachment: attachment)
         return quads.map { quad in
             let points = quad.points.map { p in
                 let x = p.x*scale,y = (p.y*cp-p.z*sp)*scale,z = (p.y*sp+p.z*cp)*scale
-                return SIMD3(cy*x-sy*z,y,sy*x+cy*z)
+                return SIMD3(cy*x-sy*z,y,sy*x+cy*z)+offset
             }
             let g = quad.geometry
             return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
         }
+    }
+
+    private func attachmentOffset(_ entity: WorldEntity,attachment: EntityAttachment?) -> SIMD3<Float> {
+        guard let attachment,attachment.kind == .painting else { return .zero }
+        let variant = entity.data["variant"]?.text ?? entity.data["Variant"]?.text ?? "minecraft:kebab"
+        guard let tile = library.atlas.tiles["painting/"+variant.minecraftPath] else { return .zero }
+        return SIMD3<Float>(attachment.position(fallback: entity.position,pixels: SIMD2(Int(tile.size.x),Int(tile.size.y)))-entity.position)
     }
 }

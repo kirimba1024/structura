@@ -29,9 +29,9 @@ package enum EditProposal: Sendable {
         switch self {
         case .entity(let plan): return plan.after
         case .placement(let plan) where plan.clipboard.isEntityOnly:
-            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(plan.clipboard.entities ?? [],by: plan.origin.vector))).first
+            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(plan.clipboard.entities ?? [],by: plan.origin.vector,dataVersion: plan.clipboard.dataVersion,scope: plan.clipboard.anchorScope))).first
         case .edit(let edit,_,_) where !showsBlockBounds && !edit.removeEntities:
-            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector))).first
+            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,dataVersion: edit.clipboard?.dataVersion,scope: edit.entityScope))).first
         default: return nil
         }
     }

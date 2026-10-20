@@ -62,7 +62,8 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         if !enabled || self.pose(in: session) == nil || (player == nil && session.editing?.selectedEntity != original) { activate(.move,in: session) }
         guard finishing == nil,enabled,let original,let editing = session.editing,!editing.busy else { return }
         do {
-            let changed = try EntityTransform.applying(pose,to: original)
+            let source = candidate ?? original
+            let changed = try EntityTransform.applying(pose,to: source,attachmentPixels: paintingPixels(source,in: session))
             candidate = changed
             if let player {
                 editing.playerPreview = changed != original
@@ -76,6 +77,37 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
                 editing.preview = .entity(plan)
                 editing.statusModel.message = "\(plan.label) preview · Apply or Cancel"
             }
+        } catch { editing.statusModel.message = error.localizedDescription }
+    }
+
+    func attachment(in session: DocumentSession) -> EntityAttachment? {
+        selected(in: session).flatMap { try? EntityAttachment.read($0.data) }
+    }
+
+    private func selected(in session: DocumentSession) -> WorldEntity? {
+        let selected = session.scenePlayer.selected == nil ? session.editing?.selectedEntity : session.scenePlayer.entity
+        return enabled && selected == original ? candidate ?? selected : selected
+    }
+
+    private func paintingPixels(_ entity: WorldEntity,in session: DocumentSession) -> SIMD2<Int>? {
+        guard entity.id == "minecraft:painting" else { return nil }
+        let variant = (entity.data["variant"] ?? entity.data["Variant"])?.text ?? "minecraft:kebab"
+        guard variant.hasPrefix("minecraft:"),let tile = session.editing?.exportMaterials?.objects?.atlas.tiles["painting/"+String(variant.dropFirst(10))] else { return nil }
+        return SIMD2(Int(tile.size.x),Int(tile.size.y))
+    }
+
+    func turn(_ axis: BlockAxis,quarters: Int,in session: DocumentSession) {
+        if !enabled || pose(in: session) == nil || session.editing?.selectedEntity != original { activate(.rotate,in: session) }
+        guard finishing == nil,enabled,let original,let source = candidate,let editing = session.editing,!editing.busy,
+              attachment(in: session)?.axes.contains(axis) == true else { return }
+        do {
+            var changed = source
+            for _ in 0..<((quarters%4+4)%4) {
+                changed = try EntityTransform.turned(changed,attachmentPixels: paintingPixels(changed,in: session),vector: BlockTransform(axis: axis,mirror: false).vector)
+            }
+            candidate = changed
+            editing.preview = changed == original ? nil : .entity(EntityTransformPlan(before: original,after: changed,label: "Turn attached entity"))
+            finishGesture(in: session)
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 
@@ -97,8 +129,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func lookOrigin(in session: DocumentSession) -> SIMD3<Double>? {
-        let selected = session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? session.editing?.selectedEntity
-        guard let entity = enabled && selected == original ? candidate ?? selected : selected,entity.id != "minecraft:armor_stand",
+        guard let entity = selected(in: session),entity.id != "minecraft:armor_stand",EntityAttachment.kind(for: entity.id) == nil,
               let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],
               let anchor = ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) else { return nil }
         let point = anchor.columns.3
@@ -106,7 +137,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func look(at point: SIMD3<Double>,in session: DocumentSession) {
-        guard var pose = pose(in: session),let origin = lookOrigin(in: session),let angles = EntityLook.angles(from: origin,to: point,yaw: pose.yaw) else { return }
+        guard var pose = pose(in: session),let origin = lookOrigin(in: session),let angles = EntityLook.aim(from: pose.position,head: origin,to: point,yaw: pose.yaw) else { return }
         pose.yaw = angles.x; pose.pitch = angles.y
         update(pose,in: session); finishGesture(in: session)
     }

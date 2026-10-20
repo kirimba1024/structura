@@ -22,11 +22,10 @@ package enum ClipboardCapture {
             indices.append(lookup[state]!)
         } } }
         for column in columns.values { for object in column.blockEntities where selection.contains(object.position) {
-            let p = object.position
-            objects.append(object.moved(to: BlockPosition(x: p.x-selection.lower.x,y: p.y-selection.lower.y,z: p.z-selection.lower.z)))
+            objects.append(try object.translated(by: .zero-selection.lower,dataVersion: version))
         } }
         let entities = try columns.keys.sorted().flatMap { try EntityTree.roots(columns[$0]!.entities) }.filter { try selection.contains(EntityTree.block($0)) }
-        let local = try EntityTree.translated(entities,by: -selection.lower.vector)
+        let local = try EntityTree.translated(entities,by: -selection.lower.vector,dataVersion: version)
         return BlockClipboard(dataVersion: version,size: size,palette: palette.isEmpty ? [BlockState.air] : palette,indices: indices,objects: objects,entities: local.isEmpty ? nil : local)
     }
 }

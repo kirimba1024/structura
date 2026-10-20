@@ -21,7 +21,12 @@ package struct BlockTransform: Sendable {
     }
 
     package func direction(_ name: String) -> String {
-        BlockDirection(rawValue: name)?.transformed(by: self).rawValue ?? name
+        BlockDirection(rawValue: name).map { direction($0).rawValue } ?? name
+    }
+
+    package func direction(_ value: BlockDirection) -> BlockDirection {
+        let result = vector(value.vector)
+        return BlockDirection.allCases.first { $0.vector == result }!
     }
 
     package func state(_ state: BlockState,allowed: [String: Set<String>] = [:]) throws -> BlockState {
@@ -34,7 +39,7 @@ package struct BlockTransform: Sendable {
                 throw WorldError.invalid("This block cannot be tilted: \(state.name)")
             }
             let directionKey = BlockDirection(rawValue: key)
-            let target = directionKey?.transformed(by: self).rawValue ?? key
+            let target = directionKey.map { direction($0).rawValue } ?? key
             let value = try transformedValue(original,property: property,horizontal: horizontal,state: state)
             if property == .axis,let values = allowed[target],!values.contains(value) {
                 throw WorldError.invalid("No supported orientation for \(state.name): \(target)=\(value)")
@@ -53,7 +58,7 @@ package struct BlockTransform: Sendable {
         switch property {
         case .facing:
             guard let direction = BlockDirection(rawValue: value) else { throw WorldError.invalid("Unsupported block direction: \(value)") }
-            return direction.transformed(by: self).rawValue
+            return self.direction(direction).rawValue
         case .axis:
             guard let source = BlockAxis(rawValue: value.uppercased()) else { throw WorldError.invalid("Invalid block axis") }
             var basis = SIMD3<Int>.zero
@@ -64,7 +69,7 @@ package struct BlockTransform: Sendable {
         case .orientation:
             return try value.split(separator: "_").map { component in
                 guard let direction = BlockDirection(rawValue: String(component)) else { throw WorldError.invalid("Unsupported block orientation: \(value)") }
-                return direction.transformed(by: self).rawValue
+                return self.direction(direction).rawValue
             }.joined(separator: "_")
         case .rotation:
             guard horizontal,let rotation = BlockRotation(value) else { throw WorldError.invalid("This block rotation cannot be represented after the transform") }
@@ -107,8 +112,8 @@ extension BlockClipboard {
                         try check()
                         return try transform.state(state,allowed: allowed[state.name] ?? [:])
                     }
-                    objects = try objects.map { object in try check(); return try transform.blockEntity(object,size: size) }
-                    entities = try entities.map { entity in try check(); return try transform.entity(entity,size: size) }
+                    objects = try objects.map { object in try check(); return try transform.blockEntity(object,size: size,dataVersion: dataVersion) }
+                    entities = try entities.map { entity in try check(); return try transform.entity(entity,size: size,dataVersion: dataVersion,scope: anchorScope) }
                     let dimensions = transform.vector(size)
                     size = SIMD3(abs(dimensions.x),abs(dimensions.y),abs(dimensions.z))
                 }
@@ -135,9 +140,9 @@ extension BlockClipboard {
             let target = transform.point(p,size: size)
             output[target.x+target.z*dimensions.x+target.y*dimensions.x*dimensions.z] = paletteMap[Int(index)]
         }
-        let transformed = try objects.map { try transform.blockEntity($0,size: size) }
-        let nodes = try entities?.map { try transform.entity($0,size: size) }
-        let result = Self(dataVersion: dataVersion,size: dimensions,palette: mapped,indices: output,objects: transformed,entities: nodes)
+        let transformed = try objects.map { try transform.blockEntity($0,size: size,dataVersion: dataVersion) }
+        let nodes = try entities?.map { try transform.entity($0,size: size,dataVersion: dataVersion,scope: anchorScope) }
+        let result = Self(dataVersion: dataVersion,size: dimensions,palette: mapped,indices: output,objects: transformed,entities: nodes,entityScope: anchorScope)
         try result.validate(); return result
     }
 }

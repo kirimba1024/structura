@@ -8,9 +8,9 @@ package enum ClipboardColumns {
         let bounds = value.selection(at: origin)
         try bounds.validateDocument()
         var columns: [ColumnAddress: ChunkColumn] = [:]
-        let entityRoots = try EntityTree.translated(value.entities ?? [],by: origin.vector)
+        let entityRoots = try EntityTree.translated(value.entities ?? [],by: origin.vector,dataVersion: value.dataVersion,scope: value.anchorScope)
         guard try entityRoots.allSatisfy({ try bounds.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Structure entities outside its bounds require explicit region selection") }
-        let objects = Dictionary(grouping: value.objects.map { $0.moved(to: $0.position+origin) },by: { $0.position.column })
+        let objects = Dictionary(grouping: try value.objects.map { try $0.translated(by: origin,dataVersion: value.dataVersion) },by: { $0.position.column })
         let entities = try Dictionary(grouping: entityRoots,by: { try EntityTree.block($0).column })
         for address in bounds.columns {
             var sections: [Int: SectionPage] = [:]
@@ -31,7 +31,7 @@ package enum ClipboardColumns {
                 } } }
                 sections[sy] = SectionPage(y: sy,palette: palette,indices: indices)
             }
-            let nodes = try WorldEntity.read(.list(type: 10,entities[address] ?? []))
+            let nodes = try WorldEntity.read(.list(type: 10,entities[address] ?? []),dataVersion: value.dataVersion)
             columns[address] = ChunkColumn(address: address,dataVersion: value.dataVersion,sections: sections,sourceBytes: 0,fingerprint: 0,entities: nodes,blockEntities: objects[address] ?? [])
         }
         return columns

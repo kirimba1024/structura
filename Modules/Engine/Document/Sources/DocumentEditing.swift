@@ -108,7 +108,7 @@ extension WorldDocument {
         let (placements,inputs) = try await compute.runCancellable { check in
             let placements = try edits.map { edit in
                 try check()
-                let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs)
+                let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs,dataVersion: edit.clipboard?.dataVersion,scope: edit.entityScope)
                 guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }
                 return nodes
             }

@@ -27,4 +27,18 @@ final class SelectionResizeTests: XCTestCase {
         XCTAssertEqual(single.a,BlockPosition(x: -5,y: -64,z: 8))
         XCTAssertEqual(single.b,BlockPosition(x: -3,y: -61,z: 8))
     }
+
+    func testEveryHeightGripUsesTheActualDimensionRange() {
+        for range in [-64...319,0...255,-128...127] {
+            let a = BlockPosition(x: 2,y: range.lowerBound+2,z: 3),b = BlockPosition(x: 5,y: range.upperBound-2,z: 8)
+            for grip in SelectionResize.Grip.all where grip.sides.y != 0 {
+                let offset = grip.sides.y < 0 ? Int.min : Int.max
+                let changed = SelectionResize(a: a,b: b,grip: grip,height: range).resized(by: SIMD3(0,offset,0))
+                let bounds = BlockSelection(changed.a,changed.b)
+                XCTAssertGreaterThanOrEqual(bounds.lower.y,range.lowerBound)
+                XCTAssertLessThanOrEqual(bounds.upper.y,range.upperBound)
+                XCTAssertEqual(grip.sides.y < 0 ? bounds.lower.y : bounds.upper.y,grip.sides.y < 0 ? range.lowerBound : range.upperBound)
+            }
+        }
+    }
 }

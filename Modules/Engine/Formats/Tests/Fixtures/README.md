@@ -12,4 +12,7 @@ build/dev/reviews/block-registry-20261014/fixture-provenance.json;
 прогон — build/dev/runs/20261013T210316.052679Z-b54073.
 Существующий tools/minecraft/extract-block-states.py показывает тот же DataMain-вызов.
 Ожидание не извлечено из BlockStates.json; сравнение с ним выполнено после генерации.
+20.10 добавлен `java-1.21.1-block-types.json`: сырые `definition.type` из повторного
+DataMain того же проверенного локального клиента. Варианты крепления выводятся
+отдельно по типам и полям семейства; fixture не содержит этих производных связей.
 1.20.1 и экспериментальные flags требуют отдельного oracle и остаются открытыми.

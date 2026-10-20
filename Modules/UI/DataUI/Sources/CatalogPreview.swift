@@ -20,8 +20,9 @@ import SwiftUI
 
     package func load(_ identifier: String?,kind: String?,materials: MaterialLibrary?,motion: Bool = true,views: Int = 1,entity: WorldEntity? = nil) async {
         let ticket = UUID(); request = ticket
-        self.identifier = identifier; frames = []
-        guard let identifier,let materials else { return }
+        if self.identifier != identifier { frames = [] }
+        self.identifier = identifier
+        guard let identifier,let materials else { frames = []; return }
         do {
             try await Task.sleep(for: .milliseconds(120))
             let images = try await worker.runCancellable { check in

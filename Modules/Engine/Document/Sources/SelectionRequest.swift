@@ -50,7 +50,7 @@ extension WorldDocument {
             }) else { throw WorldError.invalid("The selected entity is no longer here; select it again") }
             value = try BlockClipboard(dataVersion: column.dataVersion,size: request.selection.dimensions,palette: [BlockState.air],
                 indices: [UInt32](repeating: BlockClipboard.omitted,count: request.selection.volume),objects: [],
-                entities: EntityTree.translated([current.data],by: -request.selection.lower.vector))
+                entities: EntityTree.translated([current.data],by: -request.selection.lower.vector,dataVersion: column.dataVersion,scope: .entity),entityScope: .entity)
         } else {
             let raw = try await readSelection(request.selection)
             value = try await compute.run {

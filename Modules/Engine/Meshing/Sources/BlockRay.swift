@@ -20,6 +20,7 @@ package struct BlockRay: Sendable {
     package var skipsContainingSolid = false
     package var isOpaqueVolume: (@Sendable (BlockState) -> Bool)?
     package var entityVisible: (@Sendable (WorldEntity) -> Bool)?
+    package var placementLook: SIMD3<Double>?
 
     package func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
@@ -55,8 +56,7 @@ package struct BlockRay: Sendable {
 
     private func placementSurface(normal: SIMD3<Int>,upper: Bool) -> SurfacePlacement.Surface? {
         guard let face = BlockDirection.allCases.first(where: { $0.vector == normal }) else { return nil }
-        let heading: BlockDirection = abs(direction.x) > abs(direction.z) ? direction.x > 0 ? .east : .west : direction.z > 0 ? .south : .north
-        return SurfacePlacement.Surface(normal: face,heading: heading,upper: upper)
+        return SurfacePlacement.Surface(normal: face,upper: upper,look: placementLook ?? direction)
     }
 
     package func pick(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {

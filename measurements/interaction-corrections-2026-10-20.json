@@ -1,0 +1,353 @@
+{
+  "format": 1,
+  "date": "2026-10-20",
+  "timezone": "Europe/Moscow",
+  "base_commit": "9599debc",
+  "frozen_source_sha256": "464442ff84bd5f693ff37edc8f67fd106e2ff50b7223307a9186004aa8990fe9",
+  "scope": "Temporary worlds and files, headless XCTest and offscreen Metal/AppKit. No downloads, visible application windows, or writes to user worlds.",
+  "changes": [
+    "Camera-relative turn sense shared by quarter-turn controls, trackpad and facing readout; one retained GPU ghost during a trackpad gesture.",
+    "Placement from Minecraft report definition.type and mount-family data, with one shared operation for hover and Paint.",
+    "Versioned own/reference anchor schema with explicit clipboard coordinate intent, typed NBT preservation and Facing/ItemRotation rendering.",
+    "Constraint intersections shared by line, plane, disc and look dragging; closed-form body/head aiming.",
+    "Common transient cancellation, actual dimension height and retained ready reference previews."
+  ],
+  "verification": {
+    "debug_main": "20261020T084324.225574Z-15cbc1",
+    "debug_review_changes": "20261020T085235.942501Z-f80278",
+    "asan": {
+      "run": "20261020T085804.253958Z-ce25de",
+      "package_passed": 127,
+      "hosted_passed": 166,
+      "hosted_crashed": 1,
+      "crash": "AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+      "previously_recorded_in": "measurements/usability-stability-2026-10-20.json limitations",
+      "source_unchanged": true,
+      "diagnostic": {
+        "write_size": 1,
+        "bytes_past_async_context": 12,
+        "allocated_context_bytes": 15776,
+        "stack": "suspend resume partial function for AtmosphereRenderingTests.testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+        "interpretation": "Same previously recorded test-side async-context symptom; exact Swift compiler defect is not established. The test and assertions were left unchanged."
+      }
+    },
+    "release_main_mechanisms": "20261020T085518.271125Z-fadf65",
+    "release_main_counts": {
+      "package": 127,
+      "hosted": 167,
+      "skipped": 0
+    },
+    "debug_optimization": "20261020T091327.894814Z-496e8f",
+    "release_final": "20261020T091458.233846Z-c69dcf",
+    "asan_final_scope": "20261020T092143.263914Z-cf4634",
+    "final_scope_counts": {
+      "package": 6,
+      "hosted": 79,
+      "skipped": 0,
+      "release_passed": 85,
+      "asan_passed": 85
+    },
+    "architecture": {
+      "initial_failure": "20261020T092724.510295Z-425640",
+      "passed": "20261020T092842.757065Z-ba2a9e",
+      "repair": "Moved direction mapping from a foreign BlockDirection extension into its owning BlockTransform; same vector mapping, no architecture exception."
+    },
+    "final_ownership_debug": "20261020T092912.272772Z-a91f2b",
+    "final_ownership_release": "20261020T092955.280067Z-315696",
+    "final_ownership_asan": "20261020T093151.660069Z-1d4619",
+    "final_ownership_counts": {
+      "Debug": 16,
+      "Release": 16,
+      "ASan": 16,
+      "skipped": 0
+    }
+  },
+  "placement_catalog": {
+    "version": "1.21.1",
+    "definitions": 1060,
+    "mounted_definitions": 96,
+    "report": "/private/tmp/structura-block-reports-20261020/reports/blocks.json",
+    "independent_types_fixture": "Modules/Engine/Formats/Tests/Fixtures/java-1.21.1-block-types.json",
+    "rule_verification": "Existing installed 26.2 classes inspected with javap; no client or dependency downloaded."
+  },
+  "properties": {
+    "camera_octants": 26,
+    "projections": [
+      "perspective",
+      "orthographic"
+    ],
+    "screen_error_bound_pixels": 0.5,
+    "trackpad_updates_reusing_one_GPU_buffer": 100,
+    "anchor_versions": [
+      3700,
+      3837,
+      3955,
+      4325
+    ],
+    "typed_fields": "Scalar tag widths, foreign fields, empty-list types and UUID references are preserved."
+  },
+  "alignment_hypothesis": {
+    "command": [
+      "/private/tmp/structura-async-alignment-20261020/probe"
+    ],
+    "pid": 87876,
+    "source_sha256": "ac0ff6bd24149b1573a2558c464ed0c27e4c482a042d405eac5def47afe6c586",
+    "log": "/private/tmp/structura-async-alignment-20261020/probe.log",
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 0.7322155,
+    "simd3_size": 32,
+    "simd3_alignment": 16,
+    "suspensions": 20000,
+    "contexts": 10000,
+    "result": "The proposed 32-byte alignment cause did not reproduce. No blanket SIMD wrappers or new linter were added."
+  },
+  "performance": {
+    "protocol": {
+      "pairs": 20,
+      "order": "baseline/candidate on even pairs, candidate/baseline on odd pairs",
+      "samples_per_fresh_XCTest_process": 3,
+      "source_baseline": "a6e00a690177d549f98f17510bfbfa0667dee0944a26bb9eed09583b0f1f43fc",
+      "selectors": [
+        "WorkflowPerformanceTests/testEntityMoveUndoRedoPreservesTypedInventoryAndPassengerLinks",
+        "InteractionPerformanceTests/testEntityDragPreviewCancelApplyAndImmediatePreserveTheDocument",
+        "SelectionBoundsHandleTests/testIdleOverlayUpdatesDoNotInvalidateOrReadTheWorld"
+      ],
+      "comparison": "tools/performance.py assess with zero tolerance on matching fixture digests and environment; idle remains a descriptive 10000-update attachment",
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "limitation": "ObjectModels algorithm cache version must change for corrected Facing geometry. InteractionWorkflowScenario includes MaterialLibrary fingerprint in its fixture digest; if that digest differs, keep both raw reports and label that comparison inconclusive without rewriting or normalizing their digests. EntityMoveScenario does not depend on resources and remains eligible for the strict comparison. No hand gesture or FPS claim from CPU-only tests."
+    },
+    "initial_candidate": {
+      "entity-move": {
+        "status": "inconclusive",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 7.032312569208443,
+        "after_median": 7.049458217807114,
+        "change_interval_95": [
+          -0.024039659604073393,
+          0.0091557111028715
+        ],
+        "allowed_change": 0.0,
+        "reason": "Noise overlaps the allowed slowdown",
+        "descriptive": {
+          "baseline": 7.032312569208443,
+          "candidate": 7.049458217807114
+        },
+        "descriptive_interval": [
+          -0.024039659604073393,
+          0.0091557111028715
+        ]
+      },
+      "entity-drag-cancel": {
+        "status": "inconclusive",
+        "metric": "milliseconds",
+        "runs": 20,
+        "reason": "Fixture, scale, cache policy or budget differs",
+        "descriptive": {
+          "baseline": 0.4050624556839466,
+          "candidate": 0.40958321187645197
+        },
+        "descriptive_interval": [
+          -0.058410661819400245,
+          0.12591092971890805
+        ]
+      },
+      "entity-drag-apply": {
+        "status": "inconclusive",
+        "metric": "milliseconds",
+        "runs": 20,
+        "reason": "Fixture, scale, cache policy or budget differs",
+        "descriptive": {
+          "baseline": 2.274520811624825,
+          "candidate": 2.2837083088234067
+        },
+        "descriptive_interval": [
+          -0.04565455680018482,
+          0.0646171345384785
+        ]
+      },
+      "entity-drag-immediate": {
+        "status": "inconclusive",
+        "metric": "milliseconds",
+        "runs": 20,
+        "reason": "Fixture, scale, cache policy or budget differs",
+        "descriptive": {
+          "baseline": 2.0426874980330467,
+          "candidate": 2.0656666019931436
+        },
+        "descriptive_interval": [
+          -0.0295137103860329,
+          0.07423302190670933
+        ]
+      },
+      "idle": {
+        "descriptive": {
+          "baseline": 2.601937623694539,
+          "candidate": 2.643729094415903
+        },
+        "interval": [
+          0.005929365955750221,
+          0.025629738431644844
+        ],
+        "work": {
+          "baseline": [
+            [
+              0,
+              0
+            ]
+          ],
+          "candidate": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "final_candidate": {
+      "analysis_command": [
+        "python3",
+        "/private/tmp/structura-interaction-perf-final-20261020/analyze.py"
+      ],
+      "analysis_pid": 7653,
+      "analyzer_sha256": "8b9167da5e4a6ad629a35fb67b82212229e7e3d9aa9d220a55d66261529c4f6e",
+      "performance_module_sha256": "7a20044f64ceb149f36bd3361197b65b598eedd8d684b813644b8fcf54c8c294",
+      "scenarios": {
+        "entity-move": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 7.246312568895519,
+          "after_median": 7.145916693843901,
+          "change_interval_95": [
+            -0.02208126110837849,
+            0.0046539232256552765
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "descriptive_medians_ms": {
+            "baseline": 7.246312568895519,
+            "candidate": 7.145916693843901
+          },
+          "descriptive_change_interval_95": [
+            -0.02208126110837849,
+            0.0046539232256552765
+          ],
+          "fixture_digests": {
+            "baseline": [
+              "9f2b071daa7c088729785ff2449f883e4f0fa6a8cbe5a105810237378655c88f"
+            ],
+            "candidate": [
+              "9f2b071daa7c088729785ff2449f883e4f0fa6a8cbe5a105810237378655c88f"
+            ]
+          }
+        },
+        "entity-drag-cancel": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "reason": "Fixture, scale, cache policy or budget differs",
+          "descriptive_medians_ms": {
+            "baseline": 0.4172499757260084,
+            "candidate": 0.4087708657607436
+          },
+          "descriptive_change_interval_95": [
+            -0.08346133204529593,
+            0.0988766061575801
+          ],
+          "fixture_digests": {
+            "baseline": [
+              "49d297443dce4caa74f8215c376e3f276998c312accc8f575cfcaf6a6eba7f4c"
+            ],
+            "candidate": [
+              "7941c85299429becb17224b93226db4e5f148988c71dbb1866ace458ce387419"
+            ]
+          }
+        },
+        "entity-drag-apply": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "reason": "Fixture, scale, cache policy or budget differs",
+          "descriptive_medians_ms": {
+            "baseline": 2.2334583336487412,
+            "candidate": 2.2537499899044633
+          },
+          "descriptive_change_interval_95": [
+            -0.07206658644933228,
+            0.07845557833315264
+          ],
+          "fixture_digests": {
+            "baseline": [
+              "8808df6ee1e3e2d1109533b20a7ff0e35b37d9cb96a9728d565bba58c7bfc455"
+            ],
+            "candidate": [
+              "857d7bbf0b025f67f77dc08d97ce2ad1a2ae932ab37e1f1acaf223844f16439c"
+            ]
+          }
+        },
+        "entity-drag-immediate": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "reason": "Fixture, scale, cache policy or budget differs",
+          "descriptive_medians_ms": {
+            "baseline": 2.067666733637452,
+            "candidate": 2.0115000661462545
+          },
+          "descriptive_change_interval_95": [
+            -0.09726085640688964,
+            0.03205101569596791
+          ],
+          "fixture_digests": {
+            "baseline": [
+              "4108aa55ad6e9528a4e5458bce68079c9c36f9360379193a1c75389373c1750f"
+            ],
+            "candidate": [
+              "101da34d9c0571f7cd781517ce2c274652746eda8ac8992e957b286855590fc2"
+            ]
+          }
+        }
+      },
+      "idle": {
+        "iterations_per_process": 10000,
+        "descriptive_medians_ms": {
+          "baseline": 2.656125114299357,
+          "candidate": 1.6506665851920843
+        },
+        "change_interval_95": [
+          -0.38938239817807363,
+          -0.3730276122321754
+        ],
+        "work": {
+          "baseline": [
+            [
+              0,
+              0
+            ]
+          ],
+          "candidate": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "scope": "CPU time of 10000 unchanged headless overlay updates; no input-latency or FPS conclusion."
+      }
+    },
+    "refinement": "One immutable BlockAxis.all set replaces repeated Set construction for identical overlay updates. Existing entity IDs are passed to the shared attachment schema instead of reading them again.",
+    "interpretation": "Idle overlay CPU cost fell from 2.656 to 1.651 ms per 10000 unchanged updates, with zero reads and invalidations. Whole 64-root entity Move/Undo/Redo: 7.246 to 7.146 ms; 95% interval -2.21% to +0.47%, so zero regression is not proved. Drag comparisons retain differing raw fixture hashes because the required ObjectModels algorithm version invalidates old geometry; these comparisons remain inconclusive and hashes were not normalized. No live FPS claim.",
+    "source_boundary": "Performance was measured on f402b9cd. The final source only relocates the same direction-mapping operation to BlockTransform to satisfy ownership rules; none of the measured entity translation or unchanged-overlay paths call that mapping. No new performance or FPS claim is inferred from the relocation."
+  },
+  "limitations": [
+    "Offscreen checks do not replace manual evaluation of real trackpad and mouse gestures. No app windows were opened.",
+    "The continuous detailed trackpad ghost is bounded by the existing 131072-cell/face preview budget. Discrete transforms remain available.",
+    "CPU completion and overlay timing do not establish live application FPS or GPU, energy, whole-world, or memory-peak performance.",
+    "The previously recorded AtmosphereRenderingTests effect-preview ASan crash remains open; the whole selected ASan suite is not green."
+  ],
+  "mechanisms_source_sha256": "c07fedbf9e2de923af89c90615aea218cbfa25c60733f9dc30fd0911d73a3e9e",
+  "performance_source_sha256": "f402b9cd6fa5623490bbbdaf4c927b7d9dd507661c39288fad7e233c96328652"
+}

@@ -5,9 +5,13 @@ package struct BlockCatalog: Decodable, Sendable {
     package struct Definition: Decodable, Sendable {
         package let defaults: [String: String]
         package let properties: [String: [String]]
-        package init(defaults: [String: String], properties: [String: [String]]) {
+        package let type: String?
+        package let variants: [String:String]?
+        package init(defaults: [String: String], properties: [String: [String]],type: String? = nil,variants: [String:String]? = nil) {
             self.defaults = defaults
             self.properties = properties
+            self.type = type
+            self.variants = variants
         }
     }
     package let version: String

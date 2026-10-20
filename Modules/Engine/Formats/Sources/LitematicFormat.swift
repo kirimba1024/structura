@@ -65,11 +65,10 @@ package enum LitematicFormat {
             for node in try region.root["TileEntities"]?.compounds("TileEntities") ?? [] {
                 let p = try vector(node)
                 guard p.x >= 0,p.y >= 0,p.z >= 0,p.x < region.size.x,p.y < region.size.y,p.z < region.size.z else { throw WorldError.invalid("Litematic block entity is outside its region") }
-                let target = p &+ delta,point = BlockPosition(x: target.x,y: target.y,z: target.z)
-                objects.append(BlockEntity(position: point,data: node).moved(to: point))
+                objects.append(try BlockEntity(position: BlockPosition(x: p.x,y: p.y,z: p.z),data: node).translated(by: BlockPosition(x: delta.x,y: delta.y,z: delta.z),dataVersion: root["MinecraftDataVersion"]?.integer))
             }
             let nodes = try region.root["Entities"]?.compounds("Entities") ?? []
-            entities += try EntityTree.translated(nodes,by: SIMD3<Double>(region.position &- low))
+            entities += try EntityTree.translated(nodes,by: SIMD3<Double>(region.position &- low),dataVersion: root["MinecraftDataVersion"]?.integer)
         }
         let value = BlockClipboard(dataVersion: root["MinecraftDataVersion"]!.integer!,size: size,palette: palette,indices: indices,objects: objects,entities: entities.isEmpty ? nil : entities)
         try value.validate(); return value
@@ -105,8 +104,8 @@ package enum LitematicFormat {
                 indices.append(id)
             } } }
             let selection = BlockSelection(BlockPosition(x: low.x,y: low.y,z: low.z),BlockPosition(x: low.x+size.x-1,y: low.y+size.y-1,z: low.z+size.z-1))
-            let objects = clipboard.objects.filter { selection.contains($0.position) }.map { $0.moved(to: BlockPosition(x: $0.position.x-low.x,y: $0.position.y-low.y,z: $0.position.z-low.z)) }
-            let entities = try EntityTree.translated((clipboard.entities ?? []).filter { try selection.contains(EntityTree.block($0)) },by: -SIMD3<Double>(low))
+            let objects = try clipboard.objects.filter { selection.contains($0.position) }.map { try $0.translated(by: BlockPosition(x: -low.x,y: -low.y,z: -low.z),dataVersion: clipboard.dataVersion) }
+            let entities = try EntityTree.translated((clipboard.entities ?? []).filter { try selection.contains(EntityTree.block($0)) },by: -SIMD3<Double>(low),dataVersion: clipboard.dataVersion)
             return BlockClipboard(dataVersion: clipboard.dataVersion,size: size,palette: clipboard.palette,indices: indices,objects: objects,entities: entities)
         }
         if regions.count == 1 || named != nil {
@@ -140,7 +139,7 @@ package enum LitematicFormat {
         for region in regions {
             let delta = region.minimum &- origin &- offset
             var local = try extract(delta,region.size)
-            local.entities = try EntityTree.translated(local.entities ?? [],by: SIMD3<Double>(region.minimum &- region.position))
+            local.entities = try EntityTree.translated(local.entities ?? [],by: SIMD3<Double>(region.minimum &- region.position),dataVersion: clipboard.dataVersion)
             guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(local) else { throw WorldError.invalid("Invalid Litematic region") }
             for key in ["BlockStatePalette","BlockStates","TileEntities","Entities"] { value[key] = generated[key] }
             fields[region.name] = .compound(value)

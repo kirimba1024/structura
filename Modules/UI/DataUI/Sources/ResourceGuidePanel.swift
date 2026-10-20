@@ -35,10 +35,15 @@ package struct ResourceReference: View {
     @State private var recipes: [ResourceRecipes.Recipe] = []
     @State private var drops: [String] = []
     @State private var recipeError = ""
+    @State private var detailsFor: String?
     private struct Request: Equatable {
         let id: String
         let entity: WorldEntity?
         let gallery: Bool
+        let materials: Data?
+    }
+    private struct DetailsRequest: Equatable {
+        let id: String
         let materials: Data?
     }
     package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil) {
@@ -71,20 +76,24 @@ package struct ResourceReference: View {
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
             .task(id: Request(id: entry.id,entity: entity,gallery: gallery,materials: materials?.fingerprint)) {
-                recipes = []; drops = []; recipeError = ""
                 await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: gallery ? 4 : 1,entity: entity)
-                guard !Task.isCancelled,let source = materials?.guide?.recipes else { return }
+            }
+            .task(id: DetailsRequest(id: entry.id,materials: materials?.fingerprint)) {
+                if detailsFor != entry.id { recipes = []; drops = []; recipeError = ""; detailsFor = entry.id }
+                guard !Task.isCancelled else { return }
+                guard let source = materials?.guide?.recipes else { recipes = []; drops = []; recipeError = ""; return }
                 do {
                     let id = entry.id
                     let ready = try await WorkPool.inventory.runCancellable { check in try source.recipes(for: id,check: check) }
                     guard !Task.isCancelled else { return }
-                    recipes = ready
+                    var nextDrops: [String] = []
                     if entry.kinds.contains("entity") || entry.kinds.contains("block") {
                         let entity = entry.kinds.contains("entity")
                         let ready = try await WorkPool.inventory.runCancellable { check in try source.drops(for: id,entity: entity,check: check) }
                         guard !Task.isCancelled else { return }
-                        drops = ready
+                        nextDrops = ready
                     }
+                    recipes = ready; drops = nextDrops; recipeError = ""
                 } catch is CancellationError {} catch { recipeError = "Resource details unavailable: "+error.localizedDescription; failed?(error) }
             }
     }

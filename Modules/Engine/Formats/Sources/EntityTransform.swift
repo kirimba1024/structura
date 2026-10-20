@@ -2,18 +2,51 @@ import WorldModel
 import Foundation
 
 package enum EntityTransform {
-    package static func applying(_ pose: EntityPose,to entity: WorldEntity) throws -> WorldEntity {
+    package static func applying(_ pose: EntityPose,to entity: WorldEntity,dataVersion: Int? = nil,attachmentPixels: SIMD2<Int>? = nil) throws -> WorldEntity {
         let pose = try pose.validated()
-        let delta = pose.position-entity.position
+        let attachment = try EntityAttachment.read(entity.data,dataVersion: dataVersion,identifier: entity.id)
+        let originalPosition = attachment?.position(fallback: entity.position,pixels: attachmentPixels) ?? entity.position
+        let delta = pose.position-originalPosition
         let moved: NBT
         if entity.id == "minecraft:player" {
             guard case .compound(var fields) = entity.data else { throw WorldError.invalid("Invalid player data") }
             fields["Pos"] = .list(type: 6,[.double(pose.position.x),.double(pose.position.y),.double(pose.position.z)])
             moved = .compound(fields)
-        } else { moved = try EntityTree.translated([entity.data],by: delta)[0] }
-        let data = rotation(moved,yaw: pose.yaw,pitch: pose.pitch)
-        guard let result = try WorldEntity.read(.list(type: 10,[data])).first else { throw WorldError.invalid("Invalid entity data") }
+        } else { moved = try EntityTree.translated([entity.data],by: delta,dataVersion: dataVersion,scope: .entity)[0] }
+        var data = attachment?.kind == .knot ? moved : rotation(moved,yaw: pose.yaw,pitch: pose.pitch)
+        if let attachment {
+            data = try attachment.replacingDirection(in: data,with: attachment.direction(yaw: pose.yaw,pitch: pose.pitch))
+            data = try canonicalAttachment(data,source: entity,sourceAttachment: attachment,pixels: attachmentPixels,dataVersion: dataVersion)
+        }
+        guard let result = try WorldEntity.read(.list(type: 10,[data]),dataVersion: dataVersion).first else { throw WorldError.invalid("Invalid entity data") }
+        _ = try EntityPose(result).validated()
         return result
+    }
+
+    package static func turned(_ entity: WorldEntity,dataVersion: Int? = nil,attachmentPixels: SIMD2<Int>? = nil,
+                               vector: (SIMD3<Double>) -> SIMD3<Double>) throws -> WorldEntity {
+        guard let attachment = try EntityAttachment.read(entity.data,dataVersion: dataVersion,identifier: entity.id) else { throw WorldError.invalid("This entity uses continuous rotation") }
+        let transformed = try attachment.transformed(entity.data,vector: vector)
+        let data = try canonicalAttachment(transformed,source: entity,sourceAttachment: attachment,pixels: attachmentPixels,dataVersion: dataVersion)
+        guard let result = try WorldEntity.read(.list(type: 10,[data]),dataVersion: dataVersion).first else { throw WorldError.invalid("Invalid entity data") }
+        _ = try EntityPose(result).validated()
+        return result
+    }
+
+    private static func canonicalAttachment(_ node: NBT,source: WorldEntity,sourceAttachment: EntityAttachment,pixels: SIMD2<Int>?,dataVersion: Int?) throws -> NBT {
+        guard let attachment = try EntityAttachment.read(node,dataVersion: dataVersion),case .compound(var fields) = node else { return node }
+        let fallback = try EntityTree.position(node,dataVersion: dataVersion)
+        var point = attachment.position(fallback: fallback,pixels: pixels)
+        if attachment.kind == .painting,pixels == nil,let anchor = attachment.anchor,let old = sourceAttachment.anchor {
+            let offset = source.position-(old.vector+0.5),previous = sourceAttachment.basis,next = attachment.basis
+            let horizontal = offset.x*previous.right.x+offset.y*previous.right.y+offset.z*previous.right.z
+            let vertical = offset.x*previous.up.x+offset.y*previous.up.y+offset.z*previous.up.z
+            point = anchor.vector+0.5-SIMD3<Double>(attachment.direction.vector)*0.46875+next.right*horizontal+next.up*vertical
+        }
+        fields["Pos"] = .list(type: 6,[.double(point.x),.double(point.y),.double(point.z)])
+        if attachment.kind == .knot { return .compound(fields) }
+        let angles = attachment.angles
+        return rotation(.compound(fields),yaw: angles.x,pitch: angles.y)
     }
 
     package static func aligned(_ entity: WorldEntity) -> WorldEntity {

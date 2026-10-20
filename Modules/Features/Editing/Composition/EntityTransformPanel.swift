@@ -2,6 +2,7 @@ import DataUI
 import PixelUI
 import Meshing
 import MapsCore
+import WorldModel
 import SwiftUI
 
 struct EntityTransformPanel: View {
@@ -20,8 +21,21 @@ struct EntityTransformPanel: View {
                             .hoverHint(["X · East / West","Y · Height","Z · South / North"][axis]+"\nSet this object's position in world blocks. Decimal values place it between block boundaries. Press Return to finish one undoable move.")
                     }
                 }
-                RotationValuesPanel(axes: transform.supportsPitch(in: session) ? [1,0] : [1],values: angle,
-                    reset: reset,finish: { transform.finishGesture(in: session) })
+                if let attachment = transform.attachment(in: session) {
+                    VStack(spacing: 4) {
+                        ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) },id: \.self) { axis in
+                            HStack(spacing: 4) {
+                                Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).frame(width: 14)
+                                Button("−90°") { transform.turn(axis,quarters: -1,in: session) }
+                                Button("+90°") { transform.turn(axis,quarters: 1,in: session) }
+                            }
+                        }
+                    }.buttonStyle(PixelButtonStyle(expands: true))
+                    Text("Attached objects move in whole blocks.").font(Appearance.note)
+                } else {
+                    RotationValuesPanel(axes: transform.supportsPitch(in: session) ? [1,0] : [1],values: angle,
+                        reset: reset,finish: { transform.finishGesture(in: session) })
+                }
                 if transform.supportsPitch(in: session) {
                     HStack(spacing: 4) {
                         Button("Look at camera",systemImage: "camera") { transform.look(at: session.camera.position,in: session) }
@@ -31,13 +45,13 @@ struct EntityTransformPanel: View {
                         }
                     }.buttonStyle(PixelButtonStyle())
                 }
-                HStack {
+                if transform.attachment(in: session) == nil { HStack {
                     Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
                         .hoverHint("Move in whole blocks and rotate in 15° steps. Hold Shift for 5° rotation.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)
                     PanelHelp(transform.supportsPitch(in: session) ? "The disc at the feet changes facing. Drag the look handle to aim: facing turns the whole creature and tilt changes its head angle. Snap uses 15° steps; Shift uses 5° steps." : "The disc at the feet changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5° steps.")
-                }
+                } }
             }
         }.padding(8).disabled(session.editing?.busy == true)
     }

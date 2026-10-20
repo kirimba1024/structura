@@ -20,10 +20,11 @@ package enum EntityTree {
         return result
     }
 
-    package static func position(_ node: NBT) throws -> SIMD3<Double> {
+    package static func position(_ node: NBT,dataVersion: Int? = nil) throws -> SIMD3<Double> {
         let values = node["Pos"]?.items.compactMap(\.number) ?? []
         guard values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else { throw WorldError.invalid("Invalid entity position") }
-        return SIMD3(values[0],values[1],values[2])
+        let stored = SIMD3(values[0],values[1],values[2])
+        return try EntityAttachment.read(node,dataVersion: dataVersion)?.position(fallback: stored) ?? stored
     }
 
     package static func block(_ node: NBT) throws -> BlockPosition {
@@ -45,15 +46,22 @@ package enum EntityTree {
         return (try subtract(after,before),try subtract(before,after))
     }
 
-    package static func translated(_ nodes: [NBT],by delta: SIMD3<Double>,copy: Bool = false) throws -> [NBT] {
-        try WorldEntity.validateRoots(nodes)
+    package static func translated(_ nodes: [NBT],by delta: SIMD3<Double>,copy: Bool = false,dataVersion: Int? = nil,
+                                   scope: ObjectAnchors.Scope = .structure) throws -> [NBT] {
+        try WorldEntity.validateRoots(nodes,dataVersion: dataVersion)
         let copying = try copy ? EntityCopy(nodes) : nil
         func move(_ node: NBT) throws -> NBT {
             guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity compound") }
-            let p = try position(node)+delta
+            let attachment = try EntityAttachment.read(node,dataVersion: dataVersion)
+            if let attachment,attachment.anchor == nil {
+                let anchored = try ObjectAnchors.settingOwnPosition(in: node,to: BlockPosition.containing(position(node,dataVersion: dataVersion)),dataVersion: dataVersion)
+                if case .compound(let values) = anchored { fields = values }
+            }
+            let movement = scope == .entity && attachment != nil ? delta.rounded(.toNearestOrAwayFromZero) : delta
+            let p = try position(.compound(fields),dataVersion: dataVersion)+movement
             fields["Pos"] = .list(type: 6,[.double(p.x),.double(p.y),.double(p.z)])
-            let anchored = try ObjectAnchors.map(.compound(fields)) { point in
-                let values = [Double(point.x)+delta.x,Double(point.y)+delta.y,Double(point.z)+delta.z]
+            let anchored = scope == .entity && attachment == nil ? .compound(fields) : try ObjectAnchors.map(.compound(fields),dataVersion: dataVersion,scope: scope) { point in
+                let values = [Double(point.x)+movement.x,Double(point.y)+movement.y,Double(point.z)+movement.z]
                 guard values.allSatisfy({ $0.rounded() == $0 && abs($0) <= Double(WorldLimits.horizontal.upperBound) }) else { throw WorldError.invalid("Entity anchor cannot be translated") }
                 return BlockPosition(x: Int(values[0]),y: Int(values[1]),z: Int(values[2]))
             }
@@ -63,7 +71,7 @@ package enum EntityTree {
             return .compound(fields)
         }
         let result = try nodes.map(move)
-        try WorldEntity.validateRoots(result)
+        try WorldEntity.validateRoots(result,dataVersion: dataVersion)
         return result
     }
 

@@ -14,7 +14,7 @@ package enum JavaEntityRecords {
         guard old.contains(where: { hasExtraFields($0) }) else { return generated }
         var records: [Record] = []
         for wrapper in old {
-            let moved = try EntityTree.translated([node(wrapper)],by: offset)[0]
+            let moved = try EntityTree.translated([node(wrapper)],by: offset,dataVersion: original["DataVersion"]?.integer)[0]
             records.append(Record(wrapper: wrapper,node: moved,digest: try EntityTree.digest(moved)))
         }
         let fresh = generated["entities"]?.items ?? []

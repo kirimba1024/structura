@@ -102,7 +102,7 @@ package struct GroundSeparation: Sendable {
         var indices = source.indices
         for i in indices.indices where removed[i] || !grid.solid[i] && exterior[i] { indices[i] = BlockClipboard.omitted }
         let result = BlockClipboard(dataVersion: source.dataVersion,size: source.size,palette: source.palette,indices: indices,
-                                    objects: source.objects,entities: source.entities)
+                                    objects: source.objects,entities: source.entities,entityScope: source.anchorScope)
         return Self(value: try result.compactingPalette(),removed: queue.count,
                     preservedTerrain: terrain.indices.filter { terrain[$0] && !removed[$0] }.count)
     }

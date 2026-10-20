@@ -16,7 +16,7 @@ import XCTest
         editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
         let ray = BlockRay(origin: SIMD3(8,1.5,5.5),direction: SIMD3(-1,0,0))
         let point = BlockPosition(x: 6,y: 1,z: 5)
-        for (chosen,placed) in [("amethyst_cluster","amethyst_cluster"),("torch","wall_torch"),("redstone_torch","redstone_wall_torch"),("soul_torch","soul_wall_torch")] {
+        for (chosen,placed,facing) in [("amethyst_cluster","amethyst_cluster","east"),("torch","wall_torch","east"),("redstone_torch","redstone_wall_torch","east"),("soul_torch","soul_wall_torch","east"),("hopper","hopper","west"),("observer","observer","west"),("dispenser","dispenser","east")] {
             session.choosePalette("minecraft:"+chosen,kind: .block)
             await session.palettePlacement.wait()
             XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:"+chosen)
@@ -25,7 +25,7 @@ import XCTest
             let hint = try XCTUnwrap(editing.placement.hint)
             let ghost = try XCTUnwrap(hint.validatedEdits().first)
             XCTAssertEqual(ghost.state.name,"minecraft:"+placed)
-            XCTAssertEqual(ghost.state.properties["facing"],"east")
+            XCTAssertEqual(ghost.state.properties["facing"],facing)
             editing.beginStroke(ray); editing.releaseStroke(ray)
             await editing.waitForStroke(); await editing.waitForAction()
             let loaded = try await editing.document.column(point.column)

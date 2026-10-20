@@ -167,6 +167,11 @@ extension EditingSession {
 
     private func setSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil,preservingRegion: Bool = false) -> Bool {
         guard !busy else { return false }
+        func constrained(_ point: BlockPosition?) -> BlockPosition? {
+            guard let point,entity == nil else { return point }
+            return point.replacing(.y,with: max(height.minimum,min(height.maximum-1,point.y)))
+        }
+        let a = constrained(a),b = constrained(b)
         do {
             for point in [a,b].compactMap({ $0 }) { try BlockSelection(point,point).validateRange() }
         } catch {

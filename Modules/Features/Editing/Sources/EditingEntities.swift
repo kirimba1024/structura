@@ -29,7 +29,7 @@ extension EditingSession {
             let nodes = value.entities ?? []
             let text = try await self.files.runCancellable { check in
                 try check()
-                let displayed = request.entity == nil ? nodes : try EntityTree.translated(nodes,by: request.selection.lower.vector)
+                let displayed = request.entity == nil ? nodes : try EntityTree.translated(nodes,by: request.selection.lower.vector,dataVersion: value.dataVersion,scope: .entity)
                 return try SNBT.encode(.compound(["Entities":.list(type: 10,displayed)]))
             }
             guard await self.document.revision == revision else { throw WorldError.invalid("The document changed; find creatures again") }

@@ -26,7 +26,7 @@ package struct FoliageCleanup: Sendable {
             indices[i] = air; removed += 1
         }
         return Self(value: BlockClipboard(dataVersion: source.dataVersion,size: source.size,palette: palette,indices: indices,
-            objects: source.objects,entities: source.entities),removed: removed,protected: protected)
+            objects: source.objects,entities: source.entities,entityScope: source.anchorScope),removed: removed,protected: protected)
     }
     package init(value: BlockClipboard, removed: Int, protected: Int) {
         self.value = value

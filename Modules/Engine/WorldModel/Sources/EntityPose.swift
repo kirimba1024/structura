@@ -7,8 +7,9 @@ package struct EntityPose: Equatable, Sendable {
 
     package init(_ entity: WorldEntity) {
         position = entity.position
-        yaw = entity.data["Rotation"]?.items.first?.number ?? Double(entity.yaw)
-        pitch = entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0
+        let attachment = try? EntityAttachment.read(entity.data,identifier: entity.id)
+        yaw = attachment?.angles.x ?? entity.data["Rotation"]?.items.first?.number ?? Double(entity.yaw)
+        pitch = attachment?.angles.y ?? entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0
     }
 
     package func validated() throws -> Self {

@@ -1,4 +1,5 @@
 import Editing
+import Document
 import Voxel
 import Rendering
 import WorldModel
@@ -8,6 +9,16 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SelectionBoundsHandleTests: XCTestCase {
+    func testCornerKeysAndResizingShareTheDimensionsHeight() async {
+        let document = WorldDocument(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)) { _ in nil }
+        let editing = EditingSession(document: document,height: WorldHeight(minimum: 0,height: 256)) { _ in }
+        editing.setCorner(.init(x: 1,y: -20,z: 2),second: false)
+        editing.setCorner(.init(x: 3,y: 400,z: 4),second: true)
+        XCTAssertEqual(editing.cornerA?.y,0); XCTAssertEqual(editing.cornerB?.y,255)
+        editing.resizeSelection(a: .init(x: 1,y: -200,z: 2),b: .init(x: 3,y: 2047,z: 4))
+        XCTAssertEqual(editing.selection?.lower.y,0); XCTAssertEqual(editing.selection?.upper.y,255)
+        await editing.finish()
+    }
     private func event(_ type: NSEvent.EventType,_ point: CGPoint) throws -> NSEvent {
         try XCTUnwrap(NSEvent.mouseEvent(with: type,location: point,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
     }

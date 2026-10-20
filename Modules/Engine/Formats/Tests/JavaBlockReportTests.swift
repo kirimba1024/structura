@@ -4,6 +4,21 @@ import WorldModel
 import XCTest
 
 final class JavaBlockReportTests: XCTestCase {
+    func testPlacementTypesMatchTheRawClientReportAndMountVariantsStayInTheCatalog() throws {
+        let file = try XCTUnwrap(Bundle.module.url(forResource: "java-1.21.1-block-types",withExtension: "json",subdirectory: "Fixtures"))
+        let types = try JSONDecoder().decode([String:String].self,from: Data(contentsOf: file))
+        let catalog = try BlockCatalog.shared.get()
+        XCTAssertEqual(Set(types.keys),Set(catalog.blocks.keys))
+        for (name,definition) in catalog.blocks {
+            XCTAssertEqual(definition.type,types[name],name)
+            if let variants = definition.variants {
+                XCTAssertEqual(variants["wall"] == nil,false,name)
+                XCTAssertEqual(variants.values.contains(name),true,name)
+                for variant in variants.values { XCTAssertEqual(catalog.blocks[variant]?.variants,variants,name) }
+            }
+        }
+    }
+
     private struct DefaultStateReport: Decodable {
         struct State: Decodable {
             let isDefault: Bool

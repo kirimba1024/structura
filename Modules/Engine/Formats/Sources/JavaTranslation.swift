@@ -59,7 +59,7 @@ package struct JavaTranslation: Decodable,Sendable {
             }
         }
         guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict version conversion refused: "+warnings.sorted().joined(separator: "; ")) }
-        let result = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: value.size,palette: palette,indices: value.indices,objects: value.objects,entities: value.entities)
+        let result = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: value.size,palette: palette,indices: value.indices,objects: value.objects,entities: value.entities,entityScope: value.anchorScope)
         return (try result.compactingPalette(),warnings.sorted())
     }
     package init(versions: [String: String], tables: [String: Schema]) {

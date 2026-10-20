@@ -12,13 +12,13 @@ package struct WorldEntity: Codable, Equatable, Sendable {
         return (data["Item"] ?? data["item"])?["id"]?.text ?? id
     }
 
-    package static func validateRoots(_ nodes: [NBT]) throws {
-        let entities = try WorldEntity.read(.list(type: 10,nodes))
+    package static func validateRoots(_ nodes: [NBT],dataVersion: Int? = nil) throws {
+        let entities = try WorldEntity.read(.list(type: 10,nodes),dataVersion: dataVersion)
         guard entities.allSatisfy({ !["minecraft:player","Player","player"].contains($0.id) }) else { throw WorldError.invalid("Players cannot be included in an entity operation") }
         guard nodes.reduce(0,{ $0+$1.byteCount }) <= 16 << 20 else { throw WorldError.invalid("Entity data exceeds 16 MiB") }
     }
 
-    package static func read(_ list: NBT?) throws -> [Self] {
+    package static func read(_ list: NBT?,dataVersion: Int? = nil) throws -> [Self] {
         guard let list else { return [] }
         var result: [Self] = []
         func append(_ node: NBT, depth: Int) throws {
@@ -29,9 +29,13 @@ package struct WorldEntity: Codable, Equatable, Sendable {
             guard coordinates.count == 3, coordinates.allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else {
                 throw WorldError.invalid("Invalid entity position")
             }
-            let yaw = node["Rotation"]?.items.first?.number ?? 0
+            let attachment = try EntityAttachment.read(node,dataVersion: dataVersion,identifier: id)
+            let yaw = attachment?.angles.x ?? node["Rotation"]?.items.first?.number ?? 0
             guard yaw.isFinite else { throw WorldError.invalid("Invalid entity rotation") }
-            result.append(Self(id: id,position: SIMD3(coordinates[0],coordinates[1],coordinates[2]),yaw: Float(yaw.truncatingRemainder(dividingBy: 360)),data: node))
+            let stored = SIMD3(coordinates[0],coordinates[1],coordinates[2])
+            let position = attachment?.position(fallback: stored) ?? stored
+            guard [position.x,position.y,position.z].allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else { throw WorldError.invalid("Invalid entity anchor") }
+            result.append(Self(id: id,position: position,yaw: Float(yaw.truncatingRemainder(dividingBy: 360)),data: node))
             if let passengers = node["Passengers"] {
                 for passenger in try passengers.compounds("Passengers") { try append(passenger,depth: depth+1) }
             }
@@ -129,6 +133,11 @@ package struct BlockEntity: Codable, Equatable, Sendable {
 }
 
 extension BlockEntity {
+    package func translated(by offset: BlockPosition,dataVersion: Int? = nil) throws -> Self {
+        let data = try ObjectAnchors.map(data,dataVersion: dataVersion) { $0+offset }
+        return Self(position: position,data: data).moved(to: position+offset)
+    }
+
     package func moved(to p: BlockPosition) -> Self {
         guard case .compound(var fields) = data else { return self }
         fields["x"] = .int(Int32(p.x)); fields["y"] = .int(Int32(p.y)); fields["z"] = .int(Int32(p.z))

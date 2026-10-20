@@ -13,13 +13,16 @@ package struct SelectionResize: Equatable,Sendable {
     package let a: BlockPosition
     package let b: BlockPosition
     package let grip: Grip
-    package init(a: BlockPosition,b: BlockPosition,grip: Grip) { self.a = a; self.b = b; self.grip = grip }
+    package let height: ClosedRange<Int>
+    package init(a: BlockPosition,b: BlockPosition,grip: Grip,height: ClosedRange<Int> = WorldLimits.height.lowerBound...(WorldLimits.height.upperBound-1)) {
+        self.a = a; self.b = b; self.grip = grip; self.height = height
+    }
 
     package func resized(by offset: SIMD3<Int>) -> (a: BlockPosition,b: BlockPosition) {
         var a = SIMD3(self.a.x,self.a.y,self.a.z),b = SIMD3(self.b.x,self.b.y,self.b.z)
         for axis in grip.axes {
             let low = min(a[axis],b[axis]),high = max(a[axis],b[axis])
-            let limits = axis == 1 ? WorldLimits.height.lowerBound...(WorldLimits.height.upperBound-1) : WorldLimits.horizontal
+            let limits = axis == 1 ? height : WorldLimits.horizontal
             let value = grip.sides[axis] < 0 ? low : high
             let delta = offset[axis].addingReportingOverflow(value)
             let proposed = delta.overflow ? (offset[axis] < 0 ? limits.lowerBound : limits.upperBound) : delta.partialValue

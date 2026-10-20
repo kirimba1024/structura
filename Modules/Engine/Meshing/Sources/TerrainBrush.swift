@@ -167,7 +167,7 @@ package enum TerrainBrush {
         let size = BlockSelection(low,high).dimensions
         var indices = [UInt32](repeating: BlockClipboard.omitted,count: size.x*size.y*size.z)
         for (p,id) in changes { indices[p.x-low.x+(p.z-low.z)*size.x+(p.y-low.y)*size.x*size.z] = id }
-        let objects = attachments.objects.map { $0.moved(to: $0.position+SIMD3(-low.x,-low.y,-low.z)) }
+        let objects = try attachments.objects.map { try $0.translated(by: .zero-low,dataVersion: source.dataVersion) }
         let value = BlockClipboard(dataVersion: source.dataVersion,size: size,palette: palette,indices: indices,objects: objects)
         return TerrainBrushResult(value: value,origin: BlockPosition(x: low.x+region.lower.x,y: low.y+region.lower.y,z: low.z+region.lower.z),
             columns: count,skipped: skipped,added: added,removed: removed,changed: changed,minimumDelta: deltas.min() ?? 0,maximumDelta: deltas.max() ?? 0,entityPatches: attachments.entities)

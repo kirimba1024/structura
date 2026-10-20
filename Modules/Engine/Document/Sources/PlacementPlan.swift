@@ -23,7 +23,7 @@ package struct PlacementPlan: Sendable {
     package func movingEntity(to point: SIMD3<Double>) throws -> Self {
         var placed = self
         let origin = try BlockPosition.containing(point)
-        placed.clipboard.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector-(position-self.origin.vector))
+        placed.clipboard.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector-(position-self.origin.vector),dataVersion: clipboard.dataVersion,scope: .entity)
         placed.origin = origin
         return placed
     }

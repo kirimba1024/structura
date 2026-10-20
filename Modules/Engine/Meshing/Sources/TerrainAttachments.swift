@@ -90,7 +90,7 @@ package struct TerrainAttachments {
             guard let delta else { continue }
             let supportKey = support?.supports.sorted(by: { ($0.y,$0.x) < ($1.y,$1.x) }).first ?? key
             guard EntityIdentity.indexed([root]) != nil else { result.rejected.insert(supportKey); continue }
-            let after = try EntityTree.translated([root],by: SIMD3(0,Double(delta),0))[0]
+            let after = try EntityTree.translated([root],by: SIMD3(0,Double(delta),0),dataVersion: source.dataVersion,scope: .entity)[0]
             let nodes = try WorldEntity.read(.list(type: 10,[after]))
             guard nodes.allSatisfy({ $0.position.y >= 0 && $0.position.y < Double(source.size.y) }) else { result.rejected.insert(supportKey); continue }
             movedRoots.append((root,after,supportKey))
@@ -127,13 +127,13 @@ package struct TerrainAttachments {
         for group in groups where group.supports.isDisjoint(with: result.rejected) {
             for p in group.cells { result.changes[p+SIMD3(0,group.delta,0)] = id(p) }
         }
-        result.objects = source.objects.compactMap { object in
-            movedObjects[object.position].map { object.moved(to: object.position+SIMD3(0,$0,0)) }
+        result.objects = try source.objects.compactMap { object in
+            try movedObjects[object.position].map { try object.translated(by: BlockPosition(x: 0,y: $0,z: 0),dataVersion: source.dataVersion) }
         }
         var before: [ColumnAddress: [NBT]] = [:],after: [ColumnAddress: [NBT]] = [:]
         for root in movedRoots where !result.rejected.contains(root.key) {
-            let original = try EntityTree.translated([root.before],by: region.lower.vector)[0]
-            let replacement = try EntityTree.translated([root.after],by: region.lower.vector)[0]
+            let original = try EntityTree.translated([root.before],by: region.lower.vector,dataVersion: source.dataVersion)[0]
+            let replacement = try EntityTree.translated([root.after],by: region.lower.vector,dataVersion: source.dataVersion)[0]
             let address = try EntityTree.block(original).column
             before[address,default: []].append(original); after[address,default: []].append(replacement)
             for node in [root.before,root.after] {

@@ -1,0 +1,123 @@
+import Document
+import Meshing
+import Rendering
+import Voxel
+import WorldModel
+import Foundation
+
+@MainActor package final class TrackpadRotationSession {
+    package init() {}
+    package var invalidated: (() -> Void)?
+    package var aligned: (() -> Void)?
+    package var motionEnabled = true
+    package private(set) var preview: RenderPreview?
+    package private(set) var degrees = 0.0
+    package private(set) var active = false
+    private var ending = false
+    private var sense = 1
+    private var snapped = 0
+    private var center = SIMD3<Double>.zero
+    private var baseline = GridRotation.identity
+    private weak var editing: EditingSession?
+    private var selectionVersion: UInt64 = 0
+    private var revision: UInt64 = 0
+    private var generation: UInt64 = 0
+    private var preparing: Task<Void,Never>?
+    private var finishing: Task<Void,Never>?
+
+    deinit { preparing?.cancel(); finishing?.cancel() }
+
+    package func rotation(in editing: EditingSession) -> PreviewRotation? {
+        guard active,self.editing === editing,!editing.retired else { return nil }
+        guard ending || editing.selectionModel.targetVersion == selectionVersion && editing.documentRevision == revision else { cancel(); return nil }
+        return motionEnabled ? PreviewRotation(center: center,radians: RotationSense.radians(degrees,around: .y)) : nil
+    }
+
+    @discardableResult package func update(_ delta: Double,camera: CameraSnapshot,counterclockwise: Int? = nil,in editing: EditingSession) -> Bool {
+        guard delta.isFinite,abs(delta) <= 3600,!ending else { return false }
+        if !active {
+            guard !editing.busy,!editing.retired,!editing.blockTransform.isRunning,editing.selectedEntity == nil,
+                  editing.rotationAxes.contains(.y),editing.preview == nil || editing.preview?.isPlacement == true,
+                  let bounds = editing.preview?.placement?.selection ?? editing.selection else { return false }
+            self.editing = editing; selectionVersion = editing.selectionModel.targetVersion
+            revision = editing.documentRevision
+            center = editing.blockTransform.pivot ?? bounds.lower.vector+GridRotation.identity.pivot(size: bounds.dimensions)
+            let toward = camera.orthographicSpan == nil ? camera.position-center : -SIMD3<Double>(camera.forward)
+            sense = counterclockwise ?? RotationSense.counterclockwise(.y,toward: toward,previous: sense)
+            baseline = editing.blockTransform.rotation
+            active = true; degrees = 0; snapped = 0
+            if motionEnabled { prepare(in: editing) }
+        }
+        guard self.editing === editing,!editing.retired,!editing.busy,editing.selectionModel.targetVersion == selectionVersion,
+              editing.documentRevision == revision else { cancel(); return false }
+        degrees = max(-360_000,min(360_000,degrees+delta*Double(sense)))
+        let next = Int((abs(degrees)+1e-8)/90)*(degrees < 0 ? -1 : 1)
+        if next != snapped { snapped = next; aligned?() }
+        invalidated?()
+        return true
+    }
+
+    private func prepare(in editing: EditingSession) {
+        let ticket = generation,placed = editing.preview?.placement,request = editing.selectionRequest
+        let source = placed == nil ? request : placed?.source
+        let version = selectionVersion
+        preparing = Task { [weak self,weak editing] in
+            guard let self,let editing,let materials = editing.exportMaterials else { return }
+            defer { if generation == ticket { preparing = nil } }
+            do {
+                let captured: CapturedSelection?
+                if let source { captured = try await editing.document.readSelection(source) }
+                else { captured = nil }
+                try Task.checkCancellation()
+                guard generation == ticket,active,!editing.retired,editing.selectionModel.targetVersion == version,await editing.document.revision == revision else { return }
+                guard let value = placed?.clipboard ?? captured?.value,let origin = placed?.origin ?? request?.selection.lower else { return }
+                let geometry = try await editing.previewPool.runCancellable { check in
+                    try PreviewGeometry.placement(value,at: origin,removing: captured?.value,from: source?.selection.lower,materials: materials,check: check)
+                }
+                guard !Task.isCancelled,generation == ticket,active,!editing.retired,editing.selectionModel.targetVersion == version,await editing.document.revision == revision else { return }
+                let render = try await editing.showPreview(geometry)
+                guard !Task.isCancelled,generation == ticket,active,!editing.retired,editing.selectionModel.targetVersion == version else { return }
+                preview = render; invalidated?()
+            } catch is CancellationError {
+            } catch {
+                if generation == ticket,active { editing.statusModel.message = error.localizedDescription }
+            }
+        }
+    }
+
+    package func finish(in editing: EditingSession) {
+        guard active,self.editing === editing,!ending,!editing.retired,!editing.busy,editing.selectionModel.targetVersion == selectionVersion,
+              editing.documentRevision == revision else { cancel(); return }
+        let turns = Int((degrees/90).rounded())
+        guard turns%4 != 0 else { cancel(); return }
+        if turns != snapped { aligned?() }
+        ending = true; degrees = Double(turns)*90
+        editing.blockTransform.rotate(around: .y,quarters: turns,from: baseline,in: editing)
+        editing.blockTransform.finish(in: editing)
+        let ticket = generation
+        finishing = Task { [weak self,weak editing] in
+            guard let self,let editing else { return }
+            await editing.blockTransform.waitUntilIdle()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            if generation == ticket { clear() }
+        }
+        invalidated?()
+    }
+
+    @discardableResult package func cancel() -> Bool {
+        let wasActive = active && !ending
+        clear()
+        return wasActive
+    }
+
+    private func clear() {
+        generation &+= 1
+        preparing?.cancel(); preparing = nil; finishing?.cancel(); finishing = nil
+        preview = nil; active = false; ending = false; degrees = 0; editing = nil
+        invalidated?()
+    }
+
+    package func waitForPreview() async { await preparing?.value }
+    package func waitUntilIdle() async { await finishing?.value }
+}

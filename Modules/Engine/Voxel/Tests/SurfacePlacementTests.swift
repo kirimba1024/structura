@@ -4,6 +4,57 @@ import Voxel
 import XCTest
 
 final class SurfacePlacementTests: XCTestCase {
+    func testMinecraftPlacementFamiliesAgreeAcrossAllFacesAndPlayerHeadings() throws {
+        let opposite: [BlockDirection:BlockDirection] = [.up:.down,.down:.up,.north:.south,.south:.north,.east:.west,.west:.east]
+        let clockwise: [BlockDirection:BlockDirection] = [.north:.east,.east:.south,.south:.west,.west:.north]
+        for normal in BlockDirection.allCases {
+            for heading in [BlockDirection.north,.east,.south,.west] {
+                let surface = SurfacePlacement.Surface(normal: normal,heading: heading)
+                let horizontal = normal != .up && normal != .down
+                var expected = ["hopper":horizontal ? opposite[normal]! : .down,"observer":heading,"anvil":clockwise[heading]!,
+                    "bell":horizontal ? opposite[normal]! : heading,"amethyst_cluster":normal,"end_rod":normal]
+                for name in ["piston","sticky_piston","dispenser","dropper","barrel","command_block"] { expected[name] = opposite[heading]! }
+                for name in ["oak_stairs","oak_door","red_bed","oak_fence_gate","campfire","soul_campfire"] { expected[name] = heading }
+                for name in ["chest","furnace","beehive","stonecutter"] { expected[name] = opposite[heading]! }
+                for name in ["lever","stone_button","grindstone"] { expected[name] = horizontal ? normal : heading }
+                if horizontal { expected["cocoa"] = opposite[normal]! }
+                else { XCTAssertThrowsError(try SurfacePlacement.state("minecraft:cocoa",on: surface)) }
+                for (name,facing) in expected {
+                    XCTAssertEqual(try SurfacePlacement.state("minecraft:"+name,on: surface).properties["facing"],facing.rawValue,"\(name) · \(normal) · \(heading)")
+                }
+            }
+        }
+        for normal in BlockDirection.allCases {
+            for look in [SIMD3<Double>(0.3,-0.9,0.1),SIMD3(0.1,0.9,-0.3),SIMD3(0.9,-0.2,0.1)] {
+                let expected = abs(look.y) > abs(look.x) ? (look.y > 0 ? "up" : "down") : "east"
+                let state = try SurfacePlacement.state("minecraft:observer",on: .init(normal: normal,look: look))
+                XCTAssertEqual(state.properties["facing"],expected)
+                let opposite = expected == "up" ? "down" : expected == "down" ? "up" : "west"
+                XCTAssertEqual(try SurfacePlacement.state("minecraft:piston",on: .init(normal: normal,look: look)).properties["facing"],opposite)
+            }
+        }
+    }
+
+    func testCatalogMountVariantsRejectUnsupportedFacesAndUseSixteenRotations() throws {
+        for name in ["oak_sign","oak_wall_sign","red_banner","red_wall_banner","piglin_head","piglin_wall_head"] {
+            XCTAssertThrowsError(try SurfacePlacement.state("minecraft:"+name,on: .init(normal: .down)))
+        }
+        for name in ["oak_hanging_sign","oak_wall_hanging_sign"] {
+            XCTAssertThrowsError(try SurfacePlacement.state("minecraft:"+name,on: .init(normal: .up)))
+        }
+        XCTAssertEqual(try SurfacePlacement.state("minecraft:piglin_head",on: .init(normal: .west)).name,"minecraft:piglin_wall_head")
+        for step in 0..<16 {
+            let yaw = Double(step)*Double.pi/8,look = SIMD3(-sin(yaw),0,cos(yaw))
+            for name in ["oak_sign","red_banner","player_head"] {
+                let state = try SurfacePlacement.state("minecraft:"+name,on: .init(normal: .up,look: look))
+                XCTAssertEqual(state.properties["rotation"],String((step+8)%16),name)
+            }
+        }
+        let first = SurfacePlacement.Surface(normal: .up,look: SIMD3(0,0,1))
+        let tinyChange = SurfacePlacement.Surface(normal: .up,look: SIMD3(0.001,0.001,1))
+        XCTAssertEqual(first,tinyChange)
+    }
+
     func testCrystalsEndRodsAndBudsFollowEverySurfaceAndExplicitStatesWin() throws {
         for name in ["amethyst_cluster","small_amethyst_bud","medium_amethyst_bud","large_amethyst_bud","end_rod"] {
             for direction in BlockDirection.allCases {
@@ -49,7 +100,15 @@ final class SurfacePlacementTests: XCTestCase {
         let catalog = try BlockCatalog.shared.get()
         for name in catalog.blocks.keys {
             for direction in BlockDirection.allCases {
-                if direction == .down,["minecraft:torch","minecraft:wall_torch","minecraft:redstone_torch","minecraft:redstone_wall_torch","minecraft:soul_torch","minecraft:soul_wall_torch"].contains(name) { continue }
+                let mount = direction == .up ? "floor" : direction == .down ? "ceiling" : "wall"
+                if let variants = catalog.blocks[name]?.variants,variants[mount] == nil {
+                    XCTAssertThrowsError(try SurfacePlacement.state(name,on: .init(normal: direction)),name)
+                    continue
+                }
+                if catalog.blocks[name]?.type == "minecraft:cocoa",direction == .up || direction == .down {
+                    XCTAssertThrowsError(try SurfacePlacement.state(name,on: .init(normal: direction)),name)
+                    continue
+                }
                 let state = try SurfacePlacement.state(name,on: .init(normal: direction))
                 XCTAssertEqual(try catalog.state(state.identifier),state)
             }

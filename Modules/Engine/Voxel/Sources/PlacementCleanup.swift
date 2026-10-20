@@ -35,9 +35,9 @@ package enum PlacementCleanup {
             let start = lo.x+z*value.size.x+y*value.size.x*value.size.z
             indices.append(contentsOf: value.indices[start..<(start+hi.x-lo.x+1)])
         } }
-        let objects = value.objects.filter { bounds.contains($0.position) }.map { $0.moved(to: BlockPosition(x: $0.position.x-lo.x,y: $0.position.y-lo.y,z: $0.position.z-lo.z)) }
-        let entities = try EntityTree.translated(value.entities ?? [],by: -lo.vector)
-        let trimmed = BlockClipboard(dataVersion: value.dataVersion,size: bounds.dimensions,palette: value.palette,indices: indices,objects: objects,entities: entities)
+        let objects = try value.objects.filter { bounds.contains($0.position) }.map { try $0.translated(by: .zero-lo,dataVersion: value.dataVersion) }
+        let entities = try EntityTree.translated(value.entities ?? [],by: -lo.vector,dataVersion: value.dataVersion,scope: value.anchorScope)
+        let trimmed = BlockClipboard(dataVersion: value.dataVersion,size: bounds.dimensions,palette: value.palette,indices: indices,objects: objects,entities: entities,entityScope: value.anchorScope)
         return TrimmedClipboard(value: try trimmed.compactingPalette(),offset: lo)
     }
 
@@ -76,7 +76,7 @@ package enum PlacementCleanup {
                 if let n = BlockVolumeIndex.index(target,size: value.size),!grid.solid[n] { indices[n] = air }
             } } }
         }
-        let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: value.objects,entities: value.entities)
+        let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: value.objects,entities: value.entities,entityScope: value.anchorScope)
         return TrimmedClipboard(value: try result.compactingPalette(),offset: trimmed.offset)
     }
 

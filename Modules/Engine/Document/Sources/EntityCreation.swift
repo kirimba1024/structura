@@ -44,7 +44,7 @@ package struct EntityCreation: Sendable {
             stack["Slot"] = nil
             fields["Item"] = .compound(stack)
         }
-        return try EntityTree.translated([.compound(fields)],by: .zero,copy: true)[0]
+        return try EntityTree.translated([.compound(fields)],by: .zero,copy: true,dataVersion: dataVersion,scope: .entity)[0]
     }
     package init(kind: EntityCreationKind = .entity, identifier: String = "minecraft:cow", count: Int = 1, nbt: String = "") {
         self.kind = kind

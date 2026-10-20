@@ -114,7 +114,7 @@ package enum PlacementAnalysis {
             indices[i] = lookup[state]!
         }
         let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,
-            objects: value.objects.filter { object in BlockVolumeIndex.index(object.position,size: value.size).map { indices[$0] == value.indices[$0] } ?? false },entities: value.entities)
+            objects: value.objects.filter { object in BlockVolumeIndex.index(object.position,size: value.size).map { indices[$0] == value.indices[$0] } ?? false },entities: value.entities,entityScope: value.anchorScope)
         try result.validate(); return result
     }
     package static let facing = ["north":SIMD3(0,0,-1),"south":SIMD3(0,0,1),"east":SIMD3(1,0,0),"west":SIMD3(-1,0,0)]

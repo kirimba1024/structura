@@ -58,7 +58,7 @@ extension EditingSession {
             let region = BlockSelection(point,point),immediate = brushModel.applyImmediately
             prepareClipboard("Adding \(creation.kind.rawValue.lowercased())",region: region) { source,_ in
                 let entity = try creation.build(at: position-point.vector,dataVersion: source.dataVersion)
-                return BlockClipboard(dataVersion: source.dataVersion,size: SIMD3(1,1,1),palette: [BlockState.air],indices: [BlockClipboard.omitted],objects: [],entities: [entity])
+                return BlockClipboard(dataVersion: source.dataVersion,size: SIMD3(1,1,1),palette: [BlockState.air],indices: [BlockClipboard.omitted],objects: [],entities: [entity],entityScope: .entity)
             } receive: { value in
                 self.placement.stopStamping()
                 self.submit(.edit(RegionEdit(selection: region,state: BlockState.air,clipboard: value,preserveEntityIDs: true,changesBlocks: false),label: "Add \(creation.kind.rawValue.lowercased())"),immediately: immediate)

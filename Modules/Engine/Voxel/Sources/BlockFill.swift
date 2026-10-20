@@ -20,7 +20,7 @@ package enum BlockFill {
         var columns: [ColumnAddress: [Int: [BlockPosition: BlockEntity]]] = [:]
         for object in edit.clipboard?.objects ?? [] {
             try check()
-            let moved = object.moved(to: object.position+edit.selection.lower),point = moved.position
+            let moved = try object.translated(by: edit.selection.lower,dataVersion: edit.clipboard?.dataVersion),point = moved.position
             columns[point.column,default: [:]][point.section,default: [:]][point] = moved
         }
         return columns

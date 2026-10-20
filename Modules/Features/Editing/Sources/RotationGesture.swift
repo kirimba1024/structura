@@ -15,11 +15,8 @@ package struct RotationPlane: Sendable {
     }
 
     package func angle(for ray: BlockRay) -> Double? {
-        let denominator = simd_dot(ray.direction,normal)
-        guard denominator.isFinite,abs(denominator) > 1e-6 else { return nil }
-        let distance = simd_dot(center-ray.origin,normal)/denominator
-        guard distance.isFinite,distance >= 0 else { return nil }
-        let offset = ray.origin-center+ray.direction*distance
+        guard let point = ConstraintDrag.intersection(origin: ray.origin,direction: ray.direction,point: center,normal: normal) else { return nil }
+        let offset = point-center
         let x = simd_dot(offset,u),y = simd_dot(offset,v)
         guard x.isFinite,y.isFinite,x*x+y*y > radius*radius*1e-6 else { return nil }
         return atan2(y,x)

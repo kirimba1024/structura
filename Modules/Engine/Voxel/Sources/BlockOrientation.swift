@@ -1,24 +1,5 @@
 import Foundation
-
-package enum BlockDirection: String, CaseIterable, Sendable {
-    case north, south, east, west, up, down
-
-    package var vector: SIMD3<Int> {
-        switch self {
-        case .east: SIMD3(1,0,0)
-        case .west: SIMD3(-1,0,0)
-        case .up: SIMD3(0,1,0)
-        case .down: SIMD3(0,-1,0)
-        case .south: SIMD3(0,0,1)
-        case .north: SIMD3(0,0,-1)
-        }
-    }
-
-    package func transformed(by transform: BlockTransform) -> Self {
-        let result = transform.vector(vector)
-        return Self.allCases.first { $0.vector == result }!
-    }
-}
+import WorldModel
 
 package enum Handedness: String, Sendable {
     case left, right
@@ -72,14 +53,14 @@ package enum RailShape: String, CaseIterable, Sendable {
             case .ascendingNorth: direction = .north
             default: direction = .south
             }
-            switch direction.transformed(by: transform) {
+            switch transform.direction(direction) {
             case .east: return .ascendingEast
             case .west: return .ascendingWest
             case .north: return .ascendingNorth
             default: return .ascendingSouth
             }
         default:
-            let directions = Set(rawValue.split(separator: "_").compactMap { BlockDirection(rawValue: String($0)) }.map { $0.transformed(by: transform) })
+            let directions = Set(rawValue.split(separator: "_").compactMap { BlockDirection(rawValue: String($0)) }.map { transform.direction($0) })
             return Self.allCases.first { shape in
                 Set(shape.rawValue.split(separator: "_").compactMap { BlockDirection(rawValue: String($0)) }) == directions
             }!

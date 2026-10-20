@@ -9,11 +9,12 @@ extension BlockTransform {
         switch axis { case .x: return SIMD3(p.x,-p.z,p.y); case .y: return SIMD3(-p.z,p.y,p.x); case .z: return SIMD3(-p.y,p.x,p.z) }
     }
 
-    package func entity(_ node: NBT,size: SIMD3<Int>) throws -> NBT {
-        guard mirror || axis == .y else { throw WorldError.invalid("Creatures support horizontal rotations and mirrors; a tilted body requires an entity-specific model") }
+    package func entity(_ node: NBT,size: SIMD3<Int>,dataVersion: Int? = nil,scope: ObjectAnchors.Scope = .structure) throws -> NBT {
+        let attachment = try EntityAttachment.read(node,dataVersion: dataVersion)
+        guard mirror || axis == .y || attachment?.kind == .knot || attachment?.axes.contains(axis) == true else { throw WorldError.invalid("Creatures support horizontal rotations and mirrors; a tilted body requires an entity-specific model") }
         guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity") }
         let end = vector(SIMD3<Double>(Double(size.x),Double(size.y),Double(size.z)))
-        let p = try vector(EntityTree.position(node))-simd_min(end,.zero)
+        let p = try vector(EntityTree.position(node,dataVersion: dataVersion))-simd_min(end,.zero)
         fields["Pos"] = .list(type: 6,[.double(p.x),.double(p.y),.double(p.z)])
         if let rotation = fields["Rotation"] {
             let angles = rotation.items.compactMap(\.number)
@@ -29,32 +30,27 @@ extension BlockTransform {
             let v = vector(SIMD3(numbers[0],numbers[1],numbers[2]))
             fields["Motion"] = .list(type: 6,[.double(v.x),.double(v.y),.double(v.z)])
         }
-        if case .compound(let anchored) = try ObjectAnchors.map(.compound(fields),transform: { point($0,size: size) }) { fields = anchored }
-        if mirror,axis != .y,let rotation = fields["ItemRotation"],let n = rotation.integer { fields["ItemRotation"] = try rotation.replacingInteger((8-n%8)%8) }
-        let hanging = ["minecraft:painting","minecraft:item_frame","minecraft:glow_item_frame"].contains(fields["id"]?.text ?? "")
-        for key in ["Facing","facing","Direction"] {
-            if let value = fields[key] {
-                let names = hanging && key != "Facing" ? ["south","west","north","east"] : ["down","up","north","south","west","east"]
-                if let text = value.text {
-                    let transformed = direction(text)
-                    guard names.contains(transformed) else { throw WorldError.invalid("This entity cannot face the transformed direction") }
-                    fields[key] = .string(transformed)
-                } else if let number = value.integer,names.indices.contains(number),let target = names.firstIndex(of: direction(names[number])) { fields[key] = try value.replacingInteger(target) }
-                else { throw WorldError.invalid("Invalid entity facing") }
+        if scope == .structure || attachment != nil,
+           case .compound(let anchored) = try ObjectAnchors.map(.compound(fields),dataVersion: dataVersion,scope: scope,transform: { point($0,size: size) }) { fields = anchored }
+        if let attachment {
+            let turned = try attachment.transformed(.compound(fields),vector: vector)
+            if case .compound(let values) = turned { fields = values }
+            if let facing = try EntityAttachment.read(turned,dataVersion: dataVersion),facing.kind != .knot {
+                fields["Rotation"] = EntityTransform.rotation(.compound(fields),yaw: facing.angles.x,pitch: facing.angles.y)["Rotation"]
             }
         }
-        if let children = fields["Passengers"] { fields["Passengers"] = .list(type: 10,try children.compounds("Passengers").map { try entity($0,size: size) }) }
+        if let children = fields["Passengers"] { fields["Passengers"] = .list(type: 10,try children.compounds("Passengers").map { try entity($0,size: size,dataVersion: dataVersion,scope: scope) }) }
         return .compound(fields)
     }
 
-    package func blockEntity(_ object: BlockEntity,size: SIMD3<Int>) throws -> BlockEntity {
+    package func blockEntity(_ object: BlockEntity,size: SIMD3<Int>,dataVersion: Int? = nil) throws -> BlockEntity {
         guard case .compound(var fields) = object.data else { throw WorldError.invalid("Invalid block entity") }
         for key in ["Facing","facing"] { if let value = fields[key] { fields[key] = try facing(value) } }
         if let rotation = fields["Rot"],let n = rotation.integer {
             let state = try state(BlockState(name: "minecraft:player_head",properties: ["rotation":String(n)]))
             fields["Rot"] = try rotation.replacingInteger(Int(state.properties["rotation"]!)!)
         }
-        if case .compound(let anchored) = try ObjectAnchors.map(.compound(fields),transform: { point($0,size: size) }) { fields = anchored }
+        if case .compound(let anchored) = try ObjectAnchors.map(.compound(fields),dataVersion: dataVersion,transform: { point($0,size: size) }) { fields = anchored }
         if let text = fields["final_state"]?.text { fields["final_state"] = .string(try state(BlockState(identifier: text)).identifier) }
         return BlockEntity(position: object.position,data: .compound(fields)).moved(to: point(object.position,size: size))
     }

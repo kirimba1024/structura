@@ -30,6 +30,23 @@ package struct PreviewGeometry: Sendable {
     package static let faceLimit = 131_072
     package static let vertexLimit = faceLimit*6
 
+    package static func placement(_ value: BlockClipboard,at origin: BlockPosition,removing source: BlockClipboard? = nil,
+                                  from sourceOrigin: BlockPosition? = nil,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+        guard value.indices.count <= faceLimit else { throw WorldError.invalid("Large rotation preview: bounds only above 131,072 cells") }
+        let empty = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],indices: [UInt32](repeating: 0,count: value.indices.count),objects: [])
+        var geometry = try build(before: empty,after: value,origin: origin,materials: materials,repairNeighbors: false,check: check).destinationOnly
+        if let source,let sourceOrigin {
+            for index in source.indices.indices {
+                if index & 4095 == 0 { try check() }
+                let point = BlockPosition(x: index%source.size.x,y: index/(source.size.x*source.size.z),z: index/source.size.x%source.size.z)
+                if let state = source.state(point),!state.isAir,!state.isOmitted { geometry.replacedBlocks.append(point+SIMD3(sourceOrigin.x,sourceOrigin.y,sourceOrigin.z)) }
+            }
+            let entities = try EntityTree.renderNodes(EntityTree.translated(source.entities ?? [],by: sourceOrigin.vector,dataVersion: source.dataVersion,scope: source.anchorScope))
+            geometry.replacedEntities.formUnion(try entities.map(EntityTree.digest))
+        }
+        return geometry
+    }
+
     package struct Builder {
         package let origin: BlockPosition
         private var vertices: [PreviewVertex] = []

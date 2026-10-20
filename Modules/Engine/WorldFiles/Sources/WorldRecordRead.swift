@@ -19,13 +19,13 @@ package struct EntityChunkRecords: Sendable {
 
 enum WorldRecordRead {
     static func entities(_ list: NBT?,address: ColumnAddress,folder: String,path: [String],dataVersion: Int? = nil,data: () throws -> Data) throws -> EntityChunkRecords {
-        do { return EntityChunkRecords(values: try WorldEntity.read(list)) }
+        do { return EntityChunkRecords(values: try WorldEntity.read(list,dataVersion: dataVersion)) }
         catch {
             let nodes = try list?.compounds("Entities") ?? []
             var values: [WorldEntity] = [],records: [QuarantinedRecord] = [],slices: NBTListRecords?
             for (index,node) in nodes.enumerated() {
                 try Task.checkCancellation()
-                do { values += try WorldEntity.read(.list(type: 10,[node])) }
+                do { values += try WorldEntity.read(.list(type: 10,[node]),dataVersion: dataVersion) }
                 catch {
                     if slices == nil { slices = try NBTListRecords.read(data(),at: path,check: Task.checkCancellation) }
                     guard let slices else { throw WorldError.invalid("The malformed entity record has no source bytes") }
