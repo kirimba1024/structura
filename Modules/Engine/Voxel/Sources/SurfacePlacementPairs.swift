@@ -2,13 +2,18 @@ import Formats
 import WorldModel
 
 extension SurfacePlacement {
+    private static let verticalPairs: Set<String> = [
+        "minecraft:door", "minecraft:weathering_copper_door", "minecraft:double_plant", "minecraft:tall_flower",
+    ]
+
     package static func addingPairs(
         to input: RegionEdit, allowed: @Sendable (BlockPosition) -> Bool = { _ in true },
         check: @Sendable () throws -> Void = {}
     ) throws -> RegionEdit {
         let catalog = try BlockCatalog.shared.get()
         func isPaired(_ state: BlockState) -> Bool {
-            ["minecraft:door", "minecraft:weathering_copper_door", "minecraft:bed"].contains(catalog.blocks[state.name]?.type ?? "")
+            let type = catalog.blocks[state.name]?.type ?? ""
+            return verticalPairs.contains(type) || type == "minecraft:bed"
         }
         guard
             isPaired(input.state) || input.pattern?.entries.contains(where: { isPaired($0.state) }) == true
@@ -107,8 +112,8 @@ extension SurfacePlacement {
         let type = catalog.blocks[state.name]?.type
         var properties = state.properties
         let offset: SIMD3<Int>
-        if type == "minecraft:door" || type == "minecraft:weathering_copper_door" {
-            guard let half = properties["half"], ["lower", "upper"].contains(half) else { throw WorldError.invalid("A door needs a valid half") }
+        if verticalPairs.contains(type ?? "") {
+            guard let half = properties["half"], ["lower", "upper"].contains(half) else { throw WorldError.invalid("A paired block needs a valid half") }
             offset = SIMD3(0, half == "lower" ? 1 : -1, 0)
             properties["half"] = half == "lower" ? "upper" : "lower"
         } else if type == "minecraft:bed" {

@@ -61,6 +61,38 @@ final class PairedPlacementTests: XCTestCase {
         XCTAssertEqual(expanded.pattern?.state(at: points[1], in: expanded.selection), bed)
     }
 
+    func testAllTerrestrialDoublePlantsUseBothHalvesWithoutInferringOtherFamilies() throws {
+        let point = BlockPosition(x: -1, y: 15, z: -1)
+        let catalog = try BlockCatalog.shared.get()
+        let plants = ["large_fern", "lilac", "peony", "pitcher_plant", "rose_bush", "sunflower", "tall_grass"]
+        XCTAssertEqual(
+            Set(catalog.blocks.filter { ["minecraft:double_plant", "minecraft:tall_flower"].contains($0.value.type ?? "") }.keys),
+            Set(plants.map { "minecraft:" + $0 }))
+        for name in plants {
+            for half in ["lower", "upper"] {
+                let original = try paint(name + "[half=" + half + "]", at: point)
+                let edit = try SurfacePlacement.addingPairs(to: original)
+                let other = point + SIMD3(0, half == "lower" ? 1 : -1, 0)
+                XCTAssertEqual(edit.cells, [point, other])
+                XCTAssertEqual(edit.pairedPlacement, [point: other])
+                XCTAssertEqual(edit.pattern?.state(at: point, in: edit.selection), original.state)
+                XCTAssertEqual(
+                    edit.pattern?.state(at: other, in: edit.selection),
+                    try BlockCatalog.resolve(name + "[half=" + (half == "lower" ? "upper" : "lower") + "]"))
+                XCTAssertTrue(try SurfacePlacement.pairedObjects(edit).isEmpty)
+                for version in [3700, 3837, 3955] {
+                    let empty = ChunkColumn(address: point.column, dataVersion: version, sections: [:], sourceBytes: 0, fingerprint: 0)
+                    XCTAssertEqual(try BlockFill.changes(in: empty, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 2)
+                    XCTAssertEqual(try BlockFill.changes(in: empty, edit: original).first?.changedCells, [point.index])
+                }
+            }
+        }
+        for identifier in ["pitcher_crop[age=0]", "pitcher_crop[age=4]", "small_dripleaf", "tall_seagrass", "oak_stairs"] {
+            let original = try paint(identifier, at: point)
+            XCTAssertEqual(try SurfacePlacement.addingPairs(to: original).cells, [point])
+        }
+    }
+
     func testOverlapExcludedCompanionAndCancellationRejectTheWholeExpansion() throws {
         let point = BlockPosition(x: 1, y: 1, z: 1)
         let other = BlockPosition(x: 1, y: 2, z: 1)
@@ -74,7 +106,7 @@ final class PairedPlacementTests: XCTestCase {
         let edge = try paint("oak_door", at: BlockPosition(x: 0, y: 2047, z: 0))
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: edge))
         XCTAssertEqual(original.cells, [point])
-        let untouched = try paint("sunflower", at: point)
+        let untouched = try paint("dandelion", at: point)
         XCTAssertEqual(try SurfacePlacement.addingPairs(to: untouched).cells, [point])
     }
 

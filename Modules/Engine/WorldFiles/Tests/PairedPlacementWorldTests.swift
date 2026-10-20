@@ -11,28 +11,36 @@ final class PairedPlacementWorldTests: XCTestCase {
     private let door = BlockPosition(x: 3, y: 32, z: 4)
     private let bed = BlockPosition(x: 15, y: 32, z: 3)
 
-    func testDoorAndBedPreviewApplyUndoRedoSaveAcrossChunkBoundary() async throws {
-        let expected: [(BlockPosition, BlockState)] = [
+    func testPairedPaintPreviewApplyUndoRedoSaveAcrossChunkAndSectionBoundaries() async throws {
+        var anchors: [(BlockPosition, BlockState)] = [
             (door, try BlockCatalog.resolve("oak_door[facing=south,hinge=right]")),
-            (door + SIMD3(0, 1, 0), try BlockCatalog.resolve("oak_door[half=upper,facing=south,hinge=right]")),
             (bed, try BlockCatalog.resolve("cyan_bed[facing=east]")),
+        ]
+        var expected: [(BlockPosition, BlockState)] = [
+            anchors[0], (door + SIMD3(0, 1, 0), try BlockCatalog.resolve("oak_door[half=upper,facing=south,hinge=right]")), anchors[1],
             (bed + SIMD3(1, 0, 0), try BlockCatalog.resolve("cyan_bed[part=head,facing=east]")),
         ]
+        for (index, name) in ["large_fern", "lilac", "peony", "pitcher_plant", "rose_bush", "sunflower", "tall_grass"].enumerated() {
+            let lower = BlockPosition(x: index + 1, y: 47, z: 6), upper = lower + SIMD3(0, 1, 0)
+            let lowerState = try BlockCatalog.resolve(name), upperState = try BlockCatalog.resolve(name + "[half=upper]")
+            anchors.append(index.isMultiple(of: 2) ? (lower, lowerState) : (upper, upperState))
+            expected += [(lower, lowerState), (upper, upperState)]
+        }
         for version in [3700, 3837, 3955] {
             let fixture = try SaveWorldFixture(version: version)
             defer { fixture.remove() }
             let document = fixture.document()
             let distant = try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.second)))
-            let edits = try [expected[0], expected[2]].map { point, state in
+            let edits = try anchors.map { point, state in
                 try SurfacePlacement.addingPairs(to: RegionEdit(selection: BlockSelection(point, point), state: state, cells: [point]))
             }
             let prepared = try await document.prepareEdit(edits, label: "Paint pairs", context: [door.column, bed.column, .init(x: 1, z: 0)])
-            XCTAssertEqual(prepared.edit.command.changedBlocks, 4)
+            XCTAssertEqual(prepared.edit.command.changedBlocks, expected.count)
             let before = await document.status()
             XCTAssertFalse(before.isDirty)
             XCTAssertFalse(before.canUndo)
             let accepted = try await document.apply(prepared.edit, id: UUID())
-            XCTAssertEqual(accepted?.changedBlocks, 4)
+            XCTAssertEqual(accepted?.changedBlocks, expected.count)
             let history = await document.history()
             XCTAssertEqual(history.entries.count, 1)
             XCTAssertEqual(history.entries.first?.commandID, prepared.edit.command.identifier)

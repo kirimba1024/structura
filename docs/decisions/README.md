@@ -149,3 +149,4 @@
 | 0140 | [Двери и кровати в Paint](0140-paired-paint-placement.md) | — |
 | 0141 | [Вода при ручной правке](0141-retain-water-in-paint.md) | — |
 | 0142 | [Сохранение нового моба](0142-new-creature-persistence.md) | — |
+| 0143 | [Высокие наземные растения в Paint](0143-paired-plant-paint.md) | — |

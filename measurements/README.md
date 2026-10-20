@@ -8,6 +8,8 @@
 
 ## Листва, парные блоки и вода Paint — 20.10
 
+Семь наземных растений используют ту же пару: [данные](paired-plants-2026-10-20.json), [логи](paired-plants-2026-10-20-raw.zip), [0143](../docs/decisions/0143-paired-plant-paint.md). Debug/Release — по 94+42, ASan — 10+10; игровые тики открыты.
+
 Листва: [данные](painted-leaves-2026-10-20.json), [логи](painted-leaves-2026-10-20-raw.zip), [0139](../docs/decisions/0139-painted-leaves.md); по 68+10 Debug/Release.
 Двери/кровати: [данные](paired-paint-2026-10-20.json), [логи](paired-paint-2026-10-20-raw.zip), [0140](../docs/decisions/0140-paired-paint-placement.md); по 253+80 Debug/Release, 9+17 ASan.
 Вода: [данные](paint-water-2026-10-20.json), [логи](paint-water-2026-10-20-raw.zip), [0141](../docs/decisions/0141-retain-water-in-paint.md); по 260+88 Debug/Release, 16+47 ASan.

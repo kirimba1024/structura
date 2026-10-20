@@ -1,0 +1,166 @@
+{
+  "scenario": "Seven terrestrial double plants: both explicit halves, section boundary, exact Paint Preview/Apply/Undo/Redo/Save in 3700/3837/3955",
+  "limits": "Headless file and editor verification; support, water/age-specific plants and game ticks remain open",
+  "runs": [
+    {
+      "command": "test Voxel PairedPlacementDocumentTests PairedPlacementWorldTests WaterPlacementWorldTests SurfacePlacementWorkflowTests WaterPlacementWorkflowTests PreparedEditWorkflowTests save",
+      "pid": 71557,
+      "source_sha256": "00fef7544dcee908eaa491b0cff435e1e0cd16e985e23f4e1a26e1ace6e039a9",
+      "sources_unchanged": true,
+      "status": "failed",
+      "directory": "build/dev/runs/20261020T185203.489790Z-1631a3",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 71566,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 94,
+            "passedTests": 94,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 72088,
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 42,
+            "passedTests": 41,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 38,
+                "testIdentifierString": "SurfacePlacementWorkflowTests/testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfacePlacementWorkflowTests/testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory",
+                "testName": "testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Voxel PairedPlacementDocumentTests PairedPlacementWorldTests WaterPlacementWorldTests SurfacePlacementWorkflowTests WaterPlacementWorkflowTests PreparedEditWorkflowTests save",
+      "pid": 72300,
+      "source_sha256": "6b0ffef9b223dde7a772f45f475a2a6ccde3af0ab958404e1dd75a7e8162ead9",
+      "sources_unchanged": true,
+      "status": "passed",
+      "directory": "build/dev/runs/20261020T185325.000396Z-6c1887",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 72313,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 94,
+            "passedTests": 94,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 72422,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 42,
+            "passedTests": 42,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Voxel PairedPlacementDocumentTests PairedPlacementWorldTests WaterPlacementWorldTests SurfacePlacementWorkflowTests WaterPlacementWorkflowTests PreparedEditWorkflowTests save --configuration Release",
+      "pid": 72505,
+      "source_sha256": "6b0ffef9b223dde7a772f45f475a2a6ccde3af0ab958404e1dd75a7e8162ead9",
+      "sources_unchanged": true,
+      "status": "passed",
+      "directory": "build/dev/runs/20261020T185407.880758Z-b3de42",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 72514,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 94,
+            "passedTests": 94,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 73183,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 42,
+            "passedTests": 42,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PairedPlacementTests PairedPlacementDocumentTests PairedPlacementWorldTests SurfacePlacementWorkflowTests PreparedEditWorkflowTests --asan",
+      "pid": 73593,
+      "source_sha256": "6b0ffef9b223dde7a772f45f475a2a6ccde3af0ab958404e1dd75a7e8162ead9",
+      "sources_unchanged": true,
+      "status": "passed",
+      "directory": "build/dev/runs/20261020T185924.444551Z-4a8a40",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 73602,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 74605,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "observations": [
+    "Initial UI test retained a refused door preview before trying a flower. The test now cancels between independent attempts; production code did not change."
+  ]
+}

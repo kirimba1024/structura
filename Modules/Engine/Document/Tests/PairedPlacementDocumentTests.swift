@@ -95,31 +95,33 @@ final class PairedPlacementDocumentTests: XCTestCase {
         }
     }
 
-    func testFilteredUpperHalfAndChangedPartnerInvalidateTheWholeDoor() async throws {
+    func testFilteredUpperHalfAndChangedPartnerInvalidateTheWholePair() async throws {
         let first = try column(point.column)
-        let document = document([point.column: first])
-        var filtered = try edit("oak_door")
-        filtered.predicate = .height(15...15)
-        do {
-            _ = try await document.edit([filtered], label: "Paint door", id: UUID())
-            XCTFail("Applied a door whose upper half was excluded")
-        } catch { XCTAssertTrue(error.localizedDescription.contains("both halves")) }
-        let before = await document.status()
-        XCTAssertFalse(before.canUndo)
-        let full = try edit("oak_door")
-        let prepared = try await document.prepareEdit([full], label: "Paint door")
-        let upper = BlockPosition(x: 15, y: 16, z: 1)
-        _ = try await document.fill(BlockSelection(upper, upper), with: try BlockCatalog.resolve("stone"), id: UUID())
-        let stale = try await document.apply(prepared.edit, id: UUID())
-        XCTAssertNil(stale)
-        do {
-            _ = try await document.edit([full], label: "Paint door", id: UUID())
-            XCTFail("Overwrote the occupied upper half")
-        } catch {}
-        let history = await document.history()
-        XCTAssertEqual(history.entries.count, 1)
-        let untouched = try await document.column(point.column)
-        XCTAssertNil(untouched?.sections[0])
-        XCTAssertEqual(untouched?.sections[1]?.state(15, 0, 1).name, "minecraft:stone")
+        for identifier in ["oak_door", "sunflower", "pitcher_plant"] {
+            let document = document([point.column: first])
+            var filtered = try edit(identifier)
+            filtered.predicate = .height(15...15)
+            do {
+                _ = try await document.edit([filtered], label: "Paint pair", id: UUID())
+                XCTFail("Applied a pair whose upper half was excluded")
+            } catch { XCTAssertTrue(error.localizedDescription.contains("both halves")) }
+            let before = await document.status()
+            XCTAssertFalse(before.canUndo)
+            let full = try edit(identifier)
+            let prepared = try await document.prepareEdit([full], label: "Paint pair")
+            let upper = BlockPosition(x: 15, y: 16, z: 1)
+            _ = try await document.fill(BlockSelection(upper, upper), with: try BlockCatalog.resolve("stone"), id: UUID())
+            let stale = try await document.apply(prepared.edit, id: UUID())
+            XCTAssertNil(stale)
+            do {
+                _ = try await document.edit([full], label: "Paint pair", id: UUID())
+                XCTFail("Overwrote the occupied upper half")
+            } catch {}
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            let untouched = try await document.column(point.column)
+            XCTAssertNil(untouched?.sections[0])
+            XCTAssertEqual(untouched?.sections[1]?.state(15, 0, 1).name, "minecraft:stone")
+        }
     }
 }
