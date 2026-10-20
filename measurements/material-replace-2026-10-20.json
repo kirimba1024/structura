@@ -1,0 +1,396 @@
+{
+  "date": "2026-10-20",
+  "scope": "Material Replace in the editor; no game simulation or relighting",
+  "source_sha256": "bb0f6cef4bc8f656c3b433b3b9a4f2d78665b82a66acb4294ab6133eba67ca31",
+  "verified_data_versions": [
+    3700,
+    3837,
+    3955
+  ],
+  "supported_block_data": [
+    "minecraft:sign",
+    "minecraft:hanging_sign",
+    "minecraft:shulker_box",
+    "minecraft:banner"
+  ],
+  "acceptance": [
+    "All compatible properties, including persistent/distance, with explicit target overrides",
+    "Palette and per-cell paths agree; source blocks, filters and negative coordinates stay exact",
+    "Typed block data and foreign fields survive without conversion",
+    "Unsupported schema, type, damaged data and quarantine refuse the entire edit",
+    "Exact prepared preview is accepted once; Undo/Redo and Save preserve the original contents",
+    "Three versions and three Save checkpoints checked by an independent Python NBT reader",
+    "Mixed-version refusal keeps document revision, history and disk files unchanged"
+  ],
+  "runs": {
+    "Debug": {
+      "report": "build/dev/runs/20261020T172744.014656Z-bb89f7/run.json",
+      "command": "test Formats Voxel Document WorldFiles editing save contracts UserConvenienceTests EditProposalTests BrushPreviewWorkflowTests PreparedEditWorkflowTests PasteWorkflowTests InterfaceTests",
+      "pid": 51519,
+      "status": "passed",
+      "seconds": 169.888,
+      "source_sha256": "bb0f6cef4bc8f656c3b433b3b9a4f2d78665b82a66acb4294ab6133eba67ca31",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.LatestProfileContractTests|DocumentTests|DocumentTests\\.DocumentPortTests|FormatsTests|VoxelTests|WorldFilesTests|WorldFilesTests\\.EditSequenceContractTests|WorldFilesTests\\.PlayerStorageTests|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T172744.014656Z-bb89f7/package-tests.log",
+          "pid": 51528,
+          "seconds": 65.865,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 285,
+            "passedTests": 285,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261020T172744.014656Z-bb89f7/world-contracts"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T172744.014656Z-bb89f7/world-contracts.log",
+          "pid": 51935,
+          "seconds": 1.73,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T172744.014656Z-bb89f7/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T172744.014656Z-bb89f7/tests.log",
+          "pid": 51967,
+          "seconds": 102.113,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 118,
+            "passedTests": 118,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "Release": {
+      "report": "build/dev/runs/20261020T173047.562452Z-018e40/run.json",
+      "command": "test Formats Voxel Document WorldFiles editing save contracts UserConvenienceTests EditProposalTests BrushPreviewWorkflowTests PreparedEditWorkflowTests PasteWorkflowTests InterfaceTests --configuration Release",
+      "pid": 52153,
+      "status": "passed",
+      "seconds": 377.71,
+      "source_sha256": "bb0f6cef4bc8f656c3b433b3b9a4f2d78665b82a66acb4294ab6133eba67ca31",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DataEditingTests\\.LatestProfileContractTests|DocumentTests|DocumentTests\\.DocumentPortTests|FormatsTests|VoxelTests|WorldFilesTests|WorldFilesTests\\.EditSequenceContractTests|WorldFilesTests\\.PlayerStorageTests|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T173047.562452Z-018e40/package-tests.log",
+          "pid": 52162,
+          "seconds": 111.37,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 285,
+            "passedTests": 285,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261020T173047.562452Z-018e40/world-contracts"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T173047.562452Z-018e40/world-contracts.log",
+          "pid": 52745,
+          "seconds": 1.581,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T173047.562452Z-018e40/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T173047.562452Z-018e40/tests.log",
+          "pid": 52773,
+          "seconds": 264.482,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 118,
+            "passedTests": 118,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "ASan-targeted": {
+      "report": "build/dev/runs/20261020T173717.154698Z-5b7eab/run.json",
+      "command": "test MaterialStateReplacementTests MaterialFillTests MaterialReplaceWorldTests UserConvenienceTests EditProposalTests PreparedEditWorkflowTests --asan",
+      "pid": 53435,
+      "status": "passed",
+      "seconds": 77.455,
+      "source_sha256": "bb0f6cef4bc8f656c3b433b3b9a4f2d78665b82a66acb4294ab6133eba67ca31",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.MaterialStateReplacementTests|VoxelTests\\.MaterialFillTests|WorldFilesTests\\.MaterialReplaceWorldTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T173717.154698Z-5b7eab/package-tests.log",
+          "pid": 53444,
+          "seconds": 32.138,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T173717.154698Z-5b7eab/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T173717.154698Z-5b7eab/tests.log",
+          "pid": 54230,
+          "seconds": 45.087,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  },
+  "offscreen": {
+    "report": "build/dev/runs/20261020T172331.922262Z-abd56c/run.json",
+    "environment": {
+      "STRUCTURA_INTERFACE_SNAPSHOTS": "<PROJECT>/build/reviews/material-replace-2026-10-20/ui",
+      "TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS": "<PROJECT>/build/reviews/material-replace-2026-10-20/ui"
+    },
+    "ui_source_files_unchanged_at_final_acceptance": [
+      "Modules/Features/Editing/Composition/EditingPanel.swift",
+      "Modules/Features/Editing/Sources/EditingMaterialModel.swift",
+      "Modules/Features/Editing/Sources/EditingSession.swift",
+      "Modules/UI/DataUI/AGENTS.md",
+      "Modules/UI/DataUI/Sources/CatalogPreview.swift",
+      "Modules/UI/DataUI/Sources/FormatSavePanel.swift",
+      "Modules/UI/DataUI/Sources/InventoryGridPanel.swift",
+      "Modules/UI/DataUI/Sources/InventoryItemIcon.swift",
+      "Modules/UI/DataUI/Sources/InventoryPanel.swift",
+      "Modules/UI/DataUI/Sources/InventoryWorkspace.swift",
+      "Modules/UI/DataUI/Sources/MaterialChoices.swift",
+      "Modules/UI/DataUI/Sources/NBTFieldSession.swift",
+      "Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift",
+      "Modules/UI/DataUI/Sources/NBTTreePanel.swift",
+      "Modules/UI/DataUI/Sources/PositionCoordinates.swift",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift",
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift",
+      "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift",
+      "Modules/UI/DataUI/Sources/ResourcePicker.swift",
+      "Modules/UI/DataUI/Sources/ResourceRecipeCard.swift",
+      "Modules/UI/DataUI/Sources/ResourceSuggestions.swift",
+      "Modules/UI/DataUI/Sources/RotationValuesPanel.swift",
+      "Modules/UI/DataUI/Sources/ToolPreferences.swift",
+      "Modules/UI/PixelUI/AGENTS.md",
+      "Modules/UI/PixelUI/Sources/Appearance.swift",
+      "Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift",
+      "Modules/UI/PixelUI/Sources/DialogPresenter.swift",
+      "Modules/UI/PixelUI/Sources/HoverHint.swift",
+      "Modules/UI/PixelUI/Sources/IconActionButton.swift",
+      "Modules/UI/PixelUI/Sources/Monocraft.ttf",
+      "Modules/UI/PixelUI/Sources/OFL.txt",
+      "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift",
+      "Modules/UI/PixelUI/Sources/PixelTextRenderer.swift",
+      "Modules/UI/PixelUI/Sources/PixelUI.swift",
+      "Modules/UI/PixelUI/Sources/ToolIcon.swift"
+    ],
+    "reviewed_images_sha256": {
+      "build/reviews/material-replace-2026-10-20/ui/replace-material.png": "d8219da8d4ec252d1ca21bc6fb5ab5974bcda3a6a0d7058c274d310b41a49570",
+      "build/reviews/material-replace-2026-10-20/ui/replace-all-states.png": "131dfcb26f6b625a9677151ca0d01a3cc289edd7a27ebc059f2e47ee7d124a08"
+    },
+    "limitations": "Offscreen layout only; no live mouse, trackpad, focus or accessibility acceptance"
+  },
+  "earlier_attempts": {
+    "20261020T171753.701879Z-74e890": "Compiler cache access denied before compilation",
+    "20261020T171817.880854Z-04112c": "Test fixture string literal corrected",
+    "20261020T171857.419130Z-f20bbd": "Test-only access to prepared command corrected",
+    "20261020T172008.250900Z-ef3fca": "Independent reader lacked Modified UTF-8 support",
+    "20261020T172155.297060Z-8a2667": "UI fixture palette needed canonical compaction; package checks passed"
+  },
+  "limits": [
+    "Exact state remains the initial mode; Material is chosen explicitly",
+    "No mixtures, clipboard payload or hollow fill in Material mode",
+    "Other block-data families and unknown schemas are refused",
+    "New leaves placed by Paint and Minecraft 1.21.1 server ticks remain open",
+    "No new targets, schedulers, persistent caches, dependencies or game-update simulator"
+  ],
+  "archive": "measurements/material-replace-2026-10-20-raw.zip",
+  "archive_sha256": "431de20237191ca051e58e76a819993ab7c92bd8f9c141859676e99c9f73030a",
+  "quick": {
+    "report": "build/dev/runs/20261020T174108.384711Z-7c4a1b/run.json",
+    "command": "check --quick",
+    "pid": 54664,
+    "status": "passed",
+    "source_sha256": "bb0f6cef4bc8f656c3b433b3b9a4f2d78665b82a66acb4294ab6133eba67ca31",
+    "sources_unchanged": true
+  }
+}

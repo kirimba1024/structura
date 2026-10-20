@@ -31,6 +31,17 @@ package enum BlockFill {
         if let clipboard = edit.clipboard,clipboard.dataVersion != column.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
         }
+        let registry: JavaBlockRegistry.Schema?
+        if let target = edit.materialReplacement {
+            guard target.name == edit.state.name,edit.clipboard == nil,edit.pattern == nil,edit.shape != .hollow,edit.changesBlocks else {
+                throw WorldError.invalid("Material replacement uses one target block without a mixture, clipboard or hollow fill")
+            }
+            let verified = try blockRegistry ?? JavaBlockRegistry.schema(dataVersion: column.dataVersion)
+            guard verified.dataVersion == column.dataVersion,verified.definitions != nil else {
+                throw WorldError.invalid("Material replacement needs verified block properties for DataVersion \(column.dataVersion)")
+            }
+            registry = verified
+        } else { registry = blockRegistry }
         guard edit.changesBlocks else { return [] }
         let selection = edit.selection,address = column.address
         let x0 = max(0,selection.lower.x-address.x*16),x1 = min(15,selection.upper.x-address.x*16)
@@ -40,6 +51,13 @@ package enum BlockFill {
         let existingSections = Dictionary(grouping: column.blockEntities,by: { $0.position.section }).mapValues {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position,$0) })
         }
+        let records = edit.materialReplacement == nil ? [] : (column.quarantined ?? []).filter {
+            $0.folder == "region" && $0.path.last != "Entities"
+        }
+        if edit.materialReplacement != nil,records.contains(where: { $0.blockPosition == nil }) {
+            throw WorldError.invalid("A quarantined block record has an unknown position. Review it in Issues before replacing materials in this chunk")
+        }
+        let protected = edit.materialReplacement == nil ? Set<BlockPosition>() : Set(records.compactMap(\.blockPosition))
         var changes: [SectionEdit] = []
         let acceptsEveryState: Bool
         if case .any = edit.predicate { acceptsEveryState = edit.matching == nil }
@@ -54,14 +72,15 @@ package enum BlockFill {
             let pasted = pastedSections[sy] ?? [:],existing = existingSections[sy] ?? [:]
             let y0 = max(0,selection.lower.y-sy*16),y1 = min(15,selection.upper.y-sy*16)
             if wholeSections && y0 == 0 && y1 == 15 {
-                if let change = try replacingPalette(in: base,edit: edit,objects: existing,registry: blockRegistry) { changes.append(change) }
+                if let change = try replacingPalette(in: base,edit: edit,objects: existing,registry: registry,protected: protected) { changes.append(change) }
                 continue
             }
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()
             var matches: [Bool?] = stateOnly ? Array(repeating: nil,count: base.palette.count) : []
             var lookup = Dictionary(palette.enumerated().map { ($0.element,UInt16($0.offset)) },uniquingKeysWith: { first,_ in first })
-            var validated = blockRegistry == nil ? [] : Array(repeating: false,count: palette.count)
+            var validated = registry == nil ? [] : Array(repeating: false,count: palette.count)
             var preserved = Set<SIMD2<UInt16>>()
+            var materialStates: [UInt16: BlockState] = [:]
             for y in y0...y1 { for z in z0...z1 { for x in x0...x1 {
                 let i = x+z*16+y*256
                 let id = Int(indices[i]),old = palette[id]
@@ -81,6 +100,12 @@ package enum BlockFill {
                 if let clipboard = edit.clipboard {
                     guard let copied = clipboard.state(local),copied.name != "minecraft:structure_void",edit.includeAir || !copied.isAir else { continue }
                     state = copied
+                } else if edit.materialReplacement != nil {
+                    if let cached = materialStates[UInt16(id)] { state = cached }
+                    else {
+                        state = try replacement(of: old,edit: edit,registry: registry)
+                        materialStates[UInt16(id)] = state
+                    }
                 } else {
                     state = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection,thickness: edit.thickness)
                         ? BlockState.air : edit.pattern?.state(at: p,in: selection) ?? edit.state
@@ -90,9 +115,9 @@ package enum BlockFill {
                 if let existing = lookup[state] { target = existing }
                 else {
                     target = UInt16(palette.count); lookup[state] = target; palette.append(state)
-                    if blockRegistry != nil { validated.append(false) }
+                    if registry != nil { validated.append(false) }
                 }
-                if let registry = blockRegistry,!validated[Int(target)] {
+                if let registry,!validated[Int(target)] {
                     let transition = SIMD2(UInt16(id),target)
                     if !preserved.contains(transition) {
                         if registry.restriction(state) == nil { validated[Int(target)] = true }
@@ -112,16 +137,14 @@ package enum BlockFill {
                 if remap[old] == nil { remap[old] = UInt16(compact.count); compact.append(palette[Int(old)]) }
                 indices[i] = remap[old]!
             }
-            let removed = existing.values.filter { changed.contains($0.position.index) }.map(\.position)
-            let additions = pasted.values.filter { changed.contains($0.position.index) }
-            changes.append(SectionEdit(page: SectionPage(y: sy,palette: compact,indices: indices),changedCells: changed,
-                removedObjects: removed,addedObjects: additions))
+            changes.append(try sectionEdit(page: SectionPage(y: sy,palette: compact,indices: indices),from: base,changed: changed,
+                objects: existing,pasted: pasted,materialVersion: edit.materialReplacement.map { _ in column.dataVersion },protected: protected))
         }
         return changes
     }
 
     private static func replacingPalette(in base: SectionPage,edit: RegionEdit,objects: [BlockPosition: BlockEntity],
-                                         registry: JavaBlockRegistry.Schema?) throws -> SectionEdit? {
+                                         registry: JavaBlockRegistry.Schema?,protected: Set<BlockPosition>) throws -> SectionEdit? {
         var targets = [UInt16?](repeating: nil,count: base.palette.count)
         var replaces = [Bool](repeating: false,count: base.palette.count)
         var palette: [BlockState] = [],lookup: [BlockState: UInt16] = [:]
@@ -131,9 +154,10 @@ package enum BlockFill {
             if let cached = targets[source] { target = cached }
             else {
                 let old = base.palette[source]
-                let replace = old != edit.state && (edit.matching == nil || edit.matching == old) &&
+                let matches = (edit.materialReplacement != nil || old != edit.state) && (edit.matching == nil || edit.matching == old) &&
                     edit.predicate.matches(old,at: .zero,object: nil)
-                let state = replace ? edit.state : old
+                let state = matches ? try replacement(of: old,edit: edit,registry: registry) : old
+                let replace = state != old
                 if replace,let reason = registry?.restriction(state,preserving: old) { throw WorldError.invalid(reason) }
                 if let existing = lookup[state] { target = existing }
                 else {
@@ -147,7 +171,31 @@ package enum BlockFill {
         }
         guard !changed.isEmpty else { return nil }
         let page = SectionPage(y: base.y,palette: palette,indices: indices.map(SectionIndices.init) ?? base.indices)
-        return SectionEdit(page: page,changedCells: changed,
-            removedObjects: objects.values.filter { changed.contains($0.position.index) }.map(\.position),addedObjects: [])
+        return try sectionEdit(page: page,from: base,changed: changed,objects: objects,pasted: [:],
+            materialVersion: edit.materialReplacement == nil ? nil : registry?.dataVersion,protected: protected)
+    }
+
+    private static func replacement(of source: BlockState,edit: RegionEdit,registry: JavaBlockRegistry.Schema?) throws -> BlockState {
+        guard let target = edit.materialReplacement else { return edit.state }
+        guard let registry else { throw WorldError.invalid("Material replacement needs verified block properties") }
+        return try registry.replacingMaterial(of: source,with: target)
+    }
+
+    private static func sectionEdit(page: SectionPage,from base: SectionPage,changed: Set<Int>,objects: [BlockPosition: BlockEntity],
+                                    pasted: [BlockPosition: BlockEntity],materialVersion: Int?,protected: Set<BlockPosition>) throws -> SectionEdit {
+        let removed = objects.values.filter { changed.contains($0.position.index) }
+        let additions: [BlockEntity]
+        if let materialVersion {
+            guard !protected.contains(where: { $0.section == page.y && changed.contains($0.index) }) else {
+                throw WorldError.invalid("A quarantined block record is inside the replacement. Review it in Issues before replacing its material")
+            }
+            for object in removed {
+                let index = object.position.index
+                try MaterialBlockEntity.validate(object,from: base.palette[Int(base.indices[index])],
+                    to: page.palette[Int(page.indices[index])],dataVersion: materialVersion)
+            }
+            additions = removed
+        } else { additions = pasted.values.filter { changed.contains($0.position.index) } }
+        return SectionEdit(page: page,changedCells: changed,removedObjects: removed.map(\.position),addedObjects: additions)
     }
 }

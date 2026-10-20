@@ -85,6 +85,12 @@ class IndependentWorldContractTests(unittest.TestCase):
         self.assertEqual(contracts.decode(literal), {"s": (2, 300), "f": (5, bytes.fromhex("80000000")),
             "n": (5, bytes.fromhex("7fc01234"))})
 
+    def test_literal_modified_utf8_keeps_null_and_supplementary_characters(self):
+        literal = bytes.fromhex("0a000008000173000941c080eda0bcedbcbf00")
+        self.assertEqual(contracts.decode(literal), {"s": (8, "A\0🌿")})
+        with self.assertRaises(UnicodeDecodeError):
+            contracts.decode(bytes.fromhex("0a0000080001730003eda08000"))
+
     def test_existing_output_is_refused_without_changing_its_files(self):
         before = contracts.fingerprints(self.source)
         result = subprocess.run([sys.executable, "-B", contracts.__file__, "--oracle", sys.executable, "--output", str(self.source)],

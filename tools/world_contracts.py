@@ -20,6 +20,11 @@ CASES = [(version, compression) for version in [3465, 3955] for compression in [
 
 
 class ExactNBTReader(_package.NBTReader):
+    def string(self):
+        data = self.take(self.number("H")).replace(b"\xc0\x80", b"\0")
+        text = data.decode("utf-8", errors="surrogatepass")
+        return text.encode("utf-16-be", errors="surrogatepass").decode("utf-16-be")
+
     def payload(self, tag):
         if tag in (5, 6):
             return self.take(4 if tag == 5 else 8)

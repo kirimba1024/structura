@@ -1,6 +1,6 @@
 import AppKit
 import CoreText
-import Document
+@testable import Document
 import Editing
 import Formats
 import Inspection
@@ -16,6 +16,48 @@ import XCTest
 @testable import Shell
 
 @MainActor final class UserConvenienceTests: XCTestCase {
+    func testMaterialReplacePreservesPropertiesInTheExactPreviewAndOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),document = editing.document
+        let states = try (0..<20).map { i in
+            try BlockCatalog.resolve("oak_leaves[distance=\(i%7+1),persistent=\(i%2 == 0 ? "true" : "false"),waterlogged=true]")
+        }
+        let value = try BlockClipboard(dataVersion: 3955,size: SIMD3(20,1,1),palette: states,indices: (0..<20).map(UInt32.init),objects: []).compactingPalette()
+        let selection = value.selection(at: .init(x: 1,y: 1,z: 1))
+        _ = try await document.edit([RegionEdit(selection: selection,state: .air,clipboard: value)],label: "Leaves",id: UUID())
+        await editing.refreshStatus()
+        editing.select(selection)
+        editing.materialModel.replaceIdentifier = "oak_leaves"
+        editing.materialModel.blockIdentifier = "spruce_leaves"
+        editing.materialModel.replaceMatch = .material
+        editing.propose(erase: false,replace: true)
+        await editing.previewWork.wait()
+        let prepared = try XCTUnwrap(editing.presentedPreview?.edit,editing.previewDetail)
+        let original = try await document.readSelection(selection)
+        for i in 0..<20 { XCTAssertEqual(original.state(.init(x: i,y: 0,z: 0)),states[i]) }
+        if case .edit(let request,_,_) = editing.preview {
+            XCTAssertEqual(request.materialReplacement,try BlockState(identifier: "spruce_leaves"))
+        } else { XCTFail("Missing material replacement") }
+        try await snapshot(EditingPanel(editing: editing,session: fixture.session).frame(width: 320),size: CGSize(width: 320,height: 650),name: "replace-material")
+        editing.apply(); await editing.waitForAction()
+        let accepted = try await document.readSelection(selection),history = await document.history()
+        XCTAssertEqual(history.entries.count,2)
+        XCTAssertEqual(history.entries.last?.commandID,prepared.command.identifier)
+        XCTAssertEqual(history.entries.last?.label,"Replace")
+        for i in 0..<20 {
+            XCTAssertEqual(accepted.state(.init(x: i,y: 0,z: 0))?.name,"minecraft:spruce_leaves")
+            XCTAssertEqual(accepted.state(.init(x: i,y: 0,z: 0))?.properties,states[i].properties)
+        }
+        editing.undo(); await editing.waitForAction()
+        let restored = try await document.readSelection(selection)
+        for i in 0..<20 { XCTAssertEqual(restored.state(.init(x: i,y: 0,z: 0)),states[i]) }
+        editing.redo(); await editing.waitForAction()
+        let redone = try await document.readSelection(selection)
+        XCTAssertEqual(redone.palette,accepted.palette); XCTAssertEqual(redone.indices,accepted.indices)
+        await fixture.session.shutdown()
+    }
+
     func testFailedFirstOpenShowsItsReasonAndRetryReopensTheSameFile() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let broken = fixture.root.appendingPathComponent("broken.nbt"),session = fixture.session

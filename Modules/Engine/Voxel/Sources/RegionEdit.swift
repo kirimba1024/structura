@@ -5,6 +5,7 @@ package struct RegionEdit: Sendable {
     package let selection: BlockSelection
     package let state: BlockState
     package var matching: BlockState? = nil
+    package var materialReplacement: BlockState? = nil
     package var shape: SelectionShape = .box
     package var clipboard: BlockClipboard? = nil
     package var predicate: BlockPredicate = .any

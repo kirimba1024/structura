@@ -309,11 +309,14 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
                 if materialModel.replaceMatch == .exactState { edit.matching = match }
                 else { edit.predicate = .all([edit.predicate,.name(match.name)]) }
+                if materialModel.replaceMatch == .material {
+                    edit.materialReplacement = try BlockState(identifier: materialModel.editInput.identifier)
+                }
             }
             edit.shape = selectionModel.shape
             edit.cells = selectedCells
             edit.thickness = selectionModel.thickness
-            let proposal = EditProposal.edit(edit)
+            let proposal = EditProposal.edit(edit,label: replace ? "Replace" : nil)
             _ = try proposal.validatedEdits()
             placement.stopStamping()
             preview = proposal

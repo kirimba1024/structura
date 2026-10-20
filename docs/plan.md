@@ -2,13 +2,13 @@
 
 Единственная очередь — этот файл; [подробные условия](codex-plan-2026-10-11.md) читаются по пункту.
 Глобальные приоритеты — [целостный план](research/structura-improvement-plan-2026-10-14.md) и [полный UX/UI-аудит 20.10](research/structura-product-ux-audit-2026-10-20.md), [сверка Клода и следующий порядок](research/structura-ux-followup-2026-10-20.md); новые возможности остаются предложениями.
-Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md), [Save/NBT audit:F1–F4](decisions/0128-save-receipts-and-palette-preservation.md), [native palette F5](decisions/0132-native-edited-palette-metadata.md), [подписи действий, контраст и руководство](decisions/0131-readable-selection-actions.md), [согласованные Save/Paste/Workshop/контекст 0133–0137](research/structura-ux-followup-2026-10-20.md).
+Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md), [Save/NBT audit:F1–F4](decisions/0128-save-receipts-and-palette-preservation.md), [native palette F5](decisions/0132-native-edited-palette-metadata.md), [подписи действий, контраст и руководство](decisions/0131-readable-selection-actions.md), [Save/Paste/Workshop/контекст 0133–0137](research/structura-ux-followup-2026-10-20.md), [Material Replace в редакторе](decisions/0138-material-replacement.md).
 Доказательства — коммиты, build/dev/runs и [замеры](../measurements/README.md).
 ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — [исследование](research/structura-performance-2026-10-11.md).
 
 ## Ближайшие блоки
 
-1. UX/целостность: Material Replace сохраняет все совместимые свойства, включая листву, и typed NBT — [U8](codex-plan-2026-10-11.md#uxu8-заменить-материал-сохранив-форму-постройки), [сверка с игрой и проверки](research/structura-game-semantics-2026-10-20.md); Exact по умолчанию этого не решает.
+1. UX/целостность: определить постановку новой листвы Paint; игровая приёмка Material Replace 1.21.1 — [U8](codex-plan-2026-10-11.md#uxu8-заменить-материал-сохранив-форму-постройки), [сверка с игрой и проверки](research/structura-game-semantics-2026-10-20.md). Перенос свойств/NBT в редакторе — 0138.
    Далее пары блоков → вода → свет → соединения → мобы; навигация/камера/координаты — [следующий UX-порядок](research/structura-ux-followup-2026-10-20.md). Один конечный блок за раз; 0094 действует.
 2. Document/Voxel/Preview: маску кисти разложить по колонкам/секциям один раз — [A2](codex-plan-2026-10-11.md#a2-маска-кисти); палитровая замена без перепаковки,
    статус документа, Copy/Paste и отмена Copy — [A7–A9](codex-plan-2026-10-11.md#a7-статус-документа-без-повторного-обхода); остаточная JSON-кодировка/цена Apply — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов), [0021](decisions/0021-prepared-edits-and-local-freshness.md).

@@ -63,10 +63,12 @@ struct EditingPanel: View {
                 Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
                     .buttonStyle(PixelButtonStyle()).frame(width: 128)
             }.disabled(editing.busy || editing.preview != nil)
-            PixelPicker(title: "Match",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
+            PixelPicker(title: "Replace mode",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
                 .disabled(editing.busy || editing.preview != nil)
-                .hoverHint("Replacement matching\nExact state matches the specified saved state. All states matches the block type in every orientation. Replacements use the target state and its defaults.")
-            PanelNote("Replacement uses the target state and its defaults. Source properties are not preserved.")
+                .hoverHint("Replacement mode\nExact state matches one saved state. All states matches every state of the source block. Material also preserves compatible properties and supported block data; explicit target properties take priority.")
+            PanelNote(editing.materialModel.replaceMatch == .material
+                ? "Preserves compatible properties and supported sign, shulker and banner data. Explicit target properties take priority."
+                : "Replacement uses the target state and its defaults. Source properties and block data are not preserved.")
             DisclosureGroup("Block state…") {
                 Button("Pick selected block") { editing.sampleBlock() }.hoverHint("Use the block at corner A; the middle button picks the block under the pointer")
                 HStack {

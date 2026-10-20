@@ -22,7 +22,7 @@ struct MaterialEditInput: Equatable, Sendable {
 }
 
 package enum ReplaceMatchMode: String,CaseIterable {
-    case allStates = "All states",exactState = "Exact state"
+    case exactState = "Exact state",allStates = "All states",material = "Material"
 }
 
 @Observable @MainActor  package final class EditingMaterialModel {

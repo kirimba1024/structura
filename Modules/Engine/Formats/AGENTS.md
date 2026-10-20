@@ -21,6 +21,7 @@ Tests/Fixtures; expected не перегенерируется при сборк
 JavaBlockRegistry.Schema валидирует новые свойства для подтверждённых 3700/3837/3955;
 те же определения используются в JavaTranslation.upgrade, включая waterlogged.
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
+Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Formats`; тесты — `./dev test Formats`.

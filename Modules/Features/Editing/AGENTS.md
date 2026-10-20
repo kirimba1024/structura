@@ -7,6 +7,7 @@ Sources компилируется Editing; Composition рядом компил�
 Путь первого Save выбирает Shell; Editing получает URL и проверяет источник перед записью.
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.
 Поздний выбор сверяется с clipboard/выделением; принятая запись завершается после retirement.
+Replace mode добавляет явный Material; исходный target сохраняет явные свойства до defaults, Exact state остаётся начальным режимом.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Editing`; тесты — `./dev test editing`.

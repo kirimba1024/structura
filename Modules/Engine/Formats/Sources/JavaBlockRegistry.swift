@@ -8,6 +8,26 @@ package enum JavaBlockRegistry {
         package let names: Set<String>
         package let definitions: [String: BlockCatalog.Definition]?
 
+        package func replacingMaterial(of source: BlockState,with target: BlockState) throws -> BlockState {
+            guard let original = definitions?[source.name],let destination = definitions?[target.name] else {
+                throw WorldError.invalid("Material replacement needs verified block properties for DataVersion \(dataVersion). Use Exact state for an explicit replacement")
+            }
+            for (key,value) in source.properties where original.properties[key]?.contains(value) != true {
+                throw WorldError.invalid("Cannot preserve unknown source property \(source.name)[\(key)=\(value)]")
+            }
+            var properties = destination.defaults
+            for (key,value) in original.defaults.merging(source.properties,uniquingKeysWith: { _,saved in saved }) {
+                if destination.properties[key]?.contains(value) == true { properties[key] = value }
+            }
+            for (key,value) in target.properties {
+                guard destination.properties[key]?.contains(value) == true else {
+                    throw WorldError.invalid("Invalid material property \(target.name)[\(key)=\(value)] for DataVersion \(dataVersion)")
+                }
+                properties[key] = value
+            }
+            return BlockState(name: target.name,properties: properties)
+        }
+
         package func restriction(_ state: BlockState,preserving previous: BlockState? = nil) -> String? {
             let identifier = ResourceIdentifier(state.name)
             guard identifier.namespace == "minecraft" else { return nil }
