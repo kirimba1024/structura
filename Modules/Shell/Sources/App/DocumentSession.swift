@@ -138,6 +138,7 @@ struct DocumentOpenFailure {
     var options: LaunchOptions { application.options }
     let preferences: WorkspacePreferences
     var isWorkshop: Bool { application.document !== self }
+    private var ownsSharedContext: Bool { !isWorkshop || workshop.editor === self }
     var applicationRoot: DocumentSession { application.document ?? self }
     var exit: ApplicationExit { application.exit }
     var workshop: StructureWorkshop { application.workshop }
@@ -209,7 +210,7 @@ struct DocumentOpenFailure {
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
         opening?.cancel()
-        individual.cancel()
+        if ownsSharedContext { individual.cancel() }
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
         let ticket = generation,retirement = retirement
@@ -263,7 +264,7 @@ struct DocumentOpenFailure {
                 prepared = workspace
                 try await workspace.connect(clipboard: clipboard)
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
-                individual.cancel()
+                if ownsSharedContext { individual.cancel() }
                 _ = retireDocument()
                 self.maps = maps
                 self.workspace = workspace
@@ -944,7 +945,8 @@ struct DocumentOpenFailure {
         guard !stopped else { return }
         stopped = true
         generation += 1
-        individual.cancel()
+        if ownsSharedContext { individual.cancel(); catalog.stop() }
+        if !isWorkshop { workshop.opening?.cancelOpening() }
         dialogs.cancel()
         releaseInput()
         opening?.cancel()
@@ -958,7 +960,6 @@ struct DocumentOpenFailure {
         environment.connect(nil)
         framing.cancel()
         diagnostics.cancel()
-        catalog.stop()
     }
 
     func confirmClose() async -> Bool {
@@ -1009,7 +1010,7 @@ struct DocumentOpenFailure {
 
     func shutdown(drainRendering: Bool = true) async {
         isolationDemand.cancel()
-        issues.stopObservingWorkspace()
+        if ownsSharedContext { issues.stopObservingWorkspace() }
         destination = .scene
         maps.shown = false
         stop()

@@ -8,12 +8,13 @@ struct LoadingStatusBar: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now,by: 0.2)) { _ in
+            let opening = session.workshop.opening ?? session
             let savingProgress = session.editing?.statusModel.saveProgress?.snapshot
             let saving = savingProgress?.outcome == nil && savingProgress != nil
             let terrain = session.editing?.isolation == nil ? session.terrainLoading?.snapshot : nil
             let isolating = session.editing?.isolationWork.running == true
-            let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : isolating ? nil : terrain
-            let active = saving || session.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
+            let progress = saving ? savingProgress : opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
+            let active = saving || opening.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
             let failed = session.openingFailure != nil
             let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
@@ -37,9 +38,9 @@ struct LoadingStatusBar: View {
                 .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
                     ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
-                        Text(saving ? "Saving" : session.status).font(Appearance.body)
+                        Text(saving ? "Saving" : opening.status).font(Appearance.body)
                         Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
-                        Text(session.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        Text(opening.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         if let progress {
                             Text(progress.step.title).font(Appearance.note)
                             if let total = progress.step.total { Text("\(progress.step.completed) / \(total)").font(Appearance.note) }
@@ -49,7 +50,7 @@ struct LoadingStatusBar: View {
                             }
                         }
                         HStack {
-                            Button("Cancel opening") { session.cancelOpening() }.disabled(session.openingStage == nil)
+                            Button("Cancel opening") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
                             Button("Retry terrain") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
                         }
                     }.padding(12)

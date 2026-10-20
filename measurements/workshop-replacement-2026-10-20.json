@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "scenario": "Replacing a structure workshop preserves the prior document until its successor is ready and close is confirmed.",
+  "decision": "docs/decisions/0135-workshop-replacement.md",
+  "baseline_evidence": {
+    "kind": "source_review",
+    "files": "before/ inside raw_archive",
+    "finding": "Previous confirmClose and shutdown ran before successor open could fail. No separate pre-fix runtime reproduction was run."
+  },
+  "scenarios": [
+    "failed reading preserves dirty draft, preview, selection and camera without a discard prompt",
+    "failed creation write preserves the draft",
+    "Cancel confirmation retires only the successor",
+    "task cancellation ignores a late discard response",
+    "Cancel actual file reading rejects late completion",
+    "parent shutdown cancels the successor",
+    "successful replacement confirms after preparation and then retires the old scene",
+    "return to parent during file reading cancels pending adoption",
+    "return to parent during confirmation rejects late discard and adoption"
+  ],
+  "limitations": [
+    "Headless/offscreen verification; no live mouse, focus or native sheet acceptance.",
+    "Functional regression evidence, not a performance comparison."
+  ],
+  "web_basis": [
+    "https://developer.apple.com/design/human-interface-guidelines/design-principles",
+    "https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/open.2.html"
+  ],
+  "status": "passed",
+  "source_files": {
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "6ac4c58a68c07d2f0b147af87ae1f052ab89b7e873d7c20eb986b8c53b01c99b",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "f442f56cf3fd041d6fdb0101a3373ee6ea96b8bd8b674688c079fa1c3728d977",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "3c9bb68088dc98b1c9072e984f4eaa488312eb2d71fd1ffa93b8381cadff9f4e",
+    "Modules/Shell/Tests/WorkshopReplacementTests.swift": "d2f558bede37e3885d7537e21b904d085f5e2acdfab8ab9bdd4b9bcdee2d3756",
+    "docs/decisions/0135-workshop-replacement.md": "e1e2e4d7fc933e02e69c1bbd6c8c9a4097aaff3c817ad4baa7a5e1da2c637212"
+  },
+  "verification": [
+    {
+      "configuration": "Debug",
+      "run": "build/dev/runs/20261020T142500.409777Z-3a2c48/run.json",
+      "command": "test ApplicationExitTests BlockRotationWorkflowTests ClipboardLifetimeTests CommandAvailabilityTests CurrentPlacementTests DocumentHistoryTests DocumentTests EditProposalTests EditorFeedbackTests FirstSaveWorkflowTests IndividualWorkflowTests InteractionWorkflowTests InterfaceTests OpeningTests PasteWorkflowTests PendingInventorySaveTests QueuedSaveTests SaveResponsivenessTests SaveRetryTests SaveTests SceneEditingRegressionTests StampPlacementTests UserConvenienceTests UserJourneyTests WindowDialogsTests WorkshopReplacementTests WorkspaceNavigationTests",
+      "pid": 37092,
+      "status": "passed",
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "sources_unchanged": true,
+      "workshop_passed": 9,
+      "hosted_passed": 233,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 37101,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142500.409777Z-3a2c48/tests.log"
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "run": "build/dev/runs/20261020T142852.158003Z-dadbb0/run.json",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --configuration Release",
+      "pid": 37681,
+      "status": "passed",
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "sources_unchanged": true,
+      "workshop_passed": 9,
+      "hosted_passed": 233,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 37690,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/package-tests.log"
+        },
+        {
+          "name": "world-contracts",
+          "pid": 38189,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/world-contracts.log"
+        },
+        {
+          "name": "tests",
+          "pid": 38219,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/tests.log"
+        }
+      ]
+    },
+    {
+      "configuration": "ASan",
+      "run": "build/dev/runs/20261020T143752.005577Z-6b57fa/run.json",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --asan",
+      "pid": 38992,
+      "status": "passed",
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "sources_unchanged": true,
+      "workshop_passed": 9,
+      "hosted_passed": 234,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 39001,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/package-tests.log"
+        },
+        {
+          "name": "world-contracts",
+          "pid": 39787,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/world-contracts.log"
+        },
+        {
+          "name": "tests",
+          "pid": 39820,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/tests.log"
+        }
+      ]
+    }
+  ],
+  "raw_archive": {
+    "path": "measurements/workshop-replacement-2026-10-20-raw.zip",
+    "sha256": "e876c03886b2f8b2fc5288ae4f89dcf1014f4bb9eeba7a4411f9c8f088a7fc7b",
+    "bytes": 394514,
+    "entries": 66
+  },
+  "shared_source_delta": {
+    "paths": [
+      "Modules/Features/Editing/Sources/EditingSession.swift",
+      "Modules/Shell/Tests/PasteWorkflowTests.swift"
+    ],
+    "reason": "A virtual stamp must retain explicit Ignore air and Filter options after clipboard adoption.",
+    "verification": [
+      {
+        "configuration": "Debug",
+        "run": "build/dev/runs/20261020T143544.992541Z-86e9d6/run.json",
+        "pid": 38771,
+        "status": "passed",
+        "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+        "sources_unchanged": true,
+        "passed_tests": 20
+      },
+      {
+        "configuration": "Release",
+        "run": "build/dev/runs/20261020T143614.793378Z-cefa92/run.json",
+        "pid": 38860,
+        "status": "passed",
+        "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+        "sources_unchanged": true,
+        "passed_tests": 20
+      }
+    ],
+    "workshop_files_unchanged": true
+  },
+  "recorded_utc": "2026-10-20T14:49:04.254574+00:00"
+}

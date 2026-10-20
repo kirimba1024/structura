@@ -15,6 +15,7 @@ import Observation
     var editor: DocumentSession? { application?.document?.workshopDocument }
     var active = false
     private(set) var busy = false
+    private(set) var opening: DocumentSession?
     private weak var application: AppSession?
     private var parent: DocumentSession? { application?.document }
     private let files = WorkPool(name: "Structure workspace",count: 1)
@@ -62,11 +63,12 @@ import Observation
     }
 
     func openForPlacement(_ file: URL) async throws {
-        let previous = editor
+        let previous = editor,target = parent?.editing
         try await replace(with: file)
         guard let child = editor,child !== previous else { return }
         await child.waitForOpening()
         guard editor === child else { throw CancellationError() }
+        guard parent?.editing === target else { throw CancellationError() }
         guard parent?.editing != nil else { return }
         guard child.editing != nil else {
             returnToDocument()
@@ -108,25 +110,50 @@ import Observation
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
-        let previous = editor,document = parent.editing
-        if let previous,!(await previous.confirmClose()) { return }
-        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
+        let previous = editor,previousEditing = previous?.editing,document = parent.editing
         if let write { try await files.run(write) }
-        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
-        await previous?.shutdown()
         guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
         let child = DocumentSession(options: parent.options, application: parent.application)
         child.dialogs.window = parent.dialogs.window
         child.inheritedEnvironment = parent.sceneEnvironment
         child.inheritedDimension = parent.sceneDimension
-        parent.workshopDocument = child
-        parent.individual.cancel()
-        parent.releaseInput()
-        active = true
+        opening = child
+        defer { opening = nil }
         child.open(file,preparedMaterials: parent.editing?.exportMaterials,newStructure: newStructure,preparedStructure: structure)
+        do {
+            await withTaskCancellationHandler {
+                await child.waitForOpening()
+            } onCancel: {
+                Task { @MainActor in child.cancelOpening() }
+            }
+            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,
+                  previous?.editing === previousEditing,!Task.isCancelled else { throw CancellationError() }
+            guard child.editing != nil else {
+                guard child.openingFailure != nil else { throw CancellationError() }
+                throw WorldError.invalid(child.details)
+            }
+            if let previous,!(await previous.confirmClose()) { throw CancellationError() }
+            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,
+                  previous?.editing === previousEditing,!Task.isCancelled else { throw CancellationError() }
+            parent.workshopDocument = child
+            opening = nil
+            parent.individual.cancel()
+            parent.releaseInput()
+            active = true
+            await previous?.shutdown()
+        } catch {
+            await child.shutdown()
+            if error is CancellationError { return }
+            throw error
+        }
     }
 
     func returnToDocument() {
+        if let pending = opening {
+            opening = nil
+            pending.cancelOpening()
+            editor?.dialogs.cancel()
+        }
         parent?.individual.cancel()
         editor?.releaseInput()
         active = false
