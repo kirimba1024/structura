@@ -14,13 +14,13 @@ struct NearbyObjectsPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 10) {
-            Text("Find nearby object").font(Appearance.title)
+            Text("Search").font(Appearance.title)
             ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true)
             PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
             HStack {
                 Button("Go to nearest") {
-                    if let point = search.result?.matches.first?.position { session.goToObject(point) }
-                }.disabled(search.running || search.result?.matches.isEmpty != false)
+                    if let match = search.result?.matches.first { Task { await session.goToSearchResult(match,editing: editing) } }
+                }.disabled(search.running || search.stale || search.result?.matches.isEmpty != false)
                 Spacer()
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }

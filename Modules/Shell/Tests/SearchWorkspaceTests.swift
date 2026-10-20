@@ -7,6 +7,26 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SearchWorkspaceTests: XCTestCase {
+    func testSearchNavigationRejectsAnOldResultBeforeMovingTheCamera() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.search.kind = .blocks; editing.search.text = "chest"
+        editing.search.find(selection: nil,cells: nil,center: session.camera.position)
+        await editing.search.waitUntilIdle()
+        let match = try XCTUnwrap(editing.search.chosen)
+        editing.search.documentChanged(revision: editing.documentRevision+1)
+        let original = session.camera.position
+        await session.goToSearchResult(match,editing: editing)
+        XCTAssertEqual(session.camera.position,original)
+        editing.search.find(selection: nil,cells: nil,center: session.camera.position)
+        await editing.search.waitUntilIdle()
+        await session.goToSearchResult(try XCTUnwrap(editing.search.chosen),editing: editing)
+        XCTAssertNotEqual(session.camera.position,original)
+        await session.shutdown()
+    }
+
     func testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -15,6 +35,7 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         editing.search.text = "chest"
         editing.search.kind = .blocks
+        editing.search.scope = .wholeWorld
         session.choosePointerTool(.paint)
         session.openSearch()
         XCTAssertEqual(session.toolWorkspace, .search)
@@ -31,6 +52,7 @@ import XCTest
         XCTAssertTrue(editing.search === search)
         XCTAssertEqual(editing.search.text, "chest")
         XCTAssertEqual(editing.search.kind, .blocks)
+        XCTAssertEqual(editing.search.scope, .wholeWorld)
         XCTAssertEqual(editing.search.result?.total, result.total)
         XCTAssertTrue(ObjectSearchKind.allCases.contains(.inventory))
         XCTAssertTrue(ObjectSearchKind.allCases.contains(.blockData))

@@ -1,13 +1,12 @@
 # Рабочая очередь Structura
 
 Единственная очередь — этот файл; [подробные условия](codex-plan-2026-10-11.md) читаются по пункту.
-Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md) и [перестройка](archive/2026-10-11/restructure-completed.md).
+Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md).
 Доказательства — коммиты, build/dev/runs и [замеры](../measurements/README.md).
 ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — [исследование](research/structura-performance-2026-10-11.md).
 
 ## Ближайшие блоки
 
-- Search Ф8: единая строка Nearby / Whole world, потоковый поиск без индекса с результатами по чанкам; сохранить прежние действия. Stop закрыт в [0117](decisions/0117-search-stop-and-partial-results.md).
 1. Ресурсы: физически cold чтение, первый GPU-кадр и пик памяти при Open;
    content reuse специальных NBT-моделей — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
 2. Document/Voxel/Preview: палитровая замена без перепаковки, остаточная JSON-кодировка

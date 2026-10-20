@@ -20,6 +20,24 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testWholeWorldSearchFitsTheNarrowInspector() async throws {
+        let fixture = try SaveWorldFixture(); defer { fixture.remove() }
+        let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955)])])
+        try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: fixture.world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",fixture.world.appendingPathComponent("logs").path]))
+        session.open(fixture.world,preparedMaterials: try TestResources.materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details),size = CGSize(width: 320,height: 650)
+        XCTAssertNil(editing.structure)
+        session.openSearch()
+        editing.search.scope = .wholeWorld; editing.search.kind = .blocks; editing.search.text = "chest"
+        editing.search.find(selection: nil,cells: nil,center: session.camera.position)
+        await editing.search.waitUntilIdle()
+        XCTAssertEqual(editing.search.result?.total,3,editing.search.status)
+        _ = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .search).frame(width: size.width,height: size.height),size: size,name: "search-whole-world-workspace")
+        await session.shutdown()
+    }
+
     func testSearchAndPlayerSupportFitTheSameNarrowInspector() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

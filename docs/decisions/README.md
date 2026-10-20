@@ -132,3 +132,4 @@
 | 0123 | [Подгонка рамки и дискретные повороты](0123-selection-handles-and-discrete-turns.md) | — |
 | 0124 | [Полезная локальная справка](0124-useful-resource-reference.md) | — |
 | 0125 | [Малые контролы отражают состояние](0125-small-controls-follow-state.md) | — |
+| 0126 | [Одна форма поиска поблизости и по миру](0126-whole-world-search.md) | — |

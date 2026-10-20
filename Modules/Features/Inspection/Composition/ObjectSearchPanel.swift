@@ -55,6 +55,17 @@ struct ObjectSearchPanel: View {
                             .hoverHint(kind.rawValue+"\nToggle this category. Other search categories stay selected.")
                     }
                 }
+                if editing.structure == nil {
+                    HStack(spacing: 4) {
+                        ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
+                            Button(scope.rawValue) { search.scope = scope }
+                                .buttonStyle(PixelButtonStyle(expands: true,selected: search.scope == scope))
+                        }
+                    }.disabled(search.inSelection)
+                    PanelNote(search.scope == .nearby
+                        ? "Search within 8 chunks of the camera."
+                        : "Search saved chunks in the current dimension. Stop keeps the results found so far.")
+                }
                 Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil)
                 PanelNote(search.status)
                 if search.kinds.contains(.inventory) {
@@ -155,16 +166,21 @@ struct ObjectSearchPanel: View {
     }
 
     private func go(_ match: ObjectMatch) {
-        Task {
-            guard session.editing === editing, await search.validate() else { return }
-            guard let playerID = match.playerID else {
-                session.closeTools(); session.goToObject(match.position); return
-            }
-            await session.players.loadIfNeeded()
-            guard session.editing === editing else { return }
-            let chosen = await session.players.choose(playerID)
-            guard chosen, session.editing === editing, await search.validate(), let player = session.players.selected else { return }
-            session.closeTools(); session.goToPlayer(player)
+        Task { await session.goToSearchResult(match,editing: editing) }
+    }
+}
+
+extension DocumentSession {
+    func goToSearchResult(_ match: ObjectMatch,editing: EditingSession) async {
+        let search = editing.search
+        guard self.editing === editing,await search.validate() else { return }
+        guard let playerID = match.playerID else {
+            closeTools(); goToObject(match.position); return
         }
+        await players.loadIfNeeded()
+        guard self.editing === editing else { return }
+        let chosen = await players.choose(playerID)
+        guard chosen,self.editing === editing,await search.validate(),let player = players.selected else { return }
+        closeTools(); goToPlayer(player)
     }
 }

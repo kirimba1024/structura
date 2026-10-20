@@ -4,10 +4,55 @@ import Document
 import Inspection
 import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 
 @MainActor final class SearchCancellationTests: XCTestCase {
+    func testWholeWorldStopKeepsPartialResultsAndRejectsLateChunksFromTheOldQuery() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let gate = SearchReadGate(holding: true),probe = SearchIssueProbe()
+        let document = WorldDocument(world: fixture.world,persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
+        let search = ObjectSearchSession(document: document)
+        search.issues = probe; search.scope = .wholeWorld
+        search.text = "stone"; search.kind = .blocks
+        search.find(selection: nil,cells: nil,center: .zero)
+        await gate.waitUntilHeld()
+        let activity = try XCTUnwrap(probe.started.first)
+        search.cancel()
+        XCTAssertEqual(search.result?.total,1)
+        XCTAssertTrue(search.status.hasPrefix("Stopped · partial"))
+        search.text = "diamond"; search.kind = .inventory
+        search.find(selection: nil,cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        await gate.release()
+        await probe.waitUntilEnded(activity)
+        XCTAssertEqual(search.result?.total,3)
+        XCTAssertEqual(search.result?.searchedColumns,3)
+        XCTAssertTrue(search.resultQuery.contains("diamond"))
+        XCTAssertFalse(search.status.contains("Stopped"))
+        XCTAssertTrue(search.result?.matches.allSatisfy { $0.item?.identity == "minecraft:diamond" } == true)
+    }
+
+    func testWholeWorldReportsAnUnreadableRegionAndContinuesAfterAnUnreadableChunk() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        try Data([1]).write(to: fixture.world.appendingPathComponent("region/r.2.0.mca"))
+        let gate = SearchReadGate(holding: false,broken: 1),probe = SearchIssueProbe()
+        let document = WorldDocument(world: fixture.world,persistence: DocumentPersistence.world(fixture.world)) { try await gate.read($0) }
+        let search = ObjectSearchSession(document: document)
+        search.issues = probe; search.scope = .wholeWorld; search.text = "stone"; search.kind = .blocks
+        search.find(selection: nil,cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertEqual(search.result?.total,2)
+        XCTAssertEqual(search.result?.unavailableColumns,1)
+        XCTAssertTrue(search.status.contains("1 chunk unreadable"),search.status)
+        XCTAssertTrue(search.status.contains("1 region unreadable"),search.status)
+        XCTAssertTrue(probe.messages.contains { $0.contains("r.2.0.mca") && $0.contains("Truncated region header") })
+        XCTAssertTrue(probe.messages.contains { $0.contains("chunk 1, 0") && $0.contains("Broken zlib payload") })
+    }
+
     func testStopKeepsPartialResultsAndLateReadCannotReplaceANewerQuery() async throws {
         let gate = SearchReadGate(holding: true)
         let probe = SearchIssueProbe()

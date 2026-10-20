@@ -4,6 +4,11 @@ import Document
 import WorldModel
 import Foundation
 
+package enum ObjectSearchScope: String, CaseIterable, Sendable {
+    case nearby = "Nearby"
+    case wholeWorld = "Whole world"
+}
+
 package enum ObjectSearchKind: String, CaseIterable, Sendable {
     case all = "All objects"
     case creatures = "Creatures"

@@ -19,15 +19,18 @@ import Combine
         set { kinds = newValue == .all ? Set(ObjectSearchKind.selectable) : [newValue] }
     }
     @Published  package var inSelection = false
+    @Published package var scope = ObjectSearchScope.nearby
     @Published  package var includesPlayers = false
     @Published  package var chosen: ObjectMatch?
     @Published  package private(set) var result: ObjectSearchResult?
     @Published  package private(set) var page = 0
-    @Published  package private(set) var status = "Find blocks, entities or players by name, ID or UUID. World blocks and entities are searched within 8 chunks of the camera."
+    @Published  package private(set) var status = "Find blocks, entities or players by name, ID or UUID. Choose Nearby or Whole world to set the search area."
     @Published  package private(set) var running = false
     @Published  package private(set) var stale = false
     @Published  package private(set) var resultQuery = ""
     private var unavailableProfiles = 0
+    private var unavailableRegions = 0
+    private var checkedColumns = 0
     private var partial = ObjectSearchResult()
     private var nextProgress = ContinuousClock.now
     private var revision: UInt64 = 0
@@ -53,11 +56,11 @@ import Combine
 
     package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,dimension: String? = nil,documentRevision: UInt64? = nil) {
         let playersWorld = kinds.contains(.players) || kinds.contains(.inventory) && includesPlayers ? playersWorld : nil
-        let request = Request(text: text,kinds: kinds,includesPlayerItems: includesPlayers,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
+        let request = Request(text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = kinds.count == ObjectSearchKind.selectable.count ? ObjectSearchKind.all.rawValue : ObjectSearchKind.selectable.filter(kinds.contains).map(\.rawValue).joined(separator: " + ")
         resultQuery = title + " · " + (query.isEmpty ? "all names" : "“"+query+"”")
-        result = ObjectSearchResult(); page = 0; chosen = nil; stale = false; unavailableProfiles = 0
+        result = ObjectSearchResult(); page = 0; chosen = nil; stale = false; unavailableProfiles = 0; unavailableRegions = 0; checkedColumns = 0
         partial = ObjectSearchResult(); nextProgress = .now
         running = true; status = "Searching · "+resultQuery
         let activity = issues?.beginActivity(command: "Find",screen: "Objects",revision: documentRevision)
@@ -71,6 +74,7 @@ import Combine
         let text: String
         let kinds: Set<ObjectSearchKind>
         let includesPlayerItems: Bool
+        let scope: ObjectSearchScope
         let region: BlockSelection?
         let cells: Set<BlockPosition>?
         let center: SIMD3<Double>
@@ -85,11 +89,22 @@ import Combine
             guard request.text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
             let bounds = await document.bounds
             let profilesOnly = request.kinds == [.players]
-            let (columns,scope) = profilesOnly ? ([], "in saved player profiles") : try Self.scope(region: request.region,bounds: bounds,center: request.center)
             let revision = await document.revision
             guard work.accepts(ticket) else { return }
             self.revision = revision
-            try await findColumns(columns,request: request,ticket: ticket,issues: issues)
+            let scope: String
+            if profilesOnly { scope = "in saved player profiles" }
+            else if request.scope == .wholeWorld,request.region == nil,bounds == nil {
+                scope = "in the current dimension"
+                guard let backing = await document.persistence,backing.isWorld else {
+                    throw WorldError.invalid("Whole world search needs an open Java world")
+                }
+                try await findWorld(backing.url,request: request,ticket: ticket,issues: issues)
+            } else {
+                let (columns,description) = try Self.localScope(region: request.region,bounds: bounds,center: request.center)
+                scope = description
+                try await findColumns(columns,progress: "of \(columns.count.formatted()) chunks",request: request,ticket: ticket,issues: issues)
+            }
             try await findProfiles(request,ticket: ticket,issues: issues)
             let currentRevision = await document.revision
             guard work.accepts(ticket) else { return }
@@ -111,8 +126,29 @@ import Combine
         }
     }
 
-    private func findColumns(_ columns: [ColumnAddress],request: Request,ticket: LatestTask.Ticket,issues: (any IssueSink)?) async throws {
-        for (index,address) in columns.enumerated() {
+    private func findWorld(_ world: URL,request: Request,ticket: LatestTask.Ticket,issues: (any IssueSink)?) async throws {
+        let regions = try await pool.runCancellable { check in try AnvilReader(world: world).regionFiles(check: check) }
+        var created = Set(await document.snapshot().created.keys)
+        for (index,region) in regions.enumerated() {
+            try Task.checkCancellation()
+            let columns: [ColumnAddress]
+            do { columns = try await pool.runCancellable { check in try region.columns(check: check) } }
+            catch is CancellationError { throw CancellationError() }
+            catch {
+                guard work.accepts(ticket) else { throw CancellationError() }
+                unavailableRegions += 1
+                issues?.report("Find · "+FileReadIssue(file: region.file,message: error.localizedDescription).description)
+                continue
+            }
+            created.subtract(columns)
+            try await findColumns(columns,progress: "chunks checked · \((index+1).formatted()) / \(regions.count.formatted()) regions",
+                request: request,ticket: ticket,issues: issues)
+        }
+        try await findColumns(created.sorted(),progress: "chunks checked",request: request,ticket: ticket,issues: issues)
+    }
+
+    private func findColumns(_ columns: [ColumnAddress],progress: String,request: Request,ticket: LatestTask.Ticket,issues: (any IssueSink)?) async throws {
+        for address in columns {
             try Task.checkCancellation()
             do {
                 if let column = try await document.column(address) {
@@ -129,7 +165,8 @@ import Combine
                 issues?.report("Find · chunk \(address.x), \(address.z): "+error.localizedDescription)
             }
             guard work.accepts(ticket) else { throw CancellationError() }
-            if publish() { status = "Searching · "+resultQuery+"\n\((index+1).formatted()) / \(columns.count.formatted()) chunks checked" }
+            checkedColumns += 1
+            if publish() { status = "Searching · "+resultQuery+"\n\(checkedColumns.formatted()) "+progress }
         }
     }
 
@@ -189,7 +226,7 @@ import Combine
         return result
     }
 
-    private static func scope(region: BlockSelection?,bounds: BlockSelection?,center: SIMD3<Double>) throws -> ([ColumnAddress],String) {
+    private static func localScope(region: BlockSelection?,bounds: BlockSelection?,center: SIMD3<Double>) throws -> ([ColumnAddress],String) {
         func limited(_ area: BlockSelection) throws -> [ColumnAddress] {
             let width = area.upper.column.x-area.lower.column.x+1,depth = area.upper.column.z-area.lower.column.z+1
             guard width <= 33,depth <= 33 else { throw WorldError.invalid("Choose a smaller area: search covers up to 33 × 33 chunks") }
@@ -233,6 +270,7 @@ import Combine
         if found.total > 0 { text += " · double-click to go there" }
         if found.unavailableColumns > 0 { text += " · \(found.unavailableColumns.formatted()) \(found.unavailableColumns == 1 ? "chunk" : "chunks") unreadable · see Issues" }
         if unavailableProfiles > 0 { text += " · \(unavailableProfiles.formatted()) player \(unavailableProfiles == 1 ? "profile" : "profiles") unreadable · see Issues" }
+        if unavailableRegions > 0 { text += " · \(unavailableRegions.formatted()) \(unavailableRegions == 1 ? "region" : "regions") unreadable · see Issues" }
         return text
     }
 }
