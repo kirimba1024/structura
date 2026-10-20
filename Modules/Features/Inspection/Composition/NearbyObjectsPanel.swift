@@ -19,8 +19,11 @@ struct NearbyObjectsPanel: View {
             PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
             HStack {
                 Button("Go to nearest") {
-                    if let match = search.result?.matches.first { Task { await session.goToSearchResult(match,editing: editing) } }
-                }.disabled(search.running || search.stale || search.result?.matches.isEmpty != false)
+                    if let match = search.result?.matches.first {
+                        let generation = search.generation
+                        Task { await session.goToSearchResult(match,editing: editing,generation: generation) }
+                    }
+                }.disabled(search.stale || search.result?.matches.isEmpty != false)
                 Spacer()
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }

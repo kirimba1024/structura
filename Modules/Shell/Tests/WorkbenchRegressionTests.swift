@@ -97,7 +97,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertTrue(editing.statusModel.canRedo)
         let menu = ApplicationMenu(session: session)
         let history = try XCTUnwrap(menu.root.item(withTitle: "History")?.submenu)
-        let original = try [XCTUnwrap(history.item(withTitle: "Undo")),XCTUnwrap(history.item(withTitle: "Redo"))]
+        let original = try [XCTUnwrap(history.item(withTitle: EditorCommand.undo.title(in: session))),XCTUnwrap(history.item(withTitle: EditorCommand.redo.title(in: session)))]
         for item in original {
             let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
             XCTAssertTrue(validation.validateMenuItem(item))

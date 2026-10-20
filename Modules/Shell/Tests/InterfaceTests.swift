@@ -20,6 +20,28 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testScopedSaveAndCombinedDraftReviewFitWithoutAWindow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let player = try PlayerSaveScenario(nested: false,rich: true); defer { player.remove() }
+        session.players.world = player.world
+        await session.players.loadIfNeeded(); await session.players.choose(player.player.id)
+        session.players.text = try SNBT.encode(player.updated)
+        for x in 1...3 {
+            _ = editing.objectModel.drafts.install(.block(.init(x: x,y: 0,z: 0)),revision: editing.documentRevision,text: "{}",reload: false)
+            editing.objectModel.drafts.blockText = "{Custom: \(x)}"
+        }
+        for compact in [false,true] {
+            let size = CGSize(width: compact ? ActionBar.compactWidth : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
+            _ = try await loadedLayout(ActionBar(editing: editing,session: session,compact: compact).hoverHints(),size: size,name: "save-scope-\(compact)")
+        }
+        _ = try await loadedLayout(PendingNBTDraftsPanel(session: session,drafts: editing.objectModel.drafts),size: CGSize(width: 560,height: 320),name: "review-objects-and-player")
+        XCTAssertEqual(editing.objectModel.drafts.dirtyCount,3)
+        XCTAssertEqual(session.players.dirtyCount,1)
+        await session.shutdown()
+    }
+
     func testWholeWorldSearchFitsTheNarrowInspector() async throws {
         let fixture = try SaveWorldFixture(); defer { fixture.remove() }
         let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955)])])

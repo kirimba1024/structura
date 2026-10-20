@@ -34,11 +34,7 @@ extension EditingSession {
         statusModel.saveProgress = progress
         do {
             let change = try await document.save(destination: target) { progress.update($0) }
-            if case .structure(let source)? = await document.persistence as? DocumentPersistence {
-                structure = source
-                isNewStructure = false
-                savedStructure?(source)
-            }
+            await adoptSavedStructure()
             await refreshStatus()
             statusModel.fileMessage = statusModel.isDirty ? "Saved; newer changes are still unsaved" : change.label
             if progress.finish(.completed) { issues?.loading(progress) }
@@ -47,10 +43,18 @@ extension EditingSession {
                 Task { await changed(change) }
             }
         } catch {
+            await adoptSavedStructure()
             await refreshStatus()
             if progress.finish(.failed) { issues?.loading(progress) }
             throw error
         }
+    }
+
+    private func adoptSavedStructure() async {
+        guard case .structure(let source)? = await document.persistence as? DocumentPersistence,source.isStored else { return }
+        structure = source
+        isNewStructure = false
+        savedStructure?(source)
     }
 
     package func validateSave() throws {

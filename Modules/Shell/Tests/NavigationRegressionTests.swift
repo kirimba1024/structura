@@ -50,7 +50,7 @@ final class NavigationRegressionTests: XCTestCase {
         await session.shutdown()
     }
 
-    @MainActor func testEscapeCancelsPreviewThenSelectionReturnsToLookAndOffersExitOnlyOnAnotherPress() async throws {
+    @MainActor func testEscapeCancelsPreviewAndSelectionWhileTabStaysWithForms() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -70,17 +70,17 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,1.1)))
         XCTAssertFalse(session.hasSelection)
         XCTAssertNil(session.sheet)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.2),editingText: true))
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.3,repeated: true),editingText: true))
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.4),editingText: true))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.2),editingText: true))
         XCTAssertFalse(session.input.prefersLook)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.3)))
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.4,repeated: true)))
+        XCTAssertTrue(session.input.prefersLook)
         viewport.keyDown(with: try event(ViewportKey.escape,1.5))
         XCTAssertTrue(session.input.prefersLook)
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try event(ViewportKey.escape,1.6))
-        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertNil(session.sheet)
         XCTAssertFalse(session.exit.closed)
         XCTAssertFalse(session.closing)
         await session.shutdown()
@@ -165,7 +165,7 @@ final class NavigationRegressionTests: XCTestCase {
         await session.shutdown()
     }
 
-    @MainActor func testRepeatedViewportEscapeOffersExitButKeyRepeatAndSlowPressesDoNot() async throws {
+    @MainActor func testRepeatedViewportEscapeKeepsTheDocumentOpen() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let session = fixture.session
         session.open(fixture.file,preparedMaterials: MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]))
@@ -184,14 +184,13 @@ final class NavigationRegressionTests: XCTestCase {
         viewport.keyDown(with: try escape(100.1,repeat: true))
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try escape(100.2))
-        XCTAssertEqual(session.sheet,.exit)
-        session.exit.continueEditing()
+        XCTAssertNil(session.sheet)
         for time in [101.0,102.0,103.0] { viewport.keyDown(with: try escape(time)); XCTAssertNil(session.sheet) }
         XCTAssertFalse(session.exit.closed)
         XCTAssertFalse(session.closing)
         XCTAssertTrue(session.input.prefersLook)
         viewport.keyDown(with: try escape(103.2))
-        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertNil(session.sheet)
         await session.shutdown()
     }
 
@@ -248,8 +247,8 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.3,repeated: true)))
         XCTAssertNil(session.sheet)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.4)))
-        XCTAssertEqual(session.sheet,.exit)
-        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
+        XCTAssertNil(session.sheet)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
         XCTAssertFalse(session.exit.closed)
         XCTAssertEqual(terminations,0)
         XCTAssertTrue(session.exit.hasUnsavedChanges)

@@ -22,6 +22,7 @@ import XCTest
         _ = try await fixture.document.fill(BlockSelection(second,second),with: vertical,id: UUID())
         fixture.editing.select(BlockSelection(first,second))
         fixture.editing.materialModel.replaceIdentifier = horizontal.identifier
+        fixture.editing.materialModel.replaceMatch = .exactState
         fixture.editing.materialModel.blockIdentifier = "glass"
         fixture.editing.propose(erase: false,replace: true)
         XCTAssertNotNil(fixture.editing.preview)

@@ -62,6 +62,34 @@ final class StructurePreservationTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: input),before)
     }
 
+    func testStrictConversionReportsPaletteFieldsAndNativeRoundTripPreservesTheirTypes() throws {
+        for alternate in [false,true] {
+            let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+            let input = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("converted.schem")
+            let native = folder.appendingPathComponent("native.nbt")
+            var root = try adding("CustomPalette",.long(9_007_199_254_740_993),to: structure(),at: [.key("palette"),.index(0)])
+            root = try adding("EmptyLongList",.list(type: 4,[]),to: root,at: [.key("palette"),.index(0)])
+            if alternate {
+                var fields = try SaveWorldFixture.fields(root)
+                fields["palettes"] = .list(type: 9,[try XCTUnwrap(fields["palette"]),try XCTUnwrap(fields["palette"])])
+                fields["palette"] = nil; root = .compound(fields)
+            }
+            try StructureFormat.writeRoot(root,to: input)
+            let before = try Data(contentsOf: input),existing = Data([1,2,3])
+            XCTAssertThrowsError(try StructureConversion.convert(input,to: output)) { XCTAssertTrue($0.localizedDescription.contains("Palette entry fields")) }
+            XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+            try existing.write(to: output)
+            XCTAssertThrowsError(try StructureConversion.convert(input,to: output))
+            XCTAssertEqual(try Data(contentsOf: output),existing)
+            let result = try StructureConversion.convert(input,to: output,strict: false)
+            XCTAssertTrue(result.warnings.contains { $0.contains("CustomPalette") && $0.contains("EmptyLongList") })
+            XCTAssertTrue(try StructureConversion.convert(input,to: native).warnings.isEmpty)
+            let restored = try StructureFormat.decode(Data(contentsOf: native),text: false)
+            XCTAssertEqual(restored[alternate ? "palettes" : "palette"],root[alternate ? "palettes" : "palette"])
+            XCTAssertEqual(try Data(contentsOf: input),before)
+        }
+    }
+
     func testNativeSaveKeepsEntityRecordMetadataWhenMovingAndGrowing() throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let input = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("moved.nbt")

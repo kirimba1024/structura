@@ -42,6 +42,33 @@ import XCTest
         catch { XCTAssertTrue(error is SaveInstallationFailure,error.localizedDescription) }
     }
 
+    func testFailedStructureSaveAdoptsTheInstalledSourceBeforeRetry() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("structure.nbt")
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: [])
+        try StructureFormat.write(value,to: file)
+        let source = try StructureSource(file: file),backing = DocumentPersistence.structure(source)
+        let document = WorldDocument(world: file,bounds: source.bounds,persistence: FailingStructureSaveBacking(backing: backing)) { try backing.source($0) }
+        let editing = EditingSession(document: document,structure: source) { _ in }
+        var adopted: [Data] = []
+        editing.savedStructure = { adopted.append($0.digest) }
+        _ = try await document.fill(BlockSelection(.zero,.zero),with: glass,id: UUID())
+        do { try await editing.saveAccepted(refreshView: false); XCTFail("Expected late structure save failure") }
+        catch { XCTAssertTrue(error is SaveInstallationFailure,error.localizedDescription) }
+        let installed = try StructureSource(file: file)
+        XCTAssertNotEqual(installed.digest,source.digest)
+        XCTAssertEqual(editing.structure?.digest,installed.digest)
+        XCTAssertEqual(adopted,[installed.digest])
+        XCTAssertTrue(editing.statusModel.isDirty)
+        XCTAssertEqual(editing.statusModel.savedFiles,[SavedFileChange(file: file)])
+        try await editing.saveAccepted(refreshView: false)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertEqual(try StructureFormat.read(file).state(.zero),glass)
+        await editing.finish()
+    }
+
     func testPartialSaveKeepsEditsAndUndoAndCanBeRetried() async throws {
         let (world,document) = try await fixture(); defer { try? FileManager.default.removeItem(at: world) }
         let editing = EditingSession(document: document) { _ in }
@@ -124,6 +151,24 @@ import XCTest
         _ = try await document.save()
         let saved = await document.status()
         XCTAssertFalse(saved.isDirty)
+    }
+}
+
+private struct FailingStructureSaveBacking: DocumentBacking {
+    let backing: DocumentPersistence
+    var url: URL { backing.url }
+    var isWorld: Bool { backing.isWorld }
+    var structureVersion: Int? { backing.structureVersion }
+    func source(_ address: ColumnAddress) throws -> DocumentSource? { try backing.source(address) }
+    func growthInfo() throws -> DocumentGrowthInfo { try backing.growthInfo() }
+    func editingHeight() throws -> WorldHeight? { try backing.editingHeight() }
+    func checkSources(_ expected: [ColumnAddress: Data]) throws { try backing.checkSources(expected) }
+    func prepare(view: DocumentView,sources: [ColumnAddress: Data],progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave {
+        let prepared = try XCTUnwrap(backing.prepare(view: view,sources: sources,progress: progress) as? DocumentWrite)
+        return DocumentWrite(backing: backing,writes: prepared.writes,lease: prepared.lease,savedBacking: prepared.savedBacking) { write in
+            try write.install()
+            throw WorldError.invalid("Injected synchronization failure after structure replacement")
+        }
     }
 }
 

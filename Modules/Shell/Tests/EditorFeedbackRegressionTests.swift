@@ -21,7 +21,7 @@ import XCTest
         let holding = Task { try await editing.files.run { started.fulfill(); gate.wait(); return true } }
         await fulfillment(of: [started],timeout: 5)
         session.choosePalette("minecraft:zombie",kind: .entity)
-        session.escapeWorkspace(at: 1)
+        session.escapeWorkspace()
         gate.signal(); _ = try await holding.value
         _ = try await editing.files.run { true }
         await Task.yield()

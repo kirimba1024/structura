@@ -59,10 +59,13 @@ struct EditingPanel: View {
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy)
             HStack(alignment: .top,spacing: 4) {
                 ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block")
-                    .hoverHint("Exact block state to replace with the Block selected above; omitted properties use Minecraft defaults")
+                    .hoverHint("Block to replace\nAll states matches every orientation and property value. Exact state uses the entered properties and Minecraft defaults for omitted ones.")
                 Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
                     .buttonStyle(PixelButtonStyle()).frame(width: 128)
             }.disabled(editing.busy || editing.preview != nil)
+            PixelPicker(title: "Match",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
+                .disabled(editing.busy || editing.preview != nil)
+                .hoverHint("Replacement matching\nAll states replaces this block type in every orientation. Exact state replaces only the specified saved state.")
             DisclosureGroup("Block state…") {
                 Button("Pick selected block") { editing.sampleBlock() }.hoverHint("Use the block at corner A; the middle button picks the block under the pointer")
                 HStack {

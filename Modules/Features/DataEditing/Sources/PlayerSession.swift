@@ -89,6 +89,9 @@ import Combine
         for task in Array(acceptedSaves.values) { _ = await task.value }
     }
     package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.count }
+    package var pendingProfiles: [PlayerData] {
+        drafts.keys.sorted().filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.compactMap { draftSource(for: $0) }
+    }
     package func draftText(for id: String) -> String? { drafts[id]?.text }
     package func draftSource(for id: String) -> PlayerData? {
         guard let draft = drafts[id] else { return nil }

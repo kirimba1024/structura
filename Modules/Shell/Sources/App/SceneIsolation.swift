@@ -18,7 +18,6 @@ extension DocumentSession {
         _ = cancelGhost()
         palettePlacement.cancel()
         editing?.isolation = nil
-        workspaceEscapeAt = nil
         if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument(); return }
         if !showsScene { showWorkspace(.scene) } else { focusScene?() }
     }

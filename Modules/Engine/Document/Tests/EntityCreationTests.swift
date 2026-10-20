@@ -9,6 +9,17 @@ import Document
 import XCTest
 
 final class EntityCreationTests: XCTestCase {
+    func testAttachedTemplatesKeepTheirPositionInsideTheClipboardCell() throws {
+        for version in [3955,4325] { for id in ["minecraft:painting","minecraft:item_frame","minecraft:glow_item_frame","minecraft:leash_knot"] {
+            let template = try IndividualTemplate.create(kind: .entity,identifier: id,dataVersion: version)
+            let value = try template.clipboard(),entity = try XCTUnwrap(value.entities?.first)
+            XCTAssertEqual(try EntityTree.block(entity),.zero,id)
+            XCTAssertEqual(try ObjectAnchors.ownPosition(in: entity,dataVersion: version),.zero,id)
+            let columns = try ClipboardColumns.build(value)
+            XCTAssertEqual(columns.values.flatMap(\.entities).first?.data,entity,id)
+        } }
+    }
+
     func testItemsUseDocumentVersionAndKeepCustomStackData() throws {
         let creation = EntityCreation(kind: .item,identifier: "mod:gem",count: 32,nbt: #"{CustomRoot:42L,Item:{components:{"mod:data":{value:7}},id:"wrong",Count:1b,Slot:4b}}"#)
         for version in [3700,3955] {

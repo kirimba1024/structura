@@ -19,10 +19,15 @@ package struct StructureSource: Sendable {
     package let paletteIndex: Int
 
     package init(file: URL,region: String? = nil,paletteIndex: Int = 0) throws {
-        self.region = region; self.paletteIndex = paletteIndex; isStored = true
         let bytes = try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Structure file exceeds 64 MiB")
-        self.file = file; digest = Data(SHA256.hash(data: bytes))
-        (root,blocks) = try StructureFormat.load(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
+        try self.init(file: file,data: bytes,region: region,paletteIndex: paletteIndex)
+    }
+
+    package init(file: URL,data: Data,region: String? = nil,paletteIndex: Int = 0) throws {
+        guard data.count <= IOLimits.structureBytes else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
+        self.region = region; self.paletteIndex = paletteIndex; isStored = true
+        self.file = file; digest = Data(SHA256.hash(data: data))
+        (root,blocks) = try StructureFormat.load(data,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
         clipboard = try StructureFormat.read(root,blocks: blocks,region: region,paletteIndex: paletteIndex)
         let origin: BlockPosition
         if case .ints(let stored)? = root["StructuraOrigin"],stored.count == 3 { origin = BlockPosition(x: Int(stored[0]),y: Int(stored[1]),z: Int(stored[2])) }

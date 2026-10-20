@@ -37,6 +37,13 @@ struct TerrainRequestGate {
     }
 }
 
+struct DocumentOpenFailure {
+    let id = UUID()
+    let name: String
+    let message: String
+    let retry: @MainActor () -> Void
+}
+
 @Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession? {
         didSet {
@@ -55,6 +62,7 @@ struct TerrainRequestGate {
     @ObservationIgnored var dataAcceptanceTask: Task<Void,Never>?
     private(set) var openingStage: String?
     private(set) var openingName = ""
+    private(set) var openingFailure: DocumentOpenFailure?
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
     private(set) var destination = WorkspaceDestination.scene
@@ -105,13 +113,14 @@ struct TerrainRequestGate {
     let framing = LatestTask()
     var framingMessage: String?
     var lightingShown = false
+    private(set) var sidePanelsShown = true
+    var scenePanelWidth: CGFloat { sidePanelsShown ? Appearance.panelWidth : 0 }
     var missingLightColumns = 0
     var paintCatalogShown = false
     var paletteTab = ScenePaletteTab.blocks
     let effectPlayback = EffectPlayback()
     var paletteShown = false
     let palettePlacement = LatestTask()
-    @ObservationIgnored var workspaceEscapeAt: TimeInterval?
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
@@ -140,6 +149,7 @@ struct TerrainRequestGate {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var documentGeneration: Int?
     @ObservationIgnored private var opening: Task<Void,Never>?
+    @ObservationIgnored private var retryingOpening: Task<Void,Never>?
     @ObservationIgnored private var retirement: Task<Void,Never>?
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
@@ -165,6 +175,33 @@ struct TerrainRequestGate {
         Task { if await confirmClose() { open(url) } }
     }
 
+    func retryOpening() {
+        guard let failure = openingFailure else { return }
+        retryingOpening = Task {
+            guard await confirmClose(),openingFailure?.id == failure.id else { return }
+            failure.retry()
+        }
+    }
+
+    func dismissOpeningFailure() { openingFailure = nil }
+
+    func toggleSidePanels() {
+        guard canNavigateWorkspace,!maps.shown else { return }
+        freezePointerInput()
+        sidePanelsShown.toggle()
+        if !sidePanelsShown { focusScene?() }
+        framing.cancel(); framingMessage = nil
+        updateMap(force: true)
+    }
+
+    func revealSidePanels() {
+        guard !sidePanelsShown else { return }
+        sidePanelsShown = true
+        updateMap(force: true)
+    }
+
+    func sceneControlBounds(_ bounds: CGRect) -> CGRect { bounds.insetBy(dx: scenePanelWidth+8,dy: 8) }
+
     func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false,preparedStructure: StructureSource? = nil) {
         guard !closing,!exit.busy else { return }
         dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
@@ -176,6 +213,7 @@ struct TerrainRequestGate {
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
         let ticket = generation,retirement = retirement
+        openingFailure = nil
         terrainLoading = nil
         status = "Reading world and textures…"; details = ""; progress = 0
         openingName = world.lastPathComponent
@@ -313,6 +351,9 @@ struct TerrainRequestGate {
                 guard ticket == generation,!closing else { return }
                 if loading.finish(.failed) { issues.loading(loading) }
                 status = "Unable to open world"; details = error.localizedDescription
+                openingFailure = DocumentOpenFailure(name: world.lastPathComponent,message: error.localizedDescription,retry: { [weak self] in
+                    self?.open(input,region: region,paletteIndex: paletteIndex,preparedMaterials: preparedMaterials,newStructure: newStructure,preparedStructure: preparedStructure)
+                })
                 issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
                 if let editing { editing.statusModel.fileMessage = "Unable to open \(world.lastPathComponent) · Still editing \(title.replacingOccurrences(of: " — Structura",with: ""))" }
                 if region == nil,world.pathExtension.lowercased() == "litematic" {
@@ -330,7 +371,7 @@ struct TerrainRequestGate {
         status = "Opening cancelled"; details = ""; progress = 0
     }
 
-    func waitForOpening() async { await opening?.value }
+    func waitForOpening() async { await retryingOpening?.value; await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
         isolationDemand.cancel()
@@ -593,7 +634,7 @@ struct TerrainRequestGate {
 
     func updateMap(force: Bool = false) {
         guard !closing else { return }
-        let sideVisible = !maps.shown
+        let sideVisible = sidePanelsShown && !maps.shown
         maps.update(position: camera.position,sideVisible: sideVisible,force: force)
     }
 
@@ -658,7 +699,6 @@ struct TerrainRequestGate {
         guard canNavigateWorkspace else { return }
         paletteShown = false
         if case .scene = destination {} else { palettePlacement.cancel() }
-        workspaceEscapeAt = nil
         if toolWorkspace == .individual {
             individual.cancel()
             if let player = scenePlayer.entity,scenePlayer.selected != nil { editing?.projections.showEntity(player) }
@@ -679,7 +719,7 @@ struct TerrainRequestGate {
             maps.update(position: camera.position,sideVisible: false)
             maps.shown = true
             maps.focus(projection)
-        case .tools,.data: break
+        case .tools,.data: revealSidePanels()
         }
     }
 
@@ -701,7 +741,7 @@ struct TerrainRequestGate {
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
         let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
-        let aspect = max(1,sceneViewportSize.width-Appearance.panelWidth*2)/max(1,sceneViewportSize.height)
+        let aspect = max(1,sceneViewportSize.width-scenePanelWidth*2)/max(1,sceneViewportSize.height)
         let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
         framingMessage = "Finding a clear view…"
         framing.start { [weak self,weak editing] ticket in
@@ -908,6 +948,7 @@ struct TerrainRequestGate {
         dialogs.cancel()
         releaseInput()
         opening?.cancel()
+        retryingOpening?.cancel()
         workspace?.stopAcceptingChanges()
         playerGeometry.cancel()
         playerData.cancel()

@@ -39,13 +39,15 @@ package final class DocumentWrite: PreparedDocumentSave {
     package let writes: [FileWrite]
     package let lease: SaveLease
     package let plan: WorldSavePlan?
+    package let savedBacking: DocumentPersistence?
     private let installFile: @Sendable (FileWrite) throws -> Void
     private let exchangeDirectory: @Sendable (DirectoryStage) throws -> Void
 
-    package init(backing: DocumentPersistence,writes: [FileWrite],lease: SaveLease,plan: WorldSavePlan? = nil,
+    package init(backing: DocumentPersistence,writes: [FileWrite],lease: SaveLease,plan: WorldSavePlan? = nil,savedBacking: DocumentPersistence? = nil,
          installFile: @escaping @Sendable (FileWrite) throws -> Void = { try $0.install() },
          exchangeDirectory: @escaping @Sendable (DirectoryStage) throws -> Void = { try $0.exchange() }) {
         self.backing = backing; self.writes = writes; self.lease = lease; self.plan = plan
+        self.savedBacking = savedBacking
         self.installFile = installFile
         self.exchangeDirectory = exchangeDirectory
     }
@@ -91,15 +93,19 @@ package final class DocumentWrite: PreparedDocumentSave {
             if let attempted,(try? attempted.wasInstalled()) == true {
                 installed.append(attempted)
             }
-            if let receipts,!installed.isEmpty {
-                throw SaveInstallationFailure(installation: SaveInstallation(backing: backing,sources: receipts.sources(after: installed),files: installed.map(\.savedChange)),cause: error)
+            if !installed.isEmpty {
+                let files = installed.map(\.savedChange)
+                let partial: SaveInstallation
+                if let receipts { partial = SaveInstallation(backing: backing,sources: receipts.sources(after: installed),files: files) }
+                else { partial = try installation(sources: sources,absentVersions: absentVersions,files: files) }
+                throw SaveInstallationFailure(installation: partial,cause: error)
             }
             throw error
         }
     }
 
     private func installation(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int],files: [SavedFileChange]) throws -> SaveInstallation {
-        let saved = try backing.reloaded()
+        let saved = try savedBacking ?? backing.reloaded()
         var updated: [ColumnAddress: Data] = [:]
         for address in sources.keys {
             if let source = try saved.source(address) { updated[address] = source.digest }

@@ -7,6 +7,58 @@ import WorldModel
 import XCTest
 
 final class WorldSavePreservationTests: XCTestCase {
+    func testSaveUndoRedoPreservesBlockStateContainerAndUnchangedPaletteMetadata() async throws {
+        for version in [3465,3955] {
+            let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }
+            var root = try SaveWorldFixture.fields(fixture.root()),sections = try XCTUnwrap(root["sections"]?.items)
+            var section = try SaveWorldFixture.fields(sections[0]),states = try SaveWorldFixture.fields(XCTUnwrap(section["block_states"]))
+            let codec = NBT.long(9_007_199_254_740_993),extra = NBT.list(type: 4,[])
+            states["mod:codec"] = codec
+            var palette = try XCTUnwrap(states["palette"]?.items),stone = try SaveWorldFixture.fields(palette[0])
+            stone["mod:palette"] = extra; palette[0] = .compound(stone)
+            states["palette"] = .list(type: 10,palette); section["block_states"] = .compound(states)
+            sections[0] = .compound(section); root["sections"] = .list(type: 10,sections)
+            try AnvilWriter.write([SaveWorldFixture.first:NBTWriter.encode(.compound(root))],to: fixture.world.appendingPathComponent("region"))
+            let document = fixture.document(),point = SaveWorldFixture.point
+            _ = try await document.fill(BlockSelection(point,point),with: SaveWorldFixture.glass,id: UUID())
+            for step in 0..<3 {
+                if step == 1 { _ = try await document.undo(id: UUID()) }
+                if step == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try fixture.root(),savedSections = try XCTUnwrap(saved["sections"]?.items)
+                let container = try XCTUnwrap(savedSections.first { $0["Y"]?.integer == 0 }?["block_states"])
+                XCTAssertEqual(container["mod:codec"],codec)
+                XCTAssertEqual(container["palette"]?.items.first { $0["Name"]?.text == "minecraft:stone" }?["mod:palette"],extra)
+                for key in ["block_states","biomes","test:section"] {
+                    XCTAssertEqual(savedSections.first { $0["Y"]?.integer == 1 }?[key],sections.first { $0["Y"]?.integer == 1 }?[key])
+                }
+                XCTAssertEqual(try fixture.root(SaveWorldFixture.second),fixture.original[SaveWorldFixture.second])
+                let reader = AnvilReader(world: fixture.world)
+                XCTAssertEqual(try reader.read(point.column)?.sections[0]?.state(1,1,1).name,step == 1 ? "minecraft:stone" : "minecraft:glass")
+                XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))),fixture.neighborPayload)
+            }
+        }
+    }
+
+    func testAmbiguousPaletteMetadataRefusesSaveBeforeInstallingFiles() async throws {
+        let fixture = try SaveWorldFixture(); defer { fixture.remove() }
+        var root = try SaveWorldFixture.fields(fixture.root()),sections = try XCTUnwrap(root["sections"]?.items)
+        var section = try SaveWorldFixture.fields(sections[0]),states = try SaveWorldFixture.fields(XCTUnwrap(section["block_states"]))
+        var palette = try XCTUnwrap(states["palette"]?.items),duplicate = try SaveWorldFixture.fields(palette[0])
+        duplicate["mod:ambiguous"] = .long(7); palette.append(.compound(duplicate))
+        states["palette"] = .list(type: 10,palette); section["block_states"] = .compound(states)
+        sections[0] = .compound(section); root["sections"] = .list(type: 10,sections)
+        try AnvilWriter.write([SaveWorldFixture.first:NBTWriter.encode(.compound(root))],to: fixture.world.appendingPathComponent("region"))
+        let file = fixture.world.appendingPathComponent("region/r.0.0.mca"),before = try Data(contentsOf: file)
+        let document = fixture.document(),point = SaveWorldFixture.point
+        _ = try await document.fill(BlockSelection(point,point),with: SaveWorldFixture.glass,id: UUID())
+        do { _ = try await document.save(); XCTFail("Accepted ambiguous palette metadata") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("ambiguous"),error.localizedDescription) }
+        XCTAssertEqual(try Data(contentsOf: file),before)
+        let files = await document.savedFiles,status = await document.status()
+        XCTAssertTrue(files.isEmpty); XCTAssertTrue(status.isDirty)
+    }
+
     func testWholeSectionReplaceSaveUndoRedoKeepsPackedCellsAndUntouchedNBT() async throws {
         for version in [3465,3955] {
             let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }

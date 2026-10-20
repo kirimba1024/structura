@@ -88,6 +88,7 @@ extension DocumentSession {
 
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
+        revealSidePanels()
         paintCatalogShown = tool == .paint
         editing.choosePointerTool(tool)
         showWorkspace(.scene)
@@ -99,6 +100,7 @@ extension DocumentSession {
 
     func showPlacementInScene() {
         guard let editing,editing.preview?.isPlacement == true || editing.isStamping else { return }
+        revealSidePanels()
         let follows = editing.placement.followsCursor
         if !showsScene { showWorkspace(.scene); editing.placement.followsCursor = follows }
         startSelecting()
@@ -109,37 +111,29 @@ extension DocumentSession {
         if looking { startLooking() } else { startSelecting() }
     }
 
-    func escapeWorkspace(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+    func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
-        if lightingShown { lightingShown = false; workspaceEscapeAt = nil; return }
-        if editing?.isolation != nil { showWorld(); workspaceEscapeAt = nil; return }
-        if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }
-        if palettePlacement.running { palettePlacement.cancel(); workspaceEscapeAt = nil; return }
-        if cancelGhost() { workspaceEscapeAt = nil; return }
+        if lightingShown { lightingShown = false; return }
+        if editing?.isolation != nil { showWorld(); return }
+        if paletteShown { paletteShown = false; return }
+        if palettePlacement.running { palettePlacement.cancel(); return }
+        if cancelGhost() { return }
         if paintCatalogShown || editing?.brushModel.pointerTool != .select {
-            choosePointerTool(.select); paintCatalogShown = false; workspaceEscapeAt = nil; return
+            choosePointerTool(.select); paintCatalogShown = false; return
         }
         switch destination {
-        case .data: workspaceEscapeAt = nil; closeDataEditor()
-        case .tools: workspaceEscapeAt = nil; closeTools()
-        case .map: workspaceEscapeAt = nil; toggleMap()
+        case .data: closeDataEditor()
+        case .tools: closeTools()
+        case .map: toggleMap()
         case .scene:
-            if editing?.focusRegion() == true { workspaceEscapeAt = nil; return }
-            if hasSelection { workspaceEscapeAt = nil; clearSelection(); return }
+            if editing?.focusRegion() == true { return }
+            if hasSelection { clearSelection(); return }
             entityDrag.cancel()
-            if let previous = workspaceEscapeAt,time >= previous,time-previous <= 0.6 {
-                workspaceEscapeAt = nil
-                if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument() }
-                else { exit.request() }
-            } else {
-                startLooking()
-                workspaceEscapeAt = time
-            }
+            startLooking()
         }
     }
 
     @discardableResult func returnToParentWorkspace() -> Bool {
-        workspaceEscapeAt = nil
         if workshop.activeEditor != nil { workshop.returnToDocument(); return true }
         switch destination {
         case .scene: return false

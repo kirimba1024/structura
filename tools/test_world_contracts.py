@@ -42,6 +42,21 @@ class IndependentWorldContractTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, r"example:root\.int"):
             contracts.verify(self.source, self.edited)
 
+    def test_missing_block_state_container_metadata_is_rejected(self):
+        self.rewrite(lambda root: root["sections"][1][1][0]["block_states"][1].pop("example:codec"))
+        with self.assertRaisesRegex(AssertionError, r"example:codec"):
+            contracts.verify(self.source, self.edited)
+
+    def test_missing_unchanged_palette_metadata_is_rejected(self):
+        self.rewrite(lambda root: root["sections"][1][1][0]["block_states"][1]["palette"][1][1][0].pop("example:palette"))
+        with self.assertRaisesRegex(AssertionError, r"palette.*NBT"):
+            contracts.verify(self.source, self.edited)
+
+    def test_palette_metadata_with_a_changed_nbt_type_is_rejected(self):
+        self.rewrite(lambda root: root["sections"][1][1][0]["block_states"][1]["palette"][1][1][0]["example:palette"][1].__setitem__("int", (4, 70000)))
+        with self.assertRaisesRegex(AssertionError, r"palette.*int"):
+            contracts.verify(self.source, self.edited)
+
     def test_a_neighboring_cell_changed_alongside_the_target_is_rejected(self):
         def mutate(root):
             words = root["sections"][1][1][0]["block_states"][1]["data"][1]

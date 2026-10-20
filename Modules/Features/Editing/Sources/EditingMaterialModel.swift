@@ -21,6 +21,10 @@ struct MaterialEditInput: Equatable, Sendable {
     }
 }
 
+package enum ReplaceMatchMode: String,CaseIterable {
+    case allStates = "All states",exactState = "Exact state"
+}
+
 @Observable @MainActor  package final class EditingMaterialModel {
     package init() {}
 
@@ -31,6 +35,7 @@ struct MaterialEditInput: Equatable, Sendable {
     package var analysisSummary = ""
     package var usedMaterials: [String] = []
     package var replaceIdentifier = defaultIdentifier
+    package var replaceMatch = ReplaceMatchMode.allStates
     package var filterExpression = ""
     package var mixture = ""
     package var mixtureSeed = 1

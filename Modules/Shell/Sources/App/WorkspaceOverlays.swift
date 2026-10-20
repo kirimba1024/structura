@@ -23,10 +23,11 @@ struct WorkspaceOverlays: View {
                         .frame(width: Appearance.panelWidth,height: geometry.size.height).clipped().background(Appearance.paper)
                     Spacer(minLength: 0)
                     WorkspaceMaps(session: session,height: geometry.size.height)
-                }
+                }.opacity(session.sidePanelsShown ? 1 : 0)
+                    .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 WorkspaceCompass(session: session).frame(width: 112,height: 112)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
-                    .padding(.trailing,Appearance.mapWidth+8).padding(.top,8)
+                    .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)
                 HStack(spacing: 4) {
                     if editing.isolation != nil {
                         Button { session.showWorld() } label: { Label("Back to world",systemImage: "arrow.uturn.backward") }
@@ -37,24 +38,19 @@ struct WorkspaceOverlays: View {
                     SceneModeControls(session: session)
                 }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
-                    .padding(.leading,Appearance.panelWidth+8).padding(.top,8)
+                    .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottom)
-                        .padding(.horizontal,Appearance.panelWidth+8).padding(.bottom,44).allowsHitTesting(false)
+                        .padding(.horizontal,session.scenePanelWidth+8).padding(.bottom,44).allowsHitTesting(false)
                 }
             }.clipped()
 
         }
-        .onChange(of: editing.selectionRequest, initial: true) { _, request in
-            editing.projections.shown = request != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
-        }
-        .onChange(of: editing.virtualStructure?.id) { _,_ in
-            editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
-        }
-        .onChange(of: session.scenePlayer.selected?.id) { _,_ in
-            editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
-        }
+        .onChange(of: editing.selectionRequest, initial: true) { _,_ in updateProjectionVisibility() }
+        .onChange(of: editing.virtualStructure?.id) { _,_ in updateProjectionVisibility() }
+        .onChange(of: session.scenePlayer.selected?.id) { _,_ in updateProjectionVisibility() }
+        .onChange(of: session.sidePanelsShown) { _,_ in updateProjectionVisibility() }
         .onChange(of: editing.placement.isStamping,initial: true) { _,stamping in
             if stamping { session.showPlacementInScene() }
         }
@@ -62,6 +58,11 @@ struct WorkspaceOverlays: View {
             if placing == true { session.showPlacementInScene() }
         }
     }
+
+    private func updateProjectionVisibility() {
+        editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
+    }
+
     @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
         if let context = session.dataEditor {
             VStack(spacing: 0) {
@@ -147,6 +148,7 @@ struct SceneModeControls: View {
         HStack(spacing: 4) {
             IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
             IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)
+            IconActionButton("sidebar.left",title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",detail: "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",selected: !session.sidePanelsShown) { session.toggleSidePanels() }.frame(width: 28)
         }
     }
 }

@@ -240,10 +240,13 @@ import Combine
     }
 
     package func waitUntilIdle() async { await work.wait() }
+    package var generation: UInt64 { work.generation }
 
-    package func validate() async -> Bool {
-        guard !running else { status = "Wait for the current search to finish"; return false }
-        guard !stale,await document.revision == revision else {
+    package func validate(generation: UInt64? = nil) async -> Bool {
+        let expected = generation ?? work.generation
+        let current = await document.revision
+        guard expected == work.generation else { return false }
+        guard !stale,current == revision else {
             stale = true; status = "The document changed; search again before inspecting a result"
             return false
         }

@@ -64,9 +64,9 @@ import XCTest
         session.startSelecting(); session.isolateSelection(toggle: false)
         let selection = editing.selection,isolation = editing.isolation
         session.lightingShown = true
-        session.escapeWorkspace(at: 1)
+        session.escapeWorkspace()
         XCTAssertFalse(session.lightingShown); XCTAssertEqual(editing.selection,selection); XCTAssertEqual(editing.isolation,isolation)
-        session.escapeWorkspace(at: 2)
+        session.escapeWorkspace()
         XCTAssertNil(editing.isolation)
         await session.shutdown()
     }

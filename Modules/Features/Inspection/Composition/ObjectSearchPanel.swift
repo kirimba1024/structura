@@ -109,9 +109,12 @@ struct ObjectSearchPanel: View {
                 if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
                 if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
                 HStack {
-                    Button("Go to") { go(match) }.disabled(search.stale || search.running)
-                    Button("Select") { select(match) }.disabled(editing.busy || editing.preview != nil || search.stale || search.running || match.playerID != nil)
-                    Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || search.stale || search.running)
+                    Button("Go to") { go(match) }.disabled(search.stale)
+                    Button("Select") {
+                        let generation = search.generation
+                        Task { _ = await session.selectSearchResult(match,editing: editing,generation: generation) }
+                    }.disabled(editing.busy || editing.preview != nil || search.stale || match.playerID != nil)
+                    Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || search.stale)
                 }
             }
         }
@@ -140,47 +143,54 @@ struct ObjectSearchPanel: View {
         search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world,dimension: session.dimensionID,documentRevision: editing.documentRevision)
     }
 
-    private func select(_ match: ObjectMatch) {
-        if let entity = match.entity { editing.selectCreature(entity) }
-        else if match.isCreature { editing.selectCreature(at: match.block) }
-        else { editing.choose(match.block,extending: false) }
-    }
-
     private func inspect(_ match: ObjectMatch) {
+        let generation = search.generation
         Task {
-            guard session.editing === editing,await search.validate() else { return }
+            guard await search.validate(generation: generation),session.editing === editing else { return }
             if let playerID = match.playerID {
                 await session.players.loadIfNeeded()
                 guard session.editing === editing else { return }
                 let loaded = await session.players.choose(playerID)
-                guard loaded,session.editing === editing,await search.validate() else { return }
+                guard loaded,await search.validate(generation: generation),session.editing === editing else { return }
                 session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] },tab: match.item == nil ? .properties : .fields)
                 return
             }
-            select(match)
-            await editing.waitForSelection()
-            guard session.editing === editing,await search.validate() else { return }
+            guard await session.selectSearchResult(match,editing: editing,generation: generation) else { return }
             let path = match.item.map { (match.isCreature ? [.key("Entities"),.index(0)] : [])+$0.path+[.key($0.countKey)] }
             session.openDataEditor(focusPath: path)
         }
     }
 
     private func go(_ match: ObjectMatch) {
-        Task { await session.goToSearchResult(match,editing: editing) }
+        let generation = search.generation
+        Task { await session.goToSearchResult(match,editing: editing,generation: generation) }
     }
 }
 
 extension DocumentSession {
-    func goToSearchResult(_ match: ObjectMatch,editing: EditingSession) async {
+    func selectSearchResult(_ match: ObjectMatch,editing: EditingSession,generation: UInt64? = nil) async -> Bool {
+        let search = editing.search,request = generation ?? editing.search.generation
+        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace,
+              !editing.busy,editing.preview == nil,!editing.brushModel.strokeActive,match.playerID == nil else { return false }
+        if let entity = match.entity { editing.selectCreature(entity) }
+        else if match.isCreature { editing.selectCreature(at: match.block) }
+        else { editing.choose(match.block,extending: false) }
+        await editing.waitForSelection()
+        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace else { return false }
+        return true
+    }
+
+    func goToSearchResult(_ match: ObjectMatch,editing: EditingSession,generation: UInt64? = nil) async {
         let search = editing.search
-        guard self.editing === editing,await search.validate() else { return }
+        let request = generation ?? search.generation
+        guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace else { return }
         guard let playerID = match.playerID else {
             closeTools(); goToObject(match.position); return
         }
         await players.loadIfNeeded()
         guard self.editing === editing else { return }
         let chosen = await players.choose(playerID)
-        guard chosen,self.editing === editing,await search.validate(),let player = players.selected else { return }
+        guard chosen,await search.validate(generation: request),self.editing === editing,let player = players.selected else { return }
         closeTools(); goToPlayer(player)
     }
 }

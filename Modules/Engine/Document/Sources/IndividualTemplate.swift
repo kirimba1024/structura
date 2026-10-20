@@ -69,7 +69,8 @@ package struct IndividualTemplate: Sendable {
                 guard try BlockState(identifier: id).properties.isEmpty else { throw WorldError.invalid("Use an item ID without block properties") }
             }
             let position = try EntityTree.position(root)
-            let entities = try EntityTree.translated([root],by: -position,dataVersion: dataVersion,scope: .entity)
+            let origin = EntityAttachment.kind(for: root["id"]?.text ?? "") == nil ? position : position.rounded(.down)
+            let entities = try EntityTree.translated([root],by: -origin,dataVersion: dataVersion,scope: .entity)
             value = BlockClipboard(dataVersion: dataVersion,size: SIMD3(1,1,1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: entities,entityScope: .entity)
         }
         try value.validate()

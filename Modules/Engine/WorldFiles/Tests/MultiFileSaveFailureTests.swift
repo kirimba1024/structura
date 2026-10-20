@@ -9,6 +9,65 @@ import WorldModel
 import XCTest
 
 final class MultiFileSaveFailureTests: XCTestCase {
+    func testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo() async throws {
+        for format in ["nbt","snbt","schem","litematic","mcstructure"] { for after in [false,true] { for undo in [false,true] {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let file = folder.appendingPathComponent("source."+format),stone = BlockState(name: "minecraft:stone",properties: [:])
+            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [stone],indices: [0,0],objects: [])
+            try StructureFormat.write(value,to: file)
+            let source = try StructureSource(file: file),backing = DocumentPersistence.structure(source)
+            let fault = SaveFault(index: 0,after: after)
+            let document = WorldDocument(world: file,bounds: source.bounds,persistence: FaultBacking(backing: backing,fault: fault)) { try backing.source($0) }
+            _ = try await document.fill(BlockSelection(.zero,.zero),with: SaveWorldFixture.glass,id: UUID())
+            do { _ = try await document.save(); XCTFail("Expected a structure write failure") }
+            catch { XCTAssertTrue(after ? error is SaveInstallationFailure : error is SaveFault.Failure,error.localizedDescription) }
+            let failed = await document.status(),files = await document.savedFiles
+            XCTAssertTrue(failed.isDirty); XCTAssertFalse(failed.saving); XCTAssertTrue(failed.canUndo)
+            XCTAssertEqual(files,after ? [SavedFileChange(file: file)] : [])
+            XCTAssertEqual(try StructureFormat.read(file).state(.zero),after ? SaveWorldFixture.glass : stone)
+            if undo {
+                _ = try await document.undo(id: UUID())
+                let undone = await document.status()
+                XCTAssertEqual(undone.isDirty,after)
+            }
+            _ = try await document.save()
+            let saved = await document.status()
+            XCTAssertFalse(saved.isDirty)
+            XCTAssertEqual(try StructureFormat.read(file).state(.zero),undo ? stone : SaveWorldFixture.glass)
+            if undo {
+                _ = try await document.redo(id: UUID()); _ = try await document.save()
+                XCTAssertEqual(try StructureFormat.read(file).state(.zero),SaveWorldFixture.glass)
+            }
+        } } }
+    }
+
+    func testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("chosen.nbt")
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: [])
+        let source = try StructureSource(value: value,file: folder.appendingPathComponent("Untitled.nbt"))
+        let backing = DocumentPersistence.structure(source),fault = SaveFault(index: 0,after: true)
+        let document = WorldDocument(world: source.file,bounds: source.bounds,persistence: backing) { try backing.source($0) }
+        _ = try await document.fill(BlockSelection(.zero,.zero),with: SaveWorldFixture.glass,id: UUID())
+        do { _ = try await document.save(destination: FaultBacking(backing: .newStructure(source,file),fault: fault)); XCTFail("Expected late failure") }
+        catch { XCTAssertTrue(error is SaveInstallationFailure,error.localizedDescription) }
+        let destination = await document.persistence?.url,files = await document.savedFiles
+        XCTAssertEqual(destination,file); XCTAssertEqual(files,[SavedFileChange(file: file)])
+        let foreign = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [BlockState(name: "minecraft:dirt",properties: [:])],indices: value.indices,objects: [])
+        try StructureFormat.write(foreign,to: file)
+        let bytes = try Data(contentsOf: file)
+        do { _ = try await document.save(); XCTFail("Accepted an external replacement") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("changed"),error.localizedDescription) }
+        XCTAssertEqual(try Data(contentsOf: file),bytes)
+        let status = await document.status()
+        XCTAssertTrue(status.isDirty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: source.file.path))
+    }
+
     func testCyclicTransfersPublishBothEntityRegionsTogetherAndRetryEveryFailure() async throws {
         for version in [3465,3955] { for after in [false,true] { for index in 0..<4 {
             let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }
@@ -181,6 +240,6 @@ private struct FaultBacking: DocumentBacking {
     func prepare(view: DocumentView,sources: [ColumnAddress:Data],progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave {
         let prepared = try XCTUnwrap(backing.prepare(view: view,sources: sources,progress: progress) as? DocumentWrite)
         fault.prepared(prepared.writes)
-        return DocumentWrite(backing: backing,writes: prepared.writes,lease: prepared.lease,plan: prepared.plan,installFile: fault.install,exchangeDirectory: fault.exchange)
+        return DocumentWrite(backing: backing,writes: prepared.writes,lease: prepared.lease,plan: prepared.plan,savedBacking: prepared.savedBacking,installFile: fault.install,exchangeDirectory: fault.exchange)
     }
 }

@@ -8,6 +8,7 @@ import WorldModel
 import SwiftUI
 
 struct ActionBar: View {
+    static let compactWidth: CGFloat = 220
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var session: DocumentSession?
@@ -16,6 +17,11 @@ struct ActionBar: View {
     init(editing: EditingSession,session: DocumentSession? = nil,compact: Bool = false) { self.editing = editing; placing = editing.placement; self.session = session; self.compact = compact }
 
     var body: some View {
+        if let session { PlayerActionBar(players: session.players) { controls } }
+        else { controls }
+    }
+
+    private var controls: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
@@ -24,57 +30,74 @@ struct ActionBar: View {
                     commandButton(primary).frame(maxWidth: .infinity)
                     commandButton(secondary).frame(maxWidth: .infinity)
                     Button { Task { await session.entityTransform.savePlayer(in: session) } } label: {
-                        if compact { Image(systemName: "square.and.arrow.down") } else { Text("Save player") }
-                    }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: compact ? 28 : 120).hoverHint(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile").accessibilityLabel("Save player")
+                        Text("Save player")
+                    }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 124).hoverHint(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile").accessibilityLabel("Save player")
                 } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                commandButton(primary)
-                    .frame(maxWidth: .infinity)
-                ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
-                    commandButton(command)
-                        .frame(maxWidth: .infinity)
-                }
+                commandButton(primary).frame(width: compact || primary == .undo ? 28 : 64)
+                commandButton(.redo).frame(width: 28)
+                commandButton(.apply).frame(width: compact ? 28 : 72)
+                commandButton(.save).frame(maxWidth: .infinity)
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
             if !compact { HStack(alignment: .top,spacing: 4) {
                 Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
                 .fixedSize(horizontal: false,vertical: true)
                 .frame(maxWidth: .infinity,alignment: .topLeading).hoverHint(status)
-                if let session,editing.objectModel.drafts.isDirty {
-                    Button("Drafts \(editing.objectModel.drafts.dirtyCount)") { session.reviewNBTDrafts() }
-                        .buttonStyle(PixelButtonStyle()).disabled(!session.canReviewNBTDrafts)
+                if let session,editing.objectModel.drafts.isDirty || session.players.hasUnsavedChanges {
+                    Button("Review \(editing.objectModel.drafts.dirtyCount+session.players.dirtyCount)") { session.reviewNBTDrafts() }
+                        .buttonStyle(PixelButtonStyle()).disabled(!session.canReviewChanges)
                 } else if let session {
                     ChangedFilesButton(session: session,editing: editing,players: session.players)
                 }
             }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading) }
-        }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? 124 : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
+        }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? Self.compactWidth : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
     }
 
     private func commandButton(_ command: EditorCommand) -> some View {
         let reason: String?
         if let session { reason = command.disabledReason(in: session) }
         else { reason = command.disabledReason(in: editing) }
+        let title = session.map { command.title(in: $0) } ?? command.title(in: editing)
         return Button {
             if let session { command.perform(in: session) }
             else { command.perform(in: editing) }
         } label: {
-            if compact { Image(systemName: command.symbol) } else { Text(command.title) }
-        }.disabled(reason != nil).hoverHint((session.map { command.hint(in: $0) } ?? command.hint)+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(command.title)
+            if compact && command != .save || command == .undo || command == .redo { Image(systemName: command.symbol) }
+            else { Text(title).lineLimit(1) }
+        }.disabled(reason != nil).hoverHint((session.map { command.hint(in: $0) } ?? command.hint(in: editing))+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(title)
     }
 
     private var status: String {
         if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
             return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
         }
-        let unsaved = editing.hasUnsavedChanges || session?.players.hasUnsavedChanges == true
-        return [unsaved ? "Unsaved changes" : "Saved",editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
+        let owner = editing.structure == nil ? "World" : "Structure"
+        let pending = editing.objectModel.drafts.dirtyCount
+        let players = session?.players.dirtyCount ?? 0
+        let saved = editing.statusModel.isDirty || editing.isNewStructure ? owner+" unsaved" : owner+" saved"
+        return [saved,pending > 0 ? "\(pending) object draft\(pending == 1 ? "" : "s")" : "",
+                players > 0 ? "\(players) player profile\(players == 1 ? "" : "s") unsaved" : "",
+                editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
             Text(editing.placementName).font(Appearance.body).lineLimit(1)
-            ApplyModeToggle(editing: editing)
+            if editing.preview?.placement?.clipboard.isEntityOnly == false || editing.isStamping {
+                HStack(spacing: 4) {
+                    Picker("Axis",selection: $editing.transformAxis) {
+                        ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                    }.labelsHidden().frame(width: 64).accessibilityLabel("Placement transform axis")
+                    Button("Rotate 90°") { editing.transform(mirror: false) }
+                        .disabled(!editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis))
+                        .hoverHint("Rotate placement · R / Shift-R\nTurn the preview around the chosen axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it."
+                            + (!editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis) ? "\nUnavailable: "+(editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis") : ""))
+                    Button("Mirror") { editing.transform(mirror: true) }
+                        .hoverHint("Mirror placement\nReflect the preview across the chosen axis. The source stays unchanged until Apply.")
+                }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+            }
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
                     Text("Place")
@@ -126,6 +149,12 @@ struct ActionBar: View {
             editing.setPlacementCoordinate(axis,to: Double(value))
         }
     }
+}
+
+private struct PlayerActionBar<Content: View>: View {
+    @ObservedObject var players: PlayerSession
+    @ViewBuilder var content: () -> Content
+    var body: some View { content() }
 }
 
 extension Formatter {

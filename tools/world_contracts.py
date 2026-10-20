@@ -117,14 +117,14 @@ def typed_fields():
 
 
 def block_states(inventory, edited):
-    palette = [{"Name": (8, "minecraft:stone")}, {"Name": (8, "minecraft:chest" if inventory else "minecraft:gold_block")},
+    palette = [{"Name": (8, "minecraft:stone"), "example:palette": (10, typed_fields())}, {"Name": (8, "minecraft:chest" if inventory else "minecraft:gold_block")},
         {"Name": (8, "example:ore"), "Properties": (10, {"axis": (8, "x")})}, {"Name": (8, "minecraft:glass")}]
     values = [0] * 4096
     values[4078], values[0] = 1, 2
     if edited:
         values[4095] = 3
     words = [sum(values[start + i] << (i * 4) for i in range(16)) for start in range(0, 4096, 16)]
-    return {"palette": (9, (10, palette)), "data": (12, words)}
+    return {"palette": (9, (10, palette)), "data": (12, words), "example:codec": (10, typed_fields())}
 
 
 def fixture(world, version, compression, edited=False):
@@ -236,6 +236,15 @@ def verify(source, edited):
         for i, (value, wanted) in enumerate(zip(actual, expected)):
             point = (-16 + i % 16, y * 16 + i // 256, -16 + i // 16 % 16)
             same(value, wanted, f"terrain.block{point}")
+        def state_key(entry):
+            return entry["Name"], tuple(sorted(entry.get("Properties", (10, {}))[1].items()))
+        for entry in old["block_states"][1]["palette"][1][1]:
+            extras = {key: value for key, value in entry.items() if key not in ("Name", "Properties")}
+            if extras:
+                matching = [candidate for candidate in new_sections[y]["block_states"][1]["palette"][1][1]
+                    if state_key(candidate) == state_key(entry)]
+                retained = [{key: value for key, value in candidate.items() if key not in ("Name", "Properties")} for candidate in matching]
+                same(retained, [extras], f"terrain.palette.section[{y}].{entry['Name'][1]}.NBT")
     original, saved = copy.deepcopy(before), copy.deepcopy(after)
     for root in [original, saved]:
         root["sections"][1][1].sort(key=lambda section: section["Y"][1])

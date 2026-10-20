@@ -3,9 +3,34 @@ import WorldModel
 import WorldFiles
 import Formats
 import Document
+import Darwin
 import XCTest
 
 final class AnvilWriterTests: XCTestCase {
+    func testOversizedRegionIsRejectedBeforeReadingAndTruncatedRegionIsUnchanged() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("r.0.0.mca"),header = Data([1,2,3])
+        try header.write(to: file)
+        XCTAssertThrowsError(try AnvilWriter.prepare([ColumnAddress(x: 0,z: 0):Data()],to: folder))
+        XCTAssertEqual(try Data(contentsOf: file),header)
+        let writer = try FileHandle(forWritingTo: file)
+        try writer.truncate(atOffset: UInt64(513 << 20)); try writer.close()
+        var before = rusage(),after = rusage()
+        XCTAssertEqual(getrusage(RUSAGE_SELF,&before),0)
+        XCTAssertThrowsError(try AnvilWriter.prepare([ColumnAddress(x: 0,z: 0):Data()],to: folder)) {
+            XCTAssertEqual($0.localizedDescription,"Invalid region export size")
+        }
+        XCTAssertEqual(getrusage(RUSAGE_SELF,&after),0)
+        XCTAssertLessThan(after.ru_maxrss-before.ru_maxrss,64 << 20)
+        let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+        XCTAssertEqual((attributes[.size] as? NSNumber)?.intValue,513 << 20)
+        let reader = try FileHandle(forReadingFrom: file)
+        defer { try? reader.close() }
+        XCTAssertEqual(try reader.read(upToCount: header.count),header)
+    }
+
     func testReplacingAnExternalChunkPublishesTheRegionBeforeRemovingItsOldPayload() throws {
         try checkExternalCleanup(removing: false)
     }

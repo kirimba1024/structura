@@ -224,15 +224,15 @@ struct HoverKey: Equatable {
         let enabled = session.cursorMode && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
         let pose = enabled ? session.scenePlayer.entity.flatMap { EntityPose($0) } ?? editing?.sceneEntity.flatMap { EntityPose($0) } : nil
         let lookOrigin = pose == nil ? nil : session.entityTransform.lookOrigin(in: session)
-        let blocks = enabled && editing?.selectedEntity == nil && pose == nil
+        let blocks = enabled && (editing?.selectedEntity == nil || editing?.preview?.placement?.clipboard.isEntityOnly == false) && pose == nil
         let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         let attachment = session.entityTransform.attachment(in: session)
         gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
             pose: pose,pitch: lookOrigin != nil,snap: pose == nil || session.entityTransform.snap,
-            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? editing?.rotationAxes ?? [],controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8),lookOrigin: lookOrigin,discrete: attachment != nil)
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? editing?.rotationAxes ?? [],controlBounds: session.sceneControlBounds(bounds),lookOrigin: lookOrigin,discrete: attachment != nil)
         selectionHandles.update(camera: camera,a: editing?.cornerA,b: editing?.cornerB,
             enabled: blocks && editing?.preview == nil && editing?.busy == false && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
-            controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8),target: gizmoTarget,
+            controlBounds: session.sceneControlBounds(bounds),target: gizmoTarget,
             height: editing.map { $0.height.minimum...($0.height.maximum-1) } ?? session.heightRange)
     }
 
@@ -254,7 +254,7 @@ struct HoverKey: Equatable {
         if let editing = session.editing,let rotation = trackpadRotation.rotation(in: editing),let preview = trackpadRotation.preview {
             frame.preview = preview; frame.previewRotation = rotation; frame.selection = nil
         }
-        let scale = Double(texture.width)/max(1,bounds.width),side = Int((Appearance.panelWidth*scale).rounded())
+        let scale = Double(texture.width)/max(1,bounds.width),side = Int((session.scenePanelWidth*scale).rounded())
         if texture.width > side*2 { frame.visibleArea = SIMD4(side,0,texture.width-side*2,texture.height) }
         frame.worldEnvironment = session.sceneEnvironment
         frame.dimensionID = session.sceneDimension
@@ -373,7 +373,12 @@ struct HoverKey: Equatable {
 
     private func rotateSelection(quarters: Int) {
         guard session.input.canSelect,!gizmo.isDragging,!selectionHandles.isDragging,!trackpadRotation.active,let editing = session.editing,
-              !editing.busy,!editing.blockTransform.isRunning,editing.selectedEntity == nil,editing.rotationAxes.contains(.y) else { return }
+              !editing.busy,!editing.blockTransform.isRunning,editing.rotationAxes.contains(.y) else { return }
+        if let plan = editing.preview?.placement,plan.source == nil,!plan.clipboard.isEntityOnly {
+            editing.transformAxis = .y
+            editing.transform(mirror: false,quarters: quarters)
+            return
+        }
         editing.blockTransform.rotate(around: .y,quarters: quarters,from: editing.blockTransform.rotation,in: editing)
         editing.blockTransform.finish(in: editing)
     }
@@ -527,14 +532,12 @@ struct HoverKey: Equatable {
     override func keyUp(with event: NSEvent) { session.camera.keys.remove(event.keyCode) }
 
     func handleWorkspaceKey(with event: NSEvent,editingText: Bool = false) -> Bool {
-        guard session.sheet == nil,!menuActive || event.keyCode == ViewportKey.tab else { return false }
-        if event.keyCode != ViewportKey.escape { session.workspaceEscapeAt = nil }
+        guard session.sheet == nil,!menuActive else { return false }
         switch event.keyCode {
         case ViewportKey.tab:
-            guard session.editing != nil else { return false }
+            guard !editingText,session.acceptsSceneInput,event.modifierFlags.intersection([.shift,.control,.option,.command]).isEmpty else { return false }
+            if let responder = event.window?.firstResponder,responder !== self { return false }
             if !event.isARepeat {
-                if menuActive { NSApp.mainMenu?.cancelTrackingWithoutAnimation(); menuActive = false }
-                event.window?.endEditing(for: nil)
                 session.toggleLook(); updateInput()
             }
             return true
@@ -543,13 +546,11 @@ struct HoverKey: Equatable {
             if editingText {
                 event.window?.endEditing(for: nil)
                 window?.makeFirstResponder(self)
-                session.workspaceEscapeAt = nil
                 session.freezePointerInput()
                 return true
             }
             if cancelTransientInteraction() { return true }
-            if session.lightingShown { session.escapeWorkspace(at: event.timestamp); return true }
-            session.escapeWorkspace(at: event.timestamp)
+            session.escapeWorkspace()
         case ViewportKey.map:
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }

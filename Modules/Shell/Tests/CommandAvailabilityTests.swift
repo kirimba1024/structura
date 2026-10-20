@@ -77,7 +77,7 @@ import AppKit
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session),gate = CommandAvailabilityGate()
-        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
+        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: EditorCommand.save.title(in: session)))
         let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
         XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"All changes are saved")
         editing.fileAction("Testing menu availability") { await gate.wait() }
@@ -95,7 +95,7 @@ import AppKit
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session)
-        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
+        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: EditorCommand.save.title(in: session)))
         let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
         XCTAssertFalse(validator.validateMenuItem(item))
         session.exit.request()

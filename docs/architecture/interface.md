@@ -125,8 +125,9 @@ PreviewVertex, world/model/preview shaders и CPU-raster. Противополо
 
 Fields редактирует скаляр двойным кликом с сохранением NBT-типа; известные поля игрока
 имеют диапазоны/выбор, неизвестные модовые поля — только ограничения формата.
-Local monitor пропускает Esc текстовому first responder; inline Fields отменяет
-свой ввод, а общий onExitCommand использует тот же escapeWorkspace, что viewport.
+Local monitor оставляет Tab/Shift-Tab текстовому first responder и панелям; Tab
+переключает обзор при фокусе viewport. Esc снимает фокус поля; общий onExitCommand
+использует тот же escapeWorkspace, что viewport. Повторный Esc не запускает выход.
 acceptsSceneInput исключает Map/Data/Tools и листы. Заморозка transform происходит
 при потере ввода, а не на каждом кадре неактивного viewport; новый ввод панели сохраняется.
 Gizmo сбрасывает захваченный жест, поэтому поздний mouseUp не двигает и не принимает его.

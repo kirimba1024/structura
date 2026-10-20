@@ -85,7 +85,7 @@ import AppKit
 
     private func command(_ command: EditorCommand,to menu: NSMenu,title: String? = nil,key: String = "") {
         let origin = session
-        add(title ?? command.title,to: menu,key: key,enabled: command.enabled(in: origin),
+        add(title ?? command.title(in: origin),to: menu,key: key,enabled: command.enabled(in: origin),
             disabledReason: command.disabledReason(in: origin)) { command.perform(in: origin) }
     }
 
@@ -103,7 +103,7 @@ import AppKit
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save,to: menu,key: "s")
-        add("Review NBT drafts…",to: menu,enabled: self.session.canReviewNBTDrafts && editing?.objectModel.drafts.isDirty == true) { self.session.reviewNBTDrafts() }
+        add("Review changes…",to: menu,enabled: self.session.canReviewChanges && (editing?.objectModel.drafts.isDirty == true || self.session.players.hasUnsavedChanges || editing?.preview != nil || editing?.playerPreview == true)) { self.session.reviewNBTDrafts() }
         add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
         add("Import structure…",to: menu,enabled: ready()) { editing?.importStructure() }
@@ -124,7 +124,7 @@ import AppKit
         let ready = { editing != nil && editing?.busy == false }
         let primary = EditorCommand.primary(in: session)
         let origin = session
-        command(primary,to: menu,title: primary == .cancel ? "Cancel preview" : primary.title,key: "z")
+        command(primary,to: menu,title: primary == .cancel ? "Cancel preview" : nil,key: "z")
         command(.redo,to: menu,key: "Z")
         menu.addItem(.separator())
         add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
@@ -189,6 +189,7 @@ import AppKit
 
     private func view(_ menu: NSMenu) {
         let ready = session.editing != nil
+        add(session.sidePanelsShown ? "Hide side panels" : "Show side panels",to: menu,key: "\\",enabled: ready && !self.session.maps.shown) { self.session.toggleSidePanels() }
         command(.studySelection,to: menu)
         add(session.maps.shown ? "Close map (M)" : "Open map (M)",to: menu,enabled: ready) { self.session.toggleMap() }
         add("Frame selection (F)",to: menu,enabled: ready) { self.session.frameSelection() }

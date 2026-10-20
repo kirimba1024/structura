@@ -6,9 +6,9 @@ extension EditingSession {
     package func updateRotationAxes() {
         rotationWork.cancel()
         rotationAxes = []
-        guard !retired,!isStamping,selectedEntity == nil,virtualStructure == nil,
-              preview == nil || preview?.isPlacement == true else { return }
         let clipboard = preview?.placement?.clipboard
+        guard !retired,!isStamping,selectedEntity == nil || clipboard?.isEntityOnly == false,virtualStructure == nil || clipboard != nil,
+              preview == nil || preview?.isPlacement == true else { return }
         let request = selectionRequest
         guard clipboard != nil || request != nil else { return }
         let document = document,allowed = allowedStates

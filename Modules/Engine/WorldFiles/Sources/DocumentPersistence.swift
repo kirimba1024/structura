@@ -96,8 +96,8 @@ package enum DocumentPersistence: DocumentBacking {
             let columns = bases.filter { addresses.contains($0.key) }.mapValues { view.column($0) }
             let value = try ClipboardCapture.read(extent,columns: columns)
             let data = try source.encoded(value,to: url,extent: view.extent)
-            let loaded = try StructureFormat.load(data,text: url.pathExtension.lowercased() == "snbt",bedrock: url.pathExtension.lowercased() == "mcstructure")
-            let saved = try StructureFormat.read(loaded.root,blocks: loaded.blocks,region: source.region,paletteIndex: source.paletteIndex)
+            let savedSource = try StructureSource(file: url,data: data,region: source.region,paletteIndex: source.paletteIndex)
+            let saved = savedSource.clipboard
             guard saved.size == value.size,saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
             for i in value.indices.indices {
                 let p = BlockPosition(x: i%value.size.x,y: i/(value.size.x*value.size.z),z: i/value.size.x%value.size.z)
@@ -106,7 +106,7 @@ package enum DocumentPersistence: DocumentBacking {
             let savedObjects = Dictionary(uniqueKeysWithValues: saved.objects.map { ($0.position,$0.data) })
             let acceptedObjects = Dictionary(uniqueKeysWithValues: value.objects.map { ($0.position,$0.data) })
             guard savedObjects == acceptedObjects,(saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure NBT differs from the accepted edit") }
-            return DocumentWrite(backing: self,writes: [FileWrite(file: url,data: data,expected: try DurableFile.digest(url))],lease: lease)
+            return DocumentWrite(backing: self,writes: [FileWrite(file: url,data: data,expected: try DurableFile.digest(url))],lease: lease,savedBacking: .structure(savedSource))
         }
     }
 

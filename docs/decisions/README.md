@@ -134,3 +134,6 @@
 | 0125 | [Малые контролы отражают состояние](0125-small-controls-follow-state.md) | — |
 | 0126 | [Одна форма поиска поблизости и по миру](0126-whole-world-search.md) | — |
 | 0127 | [Собственные координаты объекта и ссылки на мир](0127-game-object-coordinates.md) | — |
+| 0128 | [Поздний отказ Save и чужие поля палитры](0128-save-receipts-and-palette-preservation.md) | — |
+| 0129 | [Клавиши формы и понятные команды](0129-workspace-keyboard-and-command-feedback.md) | — |
+| 0130 | [Очевидные действия в текущем контексте](0130-direct-workspace-actions.md) | — |

@@ -105,7 +105,7 @@ import simd
         await fixture.session.shutdown()
     }
 
-    func testEscapeLeavesTheFieldThenPaintThenSelectionWithoutOfferingExitAndTabAlwaysToggles() async throws {
+    func testEscapeLeavesTheFieldThenPaintThenSelectionAndTabDoesNotLeaveAForm() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),viewport = MetalViewport(session: session)
@@ -114,28 +114,28 @@ import simd
             try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: false,keyCode: code))
         }
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1),editingText: true))
-        XCTAssertTrue(session.paintCatalogShown); XCTAssertNil(session.workspaceEscapeAt)
+        XCTAssertTrue(session.paintCatalogShown)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1.1)))
         XCTAssertFalse(session.paintCatalogShown); XCTAssertEqual(editing.brushModel.pointerTool,.select)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1.2)))
-        XCTAssertFalse(session.hasSelection); XCTAssertNil(session.sheet); XCTAssertNil(session.workspaceEscapeAt)
+        XCTAssertFalse(session.hasSelection); XCTAssertNil(session.sheet)
         let before = session.input.prefersLook
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.3),editingText: true))
-        XCTAssertEqual(session.input.prefersLook,!before)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.4),editingText: true))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.3),editingText: true))
+        XCTAssertEqual(session.input.prefersLook,before)
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.4),editingText: true))
         XCTAssertEqual(session.input.prefersLook,before)
         session.showWorkspace(.data(DataEditorContext(target: .block,title: "Block")))
         session.input.prefersLook = false
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.5),editingText: true))
-        XCTAssertTrue(session.showsScene); XCTAssertNil(session.dataEditor); XCTAssertTrue(session.input.prefersLook)
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.5),editingText: true))
+        XCTAssertFalse(session.showsScene); XCTAssertNotNil(session.dataEditor); XCTAssertFalse(session.input.prefersLook)
         session.startSelecting()
         session.palettePlacement.start { ticket in
             await Task.yield()
             if session.palettePlacement.accepts(ticket) { session.startSelecting() }
         }
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.6),editingText: true))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try key(ViewportKey.tab,1.6),editingText: true))
         await session.palettePlacement.wait()
-        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertFalse(session.input.prefersLook)
         await session.shutdown()
     }
 

@@ -61,7 +61,8 @@ import Observation
     }
 
     private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,in editing: EditingSession) {
-        guard !editing.busy,!editing.retired,editing.selectedEntity == nil,!released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
+        guard !editing.busy,!editing.retired,editing.selectedEntity == nil || editing.preview?.placement?.clipboard.isEntityOnly == false,
+              !released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
         if editing.preview == nil,!input.running { cancel() }
         if let position {
             desired.position = position; desired.positionRotation = self.rotation; desired.positionAnchored = self.anchored
@@ -139,7 +140,7 @@ import Observation
         released = false
         guard !failed else { return }
         if original?.source != nil,candidate?.origin == original?.origin,rotation == .identity { editing.preview = nil; cancel(); return }
-        if immediately,editing.preview?.isPlacement == true { editing.apply(); cancel() }
+        if immediately,original?.source != nil,editing.preview?.isPlacement == true { editing.apply(); cancel() }
     }
 
     package func freeze() {

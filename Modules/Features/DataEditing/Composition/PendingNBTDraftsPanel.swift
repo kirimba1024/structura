@@ -6,13 +6,15 @@ import Document
 import SwiftUI
 
 extension DocumentSession {
+    var canReviewChanges: Bool { canNavigateWorkspace && sheet != .exit }
+
     var canReviewNBTDrafts: Bool {
         guard canNavigateWorkspace,let editing else { return false }
         return !editing.busy && !editing.fileBusy && editing.preview == nil && !editing.brushModel.strokeActive && !entityTransform.hasPlayerPreview
     }
 
     func reviewNBTDrafts() {
-        guard canReviewNBTDrafts else { return }
+        guard canReviewChanges else { return }
         releaseInput()
         sheet = .drafts
     }
@@ -35,21 +37,45 @@ extension DocumentSession {
             openDataEditor(entities: true)
         }
     }
+
+    @discardableResult func reviewPlayerDraft(_ id: String) -> Task<Void,Never>? {
+        guard sheet == .drafts,canReviewNBTDrafts,let editing,!players.busy,players.pendingProfiles.contains(where: { $0.id == id }) else { return nil }
+        let scope = players.scopeID
+        return Task {
+            guard sheet == .drafts,await players.choose(id),self.editing === editing,players.scopeID == scope,canReviewNBTDrafts,sheet == .drafts else { return }
+            openPlayerDataEditor()
+        }
+    }
 }
 
 struct PendingNBTDraftsPanel: View {
     let session: DocumentSession
     @Bindable var drafts: NBTDraftSession
+    @ObservedObject private var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
     @State private var discarding: NBTDraftSession.Draft?
     @State private var message = ""
 
+    init(session: DocumentSession,drafts: NBTDraftSession) {
+        self.session = session; self.drafts = drafts; players = session.players
+    }
+
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
-            Text("NBT drafts · \(drafts.dirtyCount)").font(Appearance.title)
-            PanelNote(message.isEmpty ? "These edits are waiting at their original targets. Review a draft, then Preview NBT and Apply. Apply or discard every draft before saving." : message)
+            Text("Review changes · \(drafts.dirtyCount+players.dirtyCount)").font(Appearance.title)
+            PanelNote(message.isEmpty ? "Review each object's input, then use Save changes or Apply changes. Save world / Save structure writes accepted document edits; Save player writes that profile. Previews wait for Apply." : message)
             ScrollView {
                 VStack(alignment: .leading,spacing: 12) {
+                    if let editing = session.editing {
+                        HStack {
+                            Text(editing.structure == nil ? "World" : "Structure").font(Appearance.body)
+                            Spacer()
+                            Text(editing.statusModel.isDirty || editing.isNewStructure ? "Unsaved accepted edits" : "Accepted edits saved").font(Appearance.note)
+                        }
+                        Button(EditorCommand.save.title(in: editing)) { EditorCommand.save.perform(in: editing) }
+                            .disabled(!canSaveDocument).hoverHint(EditorCommand.save.hint(in: editing))
+                        if editing.preview != nil || session.entityTransform.hasPlayerPreview { PanelNote("A preview is waiting for Apply or Cancel in the scene.") }
+                    }
                     ForEach(drafts.pending) { draft in
                         HStack(spacing: 8) {
                             Text(label(draft)).font(Appearance.body).textSelection(.enabled)
@@ -58,7 +84,18 @@ struct PendingNBTDraftsPanel: View {
                             Button("Discard…") { discarding = draft }.disabled(!session.canReviewNBTDrafts)
                         }
                     }
-                    if drafts.pending.isEmpty { PanelNote("No pending NBT drafts. You can save the document.") }
+                    ForEach(players.pendingProfiles,id: \.id) { player in
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading,spacing: 4) {
+                                Text("Player · "+player.name).font(Appearance.body)
+                                Text(player.file.lastPathComponent).font(Appearance.note).textSelection(.enabled)
+                                if let restriction = playerSaveRestriction(for: player) { PanelNote(restriction) }
+                            }
+                            Spacer(minLength: 8)
+                            Button("Review") { session.reviewPlayerDraft(player.id) }.disabled(!session.canReviewNBTDrafts || players.busy)
+                        }
+                    }
+                    if drafts.pending.isEmpty && !players.hasUnsavedChanges { PanelNote("No pending object input or unsaved player profiles.") }
                 }
             }.frame(maxHeight: .infinity)
             HStack {
@@ -74,6 +111,10 @@ struct PendingNBTDraftsPanel: View {
             } message: {
                 Text(discarding.map(label) ?? "")
             }
+    }
+
+    private var canSaveDocument: Bool {
+        session.dataAcceptanceID == nil && session.canReviewNBTDrafts && EditorCommand.save.enabled(in: session.editing)
     }
 
     private func label(_ draft: NBTDraftSession.Draft) -> String {

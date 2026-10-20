@@ -14,6 +14,7 @@ struct LoadingStatusBar: View {
             let isolating = session.editing?.isolationWork.running == true
             let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : isolating ? nil : terrain
             let active = saving || session.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
+            let failed = session.openingFailure != nil
             let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
             Button { detailsShown.toggle() } label: {
@@ -28,10 +29,10 @@ struct LoadingStatusBar: View {
                         PixelProgressBar(value: progress?.step.fraction,height: 5)
                     }.frame(width: 152,height: 28)
                 } else {
-                    Image(systemName: session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                    Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
                         .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
                 }
-            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status)+" Click for progress, elapsed time and details.")
+            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                 .accessibilityLabel("Document and loading details")
                 .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
                     ScrollView {

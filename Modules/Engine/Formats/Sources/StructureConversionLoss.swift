@@ -15,6 +15,12 @@ package enum StructureConversionLoss {
         }
         var result: [String] = []
         if !extras.isEmpty { result.append("Block record fields are omitted: "+extras.sorted().joined(separator: ", ")) }
+        let palettes = root["palettes"]?.items.map(\.items) ?? [root["palette"]?.items ?? []]
+        var paletteExtras = Set<String>()
+        for palette in palettes { for entry in palette {
+            if case .compound(let fields) = entry { paletteExtras.formUnion(Set(fields.keys).subtracting(["Name","Properties"])) }
+        } }
+        if !paletteExtras.isEmpty { result.append("Palette entry fields are omitted: "+paletteExtras.sorted().joined(separator: ", ")) }
         if (root["entities"]?.items ?? []).contains(where: JavaEntityRecords.hasExtraFields) {
             result.append("Additional entity record fields are omitted")
         }

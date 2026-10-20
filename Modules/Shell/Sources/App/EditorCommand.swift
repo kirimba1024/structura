@@ -1,5 +1,6 @@
 import Editing
 import DataEditing
+import Document
 
 enum EditorCommand: CaseIterable, Hashable {
     case undo,redo,apply,cancel,save,delete
@@ -40,16 +41,47 @@ enum EditorCommand: CaseIterable, Hashable {
         editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }
 
+    @MainActor func title(in editing: EditingSession?) -> String {
+        guard let editing else { return title }
+        if self == .save { return editing.structure == nil ? "Save world" : "Save structure" }
+        if let entry = historyEntry(in: editing) { return title+" "+entry.label }
+        return title
+    }
+
+    @MainActor func title(in session: DocumentSession) -> String {
+        if self == .save,session.activeDataContext?.target == .player { return "Save player" }
+        return title(in: session.editing)
+    }
+
+    @MainActor private func historyEntry(in editing: EditingSession) -> HistoryEntry? {
+        guard self == .undo || self == .redo else { return nil }
+        let history = editing.statusModel.history
+        let index = history.cursor+(self == .redo ? 1 : 0)
+        return history.entries.first { $0.index == index }
+    }
+
+    @MainActor func hint(in editing: EditingSession?) -> String {
+        if let editing,let entry = historyEntry(in: editing) {
+            let count = entry.changedBlocks > 0 ? " · \(entry.changedBlocks.formatted()) block\(entry.changedBlocks == 1 ? "" : "s")" : ""
+            let detail = hint.split(separator: "\n",maxSplits: 1).last.map(String.init) ?? hint
+            return title(in: editing)+count+(self == .undo ? " · ⌘Z" : " · ⇧⌘Z")+"\n"+detail
+        }
+        if self == .save,let editing {
+            return title(in: editing)+" · ⌘S\nWrite accepted document edits. Object input must be reviewed and applied first. Saved player profiles are written separately."
+        }
+        return hint
+    }
+
     @MainActor func hint(in session: DocumentSession) -> String {
         if self == .save,let context = session.activeDataContext {
             return context.target == .player
                 ? "Save player · ⌘S\nValidate this profile's current fields and inventory, then write the saved profile."
-                : "Save changes · ⌘S\nValidate this object's current fields and inventory, accept one undoable edit, then write the document."
+                : title(in: session)+" · ⌘S\nValidate this object's current fields and inventory, accept one undoable edit, then write all accepted document edits. Other pending object input and player profiles remain separate."
         }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."
         }
-        return hint
+        return hint(in: session.editing)
     }
 
     @MainActor static func primary(in session: DocumentSession) -> Self {

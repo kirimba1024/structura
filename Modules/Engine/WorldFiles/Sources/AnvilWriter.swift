@@ -22,7 +22,7 @@ package enum AnvilWriter {
             guard case .compound(var section) = sections[i],let y = section["Y"]?.integer else { throw WorldError.invalid("Invalid section during export") }
             present.insert(y)
             if let saved = section["biomes"] { biomes[y] = saved }
-            if let patch = patches[y] { section["block_states"] = blockStates(patch.page) }
+            if let patch = patches[y] { section["block_states"] = try blockStates(patch.page,preserving: section["block_states"]) }
             section["SkyLight"] = nil; section["BlockLight"] = nil
             sections[i] = .compound(section)
         }
@@ -68,6 +68,16 @@ package enum AnvilWriter {
         return .compound(fields)
     }
 
+    private static func blockStates(_ page: SectionPage,preserving original: NBT?) throws -> NBT {
+        let fresh = blockStates(page)
+        guard case .compound(var fields)? = original else { return fresh }
+        let entries = try JavaPaletteWrite.preservingEntries(fresh["palette"]!.items,original: (fields["palette"] ?? fields["Palette"])?.items ?? [])
+        fields["palette"] = .list(type: 10,entries)
+        fields["data"] = fresh["data"]
+        fields["Palette"] = nil; fields["BlockStates"] = nil
+        return .compound(fields)
+    }
+
     package static func write(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws {
         let writes = try prepare(changes,to: regions,removing: removing)
         for write in writes { try write.check() }
@@ -81,8 +91,9 @@ package enum AnvilWriter {
         for region in ordered {
             let addresses = groups[region]!
             let file = regions.appendingPathComponent("r.\(region.x).\(region.z).mca")
-            var data = try FileManager.default.fileExists(atPath: file.path) ? Data(contentsOf: file) : Data(repeating: 0,count: 8192)
-            let expected = FileManager.default.fileExists(atPath: file.path) ? Data(SHA256.hash(data: data)) : nil
+            let exists = FileManager.default.fileExists(atPath: file.path)
+            var data = try exists ? BoundedFile.read(file,limit: 512 << 20,reason: "Invalid region export size") : Data(repeating: 0,count: 8192)
+            let expected = exists ? Data(SHA256.hash(data: data)) : nil
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             var sectors = try RegionSectors(data)

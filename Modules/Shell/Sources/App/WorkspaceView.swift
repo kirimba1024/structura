@@ -44,7 +44,12 @@ struct WorkspaceView: View {
             .overlay(alignment: .bottom) {
                 if let editing = session.editing,session.openingStage == nil,let message = editing.saveRestriction {
                     SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy)
-                        .padding(.horizontal,Appearance.panelWidth).padding(.bottom,Appearance.dockHeight+8)
+                        .padding(.horizontal,session.scenePanelWidth+8).padding(.bottom,Appearance.dockHeight+8)
+                }
+            }
+            .overlay(alignment: .top) {
+                if session.editing != nil,let failure = session.openingFailure {
+                    OpeningFailureNotice(session: session,failure: failure).frame(maxWidth: 480).padding(.horizontal,12).padding(.top,56)
                 }
             }
             .hoverHints()
@@ -73,15 +78,43 @@ struct WorkspaceView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading,spacing: 12) {
-            Text("Your Minecraft worlds").font(Appearance.title)
-            Text("Open starts in Minecraft’s saves folder.").fixedSize(horizontal: false,vertical: true)
-            ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
-                Button("Open \(world.name)") { session.chooseShortcut(world.url) }
+            if let failure = session.openingFailure {
+                OpeningFailureNotice(session: session,failure: failure)
+            } else {
+                Text("Your Minecraft worlds").font(Appearance.title)
+                Text("Open starts in Minecraft’s saves folder.").fixedSize(horizontal: false,vertical: true)
+                ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
+                    Button("Open \(world.name)") { session.chooseShortcut(world.url) }
+                }
+                Button("Browse worlds and structures…") { session.chooseWorld() }
+                Button("New structure…") { session.workshop.createEmpty() }
             }
-            Button("Browse worlds and structures…") { session.chooseWorld() }
-            Button("New structure…") { session.workshop.createEmpty() }
         }.padding(20).frame(maxWidth: 440,alignment: .leading)
             .background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
     }
 
+}
+
+struct OpeningFailureNotice: View {
+    let session: DocumentSession
+    let failure: DocumentOpenFailure
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle")
+                Text("Could not open "+failure.name).font(Appearance.body).lineLimit(2)
+                Spacer(minLength: 0)
+                Button { session.dismissOpeningFailure() } label: { Image(systemName: "xmark") }
+                    .frame(width: 28).accessibilityLabel("Dismiss opening error").hoverHint("Dismiss opening error\nKeep the current document and return to work.")
+            }
+            Text(failure.message).font(Appearance.note).lineLimit(5).textSelection(.enabled).hoverHint(failure.message)
+            HStack(spacing: 4) {
+                Button("Retry") { session.retryOpening() }
+                Button("Browse…") { session.chooseWorld() }.accessibilityLabel("Choose another file")
+                    .hoverHint("Choose another file\nOpen a different world or structure.")
+                Button("Details") { session.sheet = .issues }
+            }.buttonStyle(PixelButtonStyle(expands: true))
+        }.padding(12).foregroundStyle(Appearance.ink).background(Appearance.paper).border(Appearance.muted)
+    }
 }

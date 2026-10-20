@@ -304,7 +304,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 materialModel.recentMaterials = Array(([edit.state.identifier]+materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))
                 preferences?.recentMaterials = materialModel.recentMaterials
             }
-            edit.matching = replace ? try BlockCatalog.resolve(materialModel.replaceIdentifier) : nil
+            if replace {
+                let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
+                if materialModel.replaceMatch == .exactState { edit.matching = match }
+                else { edit.predicate = .all([edit.predicate,.name(match.name)]) }
+            }
             edit.shape = selectionModel.shape
             edit.cells = selectedCells
             edit.thickness = selectionModel.thickness
@@ -452,12 +456,17 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 await refreshStatus()
                 try Task.checkCancellation()
                 let index = target ?? editHistory.cursor+offset
+                let history = editHistory.presentation,range = min(index,history.cursor)..<max(index,history.cursor)
+                let entries = history.entries.filter { range.contains($0.index-1) }
+                let direction = index < history.cursor ? "Undo" : "Redo"
+                let label = entries.count == 1 ? direction+" "+entries[0].label : "\(direction) \(entries.count) actions"
+                let blocks = entries.reduce(0) { $0+$1.changedBlocks }
                 try await editHistory.travel(to: index,document: document,id: id) { [self] change in
                     await refreshStatus(searching: change.affected)
                     await changed(change)
                 }
                 await refreshStatus()
-                statusModel.message = "History updated · \(hasUnsavedChanges ? "Unsaved changes" : "No unsaved changes")"
+                statusModel.message = label+(blocks > 0 ? " · \(blocks.formatted()) block\(blocks == 1 ? "" : "s")" : "")+" · \(hasUnsavedChanges ? "Unsaved changes" : "No unsaved changes")"
             } catch is CancellationError { statusModel.message = "History navigation cancelled" }
             catch { fail(error) }
         }
@@ -579,15 +588,24 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error); return false }
     }
 
-    package func transform(mirror: Bool) {
+    package func transform(mirror: Bool,quarters: Int = 1) {
         guard !busy,let value = placement.stamp?.clipboard ?? preview?.placement?.clipboard ?? clipboard else { return }
         placement.freezeStamping()
         let transform = BlockTransform(axis: transformAxis,mirror: mirror),allowed = allowedStates,files = files
-        let originalAnchor = clipboardAnchor
+        let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor
+        placement.freezePlacement()
+        let count = mirror ? 1 : (quarters%4+4)%4
         prepareAction("Transform") { _,_ in
-            try await files.run { try value.transformed(transform,allowed: allowed) }
-        } receive: { result in
-            let anchor = transform.point(originalAnchor,size: value.size)
+            try await files.run {
+                var result = value,anchor = originalAnchor
+                for _ in 0..<count {
+                    anchor = transform.point(anchor,size: result.size)
+                    result = try result.transformed(transform,allowed: allowed)
+                }
+                return (result,anchor)
+            }
+        } receive: { result,anchor in
+            var proposal: EditProposal?
             if var plan = self.preview?.placement {
                 let point = plan.origin
                 let origin = point+originalAnchor-anchor
@@ -595,16 +613,21 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 plan.origin = origin
                 let current = EditProposal.placement(plan)
                 _ = try current.validatedEdits()
-                self.preview = current
+                proposal = current
             }
             let stamping = self.placement.stamp
+            self.blockTransform.cancel()
             self.clipboard = result
-            if let virtual = self.virtualStructure { self.showVirtual(result,name: virtual.name,origin: virtual.origin) }
+            if let virtual = self.virtualStructure {
+                self.virtualStructure = VirtualStructure(value: result,name: virtual.name,origin: virtual.origin)
+                self.projections.showVirtual(result)
+            }
             if var placement = stamping {
                 placement.clipboard = result; placement.anchor = anchor
                 self.placement.stamp = placement
             }
             self.clipboardAnchor = anchor
+            if let proposal { self.preview = proposal; self.placement.followsCursor = followsCursor }
             self.statusModel.message = self.isStamping ? (self.brushModel.applyImmediately ? "Clipboard transformed · click to duplicate" : "Clipboard transformed · click to preview a copy") : "Clipboard transformed · Apply to accept the placement"
         }
     }

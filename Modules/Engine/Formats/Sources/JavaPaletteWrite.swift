@@ -2,6 +2,20 @@ import WorldModel
 import Foundation
 
 package enum JavaPaletteWrite {
+    package static func preservingEntries(_ entries: [NBT],original: [NBT]) throws -> [NBT] {
+        var records: [BlockState: NBT] = [:],ambiguous = Set<BlockState>()
+        for entry in original {
+            let state = try StructureFormat.state(entry)
+            if let previous = records[state],previous != entry { ambiguous.insert(state) }
+            records[state] = entry
+        }
+        return try entries.map { entry in
+            let state = try StructureFormat.state(entry)
+            guard !ambiguous.contains(state) else { throw WorldError.invalid("Cannot preserve ambiguous block palette metadata") }
+            return records[state] ?? entry
+        }
+    }
+
     package static func preservingVariants(_ output: NBT,original: NBT,originalBlocks: [String: NBT],paletteIndex: Int = 0) throws -> NBT {
         guard let variants = original["palettes"]?.items else { return output }
         guard case .compound(var fields) = output,!variants.isEmpty else { throw WorldError.invalid("Invalid alternate palettes") }
