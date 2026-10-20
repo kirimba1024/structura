@@ -9,6 +9,38 @@ import Document
 import XCTest
 
 final class EntityCreationTests: XCTestCase {
+    func testNewCreatureTemplatesEnableTheExistingDespawnPropertyAndExplicitFalseWins() throws {
+        for version in [3700,3837,3955] {
+            for id in ["minecraft:zombie","minecraft:cow","minecraft:wolf"] {
+                let template = try IndividualTemplate.create(kind: .entity,identifier: id,dataVersion: version)
+                let node = try XCTUnwrap(template.clipboard().entities?.first)
+                XCTAssertEqual(node["PersistenceRequired"],.byte(1))
+                let property = try XCTUnwrap(NBTProperties.read(.compound(["Entities":.list(type: 10,[node])]),
+                    entities: true,dataVersion: version).first { $0.title == "Prevent despawning" })
+                XCTAssertEqual(property.control,.toggle); XCTAssertEqual(property.text,"1")
+                let chosen = try EntityCreation(identifier: id,nbt: "{PersistenceRequired:0b,Custom:7L}").build(at: .zero,dataVersion: version)
+                XCTAssertEqual(chosen["PersistenceRequired"],.byte(0))
+                XCTAssertEqual(chosen["Custom"],.long(7))
+                let value = BlockClipboard(dataVersion: version,size: SIMD3(repeating: 1),palette: [.air],
+                    indices: [BlockClipboard.omitted],objects: [],entities: [chosen],entityScope: .entity)
+                let copied = try IndividualTemplate.copy(value,kind: .entity).clipboard()
+                XCTAssertEqual(copied.entities?.first?["PersistenceRequired"],.byte(0))
+                XCTAssertEqual(copied.entities?.first?["Custom"],.long(7))
+            }
+        }
+    }
+
+    func testNonCreaturesAndUnknownVersionsDoNotReceiveCreatureFlags() throws {
+        for id in ["minecraft:armor_stand","minecraft:painting","minecraft:block_display","minecraft:arrow","mod:zombie"] {
+            let node = try EntityCreation(identifier: id).build(at: .zero,dataVersion: 3955)
+            XCTAssertNil(node["PersistenceRequired"],id)
+        }
+        let item = try EntityCreation(kind: .item,identifier: "minecraft:stone").build(at: .zero,dataVersion: 3955)
+        XCTAssertNil(item["PersistenceRequired"])
+        let future = try EntityCreation(identifier: "minecraft:zombie").build(at: .zero,dataVersion: 4325)
+        XCTAssertNil(future["PersistenceRequired"])
+    }
+
     func testAttachedTemplatesKeepTheirPositionInsideTheClipboardCell() throws {
         for version in [3955,4325] { for id in ["minecraft:painting","minecraft:item_frame","minecraft:glow_item_frame","minecraft:leash_knot"] {
             let template = try IndividualTemplate.create(kind: .entity,identifier: id,dataVersion: version)
@@ -69,6 +101,7 @@ final class EntityCreationTests: XCTestCase {
         XCTAssertEqual(EntityIdentity(installed.data),identity)
         XCTAssertEqual(installed.position,point.vector+SIMD3(0.25,0,0.5))
         XCTAssertEqual(installed.data["Custom"],.long(7))
+        XCTAssertEqual(installed.data["PersistenceRequired"],.byte(1))
         let undone = try await document.undo(id: UUID())
         XCTAssertNil(undone.placedEntityID)
         let restored = try await document.redo(id: UUID())

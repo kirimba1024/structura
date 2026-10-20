@@ -1,5 +1,11 @@
 # Замеры и доказательства
 
+## Default нового моба — 20.10
+
+[Данные](creature-persistence-2026-10-20.json), [логи](creature-persistence-2026-10-20-raw.zip), [0142](../docs/decisions/0142-new-creature-persistence.md).
+По 28+53 Debug/Release: Properties, явный false, Copy, Preview/Apply/Undo/Redo/Save.
+18 независимых чтений typed entity NBT; terrain-файл не меняется. Игровая приёмка открыта.
+
 ## Листва, парные блоки и вода Paint — 20.10
 
 Листва: [данные](painted-leaves-2026-10-20.json), [логи](painted-leaves-2026-10-20-raw.zip), [0139](../docs/decisions/0139-painted-leaves.md); по 68+10 Debug/Release.

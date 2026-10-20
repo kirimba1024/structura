@@ -1,5 +1,6 @@
 import Voxel
 import Formats
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -19,6 +20,10 @@ package struct EntityCreation: Sendable {
         guard case .compound(var fields) = root else { throw WorldError.invalid("Entity NBT must be a compound") }
         fields["id"] = .string(kind == .item ? "minecraft:item" : name.name)
         fields["Pos"] = .list(type: 6,[.double(position.x),.double(position.y),.double(position.z)])
+        if kind == .entity,CreatureFamily.isCreature(name.name),(1519...MinecraftTarget.dataVersion).contains(dataVersion),
+           fields["PersistenceRequired"] == nil {
+            fields["PersistenceRequired"] = .byte(1)
+        }
         if kind == .entity,template.isEmpty {
             switch name.name {
             case "minecraft:falling_block": fields["BlockState"] = .compound(["Name":.string("minecraft:sand")])

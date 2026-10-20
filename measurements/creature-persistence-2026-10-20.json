@@ -1,0 +1,81 @@
+{
+  "scenario": "New creature PersistenceRequired default, explicit false, Copy, Properties, exact Preview/Apply/Undo/Redo/Save",
+  "limits": "Headless typed NBT verification; server 1.21.1 distance despawn and Peaceful remain open",
+  "runs": [
+    {
+      "command": "test EntityCreationTests EntityPersistenceWorldTests NBTPropertiesTests IndividualWorkflowTests PreparedEditWorkflowTests save",
+      "pid": 68644,
+      "source_sha256": "e56a2d4c80340975df31ab9b976b3efbc5e063383c6ceeb474aad42c20babbb7",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 68656,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 68782,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EntityCreationTests EntityPersistenceWorldTests NBTPropertiesTests IndividualWorkflowTests PreparedEditWorkflowTests save --configuration Release",
+      "pid": 69077,
+      "source_sha256": "e56a2d4c80340975df31ab9b976b3efbc5e063383c6ceeb474aad42c20babbb7",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 69086,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 69471,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "observations": [
+    "Initial test fixtures were corrected to wrap entity properties in an Entities container and use the canonical world source that merges the separate entities folder. No production code changed after the initial implementation."
+  ]
+}

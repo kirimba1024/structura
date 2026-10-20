@@ -148,3 +148,4 @@
 | 0139 | [Новая листва Paint](0139-painted-leaves.md) | — |
 | 0140 | [Двери и кровати в Paint](0140-paired-paint-placement.md) | — |
 | 0141 | [Вода при ручной правке](0141-retain-water-in-paint.md) | — |
+| 0142 | [Сохранение нового моба](0142-new-creature-persistence.md) | — |
