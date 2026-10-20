@@ -2,19 +2,24 @@ import WorldModel
 import Foundation
 
 package struct BlockPattern: Sendable {
-    package struct Entry: Sendable { package let state: BlockState; package let weight: UInt64 
-        package init(state: BlockState, weight: UInt64) {
+    package struct Entry: Sendable { package let state: BlockState; package let weight: UInt64
+        package let retainsWater: Bool
+        package init(state: BlockState, weight: UInt64,retainsWater: Bool = false) {
             self.state = state
             self.weight = weight
+            self.retainsWater = retainsWater
         }}
     package let entries: [Entry]
     package let seed: UInt64
     package var gradient: BlockAxis? = nil
-    package var overrides: [BlockPosition:BlockState]?
+    package var overrides: [BlockPosition:Entry]?
 
     package func state(at p: BlockPosition,in selection: BlockSelection) -> BlockState {
-        if let state = overrides?[p] { return state }
-        if entries.count == 1 { return entries[0].state }
+        entry(at: p,in: selection).state
+    }
+    package func entry(at p: BlockPosition,in selection: BlockSelection) -> Entry {
+        if let entry = overrides?[p] { return entry }
+        if entries.count == 1 { return entries[0] }
         let total = entries.reduce(UInt64(0)) { $0+$1.weight }
         var value: UInt64
         if let axis = gradient {
@@ -28,8 +33,8 @@ package struct BlockPattern: Sendable {
             hash = (hash ^ (hash >> 27)) &* 0x94d049bb133111eb
             value = (hash ^ (hash >> 31)) % total
         }
-        for entry in entries { if value < entry.weight { return entry.state }; value -= entry.weight }
-        return entries.last!.state
+        for entry in entries { if value < entry.weight { return entry }; value -= entry.weight }
+        return entries.last!
     }
     package init(entries: [Entry], seed: UInt64, gradient: BlockAxis? = nil) {
         self.entries = entries

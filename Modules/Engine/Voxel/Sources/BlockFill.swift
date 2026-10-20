@@ -68,13 +68,15 @@ package enum BlockFill {
         let existingSections = Dictionary(grouping: column.blockEntities,by: { $0.position.section }).mapValues {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position,$0) })
         }
-        let records = edit.materialReplacement == nil ? [] : (column.quarantined ?? []).filter {
+        let retainsWater = edit.pattern?.entries.contains(where: \.retainsWater) == true || edit.pattern?.overrides?.values.contains(where: \.retainsWater) == true
+        let records = edit.materialReplacement == nil && !retainsWater ? [] : (column.quarantined ?? []).filter {
             $0.folder == "region" && $0.path.last != "Entities"
         }
         if edit.materialReplacement != nil,records.contains(where: { $0.blockPosition == nil }) {
             throw WorldError.invalid("A quarantined block record has an unknown position. Review it in Issues before replacing materials in this chunk")
         }
-        let protected = edit.materialReplacement == nil ? Set<BlockPosition>() : Set(records.compactMap(\.blockPosition))
+        let unknownWaterRecord = retainsWater && records.contains { $0.blockPosition == nil }
+        let protected = Set(records.compactMap(\.blockPosition))
         var changes: [SectionEdit] = []
         let acceptsEveryState: Bool
         if case .any = edit.predicate { acceptsEveryState = edit.matching == nil }
@@ -124,8 +126,12 @@ package enum BlockFill {
                         materialStates[UInt16(id)] = state
                     }
                 } else {
-                    state = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection,thickness: edit.thickness)
-                        ? BlockState.air : edit.pattern?.state(at: p,in: selection) ?? edit.state
+                    let choice = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection,thickness: edit.thickness)
+                        ? BlockPattern.Entry(state: .air,weight: 1) : edit.pattern?.entry(at: p,in: selection) ?? .init(state: edit.state,weight: 1)
+                    state = try SurfacePlacement.waterState(choice,replacing: old,dataVersion: column.dataVersion)
+                    if state != choice.state,unknownWaterRecord || protected.contains(p) {
+                        throw WorldError.invalid("A quarantined block record may contain this water. Review it in Issues before changing the cell")
+                    }
                 }
                 guard old != state || ((edit.clipboard != nil || !edit.pairedPlacement.isEmpty) && existing[p] != pasted[p]) else { continue }
                 let target: UInt16

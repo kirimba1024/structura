@@ -147,3 +147,4 @@
 | 0138 | [Замена материала сохраняет совместимые свойства и данные](0138-material-replacement.md) | — |
 | 0139 | [Новая листва Paint](0139-painted-leaves.md) | — |
 | 0140 | [Двери и кровати в Paint](0140-paired-paint-placement.md) | — |
+| 0141 | [Вода при ручной правке](0141-retain-water-in-paint.md) | — |

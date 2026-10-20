@@ -1,9 +1,10 @@
 # Замеры и доказательства
 
-## Листва и парные блоки Paint — 20.10
+## Листва, парные блоки и вода Paint — 20.10
 
 Листва: [данные](painted-leaves-2026-10-20.json), [логи](painted-leaves-2026-10-20-raw.zip), [0139](../docs/decisions/0139-painted-leaves.md); по 68+10 Debug/Release.
 Двери/кровати: [данные](paired-paint-2026-10-20.json), [логи](paired-paint-2026-10-20-raw.zip), [0140](../docs/decisions/0140-paired-paint-placement.md); по 253+80 Debug/Release, 9+17 ASan.
+Вода: [данные](paint-water-2026-10-20.json), [логи](paint-water-2026-10-20-raw.zip), [0141](../docs/decisions/0141-retain-water-in-paint.md); по 260+88 Debug/Release, 16+47 ASan.
 Обе клетки и typed NBT кровати проходят Preview/Apply/Undo/Redo/Save;
 отказ партнёра атомарен. Файлы 3700/3837/3955 перечитаны независимо.
 Это headless-проверки; игровая приёмка 1.21.1 остаётся открытой.

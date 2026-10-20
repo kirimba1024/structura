@@ -1,0 +1,130 @@
+{
+  "scenario": "Water retention in Paint and Erase, explicit state and mixture precedence, exact Paste, Preview/Apply/Undo/Redo/Save",
+  "limits": "Headless; game ticks, water flow and Paste boundary updates remain open",
+  "runs": [
+    {
+      "command": "test Voxel Document WorldFiles DocumentTests editing save contracts SurfacePlacementWorkflowTests WaterPlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests EditorToolsTests",
+      "pid": 64137,
+      "source_sha256": "9b5be79a288dd226fe8a279277723e146cc1bbd3e4411973962a6e1127fe3817",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 64149,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 260,
+            "passedTests": 260,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "pid": 64533,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "pid": 64569,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 88,
+            "passedTests": 88,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Voxel Document WorldFiles DocumentTests editing save contracts SurfacePlacementWorkflowTests WaterPlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests EditorToolsTests --configuration Release",
+      "pid": 64980,
+      "source_sha256": "9b5be79a288dd226fe8a279277723e146cc1bbd3e4411973962a6e1127fe3817",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 64989,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 260,
+            "passedTests": 260,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "pid": 65583,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "pid": 65612,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 88,
+            "passedTests": 88,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WaterPlacementTests WaterPlacementWorldTests PairedPlacementTests PairedPlacementWorldTests PairedPlacementDocumentTests SurfacePlacementWorkflowTests WaterPlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests SceneEditingRegressionTests BrushFootprintTests --asan",
+      "pid": 65926,
+      "source_sha256": "9b5be79a288dd226fe8a279277723e146cc1bbd3e4411973962a6e1127fe3817",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 65935,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 66726,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 47,
+            "passedTests": 47,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "observations": [
+    "The initial failing regression for a custom waterlogged block exposed that a permissive registry restriction is not a known schema. Water retention now requires an actual source and destination definition.",
+    "Debug and Release xcodebuild logged a SwiftCompile diagnostic with exit code 0; their final exit codes and xcresult report all 88 app tests passed. Raw logs are retained."
+  ]
+}

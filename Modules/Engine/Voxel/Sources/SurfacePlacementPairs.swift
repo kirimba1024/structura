@@ -12,27 +12,27 @@ extension SurfacePlacement {
         }
         guard
             isPaired(input.state) || input.pattern?.entries.contains(where: { isPaired($0.state) }) == true
-                || input.pattern?.overrides?.values.contains(where: isPaired) == true
+                || input.pattern?.overrides?.values.contains(where: { isPaired($0.state) }) == true
         else { return input }
         guard input.changesBlocks, input.clipboard == nil, input.materialReplacement == nil, input.shape == .box, let anchors = input.cells,
             input.pairedPlacement.isEmpty
         else { throw WorldError.invalid("Paired placement needs a plain Paint stroke") }
         try input.selection.validateEdit()
         var edit = input
-        var states: [BlockPosition: BlockState] = [:]
+        var states: [BlockPosition: BlockPattern.Entry] = [:]
         var pairs: [BlockPosition: BlockPosition] = [:]
         for point in anchors {
             try check()
             guard input.selection.contains(point), allowed(point) else { throw WorldError.invalid("Keep both halves inside the editable area") }
-            let state = input.pattern?.state(at: point, in: input.selection) ?? input.state
-            states[point] = state
-            guard let (other, partner) = try companion(of: state, at: point, catalog: catalog) else { continue }
+            let choice = input.pattern?.entry(at: point,in: input.selection) ?? .init(state: input.state,weight: 1)
+            states[point] = choice
+            guard let (other, partner) = try companion(of: choice.state, at: point, catalog: catalog) else { continue }
             guard allowed(other) else { throw WorldError.invalid("Keep both halves inside the editable area") }
             guard !anchors.contains(other), states[other] == nil else {
                 throw WorldError.invalid("Paired blocks overlap in this stroke. Use a smaller brush or leave room for the second half")
             }
             pairs[point] = other
-            states[other] = partner
+            states[other] = .init(state: partner,weight: 1,retainsWater: choice.retainsWater)
             edit.selection = edit.selection.union(BlockSelection(other, other))
         }
         guard !pairs.isEmpty else { return input }

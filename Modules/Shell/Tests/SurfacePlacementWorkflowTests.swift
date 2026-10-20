@@ -95,7 +95,7 @@ import XCTest
             editing.hoverBrush(at: point,surface: .init(normal: .up))
             await editing.brushHoverWork.wait(); await editing.previewWork.wait()
             let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first)
-            if let entries = hint.pattern?.entries {
+            if !mixture.isEmpty,let entries = hint.pattern?.entries {
                 XCTAssertEqual(entries.map { $0.state.properties["persistent"] },["true","false"])
                 XCTAssertEqual(entries.last?.state.properties["distance"],"3")
                 XCTAssertEqual(entries.map(\.weight),[2,1])

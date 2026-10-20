@@ -29,10 +29,11 @@ package struct BrushEditInput: Equatable, Sendable {
 
     func edit(in bounds: BlockSelection,cells: Set<BlockPosition>,overrides: [BlockPosition: BlockState] = [:],
               allowed: @Sendable (BlockPosition) -> Bool = { _ in true },check: @Sendable () throws -> Void = {}) throws -> RegionEdit {
-        var edit = try material.edit(in: bounds,erase: erase,paint: !erase,surface: place && material.mixture.isEmpty ? surface : nil)
+        var edit = try material.edit(in: bounds,erase: erase,manual: true,surface: place && material.mixture.isEmpty ? surface : nil)
         if !overrides.isEmpty {
-            var pattern = BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
-            pattern.overrides = overrides; edit.pattern = pattern
+            var pattern = edit.pattern ?? BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
+            let retainsWater = pattern.entries.first?.retainsWater ?? false
+            pattern.overrides = overrides.mapValues { .init(state: $0,weight: 1,retainsWater: retainsWater) }; edit.pattern = pattern
         }
         edit.cells = cells
         edit.changesBlocks = !erase || eraseBlocks
