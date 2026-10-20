@@ -146,3 +146,4 @@
 | 0137 | [Безопасный критерий Replace до переноса свойств](0137-safe-replacement-default.md) | — |
 | 0138 | [Замена материала сохраняет совместимые свойства и данные](0138-material-replacement.md) | — |
 | 0139 | [Новая листва Paint](0139-painted-leaves.md) | — |
+| 0140 | [Двери и кровати в Paint](0140-paired-paint-placement.md) | — |

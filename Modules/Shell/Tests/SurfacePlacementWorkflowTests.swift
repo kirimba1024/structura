@@ -1,5 +1,5 @@
 import Editing
-import Document
+@testable import Document
 import Formats
 import Meshing
 import Voxel
@@ -8,6 +8,71 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SurfacePlacementWorkflowTests: XCTestCase {
+    func testDoorAndBedPaintShowBothCellsAndAcceptTheExactCommandWithOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
+        editing.brushModel.applyImmediately = false
+        let point = BlockPosition(x: 9,y: 1,z: 2),ray = fixture.ray(9.5)
+        for (identifier,other) in [("oak_door",point+SIMD3(0,1,0)),("red_bed[facing=east]",point+SIMD3(1,0,0))] {
+            editing.chooseMaterial(identifier)
+            editing.hoverBrush(at: point,surface: .init(normal: .up))
+            await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+            let hint = try XCTUnwrap(editing.placement.hint?.validatedEdits().first)
+            XCTAssertEqual(hint.cells,[point,other])
+            XCTAssertEqual(hint.pairedPlacement,[point:other])
+            let shown = try XCTUnwrap(editing.presentedPreview?.edit,editing.previewDetail)
+            XCTAssertEqual(shown.command.changedBlocks,2)
+            editing.beginStroke(ray); editing.releaseStroke(ray)
+            await editing.waitForStroke(); await editing.previewWork.wait()
+            let prepared = try XCTUnwrap(editing.presentedPreview?.edit,editing.previewDetail)
+            editing.apply(); await editing.waitForAction()
+            let column = try await editing.document.column(point.column)
+            for position in [point,other] {
+                XCTAssertEqual(column?.sections[0]?.state(position.x,position.y,position.z),
+                    hint.pattern?.state(at: position,in: hint.selection))
+            }
+            XCTAssertEqual(column?.blockEntities.filter { $0.data["id"]?.text == "minecraft:bed" }.count,identifier.contains("_bed") ? 2 : 0)
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count,1)
+            XCTAssertEqual(history.entries.first?.commandID,prepared.command.identifier)
+            editing.undo(); await editing.waitForAction()
+            let undone = try await editing.document.column(point.column)
+            for position in [point,other] { XCTAssertEqual(undone?.sections[0]?.state(position.x,position.y,position.z),.air) }
+            editing.redo(); await editing.waitForAction()
+            let redone = try await editing.document.column(point.column)
+            XCTAssertEqual(redone?.blockEntities,column?.blockEntities)
+            editing.undo(); await editing.waitForAction()
+        }
+        await fixture.session.shutdown()
+    }
+
+    func testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 6,y: 1,z: 5),upper = point+SIMD3(0,1,0)
+        _ = try await editing.document.fill(BlockSelection(upper,upper),with: try BlockCatalog.resolve("stone"),id: UUID())
+        await editing.refreshStatus()
+        editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
+        editing.brushModel.applyImmediately = true; editing.chooseMaterial("oak_door")
+        let ray = BlockRay(origin: SIMD3(8,1.5,5.5),direction: SIMD3(-1,0,0))
+        editing.hoverBrush(at: point,surface: .init(normal: .east,heading: .west))
+        await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+        XCTAssertNil(editing.presentedPreview?.edit)
+        XCTAssertTrue(editing.previewDetail.contains("empty cell"),editing.previewDetail)
+        XCTAssertNotNil(editing.placement.hint)
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction()
+        let column = try await editing.document.column(point.column),history = await editing.document.history()
+        XCTAssertEqual(column?.sections[0]?.state(point.x,point.y,point.z),.air)
+        XCTAssertEqual(column?.sections[0]?.state(upper.x,upper.y,upper.z).name,"minecraft:stone")
+        XCTAssertEqual(history.entries.count,1)
+        XCTAssertFalse(editing.statusModel.message.isEmpty)
+        await fixture.session.shutdown()
+    }
+
     func testLeafPaintHoverStrokeApplyAndOneUndoShareManualDefaults() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

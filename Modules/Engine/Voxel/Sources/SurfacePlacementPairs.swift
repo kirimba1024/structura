@@ -1,0 +1,127 @@
+import Formats
+import WorldModel
+
+extension SurfacePlacement {
+    package static func addingPairs(
+        to input: RegionEdit, allowed: @Sendable (BlockPosition) -> Bool = { _ in true },
+        check: @Sendable () throws -> Void = {}
+    ) throws -> RegionEdit {
+        let catalog = try BlockCatalog.shared.get()
+        func isPaired(_ state: BlockState) -> Bool {
+            ["minecraft:door", "minecraft:weathering_copper_door", "minecraft:bed"].contains(catalog.blocks[state.name]?.type ?? "")
+        }
+        guard
+            isPaired(input.state) || input.pattern?.entries.contains(where: { isPaired($0.state) }) == true
+                || input.pattern?.overrides?.values.contains(where: isPaired) == true
+        else { return input }
+        guard input.changesBlocks, input.clipboard == nil, input.materialReplacement == nil, input.shape == .box, let anchors = input.cells,
+            input.pairedPlacement.isEmpty
+        else { throw WorldError.invalid("Paired placement needs a plain Paint stroke") }
+        try input.selection.validateEdit()
+        var edit = input
+        var states: [BlockPosition: BlockState] = [:]
+        var pairs: [BlockPosition: BlockPosition] = [:]
+        for point in anchors {
+            try check()
+            guard input.selection.contains(point), allowed(point) else { throw WorldError.invalid("Keep both halves inside the editable area") }
+            let state = input.pattern?.state(at: point, in: input.selection) ?? input.state
+            states[point] = state
+            guard let (other, partner) = try companion(of: state, at: point, catalog: catalog) else { continue }
+            guard allowed(other) else { throw WorldError.invalid("Keep both halves inside the editable area") }
+            guard !anchors.contains(other), states[other] == nil else {
+                throw WorldError.invalid("Paired blocks overlap in this stroke. Use a smaller brush or leave room for the second half")
+            }
+            pairs[point] = other
+            states[other] = partner
+            edit.selection = edit.selection.union(BlockSelection(other, other))
+        }
+        guard !pairs.isEmpty else { return input }
+        try edit.selection.validateEdit()
+        edit.cells = Set(states.keys)
+        edit.pairedPlacement = pairs
+        var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state, weight: 1)], seed: 0)
+        pattern.overrides = states
+        edit.pattern = pattern
+        return edit
+    }
+
+    package static func validatePairs(
+        in column: ChunkColumn, edit: RegionEdit, registry: JavaBlockRegistry.Schema,
+        check: @Sendable () throws -> Void = {}
+    ) throws {
+        let catalog = try BlockCatalog.shared.get()
+        let objects = Dictionary(uniqueKeysWithValues: column.blockEntities.map { ($0.position, $0) })
+        let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
+        let unknown = records.contains { $0.blockPosition == nil }
+        let protected = Set(records.compactMap(\.blockPosition))
+        for (anchor, other) in edit.pairedPlacement {
+            try check()
+            guard edit.selection.contains(anchor), edit.selection.contains(other),
+                edit.cells?.contains(anchor) == true, edit.cells?.contains(other) == true
+            else {
+                throw WorldError.invalid("Both halves must be included in the Paint preview")
+            }
+            let state = edit.pattern?.state(at: anchor, in: edit.selection) ?? edit.state
+            guard let expected = try companion(of: state, at: anchor, catalog: catalog), expected.0 == other,
+                edit.pattern?.state(at: other, in: edit.selection) == expected.1
+            else {
+                throw WorldError.invalid("The paired block states do not match")
+            }
+            for point in [anchor, other] where point.column == column.address {
+                let target = edit.pattern?.state(at: point, in: edit.selection) ?? edit.state
+                if let reason = registry.restriction(target) { throw WorldError.invalid(reason) }
+                guard !unknown, !protected.contains(point) else {
+                    throw WorldError.invalid("A quarantined block record may occupy this position. Review it in Issues before placing both halves")
+                }
+                let old = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
+                guard edit.matching == nil || edit.matching == old, edit.predicate.matches(old, at: point, object: objects[point]) else {
+                    throw WorldError.invalid("The Paint filter must accept both halves; no blocks were changed")
+                }
+                guard objects[point] == nil else {
+                    throw WorldError.invalid("Paired placement cannot overwrite block data. Move or erase the existing block first")
+                }
+                guard point != other || old.isAir else {
+                    throw WorldError.invalid("The second half needs an empty cell; no blocks were changed")
+                }
+            }
+        }
+    }
+
+    package static func pairedObjects(_ edit: RegionEdit) throws -> [BlockEntity] {
+        guard !edit.pairedPlacement.isEmpty else { return [] }
+        let catalog = try BlockCatalog.shared.get()
+        return edit.pairedPlacement.flatMap { anchor, other in
+            [anchor, other].compactMap { point -> BlockEntity? in
+                let state = edit.pattern?.state(at: point, in: edit.selection) ?? edit.state
+                guard catalog.blocks[state.name]?.type == "minecraft:bed" else { return nil }
+                return BlockEntity(
+                    position: point,
+                    data: .compound([
+                        "id": .string("minecraft:bed"), "x": .int(Int32(point.x)), "y": .int(Int32(point.y)), "z": .int(Int32(point.z)),
+                    ]))
+            }
+        }
+    }
+
+    private static func companion(of state: BlockState, at point: BlockPosition, catalog: BlockCatalog) throws -> (BlockPosition, BlockState)? {
+        let type = catalog.blocks[state.name]?.type
+        var properties = state.properties
+        let offset: SIMD3<Int>
+        if type == "minecraft:door" || type == "minecraft:weathering_copper_door" {
+            guard let half = properties["half"], ["lower", "upper"].contains(half) else { throw WorldError.invalid("A door needs a valid half") }
+            offset = SIMD3(0, half == "lower" ? 1 : -1, 0)
+            properties["half"] = half == "lower" ? "upper" : "lower"
+        } else if type == "minecraft:bed" {
+            guard let part = properties["part"], ["foot", "head"].contains(part),
+                let facing = properties["facing"].flatMap(BlockDirection.init(rawValue:)), facing != .up, facing != .down
+            else {
+                throw WorldError.invalid("A bed needs a valid part and horizontal facing")
+            }
+            offset = (part == "foot" ? facing : facing.opposite).vector
+            properties["part"] = part == "foot" ? "head" : "foot"
+        } else {
+            return nil
+        }
+        return (point + offset, BlockState(name: state.name, properties: properties))
+    }
+}

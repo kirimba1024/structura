@@ -23,6 +23,11 @@ package enum BlockFill {
             let moved = try object.translated(by: edit.selection.lower,dataVersion: edit.clipboard?.dataVersion),point = moved.position
             columns[point.column,default: [:]][point.section,default: [:]][point] = moved
         }
+        for object in try SurfacePlacement.pairedObjects(edit) {
+            try check()
+            let point = object.position
+            columns[point.column,default: [:]][point.section,default: [:]][point] = object
+        }
         return columns
     }
 
@@ -30,6 +35,11 @@ package enum BlockFill {
         try check()
         if let clipboard = edit.clipboard,clipboard.dataVersion != column.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
+        }
+        if !edit.pairedPlacement.isEmpty {
+            guard edit.changesBlocks,edit.materialReplacement == nil,edit.clipboard == nil,edit.shape == .box else {
+                throw WorldError.invalid("Paired placement needs a plain Paint stroke")
+            }
         }
         let registry: JavaBlockRegistry.Schema?
         if let target = edit.materialReplacement {
@@ -40,6 +50,13 @@ package enum BlockFill {
             guard verified.dataVersion == column.dataVersion,verified.definitions != nil else {
                 throw WorldError.invalid("Material replacement needs verified block properties for DataVersion \(column.dataVersion)")
             }
+            registry = verified
+        } else if !edit.pairedPlacement.isEmpty {
+            let verified = try blockRegistry ?? JavaBlockRegistry.schema(dataVersion: column.dataVersion)
+            guard verified.dataVersion == column.dataVersion,verified.definitions != nil else {
+                throw WorldError.invalid("Paired placement needs verified block properties for DataVersion \(column.dataVersion)")
+            }
+            try SurfacePlacement.validatePairs(in: column,edit: edit,registry: verified,check: check)
             registry = verified
         } else { registry = blockRegistry }
         guard edit.changesBlocks else { return [] }
@@ -110,7 +127,7 @@ package enum BlockFill {
                     state = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection,thickness: edit.thickness)
                         ? BlockState.air : edit.pattern?.state(at: p,in: selection) ?? edit.state
                 }
-                guard old != state || (edit.clipboard != nil && existing[p] != pasted[p]) else { continue }
+                guard old != state || ((edit.clipboard != nil || !edit.pairedPlacement.isEmpty) && existing[p] != pasted[p]) else { continue }
                 let target: UInt16
                 if let existing = lookup[state] { target = existing }
                 else {

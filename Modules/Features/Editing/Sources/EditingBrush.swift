@@ -85,7 +85,14 @@ extension EditingSession {
                     }
                 }
                 stroke = sampled; strokeSurface = surface
-                if sampled.cells.count != current.cells.count || statesChanged { updateStrokePreview() }
+                if sampled.cells.count != current.cells.count || statesChanged {
+                    let edit = try await prepareStrokePreview()
+                    guard strokeInput.accepts(ticket) else { return }
+                    preview = edit.map { .edit($0,label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true) }
+                    if strokeTerrain == nil {
+                        statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(edit?.cells?.count.formatted() ?? "0") blocks · Release to finish"
+                    }
+                }
             } catch is CancellationError {
             } catch {
                 guard strokeInput.accepts(ticket) else { return }
@@ -112,24 +119,20 @@ extension EditingSession {
 
     package func waitForStroke() async { await strokeInput.waitUntilIdle() }
 
-    private func updateStrokePreview() {
-        guard let stroke,let selection = stroke.bounds else { return }
+    private func prepareStrokePreview() async throws -> RegionEdit? {
+        guard let stroke,let selection = stroke.bounds else { return nil }
         if let settings = strokeTerrain {
             statusModel.message = "\(settings.operation.rawValue) · \(Set(stroke.cells.map { SIMD2($0.x,$0.z) }).count) columns · Release to inspect"
-            return
+            return nil
         }
-        do {
-            let input = brushEditInput(for: strokeTool)
-            let cells = isolationMask.map { input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
-            guard !cells.isEmpty else { preview = nil; return }
-            var edit = try input.edit(in: selection,cells: cells)
-            if !strokeStates.isEmpty {
-                var pattern = BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
-                pattern.overrides = strokeStates; edit.pattern = pattern
-            }
-            preview = .edit(edit,label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
-            statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
-        } catch { cancelStroke(); fail(error) }
+        let input = brushEditInput(for: strokeTool),overrides = strokeStates,mask = isolationMask,limit = brushBounds
+        return try await previewPool.runCancellable { check in
+            let cells = mask.map { input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
+            guard !cells.isEmpty else { return nil }
+            return try input.edit(in: selection,cells: cells,overrides: overrides,allowed: {
+                limit?.contains($0) != false && (!input.clipsToIsolation || mask?.contains($0) != false)
+            },check: check)
+        }
     }
 
     private func finishStrokePreview() {

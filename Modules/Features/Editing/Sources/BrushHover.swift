@@ -27,14 +27,19 @@ package struct BrushEditInput: Equatable, Sendable {
         }
     }
 
-    func edit(in bounds: BlockSelection,cells: Set<BlockPosition>) throws -> RegionEdit {
+    func edit(in bounds: BlockSelection,cells: Set<BlockPosition>,overrides: [BlockPosition: BlockState] = [:],
+              allowed: @Sendable (BlockPosition) -> Bool = { _ in true },check: @Sendable () throws -> Void = {}) throws -> RegionEdit {
         var edit = try material.edit(in: bounds,erase: erase,paint: !erase,surface: place && material.mixture.isEmpty ? surface : nil)
+        if !overrides.isEmpty {
+            var pattern = BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
+            pattern.overrides = overrides; edit.pattern = pattern
+        }
         edit.cells = cells
         edit.changesBlocks = !erase || eraseBlocks
         edit.removeCreatures = erase && eraseCreatures
         edit.removeItems = erase && eraseItems
         edit.expandsStructure = !erase && place
-        return edit
+        return erase ? edit : try SurfacePlacement.addingPairs(to: edit,allowed: allowed,check: check)
     }
 }
 
@@ -76,7 +81,9 @@ extension EditingSession {
                     guard let bounds = stroke.bounds else { return nil as RegionEdit? }
                     let cells = mask.map { key.input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
                     guard !cells.isEmpty else { return nil }
-                    return try key.input.edit(in: bounds,cells: cells)
+                    return try key.input.edit(in: bounds,cells: cells,allowed: {
+                        key.bounds?.contains($0) != false && (!key.input.clipsToIsolation || mask?.contains($0) != false)
+                    },check: check)
                 }
                 guard brushHoverWork.accepts(ticket),brushHoverKey == key,preview == nil,!brushModel.strokeActive,!isStamping else { return }
                 placement.hint = edit.map { .edit($0,label: key.input.erase ? "Erase preview" : "Paint preview",brush: true) }

@@ -1,0 +1,129 @@
+{
+  "scenario": "Paint door/bed: two cells, exact preview and one Undo, atomic refusal, Save across chunk boundary",
+  "limits": "Headless only; server 1.21.1 tick acceptance, supports, tall plants and neighbor updates remain open",
+  "runs": [
+    {
+      "command": "test Voxel Document WorldFiles DocumentTests editing save contracts SurfacePlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests",
+      "pid": 58544,
+      "source_sha256": "33275d8af888eb795668662e002b0bc25e52dfd5d2ac77173073bc4d945e89ac",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 58553,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 253,
+            "passedTests": 253,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "pid": 59382,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "pid": 59420,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 80,
+            "passedTests": 80,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Voxel Document WorldFiles DocumentTests editing save contracts SurfacePlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests --configuration Release",
+      "pid": 59817,
+      "source_sha256": "33275d8af888eb795668662e002b0bc25e52dfd5d2ac77173073bc4d945e89ac",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 59826,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 253,
+            "passedTests": 253,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "pid": 60358,
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "pid": 60389,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 80,
+            "passedTests": 80,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PairedPlacementTests PairedPlacementDocumentTests PairedPlacementWorldTests SurfacePlacementWorkflowTests BrushPreviewWorkflowTests PreparedEditWorkflowTests --asan",
+      "pid": 60770,
+      "source_sha256": "33275d8af888eb795668662e002b0bc25e52dfd5d2ac77173073bc4d945e89ac",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 60779,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 61594,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "observations": [
+    "Release xcodebuild logged a SwiftCompile diagnostic with exit code 0; its final exit code was 0 and xcresult reports all 80 app tests passed. The raw log is retained."
+  ]
+}

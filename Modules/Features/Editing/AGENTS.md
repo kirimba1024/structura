@@ -8,6 +8,7 @@ Sources компилируется Editing; Composition рядом компил�
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.
 Поздний выбор сверяется с clipboard/выделением; принятая запись завершается после retirement.
 Replace mode добавляет явный Material; исходный target сохраняет явные свойства до defaults, Exact state остаётся начальным режимом.
+Hover и мазок готовят пару двери/кровати в существующем previewPool; после ожидания проверяется тот же ticket ввода.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Editing`; тесты — `./dev test editing`.
