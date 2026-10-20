@@ -21,7 +21,7 @@ package struct VirtualStructure: Sendable {
 extension EditingSession {
     package func showVirtual(_ value: BlockClipboard,name: String,origin: BlockPosition? = nil) {
         preview = nil
-        retainClipboard(value)
+        retainClipboard(value,origin: origin)
         virtualStructure = VirtualStructure(value: value,name: name,origin: origin)
         projections.showVirtual(value)
     }

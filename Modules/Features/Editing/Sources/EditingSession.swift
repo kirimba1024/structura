@@ -148,17 +148,18 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         didSet { clipboardTicket &+= 1 }
     }
     package private(set) var copiedSelection: SelectionRequest?
+    package private(set) var clipboardOrigin: BlockPosition?
     package var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
     package var selectedCells: Set<BlockPosition>? {
         get { selectionModel.selected.cells }
         set { selectionModel.selected.cells = newValue }
     }
-    package var keepPlacing = false
+    package var pasteOptions = PasteOptions()
+    package var keepPlacing: Bool {
+        get { pasteOptions.keepPlacing }
+        set { pasteOptions.keepPlacing = newValue }
+    }
     package var transformAxis: BlockAxis = .y
-    package var repeatCount = 1
-    package var stepX = 0
-    package var stepY = 0
-    package var stepZ = 0
     package var structure: StructureSource?
     package var isNewStructure = false
     @ObservationIgnored  package var savedStructure: (@MainActor (StructureSource) -> Void)?
@@ -513,7 +514,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func copy(_ intent: CopyIntent = .copy) {
         let move = intent == .move,place = intent == .duplicate || intent == .stamp,stamping = intent == .stamp
         if let virtualStructure {
-            retainClipboard(virtualStructure.value)
+            let options = pasteOptions
+            retainClipboard(virtualStructure.value,origin: virtualStructure.origin)
+            if stamping { pasteOptions = options }
             if place { paste(stamping: stamping,followCursor: true) }
             else { statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate" }
             return
@@ -532,47 +535,52 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             guard ticket == self.clipboardTicket else { return }
             self.clipboard = value
             self.copiedSelection = request
+            self.clipboardOrigin = selection.lower
             self.clipboardAnchor = BlockPosition.zero
+            if intent == .copy { self.pasteOptions = PasteOptions() }
             self.preview = nil
             self.placement.followsCursor = move || place
             if move {
                 self.preview = .placement(PlacementPlan(clipboard: value,origin: selection.lower,
                     source: SelectionRequest(selection: selection,cells: sourceCells,entity: request.entity),blocks: request.entity == nil && self.placement.blocks,creatures: self.placement.creatures))
             }
-            if place { try self.preparePlacement(stamping: stamping,followCursor: true) }
+            if place { try self.preparePlacement(stamping: stamping,followCursor: true,options: stamping ? self.pasteOptions : PasteOptions(),defaultContents: !stamping) }
             if !place { self.statusModel.message = move ? "Move the preview, click to fix its position, then Apply" : request.entity == nil ? "Copied blocks, block entities and creatures" : "Copied the selected entity" }
         }
     }
 
-    package func paste(stamping: Bool = false,followCursor: Bool = true) {
-        guard !busy,clipboard != nil else { return }
-        do { try preparePlacement(stamping: stamping,followCursor: followCursor) }
+    package func paste(stamping: Bool = false,followCursor: Bool = true,usingOptions: Bool = false) {
+        guard !retired,!busy,clipboard != nil else { return }
+        do { try preparePlacement(stamping: stamping,followCursor: followCursor,options: stamping || usingOptions ? pasteOptions : PasteOptions(),defaultContents: !stamping && !usingOptions) }
         catch { fail(error) }
     }
 
-    private func preparePlacement(stamping: Bool,followCursor: Bool) throws {
+    func preparePlacement(stamping: Bool,followCursor: Bool,options: PasteOptions = PasteOptions(),origin: BlockPosition? = nil,defaultContents: Bool = true) throws {
         guard let clipboard else { return }
         let point = cornerA ?? virtualStructure?.origin ?? BlockPosition.zero
-        let origin = point-clipboardAnchor
-        let predicate = try BlockExpression.predicate(materialModel.filterExpression)
+        let origin = origin ?? point-clipboardAnchor
+        let blocks = defaultContents ? !clipboard.isEntityOnly : placement.blocks,creatures = defaultContents || placement.creatures
+        var applied = options
+        if stamping { applied.copies = 1; applied.step = .zero; applied.keepPlacing = false }
+        let plan = try applied.applying(to: PlacementPlan(clipboard: clipboard,origin: origin,blocks: blocks,creatures: creatures))
         if stamping {
-            let stamp = StampPlacement(clipboard: clipboard,anchor: clipboardAnchor,predicate: predicate,includeAir: materialModel.includeAir)
-            _ = try stamp.edit(at: origin,blocks: placement.blocks,creatures: placement.creatures)
+            let stamp = StampPlacement(clipboard: clipboard,anchor: clipboardAnchor,predicate: plan.predicate,includeAir: options.includeAir)
+            _ = try stamp.edit(at: origin,blocks: blocks,creatures: creatures)
             placement.stopStamping(); placement.freezePlacement(); selectionModel.picking.cancel()
             preview = nil
             placement.stamp = stamp
             self.placement.spacing = max(1,max(clipboard.size.x,clipboard.size.z))
             statusModel.message = brushModel.applyImmediately ? "Click or drag to duplicate · Undo reverses each copy" : "Click to preview a copy · Apply or Cancel"
         } else {
-            let proposal = EditProposal.placement(PlacementPlan(clipboard: clipboard,origin: origin,
-                predicate: predicate,includeAir: materialModel.includeAir,repeatCount: repeatCount,step: SIMD3(stepX,stepY,stepZ),blocks: placement.blocks,creatures: placement.creatures))
-            _ = try proposal.validatedEdits()
+            let proposal = EditProposal.placement(plan)
             placement.stopStamping(); placement.freezePlacement()
             preview = proposal
             placement.followsCursor = followCursor
             blockTransform.cancel()
             statusModel.message = "Move the preview, click to fix its position, then Apply"
         }
+        pasteOptions = options
+        _ = placement.setContents(blocks: blocks,creatures: creatures)
         brushModel.pointerTool = .select
     }
 
@@ -695,8 +703,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = "Selected the whole structure"
     }
 
-    package func retainClipboard(_ value: BlockClipboard?) {
-        placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero; copiedSelection = nil
+    package func retainClipboard(_ value: BlockClipboard?,origin: BlockPosition? = nil) {
+        placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero; copiedSelection = nil; clipboardOrigin = value == nil ? nil : origin
+        pasteOptions = PasteOptions()
     }
 
     package func beginClipboardRead() -> UInt64 {

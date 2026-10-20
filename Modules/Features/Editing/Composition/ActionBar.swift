@@ -107,6 +107,9 @@ struct ActionBar: View {
                         .disabled(editing.busy || !editing.placement.blocks).hoverHint("Place entities\nInclude mobs, vehicles, dropped items, effects and their passengers in this copy.")
                 }
             }
+            if let plan = editing.preview?.placement,plan.source == nil {
+                PastePlacementOptions(editing: editing)
+            }
             if editing.isStamping {
                 HStack {
                     Text("Duplicate").font(Appearance.body)
@@ -116,6 +119,7 @@ struct ActionBar: View {
                 }
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
+                Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
                 PanelNote(editing.brushModel.applyImmediately ? "Click or drag to place copies. Undo reverses each copy." : "Click to preview a copy, then Apply or Cancel.")
             } else {
                 Toggle("Follow cursor",isOn: $placing.followsCursor)
@@ -164,4 +168,29 @@ extension Formatter {
         value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound); value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
         return value
     }()
+}
+
+
+private struct PastePlacementOptions: View {
+    @Bindable var editing: EditingSession
+    @State private var shown = false
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 4) {
+            Text(editing.pasteOptions.summary).font(Appearance.note).lineLimit(2)
+                .frame(height: 28,alignment: .topLeading).hoverHint("Current paste options\n"+editing.pasteOptions.summary)
+            HStack(spacing: 4) {
+                Toggle("Include air",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
+                    var options = editing.pasteOptions; options.includeAir = value
+                    do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
+                })).disabled(editing.preview?.placement?.blocks != true)
+                Spacer(minLength: 0)
+                Button("Options…") { shown = true }
+                    .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
+                Button { editing.resetPasteOptions() } label: { Image(systemName: "arrow.counterclockwise") }
+                    .frame(width: 28).accessibilityLabel("Reset paste options")
+                    .hoverHint("Reset paste options\nRestore one complete copy, include air and both content types. The preview keeps its position and rotation.")
+            }.disabled(editing.busy || editing.fileBusy)
+        }
+    }
 }

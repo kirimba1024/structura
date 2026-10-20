@@ -109,7 +109,7 @@ import XCTest
         editing.materialModel.filterExpression = "y=1..1"
         editing.materialModel.replaceIdentifier = "oak_log"
         editing.materialModel.blockIdentifier = "glass"
-        XCTAssertEqual(editing.materialModel.replaceMatch,.allStates)
+        editing.materialModel.replaceMatch = .allStates
         editing.propose(erase: false,replace: true)
         editing.apply(); await editing.waitForAction()
         let column = try await editing.document.column(first.column)

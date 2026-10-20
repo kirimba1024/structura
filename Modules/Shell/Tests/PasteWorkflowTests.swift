@@ -1,0 +1,255 @@
+import AppKit
+import CoreText
+import Document
+import Editing
+import Formats
+import PixelUI
+import Streaming
+import SwiftUI
+import Voxel
+import WorldFiles
+import WorldModel
+import XCTest
+@testable import Shell
+
+@MainActor final class PasteWorkflowTests: XCTestCase {
+    func testOrdinaryPasteDoesNotInheritRepeatFilterContentsOrAirOptionsAndHasOneUndo() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 5,step: SIMD3(4,0,0),filter: "stone",keepPlacing: true))
+        editing.materialModel.filterExpression = "diamond_block"
+        XCTAssertTrue(editing.placement.setContents(blocks: false))
+        editing.choose(fixture.destination,extending: false)
+        editing.paste()
+        let plan = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(plan.repeatCount,1)
+        XCTAssertTrue(plan.includeAir); XCTAssertTrue(plan.blocks); XCTAssertTrue(plan.creatures)
+        XCTAssertTrue(plan.predicate.matches(.air,at: .zero,object: nil))
+        XCTAssertEqual(editing.pasteOptions,PasteOptions())
+        XCTAssertEqual(editing.materialModel.filterExpression,"diamond_block")
+        try await snapshot(ActionBar(editing: editing).placement.padding(8),name: "paste-defaults")
+        editing.apply(); await editing.waitForAction()
+        let pasted = try await fixture.read(at: fixture.destination)
+        XCTAssertEqual(pasted.state(.zero)?.name,"minecraft:stone")
+        XCTAssertEqual(pasted.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:glass")
+        XCTAssertEqual(pasted.state(BlockPosition(x: 0,y: 1,z: 0)),.air)
+        XCTAssertEqual(pasted.objects.first?.data["CustomChest"],.long(99))
+        XCTAssertEqual(pasted.entities?.first?["CustomMob"],.long(42))
+        let untouched = try await fixture.read(at: fixture.destination+BlockPosition(x: 4,y: 0,z: 0))
+        XCTAssertEqual(untouched.state(.zero)?.name,"minecraft:gold_block")
+        XCTAssertNil(editing.preview)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await fixture.read(at: fixture.destination)
+        for y in 0...1 { for x in 0...2 { XCTAssertEqual(restored.state(BlockPosition(x: x,y: y,z: 0))?.name,"minecraft:gold_block") } }
+        XCTAssertTrue(restored.objects.isEmpty); XCTAssertTrue(restored.entities?.isEmpty != false)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),fixture.bytes)
+        await editing.finish()
+    }
+
+    func testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        editing.choose(fixture.destination,extending: false)
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 3,step: SIMD3(4,0,0),filter: "gold_block"))
+        editing.paste(usingOptions: true)
+        XCTAssertTrue(editing.pasteOptions.summary.contains("3 copies"))
+        XCTAssertTrue(editing.pasteOptions.summary.contains("Ignore air"))
+        XCTAssertTrue(editing.pasteOptions.summary.contains("Filter: gold_block"))
+        let before = await editing.document.history()
+        XCTAssertTrue(before.entries.isEmpty)
+        try await snapshot(ActionBar(editing: editing).placement.padding(8),name: "paste-explicit-options")
+        try await snapshot(PasteOptionsEditor(editing: editing) {},name: "paste-options-editor")
+        editing.apply(); await editing.waitForAction()
+        for offset in [0,4,8] {
+            let pasted = try await fixture.read(at: fixture.destination+BlockPosition(x: offset,y: 0,z: 0))
+            XCTAssertEqual(pasted.state(.zero)?.name,"minecraft:stone")
+            XCTAssertEqual(pasted.state(BlockPosition(x: 0,y: 1,z: 0))?.name,"minecraft:gold_block")
+            XCTAssertEqual(pasted.objects.first?.data["CustomChest"],.long(99))
+            XCTAssertEqual(pasted.entities?.first?["CustomMob"],.long(42))
+        }
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        for offset in [0,4,8] {
+            let restored = try await fixture.read(at: fixture.destination+BlockPosition(x: offset,y: 0,z: 0))
+            XCTAssertEqual(restored.state(.zero)?.name,"minecraft:gold_block")
+            XCTAssertTrue(restored.objects.isEmpty); XCTAssertTrue(restored.entities?.isEmpty != false)
+        }
+        editing.paste()
+        XCTAssertEqual(editing.preview?.placement?.repeatCount,1)
+        XCTAssertEqual(editing.pasteOptions,PasteOptions())
+        editing.cancel(); await editing.finish()
+    }
+
+    func testResetKeepsTheTransformedGhostAndItsPositionWithoutAcceptingIt() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        editing.choose(fixture.destination,extending: false)
+        editing.paste()
+        editing.transformAxis = .y
+        editing.transform(mirror: false); await editing.waitForAction()
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 3,step: SIMD3(4,0,0),filter: "gold_block",keepPlacing: true))
+        editing.setPlacement(blocks: false)
+        let original = AsyncTestCheckpoint(try XCTUnwrap(editing.preview?.placement))
+        let followsCursor = editing.placement.followsCursor
+        editing.resetPasteOptions()
+        let reset = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(reset.origin,original.value.origin)
+        XCTAssertEqual(reset.clipboard.size,original.value.clipboard.size)
+        XCTAssertEqual(reset.clipboard.indices,original.value.clipboard.indices)
+        XCTAssertEqual(reset.clipboard.objects,original.value.clipboard.objects)
+        XCTAssertEqual(editing.placement.followsCursor,followsCursor)
+        XCTAssertEqual(editing.pasteOptions,PasteOptions())
+        XCTAssertTrue(reset.blocks); XCTAssertTrue(reset.creatures)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        editing.cancel(); await editing.finish()
+    }
+
+    func testInvalidOptionsLeaveTheExistingPreviewAndAcceptedOptionsUnchanged() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        editing.choose(fixture.destination,extending: false); editing.paste()
+        for options in [PasteOptions(copies: 0),PasteOptions(step: SIMD3(Int.max,0,0)),PasteOptions(filter: "stone[")] {
+            XCTAssertThrowsError(try editing.updatePasteOptions(options))
+            XCTAssertEqual(editing.pasteOptions,PasteOptions())
+            XCTAssertEqual(editing.preview?.placement?.origin,fixture.destination)
+            XCTAssertEqual(editing.preview?.placement?.repeatCount,1)
+        }
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        editing.cancel(); await editing.finish()
+    }
+
+    func testOriginalPositionPreviewsTheKnownSourceWithoutRestoringSelectionOrApplying() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        XCTAssertEqual(editing.clipboardOrigin,fixture.source.lower)
+        editing.choose(fixture.destination,extending: false)
+        editing.pasteAtOriginalPosition()
+        XCTAssertEqual(editing.preview?.placement?.origin,fixture.source.lower)
+        XCTAssertEqual(editing.selection,BlockSelection(fixture.destination,fixture.destination))
+        XCTAssertFalse(editing.placement.followsCursor)
+        XCTAssertEqual(editing.preview?.placement?.repeatCount,1)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        editing.cancel()
+        editing.retainClipboard(fixture.value)
+        XCTAssertNil(editing.clipboardOrigin)
+        XCTAssertNotNil(editing.originalPasteUnavailable)
+        editing.pasteAtOriginalPosition()
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.statusModel.message.contains("no known source position"))
+        await editing.finish()
+    }
+
+    func testVirtualSourceAndUpgradeKeepKnownCoordinatesButANewClipboardClearsThem() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing,origin = BlockPosition(x: 40,y: 1,z: 8)
+        editing.showVirtual(fixture.value,name: "Copy",origin: origin)
+        editing.copy()
+        XCTAssertEqual(editing.clipboardOrigin,origin)
+        editing.clipboardAnchor = BlockPosition(x: 1,y: 0,z: 1)
+        editing.upgradeClipboard(); await editing.settleCurrentAction()
+        XCTAssertTrue(editing.statusModel.fileMessage.contains("upgraded"))
+        XCTAssertEqual(editing.clipboardOrigin,origin)
+        XCTAssertEqual(editing.clipboardAnchor,BlockPosition(x: 1,y: 0,z: 1))
+        editing.pasteAtOriginalPosition()
+        XCTAssertEqual(editing.preview?.placement?.origin,origin)
+        editing.cancel()
+        editing.showVirtual(fixture.value,name: "Imported file")
+        XCTAssertNil(editing.clipboardOrigin)
+        XCTAssertNotNil(editing.originalPasteUnavailable)
+        await editing.finish()
+    }
+
+    func testVirtualDuplicateKeepsItsExplicitAirAndDestinationFilterOptions() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        let copied = AsyncTestCheckpoint(try await editing.document.readSelection(fixture.source))
+        let dirt = BlockState(name: "minecraft:dirt",properties: [:])
+        _ = try await editing.document.fill(BlockSelection(fixture.destination,fixture.destination),with: dirt,id: UUID())
+        await editing.refreshStatus()
+        editing.showVirtual(copied.value,name: "House",origin: fixture.source.lower)
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 5,step: SIMD3(4,0,0),filter: "gold_block"))
+        editing.copy(.stamp)
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertFalse(try XCTUnwrap(editing.placement.stamp).includeAir)
+        editing.setApplyImmediately(true)
+        try editing.stamp(at: fixture.destination); await editing.waitForAction()
+        let pasted = try await fixture.read(at: fixture.destination)
+        XCTAssertEqual(pasted.state(.zero),dirt)
+        XCTAssertEqual(pasted.state(BlockPosition(x: 0,y: 1,z: 0))?.name,"minecraft:gold_block")
+        XCTAssertEqual(pasted.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:glass")
+        XCTAssertEqual(pasted.objects.first?.data["CustomChest"],.long(99))
+        let untouched = try await fixture.read(at: fixture.destination+BlockPosition(x: 4,y: 0,z: 0))
+        XCTAssertEqual(untouched.state(.zero)?.name,"minecraft:gold_block")
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,2)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await fixture.read(at: fixture.destination)
+        XCTAssertEqual(restored.state(.zero),dirt)
+        XCTAssertEqual(restored.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:gold_block")
+        XCTAssertTrue(restored.objects.isEmpty)
+        await editing.finish()
+    }
+
+    private func snapshot<V: View>(_ view: V,name: String) async throws {
+        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let host = NSHostingView(rootView: VStack(alignment: .leading) { view; Spacer(minLength: 0) }
+            .frame(width: 320,height: 650).font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
+            .buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle()).background(Appearance.paper))
+        host.appearance = NSAppearance(named: .aqua); host.frame = NSRect(x: 0,y: 0,width: 320,height: 650)
+        host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(300)); host.layoutSubtreeIfNeeded()
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds,to: bitmap)
+        try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+    }
+}
+
+@MainActor private final class PasteFixture {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 2,z: 1))
+    let destination = BlockPosition(x: 9,y: 1,z: 1)
+    let file: URL
+    let value: BlockClipboard
+    let bytes: Data
+    let editing: EditingSession
+
+    init() throws {
+        try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)
+        file = root.appendingPathComponent("house.nbt")
+        let size = SIMD3(24,4,4)
+        var indices = [UInt32](repeating: 0,count: size.x*size.y*size.z)
+        func set(_ x: Int,_ y: Int,_ palette: UInt32) { indices[x+size.x+y*size.x*size.z] = palette }
+        set(1,1,1); set(2,1,2); set(3,1,3); set(2,2,1)
+        for x in 9...19 { set(x,1,4); set(x,2,4) }
+        let object = BlockEntity(position: BlockPosition(x: 3,y: 1,z: 1),data: .compound(["id":.string("minecraft:chest"),"x":.int(3),"y":.int(1),"z":.int(1),"CustomChest":.long(99)]))
+        let entity = NBT.compound(["id":.string("minecraft:zombie"),"UUID":.ints([1,2,3,4]),"Pos":.list(type: 6,[.double(2.25),.double(1),.double(1.5)]),"CustomMob":.long(42)])
+        value = BlockClipboard(dataVersion: 3955,size: size,palette: [BlockState.air]+["stone","glass","chest","gold_block"].map { BlockState(name: "minecraft:"+$0,properties: [:]) },indices: indices,objects: [object],entities: [entity])
+        try StructureFormat.write(value,to: file)
+        bytes = try Data(contentsOf: file)
+        let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
+        let document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
+        editing = EditingSession(document: document,structure: source) { _ in }
+    }
+
+    func copy() async {
+        await editing.refreshStatus()
+        editing.select(source); editing.copy(); await editing.waitForAction()
+    }
+
+    func read(at origin: BlockPosition) async throws -> BlockClipboard {
+        try await editing.document.readSelection(BlockSelection(origin,origin+BlockPosition(x: 2,y: 1,z: 0)))
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: root) }
+}

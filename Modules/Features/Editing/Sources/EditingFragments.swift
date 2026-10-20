@@ -15,11 +15,13 @@ extension EditingSession {
             return
         }
         let ticket = clipboardTicket
+        let origin = clipboardOrigin,anchor = clipboardAnchor,options = pasteOptions
         fileAction("Upgrading clipboard to Java \(MinecraftTarget.name)…",kind: .preparation) {
             let upgraded = try await self.files.runCancellable { check in try check(); return try JavaTranslation.upgrade(clipboard) }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             guard self.clipboardTicket == ticket else { throw WorldError.invalid("The clipboard changed while upgrading. Its newer contents were kept; use Upgrade again if needed.") }
-            self.retainClipboard(upgraded.value)
+            self.retainClipboard(upgraded.value,origin: origin)
+            self.clipboardAnchor = anchor; self.pasteOptions = options
             self.statusModel.fileMessage = "Clipboard upgraded to Java \(MinecraftTarget.name)"
         }
     }

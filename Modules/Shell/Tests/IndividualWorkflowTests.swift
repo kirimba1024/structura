@@ -221,7 +221,7 @@ import XCTest
         XCTAssertTrue(individual.draft === draft)
         XCTAssertEqual(try SNBT.decode(draft.value.text)["Color"],.byte(14))
         editing.materialModel.filterExpression = "minecraft:diamond_block"
-        XCTAssertTrue(editing.placement.setContents(creatures: false)); editing.repeatCount = 4
+        XCTAssertTrue(editing.placement.setContents(creatures: false)); editing.pasteOptions.copies = 4
         individual.place(in: session); await individual.waitUntilIdle()
         XCTAssertNil(session.toolWorkspace); XCTAssertTrue(editing.placement.followsCursor)
         XCTAssertFalse(session.input.prefersLook)

@@ -22,7 +22,7 @@ import XCTest
         _ = try await fixture.document.fill(BlockSelection(second,second),with: vertical,id: UUID())
         fixture.editing.select(BlockSelection(first,second))
         fixture.editing.materialModel.replaceIdentifier = horizontal.identifier
-        fixture.editing.materialModel.replaceMatch = .exactState
+        XCTAssertEqual(fixture.editing.materialModel.replaceMatch,.exactState)
         fixture.editing.materialModel.blockIdentifier = "glass"
         fixture.editing.propose(erase: false,replace: true)
         XCTAssertNotNil(fixture.editing.preview)
@@ -39,6 +39,41 @@ import XCTest
         XCTAssertEqual(undone?.sections[0]?.state(1,1,1),horizontal)
         XCTAssertEqual(undone?.sections[0]?.state(2,1,1),vertical)
         await fixture.editing.finish(drainRendering: false)
+    }
+
+    func testDefaultReplacementDoesNotFlattenOtherStairOrientations() async throws {
+        let fixture = try ProposalFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        var states: [BlockState] = []
+        for facing in ["north","east","south","west"] {
+            for (half,shape,waterlogged) in [("bottom","straight","false"),("top","outer_left","true"),("bottom","inner_right","false")] {
+                states.append(try BlockCatalog.resolve("oak_stairs[facing=\(facing),half=\(half),shape=\(shape),waterlogged=\(waterlogged)]"))
+            }
+        }
+        for (index,state) in states.enumerated() {
+            let point = BlockPosition(x: index+1,y: 1,z: 1)
+            _ = try await editing.document.fill(BlockSelection(point,point),with: state,id: UUID())
+        }
+        await editing.refreshStatus()
+        editing.select(BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: states.count,y: 1,z: 1)))
+        editing.materialModel.replaceIdentifier = "oak_stairs"
+        editing.materialModel.blockIdentifier = "spruce_stairs"
+        XCTAssertEqual(editing.materialModel.replaceMatch,.exactState)
+        editing.propose(erase: false,replace: true)
+        XCTAssertNotNil(editing.preview)
+        editing.apply(); await editing.waitForAction()
+        let column = try await editing.document.column(ColumnAddress(x: 0,z: 0))
+        let defaults = try BlockCatalog.resolve("oak_stairs")
+        let replacement = try BlockCatalog.resolve("spruce_stairs")
+        for (index,state) in states.enumerated() {
+            XCTAssertEqual(column?.sections[0]?.state(index+1,1,1),state == defaults ? replacement : state)
+        }
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,states.count+1)
+        editing.undo(); await editing.waitForAction()
+        let undone = try await editing.document.column(ColumnAddress(x: 0,z: 0))
+        for (index,state) in states.enumerated() { XCTAssertEqual(undone?.sections[0]?.state(index+1,1,1),state) }
+        await editing.finish(drainRendering: false)
     }
 
     func testFailedApplyKeepsTheProposalAvailableForRetryOrCancel() async throws {

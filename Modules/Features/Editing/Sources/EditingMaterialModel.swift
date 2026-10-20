@@ -35,12 +35,11 @@ package enum ReplaceMatchMode: String,CaseIterable {
     package var analysisSummary = ""
     package var usedMaterials: [String] = []
     package var replaceIdentifier = defaultIdentifier
-    package var replaceMatch = ReplaceMatchMode.allStates
+    package var replaceMatch = ReplaceMatchMode.exactState
     package var filterExpression = ""
     package var mixture = ""
     package var mixtureSeed = 1
     package var gradient = "Random"
-    package var includeAir = true
 
     var editInput: MaterialEditInput {
         MaterialEditInput(identifier: blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
