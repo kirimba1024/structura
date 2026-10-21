@@ -154,3 +154,4 @@
 | 0145 | [Центральные ручки и согласованный показ объектов](0145-central-handles-and-model-consistency.md) | — |
 | 0146 | [Связанные размеры данных и показа](0146-shared-terrain-layout.md) | — |
 | 0147 | [Неподвижные действия и различимые ручки](0147-stable-inspector-and-clear-gizmos.md) | — |
+| 0148 | [Смена типа в палитре завершает прежний инструмент](0148-palette-tab-transitions.md) | — |

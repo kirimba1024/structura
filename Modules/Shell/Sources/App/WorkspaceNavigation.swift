@@ -88,9 +88,10 @@ extension DocumentSession {
 
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
+        palettePlacement.cancel()
         revealSidePanels()
         paintCatalogShown = tool == .paint
-        editing.choosePointerTool(tool)
+        editing.choosePointerTool(tool == .paint && paletteTab != .blocks ? .select : tool)
         showWorkspace(.scene)
         startSelecting()
     }

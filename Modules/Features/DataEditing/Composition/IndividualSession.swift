@@ -240,6 +240,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func useSelectedBlock(in session: DocumentSession) {
         guard isLive(in: session),kind == .block,let editing = session.editing,let state = editing.selectionModel.selectionState else { return }
+        session.choosePaletteTab(.blocks)
         editing.chooseMaterial(state.identifier)
         editing.brushModel.placeBlocks = true
         session.choosePointerTool(.paint)

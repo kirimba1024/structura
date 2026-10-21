@@ -159,7 +159,7 @@ struct WorkspaceInspector: View {
     private var paintPanel: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : "Choose "+(session.paletteTab == .entities ? "an entity" : session.paletteTab == .items ? "an item" : "an effect"))
+                Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.prompt)
                     .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
                 if editing.preview?.isPlacement == true || editing.isStamping || session.paletteTab == .blocks {
                 Button {
@@ -174,7 +174,7 @@ struct WorkspaceInspector: View {
                         }.frame(width: 320,height: 400).background(Appearance.paper)
                     }
                 }
-            }.padding(.horizontal,Appearance.panelPadding)
+            }.frame(height: Appearance.controlHeight).padding(.horizontal,Appearance.panelPadding)
             HStack(spacing: 4) {
                 if editing.preview != nil {
                     previewActions
@@ -191,7 +191,7 @@ struct WorkspaceInspector: View {
                 Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
                     .font(Appearance.note).padding(.horizontal,Appearance.panelPadding).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
             }
-            Text(editing.preview != nil ? "Apply to place · Esc cancels" : editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place")
+            Text(session.palettePrompt.map { $0+" from the palette" } ?? (editing.preview != nil ? "Apply to place · Esc cancels" : editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place"))
                 .font(Appearance.note).lineLimit(1).padding(.horizontal,Appearance.panelPadding).frame(maxWidth: .infinity,alignment: .leading)
             ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
         }

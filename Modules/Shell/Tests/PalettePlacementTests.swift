@@ -22,7 +22,7 @@ import XCTest
         for (index, choice) in [
             (ScenePaletteTab.items, "minecraft:diamond"), (.effects, "minecraft:lightning_bolt"), (.entities, "minecraft:pig"), (.items, "minecraft:blue_bed"),
         ].enumerated() {
-            session.paletteTab = choice.0
+            session.choosePaletteTab(choice.0)
             session.choosePalette(choice.1, kind: choice.0.kind)
             await session.palettePlacement.wait()
             XCTAssertTrue(editing.isStamping)
@@ -78,6 +78,59 @@ import XCTest
         await session.shutdown()
     }
 
+    func testChangingPaletteTabsRetiresTheOldBrushStampAndLateTemplateWithoutWriting() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        editing.chooseMaterial("minecraft:gold_block")
+        editing.hoverBrush(at: .init(x: 10,y: 0,z: 2))
+        await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+        XCTAssertNotNil(editing.placement.hint)
+        session.palettePlacement.start { ticket in
+            await Task.yield()
+            if session.palettePlacement.accepts(ticket) { editing.chooseMaterial("minecraft:dirt") }
+        }
+        let lateTemplate = try XCTUnwrap(session.palettePlacement.task)
+        for tab in [ScenePaletteTab.entities,.items,.effects] {
+            session.choosePaletteTab(tab)
+            XCTAssertEqual(session.paletteTab,tab)
+            XCTAssertEqual(editing.brushModel.pointerTool,.select)
+            XCTAssertNil(editing.brushHoverPoint)
+            XCTAssertNil(editing.placement.hint)
+            XCTAssertFalse(editing.isStamping)
+            XCTAssertEqual(session.palettePrompt,tab.prompt)
+            XCTAssertTrue(session.paintCatalogShown)
+        }
+        await lateTemplate.value
+        XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:gold_block")
+        session.choosePointerTool(.select)
+        session.choosePointerTool(.paint)
+        XCTAssertEqual(editing.brushModel.pointerTool,.select)
+        XCTAssertEqual(session.palettePrompt,ScenePaletteTab.effects.prompt)
+        session.palettePlacement.start { ticket in
+            await Task.yield()
+            if session.palettePlacement.accepts(ticket) { editing.chooseMaterial("minecraft:dirt") }
+        }
+        let closedTemplate = try XCTUnwrap(session.palettePlacement.task)
+        session.choosePointerTool(.select)
+        await closedTemplate.value
+        XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:gold_block")
+        session.choosePointerTool(.paint)
+        session.choosePalette("minecraft:pig",kind: .entity); await session.palettePlacement.wait()
+        XCTAssertTrue(editing.isStamping)
+        session.choosePaletteTab(.items)
+        XCTAssertFalse(editing.isStamping); XCTAssertNil(editing.placement.hint)
+        session.choosePaletteTab(.blocks)
+        XCTAssertEqual(editing.brushModel.pointerTool,.paint)
+        XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:gold_block")
+        XCTAssertNil(session.palettePrompt)
+        let status = await editing.document.status()
+        XCTAssertFalse(status.canUndo)
+        XCTAssertEqual(editing.documentRevision,0)
+        await session.shutdown()
+    }
+
     func testPreviewModeKeepsAStampUncommittedUntilApplyAndCancelDoesNotChangeTheWorld() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -96,7 +149,7 @@ import XCTest
         XCTAssertFalse(session.canChoosePalette)
         editing.cancel()
         await editing.previewWork.wait()
-        session.paletteTab = .effects
+        session.choosePaletteTab(.effects)
         session.choosePalette("minecraft:lightning_bolt", kind: .entity)
         await session.palettePlacement.wait()
         XCTAssertNil(editing.preview)

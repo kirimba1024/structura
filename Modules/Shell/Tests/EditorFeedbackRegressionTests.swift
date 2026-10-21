@@ -21,11 +21,13 @@ import XCTest
         let holding = Task { try await editing.files.run { started.fulfill(); gate.wait(); return true } }
         await fulfillment(of: [started],timeout: 5)
         session.choosePalette("minecraft:zombie",kind: .entity)
+        let pending = try XCTUnwrap(session.palettePlacement.task)
         session.escapeWorkspace()
         gate.signal(); _ = try await holding.value
-        _ = try await editing.files.run { true }
-        await Task.yield()
+        await pending.value
         XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.isStamping)
+        XCTAssertNil(editing.placement.hint)
         XCTAssertNil(session.sheet)
         await session.shutdown()
     }
@@ -137,9 +139,10 @@ import XCTest
         let undone = try await editing.document.column(.init(x: 0,z: 0))
         XCTAssertEqual(undone?.sections[0]?.state(4,1,5),.air)
         child.choosePalette("minecraft:zombie",kind: .entity); await child.palettePlacement.wait()
-        XCTAssertNotNil(editing.preview?.placement)
-        editing.confirmPlacement(BlockRay(origin: SIMD3(8.5,30,8.5),direction: SIMD3(0,-1,0)))
-        await editing.placement.waitForTracking(); await editing.waitForAction()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertNil(editing.preview)
+        editing.stamp(BlockRay(origin: SIMD3(8.5,30,8.5),direction: SIMD3(0,-1,0)))
+        await editing.placement.waitForStamping(); await editing.waitForAction()
         let placed = try await editing.document.column(.init(x: 0,z: 0))
         XCTAssertEqual(placed?.entities.first?.position,SIMD3(8.5,0,8.5),editing.statusModel.message+" · "+editing.statusModel.fileMessage+" · "+editing.previewDetail)
         editing.undo(); await editing.waitForAction()
@@ -157,6 +160,7 @@ import XCTest
     func testPlainBlockUsesBrushInsteadOfOfferingAnEmptyDataCopy() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let editing = try await open(fixture),session = fixture.session
+        session.choosePaletteTab(.effects)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
         session.openIndividual(); await session.individual.waitUntilIdle(); await editing.settleCurrentAction()
         XCTAssertFalse(session.individual.canEditCopy(in: session))
@@ -166,6 +170,7 @@ import XCTest
         XCTAssertTrue(session.showsScene)
         XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:stone")
         XCTAssertEqual(editing.brushModel.pointerTool,.paint)
+        XCTAssertEqual(session.paletteTab,.blocks)
         await session.shutdown()
     }
 

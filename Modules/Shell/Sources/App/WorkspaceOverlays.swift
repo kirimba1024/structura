@@ -116,6 +116,7 @@ struct WorkspaceDock: View {
 
     private var inputHint: String {
         if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }
+        if let prompt = session.palettePrompt { return prompt+" from the palette" }
         if editing.isStamping {
             return editing.brushModel.applyImmediately ? "Click to place a copy · ⌘Z: undo" : "Click to preview a copy · Apply to place"
         }
@@ -135,6 +136,7 @@ struct WorkspaceDock: View {
     }
 
     private var hoverHint: String {
+        if let prompt = session.palettePrompt { return prompt+" from the palette" }
         if session.cursorMode,editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
             return "\(editing.brushModel.placeBlocks ? "Place" : "Replace with") \(ObjectNames.display(editing.materialModel.blockIdentifier)) · \(point.x), \(point.y), \(point.z)"
         }

@@ -12,6 +12,14 @@ import SwiftUI
 enum ScenePaletteTab: String,CaseIterable,Sendable {
     case blocks = "Blocks",entities = "Entities",items = "Items",effects = "Effects"
     var kind: IndividualKind { self == .blocks ? .block : self == .items ? .item : .entity }
+    var prompt: String {
+        switch self {
+        case .blocks: "Choose a block"
+        case .entities: "Choose an entity"
+        case .items: "Choose an item"
+        case .effects: "Choose an effect"
+        }
+    }
     func accepts(_ entry: ResourceGuide.Entry) -> Bool {
         if self == .effects { return EntityEffect.supports(entry.id) }
         return entry.id != "minecraft:player" && (self != .entities || entry.id != "minecraft:item")
@@ -40,7 +48,8 @@ struct ScenePalette: View {
             }.padding(.horizontal,12).padding(.top,8) }
             LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
-                    Button(value.rawValue) { session.paletteTab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
+                    Button(value.rawValue) { session.choosePaletteTab(value) }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
+                        .disabled(!session.canChoosePalette)
                         .hoverHint(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
                 }
             }.padding(.horizontal,12).padding(.top,8)
@@ -63,6 +72,20 @@ struct ScenePalette: View {
 }
 
 extension DocumentSession {
+    var palettePrompt: String? {
+        paintCatalogShown && paletteTab != .blocks && editing?.isStamping != true && editing?.preview?.isPlacement != true ? paletteTab.prompt : nil
+    }
+
+    func choosePaletteTab(_ tab: ScenePaletteTab) {
+        guard tab != paletteTab,canChoosePalette,let editing else { return }
+        palettePlacement.cancel()
+        freezePointerInput()
+        editing.choosePointerTool(tab == .blocks ? .paint : .select)
+        editing.hoverBrush(at: nil)
+        paletteTab = tab
+        paintCatalogShown = true
+    }
+
     var canChoosePalette: Bool {
         canNavigateWorkspace && sheet == nil && editing?.busy == false && editing?.fileBusy == false && editing?.preview == nil && editing?.brushModel.strokeActive == false
     }
@@ -84,6 +107,7 @@ extension DocumentSession {
                 let template = try await editing.files.run { try IndividualTemplate.create(kind: kind,identifier: identifier,dataVersion: version) }
                 guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
                 if kind == .block {
+                    choosePaletteTab(.blocks)
                     editing.chooseMaterial(identifier)
                     choosePointerTool(.paint)
                 } else {

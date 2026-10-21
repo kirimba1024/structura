@@ -37,7 +37,7 @@ extension PlacementGizmo {
         drawQuarterTurns(projection)
         drawLook(projection)
         if let translationDelta { drawReadout(String(format: "%+.0f blocks",translationDelta),at: projection.project(projection.center) ?? .zero,color: .white) }
-        if let center = projection.project(projection.center) {
+        if let center = projection.project(bodyBox.map { ($0.lower+$0.upper)/2 } ?? projection.center) {
             let rect = CGRect(x: center.x-3,y: center.y-3,width: 6,height: 6)
             NSColor.black.setFill(); NSBezierPath(rect: rect.insetBy(dx: -1,dy: -1)).fill()
             NSColor.white.withAlphaComponent(0.9).setStroke(); NSBezierPath(rect: rect).stroke()

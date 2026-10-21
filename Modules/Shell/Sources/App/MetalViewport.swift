@@ -221,7 +221,7 @@ struct HoverKey: Equatable {
     func updateGizmo(camera: CameraSnapshot) {
         gizmoCamera = camera
         let editing = session.editing
-        let enabled = session.cursorMode && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
+        let enabled = session.cursorMode && session.palettePrompt == nil && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
         let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
         let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
         let pose = enabled ? entity.map(EntityPose.init) : nil
