@@ -1,0 +1,1385 @@
+{
+  "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+  "date": "2026-10-21",
+  "new_frames_rendered": 28,
+  "result": "Core data/Save/reopen tour and three shipped regressions passed; a persistent-panel reproduction fails on stale inspector after saved Undo. Verified map planes passed.",
+  "findings": [
+    {
+      "id": "EXT01",
+      "title": "Инвентарь после Undo показывает старые данные",
+      "kind": "confirmed_problem"
+    },
+    {
+      "id": "EXT02",
+      "title": "Одновременно написано Unsaved changes и Saved",
+      "kind": "confirmed_problem"
+    },
+    {
+      "id": "EXT03",
+      "title": "Перемещение жителя называется изменением двух блоков",
+      "kind": "confirmed_problem"
+    },
+    {
+      "id": "EXT04",
+      "title": "У изменения одного слота слишком много похожих завершений",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT05",
+      "title": "В форме сундука трудно проверить точную цель",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT08",
+      "title": "Перенесённый preview может оказаться вне текущего кадра",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT09",
+      "title": "Для горизонтального среза нужно разобраться в двух значениях Top",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT10",
+      "title": "На карте трудно оценить размер комнаты без включения сетки",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT11",
+      "title": "Предупреждение после собственного Save звучит как чужая активность",
+      "kind": "usability_proposal"
+    },
+    {
+      "id": "EXT06",
+      "title": "Обрезанные дробные XYZ",
+      "kind": "existing_observation",
+      "reference": "existing UX21-03"
+    },
+    {
+      "id": "EXT07",
+      "title": "Наложения мешают видеть небольшую модель",
+      "kind": "existing_observation",
+      "reference": "existing UX21-18/19"
+    },
+    {
+      "id": "EXT12",
+      "title": "Pig Stamp подписан Duplicate",
+      "kind": "existing_observation",
+      "reference": "previous pass observation"
+    }
+  ],
+  "frames": [
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "01-stored-chest-before.png",
+      "name": "01-stored-chest-before",
+      "seconds": 7.752439975738525,
+      "state": "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/01-stored-chest-before.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/01-stored-chest-before.png",
+      "assertions_in_log": true,
+      "review": "Исходный сундук с сохранёнными предметами; Slot 0 пуст.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "02-inventory-draft.png",
+      "name": "02-inventory-draft",
+      "seconds": 1.9559739828109741,
+      "state": "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/02-inventory-draft.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/02-inventory-draft.png",
+      "assertions_in_log": true,
+      "review": "Ввод Diamond × 7 ещё не меняет документ. Несколько похожих кнопок Update/Apply/Save мешают понять следующий шаг.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "03-inventory-preview.png",
+      "name": "03-inventory-preview",
+      "seconds": 2.1857770681381226,
+      "state": "tool Select · status Edit NBT · Apply to accept, Cancel to keep the original · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570) · preview Edit NBT",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/03-inventory-preview.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/03-inventory-preview.png",
+      "assertions_in_log": true,
+      "review": "Preview NBT не принимает правку, Apply и Cancel доступны.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "04-inventory-applied.png",
+      "name": "04-inventory-applied",
+      "seconds": 2.2964779138565063,
+      "state": "tool Select · status Edit NBT · 1 blocks · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/04-inventory-applied.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/04-inventory-applied.png",
+      "assertions_in_log": true,
+      "review": "Apply изменил только выбранный слот и дал один Undo; остальные типизированные данные сохранены.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "05-inventory-undo.png",
+      "name": "05-inventory-undo",
+      "seconds": 2.069282054901123,
+      "state": "tool Select · status Undo Edit NBT · 1 block · No unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/05-inventory-undo.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/05-inventory-undo.png",
+      "assertions_in_log": true,
+      "review": "Undo до Save вернул пустой Slot 0; панель здесь обновилась.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "06-inventory-redo.png",
+      "name": "06-inventory-redo",
+      "seconds": 2.084867000579834,
+      "state": "tool Select · status Redo Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/06-inventory-redo.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/06-inventory-redo.png",
+      "assertions_in_log": true,
+      "review": "Redo вернул Diamond × 7 и состояние Unsaved.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "07-inventory-saved.png",
+      "name": "07-inventory-saved",
+      "seconds": 2.0980030298233032,
+      "state": "tool Select · status No change · 0 blocks · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/07-inventory-saved.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/07-inventory-saved.png",
+      "assertions_in_log": true,
+      "review": "Save записал копию, сохранив возможность Undo.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "08-undo-after-save.png",
+      "name": "08-undo-after-save",
+      "seconds": 2.048616051673889,
+      "state": "tool Select · status Undo Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/08-undo-after-save.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/08-undo-after-save.png",
+      "assertions_in_log": true,
+      "review": "Проблема: после Undo документ снова содержит пустой слот, а Inspector ещё показывает Diamond × 7. Статус противоречит сам себе: Unsaved changes · Saved.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "09-redo-to-saved.png",
+      "name": "09-redo-to-saved",
+      "seconds": 2.0615580081939697,
+      "state": "tool Select · status Redo Edit NBT · 1 block · No unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/09-redo-to-saved.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/09-redo-to-saved.png",
+      "assertions_in_log": true,
+      "review": "Redo вернул документ к сохранённой точке; данные совпали с checkpoint.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "10-reopened-inventory.png",
+      "name": "10-reopened-inventory",
+      "seconds": 14.171884059906006,
+      "state": "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/10-reopened-inventory.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/10-reopened-inventory.png",
+      "assertions_in_log": true,
+      "review": "Повторное открытие читает Diamond × 7 с диска; история нового сеанса пуста.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -828.5,
+        87.5,
+        545.5
+      ],
+      "image": "11-villager-before.png",
+      "name": "11-villager-before",
+      "seconds": 3.4139490127563477,
+      "state": "tool Select · status Selected Villager · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/11-villager-before.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/11-villager-before.png",
+      "assertions_in_log": true,
+      "review": "Исходный житель; наложения делают небольшую модель плохо читаемой.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -828.5,
+        87.5,
+        545.5
+      ],
+      "image": "12-villager-pose-preview.png",
+      "name": "12-villager-pose-preview",
+      "seconds": 2.032857060432434,
+      "state": "tool Select · status Transform entity preview · Apply or Cancel · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager · preview Transform entity",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/12-villager-pose-preview.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/12-villager-pose-preview.png",
+      "assertions_in_log": true,
+      "review": "Preview дробного переноса и поворота не меняет документ; будущая цель находится вне удобного кадра.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -828.5,
+        87.5,
+        545.5
+      ],
+      "image": "13-villager-pose-cancel.png",
+      "name": "13-villager-pose-cancel",
+      "seconds": 2.0222699642181396,
+      "state": "tool Select · status Preview cancelled · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/13-villager-pose-cancel.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/13-villager-pose-cancel.png",
+      "assertions_in_log": true,
+      "review": "Cancel сохраняет исходную сущность целиком.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -807.9935447101018,
+        88.125,
+        543.6545013809144
+      ],
+      "image": "14-villager-pose-applied.png",
+      "name": "14-villager-pose-applied",
+      "seconds": 3.063096046447754,
+      "state": "tool Select · status Transform entity · 2 blocks · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/14-villager-pose-applied.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/14-villager-pose-applied.png",
+      "assertions_in_log": true,
+      "review": "Принят перенос на 20.375 / 1.125 / -0.625, yaw +90°, pitch 25°. UUID и остальные поля сохранены.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -828.3685447101018,
+        87,
+        544.2795013809144
+      ],
+      "image": "15-villager-pose-undo.png",
+      "name": "15-villager-pose-undo",
+      "seconds": 2.5713850259780884,
+      "state": "tool Select · status Undo Transform entity · 2 blocks · No unsaved changes · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/15-villager-pose-undo.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/15-villager-pose-undo.png",
+      "assertions_in_log": true,
+      "review": "Undo возвращает исходное положение и полный типизированный NBT.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -807.9935447101018,
+        88.125,
+        543.6545013809144
+      ],
+      "image": "16-villager-pose-redo.png",
+      "name": "16-villager-pose-redo",
+      "seconds": 2.5650099515914917,
+      "state": "tool Select · status Redo Transform entity · 2 blocks · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/16-villager-pose-redo.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/16-villager-pose-redo.png",
+      "assertions_in_log": true,
+      "review": "Redo возвращает перенос. Подпись 2 blocks неверно объясняет изменение одной сущности.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -807.9935447101018,
+        88.125,
+        543.6545013809144
+      ],
+      "image": "17-villager-pose-saved.png",
+      "name": "17-villager-pose-saved",
+      "seconds": 2.0824729204177856,
+      "state": "tool Select · status Redo Transform entity · 2 blocks · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/17-villager-pose-saved.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/17-villager-pose-saved.png",
+      "assertions_in_log": true,
+      "review": "Save записал только entities-регион, без записи террейна для этого действия.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -807.9935447101018,
+        88.125,
+        543.6545013809144
+      ],
+      "image": "18-reopened-villager.png",
+      "name": "18-reopened-villager",
+      "seconds": 13.978229999542236,
+      "state": "tool Select · status Selected Villager · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/18-reopened-villager.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/18-reopened-villager.png",
+      "assertions_in_log": true,
+      "review": "Повторное открытие сохранило сущность; дробные XYZ в форме обрезаны. Видно предупреждение о собственных недавних записях.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "19-underground-slice-top.png",
+      "name": "19-underground-slice-top",
+      "seconds": 2.9677480459213257,
+      "state": "tool Select · status Selection cleared",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/19-underground-slice-top.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/19-underground-slice-top.png",
+      "assertions_in_log": true,
+      "review": "Ошибка съёмщика: имя файла говорит Top, фактически выбран North Z=-18. Этот кадр не считается проверкой горизонтального среза.",
+      "coverage_correction": true
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "20-underground-slice-north.png",
+      "name": "20-underground-slice-north",
+      "seconds": 1.809822916984558,
+      "state": "tool Select · status Selection cleared",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/20-underground-slice-north.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/20-underground-slice-north.png",
+      "assertions_in_log": true,
+      "review": "Первичный вертикальный Slice North Z=570 показывает подземелье; итоговая проверка геометрии повторена в кадре 27.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "21-underground-slice-east.png",
+      "name": "21-underground-slice-east",
+      "seconds": 1.8170579671859741,
+      "state": "tool Select · status Selection cleared",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "main",
+      "archive_image": "shots/21-underground-slice-east.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots/21-underground-slice-east.png",
+      "assertions_in_log": true,
+      "review": "Первичный Slice East X=-873; итоговая проверка геометрии повторена в кадре 28.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "22-underground-top-slice-y-minus18.png",
+      "name": "22-underground-top-slice-y-minus18",
+      "seconds": 7.366796016693115,
+      "state": "tool Select · status Selection cleared",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "slice-followup",
+      "archive_image": "shots/22-underground-top-slice-y-minus18.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/shots/22-underground-top-slice-y-minus18.png",
+      "assertions_in_log": true,
+      "review": "Неудачная коррекция сценария: openMap(Top) не выбрал плоскость Top. Кадр также исключён из приёмки горизонтального среза.",
+      "coverage_correction": true
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "23-inventory-persistent-before.png",
+      "name": "23-inventory-persistent-before",
+      "seconds": 7.145689010620117,
+      "state": "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "inventory-probe",
+      "archive_image": "shots/23-inventory-persistent-before.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/shots/23-inventory-persistent-before.png",
+      "assertions_in_log": true,
+      "review": "Отдельная копия A и одна сохраняемая панель; Slot 0 пуст.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "24-inventory-persistent-saved.png",
+      "name": "24-inventory-persistent-saved",
+      "seconds": 3.174428105354309,
+      "state": "tool Select · status No change · 0 blocks · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "inventory-probe",
+      "archive_image": "shots/24-inventory-persistent-saved.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/shots/24-inventory-persistent-saved.png",
+      "assertions_in_log": true,
+      "review": "В той же панели применён и сохранён Diamond × 7.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "25-inventory-persistent-undo.png",
+      "name": "25-inventory-persistent-undo",
+      "seconds": 3.025288939476013,
+      "state": "tool Select · status Undo Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+      "status": "step_failed",
+      "step_errors": [
+        "inspectAgreement: invalid(\"Inspector typed NBT does not match the accepted document after Undo\")"
+      ],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "inventory-probe",
+      "archive_image": "shots/25-inventory-persistent-undo.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/shots/25-inventory-persistent-undo.png",
+      "assertions_in_log": true,
+      "review": "Воспроизведение красное: после Undo Inspector NBT и документ расходятся; чистый draft revision 2, document revision 3. Пересоздание панели не является причиной.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "26-verified-slice-top-y-minus18.png",
+      "name": "26-verified-slice-top-y-minus18",
+      "seconds": 6.379101037979126,
+      "state": "tool Select · status ",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "verified-maps",
+      "archive_image": "shots/26-verified-slice-top-y-minus18.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/shots/26-verified-slice-top-y-minus18.png",
+      "assertions_in_log": true,
+      "review": "Проверены фактические mode/projection/plane: Top Slice Y=-18, 169/169. Подземелье видно.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "27-verified-slice-north-z570.png",
+      "name": "27-verified-slice-north-z570",
+      "seconds": 1.5207120180130005,
+      "state": "tool Select · status ",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "verified-maps",
+      "archive_image": "shots/27-verified-slice-north-z570.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/shots/27-verified-slice-north-z570.png",
+      "assertions_in_log": true,
+      "review": "Проверены North Slice Z=570, 65/65. Геометрия и выбранная плоскость совпадают.",
+      "coverage_correction": false
+    },
+    {
+      "camera": [
+        -872.5,
+        -16.3,
+        566.2
+      ],
+      "image": "28-verified-slice-east-x-minus873.png",
+      "name": "28-verified-slice-east-x-minus873",
+      "seconds": 1.5317590236663818,
+      "state": "tool Select · status ",
+      "status": "captured",
+      "step_errors": [],
+      "terrain_active": 0,
+      "terrain_errors": [],
+      "terrain_loaded": 3357,
+      "terrain_missing": 0,
+      "terrain_requested": 3357,
+      "run": "verified-maps",
+      "archive_image": "shots/28-verified-slice-east-x-minus873.jpg",
+      "original_png": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/shots/28-verified-slice-east-x-minus873.png",
+      "assertions_in_log": true,
+      "review": "Проверены East Slice X=-873, 65/65. Геометрия и выбранная плоскость совпадают.",
+      "coverage_correction": false
+    }
+  ],
+  "runs": {
+    "main": {
+      "run": {
+        "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+        "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z",
+        "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+        "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+        "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+        "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "source_archive": "<PROJECT>/build/dev/reviews/world-a-tour-c40e1919-20261021T132104Z/source.tar",
+        "status": "completed",
+        "copy_method": "APFS clone via cp -cR",
+        "copy_seconds": 0.108,
+        "tour": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/tour.json",
+        "expected_shots": 21,
+        "block": "Inventory and entity transforms through Preview/Apply/Undo/Redo/Save/reopen; three underground Slice maps",
+        "test_methods": [
+          "EditorTourTests/testTour",
+          "InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction",
+          "EntityEditingTests/testPasteMoveUndoSaveAndReopenEntities",
+          "SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh"
+        ],
+        "pid": 34631,
+        "started_utc": "2026-10-21T14:15:48.729280+00:00",
+        "steps": [
+          {
+            "name": "build",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "build-for-testing"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/build.log",
+            "status": "passed",
+            "pid": 34633,
+            "exit_code": 0,
+            "seconds": 59.51
+          },
+          {
+            "name": "tour",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/tour.xcresult",
+              "-only-testing:StructuraTests/EditorTourTests/testTour",
+              "-only-testing:StructuraTests/InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction",
+              "-only-testing:StructuraTests/EntityEditingTests/testPasteMoveUndoSaveAndReopenEntities",
+              "-only-testing:StructuraTests/SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh",
+              "test-without-building"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/tour.log",
+            "status": "passed",
+            "pid": 34662,
+            "exit_code": 0,
+            "seconds": 87.149
+          }
+        ],
+        "source_sha256": "26b275d0b37532fd9ab85924aadacab6f71d9d0a57602b1d52c788fd816fc71a",
+        "configuration_sha256": "3b11223785772c6752cf12fff6baa3d14c04b94c9a5c1474237b2274198f8705",
+        "source_archive_sha256": "618da0ca8270e525091abcf22b868d95c694149154c9b9f0b84e9cd7f58eaeea",
+        "original_world_unchanged": true,
+        "original_world_changes": [],
+        "copy_changes": [
+          "entities/r.-2.1.mca",
+          "region/r.-2.1.mca"
+        ],
+        "sources_unchanged": true,
+        "configuration_unchanged": true,
+        "seconds": 151.649,
+        "exit_code": 0,
+        "images": [
+          "shots/01-stored-chest-before.png",
+          "shots/02-inventory-draft.png",
+          "shots/03-inventory-preview.png",
+          "shots/04-inventory-applied.png",
+          "shots/05-inventory-undo.png",
+          "shots/06-inventory-redo.png",
+          "shots/07-inventory-saved.png",
+          "shots/08-undo-after-save.png",
+          "shots/09-redo-to-saved.png",
+          "shots/10-reopened-inventory.png",
+          "shots/11-villager-before.png",
+          "shots/12-villager-pose-preview.png",
+          "shots/13-villager-pose-cancel.png",
+          "shots/14-villager-pose-applied.png",
+          "shots/15-villager-pose-undo.png",
+          "shots/16-villager-pose-redo.png",
+          "shots/17-villager-pose-saved.png",
+          "shots/18-reopened-villager.png",
+          "shots/19-underground-slice-top.png",
+          "shots/20-underground-slice-north.png",
+          "shots/21-underground-slice-east.png"
+        ],
+        "captured_frames": 21,
+        "step_failures": []
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "<DEVICE>",
+              "deviceName": "<DEVICE>",
+              "modelName": "<DEVICE>",
+              "osBuildNumber": "26A434",
+              "osVersion": "<DEVICE>",
+              "platform": "macOS"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 4,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Structura · Built with macOS 27.0.1",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1792592297.878,
+        "passedTests": 4,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1792592211.422,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Structura",
+        "topInsights": [],
+        "totalTestCount": 4
+      }
+    },
+    "slice-followup": {
+      "run": {
+        "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+        "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+        "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+        "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+        "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "source_archive": "<PROJECT>/build/dev/reviews/world-a-tour-c40e1919-20261021T132104Z/source.tar",
+        "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup",
+        "tour": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.json",
+        "expected_shots": 1,
+        "status": "completed",
+        "reason": "Initial map step switched Surface to Slice, which intentionally defaults to North. Frame19 is Z=-18, not intended Top Y=-18. Follow-up selects Top after entering Slice, reusing the unchanged compiled bundle.",
+        "test_methods": [
+          "EditorTourTests/testTour"
+        ],
+        "previous_copy_manifest": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/copy-after.json",
+        "pid": 35042,
+        "started_utc": "2026-10-21T14:21:40.531767+00:00",
+        "steps": [
+          {
+            "name": "tour",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.xcresult",
+              "-only-testing:StructuraTests/EditorTourTests/testTour",
+              "test-without-building"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.log",
+            "status": "passed",
+            "pid": 35044,
+            "exit_code": 0,
+            "seconds": 17.363
+          }
+        ],
+        "source_sha256": "26b275d0b37532fd9ab85924aadacab6f71d9d0a57602b1d52c788fd816fc71a",
+        "configuration_sha256": "570d664f1b1db85979c5f3a6042f7b948b0e6c0cf84939eb1a580acb308b63d3",
+        "source_archive_sha256": "618da0ca8270e525091abcf22b868d95c694149154c9b9f0b84e9cd7f58eaeea",
+        "original_world_unchanged": true,
+        "original_world_changes": [],
+        "copy_changes": [],
+        "sources_unchanged": true,
+        "configuration_unchanged": true,
+        "seconds": 21.441,
+        "exit_code": 0,
+        "images": [
+          "shots/22-underground-top-slice-y-minus18.png"
+        ],
+        "captured_frames": 1,
+        "step_failures": []
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "<DEVICE>",
+              "deviceName": "<DEVICE>",
+              "modelName": "<DEVICE>",
+              "osBuildNumber": "26A434",
+              "osVersion": "<DEVICE>",
+              "platform": "macOS"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Structura · Built with macOS 27.0.1",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1792592520.349,
+        "passedTests": 1,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1792592504.389,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Structura",
+        "topInsights": [],
+        "totalTestCount": 1
+      }
+    },
+    "inventory-probe": {
+      "run": {
+        "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+        "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+        "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+        "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "source_archive": "<PROJECT>/build/dev/reviews/world-a-tour-c40e1919-20261021T132104Z/source.tar",
+        "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe",
+        "world": "/private/tmp/structura-world-a-copy-20261021T141123Z-refresh",
+        "tour": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/tour.json",
+        "expected_shots": 3,
+        "status": "failed",
+        "reason": "Distinguish stale inventory after saved Undo from remounting in the screenshot harness: keep one NSHostingView and compare its typed inspector draft to the document.",
+        "test_methods": [
+          "EditorTourTests/testTour"
+        ],
+        "pid": 35145,
+        "started_utc": "2026-10-21T14:24:21.321888+00:00",
+        "steps": [
+          {
+            "name": "build",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "build-for-testing"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/build.log",
+            "status": "passed",
+            "pid": 35147,
+            "exit_code": 0,
+            "seconds": 55.178
+          },
+          {
+            "name": "tour",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/tour.xcresult",
+              "-only-testing:StructuraTests/EditorTourTests/testTour",
+              "test-without-building"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/inventory-refresh-probe/tour.log",
+            "status": "failed",
+            "pid": 35178,
+            "exit_code": 65,
+            "seconds": 32.556
+          }
+        ],
+        "source_sha256": "1c1a62fd016ceceee5d87cad7dc2cdb7c99166c6b3ebaa7cdda1d34f5ad94b39",
+        "configuration_sha256": "40a16a40d9f710e40e7c012f40fe54538eed119c3ef051a3c2e1e797f5e9b1e7",
+        "source_archive_sha256": "618da0ca8270e525091abcf22b868d95c694149154c9b9f0b84e9cd7f58eaeea",
+        "original_world_unchanged": true,
+        "original_world_changes": [],
+        "copy_changes": [
+          "region/r.-2.1.mca"
+        ],
+        "sources_unchanged": true,
+        "configuration_unchanged": true,
+        "seconds": 92.011,
+        "exit_code": 65,
+        "images": [
+          "shots/23-inventory-persistent-before.png",
+          "shots/24-inventory-persistent-saved.png",
+          "shots/25-inventory-persistent-undo.png"
+        ],
+        "captured_frames": 3,
+        "step_failures": [
+          {
+            "name": "25-inventory-persistent-undo",
+            "errors": [
+              "inspectAgreement: invalid(\"Inspector typed NBT does not match the accepted document after Undo\")"
+            ]
+          }
+        ]
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "<DEVICE>",
+              "deviceName": "<DEVICE>",
+              "modelName": "<DEVICE>",
+              "osBuildNumber": "26A434",
+              "osVersion": "<DEVICE>",
+              "platform": "macOS"
+            },
+            "expectedFailures": 0,
+            "failedTests": 1,
+            "passedTests": 0,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Structura · Built with macOS 27.0.1",
+        "expectedFailures": 0,
+        "failedTests": 1,
+        "finishTime": 1792592750.267,
+        "passedTests": 0,
+        "result": "Failed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1792592719.018,
+        "statistics": [],
+        "testFailures": [
+          {
+            "failureText": "XCTAssertTrue failed - Tour steps or palette assertions failed; see frames.json",
+            "targetName": "StructuraTests",
+            "testIdentifier": 1,
+            "testIdentifierString": "EditorTourTests/testTour()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditorTourTests/testTour",
+            "testName": "testTour()"
+          }
+        ],
+        "title": "Test - Structura",
+        "topInsights": [],
+        "totalTestCount": 1
+      }
+    },
+    "verified-maps": {
+      "run": {
+        "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+        "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+        "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+        "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+        "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "source_archive": "<PROJECT>/build/dev/reviews/world-a-tour-c40e1919-20261021T132104Z/source.tar",
+        "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification",
+        "tour": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/tour.json",
+        "expected_shots": 3,
+        "status": "completed",
+        "reason": "Explicitly selectProjection after chooseMode and assert actual MapFrame geometry, mode, projection and plane; earlier helpers logged requested names without verifying actual geometry.",
+        "test_methods": [
+          "EditorTourTests/testTour"
+        ],
+        "previous_copy_manifest": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/copy-after.json",
+        "pid": 35454,
+        "started_utc": "2026-10-21T14:27:02.850314+00:00",
+        "steps": [
+          {
+            "name": "build",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "build-for-testing"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/build.log",
+            "status": "passed",
+            "pid": 35500,
+            "exit_code": 0,
+            "seconds": 55.357
+          },
+          {
+            "name": "tour",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+              "-disableAutomaticPackageResolution",
+              "-skipPackageUpdates",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "ONLY_ACTIVE_ARCH=YES",
+              "ARCHS=arm64",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/tour.xcresult",
+              "-only-testing:StructuraTests/EditorTourTests/testTour",
+              "test-without-building"
+            ],
+            "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/tour.log",
+            "status": "passed",
+            "pid": 35535,
+            "exit_code": 0,
+            "seconds": 19.197
+          }
+        ],
+        "source_sha256": "7e266ea2df8cc659bd03d1d5eb03393b5375118011338971f8f46fe541741c49",
+        "configuration_sha256": "771eabef18c91d967c41cf889dfc0aededec41d23ff41114a71aa07ad1340652",
+        "source_archive_sha256": "618da0ca8270e525091abcf22b868d95c694149154c9b9f0b84e9cd7f58eaeea",
+        "original_world_unchanged": true,
+        "original_world_changes": [],
+        "copy_changes": [],
+        "sources_unchanged": true,
+        "configuration_unchanged": true,
+        "seconds": 78.471,
+        "exit_code": 0,
+        "images": [
+          "shots/26-verified-slice-top-y-minus18.png",
+          "shots/27-verified-slice-north-z570.png",
+          "shots/28-verified-slice-east-x-minus873.png"
+        ],
+        "captured_frames": 3,
+        "step_failures": []
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "<DEVICE>",
+              "deviceName": "<DEVICE>",
+              "modelName": "<DEVICE>",
+              "osBuildNumber": "26A434",
+              "osVersion": "<DEVICE>",
+              "platform": "macOS"
+            },
+            "expectedFailures": 0,
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "Structura · Built with macOS 27.0.1",
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "finishTime": 1792592899.276,
+        "passedTests": 1,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1792592880.716,
+        "statistics": [],
+        "testFailures": [],
+        "title": "Test - Structura",
+        "topInsights": [],
+        "totalTestCount": 1
+      }
+    }
+  },
+  "independent_verification": {
+    "result": "passed",
+    "reader": "Independent standard-library Python, typed NBT from decompressed MCA payloads; no Structura code imported",
+    "chest": {
+      "position": [
+        -873,
+        -18,
+        570
+      ],
+      "changed_slots": [
+        0
+      ],
+      "new_item": "minecraft:diamond",
+      "count": 7,
+      "slot_nbt_type": "byte",
+      "count_nbt_type": "int",
+      "other_slots_preserved": true,
+      "other_typed_fields_preserved": true
+    },
+    "entity": {
+      "uuid": [
+        -1357392800,
+        -481672512,
+        -1507395009,
+        553426059
+      ],
+      "source_chunk": [
+        -52,
+        34
+      ],
+      "destination_chunk": [
+        -50,
+        34
+      ],
+      "source_position": [
+        -816.3685447101018,
+        81.0,
+        552.2795013809144
+      ],
+      "saved_position": [
+        -795.9935447101018,
+        82.125,
+        551.6545013809144
+      ],
+      "saved_yaw": 48.821624755859375,
+      "saved_pitch": 25.0,
+      "position_nbt_type": "list<double>",
+      "rotation_nbt_type": "list<float>",
+      "uuid_occurrences": 1,
+      "other_typed_fields_preserved": true,
+      "region_entity_count_before": 186,
+      "region_entity_count_after": 186,
+      "other_entities_preserved": true
+    },
+    "copy_changed_files": [
+      "entities/r.-2.1.mca",
+      "region/r.-2.1.mca"
+    ],
+    "original_world_unchanged": true
+  },
+  "limits": [
+    "Offscreen scene, no window or real mouse/keyboard gestures",
+    "Maps use the CPU snapshot path",
+    "Original A was read-only; all saves used two temporary APFS copies",
+    "Frames19/22 are known harness plane-selection errors, excluded from Top Slice coverage",
+    "Usability proposals are not implemented or measured user studies",
+    "Data integrity success does not mean the inspector presentation is correct"
+  ],
+  "research_note": "<PROJECT>/docs/research/structura-editor-usability-2026-10-21.md",
+  "archive": "<PROJECT>/docs/research/editor-usability-2026-10-21"
+}

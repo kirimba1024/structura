@@ -1,0 +1,48 @@
+{
+  "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+  "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/shots",
+  "size": [
+    1480,
+    800
+  ],
+  "scale": 2,
+  "shots": [
+    {
+      "name": "22-underground-top-slice-y-minus18",
+      "steps": [
+        {
+          "op": "reset"
+        },
+        {
+          "op": "camera",
+          "eye": [
+            -872.5,
+            -16.3,
+            566.2
+          ],
+          "target": [
+            -872.5,
+            -17.6,
+            570.5
+          ]
+        },
+        {
+          "op": "sliceMap",
+          "projection": "North",
+          "plane": 570
+        },
+        {
+          "op": "sliceMap",
+          "projection": "Top",
+          "plane": -18
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": false
+        }
+      ]
+    }
+  ]
+}

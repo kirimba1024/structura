@@ -1,0 +1,55 @@
+{
+  "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+  "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/map-plane-verification/shots",
+  "size": [
+    1480,
+    800
+  ],
+  "scale": 2,
+  "persistentHost": true,
+  "shots": [
+    {
+      "name": "26-verified-slice-top-y-minus18",
+      "steps": [
+        {
+          "op": "camera",
+          "eye": [
+            -872.5,
+            -16.3,
+            566.2
+          ],
+          "target": [
+            -872.5,
+            -17.6,
+            570.5
+          ]
+        },
+        {
+          "op": "sliceMap",
+          "projection": "Top",
+          "plane": -18
+        }
+      ]
+    },
+    {
+      "name": "27-verified-slice-north-z570",
+      "steps": [
+        {
+          "op": "sliceMap",
+          "projection": "North",
+          "plane": 570
+        }
+      ]
+    },
+    {
+      "name": "28-verified-slice-east-x-minus873",
+      "steps": [
+        {
+          "op": "sliceMap",
+          "projection": "East",
+          "plane": -873
+        }
+      ]
+    }
+  ]
+}

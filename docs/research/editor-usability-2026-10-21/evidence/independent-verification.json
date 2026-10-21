@@ -1,0 +1,60 @@
+{
+  "result": "passed",
+  "reader": "Independent standard-library Python, typed NBT from decompressed MCA payloads; no Structura code imported",
+  "chest": {
+    "position": [
+      -873,
+      -18,
+      570
+    ],
+    "changed_slots": [
+      0
+    ],
+    "new_item": "minecraft:diamond",
+    "count": 7,
+    "slot_nbt_type": "byte",
+    "count_nbt_type": "int",
+    "other_slots_preserved": true,
+    "other_typed_fields_preserved": true
+  },
+  "entity": {
+    "uuid": [
+      -1357392800,
+      -481672512,
+      -1507395009,
+      553426059
+    ],
+    "source_chunk": [
+      -52,
+      34
+    ],
+    "destination_chunk": [
+      -50,
+      34
+    ],
+    "source_position": [
+      -816.3685447101018,
+      81.0,
+      552.2795013809144
+    ],
+    "saved_position": [
+      -795.9935447101018,
+      82.125,
+      551.6545013809144
+    ],
+    "saved_yaw": 48.821624755859375,
+    "saved_pitch": 25.0,
+    "position_nbt_type": "list<double>",
+    "rotation_nbt_type": "list<float>",
+    "uuid_occurrences": 1,
+    "other_typed_fields_preserved": true,
+    "region_entity_count_before": 186,
+    "region_entity_count_after": 186,
+    "other_entities_preserved": true
+  },
+  "copy_changed_files": [
+    "entities/r.-2.1.mca",
+    "region/r.-2.1.mca"
+  ],
+  "original_world_unchanged": true
+}

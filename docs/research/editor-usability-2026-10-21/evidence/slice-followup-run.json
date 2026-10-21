@@ -1,0 +1,68 @@
+{
+  "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+  "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+  "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+  "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+  "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+  "source_archive": "<PROJECT>/build/dev/reviews/world-a-tour-c40e1919-20261021T132104Z/source.tar",
+  "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup",
+  "tour": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.json",
+  "expected_shots": 1,
+  "status": "completed",
+  "reason": "Initial map step switched Surface to Slice, which intentionally defaults to North. Frame19 is Z=-18, not intended Top Y=-18. Follow-up selects Top after entering Slice, reusing the unchanged compiled bundle.",
+  "test_methods": [
+    "EditorTourTests/testTour"
+  ],
+  "previous_copy_manifest": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/copy-after.json",
+  "pid": 35042,
+  "started_utc": "2026-10-21T14:21:40.531767+00:00",
+  "steps": [
+    {
+      "name": "tour",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "-disableAutomaticPackageResolution",
+        "-skipPackageUpdates",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "ONLY_ACTIVE_ARCH=YES",
+        "ARCHS=arm64",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.xcresult",
+        "-only-testing:StructuraTests/EditorTourTests/testTour",
+        "test-without-building"
+      ],
+      "log": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/slice-followup/tour.log",
+      "status": "passed",
+      "pid": 35044,
+      "exit_code": 0,
+      "seconds": 17.363
+    }
+  ],
+  "source_sha256": "26b275d0b37532fd9ab85924aadacab6f71d9d0a57602b1d52c788fd816fc71a",
+  "configuration_sha256": "570d664f1b1db85979c5f3a6042f7b948b0e6c0cf84939eb1a580acb308b63d3",
+  "source_archive_sha256": "618da0ca8270e525091abcf22b868d95c694149154c9b9f0b84e9cd7f58eaeea",
+  "original_world_unchanged": true,
+  "original_world_changes": [],
+  "copy_changes": [],
+  "sources_unchanged": true,
+  "configuration_unchanged": true,
+  "seconds": 21.441,
+  "exit_code": 0,
+  "images": [
+    "shots/22-underground-top-slice-y-minus18.png"
+  ],
+  "captured_frames": 1,
+  "step_failures": []
+}

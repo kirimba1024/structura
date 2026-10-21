@@ -1,0 +1,684 @@
+[
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "01-stored-chest-before.png",
+    "name" : "01-stored-chest-before",
+    "seconds" : 7.7111361026763916,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "02-invalid-quantity-draft.png",
+    "name" : "02-invalid-quantity-draft",
+    "seconds" : 2.1000370979309082,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "03-invalid-save-refused.png",
+    "name" : "03-invalid-save-refused",
+    "seconds" : 2.1409759521484375,
+    "state" : "tool Select · status Preview NBT: Items · Enter a whole number for Count (0…127). Your input is kept. · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "04-quantity-corrected.png",
+    "name" : "04-quantity-corrected",
+    "seconds" : 1.8953169584274292,
+    "state" : "tool Select · status Preview NBT: Items · Enter a whole number for Count (0…127). Your input is kept. · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "05-inventory-preview.png",
+    "name" : "05-inventory-preview",
+    "seconds" : 2.1057020425796509,
+    "state" : "tool Select · status Edit NBT · Apply to accept, Cancel to keep the original · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570) · preview Edit NBT",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "06-inventory-applied.png",
+    "name" : "06-inventory-applied",
+    "seconds" : 2.2314929962158203,
+    "state" : "tool Select · status Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "07-inventory-undo.png",
+    "name" : "07-inventory-undo",
+    "seconds" : 3.1280230283737183,
+    "state" : "tool Select · status Undo Edit NBT · 1 block · No unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "08-inventory-redo.png",
+    "name" : "08-inventory-redo",
+    "seconds" : 3.0977089405059814,
+    "state" : "tool Select · status Redo Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "09-inventory-saved.png",
+    "name" : "09-inventory-saved",
+    "seconds" : 1.987994909286499,
+    "state" : "tool Select · status No change · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "10-undo-after-save.png",
+    "name" : "10-undo-after-save",
+    "seconds" : 3.273129940032959,
+    "state" : "tool Select · status Undo Edit NBT · 1 block · Unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "11-redo-to-saved.png",
+    "name" : "11-redo-to-saved",
+    "seconds" : 3.2859539985656738,
+    "state" : "tool Select · status Redo Edit NBT · 1 block · No unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "12-saved-inventory-history.png",
+    "name" : "12-saved-inventory-history",
+    "seconds" : 1.4573389291763306,
+    "state" : "tool Select · status Redo Edit NBT · 1 block · No unsaved changes · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "13-reopened-inventory.png",
+    "name" : "13-reopened-inventory",
+    "seconds" : 14.097581028938293,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "14-pending-slot-change.png",
+    "name" : "14-pending-slot-change",
+    "seconds" : 2.1115050315856934,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -813.5,
+      80.599999999999994,
+      527.60000000000002
+    ],
+    "image" : "15-inspect-another-chest.png",
+    "name" : "15-inspect-another-chest",
+    "seconds" : 3.5795880556106567,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -811, y: 79, z: 525)…BlockPosition(x: -811, y: 79, z: 525)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "16-pending-input-restored.png",
+    "name" : "16-pending-input-restored",
+    "seconds" : 3.576117992401123,
+    "state" : "tool Select · status Selection stays in world coordinates while you fly · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "17-discard-only-pending-input.png",
+    "name" : "17-discard-only-pending-input",
+    "seconds" : 3.0068420171737671,
+    "state" : "tool Select · status Edit the typed NBT, then choose Preview NBT · selection BlockPosition(x: -873, y: -18, z: 570)…BlockPosition(x: -873, y: -18, z: 570)",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -828.5,
+      87.5,
+      545.5
+    ],
+    "image" : "18-villager-before.png",
+    "name" : "18-villager-before",
+    "seconds" : 3.1312490701675415,
+    "state" : "tool Select · status Selected Villager · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -828.5,
+      87.5,
+      545.5
+    ],
+    "image" : "19-villager-pose-preview.png",
+    "name" : "19-villager-pose-preview",
+    "seconds" : 1.9424560070037842,
+    "state" : "tool Select · status Transform entity preview · Apply or Cancel · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager · preview Transform entity",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -828.5,
+      87.5,
+      545.5
+    ],
+    "image" : "20-villager-pose-cancel.png",
+    "name" : "20-villager-pose-cancel",
+    "seconds" : 1.9403729438781738,
+    "state" : "tool Select · status Preview cancelled · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -807.99354471010179,
+      88.125,
+      543.65450138091444
+    ],
+    "image" : "21-villager-pose-applied.png",
+    "name" : "21-villager-pose-applied",
+    "seconds" : 3.0390840768814087,
+    "state" : "tool Select · status Transform entity · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -828.36854471010179,
+      87,
+      544.27950138091444
+    ],
+    "image" : "22-villager-pose-undo.png",
+    "name" : "22-villager-pose-undo",
+    "seconds" : 2.4885740280151367,
+    "state" : "tool Select · status Undo Transform entity · No unsaved changes · selection BlockPosition(x: -817, y: 81, z: 552)…BlockPosition(x: -817, y: 81, z: 552) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -807.99354471010179,
+      88.125,
+      543.65450138091444
+    ],
+    "image" : "23-villager-pose-redo.png",
+    "name" : "23-villager-pose-redo",
+    "seconds" : 2.511139988899231,
+    "state" : "tool Select · status Redo Transform entity · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -807.99354471010179,
+      88.125,
+      543.65450138091444
+    ],
+    "image" : "24-entity-transform-history.png",
+    "name" : "24-entity-transform-history",
+    "seconds" : 1.6747889518737793,
+    "state" : "tool Select · status Redo Transform entity · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -807.99354471010179,
+      88.125,
+      543.65450138091444
+    ],
+    "image" : "25-villager-pose-saved.png",
+    "name" : "25-villager-pose-saved",
+    "seconds" : 2.2504560947418213,
+    "state" : "tool Select · status Redo Transform entity · Unsaved changes · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -807.99354471010179,
+      88.125,
+      543.65450138091444
+    ],
+    "image" : "26-reopened-villager.png",
+    "name" : "26-reopened-villager",
+    "seconds" : 14.183631896972656,
+    "state" : "tool Select · status Selected Villager · selection BlockPosition(x: -796, y: 82, z: 551)…BlockPosition(x: -796, y: 82, z: 551) · entity minecraft:villager",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "27-underground-slice-top.png",
+    "name" : "27-underground-slice-top",
+    "seconds" : 3.1076720952987671,
+    "state" : "tool Select · status Selection cleared",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "28-underground-slice-north.png",
+    "name" : "28-underground-slice-north",
+    "seconds" : 1.7553809881210327,
+    "state" : "tool Select · status Selection cleared",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -872.5,
+      -16.300000000000001,
+      566.20000000000005
+    ],
+    "image" : "29-underground-slice-east.png",
+    "name" : "29-underground-slice-east",
+    "seconds" : 1.7633359432220459,
+    "state" : "tool Select · status Selection cleared",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -806.5,
+      84.5,
+      533.5
+    ],
+    "image" : "30-pig-stamp-name.png",
+    "name" : "30-pig-stamp-name",
+    "seconds" : 3.6968550682067871,
+    "state" : "tool Select · status Click to preview a copy · Apply or Cancel · hover Pointing at Grass Block · -800, 78, 540",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  },
+  {
+    "camera" : [
+      -806.5,
+      84.5,
+      533.5
+    ],
+    "image" : "31-cancel-stamp-clean-state.png",
+    "name" : "31-cancel-stamp-clean-state",
+    "seconds" : 2.1115410327911377,
+    "state" : "tool Select · status Selection cleared",
+    "status" : "captured",
+    "step_errors" : [
+
+    ],
+    "terrain_active" : 0,
+    "terrain_errors" : [
+
+    ],
+    "terrain_loaded" : 3357,
+    "terrain_missing" : 0,
+    "terrain_requested" : 3357
+  }
+]

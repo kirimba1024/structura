@@ -1,0 +1,16 @@
+{
+  "result": "passed",
+  "scope": "inventory",
+  "changed_slots": [
+    0
+  ],
+  "item": "minecraft:diamond",
+  "count": 7,
+  "slot_nbt_type": "byte",
+  "count_nbt_type": "int",
+  "other_typed_fields_and_slots_preserved": true,
+  "copy_changed_files": [
+    "region/r.-2.1.mca"
+  ],
+  "original_world_unchanged": true
+}

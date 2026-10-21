@@ -1,0 +1,81 @@
+{
+  "command": "test DataEditing InterfaceTests InventoryChoiceWorkflowTests WorkflowQualityTests",
+  "status": "passed",
+  "pid": 43012,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DataEditingTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T153252.160037Z-6c988f/package-tests.log",
+      "pid": 43024,
+      "seconds": 5.865,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 39,
+        "passedTests": 39,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261021T153252.160037Z-6c988f/debug.xcresult",
+        "-only-testing:StructuraTests/InterfaceTests",
+        "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+        "-only-testing:StructuraTests/WorkflowQualityTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T153252.160037Z-6c988f/tests.log",
+      "pid": 43133,
+      "seconds": 83.477,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 49,
+        "passedTests": 49,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "started_utc": "20261021T153252.160037Z",
+  "source_sha256": "687bc477f7849634f0c545a84481f5b30b25084daa227aa945487ab7350dd10e",
+  "directory": "<PROJECT>/build/dev/runs/20261021T153252.160037Z-6c988f",
+  "head": "1252e70c998584c7693bcea6fc1d97494a460a85",
+  "git_status": " M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/UI/DataUI/Sources/InventoryGridPanel.swift\n M docs/decisions/0149-inspector-history-completion.md\n?? docs/research/editor-usability-2026-10-21/\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-editor-usability-2026-10-21.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 89.523,
+  "exit_code": 0
+}

@@ -1,0 +1,61 @@
+{
+  "command": "check --quick",
+  "status": "passed",
+  "pid": 41536,
+  "steps": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T151204.363135Z-950018/architecture.log",
+      "pid": 41549,
+      "seconds": 3.754,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T151204.363135Z-950018/module-map.log",
+      "pid": 41577,
+      "seconds": 0.067,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T151204.363135Z-950018/tool-tests.log",
+      "pid": 41579,
+      "seconds": 2.56,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "started_utc": "20261021T151204.363135Z",
+  "source_sha256": "470fe33e2e2ed58b415ca4d9c7ea2e6300f1240f9db7352ec734dd50c8b6d599",
+  "directory": "<PROJECT>/build/dev/runs/20261021T151204.363135Z-950018",
+  "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+  "git_status": "M  Modules/Engine/Document/Sources/DocumentHistory.swift\nM  Modules/Features/Editing/Composition/HistoryPanel.swift\nM  Modules/Features/Editing/Sources/EditingHistory.swift\nM  Modules/Features/Editing/Sources/EditingSaving.swift\nM  Modules/Features/Editing/Sources/EditingSession.swift\nM  Modules/Features/Editing/Sources/EditingStatusModel.swift\nM  Modules/Shell/Sources/App/EditorCommand.swift\nM  Modules/Shell/Tests/EditorFeedbackTests.swift\nM  Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift\nM  Modules/Shell/Tests/ObservationBoundaryTests.swift\nM  Modules/Shell/Tests/PalettePlacementTests.swift\nM  Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\nA  docs/decisions/0149-inspector-history-completion.md\nM  docs/decisions/README.md\n?? docs/research/editor-usability-2026-10-21/\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-editor-usability-2026-10-21.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 6.506,
+  "exit_code": 0
+}

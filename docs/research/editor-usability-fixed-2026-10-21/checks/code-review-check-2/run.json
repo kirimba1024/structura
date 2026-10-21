@@ -1,0 +1,61 @@
+{
+  "command": "check --quick",
+  "status": "passed",
+  "pid": 43711,
+  "steps": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T154738.856449Z-d4ce4e/architecture.log",
+      "pid": 43724,
+      "seconds": 3.579,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T154738.856449Z-d4ce4e/module-map.log",
+      "pid": 43754,
+      "seconds": 0.063,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T154738.856449Z-d4ce4e/tool-tests.log",
+      "pid": 43756,
+      "seconds": 2.552,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "started_utc": "20261021T154738.856449Z",
+  "source_sha256": "687bc477f7849634f0c545a84481f5b30b25084daa227aa945487ab7350dd10e",
+  "directory": "<PROJECT>/build/dev/runs/20261021T154738.856449Z-d4ce4e",
+  "head": "1252e70c998584c7693bcea6fc1d97494a460a85",
+  "git_status": "M  Modules/Shell/Tests/InterfaceTests.swift\nM  Modules/UI/DataUI/Sources/InventoryGridPanel.swift\nM  docs/decisions/0149-inspector-history-completion.md\n?? docs/research/editor-usability-2026-10-21/\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-editor-usability-2026-10-21.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 6.318,
+  "exit_code": 0
+}

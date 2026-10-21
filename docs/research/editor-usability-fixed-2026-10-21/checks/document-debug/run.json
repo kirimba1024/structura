@@ -1,0 +1,89 @@
+{
+  "command": "test Document DocumentHistoryTests InventoryChoiceWorkflowTests EditorFeedbackTests PalettePlacementTests WorkflowQualityTests ObservationBoundaryTests CommandAvailabilityTests SaveTests SaveRetryTests QueuedSaveTests PendingInventorySaveTests",
+  "status": "passed",
+  "pid": 39262,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T150043.655588Z-a564d3/package-tests.log",
+      "pid": 39274,
+      "seconds": 32.216,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 76,
+        "passedTests": 76,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261021T150043.655588Z-a564d3/debug.xcresult",
+        "-only-testing:StructuraTests/CommandAvailabilityTests",
+        "-only-testing:StructuraTests/DocumentHistoryTests",
+        "-only-testing:StructuraTests/EditorFeedbackTests",
+        "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+        "-only-testing:StructuraTests/ObservationBoundaryTests",
+        "-only-testing:StructuraTests/PalettePlacementTests",
+        "-only-testing:StructuraTests/PendingInventorySaveTests",
+        "-only-testing:StructuraTests/QueuedSaveTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/SaveTests",
+        "-only-testing:StructuraTests/WorkflowQualityTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T150043.655588Z-a564d3/tests.log",
+      "pid": 39514,
+      "seconds": 29.322,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 69,
+        "passedTests": 69,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "started_utc": "20261021T150043.655588Z",
+  "source_sha256": "470fe33e2e2ed58b415ca4d9c7ea2e6300f1240f9db7352ec734dd50c8b6d599",
+  "directory": "<PROJECT>/build/dev/runs/20261021T150043.655588Z-a564d3",
+  "head": "c40e1919147acadbb198d56e3fd46b29929d6a7c",
+  "git_status": " M Modules/Engine/Document/Sources/DocumentHistory.swift\n M Modules/Features/Editing/Composition/HistoryPanel.swift\n M Modules/Features/Editing/Sources/EditingHistory.swift\n M Modules/Features/Editing/Sources/EditingSaving.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingStatusModel.swift\n M Modules/Shell/Sources/App/EditorCommand.swift\n M Modules/Shell/Tests/EditorFeedbackTests.swift\n M Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift\n M Modules/Shell/Tests/ObservationBoundaryTests.swift\n M Modules/Shell/Tests/PalettePlacementTests.swift\n M Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\n M docs/decisions/README.md\n?? docs/decisions/0149-inspector-history-completion.md\n?? docs/research/editor-usability-2026-10-21/\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-editor-usability-2026-10-21.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 61.908,
+  "exit_code": 0
+}

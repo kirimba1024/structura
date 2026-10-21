@@ -1,0 +1,53 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "<DEVICE>",
+      "deviceName" : "<DEVICE>",
+      "modelName" : "<DEVICE>",
+      "osBuildNumber" : "26A434",
+      "osVersion" : "<DEVICE>",
+      "platform" : "macOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "1m 54s",
+                  "durationInSeconds" : 114.79867792129517,
+                  "name" : "testTour()",
+                  "nodeIdentifier" : "EditorTourTests/testTour()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Structura/StructuraTests/EditorTourTests/testTour",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "EditorTourTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Structura/StructuraTests/EditorTourTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "StructuraTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Structura/StructuraTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "Structura",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

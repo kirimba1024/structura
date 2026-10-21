@@ -1,0 +1,573 @@
+{
+  "world": "/private/tmp/structura-world-a-copy-20261021T141123Z",
+  "output": "<PROJECT>/build/dev/reviews/world-a-extended-c40e1919-20261021T141123Z/shots",
+  "size": [
+    1480,
+    800
+  ],
+  "scale": 2,
+  "shots": [
+    {
+      "name": "01-stored-chest-before",
+      "steps": [
+        {
+          "op": "reset"
+        },
+        {
+          "op": "camera",
+          "eye": [
+            -872.5,
+            -16.3,
+            566.2
+          ],
+          "target": [
+            -872.5,
+            -17.6,
+            570.5
+          ]
+        },
+        {
+          "op": "cursor"
+        },
+        {
+          "op": "selectBlock",
+          "block": [
+            -873,
+            -18,
+            570
+          ]
+        },
+        {
+          "op": "data",
+          "tab": "Inventory"
+        },
+        {
+          "op": "rememberNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-before"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": false,
+          "preview": false
+        }
+      ]
+    },
+    {
+      "name": "02-inventory-draft",
+      "steps": [
+        {
+          "op": "inventoryInput",
+          "block": [
+            -873,
+            -18,
+            570
+          ]
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-before"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "preview": false
+        }
+      ]
+    },
+    {
+      "name": "03-inventory-preview",
+      "steps": [
+        {
+          "op": "nbtPreview"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-before"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "preview": true
+        }
+      ]
+    },
+    {
+      "name": "04-inventory-applied",
+      "steps": [
+        {
+          "op": "apply"
+        },
+        {
+          "op": "expectInventory",
+          "block": [
+            -873,
+            -18,
+            570
+          ]
+        },
+        {
+          "op": "rememberNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-after"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": true,
+          "undo": true,
+          "redo": false,
+          "preview": false
+        }
+      ]
+    },
+    {
+      "name": "05-inventory-undo",
+      "steps": [
+        {
+          "op": "undo"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-before"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": true
+        }
+      ]
+    },
+    {
+      "name": "06-inventory-redo",
+      "steps": [
+        {
+          "op": "redo"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-after"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": true,
+          "undo": true,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "07-inventory-saved",
+      "steps": [
+        {
+          "op": "saveCopy"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-after"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": true,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "08-undo-after-save",
+      "steps": [
+        {
+          "op": "undo"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-before"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": true,
+          "undo": false,
+          "redo": true
+        }
+      ]
+    },
+    {
+      "name": "09-redo-to-saved",
+      "steps": [
+        {
+          "op": "redo"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-after"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": true,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "10-reopened-inventory",
+      "steps": [
+        {
+          "op": "reopenCopy"
+        },
+        {
+          "op": "camera",
+          "eye": [
+            -872.5,
+            -16.3,
+            566.2
+          ],
+          "target": [
+            -872.5,
+            -17.6,
+            570.5
+          ]
+        },
+        {
+          "op": "cursor"
+        },
+        {
+          "op": "selectBlock",
+          "block": [
+            -873,
+            -18,
+            570
+          ]
+        },
+        {
+          "op": "data",
+          "tab": "Inventory"
+        },
+        {
+          "op": "expectNBT",
+          "block": [
+            -873,
+            -18,
+            570
+          ],
+          "key": "chest-after"
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "11-villager-before",
+      "steps": [
+        {
+          "op": "reset"
+        },
+        {
+          "op": "camera",
+          "eye": [
+            -828.5,
+            87.5,
+            545.5
+          ],
+          "target": [
+            -819.5,
+            81.5,
+            553.5
+          ]
+        },
+        {
+          "op": "cursor"
+        },
+        {
+          "op": "selectEntityAt",
+          "block": [
+            -817,
+            81,
+            552
+          ]
+        },
+        {
+          "op": "rememberEntity"
+        },
+        {
+          "op": "immediate",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "12-villager-pose-preview",
+      "steps": [
+        {
+          "op": "entityPose"
+        },
+        {
+          "op": "expectEntity",
+          "moved": false
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "preview": true
+        }
+      ]
+    },
+    {
+      "name": "13-villager-pose-cancel",
+      "steps": [
+        {
+          "op": "cancel"
+        },
+        {
+          "op": "expectEntity",
+          "moved": false
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "preview": false
+        }
+      ]
+    },
+    {
+      "name": "14-villager-pose-applied",
+      "steps": [
+        {
+          "op": "selectRememberedEntity",
+          "moved": false
+        },
+        {
+          "op": "entityPose"
+        },
+        {
+          "op": "apply"
+        },
+        {
+          "op": "expectEntity",
+          "moved": true
+        },
+        {
+          "op": "frameRememberedEntity",
+          "moved": true
+        },
+        {
+          "op": "expectStatus",
+          "dirty": true,
+          "undo": true,
+          "preview": false
+        }
+      ]
+    },
+    {
+      "name": "15-villager-pose-undo",
+      "steps": [
+        {
+          "op": "undo"
+        },
+        {
+          "op": "expectEntity",
+          "moved": false
+        },
+        {
+          "op": "frameRememberedEntity",
+          "moved": false
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": true
+        }
+      ]
+    },
+    {
+      "name": "16-villager-pose-redo",
+      "steps": [
+        {
+          "op": "redo"
+        },
+        {
+          "op": "expectEntity",
+          "moved": true
+        },
+        {
+          "op": "frameRememberedEntity",
+          "moved": true
+        },
+        {
+          "op": "expectStatus",
+          "dirty": true,
+          "undo": true,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "17-villager-pose-saved",
+      "steps": [
+        {
+          "op": "saveCopy"
+        },
+        {
+          "op": "expectEntity",
+          "moved": true
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": true,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "18-reopened-villager",
+      "steps": [
+        {
+          "op": "reopenCopy"
+        },
+        {
+          "op": "cursor"
+        },
+        {
+          "op": "selectRememberedEntity",
+          "moved": true
+        },
+        {
+          "op": "frameRememberedEntity",
+          "moved": true
+        },
+        {
+          "op": "data",
+          "entities": true,
+          "tab": "Properties"
+        },
+        {
+          "op": "expectEntity",
+          "moved": true
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false,
+          "redo": false
+        }
+      ]
+    },
+    {
+      "name": "19-underground-slice-top",
+      "steps": [
+        {
+          "op": "reset"
+        },
+        {
+          "op": "camera",
+          "eye": [
+            -872.5,
+            -16.3,
+            566.2
+          ],
+          "target": [
+            -872.5,
+            -17.6,
+            570.5
+          ]
+        },
+        {
+          "op": "sliceMap",
+          "projection": "Top",
+          "plane": -18
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false
+        }
+      ]
+    },
+    {
+      "name": "20-underground-slice-north",
+      "steps": [
+        {
+          "op": "sliceMap",
+          "projection": "North",
+          "plane": 570
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false
+        }
+      ]
+    },
+    {
+      "name": "21-underground-slice-east",
+      "steps": [
+        {
+          "op": "sliceMap",
+          "projection": "East",
+          "plane": -873
+        },
+        {
+          "op": "expectStatus",
+          "dirty": false,
+          "undo": false
+        }
+      ]
+    }
+  ]
+}
