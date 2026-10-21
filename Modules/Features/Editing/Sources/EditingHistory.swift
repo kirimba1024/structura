@@ -50,12 +50,14 @@ import Observation
         let entries = actions.enumerated().map { offset,action in
             let blocks: Int
             if case .world(let entry) = action { blocks = entry.changedBlocks } else { blocks = 0 }
+            let countsBlocks: Bool
+            if case .world(let entry) = action { countsBlocks = entry.countsBlocks } else { countsBlocks = false }
             let commandID: UUID?
             switch action {
             case .world(let entry): commandID = entry.commandID
             case .player(let action): commandID = action.identifier
             }
-            return HistoryEntry(index: offset+1,label: action.label,changedBlocks: blocks,commandID: commandID)
+            return HistoryEntry(index: offset+1,label: action.label,changedBlocks: blocks,commandID: commandID,countsBlocks: countsBlocks)
         }
         return DocumentHistory(entries: entries,cursor: cursor,savedCursor: actions.allSatisfy { $0.worldIndex != nil } ? world.savedCursor : nil,worldActions: world.worldActions)
     }

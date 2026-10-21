@@ -58,12 +58,14 @@ package struct NBTPropertiesPanel: View {
                         if !remaining.isEmpty { PropertyColumns { ForEach(remaining) { property in row(property) } } }
                     }
                     if !positions.isEmpty {
-                        HStack(spacing: 8) {
+                        VStack(alignment: .leading,spacing: 4) {
                             Text("Position").font(Appearance.note)
                             ForEach(positions) { property in
                                 if case .index(let axis)? = property.path.last {
-                                    Text(["X", "Y", "Z"][axis]).font(Appearance.note)
-                                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).hoverHint(property.id)
+                                    HStack(spacing: 8) {
+                                        Text(["X", "Y", "Z"][axis]).font(Appearance.note).frame(width: 16,alignment: .leading)
+                                        TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).hoverHint(property.id)
+                                    }
                                 }
                             }
                             }

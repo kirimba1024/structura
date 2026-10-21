@@ -76,7 +76,13 @@ import XCTest
         XCTAssertEqual(moved?.entities.count,1)
         XCTAssertEqual(moved?.entities.first?.data["CustomCow"],.long(42))
         XCTAssertEqual(try XCTUnwrap(moved?.entities.first?.position.x),20.1,accuracy: 0.00001)
+        let entry = try XCTUnwrap(editing.statusModel.history.entries.last)
+        XCTAssertFalse(entry.countsBlocks)
+        XCTAssertEqual(entry.summary,entry.label)
+        XCTAssertFalse(editing.statusModel.message.contains("blocks"))
+        XCTAssertFalse(EditorCommand.undo.hint(in: editing).contains("blocks"))
         editing.undo(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.message.contains("blocks"))
         let restored = try await editing.document.column(ColumnAddress(x: 0,z: 0))
         XCTAssertEqual(restored?.entities.count,2)
         editing.brushModel.applyImmediately = true

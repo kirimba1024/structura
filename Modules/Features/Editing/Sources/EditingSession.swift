@@ -27,7 +27,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let statusModel = EditingStatusModel()
     package let editHistory = EditingHistory()
     @ObservationIgnored private var historyTask: Task<Void,Never>?
-    @ObservationIgnored private var historyOperation: UUID?
+    private var historyOperation: UUID?
     package var cornerA: BlockPosition? { selectionModel.selected.a }
     package var cornerB: BlockPosition? { selectionModel.selected.b }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
@@ -63,7 +63,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
-    package var busy: Bool { operations.busy || historyTask != nil }
+    package var busy: Bool { operations.busy || historyOperation != nil }
     package var fileBusy: Bool { operations.fileBusy }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
     package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
@@ -126,7 +126,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return selectedEntity == nil ? selectionRequest : nil
     }
     package var placementName: String {
-        guard let value = preview?.placement?.clipboard else { return "Duplicate" }
+        guard let value = preview?.placement?.clipboard ?? placement.stamp?.clipboard else { return "Duplicate" }
         if value.isEntityOnly,let id = value.entities?.first?["id"]?.text {
             return id == "minecraft:item" ? "Dropped item" : ObjectNames.display(id)
         }
@@ -253,7 +253,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         currentView = presentation.view
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
-        if revisionChanged { updateRotationAxes(); updateIsolationGeometry() }
+        if revisionChanged { statusModel.clearSavedMessage(); updateRotationAxes(); updateIsolationGeometry() }
         return state.revision
     }
 
@@ -467,13 +467,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 let entries = history.entries.filter { range.contains($0.index-1) }
                 let direction = index < history.cursor ? "Undo" : "Redo"
                 let label = entries.count == 1 ? direction+" "+entries[0].label : "\(direction) \(entries.count) actions"
-                let blocks = entries.reduce(0) { $0+$1.changedBlocks }
+                let count = HistoryEntry.countDescription(entries).map { " · "+$0 } ?? ""
                 try await editHistory.travel(to: index,document: document,id: id) { [self] change in
                     await refreshStatus(searching: change.affected)
                     await changed(change)
                 }
                 await refreshStatus()
-                statusModel.message = label+(blocks > 0 ? " · \(blocks.formatted()) block\(blocks == 1 ? "" : "s")" : "")+" · \(hasUnsavedChanges ? "Unsaved changes" : "No unsaved changes")"
+                statusModel.message = label+count+" · \(hasUnsavedChanges ? "Unsaved changes" : "No unsaved changes")"
             } catch is CancellationError { statusModel.message = "History navigation cancelled" }
             catch { fail(error) }
         }
@@ -777,7 +777,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
                 await refreshStatus(searching: change.affected)
-                statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
+                let entry = statusModel.history.entries.first { $0.index == statusModel.history.cursor && $0.label == change.label }
+                statusModel.message = "\(entry?.summary ?? change.label) · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
                 await changed(change)
                 preview = retained
                 if change.changedBlocks > 0 {

@@ -26,6 +26,7 @@ import XCTest
             session.choosePalette(choice.1, kind: choice.0.kind)
             await session.palettePlacement.wait()
             XCTAssertTrue(editing.isStamping)
+            if choice.0 == .entities { XCTAssertEqual(editing.placementName,"Pig") }
             XCTAssertNil(editing.preview)
             XCTAssertNil(editing.placement.hint)
             let before = await editing.document.history()

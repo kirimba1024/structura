@@ -6,14 +6,23 @@ package struct HistoryEntry: Identifiable, Equatable, Sendable {
     package let index: Int
     package let label: String
     package let changedBlocks: Int
+    package let countsBlocks: Bool
     package let commandID: UUID?
     package var id: Int { index }
-    package init(index: Int, label: String, changedBlocks: Int, commandID: UUID? = nil) {
+    package init(index: Int, label: String, changedBlocks: Int, commandID: UUID? = nil, countsBlocks: Bool = true) {
         self.index = index
         self.label = label
         self.changedBlocks = changedBlocks
+        self.countsBlocks = countsBlocks
         self.commandID = commandID
     }
+    package static func countDescription(_ entries: [Self]) -> String? {
+        guard !entries.isEmpty,entries.allSatisfy(\.countsBlocks) else { return nil }
+        let count = entries.reduce(0) { $0+$1.changedBlocks }
+        guard count > 0 else { return nil }
+        return "\(count.formatted()) block\(count == 1 ? "" : "s")"
+    }
+    package var summary: String { Self.countDescription([self]).map { label+" · "+$0 } ?? label }
 }
 
 package struct DocumentHistory: Equatable, Sendable {
@@ -50,7 +59,8 @@ extension WorldDocument {
 
     package func history() -> DocumentHistory {
         let entries = archive.commands.enumerated().map { offset,command in
-            HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks,commandID: command.identifier)
+            HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks,commandID: command.identifier,
+                         countsBlocks: command.entities == nil && !command.pages.isEmpty)
         }
         let savedCursor = archive.savedCursor ?? (archive.savedDigest == nil ? 0 : nil)
         return DocumentHistory(entries: entries,cursor: archive.cursor,savedCursor: savedCursor)

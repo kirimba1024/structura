@@ -62,7 +62,7 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func hint(in editing: EditingSession?) -> String {
         if let editing,let entry = historyEntry(in: editing) {
-            let count = entry.changedBlocks > 0 ? " · \(entry.changedBlocks.formatted()) block\(entry.changedBlocks == 1 ? "" : "s")" : ""
+            let count = HistoryEntry.countDescription([entry]).map { " · "+$0 } ?? ""
             let detail = hint.split(separator: "\n",maxSplits: 1).last.map(String.init) ?? hint
             return title(in: editing)+count+(self == .undo ? " · ⌘Z" : " · ⇧⌘Z")+"\n"+detail
         }

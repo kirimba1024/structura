@@ -36,7 +36,7 @@ extension EditingSession {
             let change = try await document.save(destination: target) { progress.update($0) }
             await adoptSavedStructure()
             await refreshStatus()
-            statusModel.fileMessage = statusModel.isDirty ? "Saved; newer changes are still unsaved" : change.label
+            statusModel.showSavedMessage(statusModel.isDirty ? "Saved; newer changes are still unsaved" : change.label)
             if progress.finish(.completed) { issues?.loading(progress) }
             if refreshView {
                 let changed = changed

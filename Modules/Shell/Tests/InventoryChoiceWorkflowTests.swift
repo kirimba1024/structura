@@ -5,6 +5,7 @@ import Formats
 import TestSupport
 import WorldFiles
 import WorldModel
+import Observation
 import XCTest
 
 @testable import Shell
@@ -40,11 +41,34 @@ import XCTest
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         XCTAssertFalse(editing.hasUnsavedChanges, editing.statusModel.fileMessage)
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        let undoStarted = expectation(description: "Undo disables the inspector")
+        withObservationTracking { _ = editing.busy } onChange: { undoStarted.fulfill() }
         editing.undo()
+        XCTAssertTrue(editing.busy)
+        let undoFinished = expectation(description: "Undo lets the inspector refresh")
+        withObservationTracking { _ = editing.busy } onChange: { undoFinished.fulfill() }
         await editing.waitForAction()
+        await fulfillment(of: [undoStarted,undoFinished],timeout: 1)
+        XCTAssertFalse(editing.busy)
+        XCTAssertEqual(editing.statusModel.fileMessage, "")
         let undone = try await editing.document.readSelection(BlockSelection(point, point))
         XCTAssertEqual(undone.objects.first?.data["Items"]?.items, [])
         XCTAssertEqual(undone.objects.first?.data["CustomChest"], .long(99))
+        editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["Items"]?.items, [])
+        let pending = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let nextInput = pending.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        nextInput.reconcile(entries: [:])
+        nextInput.item = "minecraft:diamond"
+        editing.redo()
+        await editing.waitForAction()
+        editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        XCTAssertEqual(nextInput.item, "minecraft:diamond")
+        XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        let redone = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(redone.objects.first?.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
         await session.shutdown()
     }
 

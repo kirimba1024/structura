@@ -11,7 +11,17 @@ import Observation
     package var history = DocumentHistory()
     package var message = ""
     package var saveProgress: LoadingProgress?
-    package var fileMessage = ""
+    package var fileMessage = "" { didSet { savedFileMessage = false } }
+    private var savedFileMessage = false
     package var isDirty = false
     package var savedFiles: [SavedFileChange] = []
+
+    package func showSavedMessage(_ message: String) {
+        fileMessage = message
+        savedFileMessage = true
+    }
+
+    package func clearSavedMessage() {
+        if savedFileMessage { fileMessage = "" }
+    }
 }

@@ -19,13 +19,13 @@ struct HistoryPanel: View {
         let history = editing.statusModel.history
         VStack(alignment: .leading,spacing: 4) {
             if let warning = history.capacityWarning { PanelNote(warning) }
-            DisclosureGroup("History · \(history.entries.count.formatted()) actions",isExpanded: $expanded) {
+            DisclosureGroup("History · \(history.entries.count.formatted()) action\(history.entries.count == 1 ? "" : "s")",isExpanded: $expanded) {
                 ScrollViewReader { scroller in
                     ScrollView {
                         LazyVStack(alignment: .leading,spacing: 0) {
                             row(0,text: "History start",history: history)
                             ForEach(history.entries) { entry in
-                                row(entry.index,text: "\(entry.label) · \(entry.changedBlocks.formatted()) blocks",history: history)
+                                row(entry.index,text: entry.summary,history: history)
                             }
                         }
                     }
