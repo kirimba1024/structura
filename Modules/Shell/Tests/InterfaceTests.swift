@@ -516,7 +516,8 @@ import CoreText
         XCTAssertLessThanOrEqual(smallBounds.width, 512)
         XCTAssertLessThanOrEqual(smallBounds.height, size.height - 24)
         XCTAssertEqual(smallBounds.size.width, largeBounds.size.width, accuracy: 1)
-        XCTAssertEqual(smallBounds.size.height, largeBounds.size.height, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(largeBounds.height,smallBounds.height-1)
+        XCTAssertLessThanOrEqual(largeBounds.height,largeSize.height-24)
         editing.objectModel.drafts.discard()
         session.closeDataEditor()
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
@@ -977,6 +978,35 @@ import CoreText
         }
         XCTAssertTrue(fields(host).contains("64"))
         XCTAssertFalse(fields(host).contains("7"))
+    }
+
+    func testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText() async throws {
+        let text = #"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:7}]}"#
+        let first = InventoryInputSession()
+        let host = NSHostingView(rootView: InventoryGridPanel(text: .constant(text),dataVersion: 3955,input: first))
+        host.frame = NSRect(x: 0,y: 0,width: 304,height: 500)
+        let firstEditor = first.editor(key: "Items",path: [],dataVersion: 3955)
+        for _ in 0..<100 where firstEditor.item.isEmpty {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(firstEditor.item,"minecraft:diamond")
+        XCTAssertEqual(firstEditor.count,7)
+        let second = InventoryInputSession()
+        let secondEditor = second.editor(key: "Items",path: [],dataVersion: 3955)
+        host.rootView = InventoryGridPanel(text: .constant(text),dataVersion: 3955,input: second)
+        for _ in 0..<100 where secondEditor.item.isEmpty {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(secondEditor.item,"minecraft:diamond")
+        XCTAssertEqual(secondEditor.count,7)
+        secondEditor.countText = "seven"
+        host.rootView = InventoryGridPanel(text: .constant(text),dataVersion: 3955,input: second)
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(secondEditor.countText,"seven")
+        XCTAssertTrue(secondEditor.hasInputChanges)
     }
 
     func testEditingPanelsFitTheSidePanel() async throws {

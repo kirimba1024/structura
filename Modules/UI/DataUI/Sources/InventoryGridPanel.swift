@@ -47,6 +47,7 @@ package struct InventoryGridPanel: View {
     }
     private struct Request: Hashable {
         let text: String
+        let editor: ObjectIdentifier
         let key: String
         let path: [NBTPath.Component]
         let player: Bool
@@ -62,7 +63,8 @@ package struct InventoryGridPanel: View {
                 slotPanel
                 itemPanel
             }
-        }.task(id: Request(text: text, key: key, path: path, player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
+        }.task(id: Request(text: text, editor: ObjectIdentifier(editor), key: key, path: path,
+                          player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
             .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
             .onAppear { slotNumber = String(editor.selected) }
             .onChange(of: editor.selected) { _, slot in
