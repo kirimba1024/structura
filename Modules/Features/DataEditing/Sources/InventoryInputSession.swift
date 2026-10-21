@@ -36,6 +36,13 @@ import Observation
         return editor
     }
 
+    package func restoreSelection(from source: InventoryInputSession) {
+        for (target,previous) in source.editors {
+            editor(key: target.key,path: target.path,dataVersion: target.dataVersion,equipment: target.equipment)
+                .choose(previous.selected,entries: [:])
+        }
+    }
+
     package func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
             try Task.checkCancellation()

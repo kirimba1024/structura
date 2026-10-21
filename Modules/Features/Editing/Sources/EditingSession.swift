@@ -767,7 +767,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         }) { [self] result in
             switch result {
             case .success(let change):
-                if let draft { objectModel.drafts.accept(draft) }
+                if let draft {
+                    objectModel.drafts.accept(draft)
+                    statusModel.clearDataError()
+                }
                 let shape = presentedPreview?.shape
                 if let entity,let point = try? EntityTree.block(entity.data) {
                     let identity = change.placedEntityID ?? EntityIdentity(entity.data)

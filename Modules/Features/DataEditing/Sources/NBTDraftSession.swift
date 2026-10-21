@@ -52,7 +52,9 @@ import Observation
         self.revision &+= 1
         if let index = drafts.firstIndex(where: { $0.target == target }) {
             if reload || !drafts[index].isDirty && drafts[index].revision != revision {
-                drafts[index] = Draft(target: target,revision: revision,baseline: text,text: text)
+                let replacement = Draft(target: target,revision: revision,baseline: text,text: text)
+                replacement.inventory.restoreSelection(from: drafts[index].inventory)
+                drafts[index] = replacement
             }
         } else { drafts.append(Draft(target: target,revision: revision,baseline: text,text: text)) }
         switch target {

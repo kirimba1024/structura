@@ -11,17 +11,27 @@ import Observation
     package var history = DocumentHistory()
     package var message = ""
     package var saveProgress: LoadingProgress?
-    package var fileMessage = "" { didSet { savedFileMessage = false } }
-    private var savedFileMessage = false
+    private enum MessageKind { case file,saved,data }
+    package var fileMessage = "" { didSet { messageKind = .file } }
+    private var messageKind = MessageKind.file
     package var isDirty = false
     package var savedFiles: [SavedFileChange] = []
 
     package func showSavedMessage(_ message: String) {
         fileMessage = message
-        savedFileMessage = true
+        messageKind = .saved
     }
 
     package func clearSavedMessage() {
-        if savedFileMessage { fileMessage = "" }
+        if messageKind == .saved { fileMessage = "" }
+    }
+
+    package func showDataError(_ message: String) {
+        fileMessage = message
+        messageKind = .data
+    }
+
+    package func clearDataError() {
+        if messageKind == .data { fileMessage = "" }
     }
 }

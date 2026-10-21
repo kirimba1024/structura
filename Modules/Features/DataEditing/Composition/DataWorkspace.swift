@@ -87,7 +87,7 @@ extension DocumentSession {
                 guard self.editing === editing,!editing.retired,activeDataContext?.id == context.id else { return }
                 if saving { editing.save(); await editing.waitForDataChange() }
             } catch is CancellationError {}
-            catch { editing.statusModel.fileMessage = error.localizedDescription; issues.report(error.localizedDescription) }
+            catch { editing.statusModel.showDataError(error.localizedDescription); issues.report(error.localizedDescription) }
         }
     }
 

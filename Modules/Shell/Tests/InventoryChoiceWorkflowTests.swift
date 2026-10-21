@@ -11,6 +11,54 @@ import XCTest
 @testable import Shell
 
 @MainActor final class InventoryChoiceWorkflowTests: XCTestCase {
+    func testCorrectingInventoryInputClearsItsRefusalAndKeepsTheSlotThroughApply() async throws {
+        for preview in [false,true] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing)
+            let point = BlockPosition(x: 5,y: 1,z: 5)
+            editing.choose(point,extending: false)
+            await editing.waitForSelection()
+            session.openDataEditor(tab: .inventory)
+            await editing.waitForAction()
+            let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+            let input = draft.inventory.editor(key: "Items",path: [],dataVersion: 3955)
+            input.choose(16,entries: [:])
+            input.item = "minecraft:diamond"; input.countText = "many"
+            EditorCommand.save.perform(in: session)
+            await session.waitForDataAcceptance()
+            XCTAssertTrue(editing.statusModel.fileMessage.contains("Enter a whole number"))
+            input.countText = "6"
+            if preview {
+                editing.proposeNBT()
+                await editing.waitForAction()
+                XCTAssertNotNil(editing.preview)
+                editing.apply()
+                await editing.waitForAction()
+            } else {
+                session.acceptDataEditorChanges(try XCTUnwrap(session.activeDataContext),saving: false)
+                await session.waitForDataAcceptance()
+            }
+            XCTAssertEqual(editing.statusModel.fileMessage,"")
+            editing.inspectBlock(reload: false)
+            await editing.waitForAction()
+            let refreshed = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+            let next = refreshed.inventory.editor(key: "Items",path: [],dataVersion: 3955)
+            let entries = Dictionary(uniqueKeysWithValues: try InventoryEditing.items(SNBT.decode(refreshed.text)).map { ($0["Slot"]!.integer!,$0) })
+            next.reconcile(entries: entries)
+            XCTAssertEqual(next.selected,16)
+            XCTAssertEqual(next.item,"minecraft:diamond")
+            XCTAssertEqual(next.count,6)
+            editing.statusModel.fileMessage = "Injected file write failure"
+            next.countText = "7"
+            session.acceptDataEditorChanges(try XCTUnwrap(session.activeDataContext),saving: false)
+            await session.waitForDataAcceptance()
+            XCTAssertEqual(editing.statusModel.fileMessage,"Injected file write failure")
+            await session.shutdown()
+        }
+    }
+
     func testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
