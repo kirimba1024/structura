@@ -83,6 +83,7 @@ import simd
     private var tracking: NSTrackingArea?
     private var target: Target?
     package private(set) var bodyBox: OutlineBox?
+    private var movementCenter: SIMD3<Double>? { bodyBox.map { ($0.lower+$0.upper)/2 } ?? projection?.center }
     private struct LayoutKey: Equatable {
         let position: SIMD3<Double>
         let forward: SIMD3<Float>
@@ -137,28 +138,13 @@ import simd
         var placed: [Handle] = []
         for axis in 0..<3 {
             var vector = SIMD3<Double>.zero; vector[axis] = 1
-            let anchor = isEntity ? origin : center
+            let anchor = movementCenter ?? center
             let viewing = camera.orthographicSpan == nil ? simd_normalize(anchor-camera.position) : SIMD3<Double>(camera.forward)
             guard ConstraintDrag.visible(axis: axis,facing: viewing,previous: handles.contains { $0.axis == axis }) else { continue }
             guard let a = projection.project(anchor),let b = projection.project(anchor+vector*0.01) else { continue }
             let dx = b.x-a.x,dy = b.y-a.y,length = hypot(dx,dy)
             guard length > 0.01 else { continue }
-            if !isEntity || projection.rings.isEmpty {
-                placed.append(Handle(axis: axis,start: a,end: CGPoint(x: a.x+dx/length*78,y: a.y+dy/length*78)))
-                continue
-            }
-            guard let ring = projection.rings.first(where: { $0.axis == axis }) ?? projection.rings.first else { continue }
-            let candidates = [1.0,-1.0].compactMap { sign -> (CGPoint,CGPoint,Double)? in
-                let direction = CGPoint(x: dx/length*sign,y: dy/length*sign)
-                guard let tab = projection.tab(on: ring,direction: direction) else { return nil }
-                let separation = placed.map { hypot($0.end.x-tab.end.x,$0.end.y-tab.end.y) }.min() ?? 100
-                let candidate = Handle(axis: axis,start: tab.start,end: tab.end)
-                let grabberDistance = projection.rings.map { distance($0.grabber,candidate) }.min() ?? 100
-                let score = min(60,separation)+(area.contains(tab.end) ? 400.0 : 0)+(grabberDistance > Self.handleHitRadius ? 200 : 0)+(sign > 0 ? 80 : 0)
-                return (tab.start,tab.end,score)
-            }
-            guard let best = candidates.max(by: { $0.2 < $1.2 }) else { continue }
-            placed.append(Handle(axis: axis,start: best.0,end: best.1))
+            placed.append(Handle(axis: axis,start: a,end: CGPoint(x: a.x+dx/length*78,y: a.y+dy/length*78)))
         }
         handles = placed
         quarterTurns = []
@@ -202,7 +188,7 @@ import simd
         let tip = next.map { axis in
             movement != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag the arrow along its world axis. Release for one undoable move." : "Change facing\nDrag the disc to turn the creature. Shift uses 5° steps."
         }
-        toolTip = turn.map { "Turn "+$0.axis.rawValue.uppercased()+($0.counterclockwise ? " counterclockwise" : " clockwise")+" · 90°\nClick for one undoable quarter turn. The outline shows the resulting bounds. R / Shift-R turns around Y." } ?? (look ? "Look direction\nDrag the point to aim. Facing turns the whole creature; tilt changes its head angle." : tip)
+        toolTip = turn.map { "Turn "+$0.axis.rawValue.uppercased()+($0.counterclockwise ? " counterclockwise" : " clockwise")+" · 90°\nClick for one undoable quarter turn. The outline shows the resulting bounds. R / Shift-R turns around Y." } ?? (look ? "Head tilt\nDrag the point up or down to tilt the head. The body keeps its facing; use the disc at the feet to turn it." : tip)
         let handle = movement != nil
         if next != hoveredAxis || handle != hoveredHandle || turn != hoveredTurn || look != lookHovered { hoveredAxis = next; hoveredHandle = handle; hoveredTurn = turn; lookHovered = look; needsDisplay = true }
     }
@@ -218,10 +204,23 @@ import simd
         }
     }
     private func quarter(at point: CGPoint) -> QuarterTurn? { quarterTurns.first { $0.rect.contains(point) } }
-    private func lookHit(_ point: CGPoint) -> Bool { projection?.look.map { hypot($0.point.x-point.x,$0.point.y-point.y) <= 10 } ?? false }
+    private func lookHit(_ point: CGPoint) -> Bool {
+        guard let look = projection?.look else { return false }
+        let distance = hypot(look.point.x-point.x,look.point.y-point.y)
+        guard distance <= 10,distance <= handleTipDistance(point) else { return false }
+        return grabber(at: point).map { distance <= hypot($0.grabber.x-point.x,$0.grabber.y-point.y) } ?? true
+    }
+
+    private func handleTipDistance(_ point: CGPoint) -> CGFloat {
+        handles.map { hypot($0.end.x-point.x,$0.end.y-point.y) }.min() ?? .infinity
+    }
 
     private func handle(at point: CGPoint) -> Handle? {
-        handles.min { distance(point,$0) < distance(point,$1) }.flatMap { distance(point,$0) <= Self.handleHitRadius ? $0 : nil }
+        guard let handle = handles.min(by: { distance(point,$0) < distance(point,$1) }),distance(point,handle) <= Self.handleHitRadius else { return nil }
+        let tip = handleTipDistance(point)
+        if lookHit(point) { return nil }
+        if let ring = grabber(at: point),hypot(ring.grabber.x-point.x,ring.grabber.y-point.y) < tip { return nil }
+        return handle
     }
     private func distance(_ p: CGPoint,_ handle: Handle) -> CGFloat {
         let a = handle.start,b = handle.end,dx = b.x-a.x,dy = b.y-a.y
@@ -283,7 +282,7 @@ import simd
         }
         guard let handle = handle(at: point),let origin,let projection else { return }
         let ray = projection.ray(at: point)
-        let anchor = isEntity ? origin : projection.center
+        let anchor = movementCenter ?? projection.center
         let facing = projection.camera.orthographicSpan == nil ? projection.camera.position-anchor : -SIMD3<Double>(projection.camera.forward)
         guard let constraint = ConstraintDrag(anchor: anchor,axes: [handle.axis],facing: facing,rayOrigin: ray.origin,rayDirection: ray.direction) else { return }
         dragging = (handle,origin,constraint,projection); started?()
@@ -291,10 +290,12 @@ import simd
     package override func mouseDragged(with event: NSEvent) {
         guard acceptsTarget?(target) ?? true else { cancelGesture(); return }
         let point = convert(event.locationInWindow,from: nil)
-        if var drag = lookDrag,let current = lookIntersection(point,projection: drag.projection,plane: drag.look.end),let body = origin,
-           var angles = EntityLook.aim(from: body,head: drag.look.origin,to: drag.look.end+current-drag.start,yaw: rotation.x) {
+        if var drag = lookDrag,let current = lookIntersection(point,projection: drag.projection,plane: drag.look.end),
+           var angles = EntityLook.angles(from: drag.look.origin,to: drag.look.end+current-drag.start,yaw: rotation.x) {
+            guard changed || simd_length_squared(current-drag.start) > 1e-18 else { return }
             let step: Double? = event.modifierFlags.contains(.shift) ? 5 : snapping ? 15 : nil
-            if let step { angles = (angles/step).rounded(.toNearestOrAwayFromZero)*step }
+            if let step { angles.y = (angles.y/step).rounded(.toNearestOrAwayFromZero)*step }
+            angles.x = rotation.x
             angles.y = max(-90,min(90,angles.y))
             if angles != drag.angles { drag.angles = angles; lookDrag = drag; changed = true; rotate?(angles); needsDisplay = true }
             return
@@ -325,6 +326,7 @@ import simd
         let ray = drag.projection.ray(at: point)
         guard let displacement = drag.constraint.offset(origin: ray.origin,direction: ray.direction) else { return }
         let offset = max(-512,min(512,displacement[drag.handle.axis]))
+        guard changed || abs(offset) > 1e-9 else { return }
         var position = drag.origin; position[drag.handle.axis] += snapping ? offset.rounded() : offset
         if position != drag.origin || changed { changed = true; translationDelta = position[drag.handle.axis]-drag.origin[drag.handle.axis]; move?(position); needsDisplay = true }
     }

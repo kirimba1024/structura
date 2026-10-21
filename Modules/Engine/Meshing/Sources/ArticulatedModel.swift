@@ -9,11 +9,12 @@ package enum ArticulatedModel {
         package let vertices: [[Float]]
         package let motion: EntityPartMotion?
     }
-    private static func local(_ part: ModelPart,name: String,data: NBT) -> simd_float4x4 {
+    private static func local(_ part: ModelPart,name: String,data: NBT,rootChild: Bool) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var t = part.transform
-        if armorStand,let key = poseNames[name] {
+        let poseName = name == "hat" && rootChild ? "head" : name
+        if armorStand,let key = poseNames[poseName] {
             let values = data["Pose"]?[key]?.items.compactMap(\.number) ?? []
             if values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < 36000 }) { for i in 0..<3 { t[3+i] = Float(values[i]) * .pi/180 } }
             else if name == "left_arm" { t[3] = -10 * .pi/180; t[5] = -10 * .pi/180 }
@@ -27,7 +28,7 @@ package enum ArticulatedModel {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
-        } else if name == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
+        } else if poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * .pi/180
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))
@@ -41,7 +42,7 @@ package enum ArticulatedModel {
     package static func anchor(_ root: ModelPart,name target: String,data: NBT) -> simd_float4x4? {
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int) -> simd_float4x4? {
             guard part.transform.count == 9,depth <= 32 else { return nil }
-            let matrix = parent*local(part,name: name,data: data)
+            let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1)
             if name == target { return matrix }
             for (name,child) in part.children.sorted(by: { $0.key < $1.key }) {
                 if let found = visit(child,name: name,parent: matrix,depth: depth+1) { return found }
@@ -71,7 +72,7 @@ package enum ArticulatedModel {
         var result: [Face] = []
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool,inherited: EntityPartMotion?) {
             guard depth <= 32,part.transform.count == 9,part.visible != false,EntityModelParts.visible(name,data: data) else { return }
-            let matrix = parent*local(part,name: name,data: data)
+            let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1)
             let motion = animate && !armorStand ? Self.motion(matrix,name: name) ?? inherited : nil
             let selected = only == nil || included || only!.contains(name)
             let hidden = armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)

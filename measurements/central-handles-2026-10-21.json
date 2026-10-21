@@ -1,0 +1,436 @@
+{
+  "scenario": "Classic center move handles for blocks, placement and entities; repeated compass clicks reverse the aligned axis; head-only tilt, sibling head layers, equipment type checks, effect budget and creation IDs",
+  "final_source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+  "limits": [
+    "Offscreen native controls and scripted events; live pointer feel and actual windows were not tested. A separate test-window permission question is pending.",
+    "No independent saved horizontal head yaw was added. Head handle edits pitch without rotating the body; explicit Look at camera/point still turn the creature.",
+    "Missing armor models remain explicit Issues; existing unknown entity records are not renamed.",
+    "Light seams, block-neighbor updates and Minecraft ticks are not covered by this block. No server, downloads or writes to world A were performed.",
+    "The existing running application was not restarted. The finished Release app is separate from that process."
+  ],
+  "observations": [
+    "The first run passed all 28 package tests but failed five of 30 native-control tests: centered arrows intercepted the facing-disc handle and a stationary release created a numerical move. Tip proximity and stationary guards fixed both; the failed run is preserved.",
+    "Intermediate broad Debug/Release passed 67+151 on f8494809e55e before review found that a laterally offset head must tilt about its own fixed pivot. A new asymmetric-head regression and the direct fixed-head calculation led to the final snapshot.",
+    "Final Debug, Release and ASan each passed 67 package + 152 application tests without skips; all final runs and the Release build retained the same source snapshot.",
+    "An initial foreign-namespace hypothesis was rejected after inspecting ResourceIdentifier.minecraftPath and its tests. The existing namespace behavior was preserved; no foreign-marker disappearance fix is claimed.",
+    "The existing local DataMain 1.21.1 entity registry was compared with language names from the installed client: 130 registered IDs, exactly two extra translation keys (falling_block_type and killer_bunny). No runtime registry download or regeneration was performed.",
+    "The old circumference-tab search was removed. Move constraints and drawn arrows now use the same visual center; the object origin and the rotation pivot retain their existing data semantics.",
+    "Final offscreen controls for idle, hover, active rotation and blocks were visually inspected. These images are controls only, not a screenshot of the running user scene."
+  ],
+  "artifacts": {
+    "raw": "central-handles-2026-10-21-raw.zip",
+    "application": "build/dev/derived/release/Build/Products/Release/Structura.app",
+    "test_document": "/private/tmp/structura-ui-20261021/Controls-and-models.nbt"
+  },
+  "runs": [
+    {
+      "command": "test Minecraft ResourceMeaningTests ArticulatedHeadTests NativeEntityIdentityTests EntityEffectTests EntityCreationTests RotationGizmoTests CompassLayoutTests",
+      "pid": 89442,
+      "status": "failed",
+      "source_sha256": "de9da62a3ce1b9317fecd342654339c3850fc6469b1bf2f142d5a345dd712fbd",
+      "sources_unchanged": true,
+      "seconds": 74.36,
+      "exit_code": 65,
+      "started_utc": "20261021T071822.531932Z",
+      "directory": "build/dev/runs/20261021T071822.531932Z-fa1857",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 89451,
+          "status": "passed",
+          "seconds": 35.584,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 90723,
+          "status": "failed",
+          "seconds": 38.354,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 30,
+            "passedTests": 25,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 14,
+                "testIdentifierString": "RotationGizmoTests/testClassicMoveAxesShareTheModelCenterAndDraggingFollowsTheWorldAxis()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testClassicMoveAxesShareTheModelCenterAndDraggingFollowsTheWorldAxis",
+                "testName": "testClassicMoveAxesShareTheModelCenterAndDraggingFollowsTheWorldAxis()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 15,
+                "testIdentifierString": "RotationGizmoTests/testClickingAnAxisTabWithoutDraggingDoesNotCreateAnEdit()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testClickingAnAxisTabWithoutDraggingDoesNotCreateAnEdit",
+                "testName": "testClickingAnAxisTabWithoutDraggingDoesNotCreateAnEdit()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 18,
+                "testIdentifierString": "RotationGizmoTests/testFinalMouseUpRotatesOnceAndCancellationRejectsLateRotation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testFinalMouseUpRotatesOnceAndCancellationRejectsLateRotation",
+                "testName": "testFinalMouseUpRotatesOnceAndCancellationRejectsLateRotation()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"0.0\") is not equal to (\"60.0\") +/- (\"0.0001\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 19,
+                "testIdentifierString": "RotationGizmoTests/testGizmoRendersHoverScaleAndActiveAngleWithoutOpeningAWindow()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testGizmoRendersHoverScaleAndActiveAngleWithoutOpeningAWindow",
+                "testName": "testGizmoRendersHoverScaleAndActiveAngleWithoutOpeningAWindow()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(SIMD3<Double>(5.0, 7.0, -8.0))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 26,
+                "testIdentifierString": "RotationGizmoTests/testShiftSnappingAndFrozenCameraDoNotChangeTheStartingRotation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testShiftSnappingAndFrozenCameraDoNotChangeTheStartingRotation",
+                "testName": "testShiftSnappingAndFrozenCameraDoNotChangeTheStartingRotation()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test RotationGizmoTests CompassLayoutTests",
+      "pid": 91460,
+      "status": "passed",
+      "source_sha256": "c8a477cfab05678fb78fa8fb4edb66314d446f82ed453135bee85cc3bcc29d29",
+      "sources_unchanged": true,
+      "seconds": 14.862,
+      "exit_code": 0,
+      "started_utc": "20261021T072501.779097Z",
+      "directory": "build/dev/runs/20261021T072501.779097Z-447b96",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 91469,
+          "status": "passed",
+          "seconds": 14.688,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 30,
+            "passedTests": 30,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Minecraft Meshing ResourceMeaningTests EntityCreationTests RotationGizmoTests CompassLayoutTests CurrentInteractionTests InteractionLifetimeTests EntitySelectionTests EntityEditingTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SceneEditingRegressionTests StampPlacementTests CurrentPlacementTests PreparedEditWorkflowTests ModelInspectionTests EntityPreviewTests BrushPreviewWorkflowTests SelectionBoundsHandleTests",
+      "pid": 91644,
+      "status": "passed",
+      "source_sha256": "f8494809e55e54623e16ab9b89e4e345dbd02acb3b4d08f8bca40f767d1df69a",
+      "sources_unchanged": true,
+      "seconds": 56.179,
+      "exit_code": 0,
+      "started_utc": "20261021T072900.410744Z",
+      "directory": "build/dev/runs/20261021T072900.410744Z-5a3c85",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 91653,
+          "status": "passed",
+          "seconds": 14.08,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 67,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 91784,
+          "status": "passed",
+          "seconds": 41.91,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 151,
+            "passedTests": 151,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Minecraft Meshing ResourceMeaningTests EntityCreationTests RotationGizmoTests CompassLayoutTests CurrentInteractionTests InteractionLifetimeTests EntitySelectionTests EntityEditingTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SceneEditingRegressionTests StampPlacementTests CurrentPlacementTests PreparedEditWorkflowTests ModelInspectionTests EntityPreviewTests BrushPreviewWorkflowTests SelectionBoundsHandleTests --configuration Release",
+      "pid": 91965,
+      "status": "passed",
+      "source_sha256": "f8494809e55e54623e16ab9b89e4e345dbd02acb3b4d08f8bca40f767d1df69a",
+      "sources_unchanged": true,
+      "seconds": 301.269,
+      "exit_code": 0,
+      "started_utc": "20261021T073237.168601Z",
+      "directory": "build/dev/runs/20261021T073237.168601Z-aca0b1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 91974,
+          "status": "passed",
+          "seconds": 96.848,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 67,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 92740,
+          "status": "passed",
+          "seconds": 204.126,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 151,
+            "passedTests": 151,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test RotationGizmoTests CompassLayoutTests",
+      "pid": 93789,
+      "status": "passed",
+      "source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+      "sources_unchanged": true,
+      "seconds": 12.756,
+      "exit_code": 0,
+      "started_utc": "20261021T074025.494433Z",
+      "directory": "build/dev/runs/20261021T074025.494433Z-fb6c62",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 93798,
+          "status": "passed",
+          "seconds": 12.578,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Minecraft Meshing ResourceMeaningTests EntityCreationTests RotationGizmoTests CompassLayoutTests CurrentInteractionTests InteractionLifetimeTests EntitySelectionTests EntityEditingTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SceneEditingRegressionTests StampPlacementTests CurrentPlacementTests PreparedEditWorkflowTests ModelInspectionTests EntityPreviewTests BrushPreviewWorkflowTests SelectionBoundsHandleTests",
+      "pid": 93889,
+      "status": "passed",
+      "source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+      "sources_unchanged": true,
+      "seconds": 52.46,
+      "exit_code": 0,
+      "started_utc": "20261021T074319.210116Z",
+      "directory": "build/dev/runs/20261021T074319.210116Z-944e38",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 93898,
+          "status": "passed",
+          "seconds": 12.554,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 67,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 94002,
+          "status": "passed",
+          "seconds": 39.715,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 152,
+            "passedTests": 152,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Minecraft Meshing ResourceMeaningTests EntityCreationTests RotationGizmoTests CompassLayoutTests CurrentInteractionTests InteractionLifetimeTests EntitySelectionTests EntityEditingTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SceneEditingRegressionTests StampPlacementTests CurrentPlacementTests PreparedEditWorkflowTests ModelInspectionTests EntityPreviewTests BrushPreviewWorkflowTests SelectionBoundsHandleTests --configuration Release",
+      "pid": 94147,
+      "status": "passed",
+      "source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+      "sources_unchanged": true,
+      "seconds": 85.239,
+      "exit_code": 0,
+      "started_utc": "20261021T074558.853531Z",
+      "directory": "build/dev/runs/20261021T074558.853531Z-925d75",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94156,
+          "status": "passed",
+          "seconds": 12.539,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 67,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 94257,
+          "status": "passed",
+          "seconds": 72.413,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 152,
+            "passedTests": 152,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Minecraft Meshing ResourceMeaningTests EntityCreationTests RotationGizmoTests CompassLayoutTests CurrentInteractionTests InteractionLifetimeTests EntitySelectionTests EntityEditingTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SceneEditingRegressionTests StampPlacementTests CurrentPlacementTests PreparedEditWorkflowTests ModelInspectionTests EntityPreviewTests BrushPreviewWorkflowTests SelectionBoundsHandleTests --asan",
+      "pid": 94435,
+      "status": "passed",
+      "source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+      "sources_unchanged": true,
+      "seconds": 168.225,
+      "exit_code": 0,
+      "started_utc": "20261021T074909.434097Z",
+      "directory": "build/dev/runs/20261021T074909.434097Z-06aac9",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94444,
+          "status": "passed",
+          "seconds": 55.382,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 67,
+            "passedTests": 67,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 95686,
+          "status": "passed",
+          "seconds": 112.582,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 152,
+            "passedTests": 152,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "release",
+      "pid": 96519,
+      "status": "passed",
+      "source_sha256": "7d0d2eda20e9639abb3cf19879c73242abc7c801b4c6df7f7faf7160536f5387",
+      "sources_unchanged": true,
+      "seconds": 196.503,
+      "exit_code": 0,
+      "started_utc": "20261021T075409.481169Z",
+      "directory": "build/dev/runs/20261021T075409.481169Z-24b374",
+      "steps": [
+        {
+          "name": "release",
+          "pid": 96528,
+          "status": "passed",
+          "seconds": 196.377,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "test_document_validation": {
+    "command": [
+      "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "--batch",
+      "analyze",
+      "--input",
+      "/private/tmp/structura-ui-20261021/Controls-and-models.nbt",
+      "--output",
+      "/private/tmp/structura-ui-20261021/analysis.json"
+    ],
+    "pid": 97484,
+    "exit_code": 0,
+    "seconds": 0.710186166,
+    "log": "/private/tmp/structura-ui-20261021/batch-validation.log"
+  },
+  "entity_identifier_audit": {
+    "version": "1.21.1",
+    "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "existing_registry_report": "/private/tmp/structura-block-reports-20261020/reports/registries.json",
+    "report_sha256": "dc2a233b69c590714e0c446a6dc671ea87ec24fedd4f24d75806387b82d7d2c0",
+    "registered_count": 130,
+    "extra_translation_keys": [
+      "minecraft:falling_block_type",
+      "minecraft:killer_bunny"
+    ],
+    "missing_translations": []
+  }
+}

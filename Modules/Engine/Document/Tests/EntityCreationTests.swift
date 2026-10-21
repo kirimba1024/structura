@@ -9,6 +9,20 @@ import Document
 import XCTest
 
 final class EntityCreationTests: XCTestCase {
+    func testTranslationKeysAreRejectedDuringCreationWithoutRenamingExistingData() throws {
+        for (key,actual) in [("minecraft:falling_block_type","minecraft:falling_block"),("minecraft:killer_bunny","minecraft:rabbit")] {
+            XCTAssertThrowsError(try IndividualTemplate.create(kind: .entity,identifier: key,dataVersion: 3955)) { error in
+                XCTAssertTrue(error.localizedDescription.contains(actual))
+                XCTAssertTrue(error.localizedDescription.contains("translation key"))
+            }
+            let existing: NBT = .compound(["id":.string(key),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)]),"Foreign":.long(9)])
+            XCTAssertEqual(try WorldEntity.read(.list(type: 10,[existing])).first?.data,existing)
+        }
+        let sand = try IndividualTemplate.create(kind: .entity,identifier: "minecraft:falling_block",dataVersion: 3955).clipboard()
+        XCTAssertEqual(sand.entities?.first?["BlockState"]?["Name"],.string("minecraft:sand"))
+        XCTAssertNoThrow(try IndividualTemplate.create(kind: .entity,identifier: "mod:falling_block_type",dataVersion: 3955))
+    }
+
     func testNewCreatureTemplatesEnableTheExistingDespawnPropertyAndExplicitFalseWins() throws {
         for version in [3700,3837,3955] {
             for id in ["minecraft:zombie","minecraft:cow","minecraft:wolf"] {

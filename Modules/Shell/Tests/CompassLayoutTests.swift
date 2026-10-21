@@ -59,6 +59,26 @@ import simd
         }
     }
 
+    func testRepeatedCompassAlignmentAlternatesBothSidesWithoutRememberingAnOldAxis() {
+        for axis in BlockAxis.allCases { for requested in [false,true] {
+            var camera = FlightCamera()
+            let position = camera.position
+            for click in 0..<6 {
+                camera.align(to: axis,positive: requested,toggle: true,time: Double(click))
+                let expected: Float = (click.isMultiple(of: 2) ? requested : !requested) ? -1 : 1
+                for component in 0..<3 { XCTAssertEqual(camera.forward[component],component == axis.index ? expected : 0,accuracy: 0.00001) }
+                XCTAssertEqual(camera.position,position)
+                XCTAssertEqual(camera.inputAt,Double(click))
+            }
+            camera.turn(dx: 123,dy: 54,time: 7)
+            camera.align(to: axis,positive: requested,toggle: true,time: 8)
+            XCTAssertEqual(camera.forward[axis.index],requested ? -1 : 1,accuracy: 0.00001)
+            let other = BlockAxis.allCases[(axis.index+1)%3]
+            camera.align(to: other,positive: true,toggle: true,time: 9)
+            XCTAssertEqual(camera.forward[other.index],-1,accuracy: 0.00001)
+        } }
+    }
+
     func testAxisEndsStayOnTheirAxesAndMoveContinuouslyDuringAFullTurn() {
         for yaw in stride(from: 0.0,through: 360,by: 5) { for pitch in stride(from: -90.0,through: 90,by: 5) {
             var camera = FlightCamera(); camera.yaw = yaw; camera.pitch = pitch

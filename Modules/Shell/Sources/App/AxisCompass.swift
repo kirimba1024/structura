@@ -87,13 +87,13 @@ struct AxisCompass: View {
         ForEach(CompassLayout.axes(camera: camera),id: \.index) { axis in
             Button { align(BlockAxis.allCases[axis.index],true) } label: { Color.clear.frame(width: 24,height: 24).contentShape(Circle()) }
                 .buttonStyle(.plain).offset(x: axis.point.x,y: axis.point.y)
-                .accessibilityLabel("Look from +\(["X","Y","Z"][axis.index])")
-                .hoverHint("Align camera to +\(["X","Y","Z"][axis.index])")
+                .accessibilityLabel("Align \(["X","Y","Z"][axis.index]) axis; click again to reverse")
+                .hoverHint("Align camera to +\(["X","Y","Z"][axis.index])\nClick again when aligned to look from the opposite side.")
             if axis.mark == .letter {
                 Button { align(BlockAxis.allCases[axis.index],false) } label: { Color.clear.frame(width: 16,height: 16).contentShape(Circle()) }
                     .buttonStyle(.plain).offset(x: -axis.direction.x*28,y: -axis.direction.y*28)
                     .accessibilityLabel("Look from −\(["X","Y","Z"][axis.index])")
-                    .hoverHint("Align camera to −\(["X","Y","Z"][axis.index])")
+                    .hoverHint("Align camera to −\(["X","Y","Z"][axis.index])\nClick again when aligned to look from the opposite side.")
             }
         }
         }.accessibilityElement(children: .contain)
@@ -104,7 +104,7 @@ struct WorkspaceCompass: View {
     let session: DocumentSession
     var body: some View {
         AxisCompass(camera: session.cameraPresentation) { axis,positive in
-            session.camera.align(to: axis,positive: positive,time: ProcessInfo.processInfo.systemUptime)
+            session.camera.align(to: axis,positive: positive,toggle: true,time: ProcessInfo.processInfo.systemUptime)
         }
     }
 }

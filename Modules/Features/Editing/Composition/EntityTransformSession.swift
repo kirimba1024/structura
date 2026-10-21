@@ -41,7 +41,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         editing.placement.freezePlacement()
         if player != nil { session.scenePlayer.selectDisplayed(editing: editing) }
         else { session.scenePlayer.clear(); editing.select(source) }
-        editing.statusModel.message = "Drag the object, a move arrow, the facing disc or the look handle"
+        editing.statusModel.message = "Drag the object, a move arrow or a rotation control"
     }
 
     func pose(in session: DocumentSession) -> EntityPose? {

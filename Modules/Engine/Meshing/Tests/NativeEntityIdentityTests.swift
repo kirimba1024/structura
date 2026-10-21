@@ -107,4 +107,19 @@ final class NativeEntityIdentityTests: XCTestCase {
             XCTAssertEqual(entity.data["ArmorItems"]?.items.last?["components"]?["minecraft:trim"],trim)
         }
     }
+
+    func testAnItemInAnArmorSlotCannotBecomeArmorOfItsNamePrefix() throws {
+        let library = models()
+        for id in ["minecraft:diamond_sword","example:diamond_helmet","minecraft:diamond_boots","minecraft:diamond_helmet"] {
+            let stack: NBT = .compound(["id":.string(id),"Count":.byte(1),"Foreign":.long(7)])
+            let entity = try entity("minecraft:chicken",fields: ["ArmorItems":.list(type: 10,[.compound([:]),.compound([:]),.compound([:]),stack])])
+            let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
+            let empty = TerrainPacket(address: column.address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [])
+            let packet = try ObjectMesher(library: library).attach(to: empty,column: column)
+            let known = id == "minecraft:diamond_helmet"
+            XCTAssertEqual(packet.objects.count,known ? 2 : 1,id)
+            XCTAssertEqual(packet.issues.contains { $0.contains(id) && $0.contains("Saved equipment is kept") },!known,id)
+            XCTAssertEqual(column.entities.first?.data,entity.data)
+        }
+    }
 }

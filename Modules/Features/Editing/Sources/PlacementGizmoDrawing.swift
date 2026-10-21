@@ -96,7 +96,7 @@ extension PlacementGizmo {
         let rect = CGRect(x: end.x-6,y: end.y-6,width: 12,height: 12)
         NSColor.black.setFill(); NSBezierPath(ovalIn: rect.insetBy(dx: -2,dy: -2)).fill()
         (lookHovered || lookDrag != nil ? NSColor.systemYellow : NSColor.white).setStroke(); NSBezierPath(ovalIn: rect).stroke()
-        if lookHovered || lookDrag != nil { drawReadout(lookDrag.map { String(format: "Facing %.1f° · Tilt %.1f°",$0.angles.x,$0.angles.y) } ?? "Look direction",at: end,color: .white) }
+        if lookHovered || lookDrag != nil { drawReadout(lookDrag.map { String(format: "Head tilt %.1f°",$0.angles.y) } ?? "Head tilt",at: end,color: .white) }
     }
 
     private func drawArrow(at end: CGPoint,from start: CGPoint,color: NSColor) {

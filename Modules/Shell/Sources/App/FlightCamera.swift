@@ -45,7 +45,10 @@ struct FlightCamera {
         position = center-SIMD3<Double>(forward)*distance
     }
 
-    mutating func align(to axis: BlockAxis,positive: Bool = true,time: Double) {
+    mutating func align(to axis: BlockAxis,positive: Bool = true,toggle: Bool = false,time: Double) {
+        var positive = positive
+        let component = forward[axis.index]
+        if toggle,abs(component) > 0.999999 { positive = component > 0 }
         switch axis {
         case .x: yaw = positive ? 90 : 270; pitch = 0
         case .y: pitch = positive ? 90 : -90

@@ -66,11 +66,18 @@ package struct ObjectMesher {
                 packet.minimumY = min(packet.minimumY,Int(floor(effect.position.y)))
                 packet.maximumY = max(packet.maximumY,Int(ceil(effect.position.y))+33)
             }
+            if effect != nil && !showsEffect {
+                packet.issues.insert("Effect preview budget: showing the first \(EntityEffect.columnLimit) saved effects in chunk \(column.address.x), \(column.address.z). All records are kept; extra clouds and lightning use outlines.")
+            }
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))
             guard abs(position.x) < 64, abs(position.z) < 64, abs(position.y) < 2048 else {
                 approximate.insert("Entity outside its stored column: "+entity.id); continue
             }
-            if ["area_effect_cloud","lightning_bolt","marker","interaction"].contains(kind) { continue }
+            if ["marker","interaction"].contains(kind) { continue }
+            if ["minecraft:area_effect_cloud","minecraft:lightning_bolt"].contains(entity.id) {
+                if !showsEffect { try append(unavailableGeometry(entity),offset: position) }
+                continue
+            }
             if let details = EntityItems(library: library,materials: materials).quads(entity) {
                 try append(details,offset: position); continue
             }
@@ -128,6 +135,11 @@ package struct ObjectMesher {
             let armorParts: [Set<String>] = [["left_leg","right_leg"],["body","left_leg","right_leg"],["body","left_arm","right_arm"],["head","hat"]]
             for (slot,item) in equipment.armor.prefix(4).enumerated() {
                 guard let id = item["id"]?.text,id != "minecraft:air" else { continue }
+                guard ResourceIdentifier(id).namespace == "minecraft",id.hasSuffix(["_boots","_leggings","_chestplate","_helmet"][slot]) else {
+                    approximate.insert("Equipment: "+id)
+                    packet.issues.insert("Equipment preview unavailable: "+id+" on "+entity.id+". Saved equipment is kept.")
+                    continue
+                }
                 let material = id.minecraftPath.split(separator: "_").first.map(String.init) ?? ""
                 let texture = "models/armor/"+(material == "golden" ? "gold" : material)+"_layer_"+(slot == 1 ? "2" : "1")
                 let layer = appearance.layer+(slot == 1 ? "_INNER_ARMOR" : "_OUTER_ARMOR")
@@ -168,7 +180,12 @@ package struct ObjectMesher {
                     let left = slot == 0 ? entity.data["LeftHanded"]?.integer == 1 : entity.data["LeftHanded"]?.integer != 1
                     let arm = left ? "left_arm" : "right_arm"
                     guard let root = library.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],let anchor = ArticulatedModel.anchor(root,name: arm,data: entity.data),
-                          let parts = EntityItems(library: library,materials: materials).stack(item) else { approximate.insert("Held item: "+(item["id"]?.text ?? entity.id)); continue }
+                          let parts = EntityItems(library: library,materials: materials).stack(item) else {
+                        let id = item["id"]?.text ?? entity.id
+                        approximate.insert("Held item: "+id)
+                        packet.issues.insert("Held item preview unavailable: "+id+" on "+entity.id+". Saved equipment is kept.")
+                        continue
+                    }
                     let motion = animate ? motionIndex(ArticulatedModel.motion(root,name: arm,data: entity.data)) : 0
                     let held = parts.map { quad in
                         ObjectQuad(points: quad.points.map { vertex in

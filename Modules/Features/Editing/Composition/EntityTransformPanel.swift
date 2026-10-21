@@ -55,7 +55,7 @@ struct EntityTransformPanel: View {
                         .hoverHint("Place the object's feet at the center of a block in X/Z, keeping its height. Rotate in 15° steps; hold Shift for 5°.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)
-                    PanelHelp(transform.supportsPitch(in: session) ? "The disc at the feet changes facing. Drag the look handle to aim: facing turns the whole creature and tilt changes its head angle. Snap uses 15° steps; Shift uses 5° steps." : "The disc at the feet changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5° steps.")
+                    PanelHelp(transform.supportsPitch(in: session) ? "The disc at the feet turns the body. The head handle changes only its up / down tilt. Look at camera and Look at point aim the whole creature. Snap uses 15° steps; Shift uses 5° steps." : "The disc at the feet changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5° steps.")
                 } }
             }
         }.padding(8).disabled(session.editing?.busy == true)

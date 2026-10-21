@@ -88,22 +88,6 @@ package struct GizmoProjection {
         return SIMD2(Double(b.x-a.x),Double(b.y-a.y))/0.02
     }
 
-    package func tab(on ring: Ring,direction: CGPoint) -> (start: CGPoint,end: CGPoint)? {
-        func score(_ angle: Double) -> Double {
-            guard let point = project(ring.plane.point(at: angle)) else { return -.infinity }
-            return point.x*direction.x+point.y*direction.y
-        }
-        let step = 2*Double.pi/72
-        let angle = (0..<72).map { Double($0)*step }.max { score($0) < score($1) } ?? 0
-        var lower = angle-step,upper = angle+step
-        for _ in 0..<28 {
-            let a = (2*lower+upper)/3,b = (lower+2*upper)/3
-            if score(a) < score(b) { lower = a } else { upper = b }
-        }
-        guard let start = project(ring.plane.point(at: (lower+upper)/2)) else { return nil }
-        return (start,CGPoint(x: start.x+direction.x*22,y: start.y+direction.y*22))
-    }
-
     package func translation(axis: Int,origin: SIMD3<Double>,displacement: CGPoint) -> Double? {
         guard let center = project(origin) else { return nil }
         let start = ray(at: center),end = ray(at: CGPoint(x: center.x+displacement.x,y: center.y+displacement.y))

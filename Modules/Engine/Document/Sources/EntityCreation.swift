@@ -15,6 +15,9 @@ package struct EntityCreation: Sendable {
     package func build(at position: SIMD3<Double>,dataVersion: Int) throws -> NBT {
         let name = try BlockState(identifier: identifier)
         guard name.properties.isEmpty else { throw WorldError.invalid("Use a resource ID without block properties") }
+        if kind == .entity,let alternative = EntityIdentifier.translationAliases[name.name] {
+            throw WorldError.invalid("\(name.name) is a translation key, not an entity ID. Use \(alternative) and edit its properties")
+        }
         let template = nbt.trimmingCharacters(in: .whitespacesAndNewlines)
         let root = template.isEmpty ? NBT.compound([:]) : try SNBT.decode(template)
         guard case .compound(var fields) = root else { throw WorldError.invalid("Entity NBT must be a compound") }

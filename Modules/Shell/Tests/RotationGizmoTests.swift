@@ -39,7 +39,7 @@ import simd
         for previous in [-1,1] { XCTAssertEqual(RotationSense.counterclockwise(.y,toward: SIMD3(1,0.01,0),previous: previous),previous) }
     }
 
-    func testLookHandleAimsYawAndPitchAndCancellationRejectsLateRelease() throws {
+    func testHeadHandleTiltsWithoutTurningTheBodyAndCancellationRejectsLateRelease() throws {
         let view = gizmo(try EntityPose(entity())),look = try XCTUnwrap(view.projection?.look)
         var values: [SIMD2<Double>] = [],finishes = 0
         view.rotate = { values.append($0) }; view.finished = { finishes += 1 }
@@ -48,9 +48,45 @@ import simd
         let end = CGPoint(x: look.point.x+26,y: look.point.y+45)
         view.mouseUp(with: try event(.leftMouseUp,end))
         let angles = try XCTUnwrap(values.last)
-        XCTAssertLessThan(angles.y,0); XCTAssertNotEqual(angles.x,37.125); XCTAssertEqual(finishes,1)
+        XCTAssertLessThan(angles.y,0); XCTAssertEqual(angles.x,37.125); XCTAssertEqual(finishes,1)
         view.mouseDown(with: try event(.leftMouseDown,look.point)); view.cancelGesture()
         view.mouseUp(with: try event(.leftMouseUp,end)); XCTAssertEqual(finishes,1)
+    }
+
+    func testSnappedHeadDragKeepsTheExactBodyFacingInBothProjections() throws {
+        let pose = EntityPose(try entity(yaw: 37.125))
+        for parallel in [false,true] { for shift in [false,true] {
+            let view = gizmo(pose,orthographic: parallel),camera = try XCTUnwrap(view.projection?.camera)
+            view.update(camera: camera,selection: nil,pose: pose,snap: true)
+            let look = try XCTUnwrap(view.projection?.look)
+            var result: SIMD2<Double>?
+            view.rotate = { result = $0 }
+            view.mouseDown(with: try event(.leftMouseDown,look.point))
+            view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: look.point.x+46,y: look.point.y+70),modifiers: shift ? [.shift] : []))
+            let angles = try XCTUnwrap(result)
+            XCTAssertEqual(angles.x,pose.yaw)
+            XCTAssertNotEqual(angles.y,pose.pitch)
+            XCTAssertEqual(angles.y.truncatingRemainder(dividingBy: shift ? 5 : 15),0,accuracy: 0.00001)
+        } }
+    }
+
+    func testOffsetHeadTiltsAroundItsOwnFixedPivot() throws {
+        let pose = EntityPose(try entity(yaw: 37.125)),view = gizmo(pose),camera = try XCTUnwrap(view.projection?.camera)
+        let head = SIMD3<Double>(0.8,1.2,0.4)
+        view.update(camera: camera,selection: nil,pose: pose,snap: false,lookOrigin: head)
+        let projection = try XCTUnwrap(view.projection),look = try XCTUnwrap(projection.look)
+        var result: SIMD2<Double>?
+        view.rotate = { result = $0 }
+        view.mouseDown(with: try event(.leftMouseDown,look.point))
+        let start = try XCTUnwrap(view.lookDrag).start
+        let cursor = CGPoint(x: look.point.x+80,y: look.point.y+45),ray = projection.ray(at: cursor)
+        let intersection = try XCTUnwrap(ConstraintDrag.intersection(origin: ray.origin,direction: ray.direction,point: look.end,normal: SIMD3<Double>(camera.forward)))
+        let direction = look.end+intersection-start-head
+        let expected = atan2(-direction.y,hypot(direction.x,direction.z))*180/Double.pi
+        view.mouseUp(with: try event(.leftMouseUp,cursor))
+        let actual = try XCTUnwrap(result)
+        XCTAssertEqual(actual.x,pose.yaw)
+        XCTAssertEqual(actual.y,expected,accuracy: 0.00001)
     }
 
     func testEndOnAxesAreHiddenAndExtremeMouseMovementCannotFlingTheObject() throws {
@@ -125,31 +161,50 @@ import simd
         }
         XCTAssertEqual(moves,0); XCTAssertEqual(finishes,0)
     }
-    func testTabsArePerpendicularToTheirProjectedRingsAndDraggingFollowsTheWorldAxis() throws {
+    func testClassicMoveAxesShareTheModelCenterAndDraggingFollowsTheWorldAxis() throws {
         for orthographic in [false,true] {
             let view = gizmo(try EntityPose(entity()),orthographic: orthographic)
             let projection = try XCTUnwrap(view.projection)
             var positions: [SIMD3<Double>] = []
             view.move = { positions.append($0) }
             for handle in view.handles {
-                let point = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
+                let point = handle.end
                 let d = SIMD2(Double(handle.end.x-handle.start.x),Double(handle.end.y-handle.start.y))
-                let ring = try XCTUnwrap(projection.rings.first { $0.axis == handle.axis } ?? projection.rings.first)
-                let hit = try XCTUnwrap(PlacementGizmo.ringPosition(handle.start,points: ring.points))
-                let tangent = projection.tangent(of: ring,at: hit.angle)
-                XCTAssertLessThan(abs(simd_dot(simd_normalize(tangent),simd_normalize(d))),0.04)
+                let center = try XCTUnwrap(projection.project(projection.center))
+                XCTAssertEqual(handle.start.x,center.x,accuracy: 0.0001)
+                XCTAssertEqual(handle.start.y,center.y,accuracy: 0.0001)
+                var step = SIMD3<Double>.zero; step[handle.axis] = 1
+                let positive = try XCTUnwrap(projection.project(projection.center+step))
+                XCTAssertGreaterThan(simd_dot(simd_normalize(d),simd_normalize(SIMD2(positive.x-center.x,positive.y-center.y))),0.999)
                 view.mouseMoved(with: try event(.mouseMoved,point))
                 XCTAssertTrue(view.hoveredHandle)
                 view.mouseDown(with: try event(.leftMouseDown,point))
                 XCTAssertNil(view.ringDrag)
                 view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: point.x+d.x*2,y: point.y+d.y*2)))
                 let position = try XCTUnwrap(positions.last)
-                let start = try XCTUnwrap(projection.project(.zero)),end = try XCTUnwrap(projection.project(position))
+                let start = try XCTUnwrap(projection.project(projection.center)),end = try XCTUnwrap(projection.project(projection.center+position))
                 let actual = SIMD2(Double(end.x-start.x),Double(end.y-start.y))
                 XCTAssertGreaterThan(simd_dot(simd_normalize(actual),simd_normalize(d)),0.999)
                 for axis in 0..<3 where axis != handle.axis { XCTAssertEqual(position[axis],0) }
             }
             XCTAssertEqual(view.handles.count,3)
+        }
+    }
+
+    func testMoveAxesUseVisualBoundsForEntitiesBlocksAndAnOffsetRotationPivot() throws {
+        let box = OutlineBox(lower: SIMD3<Double>(-1,0,-2),upper: SIMD3<Double>(3,4,2)),center = SIMD3<Double>(1,2,0)
+        let selection = BlockSelection(.init(x: -1,y: 0,z: -2),.init(x: 2,y: 3,z: 1))
+        let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),aspect: 4/3,inputAt: nil)
+        for entity in [false,true] {
+            let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+            view.update(camera: camera,selection: entity ? nil : selection,pose: entity ? EntityPose(try self.entity()) : nil,
+                pivot: entity ? nil : SIMD3(-1,0,-2),box: box)
+            let projection = try XCTUnwrap(view.projection),expected = try XCTUnwrap(projection.project(center))
+            XCTAssertEqual(view.handles.count,3)
+            for handle in view.handles {
+                XCTAssertEqual(handle.start.x,expected.x,accuracy: 0.0001)
+                XCTAssertEqual(handle.start.y,expected.y,accuracy: 0.0001)
+            }
         }
     }
 

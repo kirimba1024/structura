@@ -74,4 +74,14 @@ final class ResourceMeaningTests: XCTestCase {
         XCTAssertTrue(guide.entry("compass")?.kinds.contains("item") == true)
         for id in ["minecraft:scute","modifiers:hand","canUse:unknown"] { XCTAssertNil(guide.entry(id),id) }
     }
+
+    func testEntityTranslationVariantsNeverBecomeCreatableCatalogEntries() throws {
+        let archive = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.falling_block":"Falling Block","entity.minecraft.falling_block_type":"Falling %s","entity.minecraft.rabbit":"Rabbit","entity.minecraft.killer_bunny":"The Killer Bunny","entity.example.falling_block_type":"Custom Falling Block"}"#.utf8))])
+        let guide = try ResourceGuide.load(archive)
+        for id in ["minecraft:falling_block_type","minecraft:killer_bunny"] { XCTAssertNil(guide.entry(id),id) }
+        for id in ["minecraft:falling_block","minecraft:rabbit","example:falling_block_type"] {
+            XCTAssertTrue(guide.entry(id)?.kinds.contains("entity") == true,id)
+        }
+    }
 }
