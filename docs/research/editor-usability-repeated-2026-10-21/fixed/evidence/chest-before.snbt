@@ -1,0 +1,20 @@
+{
+  "Items": [{
+      "Slot": 10b,
+      "count": 1,
+      "id": "minecraft:iron_block"
+    }, {
+      "Slot": 13b,
+      "count": 1,
+      "id": "minecraft:cake"
+    }, {
+      "Slot": 16b,
+      "count": 1,
+      "id": "minecraft:diamond"
+    }],
+  "id": "minecraft:chest",
+  "keepPacked": 0b,
+  "x": -873,
+  "y": -18,
+  "z": 570
+}

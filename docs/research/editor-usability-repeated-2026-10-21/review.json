@@ -1,0 +1,96 @@
+{
+  "date": "2026-10-21",
+  "runs": [
+    {
+      "name": "before",
+      "head": "cdd0970d61f4d008401e58a778af0ba424d301a4",
+      "frames": 16,
+      "status": "failed",
+      "step_failures": [
+        {
+          "name": "04-corrected-count-and-apply",
+          "errors": [
+            "expectFeedbackClear: invalid(\"Old refusal still shown: Preview NBT: Items · Enter a whole number for Count (0…127). Your input is kept.\")",
+            "expectSelectedSlot: invalid(\"Selected slot reset from 16 to 0\")"
+          ]
+        },
+        {
+          "name": "05-save-keeps-working-slot",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 16 to 0\")"
+          ]
+        },
+        {
+          "name": "06-undo-keeps-working-slot",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 16 to 0\")"
+          ]
+        },
+        {
+          "name": "07-redo-keeps-working-slot",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 16 to 0\")"
+          ]
+        },
+        {
+          "name": "09-apply-removal-keeps-slot",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 13 to 0\")"
+          ]
+        },
+        {
+          "name": "10-save-removal-keeps-slot",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 13 to 0\")"
+          ]
+        },
+        {
+          "name": "15-apply-two-slot-edit",
+          "errors": [
+            "expectSelectedSlot: invalid(\"Selected slot reset from 11 to 0\")"
+          ]
+        }
+      ],
+      "source_archive_sha256": "b211c7a888c5dbd5e3871654a88ef29b37f98955618a1ba07d852a9c7b5e1260",
+      "original_world_unchanged": true,
+      "copy_changes": [
+        "region/r.-2.1.mca"
+      ],
+      "known_remaining_effect": "Inventory-only save clears saved light and Heightmaps; not changed by this fix"
+    },
+    {
+      "name": "fixed",
+      "head": "353bfdca19f1c88377401399c20c387d5785f0cf",
+      "frames": 16,
+      "status": "completed",
+      "step_failures": [],
+      "source_archive_sha256": "a024e6d73dc64b53b38878d900d04f43f98760672b8313dbf8ed0742e3576986",
+      "original_world_unchanged": true,
+      "copy_changes": [
+        "region/r.-2.1.mca"
+      ],
+      "known_remaining_effect": "Inventory-only save clears saved light and Heightmaps; not changed by this fix"
+    }
+  ],
+  "checks": {
+    "debug": "20261021T170801.079419Z-359d6e",
+    "release": "20261021T171121.867052Z-42cad7",
+    "code-check": "20261021T171742.661723Z-33cb47",
+    "release-build": "20261021T173235.379124Z-b7fc4e"
+  },
+  "new_frames": 32,
+  "both_tours_visually_reviewed": true,
+  "test_executions_per_configuration": 122,
+  "findings": {
+    "EXT14": "Resolved input refusal cleared after successful acceptance; unrelated file failure retained",
+    "EXT15": "Working slot retained after draft refresh",
+    "EXT16": "Item ID error calls it a block; open wording issue",
+    "inventory_derived_data": "NBT-only save clears saved light and Heightmaps; open"
+  },
+  "limitations": [
+    "Offscreen Metal scene and CPU map captures",
+    "No visible window or hardware mouse/keyboard events",
+    "Minecraft simulation not tested"
+  ],
+  "supplied_placement_report": "placement-report/report.md"
+}

@@ -1,0 +1,109 @@
+{
+  "head": "353bfdca19f1c88377401399c20c387d5785f0cf",
+  "status": "incomplete",
+  "original_world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+  "world": "/private/tmp/structura-world-a-copy-20261021T165922Z-usability-fixed",
+  "workspace": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace",
+  "derived": "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+  "output": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed",
+  "tour": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/tour.json",
+  "source_archive": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/source.tar",
+  "expected_shots": 16,
+  "test_methods": [
+    "EditorTourTests/testTour"
+  ],
+  "block": "Usability: occupied nonzero slot, invalid input, correcting/refusal, removing, selection after Apply/Save/Undo/Redo",
+  "temporary_snapshot_patches": [
+    "Modules/Features/Maps/Composition/MapCanvas.swift",
+    "Modules/Features/Maps/Composition/MapPanel.swift",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift"
+  ],
+  "limitations": [
+    "Headless/offscreen, no visible window or real mouse/keyboard input",
+    "Map snapshots use the CPU path",
+    "Save only to a temporary APFS clone of A",
+    "One persistent NSHostingView between captures"
+  ],
+  "expected_failures": [],
+  "source_archive_sha256": "a024e6d73dc64b53b38878d900d04f43f98760672b8313dbf8ed0742e3576986",
+  "tracked_source_files": 971,
+  "debug_run": "build/dev/runs/20261021T170801.079419Z-359d6e/run.json",
+  "release_run": "build/dev/runs/20261021T171121.867052Z-42cad7/run.json",
+  "pid": 49959,
+  "started_utc": "2026-10-21T17:19:07.628740+00:00",
+  "steps": [
+    {
+      "name": "build",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "-disableAutomaticPackageResolution",
+        "-skipPackageUpdates",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "ONLY_ACTIVE_ARCH=YES",
+        "ARCHS=arm64",
+        "build-for-testing"
+      ],
+      "log": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/build.log",
+      "status": "passed",
+      "pid": 49963,
+      "exit_code": 0,
+      "seconds": 89.235
+    },
+    {
+      "name": "tour",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/workspace/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "/private/tmp/structura-world-a-tour-c40e1919-20261021T132104Z/derived",
+        "-disableAutomaticPackageResolution",
+        "-skipPackageUpdates",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "ONLY_ACTIVE_ARCH=YES",
+        "ARCHS=arm64",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/tour.xcresult",
+        "-only-testing:StructuraTests/EditorTourTests/testTour",
+        "test-without-building"
+      ],
+      "log": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/tour.log",
+      "status": "passed",
+      "pid": 50026,
+      "exit_code": 0,
+      "seconds": 61.592
+    }
+  ],
+  "source_sha256": "3cc29a6def769c1f262941f38694f31ecc4663181aff8f97a239ab06ddcb1819",
+  "configuration_sha256": "5108edade5ddcc036b2717e9860b7a76dc4331baf7e512bff477e7d4d399438a",
+  "original_world_unchanged": true,
+  "original_world_changes": [],
+  "copy_changes": [
+    "region/r.-2.1.mca"
+  ],
+  "sources_unchanged": true,
+  "configuration_unchanged": true,
+  "seconds": 155.686,
+  "exit_code": 0,
+  "images": []
+}

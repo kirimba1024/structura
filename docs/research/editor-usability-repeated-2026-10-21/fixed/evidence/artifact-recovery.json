@@ -1,0 +1,33 @@
+{
+  "command": [
+    "python3",
+    "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/recover_frames.py"
+  ],
+  "pid": 50194,
+  "result": "passed",
+  "source": "/private/tmp/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/shots",
+  "destination": "<PROJECT>/build/dev/reviews/world-a-usability-cdd0970d-20261021T165922Z/fixed/shots",
+  "reason": "Relative output path resolved under the XCTest working directory /private/tmp. Existing frames recovered without re-running or changing the tour.",
+  "files_sha256": {
+    "12-redo-removal.png": "98f6c5482960e773583a84dc3a69412a34874f4be8d3a4cd172c3f3661646ad0",
+    "02-invalid-count-in-occupied-slot.png": "9e21b182e0e1ee6bea852af20449e458a3e7b4f5e89b9f47df2a28528fe6a823",
+    "10-save-removal-keeps-slot.png": "8ac57adafc907a3e76fd9a77ef533f49129e27e504c4650ba35f9c50213771fe",
+    "06-undo-keeps-working-slot.png": "b80b235a215663b2b4566b47dc2cd14fa3f4d383807d3ff252d7d63b64cbc9de",
+    "chest-before.snbt": "cb86ec9316ea23e9fb5442098c84cd815c1b1b242876c6491b7f32b93e3546e3",
+    "14-correct-id-and-switch.png": "b8034012f0290fa4b941ff0ded46d03d302b195382db6f5b9a120cc148cda623",
+    "11-undo-removal.png": "33b402188b97131c94a9b081b985af851b6fbf895e760d5a886dd46aa92f94a9",
+    "04-corrected-count-and-apply.png": "e106aa4a8002240e8c39207924a856e85f861a1e67c0eb133f5b199b2a358393",
+    "15-apply-two-slot-edit.png": "d68832e1fff3df4e8e2ea2ab5d397d88a42d625c06e915f97c185c1adbf62583",
+    "13-malformed-id-and-slot-switch.png": "245f4ce455aa39f791dd33c338996f110614ccfcb97df13a3158bcb0b19e6b8b",
+    "08-remove-occupied-cake-slot.png": "2554b2469247696db31bcbd485cc2b0cd393667cfc6b9bae8e019bc93f845294",
+    "frames.json": "680f997f6dd3f4c4e8b80477cd3c4bfd6977009f8f1c16252bd2c8162c1b1a3d",
+    "03-save-refused-keeps-slot.png": "201b3110c15462796f32df7d03ce5adf30ec0523de874d5d72280183fde7fb14",
+    "chest-after.snbt": "f7d1bf5d3d2b8f27891fd626158460245a7812bd764895882fd6fe0473759340",
+    "09-apply-removal-keeps-slot.png": "ed6fb1d2a5fca637eb7dc988e80b9f4d464c2e1f2cb754477575067856cb93b8",
+    "05-save-keeps-working-slot.png": "8c28609c81fe6488aafe0713953e87c83b2bffa2dcdcb76956c65f40859a0a21",
+    "01-occupied-slot-before.png": "73775cc892acd55f5d570dd78243607ee11e634c50d42b93d79a72d30ecc3da5",
+    "tour.log": "c190199c8aaaf419074ac4adb91bc28daca0652e57da1e5a4a0c61f08946213f",
+    "07-redo-keeps-working-slot.png": "69465e5f546643622b0c99480dcb2a3035f6668d1536f40e836b945e6041191e",
+    "16-save-and-reopen.png": "942ea926ffcc1d9d93ce0feac4c00580c76eef266a578e97523371fccbe57de1"
+  }
+}

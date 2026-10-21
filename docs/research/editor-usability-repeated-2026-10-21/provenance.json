@@ -1,0 +1,528 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 3019,
+      "sha256": "e3ef800e8b9538607359f2c398d589c6e9f2d33b3cd5093b62f98f9dbf529b88"
+    },
+    "archive_review.py": {
+      "bytes": 10331,
+      "sha256": "9566b5b08b6a401dd9cf79d5f6610779511632bbda7cef281347ae17c95250a9"
+    },
+    "before/evidence/build.log": {
+      "bytes": 7244,
+      "sha256": "7967ccb96bfb98511379bc8cf675b1ec51f080bb31f1aff6fd9c175d2eccbf41"
+    },
+    "before/evidence/chest-after.snbt": {
+      "bytes": 258,
+      "sha256": "f7d1bf5d3d2b8f27891fd626158460245a7812bd764895882fd6fe0473759340"
+    },
+    "before/evidence/chest-before.snbt": {
+      "bytes": 333,
+      "sha256": "cb86ec9316ea23e9fb5442098c84cd815c1b1b242876c6491b7f32b93e3546e3"
+    },
+    "before/evidence/clone.json": {
+      "bytes": 220,
+      "sha256": "9f10d4a90b94c833910fce43cb28b417cfef7bde33c04dc2247bd02c04d521cf"
+    },
+    "before/evidence/clone.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "before/evidence/copy-after.json": {
+      "bytes": 90725,
+      "sha256": "f731a771f53ae0c405da4de0780168d9944677be2097cb4c33f79ab3b06c28c4"
+    },
+    "before/evidence/copy-before.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "before/evidence/frames.json": {
+      "bytes": 10351,
+      "sha256": "7d66eba321e4088d6da3f70f14107cc0b3ff6dfcb5e7b021507cd401b397950a"
+    },
+    "before/evidence/independent-verification.json": {
+      "bytes": 2039,
+      "sha256": "2da936ef0178df28197db4884b3572228ef2bf431424fafa025afa54fc799642"
+    },
+    "before/evidence/independent.log": {
+      "bytes": 493,
+      "sha256": "0a35075e297514992be1531e5ba7ebedeb18b906d9f810ad377faa5f76d10bce"
+    },
+    "before/evidence/original-world-after.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "before/evidence/original-world-before.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "before/evidence/run.json": {
+      "bytes": 6277,
+      "sha256": "71088c33b10e8a4646685bcc59fd2fce57bc588838b15589fb5a37ba596600a9"
+    },
+    "before/evidence/sources.json": {
+      "bytes": 122008,
+      "sha256": "f6ed9f9cf6b410d1d4de115d8fb97a8435a1aa52a9856f3eed782e14b2250c24"
+    },
+    "before/evidence/test-summary.json": {
+      "bytes": 1354,
+      "sha256": "98f5fd905459ccdce694dbfe248a257ca904bbeba2475ccb0ff4d6b5c1b1f90f"
+    },
+    "before/evidence/test-tests.json": {
+      "bytes": 2058,
+      "sha256": "062d68fe7fecf9577323bdb384155f24e4cbe224d509e9be4f8b828a98b9febc"
+    },
+    "before/evidence/tour.json": {
+      "bytes": 12087,
+      "sha256": "d3cf3968851a8b99ee57e385d366bea33a95e7b438bf13b9510239d46707cf68"
+    },
+    "before/evidence/tour.log": {
+      "bytes": 13029,
+      "sha256": "437deb478d0dc0b9fc1f8a01ecc7dced4e429922b87d2ff3a0d4eebd051135c9"
+    },
+    "before/evidence/verification-run.json": {
+      "bytes": 531,
+      "sha256": "052857b5a95015de6810b8e446924d906e5a245125c97dc36b576418ba1fd078"
+    },
+    "before/harness/EditorTourTests.swift": {
+      "bytes": 44292,
+      "sha256": "97c6e5c15b72993d0f048824bfdd7a585d3309929391c9a53e68507c42e2e8ca"
+    },
+    "before/harness/independent_verify.py": {
+      "bytes": 6920,
+      "sha256": "2538f638ead92da76ab4915741c95d5853f04403fd1edd6fc3715fced8aaaacd"
+    },
+    "before/harness/run_audit.py": {
+      "bytes": 6286,
+      "sha256": "bb6935c297e142a74d97d74da8f0532a1c1d9ead9571689b486e099514a19a2c"
+    },
+    "before/shots/01-occupied-slot-before.jpg": {
+      "bytes": 307412,
+      "sha256": "cf85ee289892852c142678a05326428410ed615b22d284c915fa0e55a8a63d10"
+    },
+    "before/shots/02-invalid-count-in-occupied-slot.jpg": {
+      "bytes": 308852,
+      "sha256": "8e53769988c0cb097115f7dcb871176e99d8441c5cac32c07a50133debd6c2eb"
+    },
+    "before/shots/03-save-refused-keeps-slot.jpg": {
+      "bytes": 315407,
+      "sha256": "8f435c576eba47b3562ef1d650d2b07e2cc7175116b79addc6e1be67061dc60e"
+    },
+    "before/shots/04-corrected-count-and-apply.jpg": {
+      "bytes": 309806,
+      "sha256": "cfbf80b089f44b14a55f268aeb1f9a9b5656a22f64a8f1fe739985ddb993d2fa"
+    },
+    "before/shots/05-save-keeps-working-slot.jpg": {
+      "bytes": 305781,
+      "sha256": "e2f81407fa535827e6e3cf10c8e6108eb7fc1be8a952b5d135d6925bd2fb0ed3"
+    },
+    "before/shots/06-undo-keeps-working-slot.jpg": {
+      "bytes": 307020,
+      "sha256": "0773cb73db07e4f3b78ce1dcb8f109da1e734f4c3a2de460c525b350ec11c6a4"
+    },
+    "before/shots/07-redo-keeps-working-slot.jpg": {
+      "bytes": 304820,
+      "sha256": "5317ed39ff9cbfbad5d4fb94fb33d12c0d72abd250cafce7d8e36ca21291861a"
+    },
+    "before/shots/08-remove-occupied-cake-slot.jpg": {
+      "bytes": 309029,
+      "sha256": "8e9e40c1729eb2bae3e95593ed3d4a8b3325d87cc7c28a2e96f639516334aa00"
+    },
+    "before/shots/09-apply-removal-keeps-slot.jpg": {
+      "bytes": 306440,
+      "sha256": "2d291e1b7627124e423632491a2a1815931254b9f668bf038d24ed7f95621edc"
+    },
+    "before/shots/10-save-removal-keeps-slot.jpg": {
+      "bytes": 305013,
+      "sha256": "c4780c02e762c0f466e5b613a488727a4628dda1afcc651bf56c7d66d31890d3"
+    },
+    "before/shots/11-undo-removal.jpg": {
+      "bytes": 307162,
+      "sha256": "347d020eb088cd9034a6b99a69307630956cb0174f8d5339f44da6e5c504fe9f"
+    },
+    "before/shots/12-redo-removal.jpg": {
+      "bytes": 304774,
+      "sha256": "82524e309d83fbe96fb8e45f03a25526e866656a0c292541d39b58ae8e235e15"
+    },
+    "before/shots/13-malformed-id-and-slot-switch.jpg": {
+      "bytes": 311469,
+      "sha256": "c16ce61baff6e15fbddede74f8345f2ec9e5d187cc346d499632c65776634abf"
+    },
+    "before/shots/14-correct-id-and-switch.jpg": {
+      "bytes": 310072,
+      "sha256": "d76ab4ea0b5a01b27b1626dda8183ffa05a262a7da718318baa9fdff1fb5b833"
+    },
+    "before/shots/15-apply-two-slot-edit.jpg": {
+      "bytes": 306685,
+      "sha256": "35267c2acfe7768f6fed11110e30fda9aca269334f79c57d1b5ba71d4ecb66d4"
+    },
+    "before/shots/16-save-and-reopen.jpg": {
+      "bytes": 308877,
+      "sha256": "d42a037a2fe4e5973f3cd42de98e21c60bc9765dc1a0bd74dc9957d541efdb65"
+    },
+    "checks/code-check/architecture.log": {
+      "bytes": 88,
+      "sha256": "d51f26f4f260a627032fda0a93d5077a4effbdda82d25d4abe3c4e329cc04f48"
+    },
+    "checks/code-check/module-map.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "checks/code-check/run.json": {
+      "bytes": 2849,
+      "sha256": "3e248d3a395dd212bb37f4f9e7605bded242fbf6e121be52f5b9f79245d5fe59"
+    },
+    "checks/code-check/sources.json": {
+      "bytes": 129751,
+      "sha256": "cc1eea3abdd66aa9cc1c56d46134a01a9ec7ff796cc9ea7c13b012adcd258c9f"
+    },
+    "checks/code-check/tool-tests.log": {
+      "bytes": 222,
+      "sha256": "762935934ee5805d8ccc472647ef0add3624fb594995b1342a77664680f93fe3"
+    },
+    "checks/debug/package-tests.log": {
+      "bytes": 19841,
+      "sha256": "1a2123f27d57839f0b5926fad07ebb2f2ed89d185130e8129f858e14fa5afae8"
+    },
+    "checks/debug/run.json": {
+      "bytes": 3900,
+      "sha256": "71b01e9e400c786baf24276925cb1d97221e3815d1cb13d1cddbf697a7dbbbf6"
+    },
+    "checks/debug/sources.json": {
+      "bytes": 129751,
+      "sha256": "cc1eea3abdd66aa9cc1c56d46134a01a9ec7ff796cc9ea7c13b012adcd258c9f"
+    },
+    "checks/debug/tests.log": {
+      "bytes": 1209,
+      "sha256": "471368c5ddf5d0ba63792f17167d7cb38606220d6f17095c633a55ddc9719b89"
+    },
+    "checks/release/package-tests.log": {
+      "bytes": 19216,
+      "sha256": "2dde59822a7cb1934c32ba83d30915efc3786174ed19891a0e002ab5f0339bb0"
+    },
+    "checks/release/run.json": {
+      "bytes": 3968,
+      "sha256": "d485f468a85de3026e0371b6f5b0a7d897695ebbcc5d93a6ead53791cdfbb775"
+    },
+    "checks/release/sources.json": {
+      "bytes": 129751,
+      "sha256": "cc1eea3abdd66aa9cc1c56d46134a01a9ec7ff796cc9ea7c13b012adcd258c9f"
+    },
+    "checks/release/tests.log": {
+      "bytes": 8212,
+      "sha256": "ccdc11dfe74b2e13149352e577fc221c8f8392cfd4f08b36cdf0fdb7361815b1"
+    },
+    "checks/release-build/release.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "checks/release-build/run.json": {
+      "bytes": 1638,
+      "sha256": "aa252e8a94d3095291cbce8e0dae55078b7f8a78de161b2a9be3958b35b0c3a9"
+    },
+    "checks/release-build/sources.json": {
+      "bytes": 129751,
+      "sha256": "cc1eea3abdd66aa9cc1c56d46134a01a9ec7ff796cc9ea7c13b012adcd258c9f"
+    },
+    "fixed/evidence/artifact-recovery.json": {
+      "bytes": 2653,
+      "sha256": "ad7943ab5c53ab84626ec30f619457d094b01a3f019a02b05f472bfdc2092f89"
+    },
+    "fixed/evidence/build.log": {
+      "bytes": 7244,
+      "sha256": "7967ccb96bfb98511379bc8cf675b1ec51f080bb31f1aff6fd9c175d2eccbf41"
+    },
+    "fixed/evidence/chest-after.snbt": {
+      "bytes": 258,
+      "sha256": "f7d1bf5d3d2b8f27891fd626158460245a7812bd764895882fd6fe0473759340"
+    },
+    "fixed/evidence/chest-before.snbt": {
+      "bytes": 333,
+      "sha256": "cb86ec9316ea23e9fb5442098c84cd815c1b1b242876c6491b7f32b93e3546e3"
+    },
+    "fixed/evidence/clone.json": {
+      "bytes": 226,
+      "sha256": "c6da609571455338ac721e43643beee09a798da011569d9f0e164f8ad05f4a3d"
+    },
+    "fixed/evidence/clone.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "fixed/evidence/copy-after.json": {
+      "bytes": 90725,
+      "sha256": "401a32300e8b9c8fd115fd3ae38d92d2efeb1c7fb56e16e3bc344498ba6954bb"
+    },
+    "fixed/evidence/copy-before.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "fixed/evidence/frames.json": {
+      "bytes": 9667,
+      "sha256": "680f997f6dd3f4c4e8b80477cd3c4bfd6977009f8f1c16252bd2c8162c1b1a3d"
+    },
+    "fixed/evidence/independent-verification.json": {
+      "bytes": 2039,
+      "sha256": "2da936ef0178df28197db4884b3572228ef2bf431424fafa025afa54fc799642"
+    },
+    "fixed/evidence/independent.log": {
+      "bytes": 493,
+      "sha256": "0a35075e297514992be1531e5ba7ebedeb18b906d9f810ad377faa5f76d10bce"
+    },
+    "fixed/evidence/original-world-after.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "fixed/evidence/original-world-before.json": {
+      "bytes": 90725,
+      "sha256": "729404b64e3f6a2fa98d9d32225a7c24779552e9cdfdb1c2b7214e93ccc53e99"
+    },
+    "fixed/evidence/run-before-artifact-recovery.json": {
+      "bytes": 4370,
+      "sha256": "f1acc3d427ef03a11d9a37fcfe745ad3fc970c3346b8105fc7e7a92b5284abd8"
+    },
+    "fixed/evidence/run.json": {
+      "bytes": 5298,
+      "sha256": "d43678054ec5afba83811f15430cc43e53575c79f3bdefe150c5b1cfc28cc8ca"
+    },
+    "fixed/evidence/sources.json": {
+      "bytes": 122008,
+      "sha256": "f91c3a7e4fac578596997f70c90403c0edc59822373fa605c209f5eed09cd58c"
+    },
+    "fixed/evidence/test-summary.json": {
+      "bytes": 975,
+      "sha256": "a48041511fd523019750e62aeb9e1cf746c8bff5e92855c07e10820381aaeb47"
+    },
+    "fixed/evidence/test-tests.json": {
+      "bytes": 1535,
+      "sha256": "5579b169925ad913dc7212098e463ea081754caae71a048c4242eac654f031db"
+    },
+    "fixed/evidence/tour.json": {
+      "bytes": 12062,
+      "sha256": "5108edade5ddcc036b2717e9860b7a76dc4331baf7e512bff477e7d4d399438a"
+    },
+    "fixed/evidence/tour.log": {
+      "bytes": 12296,
+      "sha256": "c190199c8aaaf419074ac4adb91bc28daca0652e57da1e5a4a0c61f08946213f"
+    },
+    "fixed/evidence/verification-run.json": {
+      "bytes": 543,
+      "sha256": "e155d9aea0631b2a29d3695ff0f073b04c7486b229414bee8d804f0dd557bc68"
+    },
+    "fixed/harness/EditorTourTests.swift": {
+      "bytes": 44292,
+      "sha256": "97c6e5c15b72993d0f048824bfdd7a585d3309929391c9a53e68507c42e2e8ca"
+    },
+    "fixed/harness/independent_verify.py": {
+      "bytes": 6920,
+      "sha256": "2538f638ead92da76ab4915741c95d5853f04403fd1edd6fc3715fced8aaaacd"
+    },
+    "fixed/harness/recover_frames.py": {
+      "bytes": 1757,
+      "sha256": "65967cb2b526e340343b9639d50c7ffce6bedf241c912cb835af01a4621c046c"
+    },
+    "fixed/harness/run_audit.py": {
+      "bytes": 6286,
+      "sha256": "bb6935c297e142a74d97d74da8f0532a1c1d9ead9571689b486e099514a19a2c"
+    },
+    "fixed/shots/01-occupied-slot-before.jpg": {
+      "bytes": 307715,
+      "sha256": "aa311d70c4942a2b53677a0fa7e455a190429ca281e034688e56a1fcd8e0e9a2"
+    },
+    "fixed/shots/02-invalid-count-in-occupied-slot.jpg": {
+      "bytes": 308730,
+      "sha256": "3855cdd551b7ad2de2f571168b6f44acb8b142c2c859fd9c0539eeb2110ce206"
+    },
+    "fixed/shots/03-save-refused-keeps-slot.jpg": {
+      "bytes": 315100,
+      "sha256": "a937043dcff58ae946c5dc51a0d1e88ad12c2080555577c34fd2589170398918"
+    },
+    "fixed/shots/04-corrected-count-and-apply.jpg": {
+      "bytes": 310960,
+      "sha256": "cbc8ae3cadd1324314d318c4c5d6028aefba83a6032a54158ba20953760b1e73"
+    },
+    "fixed/shots/05-save-keeps-working-slot.jpg": {
+      "bytes": 308811,
+      "sha256": "93503f944feba056b92e22d5afabee2ca273f77b36627fb1c80feefd46df1cd9"
+    },
+    "fixed/shots/06-undo-keeps-working-slot.jpg": {
+      "bytes": 310101,
+      "sha256": "a9abf355f1800a2d40c3cf6909cad4c36359bd01d6c3e99653d23575d3ea11da"
+    },
+    "fixed/shots/07-redo-keeps-working-slot.jpg": {
+      "bytes": 309085,
+      "sha256": "aed0a3c0b5becd109c05b89da41e57638388e34bff7e89badb6651a0eef324f7"
+    },
+    "fixed/shots/08-remove-occupied-cake-slot.jpg": {
+      "bytes": 309226,
+      "sha256": "ec637680c2cd3e986dd8c853c75e08f00321fb03169cc97ddd763b5d03236740"
+    },
+    "fixed/shots/09-apply-removal-keeps-slot.jpg": {
+      "bytes": 306258,
+      "sha256": "6e257b92546e023059a03048cf5dd1ffc7416153ff9e2135389040bbda048823"
+    },
+    "fixed/shots/10-save-removal-keeps-slot.jpg": {
+      "bytes": 306225,
+      "sha256": "ba4956a603b344278c869a6c733837a7e905d426c73f0eb4696064432d8ef8ed"
+    },
+    "fixed/shots/11-undo-removal.jpg": {
+      "bytes": 310570,
+      "sha256": "b3de38c6f378f3144d63c1f0a3958b10ee584d07284feee2d89b2f9d1e7affc9"
+    },
+    "fixed/shots/12-redo-removal.jpg": {
+      "bytes": 304792,
+      "sha256": "a7a8ee4b5636a2e36202d31073bc84db13fb1d4b1f3b1d1e675926a69cd2dae1"
+    },
+    "fixed/shots/13-malformed-id-and-slot-switch.jpg": {
+      "bytes": 311559,
+      "sha256": "3714dc72aac75f361066a63a92b34e7e3ce022aca8eac39d3fbe80602e85504c"
+    },
+    "fixed/shots/14-correct-id-and-switch.jpg": {
+      "bytes": 309892,
+      "sha256": "561108c1d2b08abc94128c949464e5b7dcd92601c6c09d0e66abbb5a7298bce9"
+    },
+    "fixed/shots/15-apply-two-slot-edit.jpg": {
+      "bytes": 305872,
+      "sha256": "06f1aed17fbd36e40adf81a1035ae47fe7ab273980df53dbd671204f4b113790"
+    },
+    "fixed/shots/16-save-and-reopen.jpg": {
+      "bytes": 308702,
+      "sha256": "3a110a5977dd57df1771f04a5ae109b8ca76ead818ff2e75334e6181761f9b1f"
+    },
+    "index.html": {
+      "bytes": 16744,
+      "sha256": "85ac63c067d5f6c01127ec035c066ce6c124f5009e66149019b5b4a6e5a95783"
+    },
+    "placement-report/evidence/OK-dup-rotated-ghost.jpg": {
+      "bytes": 405327,
+      "sha256": "e68ea96ada16f546870016143bc8cdb21530f5415938b98a3d61e5b07421554e"
+    },
+    "placement-report/evidence/OK-fence-waterlogged.jpg": {
+      "bytes": 369097,
+      "sha256": "cada6ad6961adad80fb3b76a4f0d458b393eb54eca46d362f5a8bab9dcbcc3e9"
+    },
+    "placement-report/evidence/P1-bed-on-grass-tuft.jpg": {
+      "bytes": 265292,
+      "sha256": "d759ba9e3871c1e821ed4ef35adee0c1bee3fdf4a48665ce1dc374af3fde2663"
+    },
+    "placement-report/evidence/P1-ghost-beside-grass.jpg": {
+      "bytes": 382870,
+      "sha256": "2a52c0728e28170d4812c2feb725c5200875cfdeba535aabafad8c8015772a78"
+    },
+    "placement-report/evidence/P1-side-view-raised.jpg": {
+      "bytes": 231743,
+      "sha256": "52a87530fa4bda77eb5a98c11813795f70945750c89ef6ee4a59945ad10541b0"
+    },
+    "placement-report/evidence/P2-bed-refused-silently.jpg": {
+      "bytes": 387834,
+      "sha256": "c29046b3d9b7b292307bcfaf1e29b9005db9509859558ad8a596150710d8615c"
+    },
+    "placement-report/evidence/P2-replace-door-ghost-vs-bed-nothing.jpg": {
+      "bytes": 275898,
+      "sha256": "c2d7a5dacbd2061cb327356739a6915d910135affc258729119b977617a32bbe"
+    },
+    "placement-report/evidence/P3-novice-door-facing-north.jpg": {
+      "bytes": 220565,
+      "sha256": "9831891ae33751f5d35ab1f6c64de26a884490d9fc4cf36d1f0e9ecce0f40f45"
+    },
+    "placement-report/evidence/P3-novice-door-sunk.jpg": {
+      "bytes": 209925,
+      "sha256": "b9e90903188610ea463f2abcb51d5f9902db42564aa9b80f8ae0327ab934f43d"
+    },
+    "placement-report/evidence/P4-erase-leaves-half-door.jpg": {
+      "bytes": 340329,
+      "sha256": "8c0fb2bb707fe50609679ad9d4bdb9c78b330750884fbb46a6cd0ca05a889b8b"
+    },
+    "placement-report/evidence/P5-painted-chest-no-be.jpg": {
+      "bytes": 484216,
+      "sha256": "eab7daacec0c2e45629afcdf7cc5ae4a255683ab22cee0b9289cc32302f6b3db"
+    },
+    "placement-report/evidence/P6-history-6-rows.jpg": {
+      "bytes": 367307,
+      "sha256": "2715ee5ce1285b52b698bdc5e1d5e6f0f7d6b1a06ad983c457866af946c6afee"
+    },
+    "placement-report/harness/EditorTourTests.swift": {
+      "bytes": 41335,
+      "sha256": "43e4d9c11f2f902b35e06490386297e1f40bee8d904d2ef02a5515f7a3dac508"
+    },
+    "placement-report/logs/r1-frames.json": {
+      "bytes": 19338,
+      "sha256": "72ee4bcc22254bd9b2547977c9f096a8d230be035f40a1486b00f6db47641a46"
+    },
+    "placement-report/logs/r1-rotation-check.txt": {
+      "bytes": 1001,
+      "sha256": "15a798dabfbeedb2658f4b7b533c1933a943a1424000034c1cd2703b0de62e67"
+    },
+    "placement-report/logs/r1-tour.log": {
+      "bytes": 24292,
+      "sha256": "29c3afae5dddc6cb28f18b62393af4d3d908435fff472c477f780e9ada3f4cb9"
+    },
+    "placement-report/logs/r1-world-diffs.txt": {
+      "bytes": 10254,
+      "sha256": "268ff5cb41accfd654f0801ae5b8c719b777d9c25e07e50b04782d216b1f0f44"
+    },
+    "placement-report/logs/r2-frames.json": {
+      "bytes": 9427,
+      "sha256": "654583ff184cdfc01d614eed041df16676156af9ecd0f10d47bc67c67bb52c31"
+    },
+    "placement-report/logs/r2-tour.log": {
+      "bytes": 10862,
+      "sha256": "4a3edff1da558c9484af549c287ca8e678e4dfb8cf930f260f2c5e7db944c85f"
+    },
+    "placement-report/logs/r3-tour.log": {
+      "bytes": 1307,
+      "sha256": "0ede0745958363f889b5e00f37e75968921173a01c7ee8d11ac821314ee5db98"
+    },
+    "placement-report/provenance.json": {
+      "bytes": 4636,
+      "sha256": "3a414b3d596a40f7893a5e385ba7f7398853467e578b46d6b36580487fd9d071"
+    },
+    "placement-report/report.md": {
+      "bytes": 12716,
+      "sha256": "38e2d7f3d682c096bf9e0d7af2c619265dc5bbcdf347b635d27db16f226d3901"
+    },
+    "placement-report/tools/compare.py": {
+      "bytes": 3577,
+      "sha256": "1e139ba6699f1e7d330a81cd1cca9d12542c850f6010c03f6e3a80cb84c14fb5"
+    },
+    "placement-report/tools/nbt.py": {
+      "bytes": 1647,
+      "sha256": "cd949c4253cea06d5b4c71cd8d1fe81e92521837299a0fd58be601f8d8a8ab49"
+    },
+    "placement-report/tools/rotcheck.py": {
+      "bytes": 1912,
+      "sha256": "ada5167a2d23db0f835f7e197e63ed7e85a2d4b2c7b001b8233b862afca533db"
+    },
+    "placement-report/tools/scout.py": {
+      "bytes": 592,
+      "sha256": "b6005e00af72455b8f0200a364ba599891b71d19d5de0863c282ce6d5ff6e94b"
+    },
+    "placement-report/tools/strip.py": {
+      "bytes": 589,
+      "sha256": "ccd15c5018c82449762934c729bcaaf91b0d3aa7cacd41b67a0fec61bfb4e054"
+    },
+    "placement-report/tools/world.py": {
+      "bytes": 2082,
+      "sha256": "125b1d51275338a45e7583fb834f3f7e9fdcaf0aca1b13378c0b4fe11e682a32"
+    },
+    "placement-report/tours/r1.json": {
+      "bytes": 15645,
+      "sha256": "d3a1b0165d6994d19485548dda2be44b8910d7c1d896a761b071382c9bbd049f"
+    },
+    "placement-report/tours/r2.json": {
+      "bytes": 7036,
+      "sha256": "82331014364724eafce605b5a0518cbb792cc0ccc242c9bea51752f912f9e6b3"
+    },
+    "placement-report/tours/r3.json": {
+      "bytes": 1958,
+      "sha256": "3e2c5607c5dd0536e9b541f402fe26357f9f4df602c88ab4088e014cb5138008"
+    },
+    "review.json": {
+      "bytes": 3348,
+      "sha256": "0eab4f79ff3c31ad24f582bceb8df32f34571b8621a2a6dd686a2abd856e22aa"
+    },
+    "verify_run.py": {
+      "bytes": 1033,
+      "sha256": "035092e6a1be07641d7e4339067d2b7aca4046379a008659b1f18d562c86c3e7"
+    }
+  }
+}

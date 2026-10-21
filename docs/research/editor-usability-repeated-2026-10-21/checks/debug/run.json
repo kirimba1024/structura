@@ -1,0 +1,87 @@
+{
+  "command": "test DataEditing PlayerDraftTests InventoryItemWorkflowTests WorkflowQualityTests InventoryChoiceWorkflowTests InterfaceTests QueuedSaveTests SaveRetryTests CommandAvailabilityTests PendingInventorySaveTests",
+  "status": "passed",
+  "pid": 47722,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DataEditingTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T170801.079419Z-359d6e/package-tests.log",
+      "pid": 47739,
+      "seconds": 11.217,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 40,
+        "passedTests": 40,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261021T170801.079419Z-359d6e/debug.xcresult",
+        "-only-testing:StructuraTests/CommandAvailabilityTests",
+        "-only-testing:StructuraTests/InterfaceTests",
+        "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+        "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+        "-only-testing:StructuraTests/PendingInventorySaveTests",
+        "-only-testing:StructuraTests/PlayerDraftTests",
+        "-only-testing:StructuraTests/QueuedSaveTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/WorkflowQualityTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T170801.079419Z-359d6e/tests.log",
+      "pid": 48046,
+      "seconds": 100.889,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 82,
+        "passedTests": 82,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "started_utc": "20261021T170801.079419Z",
+  "source_sha256": "302379b778d2c8dbd4fc6ee855fc5064c9c3be7798865317e2dbe4fab620ebb5",
+  "directory": "<PROJECT>/build/dev/runs/20261021T170801.079419Z-359d6e",
+  "head": "cdd0970d61f4d008401e58a778af0ba424d301a4",
+  "git_status": " M Modules/Features/DataEditing/Composition/DataWorkspace.swift\n M Modules/Features/DataEditing/Sources/InventoryInputSession.swift\n M Modules/Features/DataEditing/Sources/NBTDraftSession.swift\n M Modules/Features/DataEditing/Tests/InventoryChoiceTests.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingStatusModel.swift\n M Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift\n M docs/decisions/README.md\n?? docs/decisions/0150-inventory-context-and-feedback.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 112.306,
+  "exit_code": 0
+}

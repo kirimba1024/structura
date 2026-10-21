@@ -1,0 +1,40 @@
+{
+  "command": "release",
+  "status": "passed",
+  "pid": 50232,
+  "steps": [
+    {
+      "name": "release",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "build"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261021T173235.379124Z-b7fc4e/release.log",
+      "pid": 50241,
+      "seconds": 193.231,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "started_utc": "20261021T173235.379124Z",
+  "source_sha256": "302379b778d2c8dbd4fc6ee855fc5064c9c3be7798865317e2dbe4fab620ebb5",
+  "directory": "<PROJECT>/build/dev/runs/20261021T173235.379124Z-b7fc4e",
+  "head": "353bfdca19f1c88377401399c20c387d5785f0cf",
+  "git_status": " M docs/plan.md\n?? docs/research/editor-usability-repeated-2026-10-21/\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-editor-maturity-2026-10-21.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 193.376,
+  "exit_code": 0
+}
