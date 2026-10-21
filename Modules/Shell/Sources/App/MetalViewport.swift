@@ -62,7 +62,7 @@ struct HoverKey: Equatable {
         layer?.addSublayer(metalLayer)
         metalLayer.device = session.device; metalLayer.pixelFormat = .bgra8Unorm_srgb
         metalLayer.framebufferOnly = false; metalLayer.displaySyncEnabled = true
-        metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
+        metalLayer.maximumDrawableCount = RenderingResources.frameSlots; metalLayer.isOpaque = true
         metalLayer.actions = ["bounds":NSNull(),"position":NSNull(),"contentsScale":NSNull()]
         gizmo.wantsLayer = true; addSubview(gizmo)
         selectionHandles.wantsLayer = true; addSubview(selectionHandles)
@@ -222,10 +222,12 @@ struct HoverKey: Equatable {
         gizmoCamera = camera
         let editing = session.editing
         let enabled = session.cursorMode && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
-        let pose = enabled ? session.scenePlayer.entity.flatMap { EntityPose($0) } ?? editing?.sceneEntity.flatMap { EntityPose($0) } : nil
+        let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
+        let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
+        let pose = enabled ? entity.map(EntityPose.init) : nil
         let lookOrigin = pose == nil ? nil : session.entityTransform.lookOrigin(in: session)
         let blocks = enabled && (editing?.selectedEntity == nil || editing?.preview?.placement?.clipboard.isEntityOnly == false) && pose == nil
-        let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
+        let box = hasPreview ? editing?.sceneEntityBox : session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         let attachment = session.entityTransform.attachment(in: session)
         gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
             pose: pose,pitch: lookOrigin != nil,snap: pose == nil || session.entityTransform.snap,
@@ -366,8 +368,7 @@ struct HoverKey: Equatable {
         if event.phase == .began { trackpadRotation.cancel() }
         if event.phase == .cancelled { trackpadRotation.cancel(); return }
         trackpadRotation.motionEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        let sense = gizmo.quarterTurns.first { $0.axis == .y && $0.counterclockwise }?.quarters
-        guard trackpadRotation.update(Double(event.rotation),camera: camera,counterclockwise: sense,in: editing) else { return }
+        guard trackpadRotation.update(Double(event.rotation),camera: camera,in: editing) else { return }
         if event.phase == .ended || event.phase.isEmpty && abs(trackpadRotation.degrees) >= 45 { trackpadRotation.finish(in: editing) }
     }
 

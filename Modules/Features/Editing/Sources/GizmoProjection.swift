@@ -1,9 +1,25 @@
 import Voxel
+import PixelUI
 import Meshing
 import Rendering
 import WorldModel
 import AppKit
 import simd
+
+package enum GizmoMetrics {
+    package static let arrowLength: CGFloat = 80
+    package static let arrowHeadLength: CGFloat = 14
+    package static let arrowHeadWidth: CGFloat = 11
+    package static let shaftWidth: CGFloat = 3
+    package static let outlineWidth: CGFloat = 1.25
+    package static let hitRadius = arrowHeadWidth/2 + Appearance.grid
+    package static let margin = Appearance.grid*3
+    package static let cell = Appearance.controlHeight
+    package static let rotationTitleHeight = Appearance.grid*4
+    package static let axisLabelWidth = Appearance.grid*4
+    package static let headSize = CGSize(width: 96,height: cell)
+    package static let headDegreesPerPoint = 0.5
+}
 
 package struct GizmoProjection {
     package struct Ring {
@@ -34,14 +50,15 @@ package struct GizmoProjection {
     package let radius: Double
     package let rings: [Ring]
     package struct Look {
-        package let origin: SIMD3<Double>
-        package let end: SIMD3<Double>
         package let anchor: CGPoint
         package let point: CGPoint
+        package var rect: CGRect {
+            CGRect(x: point.x-GizmoMetrics.headSize.width/2,y: point.y-GizmoMetrics.headSize.height/2,width: GizmoMetrics.headSize.width,height: GizmoMetrics.headSize.height)
+        }
     }
     package let look: Look?
 
-    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false) {
+    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,controlBounds: CGRect? = nil) {
         self.camera = camera; self.bounds = bounds; self.center = center
         guard bounds.width > 1,bounds.height > 1,let projected = Self.project(center,camera: camera,bounds: bounds),
               bounds.insetBy(dx: -120,dy: -120).contains(projected) else { return nil }
@@ -72,9 +89,14 @@ package struct GizmoProjection {
         }
         if let pose,pitch,!discrete {
             let origin = lookOrigin ?? pose.position+SIMD3(0,0.6,0)
-            let end = origin+EntityLook.direction(yaw: pose.yaw,pitch: pose.pitch)*max(units*70,extent*0.8)
-            if let anchor = Self.project(origin,camera: camera,bounds: bounds),let point = Self.project(end,camera: camera,bounds: bounds) {
-                look = Look(origin: origin,end: end,anchor: anchor,point: point)
+            if let anchor = Self.project(origin,camera: camera,bounds: bounds) {
+                let area = (controlBounds ?? bounds).insetBy(dx: GizmoMetrics.margin,dy: GizmoMetrics.margin)
+                let size = GizmoMetrics.headSize
+                let right = projected.x+GizmoMetrics.arrowLength+GizmoMetrics.margin
+                let x = right+size.width <= area.maxX ? right : projected.x-GizmoMetrics.arrowLength-GizmoMetrics.margin-size.width
+                let point = CGPoint(x: max(area.minX,min(area.maxX-size.width,x))+size.width/2,
+                                    y: max(area.minY+size.height/2,min(area.maxY-size.height/2,anchor.y+size.height)))
+                look = Look(anchor: anchor,point: point)
             } else { look = nil }
         } else { look = nil }
     }

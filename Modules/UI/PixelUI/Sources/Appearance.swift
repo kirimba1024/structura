@@ -3,6 +3,8 @@ import SwiftUI
 package enum Appearance {
     package static let grid: CGFloat = 4
     package static let panelWidth: CGFloat = 320
+    package static let panelPadding = grid*2
+    package static let panelContentWidth = panelWidth-panelPadding*2
     package static let minimumWorkspaceWidth: CGFloat = panelWidth*2+400
     package static let controlHeight: CGFloat = 28
     package static let mapWidth = panelWidth
@@ -55,7 +57,8 @@ package struct PixelButtonStyle: ButtonStyle {
     @State private var hovered = false
 
     package func makeBody(configuration: Configuration) -> some View {
-        configuration.label.foregroundStyle(enabled ? Appearance.ink : Appearance.muted).textRenderer(PixelTextRenderer())
+        let color = enabled ? Appearance.ink : Appearance.secondaryInk
+        configuration.label.foregroundStyle(color).textRenderer(PixelTextRenderer(color: color))
             .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,8)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
             .background(enabled && configuration.isPressed ? Appearance.pressed : selected ? Appearance.highlight : enabled && hovered ? Appearance.hover : Appearance.paper)

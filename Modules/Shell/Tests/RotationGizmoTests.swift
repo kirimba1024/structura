@@ -13,7 +13,7 @@ import simd
 @testable import Shell
 
 @MainActor final class RotationGizmoTests: XCTestCase {
-    func testQuarterTurnIconsMatchTheActualGridRotationFromEveryCameraOctant() throws {
+    func testSignedQuarterTurnsKeepTheirWorldAxisMeaningFromEveryCameraOctant() throws {
         let selection = BlockSelection(.zero,.init(x: 3,y: 3,z: 3)),center = SIMD3<Double>(repeating: 2)
         for x in -1...1 { for y in -1...1 { for z in -1...1 where x != 0 || y != 0 || z != 0 {
             let toward = simd_normalize(SIMD3<Double>(Double(x)+(x == 0 && z == 0 ? 0.001 : 0),Double(y),Double(z)))
@@ -21,22 +21,21 @@ import simd
                 let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
                 let camera = CameraSnapshot(position: center+toward*30,forward: -SIMD3<Float>(toward),aspect: 4/3,inputAt: nil,orthographicSpan: parallel ? 30 : nil)
                 view.update(camera: camera,selection: selection)
-                let projection = try XCTUnwrap(view.projection)
-                let origin = try XCTUnwrap(projection.project(center))
-                for axis in BlockAxis.allCases where abs(toward[axis.index]) >= 0.15 {
-                    var point = SIMD3<Int>.zero; point[(axis.index+1)%3] = 2
-                    let before = try XCTUnwrap(projection.project(center+SIMD3<Double>(point)))
-                    for counterclockwise in [false,true] {
-                        let turn = try XCTUnwrap(view.quarterTurns.first { $0.axis == axis && $0.counterclockwise == counterclockwise })
-                        let rotated = GridRotation.identity.rotated(around: axis,quarters: turn.quarters).vector(point)
-                        let after = try XCTUnwrap(projection.project(center+SIMD3<Double>(rotated)))
-                        let cross = (before.x-origin.x)*(after.y-origin.y)-(before.y-origin.y)*(after.x-origin.x)
-                        XCTAssertGreaterThan(cross*(counterclockwise ? 1 : -1),0,"\(axis) · \(toward) · \(parallel)")
+                XCTAssertNotNil(view.projection)
+                var turns: [(BlockAxis,Int)] = []
+                view.rotateBlocks = { turns.append(($0,$1)) }
+                for axis in BlockAxis.allCases {
+                    let row = view.quarterTurns.filter { $0.axis == axis }
+                    XCTAssertEqual(row.map(\.quarters),[1,-1])
+                    for turn in row {
+                        view.mouseDown(with: try event(.leftMouseDown,turn.point))
+                        view.mouseUp(with: try event(.leftMouseUp,turn.point))
+                        XCTAssertEqual(turns.last?.0,axis)
+                        XCTAssertEqual(turns.last?.1,turn.quarters)
                     }
                 }
             }
         } } }
-        for previous in [-1,1] { XCTAssertEqual(RotationSense.counterclockwise(.y,toward: SIMD3(1,0.01,0),previous: previous),previous) }
     }
 
     func testHeadHandleTiltsWithoutTurningTheBodyAndCancellationRejectsLateRelease() throws {
@@ -78,15 +77,13 @@ import simd
         var result: SIMD2<Double>?
         view.rotate = { result = $0 }
         view.mouseDown(with: try event(.leftMouseDown,look.point))
-        let start = try XCTUnwrap(view.lookDrag).start
-        let cursor = CGPoint(x: look.point.x+80,y: look.point.y+45),ray = projection.ray(at: cursor)
-        let intersection = try XCTUnwrap(ConstraintDrag.intersection(origin: ray.origin,direction: ray.direction,point: look.end,normal: SIMD3<Double>(camera.forward)))
-        let direction = look.end+intersection-start-head
-        let expected = atan2(-direction.y,hypot(direction.x,direction.z))*180/Double.pi
+        let cursor = CGPoint(x: look.point.x+80,y: look.point.y+45)
+        let expected = pose.pitch-22.5
         view.mouseUp(with: try event(.leftMouseUp,cursor))
         let actual = try XCTUnwrap(result)
         XCTAssertEqual(actual.x,pose.yaw)
         XCTAssertEqual(actual.y,expected,accuracy: 0.00001)
+        XCTAssertEqual(look.anchor,projection.project(head))
     }
 
     func testEndOnAxesAreHiddenAndExtremeMouseMovementCannotFlingTheObject() throws {
@@ -278,9 +275,9 @@ import simd
         let view = gizmo(pose),projection = try XCTUnwrap(view.projection)
         XCTAssertEqual(projection.rings.first?.plane.center,pose.position)
         XCTAssertEqual(try XCTUnwrap(projection.rings.first?.value),pose.yaw,accuracy: 1e-8)
-        let look = try XCTUnwrap(projection.look),angles = try XCTUnwrap(EntityLook.angles(from: look.origin,to: look.end,yaw: 0))
-        XCTAssertEqual(angles.x,pose.yaw,accuracy: 1e-10)
-        XCTAssertEqual(angles.y,pose.pitch,accuracy: 1e-10)
+        let look = try XCTUnwrap(projection.look)
+        XCTAssertEqual(look.anchor,projection.project(pose.position+SIMD3(0,0.6,0)))
+        XCTAssertGreaterThan(look.rect.width,look.rect.height)
         XCTAssertEqual(projection.rings.map(\.axis),[1])
         XCTAssertTrue(projection.rings.allSatisfy(\.continuous))
         view.update(camera: projection.camera,selection: nil,pose: pose,pitch: false)
@@ -454,6 +451,50 @@ import simd
         try snapshot(blockView,name: "rotation-blocks")
     }
 
+    func testQuarterTurnMatrixIsContiguousAndKeepsItsLabelsInsideTheScene() throws {
+        let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 1040,height: 600))
+        let camera = CameraSnapshot(position: SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),aspect: 1040/600,inputAt: nil)
+        let area = CGRect(x: 320,y: 0,width: 400,height: 600)
+        view.update(camera: camera,selection: BlockSelection(.zero,.zero),controlBounds: area)
+        XCTAssertTrue(area.insetBy(dx: 12,dy: 12).contains(try XCTUnwrap(view.rotationTitleRect)))
+        for (index,axis) in BlockAxis.allCases.enumerated() {
+            let row = view.quarterTurns.filter { $0.axis == axis }
+            XCTAssertEqual(row.count,2)
+            XCTAssertEqual(row[0].rect.maxX,row[1].rect.minX)
+            XCTAssertEqual(row[0].rect.minY,row[1].rect.minY)
+            for turn in row { XCTAssertTrue(area.insetBy(dx: 12,dy: 12).contains(turn.rect)) }
+            if index > 0 {
+                let previous = try XCTUnwrap(view.quarterTurns.first { $0.axis == BlockAxis.allCases[index-1] })
+                XCTAssertEqual(previous.rect.minY,row[0].rect.maxY)
+            }
+        }
+    }
+
+    func testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit() throws {
+        let view = gizmo(try EntityPose(entity(pitch: 35))),look = try XCTUnwrap(view.projection?.look)
+        for handle in view.handles {
+            XCTAssertFalse(look.rect.insetBy(dx: -10,dy: -10).contains(handle.end))
+        }
+        var edits = 0
+        view.rotate = { _ in edits += 1 }
+        view.mouseDown(with: try event(.leftMouseDown,look.point))
+        view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: look.point.x+60,y: look.point.y)))
+        XCTAssertEqual(edits,0)
+        for dark in [false,true] {
+            let backdrop = GizmoTestBackdrop(frame: view.bounds,dark: dark)
+            backdrop.addSubview(view)
+            try snapshot(backdrop,name: dark ? "gizmo-head-dark" : "gizmo-head-light")
+            view.removeFromSuperview()
+        }
+        let block = gizmo()
+        for dark in [false,true] {
+            let backdrop = GizmoTestBackdrop(frame: block.bounds,dark: dark)
+            backdrop.addSubview(block)
+            try snapshot(backdrop,name: dark ? "gizmo-matrix-dark" : "gizmo-matrix-light")
+            block.removeFromSuperview()
+        }
+    }
+
     private func snapshot(_ view: NSView,name: String) throws {
         let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
         view.cacheDisplay(in: view.bounds,to: bitmap)
@@ -513,5 +554,16 @@ import simd
         XCTAssertEqual(restored.value.indices,source.value.indices)
         XCTAssertEqual(restored.value.objects,source.value.objects)
         XCTAssertEqual(restored.value.entities,source.value.entities)
+    }
+}
+
+@MainActor private final class GizmoTestBackdrop: NSView {
+    let dark: Bool
+    init(frame: CGRect,dark: Bool) { self.dark = dark; super.init(frame: frame) }
+    required init?(coder: NSCoder) { nil }
+    override var isOpaque: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        (dark ? NSColor(calibratedWhite: 0.14,alpha: 1) : NSColor(calibratedWhite: 0.95,alpha: 1)).setFill()
+        bounds.fill()
     }
 }

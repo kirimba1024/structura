@@ -9,6 +9,11 @@ import ImageIO
 import Synchronization
 
 package struct TexturePixels: Sendable {
+    package static let side = 16
+    package static let pixelCount = side * side
+    package static let rowBytes = side * 4
+    package static let byteCount = rowBytes * side
+    package static let mipLevels = side.trailingZeroBitCount + 1
     package let name: String
     package let rgba: [UInt8]
     package init(name: String, rgba: [UInt8]) {
@@ -36,6 +41,7 @@ package struct MaterialLibrary: Sendable {
     }
     private let materialCache = MaterialCache()
     private let textureAverages: [SIMD3<Double>]
+    package static let textureLayerLimit = 2048
     package static let grassTint = linearTint(0xff43956a)
     package let textures: [TexturePixels]
     package let biomes: BiomeColors?
@@ -47,10 +53,12 @@ package struct MaterialLibrary: Sendable {
     package let guide: ResourceGuide?
     package let resourceIssues: [String]
     package let atmosphere: AtmosphereResources
+    package let sourceArchives: [URL]
 
     package init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
-         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources()) {
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = []) {
         self.guide = guide
+        self.sourceArchives = sourceArchives
         self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])+atmosphere.issues
         self.atmosphere = atmosphere
         self.biomes = biomes
@@ -87,14 +95,14 @@ package struct MaterialLibrary: Sendable {
         _ = try MinecraftClient.resourceVersion(archive)
         let prefix = "assets/minecraft/textures/block/"
         let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
-        var missing = [UInt8](repeating: 255, count: 16*16*4)
-        for z in 0..<16 { for x in 0..<16 {
-            let i = (x+16*z)*4
+        var missing = [UInt8](repeating: 255, count: TexturePixels.byteCount)
+        for z in 0..<TexturePixels.side { for x in 0..<TexturePixels.side {
+            let i = (x+TexturePixels.side*z)*4
             missing[i+1] = 0
             if ((x/4)+(z/4)) % 2 == 0 { missing[i] = 0; missing[i+2] = 0 }
         } }
         var textures = [TexturePixels(name: "missing", rgba: missing)], layers: [String: UInt16] = [:]
-        guard names.count < 2048 else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
+        guard names.count < textureLayerLimit else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
         var animations: [TextureAnimation] = []
         var resourceIssues: [String] = []
         for (index,name) in names.enumerated() {
@@ -112,7 +120,7 @@ package struct MaterialLibrary: Sendable {
                 layers[key] = 0
                 resourceIssues.append("Replaced block texture \(name) with the missing-texture pattern: \(error.localizedDescription)")
             }
-            guard textures.count <= 2048 else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
+            guard textures.count <= textureLayerLimit else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
         }
         try progress(LoadingStep(title: "Block textures",completed: names.count,total: names.count))
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
@@ -123,7 +131,7 @@ package struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive))
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs)
     }
 
     package func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {

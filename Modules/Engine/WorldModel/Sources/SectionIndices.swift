@@ -24,11 +24,11 @@ package struct SectionIndices: RandomAccessCollection, Equatable, Codable, Senda
         }
         bits = UInt16.bitWidth-(values.max() ?? 0).leadingZeroBitCount
         uniform = 0
-        var packed = [UInt64](repeating: 0,count: (count*bits+63)/64)
+        var packed = [UInt64](repeating: 0,count: (count*bits+UInt64.bitWidth-1)/UInt64.bitWidth)
         for (index,value) in values.enumerated() {
-            let bit = index*bits,word = bit/64,shift = bit%64
+            let bit = index*bits,word = bit/UInt64.bitWidth,shift = bit%UInt64.bitWidth
             packed[word] |= UInt64(value) << shift
-            if shift+bits > 64 { packed[word+1] |= UInt64(value) >> (64-shift) }
+            if shift+bits > UInt64.bitWidth { packed[word+1] |= UInt64(value) >> (UInt64.bitWidth-shift) }
         }
         words = packed
     }
@@ -36,9 +36,9 @@ package struct SectionIndices: RandomAccessCollection, Equatable, Codable, Senda
     @inlinable package subscript(index: Int) -> UInt16 {
         precondition(index >= 0 && index < count)
         guard bits > 0 else { return uniform }
-        let bit = index*bits,word = bit/64,shift = bit%64
+        let bit = index*bits,word = bit/UInt64.bitWidth,shift = bit%UInt64.bitWidth
         var value = words[word] >> shift
-        if shift+bits > 64 { value |= words[word+1] << (64-shift) }
+        if shift+bits > UInt64.bitWidth { value |= words[word+1] << (UInt64.bitWidth-shift) }
         return UInt16(value & ((1 << bits)-1))
     }
 

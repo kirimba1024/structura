@@ -61,11 +61,11 @@ package enum BlockTextureLoader {
         let textures = try unique.map { index -> TexturePixels in
             let columns = image.width/frameWidth
             guard let tile = image.cropping(to: CGRect(x: index%columns*frameWidth,y: index/columns*frameHeight,width: frameWidth,height: frameHeight)) else { throw WorldError.invalid("Invalid animation frame") }
-            var rgba = [UInt8](repeating: 0,count: 1024)
+            var rgba = [UInt8](repeating: 0,count: TexturePixels.byteCount)
             let ok = rgba.withUnsafeMutableBytes { bytes -> Bool in
-                guard let context = CGContext(data: bytes.baseAddress,width: 16,height: 16,bitsPerComponent: 8,bytesPerRow: 64,
+                guard let context = CGContext(data: bytes.baseAddress,width: TexturePixels.side,height: TexturePixels.side,bitsPerComponent: 8,bytesPerRow: TexturePixels.rowBytes,
                     space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-                context.interpolationQuality = .none; context.draw(tile,in: CGRect(x: 0,y: 0,width: 16,height: 16)); return true
+                context.interpolationQuality = .none; context.draw(tile,in: CGRect(x: 0,y: 0,width: TexturePixels.side,height: TexturePixels.side)); return true
             }
             guard ok else { throw WorldError.invalid("Unable to decode block pixels") }
             for i in stride(from: 0,to: rgba.count,by: 4) where rgba[i+3] > 0 && rgba[i+3] < 255 {

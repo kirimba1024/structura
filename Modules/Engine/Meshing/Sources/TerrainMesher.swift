@@ -1,3 +1,4 @@
+import Minecraft
 import Voxel
 import Assets
 import WorldModel
@@ -10,11 +11,11 @@ package struct TerrainQuad: Sendable {
     package let tint: UInt32
     package let shape: UInt32
     package let light: UInt32
-    package var savedLight: UInt32? { surface & 0x80000000 != 0 ? light : nil }
-    package var reversed: Self { Self(position: position,surface: surface ^ (1 << 22),tint: tint,shape: shape,light: savedLight) }
+    package var savedLight: UInt32? { surface & RenderTerrainSavedLight != 0 ? light : nil }
+    package var reversed: Self { Self(position: position,surface: surface ^ RenderTerrainBackFace,tint: tint,shape: shape,light: savedLight) }
     package init(position: UInt32, surface: UInt32, tint: UInt32, shape: UInt32,light: UInt32? = nil) {
         self.position = position
-        self.surface = surface & 0x7fffffff | (light == nil ? 0 : 0x80000000)
+        self.surface = surface & ~RenderTerrainSavedLight | (light == nil ? 0 : RenderTerrainSavedLight)
         self.tint = tint
         self.shape = shape
         self.light = light ?? 0
@@ -144,34 +145,34 @@ package enum TerrainMesher {
         for y in column.sections.keys.sorted() where requiredSections?.contains(y) != false {
             try check()
             let page = column.sections[y]!, palette = prepared[column.address]![y]!
-            cells[y] = page.indices.uniformValue.map { Array(repeating: palette[Int($0)],count: 4096) }
+            cells[y] = page.indices.uniformValue.map { Array(repeating: palette[Int($0)],count: ChunkLayout.cells) }
                 ?? page.indices.map { palette[Int($0)] }
         }
-        let offsets = [-1,1,-324,324,-18,18]
+        let offsets = SectionHalo.neighbors
         for sy in sections {
             try check()
             let palette = prepared[column.address]![sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             let sectionCells = cells[sy]!
-            var halo = [UInt32](repeating: 0,count: 18*18*18)
+            var halo = [UInt32](repeating: 0,count: SectionHalo.cells)
             for input in columns {
                 try check()
-                let dx = (input.address.x-column.address.x)*16, dz = (input.address.z-column.address.z)*16
-                let xRange = max(0,-1-dx)..<min(16,17-dx), zRange = max(0,-1-dz)..<min(16,17-dz)
+                let dx = (input.address.x-column.address.x)*ChunkLayout.side, dz = (input.address.z-column.address.z)*ChunkLayout.side
+                let xRange = max(0,-1-dx)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dx), zRange = max(0,-1-dz)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dz)
                 for sourceY in (sy-1)...(sy+1) {
                     guard let source = input.sections[sourceY] else { continue }
-                    let dy = (sourceY-sy)*16, lookup = prepared[input.address]![sourceY]!
+                    let dy = (sourceY-sy)*ChunkLayout.side, lookup = prepared[input.address]![sourceY]!
                     let centerCells = input.address == column.address ? cells[sourceY] : nil
-                    for y in max(0,-1-dy)..<min(16,17-dy) { for z in zRange { for x in xRange {
-                        let index = x+z*16+y*256
-                        halo[(x+dx+1)+(z+dz+1)*18+(y+dy+1)*324] = centerCells?[index] ?? lookup[Int(source.indices[index])]
+                    for y in max(0,-1-dy)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dy) { for z in zRange { for x in xRange {
+                        let index = x+z*ChunkLayout.side+y*ChunkLayout.layer
+                        halo[(x+dx+1)+(z+dz+1)*SectionHalo.side+(y+dy+1)*SectionHalo.layer] = centerCells?[index] ?? lookup[Int(source.indices[index])]
                     } } }
                 }
             }
             if palette.allSatisfy({ blocks[Int($0)].contained && occludes[Int($0)] }) {
                 var covered = true
-                for a in 1...16 { for b in 1...16 {
-                    for index in [a+b*18,a+b*18+17*324,a+b*324,a+17*18+b*324,a*18+b*324,17+a*18+b*324] {
+                for a in 1...ChunkLayout.side { for b in 1...ChunkLayout.side {
+                    for index in [a+b*SectionHalo.side,a+b*SectionHalo.side+(SectionHalo.side-1)*SectionHalo.layer,a+b*SectionHalo.layer,a+(SectionHalo.side-1)*SectionHalo.side+b*SectionHalo.layer,a*SectionHalo.side+b*SectionHalo.layer,(SectionHalo.side-1)+a*SectionHalo.side+b*SectionHalo.layer] {
                         if !occludes[Int(halo[index])] { covered = false; break }
                     }
                     if !covered { break }
@@ -180,7 +181,7 @@ package enum TerrainMesher {
             }
             var tints: [TintKey: UInt32] = [:]
             let savedLight = TerrainLighting.halo(column: column,neighbors: neighbors,section: sy)
-            let range = selectedRanges?[sy] ?? 0..<4096
+            let range = selectedRanges?[sy] ?? 0..<ChunkLayout.cells
             for start in stride(from: range.lowerBound,to: range.upperBound,by: 256) {
                 try check()
                 let batch = start..<min(start+256,range.upperBound)
@@ -189,26 +190,26 @@ package enum TerrainMesher {
                     let id = sectionCells[index]
                     let fluid = fluidKinds[Int(id)]
                     if air[Int(id)] && fluid == 0 { continue }
-                    let x = index & 15, z = (index>>4)&15, y = sy*16+(index>>8)
-                    let center = x+1+(z+1)*18+((index>>8)+1)*324
-                    let point = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
+                    let x = index & ChunkLayout.localMask, z = (index>>ChunkLayout.coordinateBits)&ChunkLayout.localMask, y = sy*ChunkLayout.side+(index>>(ChunkLayout.coordinateBits*2))
+                    let center = x+1+(z+1)*SectionHalo.side+((index>>(ChunkLayout.coordinateBits*2))+1)*SectionHalo.layer
+                    let point = BlockPosition(x: column.address.x*ChunkLayout.side+x,y: y,z: column.address.z*ChunkLayout.side+z)
                     if let selectedCells,!selectedCells.contains(point) { continue }
                     if contained[Int(id)],
                        fullFaces[Int(halo[center-1])] & 2 != 0,
                        fullFaces[Int(halo[center+1])] & 1 != 0,
-                       fullFaces[Int(halo[center-324])] & 8 != 0,
-                       fullFaces[Int(halo[center+324])] & 4 != 0,
-                       fullFaces[Int(halo[center-18])] & 32 != 0,
-                       fullFaces[Int(halo[center+18])] & 16 != 0 { continue }
+                       fullFaces[Int(halo[center-SectionHalo.layer])] & 8 != 0,
+                       fullFaces[Int(halo[center+SectionHalo.layer])] & 4 != 0,
+                       fullFaces[Int(halo[center-SectionHalo.side])] & 32 != 0,
+                       fullFaces[Int(halo[center+SectionHalo.side])] & 16 != 0 { continue }
                     let block = blocks[Int(id)]
                     func tinted(_ color: UInt32,kind: Int?) -> UInt32 {
                         guard materials.biomes != nil,let kind else { return color }
-                        let key = TintKey(kind: kind,cell: x+z*16+(y & 12)*64,color: color)
+                        let key = TintKey(kind: kind,cell: x+z*ChunkLayout.side+(y & 12)*64,color: color)
                         if let cached = tints[key] { return cached }
                         let value = BiomeBlend.tint(kind: kind,at: point,column: column,neighbors: neighbors,colors: materials.biomes,otherwise: color)
                         tints[key] = value; return value
                     }
-                    let position = UInt32(x) | UInt32(y+2048)<<8 | UInt32(z)<<24
+                    let position = RenderPackPosition(UInt32(x),Int32(y),UInt32(z))
                     func light(_ face: Int,boundary: Bool = true,corners: SIMD4<UInt8> = SIMD4(0,1,2,3)) -> UInt32? {
                         TerrainLighting.packed(face: face,center: center,light: savedLight,halo: halo,solid: occludes,boundary: boundary,corners: corners)
                     }
@@ -223,7 +224,7 @@ package enum TerrainMesher {
                         guard !covered.contains(coverage) else { return }
                         if quad.shape == 0,coverage == .full,!covered.isEmpty {
                             for shape in TerrainFaceClip.remaining(covered,face: face) {
-                                opaque.append(TerrainQuad(position: quad.position,surface: quad.surface ^ (1<<22),tint: quad.tint,shape: shape,light: quad.savedLight))
+                                opaque.append(TerrainQuad(position: quad.position,surface: quad.surface ^ (RenderTerrainBackFace),tint: quad.tint,shape: shape,light: quad.savedLight))
                             }
                         } else { opaque.append(quad.reversed) }
                     }
@@ -240,7 +241,7 @@ package enum TerrainMesher {
                             let material = fluidMaterials[fluid-1]!,shape = FluidSurface.shape(at: center,kind: fluid,halo: halo,kinds: fluidKinds,heights: fluidHeights,solid: occludes)
                             let tint = tinted(material.tint,kind: fluidTintKinds[fluid-1])
                             for face in 0..<6 where faces & (1 << face) != 0 {
-                                let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | (fluid == 1 ? 2<<19 : 0),tint: tint,shape: shape,light: light(face))
+                                let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<RenderTerrainFaceShift | (fluid == 1 ? 2<<RenderTerrainKindShift : 0),tint: tint,shape: shape,light: light(face))
                                 if fluid == 1 { translucent.append(quad) } else { opaque.append(quad) }
                             }
                         }
@@ -251,15 +252,15 @@ package enum TerrainMesher {
                     }
                     if let material = block.fallback {
                         if material.isCross {
-                            for face in 6...7 { for reverse in [UInt32(0),1<<22] {
-                                opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<16 | 3<<19 | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0,light: light(face)))
+                            for face in 6...7 { for reverse in [UInt32(0),RenderTerrainBackFace] {
+                                opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<RenderTerrainFaceShift | 3<<RenderTerrainKindShift | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0,light: light(face)))
                             } }
                             continue
                         }
-                        let shape: UInt32 = block.water && !blocks[Int(halo[center+324])].water ? 1 : 0
+                        let shape: UInt32 = block.water && !blocks[Int(halo[center+SectionHalo.layer])].water ? 1 : 0
                         for face in 0..<6 where !hidden(face,.full) {
                             let tint = material.faces[face] == grassLayer ? MaterialLibrary.grassTint : material.tint
-                            let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | block.kind<<19 | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape,light: light(face))
+                            let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<RenderTerrainFaceShift | block.kind<<RenderTerrainKindShift | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape,light: light(face))
                             if block.kind == 2 { translucent.append(quad) }
                             else {
                                 opaque.append(quad)
@@ -267,14 +268,14 @@ package enum TerrainMesher {
                             }
                         }
                     } else {
-                        let seed = seed(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
+                        let seed = seed(x: column.address.x*ChunkLayout.side+x,y: y,z: column.address.z*ChunkLayout.side+z)
                         for (part,group) in block.groups.enumerated() {
                             let model = group.choose(seed &+ UInt64(part) &* 0x9e3779b97f4a7c15)
                             for face in model.faces {
                                 if let side = face.cull, hidden(side,face.coverage) { continue }
                                 let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction,corners: face.ambientCorners) : 0
                                 let kind = face.translucent ? 2 | RenderPreserveTextureAlpha : block.kind
-                                let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<16 | kind<<19 | lighting,
+                                let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<RenderTerrainFaceShift | kind<<RenderTerrainKindShift | lighting,
                                     tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape,
                                     light: light(face.direction,boundary: face.cull != nil,corners: face.ambientCorners))
                                 if face.overlay { overlays.append(quad) }
@@ -298,8 +299,8 @@ package enum TerrainMesher {
         var minimumY = Int.max, maximumY = Int.min
         for quads in [mergedOpaque,mergedTranslucent,mergedOverlays] { for (index,quad) in quads.enumerated() {
             if index & 4095 == 0 { try check() }
-            let y = Int(quad.position >> 8 & 65535)-2048,face = quad.surface >> 16 & 7
-            let height = quad.shape & 0x80000000 != 0 && (face < 2 || face > 3) ? Int(quad.shape >> 4 & 15)+1 : 1
+            let y = Int(RenderPositionY(quad.position)),face = quad.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask
+            let height = quad.shape & RenderMergedShape != 0 && (face < 2 || face > 3) ? Int(quad.shape >> RenderMergedExtentBits & RenderMergedExtentMask)+1 : 1
             minimumY = min(minimumY,y); maximumY = max(maximumY,y+height)
         } }
         if minimumY == Int.max { minimumY = 0; maximumY = 1 }

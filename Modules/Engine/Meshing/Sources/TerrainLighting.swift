@@ -1,12 +1,13 @@
+import Minecraft
 import Assets
 import WorldModel
 
 package enum TerrainLighting {
-    private static let normals = [-1, 1, -324, 324, -18, 18]
+    private static let normals = SectionHalo.neighbors
     private static let samples: [[SIMD3<Int>]] = (0..<6).map { face in
         let axis = face / 2
         let tangents = axis == 0 ? [1, 2] : axis == 1 ? [0, 2] : [0, 1]
-        let strides = [1, 324, 18]
+        let strides = SectionHalo.strides
         return ModelGeometry.points(face, lo: .zero, hi: SIMD3(repeating: 1)).map { point in
             let a = strides[tangents[0]] * (point[tangents[0]] == 0 ? -1 : 1)
             let b = strides[tangents[1]] * (point[tangents[1]] == 0 ? -1 : 1)
@@ -16,14 +17,14 @@ package enum TerrainLighting {
 
     package static func halo(column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], section: Int) -> [UInt16] {
         guard column.light != nil || neighbors.values.contains(where: { $0.light != nil }) else { return [] }
-        var values = [UInt16](repeating: 0, count: 18 * 18 * 18)
-        for y in -1...16 {
-            for z in -1...16 {
-                for x in -1...16 {
-                    let address = column.address.offset(x < 0 ? -1 : x > 15 ? 1 : 0, z < 0 ? -1 : z > 15 ? 1 : 0)
+        var values = [UInt16](repeating: 0, count: SectionHalo.cells)
+        for y in (-SectionHalo.border)...ChunkLayout.side {
+            for z in (-SectionHalo.border)...ChunkLayout.side {
+                for x in (-SectionHalo.border)...ChunkLayout.side {
+                    let address = column.address.offset(x < 0 ? -1 : x > ChunkLayout.localMask ? 1 : 0, z < 0 ? -1 : z > ChunkLayout.localMask ? 1 : 0)
                     let source = address == column.address ? column : neighbors[address]
-                    if let value = source?.savedLight(x: x, y: section * 16 + y, z: z) {
-                        values[x + 1 + (z + 1) * 18 + (y + 1) * 324] = UInt16(value) | 256
+                    if let value = source?.savedLight(x: x, y: section * ChunkLayout.side + y, z: z) {
+                        values[x + SectionHalo.border + (z + SectionHalo.border) * SectionHalo.side + (y + SectionHalo.border) * SectionHalo.layer] = UInt16(value) | 256
                     }
                 }
             }

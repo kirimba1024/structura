@@ -1,10 +1,11 @@
+import Minecraft
 import Foundation
 
 extension BlockPosition {
-    package var column: ColumnAddress { ColumnAddress(x: floorDiv(x,16),z: floorDiv(z,16)) }
-    package var section: Int { floorDiv(y,16) }
+    package var column: ColumnAddress { ColumnAddress(x: floorDiv(x,ChunkLayout.side),z: floorDiv(z,ChunkLayout.side)) }
+    package var section: Int { floorDiv(y,ChunkLayout.side) }
     package var vector: SIMD3<Double> { SIMD3(Double(x),Double(y),Double(z)) }
-    package var index: Int { (x & 15)+(z & 15)*16+(y & 15)*256 }
+    package var index: Int { (x & ChunkLayout.localMask)+(z & ChunkLayout.localMask)*ChunkLayout.side+(y & ChunkLayout.localMask)*ChunkLayout.layer }
 }
 
 package struct BlockSelection: Equatable, Codable, Sendable {

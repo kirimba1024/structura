@@ -1,6 +1,9 @@
 import TestSupport
 import Voxel
 import Meshing
+import Rendering
+import AppKit
+import simd
 import WorldModel
 import Assets
 @testable import WorldModel
@@ -41,6 +44,49 @@ import XCTest
         session.showPlayer(player); await session.waitForPlayerGeometry()
         XCTAssertEqual(session.scenePlayer.displayed?.id,player.id)
         await session.shutdown()
+    }
+
+    func testDisplayedPlayerDoesNotStealTheSelectionGizmoOrIsolateTarget() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.exportMaterials = try TestResources.java1211Materials()
+        let data: NBT = .compound(["Pos":.list(type: 6,[.double(-4),.double(1),.double(-4)])])
+        let player = PlayerData(id: "display-only",name: "Displayed Player",file: fixture.root.appendingPathComponent("player.dat"),world: fixture.root,
+            nested: false,root: data,player: data,digest: Data(),dataVersion: 3955)
+        session.showPlayer(player); await session.waitForPlayerGeometry()
+        XCTAssertNotNil(session.scenePlayer.entity); XCTAssertNil(session.scenePlayer.selectedEntity)
+        session.choosePointerTool(.select)
+        session.input.active = true; session.input.prefersLook = false
+        let viewport = MetalViewport(session: session); viewport.frame = CGRect(x: 0,y: 0,width: 1040,height: 650)
+        let camera = CameraSnapshot(position: SIMD3(10,10,-20),forward: simd_normalize(SIMD3<Float>(-6,-7,25)),aspect: 1040/650,inputAt: nil)
+        editing.select(BlockSelection(.zero,.init(x: 4,y: 3,z: 4)))
+        await editing.waitForSelection()
+        XCTAssertTrue(session.cursorMode)
+        XCTAssertEqual(editing.brushModel.pointerTool,.select)
+        XCTAssertNotNil(editing.selection)
+        viewport.layoutSubtreeIfNeeded()
+        XCTAssertEqual(viewport.gizmo.bounds,viewport.bounds)
+        viewport.updateGizmo(camera: camera)
+        let selection = try XCTUnwrap(editing.selection)
+        XCTAssertEqual(viewport.gizmo.bodyBox,OutlineBox(selection))
+        XCTAssertEqual(viewport.gizmo.projection?.center,selection.lower.vector+GridRotation.identity.pivot(size: selection.dimensions))
+        XCTAssertNil(viewport.gizmo.projection?.look)
+        let creature = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+        editing.select(creature); await editing.waitForSelection()
+        viewport.updateGizmo(camera: camera)
+        XCTAssertEqual(viewport.gizmo.projection?.rings.first?.plane.center,creature.position)
+        XCTAssertEqual(session.entityTransform.pose(in: session)?.position,creature.position)
+        session.scenePlayer.selectDisplayed(editing: editing)
+        viewport.updateGizmo(camera: camera)
+        XCTAssertEqual(viewport.gizmo.projection?.rings.first?.plane.center,session.scenePlayer.entity?.position)
+        session.scenePlayer.clear(); editing.clear()
+        viewport.updateGizmo(camera: camera)
+        XCTAssertNil(viewport.gizmo.projection)
+        XCTAssertNil(session.scenePlayer.selectedEntity)
+        XCTAssertNotNil(session.scenePlayer.entity)
+        XCTAssertFalse(session.canIsolateSelection)
+        _ = viewport.cancelTransientInteraction(); await session.shutdown()
     }
 
     func testSceneModelAcceptsTheLimitAndRejectsTheNextFace() throws {

@@ -46,7 +46,7 @@ struct ToolWorkspace: View {
             }
             if section == .structure {
                 GeometryReader { geometry in
-                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsExpansion: false)
+                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-ProjectionPanel.defaultPreviewHeight)),allowsExpansion: false)
                 }
             } else if section == .search {
                 GeometryReader { geometry in

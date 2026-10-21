@@ -93,7 +93,7 @@ import CoreText
             let expected = isolated ? common.subtracting(["Properties"]).union(["Show world"]) : common
             XCTAssertTrue(expected.isSubset(of: Set(frames.keys)))
             if expanded {
-                XCTAssertEqual(frames.count,15)
+                XCTAssertEqual(frames.count,14)
                 for title in ["Edit NBT","Export structure","Export 3D model","Delete selection","Paste · ⌘V","Edit copy"] { XCTAssertNotNil(frames[title],title) }
             } else {
                 XCTAssertEqual(Set(frames.keys),expected)
@@ -219,7 +219,7 @@ import CoreText
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
         editing.select(entity)
         let size = CGSize(width: 320,height: 650)
-        for page in [InspectorPage.model,.info,.position] {
+        for page in [InspectorPage.model,.textures,.info,.position] {
             let result = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),size: size,name: "horse-inspector-"+page.title)
             XCTAssertEqual(result,size)
         }
@@ -231,6 +231,56 @@ import CoreText
         })
         await session.shutdown()
     }
+    func testDisabledButtonTextKeepsItsResolvedReadableColor() async throws {
+        for enabled in [false,true] {
+            let view = Button("Save world") {}.disabled(!enabled).frame(width: 160,height: 40).background(Appearance.paper)
+            _ = try await loadedLayout(view,size: CGSize(width: 160,height: 40),name: enabled ? "save-enabled-ink" : "save-disabled-ink",inspect: { host in
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds,to: bitmap)
+                let expected = try XCTUnwrap(NSColor(enabled ? Appearance.ink : Appearance.secondaryInk).usingColorSpace(.sRGB))
+                var count = 0
+                for y in 0..<bitmap.pixelsHigh { for x in 0..<bitmap.pixelsWide {
+                    guard let pixel = bitmap.colorAt(x: x,y: y)?.usingColorSpace(.sRGB) else { continue }
+                    if abs(pixel.redComponent-expected.redComponent) < 0.03 && abs(pixel.greenComponent-expected.greenComponent) < 0.03 && abs(pixel.blueComponent-expected.blueComponent) < 0.03 { count += 1 }
+                } }
+                XCTAssertGreaterThan(count,20)
+            })
+        }
+    }
+
+    func testCompactIdentityKeepsActionsAndPaddingIndependentOfDescriptionLength() async throws {
+        var prior: [String:CGRect]?
+        for long in [false,true] {
+            let title = long ? String(repeating: "Long resource name ",count: 12) : "Chest"
+            let identity = SelectionIdentity(title: title,kind: "Block",detail: String(repeating: "A description. ",count: long ? 200 : 1))
+            let content = VStack(spacing: Appearance.grid*2) {
+                HStack(spacing: Appearance.grid) {
+                    IconActionButton("move.3d",label: "Move",title: "Move",detail: "Move this object") {}
+                    IconActionButton("doc.on.doc",label: "Copy",title: "Copy",detail: "Copy this object") {}
+                }
+                ObjectIdentityHeader(identity: identity,compact: true)
+                HStack { Text("3D"); Text("Textures"); Spacer(minLength: 0) }.frame(height: Appearance.controlHeight)
+            }.padding(Appearance.panelPadding).frame(width: Appearance.panelWidth,height: 140,alignment: .top).hoverHints()
+            _ = try await loadedLayout(content,size: CGSize(width: 320,height: 140),name: long ? "identity-long-stable" : "identity-short-stable",inspect: { host in
+                var frames: [String:CGRect] = [:]
+                @MainActor func visit(_ view: NSView) {
+                    if let hint = view as? HoverHintTarget,let help = hint.accessibilityHelp() {
+                        let frame = view.convert(view.bounds,to: host)
+                        XCTAssertGreaterThanOrEqual(frame.minX,Appearance.panelPadding-0.5)
+                        XCTAssertLessThanOrEqual(frame.maxX,Appearance.panelWidth-Appearance.panelPadding+0.5)
+                        let key = help.hasPrefix(title+" · ") ? "Identity" : String(help.split(separator: "\n").first ?? "")
+                        frames[key] = frame
+                    }
+                    for child in view.subviews { visit(child) }
+                }
+                visit(host)
+                XCTAssertEqual(frames["Identity"]?.height,Appearance.controlHeight)
+                XCTAssertNotNil(frames["Move"]); XCTAssertNotNil(frames["Copy"])
+                if let prior { XCTAssertEqual(frames,prior) } else { prior = frames }
+            })
+        }
+    }
+
     func testQuickHoverHintsCoverDisabledIconsAndCancelWhenThePointerLeaves() async throws {
         let presenter = HoverHintPresenter()
         let host = NSHostingView(rootView: HStack(spacing: 4) {

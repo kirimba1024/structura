@@ -1,3 +1,4 @@
+import RenderStyle
 import Voxel
 import Minecraft
 import Formats
@@ -107,7 +108,7 @@ package struct ObjectMesher {
                 let motion = EntityPartMotion(pivot: point(SIMD3(native.pivot.x,native.pivot.y,native.pivot.z))+position,
                     axis: SIMD3(c*x-s*z,-native.axis.y,s*x+c*z),amplitude: native.axis.w)
                 if let index = motionIndices[motion] { return index }
-                guard motion.valid,motions.count < 4096 else { return 0 }
+                guard motion.valid,motions.count < Int(RenderMotionLimit) else { return 0 }
                 motions.append(motion); let index = UInt32(motions.count); motionIndices[motion] = index
                 return index
             }

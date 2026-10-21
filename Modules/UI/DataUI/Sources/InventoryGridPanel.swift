@@ -123,10 +123,8 @@ package struct InventoryGridPanel: View {
                 Text("Quantity").font(Appearance.note)
                 TextField("Count", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
                     width: 60
-                ).onSubmit { acceptInput() }
-                ForEach([1, 16, 64], id: \.self) { amount in
-                    Button(String(amount)) { editor.count = amount }.hoverHint("Set quantity to \(amount)")
-                }
+                ).onSubmit { acceptInput() }.accessibilityLabel("Quantity")
+
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(!ready)
             HStack(spacing: 4) {
                 Button(entries[editor.selected] == nil ? "Add item" : "Update item") { acceptInput() }

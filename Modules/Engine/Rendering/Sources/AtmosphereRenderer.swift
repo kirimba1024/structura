@@ -1,3 +1,4 @@
+import RenderStyle
 import Assets
 import Foundation
 import Meshing
@@ -116,13 +117,13 @@ final class AtmosphereRenderer: @unchecked Sendable {
         }
         self.stars = stars
         starCount = starVertices.count
-        uniforms = try (0..<3).map { _ in
+        uniforms = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: MemoryLayout<AtmosphereUniforms>.stride, options: .storageModeShared) else {
                 throw WorldError.invalid("Metal sky uniforms allocation failed")
             }
             return buffer
         }
-        lightmaps = try (0..<3).map { _ in
+        lightmaps = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: 256 * 16, options: .storageModeShared) else {
                 throw WorldError.invalid("Metal lightmap allocation failed")
             }

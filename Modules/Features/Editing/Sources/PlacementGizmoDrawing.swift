@@ -46,21 +46,20 @@ extension PlacementGizmo {
 
     private func drawQuarterTurns(_ projection: GizmoProjection) {
         for turn in quarterTurns {
-            let selected = hoveredTurn == turn,color = NSColor(Appearance.sceneAxes[turn.axis.index])
-            NSColor.black.withAlphaComponent(selected ? 0.95 : 0.75).setFill()
-            let background = NSBezierPath(roundedRect: turn.rect,xRadius: 4,yRadius: 4); background.fill()
+            let selected = hoveredTurn == turn,color = selected ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[turn.axis.index])
+            NSColor(calibratedWhite: selected ? 0.2 : 0.08,alpha: 1).setFill()
+            let background = NSBezierPath(rect: turn.rect.insetBy(dx: 0.5,dy: 0.5)); background.fill()
             color.setStroke(); background.lineWidth = selected ? 2 : 1; background.stroke()
-            let center = turn.point,radius: CGFloat = 7,path = NSBezierPath()
-            let sign = turn.counterclockwise ? 1.0 : -1.0
-            var points: [CGPoint] = []
-            for i in 0...20 {
-                let angle = (Double.pi*0.2+Double(i)/20*Double.pi*1.5)*sign
-                points.append(CGPoint(x: center.x+cos(angle)*radius,y: center.y+sin(angle)*radius))
+            drawLabel(turn.quarters > 0 ? "+" : "−",at: turn.point,color: color,size: 16)
+            if turn.quarters > 0 {
+                let rect = CGRect(x: turn.rect.minX-GizmoMetrics.axisLabelWidth,y: turn.rect.minY,width: GizmoMetrics.axisLabelWidth,height: turn.rect.height)
+                NSColor(calibratedWhite: 0.08,alpha: 1).setFill(); NSBezierPath(rect: rect).fill()
+                drawLabel(turn.axis.rawValue.uppercased(),at: CGPoint(x: rect.midX,y: rect.midY),color: color)
             }
-            path.move(to: points[0]); for point in points.dropFirst() { path.line(to: point) }
-            color.setStroke(); path.lineWidth = 2; path.stroke()
-            drawArrow(at: points[20],from: points[17],color: color)
-            if turn.counterclockwise { drawLabel(turn.axis.rawValue.uppercased(),at: CGPoint(x: turn.rect.minX-7,y: center.y),color: color) }
+        }
+        if let rect = rotationTitleRect {
+            NSColor(calibratedWhite: 0.08,alpha: 1).setFill(); NSBezierPath(rect: rect).fill()
+            drawLabel("Rotate",at: CGPoint(x: rect.midX,y: rect.midY),color: .white)
         }
         guard let turn = hoveredTurn,let box = bodyBox else { return }
         let pivot = projection.center,path = NSBezierPath()
@@ -81,22 +80,30 @@ extension PlacementGizmo {
             if let a = projection.project(rotated(a)),let b = projection.project(rotated(b)) { path.move(to: a); path.line(to: b) }
         } } }
         NSColor.white.withAlphaComponent(0.9).setStroke(); path.lineWidth = 1.5; path.setLineDash([5,3],count: 2,phase: 0); path.stroke()
-        drawReadout(turn.axis.rawValue.uppercased()+(turn.counterclockwise ? " · Turn ↺" : " · Turn ↻"),at: turn.point,color: NSColor(Appearance.sceneAxes[turn.axis.index]))
+        drawReadout(turn.axis.rawValue.uppercased()+(turn.quarters > 0 ? " · +90°" : " · −90°"),at: turn.point,color: NSColor(Appearance.sceneAxes[turn.axis.index]))
     }
 
     private func drawLook(_ projection: GizmoProjection) {
         guard let look = projection.look else { return }
-        let end: CGPoint
-        if let drag = lookDrag {
-            end = projection.project(look.origin+EntityLook.direction(yaw: drag.angles.x,pitch: drag.angles.y)*simd_length(look.end-look.origin)) ?? look.point
-        } else { end = look.point }
-        let path = NSBezierPath(); path.move(to: look.anchor); path.line(to: end)
-        NSColor.black.withAlphaComponent(0.8).setStroke(); path.lineWidth = 5; path.stroke()
-        NSColor.white.setStroke(); path.lineWidth = 2; path.stroke()
-        let rect = CGRect(x: end.x-6,y: end.y-6,width: 12,height: 12)
-        NSColor.black.setFill(); NSBezierPath(ovalIn: rect.insetBy(dx: -2,dy: -2)).fill()
-        (lookHovered || lookDrag != nil ? NSColor.systemYellow : NSColor.white).setStroke(); NSBezierPath(ovalIn: rect).stroke()
-        if lookHovered || lookDrag != nil { drawReadout(lookDrag.map { String(format: "Head tilt %.1f°",$0.angles.y) } ?? "Head tilt",at: end,color: .white) }
+        let active = lookHovered || lookDrag != nil
+        let color: NSColor = active ? .systemYellow : .white
+        let rect = look.rect
+        let edge = CGPoint(x: look.anchor.x < rect.midX ? rect.minX : rect.maxX,y: rect.midY)
+        let leader = NSBezierPath(); leader.move(to: look.anchor); leader.line(to: edge)
+        NSColor.black.setStroke(); leader.lineWidth = 3; leader.stroke()
+        NSColor.white.setStroke(); leader.lineWidth = 1; leader.stroke()
+        NSColor(calibratedWhite: 0.08,alpha: 1).setFill(); NSBezierPath(rect: rect).fill()
+        color.setStroke(); NSBezierPath(rect: rect.insetBy(dx: 0.5,dy: 0.5)).stroke()
+        let text = lookDrag.map { String(format: "Head %.0f°",$0.angles.y) } ?? "Head tilt"
+        let attributes: [NSAttributedString.Key:Any] = [.font:NSFont.monospacedSystemFont(ofSize: 11,weight: .medium),.foregroundColor:color]
+        let size = (text as NSString).size(withAttributes: attributes)
+        (text as NSString).draw(at: CGPoint(x: rect.minX+22,y: rect.midY-size.height/2),withAttributes: attributes)
+        let x = rect.minX+11,top = rect.maxY-6,bottom = rect.minY+6
+        let icon = NSBezierPath()
+        icon.move(to: CGPoint(x: x-3,y: top-3)); icon.line(to: CGPoint(x: x,y: top)); icon.line(to: CGPoint(x: x+3,y: top-3))
+        icon.move(to: CGPoint(x: x,y: top)); icon.line(to: CGPoint(x: x,y: bottom))
+        icon.move(to: CGPoint(x: x-3,y: bottom+3)); icon.line(to: CGPoint(x: x,y: bottom)); icon.line(to: CGPoint(x: x+3,y: bottom+3))
+        color.setStroke(); icon.lineWidth = 1.5; icon.stroke()
     }
 
     private func drawArrow(at end: CGPoint,from start: CGPoint,color: NSColor) {
@@ -180,8 +187,8 @@ extension PlacementGizmo {
         (text as NSString).draw(at: CGPoint(x: x+6,y: y+4),withAttributes: attributes)
     }
 
-    private func drawLabel(_ text: String,at point: CGPoint,color: NSColor) {
-        let font = NSFont.monospacedSystemFont(ofSize: 10,weight: .medium)
+    private func drawLabel(_ text: String,at point: CGPoint,color: NSColor,size: CGFloat = 10) {
+        let font = NSFont.monospacedSystemFont(ofSize: size,weight: .medium)
         let size = (text as NSString).size(withAttributes: [.font:font])
         let origin = CGPoint(x: point.x-size.width/2,y: point.y-size.height/2)
         (text as NSString).draw(at: origin,withAttributes: [.font:font,.foregroundColor:color,.strokeColor:NSColor.black,.strokeWidth: -3])
@@ -189,11 +196,22 @@ extension PlacementGizmo {
 
     private func drawHandles() {
         for handle in handles {
-            let color = NSColor(Appearance.sceneAxes[handle.axis])
-            let path = NSBezierPath(); path.move(to: handle.start); path.line(to: handle.end)
-            NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 6; path.stroke()
-            color.setStroke(); path.lineWidth = 3; path.stroke()
-            drawArrow(at: handle.end,from: handle.start,color: color)
+            let active = hoveredHandle && hoveredAxis == handle.axis
+            let color = active ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[handle.axis])
+            let dx = handle.end.x-handle.start.x,dy = handle.end.y-handle.start.y,length = hypot(dx,dy)
+            guard length > GizmoMetrics.arrowHeadLength else { continue }
+            let ux = dx/length,uy = dy/length
+            func point(_ along: CGFloat,_ across: CGFloat) -> CGPoint {
+                CGPoint(x: handle.start.x+ux*along-uy*across,y: handle.start.y+uy*along+ux*across)
+            }
+            let neck = length-GizmoMetrics.arrowHeadLength,shaft = GizmoMetrics.shaftWidth/2,head = GizmoMetrics.arrowHeadWidth/2
+            let arrow = NSBezierPath()
+            arrow.move(to: point(0,-shaft)); arrow.line(to: point(neck,-shaft)); arrow.line(to: point(neck,-head))
+            arrow.line(to: handle.end); arrow.line(to: point(neck,head)); arrow.line(to: point(neck,shaft)); arrow.line(to: point(0,shaft)); arrow.close()
+            color.setFill(); arrow.fill()
+            NSColor(calibratedWhite: 0.08,alpha: 1).setStroke(); arrow.lineWidth = GizmoMetrics.outlineWidth; arrow.stroke()
+            let bevel = NSBezierPath(); bevel.move(to: point(neck,0)); bevel.line(to: handle.end); bevel.line(to: point(neck,head)); bevel.close()
+            NSColor.white.withAlphaComponent(0.3).setFill(); bevel.fill()
         }
     }
 }

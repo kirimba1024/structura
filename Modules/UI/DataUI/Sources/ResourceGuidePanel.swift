@@ -39,7 +39,6 @@ package struct ResourceReference: View {
     private struct Request: Equatable {
         let id: String
         let entity: WorldEntity?
-        let gallery: Bool
         let materials: Data?
     }
     private struct DetailsRequest: Equatable {
@@ -52,20 +51,17 @@ package struct ResourceReference: View {
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
             HStack(spacing: 12) {
-                if let image = preview.frames.first {
-                    CatalogThumbnail(image: image,name: entry.name).frame(width: embedded ? 128 : 96,height: embedded ? 128 : 96).padding(4).background(Appearance.highlight)
-                }
+                CatalogThumbnail(image: preview.frames.first,name: entry.name).frame(width: embedded ? 128 : 96,height: embedded ? 128 : 96).padding(4).background(Appearance.highlight)
                 if !embedded { VStack(alignment: .leading,spacing: 4) {
                     Text(entry.name).font(Appearance.body)
                     Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 } }
             }.frame(maxWidth: .infinity,alignment: embedded ? .center : .leading)
-            if !preview.frames.isEmpty {
-                Button { gallery.toggle() } label: { Label(gallery ? "Hide other sides" : "Other sides",systemImage: "square.stack.3d.up") }.font(Appearance.note)
+            Group {
+                Button { gallery.toggle() } label: { Label("Textures",systemImage: "square.grid.2x2") }.font(Appearance.note)
+                    .buttonStyle(PixelButtonStyle(expands: true,selected: gallery)).disabled(materials == nil)
                 if gallery {
-                    HStack(spacing: 8) { ForEach(Array(preview.frames.dropFirst().enumerated()),id: \.offset) { _,image in
-                        CatalogThumbnail(image: image,name: entry.name).frame(width: 56,height: 56).background(Appearance.highlight)
-                    } }
+                    ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
                 }
             }
             if let entity { ResourceEntityFacts(entity: entity) }
@@ -75,8 +71,8 @@ package struct ResourceReference: View {
                 .hoverHint("Resource ID\nUse this exact identifier in commands, resource packs and saved data.")
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
-            .task(id: Request(id: entry.id,entity: entity,gallery: gallery,materials: materials?.fingerprint)) {
-                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: gallery ? 4 : 1,entity: entity)
+            .task(id: Request(id: entry.id,entity: entity,materials: materials?.fingerprint)) {
+                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: 1,entity: entity)
             }
             .task(id: DetailsRequest(id: entry.id,materials: materials?.fingerprint)) {
                 if detailsFor != entry.id { recipes = []; drops = []; recipeError = ""; detailsFor = entry.id }

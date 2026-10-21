@@ -2,10 +2,10 @@ import Foundation
 
 package enum TextureMipmaps {
     package static func build(_ pixels: [UInt8]) -> [[UInt8]] {
-        precondition(pixels.count == 1024)
+        precondition(pixels.count == TexturePixels.byteCount)
         let cutout = stride(from: 3,to: pixels.count,by: 4).allSatisfy { pixels[$0] == 0 || pixels[$0] == 255 }
-        let coverage = Double(stride(from: 3,to: pixels.count,by: 4).filter { pixels[$0] >= 128 }.count)/256
-        var result = [pixels], width = 16
+        let coverage = Double(stride(from: 3,to: pixels.count,by: 4).filter { pixels[$0] >= 128 }.count)/Double(TexturePixels.pixelCount)
+        var result = [pixels], width = TexturePixels.side
         func linear(_ c: UInt8) -> Double { let x = Double(c)/255; return x <= 0.04045 ? x/12.92 : pow((x+0.055)/1.055,2.4) }
         func encode(_ x: Double) -> UInt8 {
             UInt8(min(255,max(0,((x <= 0.0031308 ? x*12.92 : 1.055*pow(x,1/2.4)-0.055)*255).rounded())))

@@ -1,0 +1,34 @@
+import Assets
+import Formats
+import Minecraft
+import WorldModel
+
+package enum ResourceTextureNames {
+    package static func block(_ state: BlockState, materials: MaterialLibrary) -> Set<String> {
+        let resolved: BlockState
+        if let definition = try? BlockCatalog.shared.get().blocks[state.name] {
+            resolved = BlockState(name: state.name,properties: definition.defaults.merging(state.properties) { _,explicit in explicit })
+        } else { resolved = state }
+        let faces = materials.models?.groups(for: resolved)?.flatMap { $0.choices.flatMap { $0.model.faces } } ?? []
+        let layers = faces.isEmpty ? materials.material(resolved).faces.map(Int.init) : faces.map { Int($0.texture) }
+        var names = Set(layers.compactMap { layer -> String? in
+            guard materials.textures.indices.contains(layer), materials.textures[layer].name != "missing" else { return nil }
+            let id = ResourceIdentifier(materials.textures[layer].name)
+            return id.namespace + ":block/" + id.path
+        })
+        if let objects = materials.objects, let faces = objects.blocks[state.name.minecraftPath]?[objects.key(resolved)] {
+            names.formUnion(faces.map(\.texture))
+        }
+        return names
+    }
+
+    package static func entity(_ entity: WorldEntity, materials: MaterialLibrary) -> Set<String> {
+        if entity.id == "minecraft:item" { return item(entity.referenceIdentifier,materials: materials) }
+        guard let models = materials.objects, let appearance = EntityAppearance(entity, models: models) else { return [] }
+        return [appearance.texture]
+    }
+
+    package static func item(_ identifier: String, materials: MaterialLibrary) -> Set<String> {
+        Set(materials.objects?.itemTextures[identifier] ?? [])
+    }
+}

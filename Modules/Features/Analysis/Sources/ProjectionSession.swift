@@ -71,7 +71,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     @Published  package private(set) var model: SelectionModel?
     @Published  package private(set) var composition: SelectionComposition?
     @Published  package private(set) var modelRevision = 0
-    @Published  package private(set) var status = "Select an area to see it from six sides."
+    @Published  package private(set) var status = "Select an area to inspect it."
 
     package func modelFailed(_ error: Error,revision: Int) {
         guard modelRevision == revision else { return }
@@ -104,7 +104,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         self.document = document
         self.persist = persist
         shown = settings.shown
-        mode = settings.mode
+        mode = .model
         layers = settings.layers
         coloring = settings.coloring
     }

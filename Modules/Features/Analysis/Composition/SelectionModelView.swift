@@ -35,7 +35,7 @@ import SwiftUI
         wantsLayer = true
         layer?.addSublayer(metalLayer)
         metalLayer.device = session.device; metalLayer.pixelFormat = .bgra8Unorm_srgb
-        metalLayer.framebufferOnly = true; metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
+        metalLayer.framebufferOnly = true; metalLayer.maximumDrawableCount = RenderingResources.frameSlots; metalLayer.isOpaque = true
         toolTip = "Pinch or scroll to zoom · drag to turn · release to resume rotation"
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:projections:)") }

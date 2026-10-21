@@ -16,12 +16,52 @@ STRUCTURA_CONSTANT unsigned int RenderSavedLighting = 1u << 7;
 STRUCTURA_CONSTANT unsigned int RenderMaterialKindMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreserveTextureAlpha = 4u;
 STRUCTURA_CONSTANT unsigned int RenderFaceClipFlag = 0x20000000u;
+STRUCTURA_CONSTANT unsigned int RenderPositionLocalBits = 8u;
+STRUCTURA_CONSTANT unsigned int RenderPositionYBits = 16u;
+STRUCTURA_CONSTANT unsigned int RenderPositionYShift = RenderPositionLocalBits;
+STRUCTURA_CONSTANT unsigned int RenderPositionZShift = RenderPositionYShift + RenderPositionYBits;
+STRUCTURA_CONSTANT unsigned int RenderPositionLocalMask = (1u << RenderPositionLocalBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderPositionYMask = (1u << RenderPositionYBits) - 1u;
+STRUCTURA_CONSTANT int RenderPositionYBias = 2048;
+STRUCTURA_CONSTANT unsigned int RenderTextureBits = 16u;
+STRUCTURA_CONSTANT unsigned int RenderTextureMask = (1u << RenderTextureBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderTerrainFaceShift = RenderTextureBits;
+STRUCTURA_CONSTANT unsigned int RenderTerrainFaceBits = 3u;
+STRUCTURA_CONSTANT unsigned int RenderTerrainFaceMask = (1u << RenderTerrainFaceBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderTerrainKindShift = RenderTerrainFaceShift + RenderTerrainFaceBits;
+STRUCTURA_CONSTANT unsigned int RenderTerrainBackFace = 1u << 22;
+STRUCTURA_CONSTANT unsigned int RenderTerrainSavedLight = 1u << 31;
+STRUCTURA_CONSTANT unsigned int RenderAmbientShift = 23u;
+STRUCTURA_CONSTANT unsigned int RenderAmbientBits = 2u;
+STRUCTURA_CONSTANT unsigned int RenderAmbientMask = (1u << RenderAmbientBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderMotionLimit = 4096u;
+STRUCTURA_CONSTANT unsigned int RenderFrameSlots = 3u;
+STRUCTURA_CONSTANT unsigned int RenderEffectParticles = 64u;
+STRUCTURA_CONSTANT unsigned int RenderLightningSegments = 16u;
+STRUCTURA_CONSTANT unsigned int RenderFluidShape = 1u << 30;
+STRUCTURA_CONSTANT unsigned int RenderMergedShape = 1u << 31;
+STRUCTURA_CONSTANT unsigned int RenderMergedExtentBits = 4u;
+STRUCTURA_CONSTANT unsigned int RenderMergedExtentMask = (1u << RenderMergedExtentBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderMergedFluidFlag = 1u << 16;
+STRUCTURA_CONSTANT unsigned int RenderMergedFluidHeightShift = 9u;
+STRUCTURA_CONSTANT unsigned int RenderLegacyWaterFlag = 1u << 8;
+STRUCTURA_CONSTANT float RenderLegacyWaterHeight = 0.875f;
+STRUCTURA_CONSTANT unsigned int RenderFluidCornerBits = 7u;
+STRUCTURA_CONSTANT unsigned int RenderFluidCornerMask = (1u << RenderFluidCornerBits) - 1u;
 STRUCTURA_CONSTANT float RenderShadeX = 0.75f;
 STRUCTURA_CONSTANT float RenderShadeZ = 0.86f;
 STRUCTURA_CONSTANT float RenderShadeDown = 0.55f;
 STRUCTURA_CONSTANT float RenderAmbientStep = 0.2f;
 
 #undef STRUCTURA_CONSTANT
+
+static inline unsigned int RenderPackPosition(unsigned int x,int y,unsigned int z) {
+    return x | ((unsigned int)(y + RenderPositionYBias) << RenderPositionYShift) | (z << RenderPositionZShift);
+}
+
+static inline unsigned int RenderPositionX(unsigned int position) { return position & RenderPositionLocalMask; }
+static inline int RenderPositionY(unsigned int position) { return (int)((position >> RenderPositionYShift) & RenderPositionYMask) - RenderPositionYBias; }
+static inline unsigned int RenderPositionZ(unsigned int position) { return position >> RenderPositionZShift; }
 
 static inline float RenderDaylightScale(unsigned int flags) {
     return (flags & RenderDaylightPreview) != 0 ? (float)((flags >> 8) & 255u)/255.0f : 1.0f;

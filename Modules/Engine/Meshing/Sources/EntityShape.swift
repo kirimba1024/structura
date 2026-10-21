@@ -6,6 +6,7 @@ import Foundation
 import simd
 
 package final class EntityShape: Sendable {
+    private static let edgePrecision: Float = 4096
     package let origin: SIMD3<Double>
     package let lower: SIMD3<Double>
     package let upper: SIMD3<Double>
@@ -26,7 +27,7 @@ package final class EntityShape: Sendable {
     }
 
     package static func build(_ mesh: SurfaceMesh,origin: SIMD3<Double>) -> Self? {
-        guard !mesh.faces.isEmpty,mesh.faces.count <= 4096 else { return nil }
+        guard !mesh.faces.isEmpty,mesh.faces.count <= SceneObjects.faceLimit else { return nil }
         let faces = mesh.faces.map { Array($0.points) }
         var lower = SIMD3<Float>(repeating: .infinity),upper = SIMD3<Float>(repeating: -.infinity)
         var unique = Set<[Int]>(),lines: [SIMD4<Float>] = []
@@ -34,8 +35,8 @@ package final class EntityShape: Sendable {
             for vertex in face { lower = min(lower,vertex); upper = max(upper,vertex) }
             for i in 0..<4 {
                 let a = face[i],b = face[(i+1)%4]
-                let qa = [a.x,a.y,a.z].map { Int(($0*4096).rounded()) }
-                let qb = [b.x,b.y,b.z].map { Int(($0*4096).rounded()) }
+                let qa = [a.x,a.y,a.z].map { Int(($0*edgePrecision).rounded()) }
+                let qb = [b.x,b.y,b.z].map { Int(($0*edgePrecision).rounded()) }
                 let key = qa.lexicographicallyPrecedes(qb) ? qa+qb : qb+qa
                 if unique.insert(key).inserted { lines += [SIMD4(a,0),SIMD4(b,0)] }
             }

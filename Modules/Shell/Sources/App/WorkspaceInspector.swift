@@ -26,7 +26,7 @@ struct WorkspaceInspector: View {
         VStack(spacing: 0) {
             WorkspaceDocumentContext(session: session,editing: editing)
             PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
-                .padding(.horizontal,8).padding(.top,8).padding(.bottom,4)
+                .padding(.horizontal,Appearance.panelPadding).padding(.top,8).padding(.bottom,4)
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing)
                 Spacer(minLength: 0)
@@ -53,8 +53,7 @@ struct WorkspaceInspector: View {
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
-            }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
-            if let identity = session.selectionIdentity { ObjectIdentityHeader(identity: identity) }
+            }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).padding(.bottom,4)
             if session.paintCatalogShown || editing.brushModel.pointerTool == .paint {
                 paintPanel
             } else {
@@ -85,7 +84,7 @@ struct WorkspaceInspector: View {
                                 CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                             }
                         }
-                    }.frame(width: Appearance.panelWidth-16,alignment: .leading).padding(.horizontal,8).padding(.vertical,4)
+                    }.frame(width: Appearance.panelContentWidth,alignment: .leading).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
                 }.frame(maxHeight: .infinity).clipped()
             }
 
@@ -94,7 +93,7 @@ struct WorkspaceInspector: View {
     }
 
     private var availablePages: [InspectorPage] {
-        var pages: [InspectorPage] = [.model,.sides,.info]
+        var pages: [InspectorPage] = [.model,.textures,.info]
         if editing.virtualStructure == nil { pages.append(.position) }
         if editing.selectedEntity == nil,session.scenePlayer.selected == nil,editing.virtualStructure == nil { pages.append(.shape) }
         return pages
@@ -103,8 +102,11 @@ struct WorkspaceInspector: View {
     private var activePage: InspectorPage { availablePages.contains(page) ? page : .model }
 
     private var inspectorContent: some View {
-        let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelWidth-16,previewHeight: previewHeight,compact: true,showsHeader: false)
+        let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelContentWidth,previewHeight: previewHeight,compact: true,showsHeader: false)
         return VStack(alignment: .leading,spacing: 8) {
+            if let identity = session.selectionIdentity {
+                ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name,materials: editing.exportMaterials)
+            }
             HStack(spacing: 4) {
                 ForEach(availablePages,id: \.self) { value in
                     IconActionButton(value.symbol,title: value.title,detail: value.detail,selected: activePage == value) {
@@ -112,15 +114,17 @@ struct WorkspaceInspector: View {
                     }.frame(width: 28)
                 }
                 Spacer(minLength: 0)
-                if activePage == .model || activePage == .sides { preview.controls }
+                if activePage == .model { preview.controls }
             }
             switch activePage {
-            case .model,.sides: preview
+            case .model: preview
+            case .textures:
+                ResourceTexturesPanel(states: textureStates,entity: inspectedEntity,materials: editing.exportMaterials,failed: { editing.fail($0) })
             case .info:
                 if editing.selectedEntity == nil,session.scenePlayer.selected == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
-                } else if let entry = editing.exportMaterials?.guide?.entry(session.scenePlayer.entity?.referenceIdentifier ?? editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
-                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: session.scenePlayer.entity ?? editing.selectedEntity,failed: { editing.fail($0) })
+                } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: inspectedEntity,failed: { editing.fail($0) })
                 }
                 SelectionInformationPanel(editing: editing)
             case .position:
@@ -132,8 +136,15 @@ struct WorkspaceInspector: View {
             }
         }.onChange(of: activePage,initial: true) { _,value in
             if value == .model { editing.projections.mode = .model }
-            if value == .sides { editing.projections.mode = .sides }
         }
+    }
+
+    private var inspectedEntity: WorldEntity? { session.scenePlayer.selectedEntity ?? editing.selectedEntity }
+
+    private var textureStates: [BlockState] {
+        guard inspectedEntity == nil else { return [] }
+        if let state = editing.selectionModel.selectionState,editing.selection?.volume == 1 { return [state] }
+        return (editing.projections.composition?.materials ?? []).map { BlockState(name: $0.id,properties: [:]) }
     }
 
     private var playerActions: some View {
@@ -163,7 +174,7 @@ struct WorkspaceInspector: View {
                         }.frame(width: 320,height: 400).background(Appearance.paper)
                     }
                 }
-            }.padding(.horizontal,8)
+            }.padding(.horizontal,Appearance.panelPadding)
             HStack(spacing: 4) {
                 if editing.preview != nil {
                     previewActions
@@ -175,13 +186,13 @@ struct WorkspaceInspector: View {
                     Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
                         .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
                 }
-            }.frame(height: 28).padding(.horizontal,8).disabled(editing.busy || editing.brushModel.strokeActive)
+            }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).disabled(editing.busy || editing.brushModel.strokeActive)
             if session.canOrbitScene,session.paletteTab == .blocks {
                 Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
-                    .font(Appearance.note).padding(.horizontal,8).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
+                    .font(Appearance.note).padding(.horizontal,Appearance.panelPadding).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
             }
             Text(editing.preview != nil ? "Apply to place · Esc cancels" : editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place")
-                .font(Appearance.note).lineLimit(1).padding(.horizontal,8).frame(maxWidth: .infinity,alignment: .leading)
+                .font(Appearance.note).lineLimit(1).padding(.horizontal,Appearance.panelPadding).frame(maxWidth: .infinity,alignment: .leading)
             ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
         }
     }
@@ -228,7 +239,7 @@ struct SelectionActions: View {
     @State var moreActionsShown = false
 
     private enum Action: CaseIterable,Hashable {
-        case frame,isolate,properties,inventory,move,copy,duplicate,paste,sides,editCopy,nbt,exportStructure,exportModel,delete
+        case frame,isolate,properties,inventory,move,copy,duplicate,paste,editCopy,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
@@ -281,8 +292,6 @@ struct SelectionActions: View {
             button("plus.square.on.square",label: "Duplicate",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { editing.copy(.stamp) }
         case .paste:
             button("doc.on.clipboard",label: "Paste",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { editing.paste(followCursor: true) }
-        case .sides:
-            button("square.stack.3d.up",label: "All sides",title: "Inspect all sides",detail: "Open the six orthographic views to inspect the selected object's shape and hidden sides.") { session.openTools(.structure) }
         case .editCopy:
             button("square.and.pencil",label: "Edit copy",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
         case .nbt:

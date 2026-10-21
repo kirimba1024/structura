@@ -30,7 +30,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         guard finishing == nil,let editing = session.editing,!editing.busy else { return }
         if enabled,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
         guard editing.preview == nil else { return }
-        let source = entity ?? session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? editing.selectedEntity
+        let source = entity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
         guard let source else { return }
         freeze()
         self.mode = mode; enabled = true
@@ -47,7 +47,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     func pose(in session: DocumentSession) -> EntityPose? {
         guard let original,enabled else {
             guard let editing = session.editing,!editing.busy,editing.preview == nil else { return nil }
-            return (session.scenePlayer.selected == nil ? editing.selectedEntity : session.scenePlayer.entity).map(EntityPose.init)
+            return (session.scenePlayer.selectedEntity ?? editing.selectedEntity).map(EntityPose.init)
         }
         if player != nil {
             guard session.scenePlayer.selected?.id == player?.id else { return nil }
@@ -87,7 +87,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     private func selected(in session: DocumentSession) -> WorldEntity? {
-        let selected = session.scenePlayer.selected == nil ? session.editing?.selectedEntity : session.scenePlayer.entity
+        let selected = session.scenePlayer.selectedEntity ?? session.editing?.selectedEntity
         return enabled && selected == original ? candidate ?? selected : selected
     }
 

@@ -152,3 +152,5 @@
 | 0143 | [Высокие наземные растения в Paint](0143-paired-plant-paint.md) | — |
 | 0144 | [Переходы инструментов и цельные модели](0144-editor-state-and-complete-previews.md) | — |
 | 0145 | [Центральные ручки и согласованный показ объектов](0145-central-handles-and-model-consistency.md) | — |
+| 0146 | [Связанные размеры данных и показа](0146-shared-terrain-layout.md) | — |
+| 0147 | [Неподвижные действия и различимые ручки](0147-stable-inspector-and-clear-gizmos.md) | — |

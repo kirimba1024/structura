@@ -32,7 +32,7 @@ package struct ObjectQuad: Sendable {
     }
     package func block(at point: SIMD3<Int>) -> Self {
         var values = material
-        values.w = UInt32(point.x) | UInt32(point.y+2048)<<8 | UInt32(point.z)<<24
+        values.w = RenderPackPosition(UInt32(point.x),Int32(point.y),UInt32(point.z))
         return Self(geometry: geometry,material: values)
     }
     package func creature() -> Self {

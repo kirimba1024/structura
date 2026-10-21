@@ -1,3 +1,4 @@
+import RenderStyle
 import Meshing
 import Metal
 import WorldModel
@@ -21,7 +22,7 @@ final class EffectRenderer: @unchecked Sendable {
         descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
-        buffers = try (0..<3).map { _ in
+        buffers = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: EntityEffect.frameLimit*MemoryLayout<EffectUniforms>.stride,options: .storageModeShared) else {
                 throw WorldError.invalid("Metal effect preview allocation failed")
             }
@@ -41,6 +42,6 @@ final class EffectRenderer: @unchecked Sendable {
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(buffers[slot],offset: 0,index: 0)
         encoder.setVertexBytes(&time,length: 4,index: 2)
-        encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: values.count*64)
+        encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: values.count*Int(RenderEffectParticles))
     }
 }

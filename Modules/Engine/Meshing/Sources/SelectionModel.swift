@@ -1,3 +1,4 @@
+import RenderStyle
 import Voxel
 import Assets
 import WorldModel
@@ -32,7 +33,7 @@ package struct SelectionModel: Sendable {
             var motionIndex = 0
             if let motion = face.motion,motion.valid {
                 if let index = motionIndices[motion] { motionIndex = index }
-                else if motions.count < 4096 { motions.append(motion); motionIndex = motions.count; motionIndices[motion] = motionIndex }
+                else if motions.count < Int(RenderMotionLimit) { motions.append(motion); motionIndex = motions.count; motionIndices[motion] = motionIndex }
             }
             for i in [0,1,2,0,2,3] {
                 let vertex = PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float(motionIndex<<3)),color: face.color(at: i))

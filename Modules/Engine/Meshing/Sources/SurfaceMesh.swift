@@ -108,22 +108,22 @@ package struct SurfaceMesh: Sendable {
     }
 
     package static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: [ModelQuad]) throws -> SurfaceFace {
-        let side = Int(quad.surface >> 16 & 7)
+        let side = Int(quad.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask)
         var points: [SIMD3<Float>]
         if side < 6 { points = ModelGeometry.points(side,lo: .zero,hi: SIMD3(repeating: 1)) }
         else if side == 6 { points = [SIMD3(0,0,0),SIMD3(1,0,1),SIMD3(1,1,1),SIMD3(0,1,0)] }
         else { points = [SIMD3(1,0,0),SIMD3(0,0,1),SIMD3(0,1,1),SIMD3(1,1,0)] }
         var uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
         var shade = RenderFaceShade(UInt32(side))
-        if quad.shape & 0xc0000000 == FluidSurface.flag {
+        if quad.shape & (RenderFluidShape | RenderMergedShape) == FluidSurface.flag {
             points = points.map { SIMD3($0.x,$0.y*FluidSurface.height(quad.shape,x: $0.x,z: $0.z),$0.z) }
             if side < 2 || side > 3 { uv = zip(uv,points).map { SIMD2($0.x,1-$1.y) } }
-        } else if quad.shape & 0x80000000 != 0 {
-            let u = Float((quad.shape & 15)+1),v = Float((quad.shape >> 4 & 15)+1)
+        } else if quad.shape & RenderMergedShape != 0 {
+            let u = Float((quad.shape & RenderMergedExtentMask)+1),v = Float((quad.shape >> RenderMergedExtentBits & RenderMergedExtentMask)+1)
             let scale = side < 2 ? SIMD3(1,v,u) : side < 4 ? SIMD3(u,1,v) : SIMD3(u,v,1)
             points = points.map { $0*scale }; uv = uv.map { $0*SIMD2(u,v) }
-            if quad.shape & 256 != 0 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
-            if quad.shape & 65536 != 0 { points = points.map { SIMD3($0.x,$0.y*Float(quad.shape >> 9 & 127)/127,$0.z) } }
+            if quad.shape & RenderLegacyWaterFlag != 0 { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
+            if quad.shape & RenderMergedFluidFlag != 0 { points = points.map { SIMD3($0.x,$0.y*Float(quad.shape >> RenderMergedFluidHeightShift & RenderFluidCornerMask)/Float(RenderFluidCornerMask),$0.z) } }
         } else if quad.shape & TerrainFaceClip.flag != 0 {
             guard side < 6,TerrainFaceClip.valid(quad.shape) else { throw WorldError.invalid("Invalid clipped terrain face") }
             let rect = TerrainFaceClip.rectangle(quad.shape)
@@ -141,12 +141,12 @@ package struct SurfaceMesh: Sendable {
             let g = models[index]
             points = [g.p0,g.p1,g.p2,g.p3].map { SIMD3($0.x,$0.y,$0.z) }
             uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
-        } else if quad.shape == 1 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
-        if quad.surface & (1 << 22) != 0 { points.reverse(); uv.reverse() }
-        let block = SIMD3(Float(quad.position & 255),Float(Int(quad.position >> 8 & 65535)-2048),Float(quad.position >> 24))
-        let kind = quad.surface >> 19
+        } else if quad.shape == 1 { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
+        if quad.surface & RenderTerrainBackFace != 0 { points.reverse(); uv.reverse() }
+        let block = SIMD3(Float(RenderPositionX(quad.position)),Float(RenderPositionY(quad.position)),Float(RenderPositionZ(quad.position)))
+        let kind = quad.surface >> RenderTerrainKindShift
         let alpha: Float = kind & RenderPreserveTextureAlpha != 0 ? 1 : kind & RenderMaterialKindMask == 2 ? 0.62 : 1
-        return SurfaceFace(points: points.map { $0+block+offset },uv: uv,texture: Int(quad.surface & 65535),
+        return SurfaceFace(points: points.map { $0+block+offset },uv: uv,texture: Int(quad.surface & RenderTextureMask),
             color: color(quad.tint,shade: shade,alpha: alpha),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
     }
 

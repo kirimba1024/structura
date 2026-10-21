@@ -51,7 +51,7 @@ package struct SectionPage: Equatable, Codable, Sendable {
     package var byteCount: Int { indices.byteCount+palette.count*128+64 }
 
     package func state(_ x: Int, _ y: Int, _ z: Int) -> BlockState {
-        palette[Int(indices[x + z * 16 + y * 256])]
+        palette[Int(indices[x + z * ChunkLayout.side + y * ChunkLayout.layer])]
     }
 }
 
@@ -59,9 +59,9 @@ extension ChunkColumn {
     package func surface(x: Int,z: Int) -> Int? {
         for sy in sections.keys.sorted(by: >) {
             let page = sections[sy]!
-            for y in stride(from: 15,through: 0,by: -1) {
-                let state = page.state(x & 15,y,z & 15)
-                if !state.isAir && !state.isOmitted { return sy*16+y }
+            for y in stride(from: ChunkLayout.localMask,through: 0,by: -1) {
+                let state = page.state(x & ChunkLayout.localMask,y,z & ChunkLayout.localMask)
+                if !state.isAir && !state.isOmitted { return sy*ChunkLayout.side+y }
             }
         }
         return nil

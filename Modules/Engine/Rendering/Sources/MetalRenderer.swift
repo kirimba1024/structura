@@ -166,7 +166,7 @@ package actor MetalRenderer: TerrainDestination {
     private var modelRevision: UInt64 = 0
     private var modelDepth: (any MTLTexture)?
     private var modelInFlight = 0
-    private var freeModelSlots = [0,1]
+    private var freeModelSlots = Array(0..<RenderingResources.modelFrameSlots)
     private let modelAnimationBuffers: [any MTLBuffer]
     private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
@@ -189,7 +189,7 @@ package actor MetalRenderer: TerrainDestination {
     private var requiredRevision: [ColumnAddress: UInt64] = [:]
     private var installedRevision: [ColumnAddress: UInt64] = [:]
     private var retained = Set<ColumnAddress>()
-    private var freeSlots = [0,1,2]
+    private var freeSlots = Array(0..<Int(RenderFrameSlots))
     private var stopped = false
     private var finishWaiters: [CheckedContinuation<Void,Never>] = []
     private var runtime = RuntimeMetrics()
@@ -254,7 +254,7 @@ package actor MetalRenderer: TerrainDestination {
         brushOutlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "guideVertex")
         guidePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
-        auraBuffers = try (0..<3).map { _ in
+        auraBuffers = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: 512 << 10,options: .storageModeShared) else { throw WorldError.invalid("Metal entity highlight allocation failed") }
             return buffer
         }
@@ -265,7 +265,7 @@ package actor MetalRenderer: TerrainDestination {
         modelBlendPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.colorAttachments[0].isBlendingEnabled = false
         modelPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
-        guideBuffers = try (0..<3).map { _ in
+        guideBuffers = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: 64 << 10,options: .storageModeShared) else { throw WorldError.invalid("Metal guide allocation failed") }
             return buffer
         }
@@ -280,29 +280,29 @@ package actor MetalRenderer: TerrainDestination {
         descriptor.isDepthWriteEnabled = false
         guard let depthRead = device.makeDepthStencilState(descriptor: descriptor) else { throw WorldError.invalid("Metal depth allocation failed") }
         self.depthRead = depthRead
-        uniforms = try (0..<3).map { _ in
+        uniforms = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: MemoryLayout<CameraFrame>.stride, options: .storageModeShared) else { throw WorldError.invalid("Metal uniform allocation failed") }; return buffer
         }
         animations = materials.animations; animationStart = openedAt
         animationBase = materials.textures.enumerated().map { index,texture in
             SIMD4(UInt32(index),UInt32(index),0,["lava_still","lava_flow"].contains(texture.name) ? 1 : 0)
         }
-        animationBuffers = try (0..<3).map { _ in
+        animationBuffers = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: max(1,materials.textures.count)*16,options: .storageModeShared) else { throw WorldError.invalid("Metal animation allocation failed") }
             return buffer
         }
-        modelAnimationBuffers = try (0..<2).map { _ in
+        modelAnimationBuffers = try (0..<RenderingResources.modelFrameSlots).map { _ in
             guard let buffer = device.makeBuffer(length: max(1,materials.textures.count)*16,options: .storageModeShared) else { throw WorldError.invalid("Metal model animation allocation failed") }
             return buffer
         }
         let td = MTLTextureDescriptor()
         td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm_srgb
-        td.width = 16; td.height = 16; td.mipmapLevelCount = 5; td.arrayLength = materials.textures.count
+        td.width = TexturePixels.side; td.height = TexturePixels.side; td.mipmapLevelCount = TexturePixels.mipLevels; td.arrayLength = materials.textures.count
         td.storageMode = .shared; td.usage = .shaderRead
         guard let texture = device.makeTexture(descriptor: td) else { throw WorldError.invalid("Metal texture allocation failed") }
         for (layer,tile) in materials.textures.enumerated() {
             for (level,pixels) in TextureMipmaps.build(tile.rgba).enumerated() {
-                let width = 16 >> level
+                let width = TexturePixels.side >> level
                 pixels.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,width,width),mipmapLevel: level,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: width*4,bytesPerImage: width*width*4) }
             }
         }
@@ -404,7 +404,7 @@ package actor MetalRenderer: TerrainDestination {
     package func setModel(_ value: SelectionModel?,revision: UInt64) throws {
         guard revision >= modelRevision else { return }
         guard let value else { model = nil; modelMotions = nil; modelRevision = revision; return }
-        guard value.motions.count <= 4096,[value.opaque,value.translucent,value.overlays].allSatisfy({ vertices in
+        guard value.motions.count <= Int(RenderMotionLimit),[value.opaque,value.translucent,value.overlays].allSatisfy({ vertices in
             vertices.allSatisfy { $0.texture.w.isFinite && $0.texture.w >= 0 && $0.texture.w <= Float((value.motions.count<<3)|7) }
         }) else { throw WorldError.invalid("Invalid model motion references") }
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {

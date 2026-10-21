@@ -43,12 +43,12 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     vertexID %= 4;
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
-    uint vertexIndex = (quad.surface & (1 << 22)) != 0 ? (4-vertexID) & 3 : vertexID;
-    uint ao02 = ((quad.surface >> 23) & 3)+((quad.surface >> 27) & 3);
-    uint ao13 = ((quad.surface >> 25) & 3)+((quad.surface >> 29) & 3);
+    uint vertexIndex = (quad.surface & RenderTerrainBackFace) != 0 ? (4-vertexID) & 3 : vertexID;
+    uint ao02 = ((quad.surface >> RenderAmbientShift) & RenderAmbientMask)+((quad.surface >> (RenderAmbientShift+RenderAmbientBits*2)) & RenderAmbientMask);
+    uint ao13 = ((quad.surface >> (RenderAmbientShift+RenderAmbientBits)) & RenderAmbientMask)+((quad.surface >> (RenderAmbientShift+RenderAmbientBits*3)) & RenderAmbientMask);
     uint corner = (vertexIndex+uint(ao02 < ao13)) & 3;
     float2 uv = corners[corner];
-    uint face = (quad.surface >> 16) & 7;
+    uint face = (quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask;
     bool clipped = (quad.shape & 0xe0000000) == RenderFaceClipFlag;
     if (clipped) {
         float2 lower = float2(quad.shape & 31,(quad.shape >> 10) & 31)/16.0;
@@ -69,24 +69,24 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     }
     float shade = RenderFaceShade(face);
     uv.y = 1-uv.y;
-    if ((quad.shape & 0xc0000000) == 0x40000000) {
+    if ((quad.shape & (RenderFluidShape | RenderMergedShape)) == RenderFluidShape) {
         uint corner = uint(point.x > 0.5)+uint(point.z > 0.5)*2;
-        point.y *= float((quad.shape >> (corner*7)) & 127)/127.0;
+        point.y *= float((quad.shape >> (corner*RenderFluidCornerBits)) & RenderFluidCornerMask)/float(RenderFluidCornerMask);
         if (face < 2 || face > 3) { uv.y = 1-point.y; }
-    } else if ((quad.shape & 0x80000000) != 0) {
-        float u = float((quad.shape & 15)+1), v = float(((quad.shape >> 4) & 15)+1);
+    } else if ((quad.shape & RenderMergedShape) != 0) {
+        float u = float((quad.shape & RenderMergedExtentMask)+1), v = float(((quad.shape >> RenderMergedExtentBits) & RenderMergedExtentMask)+1);
         point *= face < 2 ? float3(1,v,u) : face < 4 ? float3(u,1,v) : float3(u,v,1);
         uv *= float2(u,v);
-        if ((quad.shape & 256) != 0) { point.y *= 0.875; }
-        if ((quad.shape & 65536) != 0) { point.y *= float((quad.shape >> 9) & 127)/127.0; }
+        if ((quad.shape & RenderLegacyWaterFlag) != 0) { point.y *= RenderLegacyWaterHeight; }
+        if ((quad.shape & RenderMergedFluidFlag) != 0) { point.y *= float((quad.shape >> RenderMergedFluidHeightShift) & RenderFluidCornerMask)/float(RenderFluidCornerMask); }
     } else if (!clipped && quad.shape >= 2) {
         float4 modelPoint = models[quad.shape-2].positions[corner];
         point = modelPoint.xyz;
         shade = modelPoint.w;
         uv = models[quad.shape-2].uvs[corner];
     }
-    if (quad.shape == 1) { point.y *= 0.875; }
-    float3 block = float3(quad.position & 255, int((quad.position >> 8) & 65535)-2048, quad.position >> 24);
+    if (quad.shape == 1) { point.y *= RenderLegacyWaterHeight; }
+    float3 block = float3(RenderPositionX(quad.position), RenderPositionY(quad.position), RenderPositionZ(quad.position));
     float3 relative = block + point + origin.xyz;
     RasterVertex out;
     out.position = projectPoint(relative,camera);
@@ -100,7 +100,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     }
     if (usesMasking) {
         float3 owner = block;
-        if ((quad.shape & 0x80000000) != 0 && (quad.shape & 0xc0000000) != 0x40000000) {
+        if ((quad.shape & RenderMergedShape) != 0 && (quad.shape & (RenderFluidShape | RenderMergedShape)) != RenderFluidShape) {
             constexpr float3 inward[8] = {float3(0.001,0,0),float3(-0.001,0,0),float3(0,0.001,0),float3(0,-0.001,0),float3(0,0,0.001),float3(0,0,-0.001),float3(0),float3(0)};
             owner += point+inward[face];
         }
@@ -108,13 +108,13 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     }
     if (usesGrid) { out.gridCoordinate = relative.xz+float2(camera.up.w,camera.forward.w); }
     out.uv = uv;
-    out.material = (quad.surface & 65535) | (((quad.surface >> 19) & (RenderMaterialKindMask | RenderPreserveTextureAlpha)) << 16);
+    out.material = (quad.surface & RenderTextureMask) | (((quad.surface >> RenderTerrainKindShift) & (RenderMaterialKindMask | RenderPreserveTextureAlpha)) << 16);
     out.tintFog = float4(float3(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0);
     uint shading = uint(camera.projection.w);
-    float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (23+corner*2)) & 3)*RenderAmbientStep;
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & 0x80000000) != 0 ? lightmap[(quad.light >> (corner*8)) & 255].rgb : float3(RenderDaylightScale(shading));
-    if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & 0x80000000) != 0) {
+    float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (RenderAmbientShift+corner*RenderAmbientBits)) & RenderAmbientMask)*RenderAmbientStep;
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0 ? lightmap[(quad.light >> (corner*8)) & 255].rgb : float3(RenderDaylightScale(shading));
+    if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0) {
         light = mix(mix(lightmap[quad.light & 255].rgb,lightmap[(quad.light >> 8) & 255].rgb,lightUV.x),
             mix(lightmap[(quad.light >> 24) & 255].rgb,lightmap[(quad.light >> 16) & 255].rgb,lightUV.x),lightUV.y);
     }
@@ -180,7 +180,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
         }
     }
     uint owner = quad.material.w;
-    if (usesMasking) { out.maskPoint = (quad.material.z & 1) != 0 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz; }
+    if (usesMasking) { out.maskPoint = (quad.material.z & 1) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
     if (usesGrid) { out.gridCoordinate = float2(0); }
     out.uv = quad.geometry.uvs[index];
     out.material = 1 << 16 | ((quad.material.y & 1) << 19);
@@ -522,20 +522,20 @@ struct EffectFragment { float4 position [[position]]; float2 uv; float4 color; u
 vertex EffectVertex effectVertex(uint id [[vertex_id]],uint instance [[instance_id]],const device EffectUniforms *effects [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float &time [[buffer(2)]]) {
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(-1,-1),float2(1,-1),float2(1,1),float2(-1,1)};
-    EffectUniforms effect = effects[instance/64];
-    uint particle = instance%64,kind = uint(effect.color.w);
+    EffectUniforms effect = effects[instance/RenderEffectParticles];
+    uint particle = instance%RenderEffectParticles,kind = uint(effect.color.w);
     float seed = fract(float(particle)*0.61803399);
     float phase = fract(seed+time*0.35),radius = effect.position.w;
     float2 uv = corners[triangle[id]];
     float3 point = effect.position.xyz;
     float4 color = float4(effect.color.rgb,0.65);
     if (kind == 1) {
-        RenderPoint first = RenderEffectPosition(kind,particle%16,radius,time),next = RenderEffectPosition(kind,particle%16+1,radius,time);
+        RenderPoint first = RenderEffectPosition(kind,particle%RenderLightningSegments,radius,time),next = RenderEffectPosition(kind,particle%RenderLightningSegments+1,radius,time);
         float3 a = float3(first.x,first.y,first.z),b = float3(next.x,next.y,next.z);
         float3 side = cross(b-a,camera.forward.xyz);
         float length = max(0.001,sqrt(dot(side,side)));
         point += mix(a,b,(uv.y+1)*0.5)+side/length*uv.x*0.055;
-        color = float4(0.72,0.8,1,particle < 16 ? 0.95 : 0);
+        color = float4(0.72,0.8,1,particle < RenderLightningSegments ? 0.95 : 0);
     } else {
         RenderPoint offset = RenderEffectPosition(kind,particle,radius,time);
         point += float3(offset.x,offset.y,offset.z);

@@ -1,3 +1,15 @@
+package enum ChunkLayout {
+    package static let coordinateBits = 4
+    package static let side = 1 << coordinateBits
+    package static let localMask = side - 1
+    package static let layer = side * side
+    package static let cells = layer * side
+    package static let biomeScale = 4
+    package static let biomeSide = side / biomeScale
+    package static let biomeLayer = biomeSide * biomeSide
+    package static let biomeCells = biomeLayer * biomeSide
+}
+
 package enum WorldLimits {
     package static let horizontal = -30_000_000...30_000_000
     package static let serializedMagnitudeExclusive = Double(horizontal.upperBound) + 1
