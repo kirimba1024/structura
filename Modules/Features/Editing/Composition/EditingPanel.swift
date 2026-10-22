@@ -69,6 +69,15 @@ struct EditingPanel: View {
             PanelNote(editing.materialModel.replaceMatch == .material
                 ? "Preserves compatible properties and supported sign, shulker and banner data. Explicit target properties take priority."
                 : "Replacement uses the target state and its defaults. Source properties and block data are not preserved.")
+            HStack(spacing: 4) {
+                ForEach([EditorCommand.apply,.cancel],id: \.self) { command in
+                    Button(command.title) { command.perform(in: session) }
+                        .disabled(editing.preview == nil || !command.enabled(in: session))
+                        .hoverHint(command.hint(in: session)+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
+                }
+            }.buttonStyle(PixelButtonStyle(expands: true))
+            Text(editing.previewDetail).font(Appearance.note).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
+                .frame(maxWidth: .infinity,minHeight: 36,alignment: .topLeading).fixedSize(horizontal: false,vertical: true)
             DisclosureGroup("Block state…") {
                 Button("Pick selected block") { editing.sampleBlock() }.hoverHint("Use the block at corner A; the middle button picks the block under the pointer")
                 HStack {

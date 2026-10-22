@@ -11,6 +11,62 @@ import simd
 @testable import Shell
 
 @MainActor final class BrushPreviewWorkflowTests: XCTestCase {
+    func testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials() async throws {
+        let bounds = BlockSelection(.zero,.init(x: 7,y: 6,z: 10))
+        XCTAssertEqual(bounds.volume,616)
+        for count in [0,1,2,41] {
+            let stone = BlockState(name: "minecraft:stone",properties: [:])
+            var indices = [UInt16](repeating: 0,count: 4096)
+            for i in 0..<count { indices[BlockPosition(x: i%8,y: i/8,z: 0).index] = 1 }
+            let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,
+                sections: [0:SectionPage(y: 0,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in DocumentSource(column: column,digest: Data([1])) }
+            let editing = EditingSession(document: document) { _ in }
+            editing.select(bounds)
+            editing.materialModel.replaceIdentifier = "minecraft:stone"
+            editing.materialModel.blockIdentifier = "minecraft:glass"
+            editing.propose(erase: false,replace: true)
+            XCTAssertEqual(editing.previewDetail,"Preparing exact preview…")
+            XCTAssertFalse(editing.statusModel.message.contains("616"))
+            await editing.previewWork.wait()
+            let expected = count == 0 ? "No changes" : "Replace · \(count) block\(count == 1 ? "" : "s")"
+            XCTAssertEqual(editing.previewDetail,expected)
+            XCTAssertEqual(editing.presentedPreview?.edit?.summary,expected)
+            let before = await document.history()
+            XCTAssertTrue(before.entries.isEmpty)
+            editing.apply(); await editing.waitForAction()
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count,count == 0 ? 0 : 1)
+            if count > 0 { XCTAssertEqual(history.entries.first?.summary,expected) }
+            await editing.finish()
+        }
+    }
+
+    func testBoundsOnlyPreviewKeepsExactCountAndFailedPreparationDisablesApply() async throws {
+        let bounds = BlockSelection(.zero,.init(x: 63,y: 32,z: 63))
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+            DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let editing = EditingSession(document: document) { _ in }
+        editing.exportMaterials = MaterialLibrary(textures: [],layers: [:])
+        editing.select(bounds); editing.propose(erase: false)
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.previewDetail.contains("\(bounds.volume.formatted()) blocks"),editing.previewDetail)
+        XCTAssertNotNil(editing.presentedPreview?.edit)
+        XCTAssertNil(editing.previewFailure)
+        editing.cancel()
+        XCTAssertEqual(editing.previewDetail,"")
+        await editing.finish()
+        let unknown = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in nil }
+        let failed = EditingSession(document: unknown) { _ in }
+        failed.select(BlockSelection(.zero,.zero)); failed.propose(erase: false)
+        await failed.previewWork.wait()
+        XCTAssertTrue(failed.previewFailure?.contains("unavailable") == true,failed.previewDetail)
+        XCTAssertEqual(EditorCommand.apply.disabledReason(in: failed),failed.previewFailure)
+        XCTAssertFalse(failed.canApplyPreview)
+        await failed.finish()
+    }
+
     func testSparseStrokeHasExactGhostBeyondTheOldBoundingVolumeLimit() async throws {
         let points: Set<BlockPosition> = [.init(x: 1,y: 1,z: 1),.init(x: 61,y: 61,z: 61)]
         let stone = BlockState(name: "minecraft:stone",properties: [:])

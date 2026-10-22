@@ -38,6 +38,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let placement: PlacementSession
     package var isStamping: Bool { placement.isStamping }
     package var previewDetail = ""
+    package var previewFailure: String?
     package var presentedPreview: PreviewPresentation? {
         didSet {
             if let entity = presentedPreview?.proposal.displayedEntity { projections.showEntity(entity) }
@@ -323,7 +324,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             _ = try proposal.validatedEdits()
             placement.stopStamping()
             preview = proposal
-            statusModel.message = "\(proposal.label) \(selection.volume.formatted()) blocks · Apply to accept, Cancel to keep the world"
+            statusModel.message = "Apply to accept, Cancel to keep the world"
         } catch { fail(error) }
     }
 
@@ -399,7 +400,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return presentedPreview?.edit
     }
     package var canApplyPreview: Bool {
-        guard let preview else { return false }
+        guard let preview,previewFailure == nil else { return false }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return true
     }

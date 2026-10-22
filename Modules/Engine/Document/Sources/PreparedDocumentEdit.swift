@@ -7,6 +7,7 @@ package struct PreparedDocumentEdit: Sendable {
     let command: DocumentCommand
     let sources: [ColumnAddress: Data]
     let placedEntityID: EntityIdentity?
+    package var summary: String { command.changedBlocks == 0 ? "No changes" : command.historyEntry(index: 0).summary }
 }
 
 package struct DocumentEditPreparation: Sendable {

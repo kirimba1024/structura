@@ -112,6 +112,7 @@ enum EditorCommand: CaseIterable, Hashable {
             return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
         case .apply:
             if editing.canApplyPreview && !editing.brushModel.strokeActive { return nil }
+            if let reason = editing.previewFailure { return reason }
             if case .quarantineRemoval? = editing.preview { return editing.previewDetail }
             return editing.brushModel.strokeActive ? "Finish the brush stroke before applying" : "Prepare a preview first"
         case .cancel: return "There is no preview or operation to cancel"

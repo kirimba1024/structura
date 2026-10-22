@@ -59,8 +59,7 @@ extension WorldDocument {
 
     package func history() -> DocumentHistory {
         let entries = archive.commands.enumerated().map { offset,command in
-            HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks,commandID: command.identifier,
-                         countsBlocks: command.entities == nil && !command.pages.isEmpty)
+            command.historyEntry(index: offset+1)
         }
         let savedCursor = archive.savedCursor ?? (archive.savedDigest == nil ? 0 : nil)
         return DocumentHistory(entries: entries,cursor: archive.cursor,savedCursor: savedCursor)
@@ -79,5 +78,12 @@ extension WorldDocument {
         var next = archive
         next.cursor = target
         return try await commit(next,commands: steps,forward: forward,label: label,id: id)
+    }
+}
+
+extension DocumentCommand {
+    func historyEntry(index: Int) -> HistoryEntry {
+        HistoryEntry(index: index,label: label,changedBlocks: changedBlocks,commandID: identifier,
+            countsBlocks: entities == nil && !pages.isEmpty && pages.allSatisfy { $0.before?.changedCells != nil || $0.after.changedCells != nil })
     }
 }

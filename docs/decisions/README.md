@@ -158,3 +158,4 @@
 | 0149 | [Инспектор получает завершение истории и текущую подпись](0149-inspector-history-completion.md) | — |
 | 0150 | [Контекст инвентаря и результат принятия ввода](0150-inventory-context-and-feedback.md) | — |
 | 0151 | [Правка NBT не сбрасывает производные данные террейна](0151-inventory-save-preserves-terrain.md) | — |
+| 0152 | [Последствие Preview принадлежит подготовленной команде](0152-exact-preview-feedback.md) | — |
