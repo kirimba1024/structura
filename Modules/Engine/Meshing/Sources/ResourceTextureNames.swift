@@ -25,7 +25,7 @@ package enum ResourceTextureNames {
     package static func entity(_ entity: WorldEntity, materials: MaterialLibrary) -> Set<String> {
         if entity.id == "minecraft:item" { return item(entity.referenceIdentifier,materials: materials) }
         guard let models = materials.objects, let appearance = EntityAppearance(entity, models: models) else { return [] }
-        return [appearance.texture]
+        return Set([appearance.texture]+(VillagerClothing(entity,models: models)?.layers.map(\.texture) ?? []))
     }
 
     package static func item(_ identifier: String, materials: MaterialLibrary) -> Set<String> {

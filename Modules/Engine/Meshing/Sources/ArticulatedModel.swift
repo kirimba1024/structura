@@ -67,11 +67,11 @@ package enum ArticulatedModel {
         return EntityPartMotion(pivot: SIMD3(pivot.x,pivot.y,pivot.z),axis: SIMD3(axis.x,axis.y,axis.z),amplitude: name.hasPrefix("left") ? -0.05 : 0.05)
     }
 
-    package static func geometry(_ root: ModelPart,data: NBT,only: Set<String>? = nil,animate: Bool) -> [Face] {
+    package static func geometry(_ root: ModelPart,data: NBT,only: Set<String>? = nil,hiddenParts: Set<String> = [],animate: Bool) -> [Face] {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var result: [Face] = []
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool,inherited: EntityPartMotion?) {
-            guard depth <= 32,part.transform.count == 9,part.visible != false,EntityModelParts.visible(name,data: data) else { return }
+            guard depth <= 32,part.transform.count == 9,part.visible != false,!hiddenParts.contains(name),EntityModelParts.visible(name,data: data) else { return }
             let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1)
             let motion = animate && !armorStand ? Self.motion(matrix,name: name) ?? inherited : nil
             let selected = only == nil || included || only!.contains(name)

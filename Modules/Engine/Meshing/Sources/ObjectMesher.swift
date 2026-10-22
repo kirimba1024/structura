@@ -112,22 +112,29 @@ package struct ObjectMesher {
                 motions.append(motion); let index = UInt32(motions.count); motionIndices[motion] = index
                 return index
             }
-            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil) -> [ObjectQuad] {
+            let clothing = VillagerClothing(entity,models: library)
+            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil,hidesHead: Bool = false) -> [ObjectQuad] {
                 let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
-                let needsPose = animate || only != nil || EntityModelParts.requiresPose(entity.data)
+                let needsPose = animate || only != nil || clothing != nil || EntityModelParts.requiresPose(entity.data)
                 func quad(_ vertices: [[Float]],motion: EntityPartMotion?) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0],$0[1],$0[2])) }
                     return ObjectQuad(points: points,uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken").motion(motionIndex(motion))
                 }
-                if needsPose,let hierarchy { return ArticulatedModel.geometry(hierarchy,data: entity.data,only: only,animate: animate).map { quad($0.vertices,motion: $0.motion) } }
+                if needsPose,let hierarchy {
+                    return ArticulatedModel.geometry(hierarchy,data: entity.data,only: only,hiddenParts: hidesHead ? ["head","hat"] : [],animate: animate).map { quad($0.vertices,motion: $0.motion) }
+                }
                 return model.map { quad($0,motion: nil) }
             }
             let equipment = EntityEquipment(entity.data),visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0
             if visible {
                 let body: Set<String>? = kind == "player" ? ["head","hat","body","jacket","left_arm","right_arm","left_sleeve","right_sleeve","left_leg","right_leg","left_pants","right_pants"] : nil
                 try append(mesh(appearance.layer,appearance.texture,only: body),offset: position)
+                if let clothing {
+                    packet.issues.formUnion(clothing.issues)
+                    for layer in clothing.layers { try append(mesh(appearance.layer,layer.texture,hidesHead: layer.hidesHead),offset: position) }
+                }
             }
             if visible,kind == "sheep", (entity.data["Sheared"]?.number ?? 0) == 0 {
                 let color = max(0,min(15,entity.data["Color"]?.integer ?? 0))

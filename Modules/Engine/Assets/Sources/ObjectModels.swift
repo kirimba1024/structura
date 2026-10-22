@@ -49,6 +49,7 @@ package struct ObjectModels: Sendable {
     package var icons: [String:ObjectIcon] = [:]
     package var iconIssues: [String] = []
     package var itemTextures: [String:[String]] = [:]
+    package var villagerHats: [String:VillagerHat] = [:]
 
     package static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
@@ -64,8 +65,9 @@ package struct ObjectModels: Sendable {
         let loadedIcons = try ObjectIcons.load(archive,progress: progress)
         let icons = loadedIcons.icons
         let items = try ItemTextureModels.load(archive,atlas: atlas,progress: progress)
+        let hats = exactModels ? VillagerHat.load(archive) : (hats: [:],issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("native-entity-block-items-and-bounds-11".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("native-entity-block-items-and-bounds-12".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
@@ -73,6 +75,7 @@ package struct ObjectModels: Sendable {
         }
         for code in glyphs.keys.sorted() { hash.update(data: Data("\(code):\(glyphs[code]!)".utf8)) }
         for key in items.textures.keys.sorted() { hash.update(data: Data("\(key):\(items.textures[key]!)\0".utf8)) }
+        for key in hats.hats.keys.sorted() { hash.update(data: Data("\(key):\(hats.hats[key]!.rawValue)\0".utf8)) }
         for key in icons.keys.sorted() {
             let icon = icons[key]!
             hash.update(data: Data("\(key):\(icon.width):\(icon.height):\(icon.outlined)\0".utf8))
@@ -89,9 +92,11 @@ package struct ObjectModels: Sendable {
             } }
         }
         let limitations = exactModels ? [] : ["Minecraft \(version) block textures and models are loaded. Creature and block-entity models require \(catalog.version); their data is preserved."]
-        return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: version,creatures: exactModels ? catalog.creatures : [:],
+        var result = Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: version,creatures: exactModels ? catalog.creatures : [:],
                     models: exactModels ? catalog.models : [:],parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
-                    blocks: blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+items.issues+limitations,itemTextures: items.textures)
+                    blocks: blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+items.issues+hats.issues+limitations,itemTextures: items.textures)
+        result.villagerHats = hats.hats
+        return result
     }
 
     package static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

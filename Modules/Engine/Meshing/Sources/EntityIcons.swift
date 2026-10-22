@@ -52,7 +52,8 @@ package enum EntityIcons {
         if models.icons[identifier] != nil { return "icon|"+identifier }
         let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models) else { return nil }
-        return "\(kind)|\(appearance.layer)|\(appearance.texture)|\(appearance.exactBaby)"
+        let clothing = VillagerClothing(entity,models: models)?.layers.map { "\($0.texture):\($0.hidesHead)" }.joined(separator: "|") ?? ""
+        return "\(kind)|\(appearance.layer)|\(appearance.texture)|\(appearance.exactBaby)|\(clothing)"
     }
 
     package static func icon(_ entity: WorldEntity,models: ObjectModels) -> EntityIcon? {
@@ -65,12 +66,26 @@ package enum EntityIcons {
         guard let node = iconRoot(root,view: view) else { return nil }
         let atlas = models.atlas,size = SIMD2(Double(tile.size.x),Double(tile.size.y))
         let width = Int(tile.size.x),height = Int(tile.size.y),originX = Int(tile.origin.x),originY = Int(tile.origin.y)
-        func texel(_ column: Int,_ row: Int) -> Int { ((originY+row)*atlas.width+originX+column)*4 }
+        let clothing = VillagerClothing(entity,models: models)?.layers.filter { !$0.hidesHead }.compactMap { atlas.tiles[$0.texture] } ?? []
+        func texel(_ column: Int,_ row: Int) -> SIMD4<Double> {
+            let offset = ((originY+row)*atlas.width+originX+column)*4
+            let base = SIMD4(Double(atlas.pixels[offset]),Double(atlas.pixels[offset+1]),Double(atlas.pixels[offset+2]),Double(atlas.pixels[offset+3]))/255
+            guard !clothing.isEmpty else { return base }
+            var color = SIMD3(base.x,base.y,base.z)*base.w,alpha = base.w
+            for tile in clothing {
+                let x = Int(tile.origin.x)+min(Int(tile.size.x)-1,Int((Double(column)+0.5)/Double(width)*Double(tile.size.x)))
+                let y = Int(tile.origin.y)+min(Int(tile.size.y)-1,Int((Double(row)+0.5)/Double(height)*Double(tile.size.y)))
+                let i = (y*atlas.width+x)*4,a = Double(atlas.pixels[i+3])/255
+                color = SIMD3(Double(atlas.pixels[i]),Double(atlas.pixels[i+1]),Double(atlas.pixels[i+2]))/255*a+color*(1-a)
+                alpha = a+alpha*(1-a)
+            }
+            return SIMD4(alpha > 0 ? color/alpha : .zero,alpha)
+        }
         func visible(_ uv: [SIMD2<Double>]) -> Bool {
             let left = max(0,Int(floor(uv.map(\.x).min()!+1e-6))),top = max(0,Int(floor(uv.map(\.y).min()!+1e-6)))
             let right = min(width,Int(ceil(uv.map(\.x).max()!-1e-6))),bottom = min(height,Int(ceil(uv.map(\.y).max()!-1e-6)))
             guard left < right,top < bottom else { return false }
-            for row in top..<bottom { for column in left..<right where atlas.pixels[texel(column,row)+3] > 0 { return true } }
+            for row in top..<bottom { for column in left..<right where texel(column,row).w > 0 { return true } }
             return false
         }
         let rotation = viewMatrix(pitch: view.pitch,yaw: view.yaw)
@@ -114,8 +129,7 @@ package enum EntityIcons {
                 let u = (d.x*e2.y-d.y*e2.x)/determinant,v = (e1.x*d.y-e1.y*d.x)/determinant
                 guard u >= 0,u < 1,v >= 0,v < 1 else { continue }
                 let point = uv[0]+(uv[1]-uv[0])*u+(uv[3]-uv[0])*v
-                let offset = texel(min(width-1,max(0,Int(floor(point.x)))),min(height-1,max(0,Int(floor(point.y)))))
-                let color = SIMD4(Double(atlas.pixels[offset]),Double(atlas.pixels[offset+1]),Double(atlas.pixels[offset+2]),Double(atlas.pixels[offset+3]))/255
+                let color = texel(min(width-1,max(0,Int(floor(point.x)))),min(height-1,max(0,Int(floor(point.y)))))
                 let alpha = color.w,previous = canvas[x+y*canvasWidth]
                 canvas[x+y*canvasWidth] = SIMD4(SIMD3(color.x,color.y,color.z)*alpha+SIMD3(previous.x,previous.y,previous.z)*(1-alpha),alpha+previous.w*(1-alpha))
             } }
