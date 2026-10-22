@@ -1,0 +1,212 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-11",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r11/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-open-locked-world",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -842.5,
+      76.5,
+      531.5
+     ],
+     "target": [
+      -848,
+      71,
+      539
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "02-llamas-after-fix",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      1785.0,
+      90.0,
+      2460.0
+     ],
+     "target": [
+      1781,
+      88.9,
+      2456
+     ]
+    },
+    {
+     "op": "cursor"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "03-taiga-villagers-after-fix",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1880.5,
+      69.5,
+      1452.5
+     ],
+     "target": [
+      -1884,
+      67.9,
+      1448
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "04-savanna-villagers-after-fix",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2883.5,
+      102.5,
+      -1086.5
+     ],
+     "target": [
+      -2887,
+      100.9,
+      -1091
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "05-nitwit-after-fix",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1519.3,
+      70.0,
+      -1303.4
+     ],
+     "target": [
+      -1522.3,
+      68.9,
+      -1306.4
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "06-paint-while-locked",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -842.5,
+      76.5,
+      531.5
+     ],
+     "target": [
+      -848,
+      71,
+      539
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "tool",
+     "name": "Paint"
+    },
+    {
+     "op": "brush",
+     "operation": "Paint",
+     "radius": 0,
+     "place": true
+    },
+    {
+     "op": "material",
+     "name": "minecraft:gold_block"
+    },
+    {
+     "op": "immediate",
+     "value": true
+    },
+    {
+     "op": "click",
+     "toward": [
+      -848.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "tool",
+     "name": "Select"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "07-save-while-locked",
+   "steps": [
+    {
+     "op": "command",
+     "name": "save"
+    },
+    {
+     "op": "sleep",
+     "ms": 2500
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  }
+ ]
+}

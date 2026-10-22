@@ -14,7 +14,7 @@ extension SurfacePlacement {
     package static func waterState(_ choice: BlockPattern.Entry, replacing source: BlockState, dataVersion: Int) throws -> BlockState {
         guard choice.retainsWater else { return choice.state }
         let target = choice.state
-        let restores = target.isAir && source.properties["waterlogged"] == "true"
+        let restores = target.isAir && (source.properties["waterlogged"] == "true" || FluidKind.of(source) == 1 && !["minecraft:water","minecraft:bubble_column"].contains(source.name))
         let fills = target.properties["waterlogged"] == "false" && FluidKind.of(source) == 1
         guard restores || fills else { return target }
         let registry = try JavaBlockRegistry.schema(dataVersion: dataVersion)

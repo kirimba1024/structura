@@ -55,12 +55,12 @@ final class WaterPlacementTests: XCTestCase {
 
     func testEraseRestoresOnlyWaterContainedInTheRemovedBlock() throws {
         let choice = BlockPattern.Entry(state: .air, weight: 1, retainsWater: true)
-        for identifier in ["oak_fence[waterlogged=true]", "oak_slab[waterlogged=true]", "oak_stairs[waterlogged=true]"] {
+        for identifier in ["oak_fence[waterlogged=true]", "oak_slab[waterlogged=true]", "oak_stairs[waterlogged=true]", "seagrass", "tall_seagrass[half=lower]", "tall_seagrass[half=upper]", "kelp[age=7]", "kelp_plant"] {
             let source = try BlockCatalog.resolve(identifier)
             let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
             XCTAssertEqual(change.page.state(15, 15, 15), try BlockCatalog.resolve("water"))
         }
-        for identifier in ["oak_fence", "water[level=7]", "lava", "stone"] {
+        for identifier in ["oak_fence", "water[level=7]", "bubble_column", "lava", "stone"] {
             let source = try BlockCatalog.resolve(identifier)
             let change = try XCTUnwrap(BlockFill.changes(in: column(source), edit: edit(choice)).first)
             XCTAssertEqual(change.page.state(15, 15, 15), .air)

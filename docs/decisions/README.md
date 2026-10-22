@@ -171,3 +171,4 @@
 | 0162 | [Одежда жителей по сохранённым данным](0162-villager-clothing-layers.md) | — |
 | 0163 | [Видимый отказ Apply](0163-visible-apply-rejection.md) | — |
 | 0164 | [Завершение загрузки terrain с ошибками](0164-terrain-failure-completion.md) | — |
+| 0165 | [Вода после удаления растений](0165-water-after-foliage-removal.md) | — |
