@@ -174,3 +174,4 @@
 | 0165 | [Вода после удаления растений](0165-water-after-foliage-removal.md) | — |
 | 0166 | [Delete через общий Preview](0166-delete-through-preview.md) | — |
 | 0167 | [UUID в поиске сущностей](0167-entity-uuid-search.md) | — |
+| 0168 | [Рельефная кисть в основной панели](0168-visible-terrain-brush.md) | — |

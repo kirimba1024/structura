@@ -136,6 +136,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let height: WorldHeight
     package let worldDataVersion: Int?
     package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
+    package var brushAction: String {
+        brushModel.pointerTool == .erase ? "erase" : usesTerrainBrush ? brushModel.brushOperation.rawValue.lowercased() : brushModel.placeBlocks ? "place" : "replace"
+    }
     package var brushSettings: BrushSettings {
         usesTerrainBrush ? BrushSettings(radius: brushModel.brushRadius,shape: brushModel.terrainShape,axis: .y,height: 1)
             : BrushSettings(radius: brushModel.brushRadius,shape: brushModel.brushShape,axis: brushModel.brushAxis,height: brushModel.brushHeight)

@@ -676,6 +676,57 @@ import CoreText
         await session.shutdown()
     }
 
+    func testTerrainOperationsAreVisibleAndKeepApplyFixedInTheMinimumInspector() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 1040,height: 480)
+        session.choosePointerTool(.paint)
+        editing.setApplyImmediately(false)
+        editing.brushModel.brushSize = 3; editing.brushModel.terrainTargetY = 2
+        var actionFrames: [[CGRect]] = []
+        @MainActor func popups(_ view: NSView) -> [PixelPopUpButton] {
+            (view as? PixelPopUpButton).map { [$0] } ?? view.subviews.flatMap(popups)
+        }
+        @MainActor func hints(_ view: NSView) -> [HoverHintTarget] {
+            (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+        }
+        for operation in BrushOperation.allCases {
+            editing.brushModel.brushOperation = operation
+            let name = operation.rawValue.lowercased()
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name,inspect: { host in
+                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) })
+                XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
+                XCTAssertTrue(menu.isEnabled)
+                XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
+                let targets = hints(host)
+                XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true },operation == .paint)
+                let message = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Click to preview · Apply to ") == true })
+                XCTAssertTrue(message.accessibilityHelp()?.hasSuffix(editing.brushAction) == true)
+            })
+            guard operation == .raise || operation == .level else { continue }
+            var ray = fixture.ray(8.5); ray.terrain = true
+            editing.beginStroke(ray); await editing.waitForStroke()
+            editing.releaseStroke(); await editing.waitForAction(); await editing.previewWork.wait()
+            XCTAssertNotNil(editing.preview,editing.statusModel.message)
+            XCTAssertTrue(EditorCommand.apply.enabled(in: session),editing.previewDetail)
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name+"-preview",inspect: { host in
+                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) })
+                XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
+                XCTAssertFalse(menu.isEnabled)
+                let apply = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply preview · Return") == true }
+                XCTAssertEqual(apply.count,2)
+                actionFrames.append(apply.map { $0.convert($0.bounds,to: host) })
+            })
+            editing.cancel()
+        }
+        XCTAssertEqual(actionFrames.count,2)
+        XCTAssertEqual(actionFrames.first,actionFrames.last)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     func testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave() async throws {
         let fixture = try TerrainFailureScenario(); defer { fixture.remove() }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",fixture.world.appendingPathComponent("logs").path]))

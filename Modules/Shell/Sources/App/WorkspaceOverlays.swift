@@ -134,7 +134,7 @@ struct WorkspaceDock: View {
         switch editing.brushModel.pointerTool {
         case .select: return "Edit · Click to select · Shift-click to extend"
         case .paint:
-            let action = editing.usesTerrainBrush ? editing.brushModel.brushOperation.rawValue.lowercased() : editing.brushModel.placeBlocks ? "place" : "replace"
+            let action = editing.brushAction
             return editing.brushModel.applyImmediately ? "Click or drag to \(action) · ⌘Z: undo" : "Click or drag to preview · Apply to \(action)"
         case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
         }

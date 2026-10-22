@@ -58,22 +58,7 @@ struct PointerTools: View {
                         PanelNote("Players are kept. One Undo restores the entire stroke.")
                     }
                     if editing.usesTerrainBrush {
-                        PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
-                        if editing.brushModel.brushOperation == .level {
-                            Stepper("Target Y: \(editing.brushModel.terrainTargetY)",value: $editing[dynamicMember: \.brushModel.terrainTargetY],in: editing.height.minimum...editing.height.maximum-1).disabled(editing.brushModel.strokeActive)
-                            PixelPicker(title: "Level",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases).disabled(editing.brushModel.strokeActive)
-                        } else {
-                            Stepper("\(editing.brushModel.brushOperation == .smooth ? "Max change" : "Amount"): \(editing.brushModel.terrainAmount) blocks",value: $editing[dynamicMember: \.brushModel.terrainAmount],in: 1...16).disabled(editing.brushModel.strokeActive)
-                        }
-                        VStack(alignment: .leading,spacing: 4) {
-                            Toggle("Automatic subsoil",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
-                            if !editing.brushModel.terrainFill.isEmpty {
-                                ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill],materials: editing.exportMaterials,kind: "block")
-                            }
-                        }.disabled(editing.brushModel.strokeActive)
-                        Toggle("Move with terrain",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain]).disabled(editing.brushModel.strokeActive)
-                        PanelNote(editing.brushModel.moveWithTerrain ? "Moves supported blocks and creatures together. Connected objects move whole; blocked moves are skipped." : "Keeps the surface layer. Plants, creatures, water, caves and block data skip the column.")
-                        if editing.brushModel.brushOperation == .smooth { PanelNote("Uses the middle height of the surrounding 3 × 3 ground columns. Each stroke changes height by at most Max change.") }
+                        terrainSettings
                     } else {
                         PixelPicker(title: "Shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases).disabled(editing.brushModel.strokeActive)
                         if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
@@ -87,6 +72,27 @@ struct PointerTools: View {
             if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
                 Button("Select whole structure") { editing.selectDocument() }.disabled(editing.busy)
             }
+        }
+    }
+
+    var terrainSettings: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
+            if editing.brushModel.brushOperation == .level {
+                Stepper("Target Y: \(editing.brushModel.terrainTargetY)",value: $editing[dynamicMember: \.brushModel.terrainTargetY],in: editing.height.minimum...editing.height.maximum-1).disabled(editing.brushModel.strokeActive)
+                PixelPicker(title: "Level",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases).disabled(editing.brushModel.strokeActive)
+            } else {
+                Stepper("\(editing.brushModel.brushOperation == .smooth ? "Max change" : "Amount"): \(editing.brushModel.terrainAmount) \(editing.brushModel.terrainAmount == 1 ? "block" : "blocks")",value: $editing[dynamicMember: \.brushModel.terrainAmount],in: 1...16).disabled(editing.brushModel.strokeActive)
+            }
+            VStack(alignment: .leading,spacing: 4) {
+                Toggle("Automatic subsoil",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
+                if !editing.brushModel.terrainFill.isEmpty {
+                    ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill],materials: editing.exportMaterials,kind: "block")
+                }
+            }.disabled(editing.brushModel.strokeActive)
+            Toggle("Move with terrain",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain]).disabled(editing.brushModel.strokeActive)
+            PanelNote(editing.brushModel.moveWithTerrain ? "Moves supported blocks and creatures together. Connected objects move whole; blocked moves are skipped." : "Keeps the surface layer. Plants, creatures, water, caves and block data skip the column.")
+            if editing.brushModel.brushOperation == .smooth { PanelNote("Uses the middle height of the surrounding 3 × 3 ground columns. Each stroke changes height by at most Max change.") }
         }
     }
 

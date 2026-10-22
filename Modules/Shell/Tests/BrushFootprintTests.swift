@@ -4,11 +4,52 @@ import Voxel
 import Meshing
 import MapsCore
 import WorldModel
+import Rendering
+import Metal
 @testable import WorldModel
 import XCTest
 @testable import Shell
 
 final class BrushFootprintTests: XCTestCase {
+    @MainActor func testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        editing.brushModel.brushShape = .disk; editing.brushModel.brushRadius = 2
+        editing.brushModel.placeBlocks = true
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0,y: 0,width: 800,height: 600)
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm,width: 800,height: 600,mipmapped: false)))
+        let camera = CameraSnapshot(position: SIMD3(12,12,12),forward: SIMD3(-0.5,-0.7,-0.5),aspect: 4/3,inputAt: nil)
+        session.hover(fixture.ray(8.5)); await session.inspection.waitUntilIdle()
+        XCTAssertEqual(editing.brushHoverPoint,.init(x: 8,y: 1,z: 2))
+        for operation in [BrushOperation.raise,.lower,.level,.smooth] {
+            editing.brushModel.brushOperation = operation
+            for shape in [BrushShape.disk,.square] {
+                editing.brushModel.terrainShape = shape
+                var ray = fixture.ray(8.5); ray.terrain = true
+                session.hover(ray); await session.inspection.waitUntilIdle()
+                let brush = try XCTUnwrap(viewport.sceneFrame(texture: texture,camera: camera).brush)
+                XCTAssertEqual(brush.center,.init(x: 8,y: 0,z: 2))
+                XCTAssertEqual(brush.settings,.init(radius: 2,shape: shape,axis: .y,height: 1))
+                XCTAssertEqual(brush.erase,operation == .lower)
+                XCTAssertFalse(BrushFootprint.lines(brush.settings).isEmpty)
+                XCTAssertNil(editing.placement.hint)
+                XCTAssertNil(editing.preview)
+            }
+        }
+        session.hover(BlockRay(origin: SIMD3(8.5,20,2.5),direction: SIMD3(0,1,0)))
+        await session.inspection.waitUntilIdle()
+        XCTAssertNil(viewport.sceneFrame(texture: texture,camera: camera).brush)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     @MainActor func testVisibleSizeOnePaintsExactlyOneCellForEveryShape() throws {
         let model = EditingBrushModel()
         model.brushRadius = 8

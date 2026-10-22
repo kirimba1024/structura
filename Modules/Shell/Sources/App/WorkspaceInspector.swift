@@ -162,9 +162,15 @@ struct WorkspaceInspector: View {
     private var paintPanel: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.prompt)
-                    .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
-                if editing.preview?.isPlacement == true || editing.isStamping || session.paletteTab == .blocks {
+                if editing.preview?.isPlacement != true,!editing.isStamping,session.paletteTab == .blocks {
+                    PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
+                        .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
+                        .hoverHint("Brush operation\nPaint places or replaces blocks. Raise, Lower, Level and Smooth edit the ground. A completed stroke is one Undo.")
+                } else {
+                    Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.prompt)
+                        .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
+                }
+                if editing.preview?.isPlacement == true || editing.isStamping || session.paletteTab == .blocks && !editing.usesTerrainBrush {
                 Button {
                     if editing.preview == nil,!editing.isStamping,session.paletteTab == .blocks { session.choosePointerTool(.paint) }
                     brushSettingsShown.toggle()
@@ -182,20 +188,29 @@ struct WorkspaceInspector: View {
                 if editing.preview != nil {
                     previewActions
                 } else if session.paletteTab == .blocks,!editing.isStamping {
-                    Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
-                        .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
-                    Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
-                        .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                    if !editing.usesTerrainBrush {
+                        Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
+                            .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
+                        Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
+                            .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                    }
                     Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
                         .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
                 }
             }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).disabled(editing.busy || editing.brushModel.strokeActive)
-            if session.canOrbitScene,session.paletteTab == .blocks {
+            if session.canOrbitScene,session.paletteTab == .blocks,!editing.usesTerrainBrush {
                 Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
                     .font(Appearance.note).padding(.horizontal,Appearance.panelPadding).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
             }
             placementInstruction.padding(.horizontal,Appearance.panelPadding)
-            ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
+            if editing.usesTerrainBrush,!editing.isStamping,session.paletteTab == .blocks {
+                ScrollView {
+                    PointerTools(editing: editing,session: session).terrainSettings.padding(Appearance.panelPadding)
+                        .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
+                }.frame(maxWidth: .infinity,maxHeight: .infinity)
+            } else {
+                ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
+            }
         }
     }
 
@@ -211,7 +226,7 @@ struct WorkspaceInspector: View {
 
     private var placementInstruction: some View {
         let reason = editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session)
-        let message = reason ?? (editing.preview != nil ? "Apply to accept · Esc cancels" : session.palettePrompt.map { $0+" from the palette" } ?? (editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place"))
+        let message = reason ?? (editing.preview != nil ? "Apply to accept · Esc cancels" : session.palettePrompt.map { $0+" from the palette" } ?? (editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag to \(editing.brushAction) · Undo per stroke" : "Click to preview · Apply to \(editing.isStamping ? "place" : editing.brushAction)"))
         return Text(message).font(Appearance.note).foregroundStyle(reason == nil ? Appearance.ink : .red)
             .lineLimit(2).frame(maxWidth: .infinity,minHeight: 32,maxHeight: 32,alignment: .topLeading).hoverHint(message)
     }

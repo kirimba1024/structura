@@ -24,6 +24,7 @@ struct HoverKey: Equatable {
     let preview: UInt64
     var brushInput: BrushEditInput? = nil
     var brush: BrushSettings? = nil
+    var terrain = false
     var planeY: Int? = nil
 }
 
@@ -284,7 +285,7 @@ struct HoverKey: Equatable {
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
             brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
-            brush: session.editing?.brushSettings,planeY: session.editing?.buildPlaneY)
+            brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
