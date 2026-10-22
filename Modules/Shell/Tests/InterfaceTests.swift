@@ -627,6 +627,44 @@ import CoreText
         await editing.finish()
     }
 
+    func testSaveFailureReasonAndSelectionExportFitTheMinimumSceneWidth() async throws {
+        let size = CGSize(width: 1040-Appearance.panelWidth*2,height: 100)
+        for (name,message) in [("locked","Close this world in Minecraft before saving"),("conflict","The world changed at -53, 33; no files were saved")] {
+            let actual = try await loadedLayout(
+                SaveRestrictionNotice(message: message,export: {},canExport: true,showsMessage: true).frame(width: size.width,height: size.height),
+                size: size,name: "save-visible-"+name,inspect: { host in
+                    func targets(_ view: NSView) -> [HoverHintTarget] {
+                        (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
+                    }
+                    let action = try XCTUnwrap(targets(host).first { $0.accessibilityHelp() == "Export selection…" })
+                    XCTAssertTrue(host.bounds.insetBy(dx: -1,dy: -1).contains(action.convert(action.bounds,to: host)))
+                    XCTAssertGreaterThan(action.bounds.width,28)
+                })
+            XCTAssertEqual(actual,size)
+        }
+    }
+
+    func testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 1040,height: 480)
+        session.startSelecting()
+        var frames: [CGRect] = []
+        for failed in [false,true] {
+            editing.statusModel.saveNotice = failed ? "Close this world in Minecraft before saving" : nil
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                name: failed ? "save-workspace-locked" : "save-workspace-clean",inspect: { host in
+                    func targets(_ view: NSView) -> [HoverHintTarget] {
+                        (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
+                    }
+                    let save = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
+                    frames.append(save.convert(save.bounds,to: host))
+                })
+        }
+        XCTAssertEqual(frames.first,frames.last)
+        await session.shutdown()
+    }
+
     func testPendingDraftsAndTheirStatusActionFitTheFixedPanels() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

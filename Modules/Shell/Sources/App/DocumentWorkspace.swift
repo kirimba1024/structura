@@ -94,6 +94,7 @@ import Metal
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
         editing.retainClipboard(clipboard)
+        editing.statusModel.saveNotice = source.writeNotice?.saveNotice
         if let bounds = source.structure?.bounds { editing.select(bounds) }
         ready = true
         await editing.refreshStatus()

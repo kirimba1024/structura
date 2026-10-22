@@ -15,7 +15,8 @@ struct LoadingStatusBar: View {
             let isolating = session.editing?.isolationWork.running == true
             let progress = saving ? savingProgress : opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
             let active = saving || opening.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
-            let failed = session.openingFailure != nil
+            let saveNotice = session.editing?.saveNotice
+            let failed = session.openingFailure != nil || saveNotice != nil
             let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
             Button { detailsShown.toggle() } label: {
@@ -33,12 +34,14 @@ struct LoadingStatusBar: View {
                     Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
                         .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
                 }
-            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
+            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                 .accessibilityLabel("Document and loading details")
                 .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
                     ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
                         Text(saving ? "Saving" : opening.status).font(Appearance.body)
+                        if let saveNotice { Text(saveNotice).font(Appearance.note).textSelection(.enabled) }
+                        if let message = session.editing?.statusModel.fileMessage,!message.isEmpty,message != saveNotice { Text(message).font(Appearance.note).textSelection(.enabled) }
                         Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
                         Text(opening.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         if let progress {

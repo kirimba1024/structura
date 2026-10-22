@@ -5,6 +5,20 @@ import XCTest
 final class WorldWriteNoticeTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
+    func testAvailabilityProbeDoesNotReleaseAnExistingWriterOrCreateASessionFile() throws {
+        let world = try fixture(); defer { try? FileManager.default.removeItem(at: world) }
+        let session = world.appendingPathComponent("session.lock")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: session.path))
+        let lease = try SaveLease(document: world,isWorld: true)
+        defer { lease.release() }
+        let notice = WorldWriteNotice.read(try WorldDirectory(world),position: .zero,now: now)
+        XCTAssertEqual(notice.saveNotice,"Another window is saving this document")
+        XCTAssertThrowsError(try SaveLease(document: world,isWorld: true))
+        lease.release()
+        XCTAssertNil(WorldWriteNotice.read(try WorldDirectory(world),position: .zero,now: now).saveNotice)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: session.path))
+    }
+
     func testOldFilesAndAbsentOptionalRegionsDoNotInventAnActiveServer() throws {
         let world = try fixture(); defer { try? FileManager.default.removeItem(at: world) }
         let level = world.appendingPathComponent("level.dat")

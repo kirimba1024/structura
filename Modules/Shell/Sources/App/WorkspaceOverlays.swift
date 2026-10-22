@@ -104,8 +104,8 @@ struct WorkspaceDock: View {
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                     }
                 WorkshopDraftMenu(session: session)
-                Text(inputHint).lineLimit(1).truncationMode(.tail)
-                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(inputHint)
+                Text(statusText).lineLimit(1).truncationMode(.tail)
+                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText)
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
@@ -113,6 +113,8 @@ struct WorkspaceDock: View {
         }.frame(height: Appearance.dockHeight).background(Appearance.paper)
             .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
     }
+
+    var statusText: String { editing.saveNotice ?? editing.statusModel.savedMessage ?? inputHint }
 
     private var inputHint: String {
         if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }

@@ -6,6 +6,7 @@ package struct WorldWriteNotice: Sendable {
     package static let status = "Recent world writes · Stop the server and synchronize this copy before saving · See Issues"
     package let files: [URL]
     package let issues: [FileReadIssue]
+    package let saveNotice: String?
 
     package var message: String? {
         guard !files.isEmpty else { return nil }
@@ -37,6 +38,12 @@ package struct WorldWriteNotice: Sendable {
             } catch CocoaError.fileReadNoSuchFile { continue }
             catch { issues.append(FileReadIssue(file: file,message: "Unable to check recent world writes: "+error.localizedDescription)) }
         }
-        return Self(files: files,issues: issues)
+        let saveNotice: String?
+        do {
+            let lease = try SaveLease(document: directory.root,isWorld: true)
+            lease.release()
+            saveNotice = nil
+        } catch { saveNotice = error.localizedDescription }
+        return Self(files: files,issues: issues,saveNotice: saveNotice)
     }
 }

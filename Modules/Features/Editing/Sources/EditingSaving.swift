@@ -36,6 +36,7 @@ extension EditingSession {
             let change = try await document.save(destination: target) { progress.update($0) }
             await adoptSavedStructure()
             await refreshStatus()
+            statusModel.saveNotice = nil
             statusModel.showSavedMessage(statusModel.isDirty ? "Saved; newer changes are still unsaved" : change.label)
             if progress.finish(.completed) { issues?.loading(progress) }
             if refreshView {
@@ -45,6 +46,7 @@ extension EditingSession {
         } catch {
             await adoptSavedStructure()
             await refreshStatus()
+            if !(error is CancellationError) { statusModel.saveNotice = error.localizedDescription }
             if progress.finish(.failed) { issues?.loading(progress) }
             throw error
         }

@@ -42,8 +42,8 @@ struct WorkspaceView: View {
             if session.editing == nil || session.openingStage != nil { LoadingStatusBar(session: session).frame(height: Appearance.statusHeight) }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
             .overlay(alignment: .bottom) {
-                if let editing = session.editing,session.openingStage == nil,let message = editing.saveRestriction {
-                    SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy)
+                if let editing = session.editing,session.openingStage == nil,let message = editing.saveNotice {
+                    SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy,showsMessage: true)
                         .padding(.horizontal,session.scenePanelWidth+8).padding(.bottom,Appearance.dockHeight+8)
                 }
             }

@@ -12,6 +12,7 @@ extension EditingSession {
         guard !canSaveToSource,let worldDataVersion else { return nil }
         return "World Save unavailable · Saving supports Java 1.18–\(MinecraftTarget.name). This world uses DataVersion \(worldDataVersion). Export a selection as a structure to edit it separately."
     }
+    package var saveNotice: String? { saveRestriction ?? statusModel.saveNotice }
     package func setApplyImmediately(_ value: Bool) {
         guard canChangeApplyMode else { return }
         brushModel.applyImmediately = value
