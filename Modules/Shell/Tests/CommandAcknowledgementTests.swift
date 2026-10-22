@@ -41,6 +41,11 @@ import XCTest
     func testSaveAcknowledgesBeforeFileWorkRuns() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
         try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
+        XCTAssertNotNil(EditorCommand.save.disabledReason(in: fixture.session))
+        editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
+        editing.materialModel.blockIdentifier = "minecraft:gold_block"; editing.propose(erase: false)
+        editing.apply(); await editing.waitForAction()
+        XCTAssertNil(EditorCommand.save.disabledReason(in: fixture.session))
         EditorCommand.save.perform(in: fixture.session)
         XCTAssertTrue(editing.fileBusy); XCTAssertTrue(editing.statusModel.fileMessage.contains("Saving"))
         await editing.waitForAcceptedWrites(); await fixture.session.shutdown()
@@ -78,7 +83,7 @@ import XCTest
         try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.search.text = "chest"
         editing.search.find(selection: nil,cells: nil,center: .zero)
-        XCTAssertTrue(editing.search.running); XCTAssertEqual(editing.search.status,"Searching…")
+        XCTAssertTrue(editing.search.running); XCTAssertEqual(editing.search.status,"Searching · All objects · “chest”")
         await editing.search.waitUntilIdle(); await fixture.session.shutdown()
     }
 

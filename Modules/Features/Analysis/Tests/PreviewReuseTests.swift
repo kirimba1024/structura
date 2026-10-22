@@ -46,7 +46,7 @@ import simd
         projections.documentChanged(changed.view)
         XCTAssertTrue(projections.running)
         await projections.waitUntilIdle()
-        XCTAssertTrue(projections.sheet!.views.allSatisfy { $0.depths.allSatisfy { $0 == -1 } })
+        XCTAssertTrue(try XCTUnwrap(projections.sheet).views.allSatisfy { $0.depths.allSatisfy { $0 == -1 } })
         projections.cancel()
     }
 
@@ -118,7 +118,7 @@ import simd
         projections.documentChanged(inside.view)
         XCTAssertTrue(projections.running)
         await projections.waitUntilIdle()
-        XCTAssertTrue(projections.sheet!.views.allSatisfy { $0.depths.allSatisfy { $0 == -1 } })
+        XCTAssertTrue(try XCTUnwrap(projections.sheet).views.allSatisfy { $0.depths.allSatisfy { $0 == -1 } })
         projections.cancel()
     }
 }

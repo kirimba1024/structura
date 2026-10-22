@@ -195,7 +195,7 @@ import simd
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertTrue(input.hasInputChanges)
         XCTAssertEqual(input.countText, "wrong")
-        XCTAssertTrue(editing.statusModel.fileMessage.localizedCaseInsensitiveContains("count"), editing.statusModel.fileMessage)
+        XCTAssertTrue(editing.statusModel.fileMessage.contains("Quantity"), editing.statusModel.fileMessage)
         XCTAssertEqual(try Data(contentsOf: fixture.file), before)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         await session.shutdown()

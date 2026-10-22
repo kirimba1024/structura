@@ -118,10 +118,11 @@ import simd
         XCTAssertEqual(value.entities?.count,1)
         XCTAssertTrue(value.indices.allSatisfy { $0 == BlockClipboard.omitted })
         editing.projections.materials = try Self.resources.get()
+        editing.projections.mode = .sides
         editing.projections.shown = true
         await editing.projections.waitUntilIdle()
         XCTAssertEqual(editing.projections.images.count,6)
-        XCTAssertTrue(editing.projections.sheet!.views.allSatisfy { view in stride(from: 3,to: view.pixels.count,by: 4).contains { view.pixels[$0] > 0 } })
+        XCTAssertTrue(try XCTUnwrap(editing.projections.sheet).views.allSatisfy { view in stride(from: 3,to: view.pixels.count,by: 4).contains { view.pixels[$0] > 0 } })
         let session = DocumentSession(options: try LaunchOptions([]))
         session.camera = FlightCamera(position: ray.origin,yaw: -90,pitch: 0)
         try snapshot(WorkspaceOverlays(session: session,editing: editing),name: "selected-cow",size: CGSize(width: 1200,height: 680))
@@ -151,10 +152,10 @@ import simd
         XCTAssertEqual(editing.selectedEntity,item,"The upper half of the visible item must be clickable")
         XCTAssertEqual(ObjectNames.label(item),"Diamond × 12")
         let materials = try Self.resources.get()
-        editing.projections.materials = materials; editing.projections.shown = true
+        editing.projections.materials = materials; editing.projections.mode = .sides; editing.projections.shown = true
         await editing.projections.waitUntilIdle()
         XCTAssertEqual(editing.projections.images.count,6)
-        XCTAssertTrue(editing.projections.sheet!.views.allSatisfy { $0.depths.contains { $0 >= 0 } })
+        XCTAssertTrue(try XCTUnwrap(editing.projections.sheet).views.allSatisfy { $0.depths.contains { $0 >= 0 } })
         editing.projections.mode = .model; await editing.projections.waitUntilIdle()
         let model = try XCTUnwrap(editing.projections.model)
         guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal is unavailable") }

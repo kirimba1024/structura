@@ -29,11 +29,11 @@ import CoreText
         editing.select(BlockSelection(.zero,.init(x: 7,y: 6,z: 7)))
         editing.materialModel.replaceIdentifier = "stone"; editing.materialModel.blockIdentifier = "glass"
         editing.propose(erase: false,replace: true); await editing.previewWork.wait()
-        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session) }.hoverHints(),size: CGSize(width: 320,height: 480),name: "blocks-exact-preview-actions")
+        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session) }.background(Appearance.paper).hoverHints(),size: CGSize(width: 320,height: 480),name: "blocks-exact-preview-actions")
         editing.cancel()
-        _ = try await loadedLayout(ScrollView { CrashReportPanel(session: session,editing: editing) },size: CGSize(width: 320,height: 480),name: "world-diagnostics-readable-actions")
+        _ = try await loadedLayout(ScrollView { CrashReportPanel(session: session,editing: editing) }.background(Appearance.paper),size: CGSize(width: 320,height: 480),name: "world-diagnostics-readable-actions")
         editing.statusModel.fileMessage = "This format cannot keep omitted cells; export it as .nbt to preserve them"
-        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session,section: .files) },size: CGSize(width: 320,height: 480),name: "files-visible-export-refusal")
+        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session,section: .files) }.background(Appearance.paper),size: CGSize(width: 320,height: 480),name: "files-visible-export-refusal")
         await session.shutdown()
     }
 
@@ -685,7 +685,7 @@ import CoreText
         let actual = try await loadedLayout(ScrollView { grid.padding(8) }.frame(width: size.width,height: size.height),size: size,name: "inventory-numbered-slot-invalid-count")
         XCTAssertEqual(actual,size)
         XCTAssertEqual(editor.selected,-128); XCTAssertEqual(editor.countText,"bad")
-        XCTAssertTrue(editor.hasInputChanges); XCTAssertTrue(editor.message.contains("Count"))
+        XCTAssertTrue(editor.hasInputChanges); XCTAssertTrue(editor.message.contains("Quantity"))
 
     }
 

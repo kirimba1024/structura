@@ -23,7 +23,7 @@ struct CrashReportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack(spacing: 4) {
+            VStack(spacing: 4) {
                 Button("Open report…") { open() }
                 Button(running ? "Stop" : "Find locations") { running ? stop() : parse() }
             }.buttonStyle(PixelButtonStyle(expands: true))

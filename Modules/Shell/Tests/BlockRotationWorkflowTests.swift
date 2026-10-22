@@ -4,7 +4,7 @@ import Meshing
 import MapsCore
 import WorldModel
 import Formats
-import Document
+@testable import Document
 import Rendering
 @testable import WorldModel
 import AppKit
@@ -291,7 +291,9 @@ import simd
 
     func verifyPreview(expected: BlockState) async throws {
         XCTAssertNotNil(editing.preview)
-        XCTAssertTrue(editing.previewDetail.hasPrefix(expected == original ? "0 changed cells" : "1 changed cells"),editing.previewDetail)
+        let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
+        XCTAssertEqual(prepared.command.changedBlocks,expected == original ? 0 : 1)
+        XCTAssertTrue(editing.previewDetail.hasPrefix(expected == original ? "No changes" : "Move · 1 block"),editing.previewDetail)
         try await verifyState(original)
         let shown = try await SceneCapture.pixels(viewport.sceneFrame(texture: texture,camera: camera),in: fixture.session)
         XCTAssertGreaterThan(Set(shown).count,4)

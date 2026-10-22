@@ -74,7 +74,7 @@ final class InteractionRefinementTests: XCTestCase {
         XCTAssertEqual(editing.cornerB?.z,-10)
         XCTAssertEqual(editing.cornerA?.z,6)
         editing.shiftCorner(second: false,axis: .y,by: 3000)
-        XCTAssertEqual(editing.cornerA?.y,4)
+        XCTAssertEqual(editing.cornerA?.y,editing.height.maximum-1)
         editing.shiftCorner(second: false,axis: .x,by: Int.max)
         XCTAssertEqual(editing.cornerA?.x,18)
         await editing.projections.waitUntilIdle()

@@ -112,7 +112,7 @@ import XCTest
         await editing.finish()
     }
 
-    func testBoundsOnlyPreviewSkipsExactPreparationAndApplyStillWorks() async throws {
+    func testBoundsOnlyPreviewKeepsExactPreparationAndApplyUsesTheShownCommand() async throws {
         let fixture = try ScenarioFixture(size: SIMD3(16,528,16)); defer { fixture.remove() }
         let document = try await fixture.document(),editing = EditingSession(document: document) { _ in }
         editing.exportMaterials = materials
@@ -120,13 +120,16 @@ import XCTest
         let selection = try XCTUnwrap(bounds)
         editing.preview = .edit(RegionEdit(selection: selection,state: dirt))
         await editing.previewWork.wait()
-        XCTAssertNil(editing.presentedPreview?.edit)
+        let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
+        XCTAssertEqual(prepared.command.changedBlocks,selection.volume)
+        XCTAssertTrue(editing.previewDetail.contains(selection.volume.formatted()),editing.previewDetail)
         XCTAssertTrue(editing.previewDetail.contains("bounds only"),editing.previewDetail)
         let before = await document.status()
         XCTAssertFalse(before.canUndo)
         editing.apply(); await editing.waitForAction()
         let history = await document.history()
         XCTAssertEqual(history.entries.count,1,editing.statusModel.message); XCTAssertEqual(history.entries.first?.changedBlocks,selection.volume,editing.statusModel.message)
+        XCTAssertEqual(history.entries.first?.commandID,prepared.command.identifier)
         await editing.finish()
     }
 }
