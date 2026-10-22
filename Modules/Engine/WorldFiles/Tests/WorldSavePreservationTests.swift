@@ -7,6 +7,32 @@ import WorldModel
 import XCTest
 
 final class WorldSavePreservationTests: XCTestCase {
+    func testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI() async throws {
+        for version in [3465,3955] {
+            let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }
+            let before = try fixture.root(),point = BlockPosition(x: 2,y: 1,z: 2)
+            let document = fixture.document(),selection = BlockSelection(point,point)
+            let clipboard = try await document.copy(selection,id: UUID())
+            let object = try XCTUnwrap(clipboard.objects.first)
+            let updated = try InventoryEditing.update(object.data,slot: 0,item: "minecraft:diamond",count: 7,dataVersion: version)
+            let value = BlockClipboard(dataVersion: version,size: clipboard.size,palette: clipboard.palette,indices: clipboard.indices,
+                objects: [BlockEntity(position: object.position,data: updated)])
+            _ = try await document.edit([RegionEdit(selection: selection,state: .air,clipboard: value)],label: "Inventory",id: UUID())
+            for step in 0..<3 {
+                if step == 1 { _ = try await document.undo(id: UUID()) }
+                if step == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try fixture.root()
+                var expected = try SaveWorldFixture.fields(before)
+                if step != 1 { expected["block_entities"] = .list(type: 10,[BlockEntity(position: object.position,data: updated).moved(to: point).data]) }
+                XCTAssertEqual(saved,.compound(expected),"Inventory Save/Undo/Redo changed terrain NBT, step \(step), version \(version)")
+                XCTAssertEqual(try fixture.root(folder: "poi"),fixture.poi)
+                XCTAssertEqual(try fixture.root(SaveWorldFixture.second),fixture.original[SaveWorldFixture.second])
+                XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),fixture.neighborPayload)
+            }
+        }
+    }
+
     func testSaveUndoRedoPreservesBlockStateContainerAndUnchangedPaletteMetadata() async throws {
         for version in [3465,3955] {
             let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }

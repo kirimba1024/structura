@@ -82,16 +82,14 @@ package struct WorldSavePlan: Sendable {
             }
             var patches: [Int: PagePatch] = [:]
             let recordChanges = protected.filter { $0.folder == "region" }.map(\.payload) != (source.column.quarantined ?? []).filter { $0.folder == "region" }.map(\.payload)
-            let recordsOnly = recordChanges && view.pages[address]?.isEmpty != false
             for y in Set(desired.sections.keys).union(source.column.sections.keys) {
                 let old = source.column.sections[y],page = desired.sections[y] ?? SectionPage(y: y,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
-                let metadata = !recordsOnly && source.column.blockEntities.filter { $0.position.section == y } != desired.blockEntities.filter { $0.position.section == y }
-                if page != old || metadata {
+                if page != old,page.differences(from: old) != nil {
                     guard !page.palette.contains(.omitted) else { throw WorldError.invalid("Omitted structure cells cannot be written into a world") }
                     patches[y] = PagePatch(page: page,removedObjects: [])
                 }
             }
-            let invalidated = Set(patches.keys).union(view.pages[address]?.keys.map { $0 } ?? [])
+            let invalidated = Set(patches.keys)
             if !invalidated.isEmpty,let poi = try reader.source(address,folder: "poi") {
                 var nbt = NBTReader(try AnvilReader.payload(poi))
                 guard case .compound(var root) = try nbt.read() else { throw WorldError.invalid("Invalid point-of-interest data") }
@@ -104,7 +102,7 @@ package struct WorldSavePlan: Sendable {
                     if root != original { poiChanges[address] = try NBTWriter.encode(.compound(root)) }
                 }
             }
-            guard !patches.isEmpty || existing == nil || recordChanges else { continue }
+            guard !patches.isEmpty || existing == nil || recordChanges || source.column.blockEntities != desired.blockEntities else { continue }
             let sections = originalRoot["sections"]?.items ?? []
             let hasBiomes = sections.contains { $0["biomes"] != nil }
             let missing = Set(patches.keys).subtracting(sections.compactMap { $0["Y"]?.integer })
