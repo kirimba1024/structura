@@ -76,7 +76,7 @@ import Observation
 
     package func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                      current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
-        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)) else { message = "Enter a whole number for Count (0…127). Your input is kept."; return }
+        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)) else { message = "Enter a whole number for Quantity (0…127). Your input is kept."; return }
         update(amount,source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: selecting,current: current,accept: accept)
     }
 
@@ -169,7 +169,7 @@ import Observation
         let identifier = item.trimmingCharacters(in: .whitespacesAndNewlines)
         let desiredItem = identifier.contains(":") ? identifier : "minecraft:"+identifier
         guard value.item == loadedItem && value.count == loadedCount || value.item == desiredItem && value.count == count else {
-            throw WorldError.invalid("This slot also changed in NBT. Review its current ID and Count before accepting your input.")
+            throw WorldError.invalid("This slot also changed in NBT. Review its current item ID and Quantity before accepting your input.")
         }
     }
 
@@ -178,7 +178,7 @@ import Observation
                   accept: @escaping @MainActor (InventoryItemCopy) -> Bool) {
         guard !busy,!equipment else { return }
         guard !hasInputChanges || updateSource != nil else {
-            message = "Use Set slot to accept the new ID or Count before copying this item."
+            message = "Accept the new item ID or Quantity before copying this item."
             return
         }
         let slot = selected,input = input,pending = hasInputChanges,loadedItem = loadedItem,loadedCount = loadedCount
@@ -192,7 +192,7 @@ import Observation
                     let document = try SNBT.decode(source,check: check),containerPath = NBTPath(components: path)
                     guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
                     if pending {
-                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)) else { throw WorldError.invalid("Enter a whole number for Count (0…127). Your input is kept.") }
+                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)) else { throw WorldError.invalid("Enter a whole number for Quantity (0…127). Your input is kept.") }
                         try Self.checkInput(container,slot: slot,key: key,item: input.item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
                         container = try InventoryEditing.update(container,slot: slot,item: input.item,count: amount,dataVersion: dataVersion,key: key)
                     }

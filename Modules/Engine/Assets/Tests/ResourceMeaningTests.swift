@@ -7,6 +7,16 @@ import Assets
 import XCTest
 
 final class ResourceMeaningTests: XCTestCase {
+    func testEmptyBlockCatalogStartsWithCommonMaterialsAndSearchKeepsExactNamespace() throws {
+        let guide = try ResourceGuide.catalog.get()
+        XCTAssertEqual(guide.search("",kind: "block",limit: 5).map(\.id),["minecraft:stone","minecraft:dirt","minecraft:grass_block","minecraft:cobblestone","minecraft:oak_planks"])
+        XCTAssertEqual(guide.search("minecraft:oak_planks",kind: "block",limit: 1).first?.id,"minecraft:oak_planks")
+        let custom = ResourceGuide.Entry(id: "example:stone",name: "A custom stone",kinds: ["block"],description: "",tags: [],properties: [:])
+        let augmented = ResourceGuide(entries: guide.entries+[custom])
+        XCTAssertEqual(augmented.search("example:stone",kind: "block",limit: 1).first?.id,custom.id)
+        XCTAssertEqual(augmented.entry(custom.id)?.name,custom.name)
+    }
+
     func testTextureAveragesKeepTransparentSamplesTintAndLibraryOwnershipExact() {
         let state = BlockState(name: "mod:plain",properties: [:])
         let texture = TexturePixels(name: "plain",rgba: [255,1,128,255,1,255,0,1,128,200,20,0])

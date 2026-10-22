@@ -37,7 +37,7 @@ struct DataEditorContext {
         if (editing.selection?.volume ?? 0) > 1 {
             return SelectionIdentity(title: identity.title,kind: "Corner A block",detail: "Only the block at X \(point.x), Y \(point.y), Z \(point.z) is edited here. Other blocks in the region stay unchanged.")
         }
-        return identity
+        return SelectionIdentity(title: identity.title,kind: identity.kind,detail: "X \(point.x) · Y \(point.y) · Z \(point.z)\n"+identity.detail)
     }
 
     @MainActor func source(in session: DocumentSession) -> String {
@@ -267,11 +267,11 @@ struct DataWorkspace: View {
                 if embedded, session.individual.context?.id == context.id {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
-                Button("Save player",action: savePlayer).disabled(busy || players.chosen != context.playerID || players.selected?.canSave != true)
+                Button("Save player",action: savePlayer).disabled(busy || !EditorCommand.save.enabled(in: session))
                     .hoverHint("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
             } else {
                 if editing.preview == nil {
-                    Button("Save changes") { acceptChanges(saving: true) }.disabled(busy || !editing.canSaveToSource)
+                    Button("Save changes") { EditorCommand.save.perform(in: session) }.disabled(busy || !EditorCommand.save.enabled(in: session))
                         .hoverHint("Save changes · ⌘S\nValidate the current fields and inventory, accept them as one undoable edit, and write the document."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     IconActionButton("checkmark",title: "Apply changes in memory",detail: "Validate and accept this input as one undoable edit. Save writes the document later.",disabledReason: inputUnavailable) { acceptChanges(saving: false) }.frame(width: 28)
                     IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)

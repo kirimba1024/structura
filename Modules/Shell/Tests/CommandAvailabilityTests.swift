@@ -1,4 +1,5 @@
 import Document
+import Formats
 @testable import Editing
 import WorldModel
 import XCTest
@@ -6,6 +7,24 @@ import AppKit
 @testable import Shell
 
 @MainActor final class CommandAvailabilityTests: XCTestCase {
+    func testObjectSaveUsesTheSameAvailabilityBeforeAndAfterAcceptingInput() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        XCTAssertEqual(EditorCommand.save.disabledReason(in: session),"All changes are saved")
+        let context = try XCTUnwrap(session.activeDataContext)
+        XCTAssertTrue(context.identity(in: session).detail.contains("X 5 · Y 1 · Z 5"))
+        var root = try SNBT.decode(editing.objectModel.objectNBT)
+        root = try NBTPath("CustomChest").replacing(in: root,with: .long(123))
+        editing.objectModel.objectNBT = try SNBT.encode(root)
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
+        EditorCommand.save.perform(in: session); await session.waitForDataAcceptance(); await editing.waitForDataChange()
+        XCTAssertEqual(EditorCommand.save.disabledReason(in: session),"All changes are saved")
+        await session.shutdown()
+    }
+
     private func editor() -> EditingSession {
         let document = WorldDocument(world: URL(fileURLWithPath: "/private/tmp/structura-command-availability")) { _ in nil }
         return EditingSession(document: document) { _ in }

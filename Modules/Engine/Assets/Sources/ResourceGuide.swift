@@ -44,6 +44,7 @@ package struct ResourceGuide: Sendable {
         let information: String
     }
     private let searchEntries: [SearchEntry]
+    private static let commonBlocks = Dictionary(uniqueKeysWithValues: ["stone","dirt","grass_block","cobblestone","oak_planks"].enumerated().map { ("minecraft:"+$0.element,$0.offset) })
     package static let catalog: Result<Self,Error> = Result {
         let catalog = try BlockCatalog.shared.get()
         return Self(entries: catalog.blocks.map { id,block in
@@ -54,7 +55,9 @@ package struct ResourceGuide: Sendable {
 
     package init(entries: [Entry],recipes: ResourceRecipes? = nil) {
         self.recipes = recipes
-        self.entries = entries.sorted { ($0.name,$0.id) < ($1.name,$1.id) }
+        self.entries = entries.sorted {
+            (Self.commonBlocks[$0.id] ?? Int.max,$0.name,$0.id) < (Self.commonBlocks[$1.id] ?? Int.max,$1.name,$1.id)
+        }
         indices = Dictionary(uniqueKeysWithValues: self.entries.enumerated().map { ($0.element.id,$0.offset) })
         searchEntries = self.entries.enumerated().map { index,entry in
             let name = Self.normalized(entry.name),id = Self.normalized(entry.id)

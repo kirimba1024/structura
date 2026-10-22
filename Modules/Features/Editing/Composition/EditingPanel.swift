@@ -51,14 +51,14 @@ struct EditingPanel: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 Text("Block").frame(width: 64,alignment: .leading)
-                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)
             }.disabled(editing.busy || editing.preview != nil)
             HStack(spacing: 4) {
                 Button { editing.propose(erase: false) } label: { ToolLabel("Fill…",.fill) }
                 Button { editing.propose(erase: true) } label: { ToolLabel("Erase…",.erase) }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy)
             HStack(alignment: .top,spacing: 4) {
-                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block")
+                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)
                     .hoverHint("Block to replace\nAll states matches every orientation and property value. Exact state uses the entered properties and Minecraft defaults for omitted ones.")
                 Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
                     .buttonStyle(PixelButtonStyle()).frame(width: 128)

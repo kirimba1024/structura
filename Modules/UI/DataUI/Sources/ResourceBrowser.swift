@@ -66,7 +66,7 @@ package struct ResourceBrowser: View {
                             if !embedded { dismiss() }
                         } label: {
                             CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) ? nil : browser.images[entry.id],name: entry.name,
-                                frames: preview.identifier == entry.id ? preview.frames : [])
+                                frames: preview.identifier == entry.id ? preview.frames : [],kind: browser.kind)
                                 .frame(width: models ? 44 : 32,height: models ? 44 : 32).padding(6).frame(maxWidth: .infinity)
                                 .background(entry.id == selected ? Appearance.highlight : Appearance.input)
                                 .border(entry.id == selected ? Appearance.accent : Appearance.muted,width: 1)

@@ -22,6 +22,7 @@ package struct ResourcePicker: View {
     @FocusState private var focused: Bool
     @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
+    @State private var selectedName: (identifier: String,name: String)?
     @State private var browser: ResourceBrowserSession?
     @State private var suggestionKind: String?
     @State private var searchInput = ResourceSearchInput()
@@ -55,7 +56,7 @@ package struct ResourcePicker: View {
                     HStack(spacing: 8) {
                         if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.secondaryInk) }
                         icon(identifier)
-                        Text(identifier.isEmpty ? "Choose item…" : identifier.hasPrefix("minecraft:") ? ObjectNames.display(identifier) : identifier).lineLimit(
+                        Text(identifier.isEmpty ? kind == "block" ? "Choose block…" : "Choose item…" : selectedName?.identifier == identifier ? selectedName!.name : identifier).lineLimit(
                             1)
                         Spacer(minLength: 0)
                         if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.secondaryInk) }
@@ -143,12 +144,13 @@ package struct ResourcePicker: View {
                     let iconID = kind == "block" ? (try? BlockState(identifier: id))?.name ?? id : id
                     if let materials, let image = try? InventoryItemIcon.image(iconID, materials: materials) { pixels[id] = image }
                 }
-                return (entries, pixels)
+                return (entries,pixels,guide.entry(term)?.name)
             }
             guard !Task.isCancelled, identifier == query, self.kind == kind else { return }
             suggestionKind = kind
             if let first = suggestions.receive(ready.0, for: query, current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
+            selectedName = ready.2.map { (query,$0) }
         } catch {}
     }
     package init(

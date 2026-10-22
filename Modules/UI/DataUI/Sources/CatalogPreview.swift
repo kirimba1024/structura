@@ -5,6 +5,7 @@ import Formats
 import Meshing
 import Minecraft
 import PixelUI
+import PixelUI
 import Voxel
 import WorldModel
 import CoreGraphics
@@ -53,16 +54,21 @@ package struct CatalogThumbnail: View {
     package let image: CGImage?
     package let name: String
     package let frames: [CGImage]
+    package let kind: String?
     @State private var started = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    package init(image: CGImage?,name: String,frames: [CGImage] = []) { self.image = image; self.name = name; self.frames = frames }
+    package init(image: CGImage?,name: String,frames: [CGImage] = [],kind: String? = nil) { self.image = image; self.name = name; self.frames = frames; self.kind = kind }
     package var body: some View {
         if !frames.isEmpty {
             TimelineView(.animation(minimumInterval: 1/15,paused: frames.count < 2 || reduceMotion)) { context in
                 picture(frames[reduceMotion ? 0 : max(0,Int(context.date.timeIntervalSince(started)*15))%frames.count])
             }
         } else if let image { picture(image) }
-        else { Text(name).font(.system(size: 9)).lineLimit(2).multilineTextAlignment(.center) }
+        else {
+            Image(systemName: kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "item" ? "shippingbox" : "questionmark.square.dashed")
+                .font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk)
+                .accessibilityLabel(name+" · Preview unavailable").hoverHint(name+" · Preview unavailable")
+        }
     }
     private func picture(_ value: CGImage) -> some View { Image(decorative: value,scale: 1).resizable().interpolation(.none).scaledToFit() }
 }

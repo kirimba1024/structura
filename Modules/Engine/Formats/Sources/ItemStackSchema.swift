@@ -6,6 +6,14 @@ package struct ItemStackSchema: Sendable {
 
     package init(dataVersion: Int) { self.dataVersion = dataVersion }
 
+    package static func identifier(_ value: String) throws -> String {
+        let state: BlockState
+        do { state = try BlockState(identifier: value) }
+        catch { throw WorldError.invalid("Invalid item ID. Use a name such as minecraft:diamond or example:part.") }
+        guard state.properties.isEmpty,!value.contains("[") else { throw WorldError.invalid("Use an item ID without block properties") }
+        return state.name
+    }
+
     package static func storedCountKey(in stack: NBT) -> String? {
         if stack["count"] != nil { return "count" }
         if stack["Count"] != nil { return "Count" }

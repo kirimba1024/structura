@@ -34,7 +34,7 @@ package enum InventoryEditing {
     }
 
     package static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int,key: String = "Items") throws -> NBT {
-        guard (-128...127).contains(slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; count must be 0…127") }
+        guard (-128...127).contains(slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; Quantity must be 0…127") }
         var entries = try items(root,key: key)
         let index = entries.firstIndex { $0["Slot"]?.integer == slot }
         if count == 0 {
@@ -42,12 +42,11 @@ package enum InventoryEditing {
             entries.remove(at: index)
         }
         else {
-            let name = try BlockState(identifier: item)
-            guard name.properties.isEmpty else { throw WorldError.invalid("Use an item id without block properties") }
+            let name = try ItemStackSchema.identifier(item)
             var entry: [String: NBT] = [:]
             if let index,case .compound(let original) = entries[index] { entry = original }
             entry["Slot"] = try (entry["Slot"] ?? .byte(0)).replacingInteger(slot)
-            entry["id"] = .string(name.name)
+            entry["id"] = .string(name)
             try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &entry)
             if let index { entries[index] = .compound(entry) } else { entries.append(.compound(entry)) }
         }

@@ -3,6 +3,16 @@ import WorldModel
 @testable import Formats
 
 final class ItemStackSchemaTests: XCTestCase {
+    func testItemIdentifierUsesItemLanguageAndKeepsUnknownNamespaces() throws {
+        XCTAssertEqual(try ItemStackSchema.identifier("diamond"),"minecraft:diamond")
+        XCTAssertEqual(try ItemStackSchema.identifier("example:part"),"example:part")
+        for invalid in ["","Bad ID","minecraft:stone[axis=x]","minecraft:stone[]"] {
+            XCTAssertThrowsError(try ItemStackSchema.identifier(invalid)) {
+                XCTAssertTrue($0.localizedDescription.lowercased().contains("item id"))
+            }
+        }
+    }
+
     func testNewCountsUseVersionSchemaAndRetainUnknownFields() throws {
         for (version,key,expected) in [(3700,"Count",NBT.byte(7)),(3955,"count",NBT.int(7))] {
             var fields: [String: NBT] = ["id":.string("minecraft:stone"),"Unknown":.list(type: 8,[])]
