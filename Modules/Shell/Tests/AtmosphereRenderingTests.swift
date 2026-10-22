@@ -13,6 +13,25 @@ import XCTest
 import simd
 
 final class AtmosphereRenderingTests: XCTestCase {
+    private final class EffectFixture {
+        let data: NBT
+        let entity: WorldEntity
+        let packet: TerrainPacket
+        let geometry: PreviewGeometry
+        var frame: DrawableFrame
+
+        init(_ frame: DrawableFrame) throws {
+            let data: NBT = .compound(["id":.string("minecraft:area_effect_cloud"),"Pos":.list(type: 6,[.double(8),.double(5),.double(8)]),"Radius":.float(2)])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+            let effect = try XCTUnwrap(EntityEffect.read(entity))
+            var packet = TerrainPacket(address: .init(x: 0,z: 0),opaque: [],translucent: [],minimumY: 0,maximumY: 8,sourceFingerprint: 0,approximateStates: [])
+            packet.effects = [effect]
+            self.data = data; self.entity = entity; self.packet = packet
+            geometry = PreviewGeometry(vertices: [],origin: .zero,changedCells: 1,effects: [effect])
+            self.frame = frame
+        }
+    }
+
     private struct Preparation: Encodable, Sendable {
         let wallMilliseconds: Double
         let cpuMilliseconds: Double
@@ -161,34 +180,29 @@ final class AtmosphereRenderingTests: XCTestCase {
 
     func testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity() async throws {
         let (renderer,texture) = try setup()
-        let data: NBT = .compound(["id":.string("minecraft:area_effect_cloud"),"Pos":.list(type: 6,[.double(8),.double(5),.double(8)]),"Radius":.float(2)])
-        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
-        let effect = try XCTUnwrap(EntityEffect.read(entity)),address = ColumnAddress(x: 0,z: 0)
-        _ = await renderer.retain([address],revision: 1)
-        var packet = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 8,sourceFingerprint: 0,approximateStates: [])
-        packet.effects = [effect]; _ = try await renderer.install(packet)
-        var submission = frame(texture,position: SIMD3(8,7,2),direction: SIMD3(0,-0.2,1))
-        submission.view.dayTime = nil; submission.effectTime = 0
-        _ = try await render(submission,using: renderer)
+        let fixture = try EffectFixture(frame(texture,position: SIMD3(8,7,2),direction: SIMD3(0,-0.2,1)))
+        _ = await renderer.retain([fixture.packet.address],revision: 1)
+        _ = try await renderer.install(fixture.packet)
+        fixture.frame.view.dayTime = nil; fixture.frame.effectTime = 0
+        _ = try await render(fixture.frame,using: renderer)
         let start = pixels(texture)
-        submission.effectTime = 1
-        _ = try await render(submission,using: renderer)
+        fixture.frame.effectTime = 1
+        _ = try await render(fixture.frame,using: renderer)
         XCTAssertGreaterThan(zip(start,pixels(texture)).filter { $0 != $1 }.count,20)
         let profile = await renderer.liveMetrics().first
         XCTAssertEqual(profile?.effectEmitters,1)
-        submission.view.effectPreviews = false
-        _ = try await render(submission,using: renderer)
+        fixture.frame.view.effectPreviews = false
+        _ = try await render(fixture.frame,using: renderer)
         let hidden = pixels(texture)
         XCTAssertGreaterThan(zip(start,hidden).filter { $0 != $1 }.count,20)
-        let geometry = PreviewGeometry(vertices: [],origin: .zero,changedCells: 1,effects: [effect])
-        let preview = try await renderer.preparePreview(geometry)
+        let preview = try await renderer.preparePreview(fixture.geometry)
         XCTAssertNotNil(preview)
-        submission.preview = preview; submission.view.effectPreviews = true
-        submission.effectTime = 0
+        fixture.frame.preview = preview; fixture.frame.view.effectPreviews = true
+        fixture.frame.effectTime = 0
         _ = await renderer.retain([],revision: 2)
-        _ = try await render(submission,using: renderer)
+        _ = try await render(fixture.frame,using: renderer)
         XCTAssertEqual(zip(start,pixels(texture)).filter { $0 != $1 }.count,0)
-        XCTAssertEqual(entity.data,data)
+        XCTAssertEqual(fixture.entity.data,fixture.data)
         await renderer.finish()
     }
 

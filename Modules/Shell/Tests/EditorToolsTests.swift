@@ -12,6 +12,11 @@ import XCTest
 @testable import Shell
 
 final class EditorToolsTests: XCTestCase {
+    private final class SparseClipboard: Sendable {
+        let value: BlockClipboard
+        init(_ value: BlockClipboard) { self.value = value }
+    }
+
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let dirt = BlockState(name: "minecraft:dirt",properties: [:])
 
@@ -132,31 +137,31 @@ final class EditorToolsTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("edited.nbt")
-        let value = BlockClipboard(dataVersion: 3105,size: SIMD3(3,2,2),palette: [stone,BlockState.air],indices: [0,BlockClipboard.omitted,1,0,0,0,0,0,0,0,0,0],objects: [])
-        guard case .compound(var root) = try StructureFormat.root(value,spongeVersion: nil) else { return XCTFail("Root") }
+        let value = SparseClipboard(BlockClipboard(dataVersion: 3105,size: SIMD3(3,2,2),palette: [stone,BlockState.air],indices: [0,BlockClipboard.omitted,1,0,0,0,0,0,0,0,0,0],objects: []))
+        guard case .compound(var root) = try StructureFormat.root(value.value,spongeVersion: nil) else { return XCTFail("Root") }
         root["Custom"] = .long(42)
         try Deflater.encode(NBTWriter.encode(.compound(root)),gzip: true).write(to: file)
         let original = try Data(contentsOf: file), source = try StructureSource(file: file)
         let store = WorldStore(world: file,structure: source)
         let document = WorldDocument(world: file,bounds: source.bounds) { try await store.documentSource($0) }
         let omitted = BlockPosition(x: 1,y: 0,z: 0),region = BlockSelection(omitted,omitted)
-        let first = try await document.copy(source.bounds,id: UUID())
-        XCTAssertNil(first.state(omitted)); XCTAssertTrue(first.state(BlockPosition(x: 2,y: 0,z: 0))!.isAir)
+        let first = SparseClipboard(try await document.copy(source.bounds,id: UUID()))
+        XCTAssertNil(first.value.state(omitted)); XCTAssertTrue(first.value.state(BlockPosition(x: 2,y: 0,z: 0))!.isAir)
         _ = try await document.fill(region,with: dirt,id: UUID())
         _ = try await document.undo(id: UUID())
-        let restored = try await document.copy(source.bounds,id: UUID()); XCTAssertNil(restored.state(omitted))
+        let restored = SparseClipboard(try await document.copy(source.bounds,id: UUID())); XCTAssertNil(restored.value.state(omitted))
         _ = try await document.redo(id: UUID())
-        let accepted = try await document.copy(source.bounds,id: UUID())
-        try source.export(accepted,to: output)
+        let accepted = SparseClipboard(try await document.copy(source.bounds,id: UUID()))
+        try source.export(accepted.value,to: output)
         let reopened = try StructureSource(file: output)
         XCTAssertEqual(reopened.clipboard.dataVersion,3105); XCTAssertEqual(reopened.root["Custom"],.long(42))
         XCTAssertEqual(reopened.clipboard.state(omitted),dirt)
         XCTAssertEqual(try Data(contentsOf: file),original)
         let reopenedDocument = WorldDocument(world: file,bounds: source.bounds) { try await store.documentSource($0) }
-        let recovered = try await reopenedDocument.copy(source.bounds,id: UUID()); XCTAssertNil(recovered.state(omitted))
+        let recovered = SparseClipboard(try await reopenedDocument.copy(source.bounds,id: UUID())); XCTAssertNil(recovered.value.state(omitted))
         do { _ = try await document.fill(BlockSelection(BlockPosition(x: 5,y: 0,z: 0),BlockPosition(x: 5,y: 0,z: 0)),with: dirt,id: UUID()); XCTFail("Bounds ignored") } catch {}
         try Data([0]).write(to: file)
-        XCTAssertThrowsError(try source.export(accepted,to: output))
+        XCTAssertThrowsError(try source.export(accepted.value,to: output))
         XCTAssertEqual(try StructureSource(file: output).clipboard.state(omitted),dirt)
     }
 

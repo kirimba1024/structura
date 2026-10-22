@@ -99,9 +99,9 @@ import XCTest
         await fulfillment(of: [undoStarted,undoFinished],timeout: 1)
         XCTAssertFalse(editing.busy)
         XCTAssertEqual(editing.statusModel.fileMessage, "")
-        let undone = try await editing.document.readSelection(BlockSelection(point, point))
-        XCTAssertEqual(undone.objects.first?.data["Items"]?.items, [])
-        XCTAssertEqual(undone.objects.first?.data["CustomChest"], .long(99))
+        let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
+        XCTAssertEqual(undone.value.objects.first?.data["Items"]?.items, [])
+        XCTAssertEqual(undone.value.objects.first?.data["CustomChest"], .long(99))
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
         XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["Items"]?.items, [])
@@ -115,8 +115,8 @@ import XCTest
         await editing.waitForAction()
         XCTAssertEqual(nextInput.item, "minecraft:diamond")
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
-        let redone = try await editing.document.readSelection(BlockSelection(point, point))
-        XCTAssertEqual(redone.objects.first?.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
+        let redone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
+        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
         await session.shutdown()
     }
 

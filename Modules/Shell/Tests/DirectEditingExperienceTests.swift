@@ -56,14 +56,14 @@ import simd
         let last = BlockPosition(x: 9, y: 0, z: 2)
         editing.undo()
         await editing.waitForAction()
-        let undone = try await editing.document.readSelection(BlockSelection(last, last))
-        XCTAssertTrue(undone.state(.zero)?.isAir == true)
+        let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(last, last)))
+        XCTAssertTrue(undone.value.state(.zero)?.isAir == true)
         editing.redo()
         await editing.waitForAction()
         let file = fixture.root.appendingPathComponent("Ten blocks.nbt")
         try await editing.saveAccepted(destination: file)
-        let saved = try StructureFormat.read(file)
-        for x in 0..<10 { XCTAssertEqual(saved.state(BlockPosition(x: x, y: 0, z: 2))?.name, "minecraft:stone") }
+        let saved = AsyncTestCheckpoint(try StructureFormat.read(file))
+        for x in 0..<10 { XCTAssertEqual(saved.value.state(BlockPosition(x: x, y: 0, z: 2))?.name, "minecraft:stone") }
         session.open(file, preparedMaterials: editing.exportMaterials)
         await session.waitForOpening()
         XCTAssertTrue(session.editing?.brushModel.applyImmediately == true)
@@ -105,20 +105,20 @@ import simd
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         XCTAssertFalse(editing.statusModel.isDirty, editing.statusModel.fileMessage)
         XCTAssertEqual(editing.statusModel.history.entries.count, previousHistory + 1)
-        let changed = try await editing.document.readSelection(BlockSelection(point, point))
-        let chest = try XCTUnwrap(changed.objects.first)
+        let changed = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
+        let chest = try XCTUnwrap(changed.value.objects.first)
         XCTAssertEqual(chest.data["Items"]?.items.first?["id"], .string("minecraft:apple"))
         XCTAssertEqual(chest.data["Items"]?.items.first?["count"], .int(3))
         XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(chest.data["CustomName"]?.text)), "Lunch")
-        let saved = try StructureFormat.read(fixture.file)
+        let saved = AsyncTestCheckpoint(try StructureFormat.read(fixture.file))
         XCTAssertEqual(
-            saved.objects.first { $0.position == point }?.data["Items"]?.items.first?["count"], .int(3), "\(editing.statusModel.fileMessage) · \(saved.objects)"
+            saved.value.objects.first { $0.position == point }?.data["Items"]?.items.first?["count"], .int(3), "\(editing.statusModel.fileMessage) · \(saved.value.objects)"
         )
         editing.undo()
         await editing.waitForAction()
-        let undone = try await editing.document.readSelection(BlockSelection(point, point))
-        XCTAssertEqual(undone.state(.zero)?.name, "minecraft:chest")
-        XCTAssertTrue(undone.objects.isEmpty)
+        let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
+        XCTAssertEqual(undone.value.state(.zero)?.name, "minecraft:chest")
+        XCTAssertTrue(undone.value.objects.isEmpty)
         await fixture.session.shutdown()
     }
 
