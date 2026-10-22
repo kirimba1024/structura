@@ -134,7 +134,7 @@ python3 tools/minecraft/extract-young-models.py --mappings /path/to/client.txt
 Генератор зависит только от библиотеки render, которая остаётся для сообщества.
 Каталог фиксирует исходную позу, не анимацию и не все runtime-позы/слои игры.
 Young generator перехватывает вершины реального `renderToBuffer` с `young=true`
-через Java reflection/VertexConsumer без окна/OpenGL. 42 Ageable иерархии
+через Java reflection/VertexConsumer без окна/OpenGL. 42 Ageable и две Llama иерархии
 сохраняют head/body transforms для Swift poses/equipment; XCTest сравнивает
 их вершины с независимо захваченным рендером. Java нужна только генератору.
 

@@ -93,8 +93,13 @@ final class ModelInspectionTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        for (index,kind) in ["player","donkey","bat"].enumerated() {
-            let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"Rotation":.list(type: 5,[.float(0),.float(0)])])
+        let cases = [("player",0,0),("donkey",0,0),("bat",0,0),
+            ("llama",0,0),("llama",1,0),("llama",0,-24000),("llama",1,-24000),
+            ("trader_llama",0,0),("trader_llama",1,0),("trader_llama",0,-24000),("trader_llama",1,-24000)]
+        for (index,entry) in cases.enumerated() {
+            let (kind,chest,age) = entry
+            let node: NBT = .compound(["id":.string("minecraft:"+kind),"ChestedHorse":.byte(Int8(chest)),"Age":.int(Int32(age)),
+                "Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"Rotation":.list(type: 5,[.float(0),.float(0)])])
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
             let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
             try await renderer.setModel(model,revision: UInt64(index+1))
@@ -106,7 +111,8 @@ final class ModelInspectionTests: XCTestCase {
             XCTAssertGreaterThan(stride(from: 0,to: pixels.count,by: 4).filter { Array(pixels[$0..<$0+4]) != background }.count,1000)
             if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                 for i in stride(from: 0,to: pixels.count,by: 4) { pixels.swapAt(i,i+2) }
-                try ExportImages.png(pixels,width: 320,height: 240).write(to: URL(fileURLWithPath: directory).appendingPathComponent("preview-"+kind+".png"))
+                let name = kind.contains("llama") ? "\(kind)-chest\(chest)-age\(age)" : kind
+                try ExportImages.png(pixels,width: 320,height: 240).write(to: URL(fileURLWithPath: directory).appendingPathComponent("preview-"+name+".png"))
             }
         }
         await renderer.finish()

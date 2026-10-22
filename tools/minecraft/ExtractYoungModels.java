@@ -41,6 +41,18 @@ public final class ExtractYoungModels {
         output.append("}}");
     }
 
+    private static void llamaGroup(StringBuilder output,Object root,float x,float y,float z,float offsetY,float offsetZ,String... names) throws Exception {
+        output.append("{\"transform\":[0,").append(offsetY*16*y).append(',').append(offsetZ*16*z)
+            .append(",0,0,0,").append(x).append(',').append(y).append(',').append(z).append("],\"cubes\":[],\"children\":{");
+        Map<?,?> children = (Map<?,?>)field(root.getClass(),root,"n");
+        for (int i=0;i<names.length;i++) {
+            if (i>0) output.append(',');
+            output.append('"').append(names[i]).append("\":");
+            ExtractNativeModels.part(output,children.get(names[i]));
+        }
+        output.append("}}");
+    }
+
     public static void main(String[] args) throws Exception {
         Class.forName("ab").getMethod("a").invoke(null);
         Class.forName("akt").getMethod("a").invoke(null);
@@ -100,6 +112,16 @@ public final class ExtractYoungModels {
                 group(hierarchies,model,root,ageable,"a",headScale,(float)field(ageable,model,"b"),(float)field(ageable,model,"f"));
                 hierarchies.append(",\"young_body\":");
                 group(hierarchies,model,root,ageable,"b",1/(float)field(ageable,model,"h"),(float)field(ageable,model,"i"),0);
+                hierarchies.append("}}");
+            } else if (value[0].equals("LLAMA_BABY") || value[0].equals("TRADER_LLAMA_BABY")) {
+                if (!hierarchies.isEmpty()) hierarchies.append(',');
+                hierarchies.append('"').append(value[0]).append("\":{\"transform\":[0,0,0,0,0,0,1,1,1],\"cubes\":[],\"children\":{\"young_head\":");
+                llamaGroup(hierarchies,root,0.71428573f,0.64935064f,0.7936508f,1.3125f,0.22f,"head");
+                hierarchies.append(",\"young_body\":");
+                llamaGroup(hierarchies,root,0.625f,0.45454544f,0.45454544f,2.0625f,0,"body");
+                hierarchies.append(",\"young_legs\":");
+                llamaGroup(hierarchies,root,0.45454544f,0.41322312f,0.45454544f,2.0625f,0,
+                    "left_front_leg","right_front_leg","left_hind_leg","right_hind_leg","left_chest","right_chest");
                 hierarchies.append("}}");
             }
         }
