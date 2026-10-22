@@ -95,9 +95,10 @@ import XCTest
         let update = StreamingStatus(loaded: 1,requested: 1,missing: 0,active: 0,readCount: 0,reuseCount: 1,
             meshMilliseconds: 0,cpuBytes: 0,approximateStates: [],products: stats,completeRadiusMilliseconds: nil,errors: [],issues: reused?.packet.issues.sorted() ?? [])
         session.show(update); session.show(update)
-        XCTAssertEqual(log.issues.count,2); XCTAssertEqual(log.occurrenceCount,0)
+        XCTAssertEqual(log.issues.count,1); XCTAssertEqual(log.occurrenceCount,0)
         XCTAssertTrue(log.details.contains("quarantined"))
-        XCTAssertTrue(log.details.contains("Saved light"))
+        XCTAssertFalse(log.details.contains("Saved light"))
+        XCTAssertTrue(reused?.packet.missingSavedLight == true)
         await session.shutdown()
     }
 

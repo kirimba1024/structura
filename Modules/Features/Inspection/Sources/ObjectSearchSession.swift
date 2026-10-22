@@ -56,7 +56,7 @@ import Combine
 
     package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,dimension: String? = nil,documentRevision: UInt64? = nil) {
         let playersWorld = kinds.contains(.players) || kinds.contains(.inventory) && includesPlayers ? playersWorld : nil
-        let request = Request(text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
+        let request = Request(text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,inSelection: inSelection,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = kinds.count == ObjectSearchKind.selectable.count ? ObjectSearchKind.all.rawValue : ObjectSearchKind.selectable.filter(kinds.contains).map(\.rawValue).joined(separator: " + ")
         resultQuery = title + " · " + (query.isEmpty ? "all names" : "“"+query+"”")
@@ -75,6 +75,7 @@ import Combine
         let kinds: Set<ObjectSearchKind>
         let includesPlayerItems: Bool
         let scope: ObjectSearchScope
+        let inSelection: Bool
         let region: BlockSelection?
         let cells: Set<BlockPosition>?
         let center: SIMD3<Double>
@@ -86,9 +87,14 @@ import Combine
         defer { issues?.endActivity(activity); if work.accepts(ticket) { running = false } }
         do {
             guard !request.kinds.isEmpty else { throw WorldError.invalid("Choose at least one search category") }
+            guard !request.inSelection || request.region != nil else { throw WorldError.invalid("Select an area or turn off In selection before searching") }
             guard request.text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
             let bounds = await document.bounds
             let profilesOnly = request.kinds == [.players]
+            guard !profilesOnly || request.playersWorld != nil else { throw WorldError.invalid("Open a world to search saved player profiles") }
+            guard !request.includesPlayerItems || !request.kinds.contains(.inventory) || request.playersWorld != nil else {
+                throw WorldError.invalid("Open a world to include saved player profiles, or turn off Include saved player profiles")
+            }
             let revision = await document.revision
             guard work.accepts(ticket) else { return }
             self.revision = revision

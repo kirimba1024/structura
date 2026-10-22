@@ -23,11 +23,12 @@ struct CrashReportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack {
+            HStack(spacing: 4) {
                 Button("Open report…") { open() }
                 Button(running ? "Stop" : "Find locations") { running ? stop() : parse() }
-                Toggle("Use current dimension when unspecified",isOn: $useCurrentDimension)
-            }
+            }.buttonStyle(PixelButtonStyle(expands: true))
+            Toggle("Use current dimension when unspecified",isOn: $useCurrentDimension)
+                .fixedSize(horizontal: false,vertical: true)
             TextEditor(text: $text).font(.system(size: 12,design: .monospaced)).frame(height: 220)
             PanelNote(status)
             ForEach(hints) { hint in

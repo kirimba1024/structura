@@ -8,11 +8,52 @@ import WorldModel
 import XCTest
 import Metal
 import Editing
+import Document
 import Rendering
 import AppKit
 import simd
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
+    func testPlacementRotationAndMirrorKeepTheSameWorldAnchorAndReturnAfterAFullCycle() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32,16,32)); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let source = BlockSelection(.zero,.init(x: 7,y: 6,z: 10))
+        let value = try await editing.document.readSelection(source)
+        editing.retainClipboard(value); editing.clipboardAnchor = .init(x: 2,y: 1,z: 3)
+        editing.paste(followCursor: false)
+        editing.movePreview(to: .init(x: -18,y: 2,z: -20))
+        let initial = try XCTUnwrap(editing.preview?.placement),anchor = editing.clipboardAnchor
+        let fixed = initial.origin+anchor
+        editing.transformAxis = .y
+        for _ in 0..<4 {
+            editing.transform(mirror: false); await editing.waitForAction()
+            let plan = try XCTUnwrap(editing.preview?.placement)
+            XCTAssertEqual(plan.origin+editing.clipboardAnchor,fixed)
+            XCTAssertEqual(plan.source,initial.source)
+        }
+        for _ in 0..<2 {
+            editing.transform(mirror: true); await editing.waitForAction()
+            let plan = try XCTUnwrap(editing.preview?.placement)
+            XCTAssertEqual(plan.origin+editing.clipboardAnchor,fixed)
+        }
+        let restored = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(restored.origin,initial.origin)
+        XCTAssertEqual(restored.clipboard.indices,value.indices)
+        XCTAssertEqual(restored.clipboard.objects,value.objects)
+        XCTAssertEqual(editing.clipboardAnchor,anchor)
+        let before = await editing.document.history()
+        XCTAssertTrue(before.entries.isEmpty)
+        await editing.previewWork.wait()
+        editing.apply(); await editing.waitForAction()
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let undone = await editing.document.history()
+        XCTAssertEqual(undone.cursor,0)
+        await fixture.session.shutdown()
+    }
+
     func testRotatingPastedClipboardKeepsItsContentsAndNeverRemovesTheOldSelection() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

@@ -41,6 +41,9 @@ struct EditingPanel: View {
                         Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                         fragments
                     }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+                    if !editing.statusModel.fileMessage.isEmpty {
+                        PanelNote(editing.statusModel.fileMessage).textSelection(.enabled)
+                    }
                 }
             }
         }.font(Appearance.body).frame(maxWidth: .infinity,alignment: .leading).padding(8)

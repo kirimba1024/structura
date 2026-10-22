@@ -45,7 +45,12 @@ package struct NativeBatch {
         case .cleanup,.trim:
             let value = try await selectionValue()
             let result = try await pool.runCancellable { check in try request.command == .cleanup ? PlacementCleanup.cleanup(value,check: check) : PlacementCleanup.trim(value,check: check) }
-            try await pool.run { try StructureFormat.write(result.value,to: request.output) }
+            try await pool.run {
+                if let source {
+                    let extent = result.value.selection(at: selection.lower+result.offset)
+                    try source.export(result.value,to: request.output,extent: extent)
+                } else { try StructureFormat.write(result.value,to: request.output) }
+            }
         case .analyze:
             let value = try await selectionValue()
             let report = try await pool.runCancellable { check in

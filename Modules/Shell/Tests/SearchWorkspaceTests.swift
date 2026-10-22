@@ -8,6 +8,27 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SearchWorkspaceTests: XCTestCase {
+    func testMissingSelectionCannotBroadenSearchAndMissingProfilesExplainTheirSource() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),search = editing.search
+        search.kind = .blocks; search.text = "stone"; search.inSelection = true
+        search.find(selection: BlockSelection(.zero,.init(x: 1,y: 0,z: 1)),cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertEqual(search.result?.total,4)
+        search.find(selection: nil,cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertEqual(search.result?.total,0)
+        XCTAssertEqual(search.result?.searchedColumns,0)
+        XCTAssertTrue(search.status.contains("Select an area or turn off In selection"),search.status)
+        search.inSelection = false; search.kind = .players
+        search.find(selection: nil,cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertTrue(search.status.contains("Open a world to search saved player profiles"),search.status)
+        XCTAssertEqual(search.result?.total,0)
+        await fixture.session.shutdown()
+    }
+
     func testUnfinishedChunksAreCountedAsSkippedAndCorruptionStillAppearsInIssues() async throws {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/search-coverage")) { address in
             if address == ColumnAddress(x: 1,z: 0) { throw WorldError.notGenerated }

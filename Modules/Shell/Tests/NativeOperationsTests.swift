@@ -13,6 +13,50 @@ import ModelIO
 @testable import Shell
 
 final class NativeOperationsTests: XCTestCase {
+    func testBatchTrimAndCleanupKeepJavaMetadataAndAlternatePalettes() async throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let air = BlockState.air,stone = BlockState(name: "minecraft:stone",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(4,1,1),palette: [air,stone],indices: [0,1,1,0],objects: [])
+        guard case .compound(var fields) = try StructureFormat.root(value,spongeVersion: nil) else { return XCTFail("Invalid fixture root") }
+        fields["Foreign"] = .long(9_007_199_254_740_993); fields["author"] = .string("Builder")
+        fields["palette"] = nil
+        fields["palettes"] = .list(type: 9,[.list(type: 10,[air.nbt,stone.nbt]),.list(type: 10,[air.nbt,dirt.nbt])])
+        let input = folder.appendingPathComponent("variants.nbt")
+        try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true).write(to: input)
+        let original = try Data(contentsOf: input)
+        for command in ["trim","cleanup"] {
+            let output = folder.appendingPathComponent(command+".nbt")
+            _ = try await NativeBatch.run(BatchRequest([command,"--input",input.path,"--output",output.path]))
+            let saved = try StructureSource(file: output)
+            XCTAssertEqual(saved.root["Foreign"],fields["Foreign"]); XCTAssertEqual(saved.root["author"],fields["author"])
+            XCTAssertEqual(saved.root["palettes"]?.items.count,2)
+            XCTAssertEqual(saved.clipboard.size,SIMD3(2,1,1))
+            XCTAssertEqual(try StructureSource(file: output,paletteIndex: 1).clipboard.state(.zero),dirt)
+            XCTAssertEqual(try Data(contentsOf: input),original)
+        }
+    }
+
+    func testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved() async throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let unit = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: [])
+        guard case .compound(var fields) = try LitematicFormat.root(unit),case .compound(var left)? = fields["Regions"]?["Selection"],
+            case .compound(var metadata)? = fields["Metadata"] else { return XCTFail("Invalid fixture root") }
+        left["ForeignRegion"] = .short(73)
+        var right = left; right["Position"] = .compound(["x":.int(1),"y":.int(0),"z":.int(0)])
+        fields["Regions"] = .compound(["Left wing":.compound(left),"Right wing":.compound(right)])
+        fields["ForeignRoot"] = .long(99); metadata["CustomMeta"] = .byte(7); metadata["Name"] = .string("Project"); metadata["Author"] = .string("Builder")
+        fields["Metadata"] = .compound(metadata)
+        let input = folder.appendingPathComponent("regions.litematic"),output = folder.appendingPathComponent("trimmed.litematic")
+        try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true).write(to: input)
+        let original = try Data(contentsOf: input)
+        _ = try await NativeBatch.run(BatchRequest(["trim","--input",input.path,"--output",output.path]))
+        let saved = try StructureSource(file: output)
+        XCTAssertEqual(saved.root["Regions"],fields["Regions"])
+        XCTAssertEqual(saved.root["ForeignRoot"],fields["ForeignRoot"])
+        for key in ["CustomMeta","Name","Author"] { XCTAssertEqual(saved.root["Metadata"]?[key],metadata[key]) }
+        XCTAssertEqual(try Data(contentsOf: input),original)
+    }
+
     func testEntityOnlySelectionsExportTexturedModelsAndRejectVOX() throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let face: [[Float]] = [[0,0,0,0,0],[1,0,0,1,0],[1,1,0,1,1],[0,1,0,0,1]]

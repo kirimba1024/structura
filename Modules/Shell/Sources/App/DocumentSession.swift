@@ -555,7 +555,11 @@ struct DocumentOpenFailure {
 
     func show(_ update: StreamingStatus) {
         let current = Set(update.issues)
-        for issue in current.subtracting(terrainIssues).sorted() { issues.report(issue,code: "world.record_notice") }
+        for issue in current.subtracting(terrainIssues).sorted() {
+            if issue == TerrainPacket.missingSavedLightIssue {
+                issues.action("Saved world light",status: "unavailable",started: ProcessInfo.processInfo.systemUptime,details: ["reason":issue])
+            } else { issues.report(issue,code: "world.record_notice") }
+        }
         terrainIssues = current
         if update.errors.count > terrainErrors { for error in update.errors.suffix(update.errors.count-terrainErrors).prefix(8) { issues.report("Terrain load error: \(error)") } }
         terrainErrors = update.errors.count

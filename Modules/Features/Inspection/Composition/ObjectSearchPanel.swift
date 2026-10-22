@@ -52,7 +52,8 @@ struct ObjectSearchPanel: View {
                         } label: { Image(systemName: symbol(kind)) }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: selected)).frame(width: 28)
                             .accessibilityLabel(kind.rawValue).accessibilityAddTraits(selected ? .isSelected : [])
-                            .hoverHint(kind.rawValue+"\nToggle this category. Other search categories stay selected.")
+                            .disabled(kind == .players && session.players.world == nil && !selected)
+                            .hoverHint(kind.rawValue+"\n"+(kind == .players && session.players.world == nil ? "Open a world to search saved player profiles. You can turn off this category here." : "Toggle this category. Other search categories stay selected."))
                     }
                 }
                 if editing.structure == nil {
@@ -66,10 +67,10 @@ struct ObjectSearchPanel: View {
                         ? "Search within 8 chunks of the camera."
                         : "Search saved chunks in the current dimension. Stop keeps the results found so far.")
                 }
-                Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil)
+                Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil && !search.inSelection)
                 PanelNote(search.status)
                 if search.kinds.contains(.inventory) {
-                    Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil)
+                    Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil && !search.includesPlayers)
                     PanelNote("Searches stored item stacks, including nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
                 }
                 if search.stale { PanelNote("The document changed after this search; Find again for current results.") }

@@ -30,7 +30,11 @@ import CoreText
         editing.materialModel.replaceIdentifier = "stone"; editing.materialModel.blockIdentifier = "glass"
         editing.propose(erase: false,replace: true); await editing.previewWork.wait()
         _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session) }.hoverHints(),size: CGSize(width: 320,height: 480),name: "blocks-exact-preview-actions")
-        editing.cancel(); await session.shutdown()
+        editing.cancel()
+        _ = try await loadedLayout(ScrollView { CrashReportPanel(session: session,editing: editing) },size: CGSize(width: 320,height: 480),name: "world-diagnostics-readable-actions")
+        editing.statusModel.fileMessage = "This format cannot keep omitted cells; export it as .nbt to preserve them"
+        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session,section: .files) },size: CGSize(width: 320,height: 480),name: "files-visible-export-refusal")
+        await session.shutdown()
     }
 
     func testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting() async throws {
