@@ -10,6 +10,10 @@ package struct AnvilReader: Sendable {
 
     package func location() throws -> WorldLocation { try WorldStart(world: world).location }
 
+    package static func regionFileName(_ address: ColumnAddress) -> String {
+        "r.\(floorDiv(address.x,32)).\(floorDiv(address.z,32)).mca"
+    }
+
     package func read(_ address: ColumnAddress) throws -> ChunkColumn? {
         try source(address).map { try Self.decode($0,address: address) }
     }
@@ -17,7 +21,7 @@ package struct AnvilReader: Sendable {
     package func source(_ address: ColumnAddress, folder: String = "region") throws -> ChunkSource? {
         let regions = world.appendingPathComponent(folder)
         let rx = floorDiv(address.x, 32), rz = floorDiv(address.z, 32)
-        let path = regions.appendingPathComponent("r.\(rx).\(rz).mca")
+        let path = regions.appendingPathComponent(Self.regionFileName(address))
         guard FileManager.default.fileExists(atPath: path.path) else { return nil }
         let file = try FileHandle(forReadingFrom: path)
         defer { try? file.close() }

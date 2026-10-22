@@ -20,6 +20,16 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testGroupedSearchIssuesKeepSaveAndExamplesReadableOffscreen() async throws {
+        let log = IssueLog(directory: nil,mode: .off)
+        log.report("Save: close this world in Minecraft before saving",code: "file.failed")
+        for index in 0..<1000 {
+            log.report("Find · r.0.0.mca · chunk \(index%32), \(index/32): Bad NBT",code: "search.chunk.unreadable",operation: "find-1",group: "r.0.0.mca\nBad NBT")
+        }
+        let size = CGSize(width: 560,height: 360)
+        _ = try await loadedLayout(IssuesSheet(log: log).frame(width: size.width,height: size.height),size: size,name: "issues-grouped-search-keeps-save")
+    }
+
     func testMirrorControlsAndRefusalFitTheMinimumWorkspaceWithoutMovingApply() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

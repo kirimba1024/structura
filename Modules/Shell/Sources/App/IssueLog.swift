@@ -10,9 +10,21 @@ import AppKit
 import SwiftUI
 
 struct Issue: Identifiable, Sendable {
+    enum Key: Hashable,Sendable {
+        case message(String)
+        case group(code: String,operation: String?,name: String)
+    }
     let id = UUID()
-    let date: Date
-    let text: String
+    let key: Key
+    var date: Date
+    var text: String
+    var occurrences = 1
+    var examples: [String]
+
+    var details: String {
+        guard occurrences > 1 else { return text }
+        return "Occurrences: \(occurrences.formatted())\n"+examples.joined(separator: "\n")
+    }
 }
 
 @MainActor final class IssueLog: ObservableObject, IssueSink {
@@ -21,7 +33,7 @@ struct Issue: Identifiable, Sendable {
     let journal: ActionJournal?
     let mode: DiagnosticMode
     private(set) var occurrenceCount = 0
-    private var repetitions: [String: (count: Int,last: Double)] = [:]
+    private var repetitions: [Issue.Key: (count: Int,last: Double)] = [:]
     private(set) var heartbeat: MainThreadHeartbeat?
     private var workspaceActivity: UUID?
     var enabled: Bool { mode != .off }
@@ -32,27 +44,46 @@ struct Issue: Identifiable, Sendable {
     }
 
     var details: String {
-        issues.map { "\($0.date.formatted(date: .abbreviated,time: .standard))\n\($0.text)" }.joined(separator: "\n\n")
+        issues.map { "\($0.date.formatted(date: .abbreviated,time: .standard))\n\($0.details)" }.joined(separator: "\n\n")
     }
 
     func report(_ text: String,code: String = "operation.issue",operation: String? = nil) {
+        append(text,code: code,operation: operation,group: nil)
+    }
+
+    func report(_ text: String,code: String,operation: String?,group: String) {
+        append(text,code: code,operation: operation,group: group)
+    }
+
+    private func append(_ text: String,code: String,operation: String?,group: String?) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        issues.removeAll { $0.text == text }
-        issues.append(Issue(date: Date(),text: text))
+        let key = group.map { Issue.Key.group(code: code,operation: operation,name: $0) } ?? .message(text)
+        var issue: Issue
+        if let index = issues.firstIndex(where: { $0.key == key }) {
+            issue = issues.remove(at: index)
+            issue.date = Date(); issue.text = text; issue.occurrences += 1
+            if !issue.examples.contains(text) {
+                if issue.examples.count == 3 { issue.examples[2] = text }
+                else { issue.examples.append(text) }
+            }
+        } else { issue = Issue(key: key,date: Date(),text: text,examples: [text]) }
+        issues.append(issue)
         if issues.count > Self.capacity { issues.removeFirst(issues.count-Self.capacity) }
         guard mode != .off else { return }
         occurrenceCount += 1
         let now = ProcessInfo.processInfo.systemUptime
-        let previous = repetitions[text]
+        let journalKey = Issue.Key.group(code: code,operation: operation,name: text)
+        let previous = repetitions[journalKey]
         if repetitions.count >= Self.capacity,previous == nil { repetitions = [:] }
         let count = (previous?.count ?? 0)+1
         let emit = previous == nil || now-(previous?.last ?? now) >= 30
-        repetitions[text] = (count,emit ? now : previous!.last)
+        repetitions[journalKey] = (count,emit ? now : previous!.last)
         guard emit else { return }
         DiagnosticLogging.issue(text,code: code)
         var fields = ["kind":"issue","code":code,"text":String(text.prefix(3000)),"occurrences":String(count)]
         fields["operation_id"] = operation
+        fields["group"] = group.map { String($0.prefix(3000)) }
         record(fields)
     }
 

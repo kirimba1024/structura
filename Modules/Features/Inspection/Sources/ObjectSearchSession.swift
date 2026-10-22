@@ -56,7 +56,7 @@ import Combine
 
     package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,dimension: String? = nil,documentRevision: UInt64? = nil) {
         let playersWorld = kinds.contains(.players) || kinds.contains(.inventory) && includesPlayers ? playersWorld : nil
-        let request = Request(text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,inSelection: inSelection,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
+        let request = Request(operation: UUID().uuidString,text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,inSelection: inSelection,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = kinds.count == ObjectSearchKind.selectable.count ? ObjectSearchKind.all.rawValue : ObjectSearchKind.selectable.filter(kinds.contains).map(\.rawValue).joined(separator: " + ")
         resultQuery = title + " · " + (query.isEmpty ? "all names" : "“"+query+"”")
@@ -71,6 +71,7 @@ import Combine
     }
 
     private struct Request: Sendable {
+        let operation: String
         let text: String
         let kinds: Set<ObjectSearchKind>
         let includesPlayerItems: Bool
@@ -143,7 +144,8 @@ import Combine
             catch {
                 guard work.accepts(ticket) else { throw CancellationError() }
                 unavailableRegions += 1
-                issues?.report("Find · "+FileReadIssue(file: region.file,message: error.localizedDescription).description)
+                let reason = error.localizedDescription
+                issues?.report("Find · "+FileReadIssue(file: region.file,message: reason).description,code: "search.region.unreadable",operation: request.operation,group: region.file.path+"\n"+reason)
                 continue
             }
             created.subtract(columns)
@@ -172,7 +174,8 @@ import Combine
             catch {
                 guard work.accepts(ticket) else { throw CancellationError() }
                 partial.unavailableColumns += 1
-                issues?.report("Find · chunk \(address.x), \(address.z): "+error.localizedDescription)
+                let file = AnvilReader.regionFileName(address),reason = error.localizedDescription
+                issues?.report("Find · \(file) · chunk \(address.x), \(address.z): "+reason,code: "search.chunk.unreadable",operation: request.operation,group: file+"\n"+reason)
             }
             guard work.accepts(ticket) else { throw CancellationError() }
             checkedColumns += 1

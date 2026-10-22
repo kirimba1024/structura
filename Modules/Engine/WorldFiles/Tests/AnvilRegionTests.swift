@@ -3,6 +3,12 @@ import WorldModel
 import XCTest
 
 final class AnvilRegionTests: XCTestCase {
+    func testRegionNamesKeepPositiveAndNegativeChunkBoundaries() {
+        for (x,z,name) in [(0,0,"r.0.0.mca"),(31,31,"r.0.0.mca"),(32,64,"r.1.2.mca"),(-1,-1,"r.-1.-1.mca"),(-32,-32,"r.-1.-1.mca"),(-33,31,"r.-2.0.mca")] {
+            XCTAssertEqual(AnvilReader.regionFileName(.init(x: x,z: z)),name)
+        }
+    }
+
     func testCatalogReadsOnlyLocationHeadersAndKeepsNegativeCoordinates() throws {
         let world = FileManager.default.temporaryDirectory.appendingPathComponent("structura-region-catalog-"+UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: world) }

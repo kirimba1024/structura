@@ -179,3 +179,4 @@
 | 0170 | [Преобразование закреплённой вставки](0170-pinned-placement-transform-origin.md) | — |
 | 0171 | [Количество предметов по версии](0171-versioned-item-count-limits.md) | — |
 | 0172 | [Горизонтальный Mirror и видимый отказ](0172-horizontal-mirror-and-visible-action-errors.md) | — |
+| 0173 | [Ошибки поиска по причине и файлу](0173-grouped-search-issues.md) | — |
