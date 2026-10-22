@@ -18,9 +18,10 @@ import simd
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let projections = ProjectionSession(document: document)
-        XCTAssertEqual(projections.mode,.sides)
+        XCTAssertEqual(projections.mode,.model)
         XCTAssertEqual(projections.coloring,.families)
         XCTAssertEqual(projections.layers,.ground)
+        projections.mode = .sides
         projections.shown = true
         projections.materials = MaterialLibrary(textures: [],layers: [:])
         let bounds = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 3,z: 3))
@@ -82,6 +83,7 @@ import simd
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let projections = ProjectionSession(document: document)
+        projections.mode = .sides
         projections.shown = true
         projections.materials = MaterialLibrary(textures: [],layers: [:])
         let bounds = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 3,z: 3))

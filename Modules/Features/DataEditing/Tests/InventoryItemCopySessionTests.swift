@@ -76,7 +76,7 @@ import XCTest
         var accepted = false
         editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3955,current: { text },accept: { _ in accepted = true; return true })
         await editor.waitUntilIdle()
-        XCTAssertFalse(accepted); XCTAssertTrue(editor.message.contains("Use Set slot")); XCTAssertEqual(editor.count,1)
+        XCTAssertFalse(accepted); XCTAssertTrue(editor.message.contains("Accept the new item ID or Quantity")); XCTAssertEqual(editor.count,1)
         editor.choose(0,entries: [0:first])
         editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3955,current: { text },accept: { _ in false })
         await editor.waitUntilIdle()

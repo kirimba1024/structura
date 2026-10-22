@@ -89,7 +89,7 @@ package struct WorldSavePlan: Sendable {
                     patches[y] = PagePatch(page: page,removedObjects: [])
                 }
             }
-            let invalidated = Set(patches.keys)
+            let invalidated = Set(patches.keys).union((view.pages[address] ?? [:]).compactMap { $0.value.changedCells == nil ? nil : $0.key })
             if !invalidated.isEmpty,let poi = try reader.source(address,folder: "poi") {
                 var nbt = NBTReader(try AnvilReader.payload(poi))
                 guard case .compound(var root) = try nbt.read() else { throw WorldError.invalid("Invalid point-of-interest data") }
