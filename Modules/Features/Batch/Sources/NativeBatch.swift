@@ -35,14 +35,19 @@ package struct NativeBatch {
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
         let input = try await pool.run { try DocumentOpening.storage(request.input) }
         let document = DocumentContent(world: input,structure: source).document
-        let value = if let source,request.selection == nil { source.clipboard } else { try await document.readSelection(selection) }
+        func selectionValue() async throws -> BlockClipboard {
+            if let source,request.selection == nil { return source.clipboard }
+            return try await document.readSelection(selection)
+        }
         var warnings: [String] = []
         switch request.command {
         case .convert,.recoverDraft: break
         case .cleanup,.trim:
+            let value = try await selectionValue()
             let result = try await pool.runCancellable { check in try request.command == .cleanup ? PlacementCleanup.cleanup(value,check: check) : PlacementCleanup.trim(value,check: check) }
             try await pool.run { try StructureFormat.write(result.value,to: request.output) }
         case .analyze:
+            let value = try await selectionValue()
             let report = try await pool.runCancellable { check in
                 let materials = try request.assets.map { try MaterialLibrary.load(from: $0,packs: request.packs) }
                 let report = try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],path: request.input.lastPathComponent,guide: materials?.guide,check: check)
@@ -51,10 +56,12 @@ package struct NativeBatch {
             warnings = report.issues
             try await pool.run { try DurableFile.write(Data(encode(report.value).utf8),to: request.output) }
         case .distance:
+            let value = try await selectionValue()
             let distance = try await pool.runCancellable { check in try SpatialAnalysis.signedDistance(value,check: check) }
             let result = DistanceReport(size: [value.size.x,value.size.y,value.size.z],values: distance)
             try await pool.run { try DurableFile.write(Data(encode(result).utf8),to: request.output) }
         case .export:
+            let value = try await selectionValue()
             guard let assets = request.assets ?? MinecraftClient.automatic() else { throw WorldError.invalid(MinecraftClient.missing) }
             let result = try await pool.run {
                 let materials = try MaterialLibrary.load(from: assets,packs: request.packs)
@@ -64,23 +71,26 @@ package struct NativeBatch {
             return try encode(ConversionResult(warnings: result,output: request.output.path))
         case .fill,.replace,.dilate,.erode,.setNBT,.prepare,.largest,.components:
             let edit: RegionEdit
-            if request.command == .components {
-                var replacement = try await pool.runCancellable { check in try ComponentFilter.keeping(value,minimum: request.minimumPart,maximumParts: request.maximumParts,connectivity: request.connectivity,check: check) }
-                replacement.entities = nil
-                edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
-            } else if request.command == .prepare || request.command == .largest {
-                var replacement = try await pool.runCancellable { check in try request.command == .prepare ? PlacementAnalysis.prepare(value,check: check) : PlacementAnalysis.largestComponent(value,connectivity: request.connectivity,check: check) }
-                replacement.entities = nil
-                edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
-            } else if request.command == .setNBT {
-                let replacement = try await pool.runCancellable { check in try NBTEditing.replacing(value,path: request.nbtPath!,literal: request.nbtValue!,check: check) }
-                edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement,removeEntities: true,preserveEntityIDs: true)
-            } else if request.command == .fill || request.command == .replace {
+            if request.command == .fill || request.command == .replace {
                 edit = RegionEdit(selection: selection,state: request.state,matching: request.matching)
             } else {
-                var replacement = try await pool.runCancellable { check in try SpatialAnalysis.morphology(value,radius: request.radius,dilate: request.command == .dilate,material: request.state,check: check) }
-                replacement.entities = nil
-                edit = RegionEdit(selection: selection,state: request.state,clipboard: replacement)
+                let value = try await selectionValue()
+                if request.command == .components {
+                    var replacement = try await pool.runCancellable { check in try ComponentFilter.keeping(value,minimum: request.minimumPart,maximumParts: request.maximumParts,connectivity: request.connectivity,check: check) }
+                    replacement.entities = nil
+                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
+                } else if request.command == .prepare || request.command == .largest {
+                    var replacement = try await pool.runCancellable { check in try request.command == .prepare ? PlacementAnalysis.prepare(value,check: check) : PlacementAnalysis.largestComponent(value,connectivity: request.connectivity,check: check) }
+                    replacement.entities = nil
+                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement)
+                } else if request.command == .setNBT {
+                    let replacement = try await pool.runCancellable { check in try NBTEditing.replacing(value,path: request.nbtPath!,literal: request.nbtValue!,check: check) }
+                    edit = RegionEdit(selection: selection,state: BlockState.air,clipboard: replacement,removeEntities: true,preserveEntityIDs: true)
+                } else {
+                    var replacement = try await pool.runCancellable { check in try SpatialAnalysis.morphology(value,radius: request.radius,dilate: request.command == .dilate,material: request.state,check: check) }
+                    replacement.entities = nil
+                    edit = RegionEdit(selection: selection,state: request.state,clipboard: replacement)
+                }
             }
             _ = try await document.edit([edit],label: request.command.rawValue.capitalized,id: UUID())
             if let source {

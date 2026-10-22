@@ -11,9 +11,12 @@ package actor WorldDocument {
     let preparationIdentity = UUID()
     package let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
     package let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
-    package var archive: DocumentState
+    package var archive: DocumentState { didSet { cachedHistory = nil } }
     package var savedFiles: [SavedFileChange] = []
-    package var view = DocumentView()
+    package var view = DocumentView() { didSet { cachedContent = nil } }
+    var cachedHistory: DocumentHistory?
+    private var cachedContent: (digest: Data,pages: Int)?
+    private static let emptyDigest = DocumentView().stateDigest
     package var operation: UUID?
     package var committing = false
     package var cancelled = false
@@ -37,8 +40,10 @@ package actor WorldDocument {
     package func snapshot() -> DocumentView { view }
     package var revision: UInt64 { view.revision }
     package func status() -> DocumentStatus {
-        DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
-                       editedPages: view.pageCount,busy: operation != nil,isDirty: archive.incompleteSave || view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
+        if cachedContent == nil { cachedContent = (view.stateDigest,view.pageCount) }
+        let content = cachedContent!
+        return DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
+                       editedPages: content.pages,busy: operation != nil,isDirty: archive.incompleteSave || content.digest != (archive.savedDigest ?? Self.emptyDigest),saving: saving)
     }
 
     package func column(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {

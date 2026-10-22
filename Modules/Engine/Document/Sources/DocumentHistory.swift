@@ -58,11 +58,14 @@ extension WorldDocument {
     }
 
     package func history() -> DocumentHistory {
+        if let cachedHistory { return cachedHistory }
         let entries = archive.commands.enumerated().map { offset,command in
             command.historyEntry(index: offset+1)
         }
         let savedCursor = archive.savedCursor ?? (archive.savedDigest == nil ? 0 : nil)
-        return DocumentHistory(entries: entries,cursor: archive.cursor,savedCursor: savedCursor)
+        let value = DocumentHistory(entries: entries,cursor: archive.cursor,savedCursor: savedCursor)
+        cachedHistory = value
+        return value
     }
 
     package func travel(to target: Int,id: UUID) async throws -> DocumentChange {

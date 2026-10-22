@@ -37,15 +37,18 @@ import Observation
     }
 
     package func replacing(_ text: String,at path: [NBTPath.Component],with draft: String,player: Bool) async throws -> String {
-        let cached = source == text ? root : nil
-        return try await worker.runCancellable { check in
+        let cached = source == text ? root : nil,ticket = generation
+        let result = try await worker.runCancellable { check in
             let root = try cached ?? SNBT.decode(text,check: check)
             if player,let rule = NBTFieldRule.player(path),let value = NBTPath(components: path).value(in: root) {
                 try rule.validate(NBTOutline.value(draft,like: value))
             }
             let updated = try NBTOutline.replacing(root,at: path,text: draft)
             try check()
-            return try SNBT.encode(updated)
+            return (try SNBT.encode(updated),updated)
         }
+        try Task.checkCancellation()
+        if generation == ticket,source == text { source = result.0; root = result.1 }
+        return result.0
     }
 }

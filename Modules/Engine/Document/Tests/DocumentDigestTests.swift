@@ -4,6 +4,33 @@ import Foundation
 import XCTest
 
 final class DocumentDigestTests: XCTestCase {
+    func testRepeatedStatusAndPresentationStayFreshAcrossBusyUndoAndClearHistory() async throws {
+        let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in DocumentSource(column: column,digest: Data([1])) }
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        _ = try await document.fill(BlockSelection(.zero,.zero),with: stone,id: UUID())
+        let before = await document.presentation()
+        XCTAssertTrue(before.status.isDirty)
+        for _ in 0..<1000 {
+            let next = await document.presentation()
+            XCTAssertEqual(next.history,before.history)
+            XCTAssertEqual(next.status.isDirty,before.status.isDirty)
+            XCTAssertEqual(next.status.editedPages,before.status.editedPages)
+        }
+        let id = UUID()
+        try await document.begin(id)
+        let busy = await document.status()
+        XCTAssertTrue(busy.busy); XCTAssertEqual(busy.revision,before.status.revision)
+        await document.finishOperation(id)
+        _ = try await document.undo(id: UUID())
+        let undone = await document.presentation()
+        XCTAssertFalse(undone.status.isDirty); XCTAssertFalse(undone.status.busy)
+        XCTAssertEqual(undone.history.cursor,0); XCTAssertEqual(undone.status.editedPages,0)
+        _ = try await document.clearHistory(revision: undone.status.revision,id: UUID())
+        let cleared = await document.presentation()
+        XCTAssertTrue(cleared.history.entries.isEmpty); XCTAssertFalse(cleared.status.canRedo)
+    }
+
     private let address = ColumnAddress(x: -1,z: 2)
 
     private func patch(_ y: Int,metadata: NBT? = nil) -> PagePatch {

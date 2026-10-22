@@ -11,15 +11,31 @@ package enum ClipboardCapture {
         }
         let size = selection.dimensions
         var palette: [BlockState] = [], lookup: [BlockState: UInt32] = [:], indices: [UInt32] = [], objects: [BlockEntity] = []
+        var remaps: [SIMD3<Int>:[UInt32?]] = [:],missingAir: UInt32?
+        func mapped(_ state: BlockState) -> UInt32 {
+            if state.isOmitted { return BlockClipboard.omitted }
+            if let index = lookup[state] { return index }
+            let index = UInt32(palette.count)
+            palette.append(state); lookup[state] = index
+            return index
+        }
         indices.reserveCapacity(selection.volume)
         for y in selection.lower.y...selection.upper.y { for z in selection.lower.z...selection.upper.z { for x in selection.lower.x...selection.upper.x {
             if indices.count & 4095 == 0 { try check() }
             let p = BlockPosition(x: x,y: y,z: z)
             guard let column = columns[p.column] else { throw WorldError.invalid("The copied region is not fully available") }
-            let state = column.sections[p.section]?.state(x & 15,y & 15,z & 15) ?? BlockState.air
-            if state.isOmitted { indices.append(BlockClipboard.omitted); continue }
-            if lookup[state] == nil { lookup[state] = UInt32(palette.count); palette.append(state) }
-            indices.append(lookup[state]!)
+            if let page = column.sections[p.section] {
+                let source = Int(page.indices[p.index]),key = SIMD3(p.column.x,p.section,p.column.z)
+                if let index = remaps[key]?[source] { indices.append(index) }
+                else {
+                    let index = mapped(page.palette[source])
+                    remaps[key,default: Array(repeating: nil,count: page.palette.count)][source] = index
+                    indices.append(index)
+                }
+            } else {
+                if missingAir == nil { missingAir = mapped(.air) }
+                indices.append(missingAir!)
+            }
         } } }
         for column in columns.values { for object in column.blockEntities where selection.contains(object.position) {
             objects.append(try object.translated(by: .zero-selection.lower,dataVersion: version))

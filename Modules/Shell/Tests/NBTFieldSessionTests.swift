@@ -23,6 +23,7 @@ import XCTest
         gate.signal(); _ = try await holding.value; await refresh.value
         XCTAssertEqual(fields.rows.count,2)
         let updated = try await fields.replacing(text,at: [.key("Health")],with: "14",player: false)
+        XCTAssertEqual(fields.root?["Health"],.float(14))
         XCTAssertEqual(try SNBT.decode(updated)["Health"],.float(14))
         await fields.refresh(updated,expanded: [[.key("values")]],search: "")
         XCTAssertEqual(fields.rows.count,NBTOutline.rowLimit)

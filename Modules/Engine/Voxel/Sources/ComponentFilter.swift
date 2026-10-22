@@ -30,13 +30,28 @@ package enum ComponentFilter {
 
     package static func keeping(_ value: BlockClipboard,minimum: Int = 1,maximumParts: Int = Int.max,connectivity: Int = 26,check: @Sendable () throws -> Void = {}) throws -> BlockClipboard {
         guard minimum > 0,maximumParts > 0 else { throw WorldError.invalid("Component limits must be positive") }
-        let groups = try components(value,connectivity: connectivity,check: check)
-        let keep = Set(groups.filter { $0.count >= minimum }.prefix(maximumParts).flatMap { $0 })
-        return try PlacementAnalysis.replacing(value,states: try value.indices.indices.map { i in
+        guard connectivity == 6 || connectivity == 26 else { throw WorldError.invalid("Connectivity must be 6 or 26") }
+        try check()
+        try value.validate()
+        let grid = try VoxelGrid(value,check: check)
+        let components = try VoxelComponents.label(grid.solid,size: value.size,connectivity: connectivity,check: check)
+        let ordered = components.sizes.indices.filter { components.sizes[$0] >= minimum }.sorted {
+            components.sizes[$0] == components.sizes[$1] ? $0 < $1 : components.sizes[$0] > components.sizes[$1]
+        }
+        var keep = [Bool](repeating: false,count: components.sizes.count+1)
+        for index in ordered.prefix(maximumParts) { keep[index+1] = true }
+        var palette = value.palette,indices = value.indices,air = palette.firstIndex(of: .air).map(UInt32.init)
+        for i in indices.indices {
             if i & 4095 == 0 { try check() }
-            let state = value.indices[i] == .max ? nil : value.palette[Int(value.indices[i])]
-            return state?.isAir == false && !keep.contains(i) ? BlockState.air : nil
-        },check: check)
+            let label = Int(components.labels[i])
+            guard label > 0,!keep[label] else { continue }
+            if air == nil { air = UInt32(palette.count); palette.append(.air) }
+            indices[i] = air!
+        }
+        let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,
+            objects: value.objects.filter { object in BlockVolumeIndex.index(object.position,size: value.size).map { indices[$0] == value.indices[$0] } ?? false },
+            entities: value.entities,entityScope: value.anchorScope)
+        try result.validate(); return result
     }
 }
 

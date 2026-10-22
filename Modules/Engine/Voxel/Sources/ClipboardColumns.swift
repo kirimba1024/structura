@@ -21,13 +21,21 @@ package enum ClipboardColumns {
                 let full = x0 == 0 && x1 == 15 && z0 == 0 && z1 == 15 && y0 == 0 && y1 == 15
                 var palette: [BlockState] = full ? [] : [BlockState.air]
                 var lookup: [BlockState: UInt16] = full ? [:] : [BlockState.air:0]
+                var remap: [UInt32:UInt16] = [:]
                 var indices = [UInt16](repeating: 0,count: 4096)
                 for y in y0...y1 { for z in z0...z1 { for x in x0...x1 {
                     let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z)
                     let local = p-origin
-                    let state = value.state(local) ?? .omitted
-                    if lookup[state] == nil { lookup[state] = UInt16(palette.count); palette.append(state) }
-                    indices[x+z*16+y*256] = lookup[state]!
+                    let source = value.indices[local.x+local.z*value.size.x+local.y*value.size.x*value.size.z]
+                    let target: UInt16
+                    if let cached = remap[source] { target = cached }
+                    else {
+                        let state = source == BlockClipboard.omitted ? .omitted : value.palette[Int(source)]
+                        if let cached = lookup[state] { target = cached }
+                        else { target = UInt16(palette.count); palette.append(state); lookup[state] = target }
+                        remap[source] = target
+                    }
+                    indices[x+z*16+y*256] = target
                 } } }
                 sections[sy] = SectionPage(y: sy,palette: palette,indices: indices)
             }
