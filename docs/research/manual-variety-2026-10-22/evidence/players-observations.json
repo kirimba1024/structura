@@ -1,0 +1,22 @@
+[
+  {
+    "check" : "nonfinite player coordinates refuse and preserve the draft",
+    "detail" : "Keep coordinates inside the supported world range",
+    "passed" : true
+  },
+  {
+    "check" : "valid fractional player move is undoable before writing",
+    "detail" : "Move player applied · Undo is available · Save player writes the profile",
+    "passed" : true
+  },
+  {
+    "check" : "player Undo returns the original draft",
+    "detail" : "",
+    "passed" : true
+  },
+  {
+    "check" : "player Save writes only the temporary profile",
+    "detail" : "Player saved",
+    "passed" : true
+  }
+]

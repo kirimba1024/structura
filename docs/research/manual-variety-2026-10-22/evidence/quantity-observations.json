@@ -1,0 +1,17 @@
+[
+  {
+    "check" : "placing refuses actual unaccepted invalid Quantity",
+    "detail" : "Item count must be a whole number from 1 to 127. Your input is kept.",
+    "passed" : true
+  },
+  {
+    "check" : "valid input accepts and clears the quantity error",
+    "detail" : "Place creates a copy · Choose a position, then Apply. Undo reverses placement.",
+    "passed" : true
+  },
+  {
+    "check" : "placed template uses the corrected Quantity",
+    "detail" : "",
+    "passed" : true
+  }
+]

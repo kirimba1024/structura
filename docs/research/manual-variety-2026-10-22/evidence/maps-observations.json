@@ -1,0 +1,32 @@
+[
+  {
+    "check" : "Slice uses the requested plane",
+    "detail" : "Optional(Meshing.MapGeometry(bounds: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: -472, y: 0, z: 5), upper: WorldModel.BlockPosition(x: 551, y: 11, z: 5)), projection: Meshing.MapProjection.north, mode: Meshing.MapMode.slice, plane: 5, step: 1, startsAtPlane: false))",
+    "passed" : true
+  },
+  {
+    "check" : "empty Slice explains why it is empty",
+    "detail" : "Slice · Z 9999 · No blocks on this plane",
+    "passed" : true
+  },
+  {
+    "check" : "map reopen keeps its mode and zoom",
+    "detail" : "",
+    "passed" : true
+  },
+  {
+    "check" : "viewing the map does not change the camera or selection",
+    "detail" : "",
+    "passed" : true
+  },
+  {
+    "check" : "exact Slice click selects one requested block",
+    "detail" : "Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 3, y: 0, z: 3), upper: WorldModel.BlockPosition(x: 3, y: 0, z: 3)))",
+    "passed" : true
+  },
+  {
+    "check" : "map Escape returns to scene without editing",
+    "detail" : "",
+    "passed" : true
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "selection_is_exactly_one_cell": true,
+  "chest_foreign_long": true,
+  "nested_count_stays_byte": true,
+  "nested_foreign_short": true,
+  "player_position_double_bits": true,
+  "player_foreign_exact_long": true,
+  "player_foreign_empty_list_type": true,
+  "player_foreign_bytes": false,
+  "player_inventory_types": true,
+  "player_ender_items_kept": true,
+  "glb_header_and_length": true,
+  "stl_triangle_length": true,
+  "obj_material_references_exist": true,
+  "vox_header": true
+}

@@ -1,0 +1,48 @@
+{
+  "head": "29f7eb54023e1823de2bac36876ec66fcdc654a6",
+  "workspace": "/private/tmp/structura-variety-20261022T072410Z",
+  "output": "<PROJECT>/build/dev/reviews/manual-variety-20261022T072410Z",
+  "source_sha256": "aa9cad71b3c349c2c2d619340f73467b4a9cf699ecae6eb023e3f08a9fe73bba",
+  "source_files": 973,
+  "status": "failed",
+  "scope": "Search, maps, workshop, import/export, NBT and usability; synthetic inputs; no windows or product edits",
+  "pid": 67552,
+  "started_utc": "2026-10-22T07:29:40.218083+00:00",
+  "steps": [
+    {
+      "name": "build",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "/private/tmp/structura-variety-20261022T072410Z/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "/private/tmp/structura-variety-20261022T072410Z/derived",
+        "-disableAutomaticPackageResolution",
+        "-skipPackageUpdates",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "ONLY_ACTIVE_ARCH=YES",
+        "ARCHS=arm64",
+        "build-for-testing"
+      ],
+      "log": "<PROJECT>/build/dev/reviews/manual-variety-20261022T072410Z/build.log",
+      "status": "failed",
+      "pid": 67553,
+      "exit_code": 65,
+      "seconds": 27.226
+    }
+  ],
+  "harness_sha256": "bc659a0139fd08636fe03f232b7e22797629e5d9a6e4e2141f2774e968be3e9d",
+  "snapshot_changes": [],
+  "harness_unchanged": true,
+  "exit_code": 65,
+  "seconds": 27.305,
+  "images": 0
+}

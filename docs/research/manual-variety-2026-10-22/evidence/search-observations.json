@@ -1,0 +1,47 @@
+[
+  {
+    "check" : "block search counts the complete floor",
+    "detail" : "total=512, pages=8",
+    "passed" : true
+  },
+  {
+    "check" : "second page has 64 rows and clears the chosen result",
+    "detail" : "",
+    "passed" : true
+  },
+  {
+    "check" : "in-selection search is four cells",
+    "detail" : "Blocks · “stone”\n4 matches in the selection · double-click to go there",
+    "passed" : true
+  },
+  {
+    "check" : "checked In selection never silently expands after deselect",
+    "detail" : "inSelection=true, selection=nil, total=512, status=Blocks · “stone”\n512 matches in the structure · double-click to go there",
+    "passed" : false
+  },
+  {
+    "check" : "oversized search refuses and leaves no old matches",
+    "detail" : "Blocks · “verylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongqueryverylongquery”\nSearch text must contain at most 256 characters",
+    "passed" : true
+  },
+  {
+    "check" : "no results is current and explicit",
+    "detail" : "Blocks · “nothing_matches_this_name”\nNo matches in the structure",
+    "passed" : true
+  },
+  {
+    "check" : "nested inventory is discoverable",
+    "detail" : "Items[0].tag.BlockEntityTag.Items[0]",
+    "passed" : true
+  },
+  {
+    "check" : "Inspect opens the exact nested Count path",
+    "detail" : "Optional([WorldModel.NBTPath.Component.key(\"Items\"), WorldModel.NBTPath.Component.index(0), WorldModel.NBTPath.Component.key(\"tag\"), WorldModel.NBTPath.Component.key(\"BlockEntityTag\"), WorldModel.NBTPath.Component.key(\"Items\"), WorldModel.NBTPath.Component.index(0), WorldModel.NBTPath.Component.key(\"Count\")])",
+    "passed" : true
+  },
+  {
+    "check" : "search and inspect do not dirty the document",
+    "detail" : "",
+    "passed" : true
+  }
+]
