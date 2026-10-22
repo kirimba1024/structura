@@ -53,8 +53,8 @@ extension WorldDocument {
                 entities: EntityTree.translated([current.data],by: -request.selection.lower.vector,dataVersion: column.dataVersion,scope: .entity),entityScope: .entity)
         } else {
             let raw = try await readSelection(request.selection)
-            value = try await compute.run {
-                try raw.filtered(in: request.selection,shape: request.shape,cells: request.cells,thickness: request.thickness)
+            value = try await compute.runCancellable { check in
+                try raw.filtered(in: request.selection,shape: request.shape,cells: request.cells,thickness: request.thickness,check: check)
             }
         }
         try Task.checkCancellation()

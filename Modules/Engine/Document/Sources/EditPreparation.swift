@@ -18,9 +18,11 @@ package enum EditPreparation {
     package struct Inputs: Sendable {
         package let objects: [[ColumnAddress: [Int: [BlockPosition: BlockEntity]]]]
         package let entities: [[ColumnAddress: [NBT]]]
+        package let masks: [[ColumnAddress:[Int:Data]]?]
 
         package init(edits: [RegionEdit],placements: [[NBT]],check: @Sendable () throws -> Void = {}) throws {
             objects = try edits.map { try BlockFill.pastedObjects($0,check: check) }
+            masks = try edits.map { edit in try edit.cells.map { try BlockFill.cellMask($0,in: edit.selection,check: check) } }
             entities = try placements.map { roots in try Dictionary(grouping: roots,by: { node in
                 try check()
                 return try EntityTree.block(node).column
@@ -36,7 +38,8 @@ package enum EditPreparation {
         local.pages = [address:snapshot.pages[address] ?? [:]]
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
-            let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],blockRegistry: blockRegistry,check: check)
+            let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],
+                mask: inputs.masks[i].map { $0[address] ?? [:] },blockRegistry: blockRegistry,check: check)
             let pages = try changes.map { change in
                 let key = PageAddress(column: address,y: change.page.y)
                 let previous = local.pages[address]?[key.y]

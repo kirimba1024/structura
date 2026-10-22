@@ -56,17 +56,17 @@ package actor WorldDocument {
         if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
     }
 
-    package func copy(_ selection: BlockSelection,id: UUID) async throws -> BlockClipboard {
+    package func copy(_ selection: BlockSelection,id: UUID,check: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
         try begin(id)
         defer { finishOperation(id) }
-        return try await capture(selection,operation: id)
+        return try await capture(selection,operation: id,check: check)
     }
 
     package func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
         return try await capture(selection,operation: nil)
     }
 
-    private func capture(_ selection: BlockSelection,operation id: UUID?) async throws -> BlockClipboard {
+    private func capture(_ selection: BlockSelection,operation id: UUID?,check additionalCheck: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
         try selection.validateEdit()
         let snapshot = view
         let dependencies = snapshot.dependencies(in: selection)
@@ -78,7 +78,9 @@ package actor WorldDocument {
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
-        let result = try await compute.run { try ClipboardCapture.read(selection,columns: captured) }
+        let result = try await compute.runCancellable { check in
+            try ClipboardCapture.read(selection,columns: captured,check: { try check(); try additionalCheck() })
+        }
         try checkReading(id,selection: selection,dependencies: dependencies)
         return result
     }

@@ -1,10 +1,57 @@
 import Formats
+import Concurrency
 import Voxel
 import WorldModel
 import XCTest
+import Synchronization
 @testable import Document
 
 final class PreparedEditTests: XCTestCase {
+    func testCopyCancellationInsideTheCellLoopReleasesTheSamePreparationWorker() async throws {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let sections = Dictionary(uniqueKeysWithValues: (0..<8).map { ($0,SectionPage(y: $0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))) })
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+            DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let entered = expectation(description: "Copy reached its cell loop"),gate = DispatchSemaphore(value: 0),calls = Mutex(0)
+        defer { gate.signal() }
+        let copying = Task {
+            try await document.copy(BlockSelection(.zero,.init(x: 127,y: 127,z: 127)),id: UUID(),check: {
+                if calls.withLock({ $0 += 1; return $0 == 3 }) { entered.fulfill(); gate.wait() }
+            })
+        }
+        await fulfillment(of: [entered],timeout: 5)
+        copying.cancel(); gate.signal()
+        do { _ = try await copying.value; XCTFail("Cancelled Copy published its clipboard") } catch is CancellationError {}
+        let next = try await document.compute.run { 42 }
+        XCTAssertEqual(next,42)
+        XCTAssertLessThanOrEqual(calls.withLock { $0 },4)
+        let status = await document.status(),history = await document.history()
+        XCTAssertFalse(status.busy); XCTAssertFalse(status.isDirty); XCTAssertTrue(history.entries.isEmpty)
+    }
+
+    func testPreparedSparseMaskChangesOnlyItsCellsAcrossNegativeColumnsAndSections() async throws {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let points: Set<BlockPosition> = [.init(x: -17,y: -1,z: -1),.init(x: -16,y: 0,z: 0),.init(x: -1,y: 16,z: 15),.init(x: 0,y: 31,z: 16)]
+        let selection = BlockSelection(.init(x: -17,y: -1,z: -1),.init(x: 0,y: 31,z: 16))
+        let sections = Dictionary(uniqueKeysWithValues: (-1...1).map { ($0,SectionPage(y: $0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))) })
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+            DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let prepared = try await document.prepareEdit([RegionEdit(selection: selection,state: .air,cells: points)],label: "Sparse mask")
+        XCTAssertEqual(prepared.edit.command.changedBlocks,points.count)
+        let applied = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertEqual(applied?.changedBlocks,points.count)
+        let value = try await document.readSelection(selection)
+        for y in selection.lower.y...selection.upper.y { for z in selection.lower.z...selection.upper.z { for x in selection.lower.x...selection.upper.x {
+            let point = BlockPosition(x: x,y: y,z: z)
+            XCTAssertEqual(value.state(point-selection.lower),points.contains(point) ? .air : stone)
+        } } }
+        _ = try await document.undo(id: UUID())
+        let empty = try await document.prepareEdit([RegionEdit(selection: selection,state: .air,cells: [])],label: "Empty mask")
+        XCTAssertEqual(empty.edit.command.changedBlocks,0)
+    }
+
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let chest = BlockState(name: "minecraft:chest",properties: [:])
     private let address = ColumnAddress(x: 0,z: 0)

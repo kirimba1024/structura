@@ -16,6 +16,17 @@ package struct SectionEdit: Sendable {
 }
 
 package enum BlockFill {
+    package static func cellMask(_ cells: Set<BlockPosition>,in selection: BlockSelection,check: @Sendable () throws -> Void = {}) throws -> [ColumnAddress:[Int:Data]] {
+        var result: [ColumnAddress:[Int:Data]] = [:],visited = 0
+        for point in cells {
+            if visited & 4095 == 0 { try check() }
+            visited += 1
+            guard selection.contains(point) else { continue }
+            result[point.column,default: [:]][point.section,default: Data(count: 512)][point.index >> 3] |= 1 << (point.index & 7)
+        }
+        return result
+    }
+
     package static func pastedObjects(_ edit: RegionEdit,check: @Sendable () throws -> Void = {}) throws -> [ColumnAddress: [Int: [BlockPosition: BlockEntity]]] {
         var columns: [ColumnAddress: [Int: [BlockPosition: BlockEntity]]] = [:]
         for object in edit.clipboard?.objects ?? [] {
@@ -31,7 +42,7 @@ package enum BlockFill {
         return columns
     }
 
-    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
+    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,mask: [Int:Data]? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
         try check()
         if let clipboard = edit.clipboard,clipboard.dataVersion != column.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
@@ -83,9 +94,10 @@ package enum BlockFill {
         else { acceptsEveryState = false }
         let stateOnly = !acceptsEveryState && edit.predicate.isStateOnly
         let wholeSections = x0 == 0 && x1 == 15 && z0 == 0 && z1 == 15 && edit.shape == .box && edit.cells == nil &&
-            edit.clipboard == nil && edit.pattern == nil && edit.predicate.isStateOnly
-        let selectedSections = edit.cells.map { Set($0.lazy.filter { $0.column == address }.map(\.section)) }
-        for sy in selection.lower.section...selection.upper.section where selectedSections?.contains(sy) != false {
+            edit.clipboard == nil && edit.pattern == nil && edit.predicate.isStateOnly && mask == nil
+        let selected = try mask ?? edit.cells.map { try cellMask($0,in: selection,check: check)[address] ?? [:] }
+        guard selected?.values.allSatisfy({ $0.count == 512 }) != false else { throw WorldError.invalid("Invalid section edit mask") }
+        for sy in selection.lower.section...selection.upper.section where selected == nil || selected?[sy] != nil {
             try check()
             let base = column.sections[sy] ?? SectionPage(y: sy,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
             let pasted = pastedSections[sy] ?? [:],existing = existingSections[sy] ?? [:]
@@ -104,7 +116,8 @@ package enum BlockFill {
                 let i = x+z*16+y*256
                 let id = Int(indices[i]),old = palette[id]
                 let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z)
-                guard edit.shape.contains(p,in: selection,thickness: edit.thickness),edit.cells?.contains(p) != false else { continue }
+                guard edit.shape.contains(p,in: selection,thickness: edit.thickness) else { continue }
+                if let bits = selected?[sy],bits[i >> 3] & (1 << (i & 7)) == 0 { continue }
                 if !acceptsEveryState {
                     let accepted: Bool
                     if stateOnly,let cached = matches[id] { accepted = cached }

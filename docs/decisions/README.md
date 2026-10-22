@@ -162,3 +162,4 @@
 | 0153 | [Подписи используют готовые данные видимости и поверхности](0153-scene-label-visibility.md) | — |
 | 0154 | [Читаемые ресурсы и единые действия формы](0154-resource-and-data-context.md) | — |
 | 0155 | [Paint ставит в заменяемую клетку](0155-replaceable-paint-target.md) | — |
+| 0156 | [Маска готовится один раз; Copy отменяется внутри обхода](0156-indexed-masks-and-copy-cancellation.md) | — |
