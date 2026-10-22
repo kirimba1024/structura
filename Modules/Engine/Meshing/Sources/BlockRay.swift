@@ -21,6 +21,7 @@ package struct BlockRay: Sendable {
     package var isOpaqueVolume: (@Sendable (BlockState) -> Bool)?
     package var entityVisible: (@Sendable (WorldEntity) -> Bool)?
     package var placementLook: SIMD3<Double>?
+    package var placementNames: Set<String> = []
 
     package func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
@@ -46,7 +47,12 @@ package struct BlockRay: Sendable {
         var ray = self
         if let bounds { ray.bounds = bounds; ray.stopsAtUnavailable = true }
         if let hit = try await ray.hit(read: read) {
-            return Hit(position: placing ? hit.position+hit.normal : hit.position,normal: hit.normal,
+            let replaces: Bool
+            if placing,let column = try await read(hit.position.column) {
+                let p = hit.position,state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? .air
+                replaces = try SurfacePlacement.canReplace(state,with: placementNames)
+            } else { replaces = false }
+            return Hit(position: placing && !replaces ? hit.position+hit.normal : hit.position,normal: hit.normal,
                        placement: placementSurface(normal: hit.normal,upper: surfacePoint(hit).y-Double(hit.position.y) > 0.5))
         }
         guard let bounds,let point = planePoint(y: planeY ?? bounds.lower.y,inside: bounds) else { return nil }

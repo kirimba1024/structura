@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 import subprocess
 import tempfile
+import zipfile
 
 def definitions(report):
     blocks = {name: {'defaults': next(state.get('properties', {}) for state in entry['states'] if state.get('default')), 'properties': entry.get('properties', {})} for name, entry in report.items()}
@@ -49,7 +50,11 @@ def main():
         report = json.loads((Path(directory) / 'reports/blocks.json').read_text())
     blocks = definitions(report)
     output = Path(__file__).resolve().parents[2] / 'Modules/Engine/Formats/Sources/BlockStates.json'
-    output.write_text(json.dumps({'version': '1.21.1', 'dataVersion': 3955, 'blocks': blocks}, sort_keys=True, separators=(',', ':'))+'\n')
+    with zipfile.ZipFile(client) as archive:
+        replaceable = json.loads(archive.read('data/minecraft/tags/block/replaceable.json'))['values']
+    if any(name.startswith('#') or name not in blocks for name in replaceable):
+        raise ValueError('Replaceable tag requires known block IDs')
+    output.write_text(json.dumps({'version': '1.21.1', 'dataVersion': 3955, 'blocks': blocks, 'replaceable': sorted(replaceable)}, sort_keys=True, separators=(',', ':'))+'\n')
     print(len(blocks), 'block definitions')
 
 

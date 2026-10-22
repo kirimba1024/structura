@@ -8,6 +8,67 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SurfacePlacementWorkflowTests: XCTestCase {
+    func testHoverAndPaintReplaceGrassAndOneSnowLayerAtTheSameCell() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.input.active = true; session.input.prefersLook = false
+        let point = BlockPosition(x: 9,y: 1,z: 2),ray = fixture.ray(9.5)
+        for (identifier,offset) in [("short_grass",0),("fern",0),("snow[layers=1]",0),("snow[layers=2]",1)] {
+            _ = try await editing.document.fill(BlockSelection(point,point),with: BlockCatalog.resolve(identifier),id: UUID())
+            await editing.refreshStatus()
+            session.choosePointerTool(.paint); editing.brushModel.placeBlocks = true; editing.brushModel.applyImmediately = false
+            editing.chooseMaterial("stone")
+            session.hover(ray); await session.inspection.waitUntilIdle(); await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+            let expected = point+SIMD3(0,offset,0)
+            XCTAssertEqual(session.inspection.block,expected)
+            XCTAssertEqual(editing.placement.hint?.selection.lower,expected)
+            editing.beginStroke(ray); editing.releaseStroke(ray)
+            await editing.waitForStroke(); await editing.previewWork.wait()
+            XCTAssertEqual(editing.preview?.selection.lower,expected)
+            let before = await editing.document.history()
+            editing.apply(); await editing.waitForAction()
+            let applied = try await editing.document.readSelection(BlockSelection(expected,expected)),history = await editing.document.history()
+            XCTAssertEqual(applied.state(.zero)?.name,"minecraft:stone")
+            XCTAssertEqual(history.entries.count,before.entries.count+1)
+            editing.undo(); await editing.waitForAction()
+            let restored = try await editing.document.readSelection(BlockSelection(point,point))
+            XCTAssertEqual(restored.state(.zero),try BlockCatalog.resolve(identifier))
+        }
+        await session.shutdown()
+    }
+
+    func testReplacingEitherHalfOfTallGrassClearsThePartnerAndUndoRestoresBoth() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let lower = BlockPosition(x: 9,y: 15,z: 2),upper = lower+SIMD3(0,1,0)
+        for target in [lower,upper] {
+            for (point,half) in [(lower,"lower"),(upper,"upper")] {
+                var edit = RegionEdit(selection: BlockSelection(point,point),state: try BlockCatalog.resolve("tall_grass[half=\(half)]"))
+                edit.expandsStructure = true
+                _ = try await editing.document.edit([edit],label: "Fixture plant",id: UUID())
+            }
+            await editing.refreshStatus()
+            editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true; editing.brushModel.applyImmediately = false
+            editing.chooseMaterial("stone")
+            let ray = BlockRay(origin: target.vector+SIMD3(3.5,0.5,0.5),direction: SIMD3(-1,0,0))
+            editing.beginStroke(ray); editing.releaseStroke(ray)
+            await editing.waitForStroke(); await editing.previewWork.wait()
+            XCTAssertNil(editing.previewFailure,editing.previewDetail)
+            XCTAssertEqual(editing.preview?.selection,BlockSelection(lower,upper))
+            editing.apply(); await editing.waitForAction()
+            let result = try await editing.document.readSelection(BlockSelection(lower,upper))
+            XCTAssertEqual(result.state(.zero)?.name,target == lower ? "minecraft:stone" : "minecraft:air")
+            XCTAssertEqual(result.state(.init(x: 0,y: 1,z: 0))?.name,target == upper ? "minecraft:stone" : "minecraft:air")
+            editing.undo(); await editing.waitForAction()
+            let restored = try await editing.document.readSelection(BlockSelection(lower,upper))
+            XCTAssertEqual(restored.state(.zero)?.properties["half"],"lower")
+            XCTAssertEqual(restored.state(.init(x: 0,y: 1,z: 0))?.properties["half"],"upper")
+        }
+        await fixture.session.shutdown()
+    }
+
     func testPairedPaintShowsBothCellsAndAcceptsTheExactCommandWithOneUndo() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

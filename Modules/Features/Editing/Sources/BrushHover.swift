@@ -16,6 +16,12 @@ package struct BrushEditInput: Equatable, Sendable {
 
     var clipsToIsolation: Bool { erase || !place }
     package var targetsEntities: Bool { erase && (eraseCreatures || eraseItems) }
+    var placementNames: Set<String> {
+        if let pattern = try? BlockExpression.pattern(material.mixture,seed: UInt64(bitPattern: Int64(material.seed)),gradient: BlockAxis(rawValue: material.gradient),manual: true) {
+            return Set(pattern.entries.map { $0.state.name })
+        }
+        return (try? BlockState(identifier: material.identifier)).map { Set([$0.name]) } ?? []
+    }
 
     package func point(from target: BlockRay.Target?) throws -> BlockPosition? {
         switch target {
@@ -75,7 +81,7 @@ extension EditingSession {
         let height = height,pool = previewPool,mask = isolationMask
         brushHoverWork.start(coalescing: true) { [self] ticket in
             do {
-                let edit = try await pool.runCancellable { check in
+                let initial = try await pool.runCancellable { check in
                     var stroke = BrushStroke(settings: key.settings,height: height)
                     stroke.limit = key.bounds
                     try stroke.append(key.point,check: check)
@@ -86,10 +92,30 @@ extension EditingSession {
                         key.bounds?.contains($0) != false && (!key.input.clipsToIsolation || mask?.contains($0) != false)
                     },check: check)
                 }
+                let edit: RegionEdit?
+                if let initial { edit = try await completePaint(initial,input: key.input,limit: key.bounds,mask: mask) }
+                else { edit = nil }
                 guard brushHoverWork.accepts(ticket),brushHoverKey == key,preview == nil,!brushModel.strokeActive,!isStamping else { return }
                 placement.hint = edit.map { .edit($0,label: key.input.erase ? "Erase preview" : "Paint preview",brush: true) }
             } catch is CancellationError {}
             catch { if brushHoverWork.accepts(ticket),brushHoverKey == key { placement.hint = nil; previewDetail = error.localizedDescription } }
+        }
+    }
+
+    package var brushPlacementNames: Set<String> { brushEditInput(for: brushModel.pointerTool).placementNames }
+
+    func completePaint(_ edit: RegionEdit,input: BrushEditInput,limit: BlockSelection?,mask: IsolationMask?) async throws -> RegionEdit {
+        guard input.place,!input.erase else { return edit }
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for address in Set((edit.cells ?? []).map(\.column)) {
+            try Task.checkCancellation()
+            columns[address] = try await document.buildingColumn(address)
+        }
+        let captured = columns
+        return try await previewPool.runCancellable { check in
+            try SurfacePlacement.clearingReplacedPlants(edit,columns: captured,allowed: {
+                limit?.contains($0) != false && (!input.clipsToIsolation || mask?.contains($0) != false)
+            },check: check)
         }
     }
 }

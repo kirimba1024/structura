@@ -4,6 +4,39 @@ import Voxel
 import XCTest
 
 final class SurfacePlacementTests: XCTestCase {
+    func testReplacingPairedPlantsChecksBoundsAndBlockDataAndKeepsTheirWater() throws {
+        let lower = BlockPosition(x: -1,y: 15,z: -1),upper = lower+SIMD3(0,1,0),address = lower.column
+        for name in ["tall_grass","tall_seagrass"] {
+            var sections: [Int:SectionPage] = [:]
+            for (point,half) in [(lower,"lower"),(upper,"upper")] {
+                var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+                sections[point.section] = SectionPage(y: point.section,palette: [.air,try BlockCatalog.resolve(name+"[half="+half+"]")],indices: indices)
+            }
+            let column = ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0)
+            let edit = RegionEdit(selection: BlockSelection(lower,lower),state: try BlockCatalog.resolve("stone"),cells: [lower])
+            let complete = try SurfacePlacement.clearingReplacedPlants(edit,columns: [address:column],allowed: { _ in true })
+            XCTAssertEqual(complete.cells,[lower,upper])
+            XCTAssertEqual(complete.pattern?.state(at: upper,in: complete.selection).name,name == "tall_seagrass" ? "minecraft:water" : "minecraft:air")
+            XCTAssertThrowsError(try SurfacePlacement.clearingReplacedPlants(edit,columns: [address:column],allowed: { $0 != upper }))
+            var protected = column
+            protected.blockEntities = [BlockEntity(position: upper,data: .compound(["id":.string("example:keep"),"foreign":.long(99)]))]
+            XCTAssertThrowsError(try SurfacePlacement.clearingReplacedPlants(edit,columns: [address:protected],allowed: { _ in true }))
+            XCTAssertThrowsError(try SurfacePlacement.clearingReplacedPlants(edit,columns: [:],allowed: { _ in true }))
+        }
+    }
+
+    func testReplaceableTargetsKeepSnowLayersSelfReplacementAndUnknownBlocksDistinct() throws {
+        for name in ["short_grass","fern","water","tall_grass[half=lower]"] {
+            XCTAssertTrue(try SurfacePlacement.canReplace(BlockCatalog.resolve(name),with: ["minecraft:stone"]))
+        }
+        for layers in 1...8 {
+            XCTAssertEqual(try SurfacePlacement.canReplace(BlockCatalog.resolve("snow[layers=\(layers)]")),layers == 1)
+        }
+        XCTAssertFalse(try SurfacePlacement.canReplace(BlockCatalog.resolve("short_grass"),with: ["minecraft:short_grass"]))
+        XCTAssertFalse(try SurfacePlacement.canReplace(BlockState(name: "example:short_grass",properties: [:])))
+        XCTAssertFalse(try SurfacePlacement.canReplace(BlockCatalog.resolve("stone")))
+    }
+
     func testPaintLeavesArePersistentUnlessExplicitlyOverridden() throws {
         let catalog = try BlockCatalog.shared.get()
         let leaves = catalog.blocks.filter { $0.value.properties["persistent"] != nil }.keys.sorted()

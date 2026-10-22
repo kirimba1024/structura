@@ -54,6 +54,7 @@ extension EditingSession {
                 let point: BlockPosition?
                 var surface: SurfacePlacement.Surface?
                 let input = brushEditInput(for: strokeTool)
+                ray.placementNames = input.placementNames
                 if input.targetsEntities {
                     let target = try await ray.target { try await document.buildingColumn($0) }
                     point = try input.point(from: target)
@@ -126,13 +127,15 @@ extension EditingSession {
             return nil
         }
         let input = brushEditInput(for: strokeTool),overrides = strokeStates,mask = isolationMask,limit = brushBounds
-        return try await previewPool.runCancellable { check in
+        let edit: RegionEdit? = try await previewPool.runCancellable { check in
             let cells = mask.map { input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
             guard !cells.isEmpty else { return nil }
             return try input.edit(in: selection,cells: cells,overrides: overrides,allowed: {
                 limit?.contains($0) != false && (!input.clipsToIsolation || mask?.contains($0) != false)
             },check: check)
         }
+        guard let edit else { return nil }
+        return try await completePaint(edit,input: input,limit: limit,mask: mask)
     }
 
     private func finishStrokePreview() {

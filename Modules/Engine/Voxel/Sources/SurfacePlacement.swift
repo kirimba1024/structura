@@ -3,6 +3,49 @@ import WorldModel
 import Foundation
 
 package enum SurfacePlacement {
+    package static func canReplace(_ state: BlockState,with names: Set<String> = []) throws -> Bool {
+        guard !names.contains(state.name),try BlockCatalog.shared.get().replaceable?.contains(state.name) == true else { return false }
+        return state.name != "minecraft:snow" || state.properties["layers"] == "1"
+    }
+
+    package static func clearingReplacedPlants(_ input: RegionEdit,columns: [ColumnAddress: ChunkColumn],
+        allowed: @Sendable (BlockPosition) -> Bool,check: @Sendable () throws -> Void = {}) throws -> RegionEdit {
+        guard let cells = input.cells else { return input }
+        var edit = input,extra: [BlockPosition: BlockPattern.Entry] = [:]
+        for point in cells {
+            try check()
+            guard let column = columns[point.column] else { throw WorldError.invalid("The Paint preview reaches an unavailable column") }
+            let old = column.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? .air
+            let target = input.pattern?.state(at: point,in: input.selection) ?? input.state
+            guard try canReplace(old,with: [target.name]) else { continue }
+            let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
+            guard !column.blockEntities.contains(where: { $0.position == point }),!records.contains(where: { $0.blockPosition == nil || $0.blockPosition == point }) else {
+                throw WorldError.invalid("The replaceable cell contains block data. Review it before painting")
+            }
+            guard let half = old.properties["half"],["lower","upper"].contains(half) else { continue }
+            let other = point+SIMD3(0,half == "lower" ? 1 : -1,0)
+            guard !cells.contains(other) else { continue }
+            guard allowed(other) else { throw WorldError.invalid("Keep both halves of the replaced plant inside the editable area") }
+            let partner = column.sections[other.section]?.state(other.x & 15,other.y & 15,other.z & 15) ?? .air
+            guard partner.name == old.name,partner.properties["half"] == (half == "lower" ? "upper" : "lower") else {
+                throw WorldError.invalid("The replaced plant has an incomplete pair. Inspect or erase it before placing this block")
+            }
+            guard !column.blockEntities.contains(where: { $0.position == other }),!records.contains(where: { $0.blockPosition == nil || $0.blockPosition == other }) else {
+                throw WorldError.invalid("The replaced plant's other half contains block data. Review it before painting")
+            }
+            extra[other] = .init(state: FluidKind.of(partner) == 1 ? BlockState(name: "minecraft:water",properties: ["level":"0"]) : .air,weight: 1)
+            edit.selection = edit.selection.union(BlockSelection(other,other))
+        }
+        guard !extra.isEmpty else { return input }
+        try edit.selection.validateEdit()
+        var pattern = input.pattern ?? BlockPattern(entries: [.init(state: input.state,weight: 1)],seed: 0)
+        var overrides = pattern.overrides ?? [:]
+        for point in cells where overrides[point] == nil { overrides[point] = pattern.entry(at: point,in: input.selection) }
+        overrides.merge(extra) { original,_ in original }
+        pattern.overrides = overrides; edit.pattern = pattern; edit.cells = cells.union(extra.keys)
+        return edit
+    }
+
     package struct Surface: Equatable,Sendable {
         package let normal: BlockDirection
         package let look: SIMD3<Double>

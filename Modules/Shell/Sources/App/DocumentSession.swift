@@ -687,6 +687,8 @@ struct DocumentOpenFailure {
     }
 
     func hover(_ ray: BlockRay?) {
+        var ray = ray
+        ray?.placementNames = editing?.brushPlacementNames ?? []
         let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
         let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
         inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,

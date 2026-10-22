@@ -85,7 +85,7 @@ extension SurfacePlacement {
                 guard objects[point] == nil else {
                     throw WorldError.invalid("Paired placement cannot overwrite block data. Move or erase the existing block first")
                 }
-                guard point != other || old.isAir else {
+                guard try point != other || old.isAir || canReplace(old,with: [target.name]) else {
                     throw WorldError.invalid("The second half needs an empty cell; no blocks were changed")
                 }
             }
