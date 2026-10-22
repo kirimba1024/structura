@@ -11,10 +11,10 @@ struct WorkspaceDocumentContext: View {
         if editing.structure != nil {
             if editing.isNewStructure { return "Structure · New draft" }
             if session.isWorkshop { return "Structure · Separate document" }
-            return editing.isolation == nil ? "Structure · Editing file" : "Structure · Isolated original"
+            return "Structure · Editing file"
         }
         if !editing.canSaveToSource { return "World · View only" }
-        return editing.isolation == nil ? "World · Editing original" : "World · Isolated original"
+        return "World · Editing original"
     }
 
     var explanation: String {
@@ -49,10 +49,6 @@ struct WorkspaceDocumentContext: View {
             Text(title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
             Text(session.documentName ?? editing.structure?.file.lastPathComponent ?? "World").lineLimit(2).textSelection(.enabled)
             Text(explanation).fixedSize(horizontal: false,vertical: true)
-            if editing.isolation != nil {
-                Text("Isolate hides the surroundings. Accepted edits still change this document.")
-                    .fixedSize(horizontal: false,vertical: true)
-            }
             if editing.isNewStructure {
                 Text("New structure · Save chooses its first file.")
             } else if editing.statusModel.isDirty {

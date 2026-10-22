@@ -153,7 +153,7 @@ struct WorkspaceInspector: View {
     private var playerActions: some View {
         HStack(spacing: 4) {
             IconActionButton("viewfinder",title: "Frame player · F",detail: "Move the camera to inspect this player without changing the saved position.") { session.frameSelection() }
-            IconActionButton("cube.transparent",title: "Isolate player",detail: "Show this player with the surrounding world hidden. Esc returns to the world.",enabled: session.canIsolateSelection,selected: editing.isolation != nil) { session.isolateSelection() }
+            IconActionButton("cube.transparent",title: "Isolate player",detail: session.isolateSelectionUnavailable ?? "Open an independent structure copy.",enabled: session.canIsolateSelection) { session.isolateSelection() }
             IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this player's saved properties and data.") { session.editSelectedPlayer() }
             IconActionButton("shippingbox",title: "Player inventory",detail: "Inspect and change this player's held and stored items.") { session.editSelectedPlayer(tab: .inventory) }
         }
@@ -285,7 +285,7 @@ struct SelectionActions: View {
         else if hasInventory { actions = [.move,.copy,.inventory,.properties] }
         else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 { actions = [.move,.copy,.duplicate,.isolate] }
         else { actions = [.move,.copy,.duplicate,.properties] }
-        if editing.isolation != nil { actions[3] = .isolate }
+        if session.isWorkshop { actions[3] = .isolate }
         return actions
     }
 
@@ -300,7 +300,7 @@ struct SelectionActions: View {
         case .frame:
             button("viewfinder",label: "Frame",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
         case .isolate:
-            button("cube.transparent",label: editing.isolation == nil ? "Isolate" : "Show world",title: editing.isolation == nil ? "Isolate selection" : "Show world",detail: "Edit this selection in the same document with its surroundings hidden. Show world returns to the full scene.",reason: session.canIsolateSelection ? nil : "Place this virtual structure in the document before isolating it",selected: editing.isolation != nil) { session.isolateSelection() }
+            button(session.isWorkshop ? "arrow.uturn.backward" : "cube.transparent",label: session.isWorkshop ? "Return" : "Isolate",title: session.isWorkshop ? "Back to document" : "Isolate selection",detail: session.isWorkshop ? "Return to the original document and keep this separate draft." : "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .properties:
             button("slider.horizontal.3",label: "Properties",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
         case .inventory:

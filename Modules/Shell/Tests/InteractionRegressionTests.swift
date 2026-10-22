@@ -16,6 +16,56 @@ import simd
 @testable import Shell
 
 @MainActor final class InteractionRegressionTests: XCTestCase {
+    func testRepeatedPigPressAndSelectionDoesNotStartAMoveOrChangeTheSavedPose() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:pig"); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),bytes = try Data(contentsOf: fixture.file)
+        let pigs = try WorldEntity.read(.list(type: 10,fixture.value.entities ?? []))
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
+        session.startSelecting()
+        for pig in [pigs[0],pigs[0],pigs[1],pigs[0],pigs[1]] {
+            let selected = editing.selectionModel.selected
+            let ray = fixture.ray(pig.position.x)
+            session.entityDrag.begin(ray,editing: editing,session: session)
+            await session.entityDrag.waitUntilIdle()
+            XCTAssertEqual(editing.selectionModel.selected,selected)
+            XCTAssertFalse(session.entityTransform.enabled)
+            XCTAssertNil(editing.preview)
+            session.pickTarget(ray,extending: false)
+            session.entityDrag.release(ray)
+            await editing.waitForSelection()
+            XCTAssertEqual(editing.selectedEntity,pig)
+            XCTAssertEqual(editing.sceneEntity?.position,pig.position)
+            XCTAssertNil(editing.preview)
+        }
+        let contents = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds)),history = await editing.document.history()
+        XCTAssertEqual(contents.entities,fixture.value.entities)
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    func testDraggingAnotherEntityStartsItsOwnTransformAfterTheDragThreshold() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entities = try WorldEntity.read(.list(type: 10,fixture.value.entities ?? []))
+        editing.setApplyImmediately(false)
+        session.entityTransform.activate(.move,in: session,entity: entities[0])
+        session.entityDrag.begin(fixture.ray(entities[1].position.x),editing: editing,session: session)
+        await session.entityDrag.waitUntilIdle()
+        XCTAssertEqual(editing.selectedEntity,entities[0])
+        session.entityDrag.move(fixture.ray(12.375)); session.entityDrag.release()
+        await session.entityDrag.waitUntilIdle()
+        XCTAssertEqual(session.entityTransform.original,entities[1])
+        XCTAssertEqual(session.entityTransform.candidate?.position.x ?? 0,12.375,accuracy: 0.000001)
+        XCTAssertEqual(session.entityTransform.candidate?.data["UUID"],entities[1].data["UUID"])
+        XCTAssertNotNil(editing.preview)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        session.cancelGhost()
+        await session.shutdown()
+    }
+
     private static let resources = Result { try TestResources.materials() }
 
     func testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns() async throws {

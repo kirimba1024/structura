@@ -64,10 +64,11 @@ struct ProjectionControls: View {
             if panelWidth <= ProjectionPanel.width,allowsExpansion {
                 Button {
                     projections.rotationPaused = true
-                    session.isolateSelection(toggle: false)
+                    if session.isWorkshop { session.showWorkspace(.scene); session.frameSelection() }
+                    else { session.isolateSelection() }
                 } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)
-                    .hoverHint("Inspect in Isolate\nShow this object in the main scene with the world hidden. Orbit, zoom and inspect it there; Show world returns to the document.")
+                    .hoverHint(session.isWorkshop ? "Inspect in scene\nFrame the selected object in this separate structure." : "Inspect in Isolate\nOpen an independent structure copy to orbit, zoom and edit. The original document stays unchanged.")
                     .accessibilityLabel("Inspect in Isolate")
             }
             Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }

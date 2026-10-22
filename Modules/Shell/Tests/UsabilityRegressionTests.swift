@@ -13,9 +13,10 @@ import XCTest
     func testEscapeCancelsAnActiveGizmoPreviewWithoutLeavingIsolateOrAcceptingLateMouseUp() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        editing.select(BlockSelection(.init(x: 1,y: 0,z: 1),.init(x: 4,y: 3,z: 4)))
-        session.isolateSelection(toggle: false)
+        let parent = fixture.session,source = try XCTUnwrap(parent.editing)
+        source.select(BlockSelection(.init(x: 1,y: 0,z: 1),.init(x: 4,y: 3,z: 4)))
+        parent.isolateSelection(); await parent.workshop.waitUntilReady()
+        let session = try XCTUnwrap(parent.workshop.activeEditor),editing = try XCTUnwrap(session.editing)
         session.input.active = true; session.input.prefersLook = false
         let viewport = MetalViewport(session: session)
         viewport.frame = CGRect(x: 0,y: 0,width: 1000,height: 700); viewport.layout()
@@ -33,10 +34,10 @@ import XCTest
         let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 3,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: false,keyCode: ViewportKey.escape))
         XCTAssertTrue(viewport.handleWorkspaceKey(with: escape))
         viewport.gizmo.mouseUp(with: up)
-        XCTAssertNil(editing.preview); XCTAssertNotNil(editing.isolation)
+        XCTAssertNil(editing.preview); XCTAssertTrue(parent.workshop.activeEditor === session)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
-        await session.shutdown()
+        await parent.shutdown()
     }
     func testSaveIsEnabledOnlyUntilTheCurrentHistoryStateIsSaved() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
@@ -59,32 +60,36 @@ import XCTest
     func testEscapeClosesLightingBeforeChangingSelectionOrLeavingIsolate() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        editing.select(BlockSelection(.zero,.init(x: 7,y: 7,z: 7)))
-        session.startSelecting(); session.isolateSelection(toggle: false)
-        let selection = editing.selection,isolation = editing.isolation
+        let parent = fixture.session,source = try XCTUnwrap(parent.editing)
+        source.select(BlockSelection(.zero,.init(x: 7,y: 7,z: 7)))
+        parent.startSelecting(); parent.isolateSelection(); await parent.workshop.waitUntilReady()
+        let session = try XCTUnwrap(parent.workshop.activeEditor),editing = try XCTUnwrap(session.editing)
+        let selection = editing.selection
         session.lightingShown = true
         session.escapeWorkspace()
-        XCTAssertFalse(session.lightingShown); XCTAssertEqual(editing.selection,selection); XCTAssertEqual(editing.isolation,isolation)
+        XCTAssertFalse(session.lightingShown); XCTAssertEqual(editing.selection,selection)
+        XCTAssertTrue(parent.workshop.activeEditor === session)
         session.escapeWorkspace()
-        XCTAssertNil(editing.isolation)
-        await session.shutdown()
+        XCTAssertNil(parent.workshop.activeEditor)
+        XCTAssertEqual(source.selection,selection)
+        await parent.shutdown()
     }
 
     func testResizingDoesNotWriteBlocksOrAddUndoAndPlainSelectionStillWorks() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let editing = try XCTUnwrap(fixture.session.editing),source = try Data(contentsOf: fixture.file)
-        editing.choose(.init(x: 1,y: 1,z: 1),extending: false)
-        editing.choose(.init(x: 4,y: 3,z: 5),extending: true)
-        fixture.session.isolateSelection(toggle: false)
-        XCTAssertNotNil(editing.isolation)
+        let original = try XCTUnwrap(fixture.session.editing),source = try Data(contentsOf: fixture.file)
+        original.choose(.init(x: 1,y: 1,z: 1),extending: false)
+        original.choose(.init(x: 4,y: 3,z: 5),extending: true)
+        fixture.session.isolateSelection(); await fixture.session.workshop.waitUntilReady()
+        let editing = try XCTUnwrap(fixture.session.workshop.activeEditor?.editing),bounds = editing.documentBounds
         let resized = SelectionResize(a: try XCTUnwrap(editing.cornerA),b: try XCTUnwrap(editing.cornerB),grip: .init(1,0,-1)).resized(by: SIMD3(3,0,-2))
         editing.resizeSelection(a: resized.a,b: resized.b)
-        XCTAssertEqual(editing.selection,BlockSelection(.init(x: 1,y: 1,z: -1),.init(x: 7,y: 3,z: 5)))
-        XCTAssertEqual(editing.isolation,editing.selection)
+        XCTAssertEqual(editing.selection,BlockSelection(.init(x: 0,y: 0,z: -2),.init(x: 6,y: 2,z: 4)))
+        XCTAssertEqual(editing.documentBounds,bounds)
+        XCTAssertEqual(original.selection,BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 4,y: 3,z: 5)))
         let history = await editing.document.history()
-        XCTAssertTrue(history.entries.isEmpty); XCTAssertFalse(editing.hasUnsavedChanges); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        XCTAssertTrue(history.entries.isEmpty); XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
         editing.choose(.init(x: 2,y: 2,z: 2),extending: false)
         XCTAssertEqual(editing.selection,BlockSelection(.init(x: 2,y: 2,z: 2),.init(x: 2,y: 2,z: 2)))
         await fixture.session.shutdown()

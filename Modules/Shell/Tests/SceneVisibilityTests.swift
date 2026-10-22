@@ -40,16 +40,15 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
-        editing.select(cow); session.isolateSelection(); await session.waitForFraming()
-        session.hover(fixture.ray(2.1)); await session.inspection.waitUntilIdle()
-        XCTAssertEqual(session.inspection.entity,cow)
-        session.viewOptions.showsCreatures = false
-        session.hover(fixture.ray(2.1)); await session.inspection.waitUntilIdle()
-        XCTAssertNil(session.inspection.entity)
-        session.viewOptions.showsCreatures = true
-        session.hover(fixture.ray(2.1)); await session.inspection.waitUntilIdle()
-        XCTAssertEqual(session.inspection.entity,cow)
-        session.showWorld()
+        editing.select(cow); session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        let copiedCow = try XCTUnwrap(copy.selectedEntity),copyRay = BlockRay(origin: copiedCow.position+SIMD3(0,5,0),direction: SIMD3(0,-1,0))
+        for visible in [true,false,true] {
+            child.viewOptions.showsCreatures = visible
+            child.hover(copyRay); await child.inspection.waitUntilIdle()
+            XCTAssertEqual(child.inspection.entity == copiedCow,visible)
+        }
+        child.showWorld()
         let data: NBT = .compound(["Pos":.list(type: 6,[.double(12.5),.double(1),.double(4.5)])])
         let player = PlayerData(id: "visibility-player",name: "Visible Player",file: fixture.root.appendingPathComponent("player.dat"),world: fixture.root,
             nested: false,root: data,player: data,digest: Data(),dataVersion: 3955)

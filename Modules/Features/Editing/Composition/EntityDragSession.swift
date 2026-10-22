@@ -17,6 +17,7 @@ import simd
     private var blockSource: BlockPosition?
     private var blockAnchor = BlockPosition.zero
     private var entitySource = false
+    private var entityTarget: WorldEntity?
     private var previewSource = false
     private var moving = false
     private var released = false
@@ -64,10 +65,7 @@ import simd
                 if case .block(let hit) = target,session != nil { blockSource = hit.position; return }
                 guard case .entity(let entity) = target else { return }
                 entitySource = true
-                if let session {
-                    session.entityTransform.activate(.move,in: session,entity: entity)
-                    return
-                }
+                if session != nil { entityTarget = entity; return }
                 guard entity.id != "minecraft:player" else { return }
                 let point = try EntityTree.block(entity.data)
                 let request = SelectionRequest(selection: BlockSelection(point,point),entity: entity)
@@ -116,7 +114,12 @@ import simd
                 await editing.previewWork.wait()
                 return
             }
-            if entitySource,let session,let current = session.entityTransform.pose(in: session) {
+            if entitySource,let session {
+                if let entityTarget {
+                    session.entityTransform.activate(.move,in: session,entity: entityTarget)
+                    self.entityTarget = nil
+                }
+                guard let current = session.entityTransform.pose(in: session) else { return }
                 var pose = current
                 let point = ray.surfacePoint(hit)
                 let normal = SIMD3<Double>(hit.normal)
@@ -175,7 +178,7 @@ import simd
     func cancel(restoring: Bool = false) {
         if restoring { restore?() }
         restore = nil
-        work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; previewSource = false; blockAnchor = .zero; moving = false; released = false; immediate = false; editing = nil; session = nil
+        work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; entityTarget = nil; previewSource = false; blockAnchor = .zero; moving = false; released = false; immediate = false; editing = nil; session = nil
     }
 
     func waitUntilIdle() async { await work.wait(); await input.waitUntilIdle() }

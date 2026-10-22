@@ -619,5 +619,717 @@
         0.67
       ]
     }
-  ]
+  ],
+  "user_reports_2026_10_22": [
+    {
+      "finding": "UI22:R13",
+      "source": "user attachment",
+      "file": "shots/U1-pig-selection.png",
+      "sha256": "c4fecf6a24058e68b5948ac447556a7c1e53eaa5de8cd8b93e8a4af9e0b5ec9d",
+      "bytes": 550392,
+      "observation": "User reports repeated left-right movement on selection; motion is not observable in a static image."
+    },
+    {
+      "finding": "UI22:R11",
+      "source": "user attachment",
+      "file": "shots/U2-isolated-paint.png",
+      "sha256": "4e4ff4951907766105ff7fdc6c74ffb0cd555a525608a926316c4a3b62a262a5",
+      "bytes": 2584418,
+      "observation": "User reports Paint modifying the world from Isolated; screenshot shows world context, Save world, and world maps."
+    },
+    {
+      "finding": "UI22:R12",
+      "source": "user attachment",
+      "file": "shots/U3-isolated-faces.png",
+      "sha256": "4e73a9e758fbccd5a0588821e96e530fb76b6ddb18c8c6182a969b034bb52767",
+      "bytes": 2635069,
+      "observation": "Visible missing exterior block faces; precise cause cannot be determined from the image alone."
+    },
+    {
+      "finding": "UI22:R9",
+      "source": "user attachment",
+      "file": "shots/U4-boats.png",
+      "sha256": "af0c4769be551226f4745c32bd686a7b914b46156f6e90fe26d83cadfc9d39a8",
+      "bytes": 3846530,
+      "observation": "Many boats and contradictory selection/palette instruction; a single-click duplication bug is not established by this image."
+    }
+  ],
+  "repair_visuals_2026_10_22": {
+    "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+    "run": "build/dev/runs/20261022T205402.636580Z-4788e3",
+    "environment": {
+      "TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS": "<PROJECT>/build/dev/reviews/isolation-fix-20261022/screens"
+    },
+    "captures": [
+      {
+        "file": "shots/F1-independent-context.png",
+        "sha256": "7b4479f7b4eca4480d1af9062797beea6ea56efbbdb272ad8c50d990462ef4d9",
+        "bytes": 81258,
+        "observation": "Actual Isolate entry: independent new structure, local bounds, return action. Inspector only; Metal preview is not rendered by NSHostingView."
+      },
+      {
+        "file": "shots/F2-return-and-save.png",
+        "sha256": "835cb733cfcc58ba2d1a9fce9bd70999309ca8528fa701b1b8048db66bd4787c",
+        "bytes": 304278,
+        "observation": "Separate workshop at 1040x684 pt: compact return button leaves the compass clear; Save structure remains visible. Layout capture only; the black Metal viewport is not a product defect."
+      }
+    ]
+  },
+  "repair_verification_2026_10_23": {
+    "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+    "review": "Production changes and diff reviewed; final 1040x684 layout and isolated inspector viewed manually. No live window or world A writes.",
+    "snapshot": "build/dev/reviews/isolation-fix-20261022/source-snapshot.json",
+    "limits": [
+      "Live pig movement and the original missing-face scene require a repeat on a disposable copy of the world.",
+      "The many boats in the user image have no established single-click reproduction.",
+      "Layout PNGs do not render the Metal viewport."
+    ],
+    "runs": [
+      {
+        "purpose": "sandbox-restriction",
+        "run": "build/dev/runs/20261022T203619.637511Z-cf1f1b/run.json",
+        "command": "test IsolatedStructureTests InteractionRegressionTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+        "status": "failed",
+        "pid": 45596,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T203619.637511Z",
+        "seconds": 1.292,
+        "source_sha256": "0118d550ed0942f21f911a18ef07dbc5a061723da9728c56ef2b875430b9b887",
+        "sources_unchanged": true,
+        "exit_code": 74,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T203619.637511Z-cf1f1b/debug.xcresult",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "test"
+            ],
+            "pid": 45605,
+            "log": "<PROJECT>/build/dev/runs/20261022T203619.637511Z-cf1f1b/tests.log",
+            "status": "failed",
+            "seconds": 1.003,
+            "exit_code": 74,
+            "summary_error": "Command '['xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', '<PROJECT>/build/dev/runs/20261022T203619.637511Z-cf1f1b/debug.xcresult', '--compact']' returned non-zero exit status 64."
+          }
+        ]
+      },
+      {
+        "purpose": "test-comparison-compile-error",
+        "run": "build/dev/runs/20261022T203721.513124Z-595efc/run.json",
+        "command": "test IsolatedStructureTests InteractionRegressionTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+        "status": "failed",
+        "pid": 45710,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T203721.513124Z",
+        "seconds": 7.054,
+        "source_sha256": "0118d550ed0942f21f911a18ef07dbc5a061723da9728c56ef2b875430b9b887",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T203721.513124Z-595efc/debug.xcresult",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "test"
+            ],
+            "pid": 45719,
+            "log": "<PROJECT>/build/dev/runs/20261022T203721.513124Z-595efc/tests.log",
+            "status": "failed",
+            "seconds": 6.871,
+            "exit_code": 65,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "world-fixture-missing-level-dat",
+        "run": "build/dev/runs/20261022T203858.590424Z-2ee50b/run.json",
+        "command": "test IsolatedStructureTests InteractionRegressionTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+        "status": "failed",
+        "pid": 45868,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T203858.590424Z",
+        "seconds": 47.52,
+        "source_sha256": "18fb152150bc7707b54cb79b2e690c3b3e0f5e2eb924d43a1587f4f4ef64e8a5",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T203858.590424Z-2ee50b/debug.xcresult",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "test"
+            ],
+            "pid": 45877,
+            "log": "<PROJECT>/build/dev/runs/20261022T203858.590424Z-2ee50b/tests.log",
+            "status": "failed",
+            "seconds": 47.233,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 49,
+              "passedTests": 48,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTUnwrap failed: expected non-nil value of type \"EditingSession\" - The world has no level.dat",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 16,
+                  "testIdentifierString": "IsolatedStructureTests/testWorldCopyHasCompleteFacesAndOwnsPaintEraseBoatUndoAndSave()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolatedStructureTests/testWorldCopyHasCompleteFacesAndOwnsPaintEraseBoatUndoAndSave",
+                  "testName": "testWorldCopyHasCompleteFacesAndOwnsPaintEraseBoatUndoAndSave()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "isolated-world-regression",
+        "run": "build/dev/runs/20261022T204135.914789Z-6e7fda/run.json",
+        "command": "test IsolatedStructureTests",
+        "status": "passed",
+        "pid": 46075,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T204135.914789Z",
+        "seconds": 15.317,
+        "source_sha256": "82809760df46b1892bd20c2c17f20c81bd59228ab9442dff2e8fbc9ddc48fb99",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T204135.914789Z-6e7fda/debug.xcresult",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "test"
+            ],
+            "pid": 46084,
+            "log": "<PROJECT>/build/dev/runs/20261022T204135.914789Z-6e7fda/tests.log",
+            "status": "passed",
+            "seconds": 15.142,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "before-header-layout-repair",
+        "run": "build/dev/runs/20261022T204935.871669Z-3136b7/run.json",
+        "command": "test opening editing save NavigationRegressionTests WorkspaceNavigationTests WorkshopReplacementTests DirectEditingExperienceTests IndividualWorkflowTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InteractionRegressionTests IsolatedStructureTests GestureCompletionTests PointerLifetimeTests PalettePlacementTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+        "status": "passed",
+        "pid": 46566,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T204935.871669Z",
+        "seconds": 115.625,
+        "source_sha256": "82809760df46b1892bd20c2c17f20c81bd59228ab9442dff2e8fbc9ddc48fb99",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DocumentTests\\.DocumentPortTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+            ],
+            "pid": 46575,
+            "log": "<PROJECT>/build/dev/runs/20261022T204935.871669Z-3136b7/package-tests.log",
+            "status": "passed",
+            "seconds": 10.851,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T204935.871669Z-3136b7/debug.xcresult",
+              "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+              "-only-testing:StructuraTests/CurrentPlacementTests",
+              "-only-testing:StructuraTests/DirectEditingExperienceTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+              "-only-testing:StructuraTests/GestureCompletionTests",
+              "-only-testing:StructuraTests/IndividualWorkflowTests",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InteractionWorkflowTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/ModernWorldTests",
+              "-only-testing:StructuraTests/NavigationRegressionTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/PalettePlacementTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "-only-testing:StructuraTests/PointerLifetimeTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "-only-testing:StructuraTests/UserJourneyTests",
+              "-only-testing:StructuraTests/WorkshopReplacementTests",
+              "-only-testing:StructuraTests/WorkspaceNavigationTests",
+              "-only-testing:StructuraTests/WorldHeightTests",
+              "test"
+            ],
+            "pid": 46788,
+            "log": "<PROJECT>/build/dev/runs/20261022T204935.871669Z-3136b7/tests.log",
+            "status": "passed",
+            "seconds": 104.563,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 222,
+              "passedTests": 222,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "final-ui-capture",
+        "run": "build/dev/runs/20261022T205402.636580Z-4788e3/run.json",
+        "command": "test InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+        "status": "passed",
+        "pid": 47064,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T205402.636580Z",
+        "seconds": 17.298,
+        "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T205402.636580Z-4788e3/debug.xcresult",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+              "test"
+            ],
+            "pid": 47073,
+            "log": "<PROJECT>/build/dev/runs/20261022T205402.636580Z-4788e3/tests.log",
+            "status": "passed",
+            "seconds": 17.122,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "final-debug",
+        "run": "build/dev/runs/20261022T205543.708653Z-a5ff7c/run.json",
+        "command": "test opening editing save NavigationRegressionTests WorkspaceNavigationTests WorkshopReplacementTests DirectEditingExperienceTests IndividualWorkflowTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InteractionRegressionTests IsolatedStructureTests GestureCompletionTests PointerLifetimeTests PalettePlacementTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+        "status": "passed",
+        "pid": 47164,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T205543.708653Z",
+        "seconds": 111.594,
+        "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DocumentTests\\.DocumentPortTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+            ],
+            "pid": 47173,
+            "log": "<PROJECT>/build/dev/runs/20261022T205543.708653Z-a5ff7c/package-tests.log",
+            "status": "passed",
+            "seconds": 8.181,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T205543.708653Z-a5ff7c/debug.xcresult",
+              "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+              "-only-testing:StructuraTests/CurrentPlacementTests",
+              "-only-testing:StructuraTests/DirectEditingExperienceTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+              "-only-testing:StructuraTests/GestureCompletionTests",
+              "-only-testing:StructuraTests/IndividualWorkflowTests",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InteractionWorkflowTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/ModernWorldTests",
+              "-only-testing:StructuraTests/NavigationRegressionTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/PalettePlacementTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "-only-testing:StructuraTests/PointerLifetimeTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "-only-testing:StructuraTests/UserJourneyTests",
+              "-only-testing:StructuraTests/WorkshopReplacementTests",
+              "-only-testing:StructuraTests/WorkspaceNavigationTests",
+              "-only-testing:StructuraTests/WorldHeightTests",
+              "test"
+            ],
+            "pid": 47322,
+            "log": "<PROJECT>/build/dev/runs/20261022T205543.708653Z-a5ff7c/tests.log",
+            "status": "passed",
+            "seconds": 103.206,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 222,
+              "passedTests": 222,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "final-release",
+        "run": "build/dev/runs/20261022T205818.738146Z-27abdc/run.json",
+        "command": "test opening editing save NavigationRegressionTests WorkspaceNavigationTests WorkshopReplacementTests DirectEditingExperienceTests IndividualWorkflowTests SceneEditingRegressionTests UsabilityRegressionTests SceneVisibilityTests InteractionRegressionTests IsolatedStructureTests GestureCompletionTests PointerLifetimeTests PalettePlacementTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight --configuration Release",
+        "status": "passed",
+        "pid": 47554,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T205818.738146Z",
+        "seconds": 130.96,
+        "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "DocumentTests\\.DocumentPortTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+            ],
+            "pid": 47562,
+            "log": "<PROJECT>/build/dev/runs/20261022T205818.738146Z-27abdc/package-tests.log",
+            "status": "passed",
+            "seconds": 25.486,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261022T205818.738146Z-27abdc/release.xcresult",
+              "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+              "-only-testing:StructuraTests/CurrentPlacementTests",
+              "-only-testing:StructuraTests/DirectEditingExperienceTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+              "-only-testing:StructuraTests/GestureCompletionTests",
+              "-only-testing:StructuraTests/IndividualWorkflowTests",
+              "-only-testing:StructuraTests/InteractionRegressionTests",
+              "-only-testing:StructuraTests/InteractionWorkflowTests",
+              "-only-testing:StructuraTests/InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting",
+              "-only-testing:StructuraTests/InterfaceTests/testDraftContextNeverAddsABannerOrChangesTheCanvasHeight",
+              "-only-testing:StructuraTests/IsolatedStructureTests",
+              "-only-testing:StructuraTests/ModernWorldTests",
+              "-only-testing:StructuraTests/NavigationRegressionTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/PalettePlacementTests",
+              "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+              "-only-testing:StructuraTests/PointerLifetimeTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/SceneEditingRegressionTests",
+              "-only-testing:StructuraTests/SceneVisibilityTests",
+              "-only-testing:StructuraTests/UsabilityRegressionTests",
+              "-only-testing:StructuraTests/UserJourneyTests",
+              "-only-testing:StructuraTests/WorkshopReplacementTests",
+              "-only-testing:StructuraTests/WorkspaceNavigationTests",
+              "-only-testing:StructuraTests/WorldHeightTests",
+              "test"
+            ],
+            "pid": 47664,
+            "log": "<PROJECT>/build/dev/runs/20261022T205818.738146Z-27abdc/tests.log",
+            "status": "passed",
+            "seconds": 105.158,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 222,
+              "passedTests": 222,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "purpose": "final-quick-check",
+        "run": "build/dev/runs/20261022T210110.042134Z-252ab1/run.json",
+        "command": "check --quick",
+        "status": "passed",
+        "pid": 47896,
+        "head": "6d84207b81587c372c844602ffef5fed447e145e",
+        "started_utc": "20261022T210110.042134Z",
+        "seconds": 7.1,
+        "source_sha256": "b9b154d4d57c8550ea2014349796511b8307029fe14f02b79b4ae71512fad89c",
+        "sources_unchanged": true,
+        "exit_code": 0,
+        "steps": [
+          {
+            "name": "architecture",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/check-architecture.py"
+            ],
+            "pid": 47905,
+            "log": "<PROJECT>/build/dev/runs/20261022T210110.042134Z-252ab1/architecture.log",
+            "status": "passed",
+            "seconds": 3.96,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "module-map",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/agent-map.py",
+              "--check"
+            ],
+            "pid": 47912,
+            "log": "<PROJECT>/build/dev/runs/20261022T210110.042134Z-252ab1/module-map.log",
+            "status": "passed",
+            "seconds": 0.073,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "tool-tests",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "<PROJECT>/tools",
+              "-p",
+              "test_*.py"
+            ],
+            "pid": 47916,
+            "log": "<PROJECT>/build/dev/runs/20261022T210110.042134Z-252ab1/tool-tests.log",
+            "status": "passed",
+            "seconds": 2.926,
+            "exit_code": 0,
+            "tests": null
+          }
+        ]
+      }
+    ]
+  }
 }

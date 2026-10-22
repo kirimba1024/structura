@@ -14,6 +14,7 @@ struct WorkspaceOverlays: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let compassSize: CGFloat = 112
             ZStack {
                 ViewportHost(session: session)
                 if session.lookMode { Crosshair().allowsHitTesting(false) }
@@ -25,18 +26,14 @@ struct WorkspaceOverlays: View {
                     WorkspaceMaps(session: session,height: geometry.size.height)
                 }.opacity(session.sidePanelsShown ? 1 : 0)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
-                WorkspaceCompass(session: session).frame(width: 112,height: 112)
+                WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)
-                HStack(spacing: 4) {
-                    if editing.isolation != nil {
-                        Button { session.showWorld() } label: { Label("Back to world",systemImage: "arrow.uturn.backward") }
-                            .font(Appearance.note)
-                            .hoverHint("Back to world · Esc\nLeave Isolate and show the surrounding world. Accepted edits are kept; an unfinished preview is cancelled.")
-                    }
-                    SceneLightingControls(session: session)
-                    SceneModeControls(session: session)
+                ViewThatFits(in: .horizontal) {
+                    sceneControls(compact: false).fixedSize()
+                    sceneControls(compact: true).fixedSize()
                 }
+                    .frame(width: max(1,geometry.size.width-session.scenePanelWidth*2-compassSize-24),alignment: .leading)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if let message = session.framingMessage {
@@ -61,6 +58,22 @@ struct WorkspaceOverlays: View {
 
     private func updateProjectionVisibility() {
         editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
+    }
+
+    private func sceneControls(compact: Bool) -> some View {
+        HStack(spacing: 4) {
+            if session.isWorkshop || editing.isolation != nil {
+                let title = session.applicationRoot.editing?.structure == nil ? "Back to world" : "Back to document"
+                Button { session.showWorld() } label: {
+                    if compact { Image(systemName: "arrow.uturn.backward") }
+                    else { Label(title,systemImage: "arrow.uturn.backward") }
+                }.font(Appearance.note).frame(width: compact ? Appearance.controlHeight : nil)
+                    .accessibilityLabel(title)
+                    .hoverHint(title+" · Esc\nReturn to the original document. The separate structure draft is kept; an unfinished preview is cancelled.")
+            }
+            SceneLightingControls(session: session)
+            SceneModeControls(session: session)
+        }
     }
 
     @ViewBuilder private func leftPanel(height: CGFloat) -> some View {

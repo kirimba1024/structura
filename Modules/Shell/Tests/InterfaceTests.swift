@@ -124,12 +124,10 @@ import CoreText
         let original = WorkspaceDocumentContext(session: session,editing: editing)
         XCTAssertEqual(original.title,"Structure · Editing file")
         _ = try await loadedLayout(original.details,size: CGSize(width: 320,height: 340),name: "document-context-original")
-        editing.isolation = editing.documentBounds
-        XCTAssertEqual(WorkspaceDocumentContext(session: session,editing: editing).title,"Structure · Isolated original")
-        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
-        editing.isolation = nil
-        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
+        editing.select(try XCTUnwrap(editing.documentBounds))
+        session.isolateSelection(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),draft = try XCTUnwrap(child.editing)
+        _ = try await loadedLayout(WorkspaceInspector(session: child,editing: draft,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
         let copy = WorkspaceDocumentContext(session: child,editing: draft)
         XCTAssertTrue(copy.title.contains("New draft"))
         XCTAssertTrue(copy.explanation.contains("separate structure"))

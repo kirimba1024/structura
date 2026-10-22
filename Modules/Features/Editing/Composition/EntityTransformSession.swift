@@ -28,7 +28,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
 
     func activate(_ mode: EntityTransformMode,in session: DocumentSession,entity: WorldEntity? = nil) {
         guard finishing == nil,let editing = session.editing,!editing.busy else { return }
-        if enabled,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
+        if enabled,entity == nil || entity == original,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
         guard editing.preview == nil else { return }
         let source = entity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
         guard let source else { return }

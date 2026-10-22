@@ -182,3 +182,5 @@
 | 0173 | [Ошибки поиска по причине и файлу](0173-grouped-search-issues.md) | — |
 | 0174 | [Выбор только видимых сущностей](0174-visible-scene-picking.md) | — |
 | 0175 | [Go to с поиском ракурса](0175-clear-object-navigation.md) | — |
+| 0176 | [Isolated — независимая структура](0176-independent-isolated-structures.md) | — |
+| 0177 | [Выбор без преждевременного Move](0177-selection-without-premature-move.md) | — |

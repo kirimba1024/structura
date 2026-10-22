@@ -77,10 +77,12 @@ import Observation
         try await placeInDocument()
     }
 
-    func editSelected() {
+    func editSelected(isolated: Bool = false) {
         guard let parent,let editing = parent.editing,!busy,!choosing,!editing.busy,!editing.fileBusy,
-              editing.preview == nil,editing.regionRequest != nil || editing.virtualStructure != nil else { return }
-        let request = editing.regionRequest,virtual = editing.virtualStructure?.value
+              editing.preview == nil else { return }
+        let request = isolated ? editing.selectionRequest : editing.regionRequest,virtual = editing.virtualStructure?.value
+        guard request != nil || virtual != nil else { return }
+        let selection = editing.selectionModel.targetVersion,previous = editor
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         parent.releaseInput()
         choosing = true
@@ -91,9 +93,24 @@ import Observation
                 if let virtual { value = virtual }
                 else if let request { value = try await editing.document.readSelection(request).value }
                 else { return }
-                guard parent.editing === editing,!parent.closing,!Task.isCancelled else { return }
+                guard parent.editing === editing,editing.selectionModel.targetVersion == selection,!parent.closing,!Task.isCancelled else { return }
                 try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
-            } catch { parent.issues.report("Unable to create the structure workspace: "+error.localizedDescription) }
+                if isolated,let child = activeEditor,child !== previous,let copy = child.editing {
+                    copy.choosePointerTool(.select)
+                    copy.selectDocument()
+                    if request?.entity != nil,let bounds = copy.documentBounds,
+                       let column = try await copy.document.column(bounds.lower.column),let entity = column.entities.first {
+                        guard activeEditor === child,!Task.isCancelled else { return }
+                        copy.select(entity)
+                    }
+                    guard activeEditor === child,!Task.isCancelled else { return }
+                    child.showWorkspace(.scene)
+                    child.startSelecting()
+                    child.frameSelection()
+                }
+            } catch {
+                if !(error is CancellationError) { parent.issues.report("Unable to create the structure workspace: "+error.localizedDescription) }
+            }
         }
     }
 
@@ -149,6 +166,7 @@ import Observation
     }
 
     func returnToDocument() {
+        creation?.cancel()
         if let pending = opening {
             opening = nil
             pending.cancelOpening()

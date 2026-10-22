@@ -115,7 +115,7 @@ extension DocumentSession {
     func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
         if lightingShown { lightingShown = false; return }
-        if editing?.isolation != nil { showWorld(); return }
+        if isWorkshop || editing?.isolation != nil { showWorld(); return }
         if paletteShown { paletteShown = false; return }
         if palettePlacement.running { palettePlacement.cancel(); return }
         if cancelGhost() { return }
