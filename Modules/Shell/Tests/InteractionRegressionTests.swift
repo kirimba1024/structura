@@ -88,6 +88,38 @@ import simd
         }
     }
 
+    func testMapLabelsAvoidOverlayControlsAtEveryEdge() {
+        let size = CGSize(width: 320,height: 320)
+        let controls = [CGRect(x: 284,y: 0,width: 36,height: 36),CGRect(x: 0,y: 0,width: 180,height: 32)]
+        for point in [CGPoint(x: 310,y: 18),CGPoint(x: 10,y: 18),CGPoint(x: 310,y: 300),CGPoint(x: 10,y: 300)] {
+            let rect = MapMarkerLayout.labelRect(at: point,textSize: CGSize(width: 180,height: 14),size: size,excluding: controls)
+            XCTAssertTrue(CGRect(origin: .zero,size: size).contains(rect))
+            XCTAssertFalse(controls.contains { $0.intersects(rect) })
+        }
+    }
+
+    func testMapMarkerHeightUsesOnlyKnownSurfaceDepthAndKeepsWorldYInOtherModes() {
+        let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 95,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let depths = [Int32](repeating: 31,count: 256)
+        var frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1,geometry: geometry,depths: depths)
+        for y in [8,45,65] {
+            let marker = MapEntity(name: "Creeper",position: .init(x: 3,y: y,z: 3))
+            XCTAssertEqual(MapMarkerLayout.heightBelowSurface(marker,frame: frame),65-y)
+            XCTAssertTrue(MapMarkerLayout.label(marker,frame: frame).contains("Y \(y)"))
+            XCTAssertEqual(MapMarkerLayout.label(marker,frame: frame).contains("below surface"),y < 65)
+        }
+        let marker = MapEntity(name: "Creeper",position: .init(x: 3,y: 8,z: 3))
+        frame.known = Data(count: 256)
+        XCTAssertNil(MapMarkerLayout.heightBelowSurface(marker,frame: frame))
+        XCTAssertTrue(MapMarkerLayout.label(marker,frame: frame).contains("surface unknown"))
+        frame.known = nil; frame.isApproximate = true
+        XCTAssertNil(MapMarkerLayout.heightBelowSurface(marker,frame: frame))
+        for mode in [MapMode.slice,.projection] {
+            frame.geometry = MapGeometry(bounds: geometry.bounds,projection: .top,mode: mode,plane: 45)
+            XCTAssertEqual(MapMarkerLayout.label(marker,frame: frame),"Creeper · Y 8")
+        }
+    }
+
     func testDroppedStackDragCommitsFractionalPositionAndPreservesContents() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

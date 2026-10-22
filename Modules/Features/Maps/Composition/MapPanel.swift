@@ -7,15 +7,19 @@ import SwiftUI
 struct MapPanel: View {
     @Bindable var session: DocumentSession
     var height = Appearance.mapWidth
+    @State private var expandFrame = CGRect.zero
 
     var body: some View {
         VStack(spacing: 0) {
-            MapCanvas(session: session,frame: session.maps.frame,image: session.maps.image,projection: .top)
+            MapCanvas(session: session,frame: session.maps.frame,image: session.maps.image,projection: .top,labelExclusions: [expandFrame])
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
                     Button { session.toggleMap() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                        .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
                         .accessibilityLabel("Expand map").hoverHint("Expand map · M").padding(4)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("minimap")) } action: { expandFrame = $0 }
                 }
+                .coordinateSpace(name: "minimap")
         }.frame(width: Appearance.mapWidth).background(Appearance.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
     }
@@ -24,6 +28,8 @@ struct MapPanel: View {
 struct MapWorkspace: View {
     @Bindable var session: DocumentSession
     var usesMetal = true
+    @State private var statusFrame = CGRect.zero
+    @State private var legendFrame = CGRect.zero
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,10 +94,11 @@ struct MapWorkspace: View {
         Group {
                 if session.maps.mode == .isometric { MapIsometricCanvas(session: session) }
                 else {
-                MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal)
+                MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal,labelExclusions: [statusFrame,legendFrame])
                 .overlay(alignment: .topLeading) {
                     Text(session.maps.status(session.maps.projection))
                         .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { statusFrame = $0 }
                 }
                 .overlay(alignment: .topTrailing) {
                     if session.maps.mode == .surface,session.maps.colorStyle.coloring == .height {
@@ -104,8 +111,11 @@ struct MapWorkspace: View {
                             },startPoint: .leading,endPoint: .trailing).frame(width: 64,height: 8)
                             Text("\(height.maximum-1)")
                         }.font(Appearance.note).padding(8).background(Appearance.paper)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { legendFrame = $0 }
+                        .onDisappear { legendFrame = .zero }
                     }
                 }
+                .coordinateSpace(name: "map workspace")
                 }
             }
     }

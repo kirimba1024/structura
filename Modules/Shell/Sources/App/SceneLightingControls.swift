@@ -24,7 +24,7 @@ struct SceneLightingControls: View {
             .hintPopover(isPresented: $session.lightingShown,arrowEdge: .bottom) { controls }
     }
 
-    private var controls: some View {
+    var controls: some View {
         ScrollView {
         VStack(alignment: .leading,spacing: 12) {
             HStack {
@@ -45,7 +45,7 @@ struct SceneLightingControls: View {
                 Spacer(minLength: 0)
                 Text(DaylightPreview(time: time).clock).monospacedDigit()
             }
-            Slider(value: Binding(get: { Double(time) },set: { setTime(Int($0)) }),in: 0...23999,step: 1)
+            Slider(value: Binding(get: { Double(time) },set: { setTime(Int($0.rounded())) }),in: 0...23999)
                 .tint(Appearance.accent).accessibilityLabel("Time of day").accessibilityValue(DaylightPreview(time: time).clock)
                 .disabled(isEditor)
             HStack(spacing: 4) {
@@ -66,7 +66,7 @@ struct SceneLightingControls: View {
                 Spacer(minLength: 0)
                 Text("\(Int((session.viewOptions.brightness ?? 0.5)*100))%").monospacedDigit()
             }
-            Slider(value: Binding(get: { Double(session.viewOptions.brightness ?? 0.5) },set: { session.viewOptions.brightness = Float($0) }),in: 0...1,step: 0.01)
+            Slider(value: Binding(get: { Double(session.viewOptions.brightness ?? 0.5) },set: { session.viewOptions.brightness = Float(($0*100).rounded()/100) }),in: 0...1)
                 .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
             PixelPicker(title: "Weather",selection: Binding(get: { session.viewOptions.effectiveWeather },set: { session.viewOptions.weatherMode = $0 }),values: WeatherPreview.allCases,label: { $0.title })
                 .hoverHint("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")

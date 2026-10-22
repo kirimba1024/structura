@@ -20,6 +20,19 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.viewOptions.dayTime = 6000; session.viewOptions.savedLighting = true
+        _ = try await loadedLayout(SceneLightingControls(session: session).controls,size: CGSize(width: 328,height: 540),name: "lighting-continuous-sliders")
+        editing.select(BlockSelection(.zero,.init(x: 7,y: 6,z: 7)))
+        editing.materialModel.replaceIdentifier = "stone"; editing.materialModel.blockIdentifier = "glass"
+        editing.propose(erase: false,replace: true); await editing.previewWork.wait()
+        _ = try await loadedLayout(ScrollView { EditingPanel(editing: editing,session: session) }.hoverHints(),size: CGSize(width: 320,height: 480),name: "blocks-exact-preview-actions")
+        editing.cancel(); await session.shutdown()
+    }
+
     func testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let before = try Data(contentsOf: fixture.file)

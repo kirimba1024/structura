@@ -11,6 +11,34 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PlayerDisplayTests: XCTestCase {
+    func testPlayerNameRequiresANearbyUnoccludedHoverEvenWhenSelected() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let data: NBT = .compound(["Pos":.list(type: 6,[.double(12.5),.double(1),.double(4.5)])])
+        let player = PlayerData(id: "visible-label",name: "Visible Player",file: fixture.root.appendingPathComponent("player.dat"),world: fixture.root,
+            nested: false,root: data,player: data,digest: Data(),dataVersion: 3955)
+        session.showPlayer(player); await session.waitForPlayerGeometry()
+        session.choosePointerTool(.select); session.input.active = true; session.input.prefersLook = false
+        let entity = try XCTUnwrap(session.scenePlayer.entity)
+        let ray = BlockRay(origin: SIMD3(12.5,1.5,0.5),direction: SIMD3(0,0,1),additionalEntities: [entity])
+        session.camera.position = ray.origin
+        session.hover(ray); await session.inspection.waitUntilIdle()
+        XCTAssertTrue(session.showsScenePlayerLabel)
+        session.camera.position = SIMD3(700,1.5,0.5)
+        XCTAssertFalse(session.showsScenePlayerLabel)
+        session.camera.position = ray.origin
+        session.scenePlayer.selectDisplayed(editing: editing)
+        let wall = BlockPosition(x: 12,y: 1,z: 2)
+        _ = try await editing.document.fill(BlockSelection(wall,wall),with: .init(name: "minecraft:stone",properties: [:]),id: UUID())
+        session.hover(ray); await session.inspection.waitUntilIdle()
+        XCTAssertFalse(session.showsScenePlayerLabel)
+        XCTAssertNotNil(session.scenePlayer.selected)
+        session.clearHover()
+        XCTAssertFalse(session.showsScenePlayerLabel)
+        await session.shutdown()
+    }
+
     func testOversizedPlayerModelReportsTheReasonAndClearsItsSelection() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

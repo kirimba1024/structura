@@ -13,7 +13,7 @@ struct SceneTargetLabels: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if let player = session.scenePlayer.displayed,let entity = session.scenePlayer.entity,let bounds = EntityBounds.box(entity) {
+            if session.showsScenePlayerLabel,let player = session.scenePlayer.displayed,let entity = session.scenePlayer.entity,let bounds = EntityBounds.box(entity) {
                 let box = OutlineBox(lower: bounds.lower,upper: bounds.upper)
                 label(player.name,box: box,color: session.scenePlayer.selected == nil ? .white : .yellow,size: geometry.size)
                 if session.cursorMode,MapMarkerLayout.same(session.inspection.entity,entity) {
@@ -50,5 +50,13 @@ struct SceneTargetLabels: View {
                 .frame(width: width).position(x: x,y: y)
 
         }
+    }
+}
+
+extension DocumentSession {
+    var showsScenePlayerLabel: Bool {
+        guard cursorMode,let entity = scenePlayer.entity,MapMarkerLayout.same(inspection.entity,entity) else { return false }
+        let delta = entity.position-cameraPresentation.position
+        return delta.x*delta.x+delta.y*delta.y+delta.z*delta.z <= 64*64
     }
 }
