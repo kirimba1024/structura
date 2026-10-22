@@ -33,7 +33,7 @@ enum EditorCommand: CaseIterable, Hashable {
         case .apply: "Apply preview · Return\nAccept the displayed change as an undoable edit. Save writes it to the file."
         case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
         case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
-        case .delete: "Delete selection\nRemove the selected blocks or entity. Undo restores the removed contents."
+        case .delete: "Delete selection\nRemove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents."
         }
     }
 

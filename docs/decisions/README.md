@@ -172,3 +172,4 @@
 | 0163 | [Видимый отказ Apply](0163-visible-apply-rejection.md) | — |
 | 0164 | [Завершение загрузки terrain с ошибками](0164-terrain-failure-completion.md) | — |
 | 0165 | [Вода после удаления растений](0165-water-after-foliage-removal.md) | — |
+| 0166 | [Delete через общий Preview](0166-delete-through-preview.md) | — |

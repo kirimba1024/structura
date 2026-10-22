@@ -33,9 +33,10 @@ extension EditingSession {
         placement.freezePlacement()
         let entity = request.entity
         let patch = entity.map { EntityPatch(before: [$0.data],after: [],scoped: false,selected: true) }
-        let edit = RegionEdit(selection: request.selection,state: BlockState.air,shape: selectionModel.shape,cells: selectedCells,
+        let erase = BlockPattern(entries: [.init(state: .air,weight: 1,retainsWater: true)],seed: 0)
+        let edit = RegionEdit(selection: request.selection,state: BlockState.air,shape: selectionModel.shape,pattern: erase,cells: selectedCells,
             removeEntities: entity == nil,changesBlocks: entity == nil,thickness: selectionModel.thickness,entityPatch: patch)
-        perform { document,id in try await document.edit([edit],label: entity == nil ? "Delete selection" : "Delete entity",id: id) }
+        submit(.edit(edit,label: entity == nil ? "Delete selection" : "Delete entity"),immediately: brushModel.applyImmediately)
     }
 
     package func selectCreature(at point: BlockPosition) {
