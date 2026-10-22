@@ -1,0 +1,623 @@
+{
+  "format": 1,
+  "date": "2026-10-22",
+  "head": "9c1519f9ead28468913da0e72e0070b8719bc860",
+  "shared_source_sha256": "08c1557a33225a902f118e8647a065da30c71acbef4798d44ed126f57daa8673",
+  "capture_source_sha256": "7af239a692b0a36af158bd9e0cf3d93c714c0f05a5c504c71c68d6e171823c5f",
+  "frame_count": 25,
+  "panel_frame_count": 25,
+  "method": "Manual review of offscreen PNGs; live input remains unverified",
+  "snapshot_patches": [
+    "Modules/Features/Maps/Composition/MapCanvas.swift",
+    "Modules/Features/Maps/Composition/MapPanel.swift"
+  ],
+  "capture": {
+    "status": "completed",
+    "runner_pid": 6974,
+    "started_utc": "2026-10-22T12:48:10.914915+00:00",
+    "steps": [
+      {
+        "name": "build",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/visual-audit-20261022/workspace/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/visual-audit-20261022/derived",
+          "-disableAutomaticPackageResolution",
+          "-skipPackageUpdates",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "ONLY_ACTIVE_ARCH=YES",
+          "ARCHS=arm64",
+          "build-for-testing"
+        ],
+        "log": "<PROJECT>/build/dev/reviews/visual-audit-20261022/release/build.log",
+        "status": "passed",
+        "pid": 6976,
+        "exit_code": 0,
+        "seconds": 178.567
+      },
+      {
+        "name": "tour",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/visual-audit-20261022/workspace/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/visual-audit-20261022/derived",
+          "-disableAutomaticPackageResolution",
+          "-skipPackageUpdates",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "ONLY_ACTIVE_ARCH=YES",
+          "ARCHS=arm64",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/reviews/visual-audit-20261022/release/tour.xcresult",
+          "-only-testing:StructuraTests/EditorTourTests/testTour",
+          "test-without-building"
+        ],
+        "log": "<PROJECT>/build/dev/reviews/visual-audit-20261022/release/tour.log",
+        "status": "passed",
+        "pid": 8311,
+        "exit_code": 0,
+        "seconds": 83.371
+      }
+    ],
+    "world_unchanged": true,
+    "sources_unchanged": true,
+    "step_failures": []
+  },
+  "panels": {
+    "command": [
+      "xcrun",
+      "xctest",
+      "-XCTest",
+      "StructuraTests.InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting,StructuraTests.InterfaceTests/testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible,StructuraTests.InterfaceTests/testInventoryChoicesShowEmptyAndPendingItemsInWideAndNarrowLayouts,StructuraTests.InterfaceTests/testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace",
+      "<PROJECT>/build/dev/reviews/visual-audit-20261022/derived/Build/Products/Debug/StructuraTests.xctest"
+    ],
+    "status": "passed",
+    "runner_pid": 6156,
+    "log": "<PROJECT>/build/dev/reviews/visual-audit-20261022/panels.log",
+    "source_sha256": "7af239a692b0a36af158bd9e0cf3d93c714c0f05a5c504c71c68d6e171823c5f",
+    "pid": 6157,
+    "exit_code": 0,
+    "seconds": 22.163041875,
+    "images": [
+      "panels/direct-structure-building-immediate.png",
+      "panels/direct-structure-building-preview.png",
+      "panels/document-context-draft.png",
+      "panels/document-context-isolated-inspector.png",
+      "panels/document-context-original.png",
+      "panels/document-context-unsupported.png",
+      "panels/friendly-object-properties-large.png",
+      "panels/friendly-object-properties.png",
+      "panels/inventory-choose-empty-item.png",
+      "panels/inventory-choose-item-narrow.png",
+      "panels/inventory-chosen-item-before-save.png",
+      "panels/inventory-compact-large-workspace.png",
+      "panels/inventory-item-catalogue.png",
+      "panels/inventory-player-choose-item.png",
+      "panels/narrow-data-Fields.png",
+      "panels/narrow-data-Inventory.png",
+      "panels/narrow-data-NBT.png",
+      "panels/narrow-data-Properties.png",
+      "panels/narrow-data-preview.png",
+      "panels/narrow-template-inventory.png",
+      "panels/visible-edit-mode-immediate.png",
+      "panels/visible-edit-mode-preview.png",
+      "panels/visible-fly-mode-immediate.png",
+      "panels/visible-fly-mode-preview.png",
+      "panels/welcome-six-recents-minimum.png"
+    ]
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "kind": "Ошибка состояния",
+      "title": "Отсутствие NBT выглядит как повреждение данных",
+      "observation": "У выбранного Air открыта вкладка Inventory. Вместо объяснения, что у этого блока нет инвентаря, интерфейс выводит Truncated SNBT. Внизу остаются Save changes и Unsaved changes.",
+      "impact": "Обычное отсутствие данных выдаётся за ошибку парсинга. По экрану невозможно понять, повреждён ли мир, сломался ли редактор или выбран неподходящий объект. Подпись Unsaved changes не уточняет, что изменён документ, а не этот Air.",
+      "direction": "До чтения SNBT различать отсутствие данных и ошибку формата. Для блока без инвентаря показывать This block has no inventory. Для настоящего отказа чтения — понятную причину и переход в Issues. Статус правок должен называть свой охват. Путь доступен через Edit selected data для выбранного блока и вкладку Inventory; причина дополнительно подтверждена в InventoryWorkspace: пустая строка передаётся в SNBT.decode.",
+      "evidence": [
+        {
+          "image": "release/shots/43-minimum-inventory.png",
+          "crop": [
+            0,
+            0,
+            0.3077,
+            1
+          ],
+          "caption": "1040 × 480 pt: Air, Inventory, Truncated SNBT и Unsaved changes в одной панели."
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "kind": "Понятность действия",
+      "title": "X и Z исчезают без объяснения",
+      "observation": "У выделенного дома группа Rotate содержит только Y и две кнопки со знаками. Ни X, ни Z, ни причины их отсутствия на экране нет.",
+      "impact": "Возникает ровно тот вопрос, который появился в разговоре: приложение умеет вращать только вокруг Y? Размер группы также зависит от содержимого выделения. Это скрытое ограничение выглядит как отсутствующая функция.",
+      "direction": "Сохранять три строки X/Y/Z и подписи ±90°. Недоступные оси оставлять видимыми и объяснять, какой блок или объект препятствует повороту. X/Z реализованы в механизме: они доступны для совместимого содержимого. Ступеньки, горизонтально ориентированные блоки и многие сущности ограничивают поворот на 90° вокруг X/Z; сейчас одна такая несовместимость убирает ось для всего выделения.",
+      "evidence": [
+        {
+          "image": "release/shots/09-house.png",
+          "crop": [
+            0.43,
+            0.27,
+            0.24,
+            0.31
+          ],
+          "caption": "Дом со ступенчатой крышей: стрелки перемещения показывают три оси, Rotate — только Y."
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "priority": "P1",
+      "kind": "Компоновка",
+      "title": "В малом окне служебные панели вытесняют рабочее содержимое",
+      "observation": "При 1040 × 480 pt две панели по 320 pt занимают 61,5% ширины. Сцене остаётся 400 pt. В Paint видна одна полная строка из четырёх ресурсов, а у выделения preview уходит за нижнюю границу видимой части инспектора.",
+      "impact": "Почти весь инспектор занят управлением каталогом или выделением; объект и сами ресурсы получают остаток пространства. Три вида справа сохраняют тот же вес, хотя человек сейчас выбирает материал или редактирует дом.",
+      "direction": "Сделать отдельное сворачивание правых карт и компактную раскладку низкого окна. Сжать постоянную шапку Paint, выделить каталогу достаточную высоту. Частые действия оставить доступными; вторичные раскрывать по месту. Сохранить все режимы карт и возможности редактирования.",
+      "evidence": [
+        {
+          "image": "release/shots/42-minimum-paint.png",
+          "caption": "1040 × 480 pt: каталог ограничен одной строкой, справа по-прежнему три карты."
+        },
+        {
+          "image": "release/shots/41-minimum-selection.png",
+          "caption": "1040 × 480 pt: управляющая шапка занимает большую часть инспектора, preview обрезан его видимой областью."
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "priority": "P1",
+      "kind": "Ошибка подсказки",
+      "title": "Replace одновременно обещает замену и размещение",
+      "observation": "В Paint явно выбран Replace, но строка под ним говорит Click to preview · Apply to place. Нижняя строка этого же кадра говорит Click or drag to preview · Apply to replace.",
+      "impact": "Перед изменением мира два объяснения одного клика противоречат друг другу. Название операции должно быть однозначным в месте её выбора и в статусе.",
+      "direction": "Формировать обе подсказки из одного текущего действия: Place или Replace, с учётом Immediate/Preview. В Replace использовать Apply to replace. Кнопки и статус должны называть один и тот же результат.",
+      "evidence": [
+        {
+          "image": "release/shots/16-paint-block.png",
+          "crop": [
+            0,
+            0.12,
+            0.2163,
+            0.12
+          ],
+          "caption": "Replace подсвечен, а рядом написано Apply to place."
+        },
+        {
+          "image": "release/shots/16-paint-block.png",
+          "crop": [
+            0.215,
+            0.96,
+            0.39,
+            0.04
+          ],
+          "caption": "Нижняя строка того же кадра правильно называет Apply to replace."
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "priority": "P2",
+      "kind": "Визуальный стиль",
+      "title": "Три языка оформления смешаны внутри одной задачи",
+      "observation": "Select/Paint/Erase/Search выглядят системными, Move/Copy/Duplicate и подписи полей — пиксельными. Рядом с квадратными кремовыми кнопками стоят синие скруглённые чекбоксы. В карте белое скруглённое поле координаты соседствует с квадратными списками и кнопками.",
+      "impact": "Смена гарнитуры и формы контрола не соответствует устойчивой смысловой границе. Экран выглядит собранным из нескольких наборов компонентов. Синие переключатели дают сильный акцент вне общей зелёной палитры.",
+      "direction": "Закрепить типографические роли: один вид коротких команд и названий, единый вид чисел и пояснений. Использовать одинаковую геометрию полей, переключателей и выбора. Если пиксельный характер сохраняется, системный текст должен иметь ясную вспомогательную роль. Палитру осей сохранить как осмысленное исключение.",
+      "evidence": [
+        {
+          "image": "release/shots/09-house.png",
+          "crop": [
+            0,
+            0.035,
+            0.2163,
+            0.305
+          ],
+          "caption": "Системные верхние команды и пиксельные нижние команды в одном инспекторе."
+        },
+        {
+          "image": "release/shots/24-night-lighting.png",
+          "crop": [
+            0.2216,
+            0.0575,
+            0.222,
+            0.675
+          ],
+          "caption": "Lighting: пиксельные подписи, системные пояснения, синие чекбоксы и белые ручки слайдеров. Положение панели скомпоновано для offscreen-снимка."
+        },
+        {
+          "image": "release/shots/44-minimum-map.png",
+          "crop": [
+            0.19,
+            0.15,
+            0.63,
+            0.08
+          ],
+          "caption": "Карта: белое скруглённое поле координаты среди квадратных кремовых контролов."
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "priority": "P2",
+      "kind": "Иерархия",
+      "title": "Рамка кнопки используется почти для всего",
+      "observation": "В Paint одинаковыми прямоугольниками оформлены инструмент, Place/Replace, тип ресурса, категория, карточка блока и пагинация. На начальном экране New structure, Browse и шесть Recent worlds тоже представлены похожими отдельными кнопками.",
+      "impact": "Взгляд получает много одинаково весомых целей. По виду плохо различаются переход, настройка режима, выбор ресурса и команда, изменяющая результат. Большое количество рамок подчёркивает устройство формы сильнее, чем её содержимое.",
+      "direction": "Развести роли: спокойные вкладки для режимов, компактные фильтры для категорий, чистая сетка ресурсов, заметная главная команда. Недавние миры собрать в подписанный список Recent worlds. Использовать отступы и группировку вместо одинаковой рамки у каждого смыслового уровня.",
+      "evidence": [
+        {
+          "image": "release/shots/42-minimum-paint.png",
+          "crop": [
+            0,
+            0,
+            0.3077,
+            0.93
+          ],
+          "caption": "Малый Paint: несколько уровней выбора выглядят почти одинаково."
+        },
+        {
+          "image": "panels/welcome-six-recents-minimum.png",
+          "crop": [
+            0.28,
+            0,
+            0.44,
+            1
+          ],
+          "caption": "Тестовый стартовый экран с шестью недавними мирами: список и главные действия имеют схожий вес."
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "priority": "P1",
+      "kind": "Понятность записи",
+      "title": "Apply и Save требуют знания условных значков",
+      "observation": "В редакторе данных рядом стоят Save changes, галочка, глаз и круговая стрелка. Под ними остаётся общая строка документа, где снова есть галочка и Save world. Во время preview Apply/Cancel дополнительно появляются слева и в нижней строке.",
+      "impact": "По статическому экрану различие между принять ввод в память, посмотреть preview и записать документ понятно только после расшифровки подсказок. Самые важные границы операции представлены наиболее короткими обозначениями.",
+      "direction": "Сделать подпись Apply видимой у принятия правки в память; Save world/Save structure должны явно называть запись. В редакторе данных показать короткое состояние принятого ввода и документа. Согласовать повторённые контролы одного preview по смыслу и визуальному весу.",
+      "evidence": [
+        {
+          "image": "release/shots/19-chest-loot.png",
+          "crop": [
+            0,
+            0.865,
+            0.2163,
+            0.135
+          ],
+          "caption": "Две нижние полосы: Save changes с галочкой и Save world с ещё одной галочкой."
+        },
+        {
+          "image": "release/shots/11-replace-preview.png",
+          "crop": [
+            0,
+            0.405,
+            0.2163,
+            0.09
+          ],
+          "caption": "Явные Apply/Cancel в левой форме; тот же preview также управляется значками снизу."
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "priority": "P2",
+      "kind": "Визуальный шум",
+      "title": "Миникарта конкурирует с выбранным объектом",
+      "observation": "В маленькой правой карте одновременно видны крупные головы существ и длинные чёрные подписи с высотой и below surface. Часть крайних значков упирается в границу; карта заметно контрастнее спокойного инспектора.",
+      "impact": "Даже при редактировании дома взгляд перетягивают Sheep/Pig/Villager и подробности подземных объектов. Вспомогательная навигация получает вес самостоятельного рабочего экрана.",
+      "direction": "Для компактной карты показывать спокойные маркеры с ограничением плотности. Полную подпись оставлять выбранному объекту и наведению, близкие маркеры группировать. Развёрнутой карте дать больше деталей. Фильтр существ и возможность выбора сохранить.",
+      "evidence": [
+        {
+          "image": "release/shots/09-house.png",
+          "crop": [
+            0.7838,
+            0,
+            0.2162,
+            0.39
+          ],
+          "caption": "У редактируемого дома карта занята крупными маркерами и длинными подписями."
+        },
+        {
+          "image": "release/shots/21-map-top.png",
+          "caption": "Развёрнутая карта: тот же вид подписей уже используется в большом рабочем представлении."
+        }
+      ]
+    },
+    {
+      "id": "R9",
+      "priority": "P2",
+      "kind": "Логика режимов",
+      "title": "Каталог размещения показывает активным Select",
+      "observation": "После перехода Paint → Entities активная кнопка сверху меняется на Select. Ниже открыт каталог Entities и дважды написано Choose an entity. В сцене одновременно подсвечивается Grass Block под курсором. У Items и Effects схема повторяется.",
+      "impact": "Человек пришёл добавлять объект, а интерфейс сообщает о режиме выбора. Совпадают две разные задачи: выбрать существующий объект в мире и выбрать новый объект для размещения. Внутреннее состояние инструмента становится частью пользовательской путаницы.",
+      "direction": "Разделить текущую задачу каталога и способ обработки курсора. Видимый режим должен сообщать о подготовке размещения, а Select — обозначать выбор существующего. Оставить одну короткую инструкцию с ожидаемым следующим шагом и после выбора — явное имя размещаемого объекта.",
+      "evidence": [
+        {
+          "image": "release/shots/32-palette-entities-empty.png",
+          "crop": [
+            0,
+            0,
+            0.2163,
+            0.5
+          ],
+          "caption": "Select подсвечен, хотя открыт каталог Entities для добавления в мир."
+        },
+        {
+          "image": "release/shots/34-palette-effects-empty.png",
+          "crop": [
+            0,
+            0,
+            0.2163,
+            0.57
+          ],
+          "caption": "Та же смена смысла у Effects; инструкции и элементы управления занимают значительную часть панели."
+        }
+      ]
+    },
+    {
+      "id": "R10",
+      "priority": "P2",
+      "kind": "Читаемость данных",
+      "title": "Повседневные координаты выглядят как сырой дамп",
+      "observation": "В Properties выбранного Villager координаты X/Z показывают примерно 13 знаков после точки. Вместе с Age in ticks и столбцом крупных переключателей форма выглядит технической даже при обычном осмотре объекта.",
+      "impact": "Редкие детали занимают внимание наравне с именем и здоровьем. Длинные числа трудно сравнивать и корректировать; они усиливают ощущение служебного инспектора вместо законченного редактора.",
+      "direction": "Для обычного просмотра показывать координаты кратко, а полную точность раскрывать при редактировании. Исходное значение и NBT-тип сохранять без округления при простом просмотре. Редкие флаги сгруппировать, пояснить единицы возраста, оставить полные данные в Fields/Raw NBT.",
+      "evidence": [
+        {
+          "image": "release/shots/07-villager-data.png",
+          "crop": [
+            0,
+            0.2,
+            0.2163,
+            0.67
+          ],
+          "caption": "Properties Villager: длинные дробные координаты, тики и большой столбец флагов."
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "finding": "UI22:R1",
+      "file": "shots/R1-0.png",
+      "sha256": "fcf2925bb712a3b65cee7f256f83bb9f541059253085ddde4821c0311c610cd6",
+      "original_frame": "release/shots/43-minimum-inventory.png",
+      "caption": "1040 × 480 pt: Air, Inventory, Truncated SNBT и Unsaved changes в одной панели.",
+      "crop": [
+        0,
+        0,
+        0.3077,
+        1
+      ]
+    },
+    {
+      "finding": "UI22:R2",
+      "file": "shots/R2-0.png",
+      "sha256": "f703b7cc4f06cf87b7ddba08ac5a7c06d26bc59cdb123f856b7b67d8b3c19a4a",
+      "original_frame": "release/shots/09-house.png",
+      "caption": "Дом со ступенчатой крышей: стрелки перемещения показывают три оси, Rotate — только Y.",
+      "crop": [
+        0.43,
+        0.27,
+        0.24,
+        0.31
+      ]
+    },
+    {
+      "finding": "UI22:R3",
+      "file": "shots/R3-0.png",
+      "sha256": "5836f30c3bcf6b94304479ca1c7b17368d4f6f32e195b450b7569039711bdde3",
+      "original_frame": "release/shots/42-minimum-paint.png",
+      "caption": "1040 × 480 pt: каталог ограничен одной строкой, справа по-прежнему три карты.",
+      "crop": null
+    },
+    {
+      "finding": "UI22:R3",
+      "file": "shots/R3-1.png",
+      "sha256": "b01f49861731cbe9125b1234166967169ea2b2a88532caef79381e58087eaf2a",
+      "original_frame": "release/shots/41-minimum-selection.png",
+      "caption": "1040 × 480 pt: управляющая шапка занимает большую часть инспектора, preview обрезан его видимой областью.",
+      "crop": null
+    },
+    {
+      "finding": "UI22:R4",
+      "file": "shots/R4-0.png",
+      "sha256": "91a4d8b3a10d16e128e849bde5367cfe4be605cea434266afbe32b6061c5ca81",
+      "original_frame": "release/shots/16-paint-block.png",
+      "caption": "Replace подсвечен, а рядом написано Apply to place.",
+      "crop": [
+        0,
+        0.12,
+        0.2163,
+        0.12
+      ]
+    },
+    {
+      "finding": "UI22:R4",
+      "file": "shots/R4-1.png",
+      "sha256": "5be50dd07f72af8c8539eeb749355c54a5bcb02fac7f952cc99be98a33873b00",
+      "original_frame": "release/shots/16-paint-block.png",
+      "caption": "Нижняя строка того же кадра правильно называет Apply to replace.",
+      "crop": [
+        0.215,
+        0.96,
+        0.39,
+        0.04
+      ]
+    },
+    {
+      "finding": "UI22:R5",
+      "file": "shots/R5-0.png",
+      "sha256": "7b3bc233ea255f50bb9163bb7d310feb5c4183d871048446af1a4c521633c7ca",
+      "original_frame": "release/shots/09-house.png",
+      "caption": "Системные верхние команды и пиксельные нижние команды в одном инспекторе.",
+      "crop": [
+        0,
+        0.035,
+        0.2163,
+        0.305
+      ]
+    },
+    {
+      "finding": "UI22:R5",
+      "file": "shots/R5-1.png",
+      "sha256": "b2dc3d3bba7a044502c6e0ea6d423a44a8da26283998ba3ba45a4c46cfee43fa",
+      "original_frame": "release/shots/24-night-lighting.png",
+      "caption": "Lighting: пиксельные подписи, системные пояснения, синие чекбоксы и белые ручки слайдеров. Положение панели скомпоновано для offscreen-снимка.",
+      "crop": [
+        0.2216,
+        0.0575,
+        0.222,
+        0.675
+      ]
+    },
+    {
+      "finding": "UI22:R5",
+      "file": "shots/R5-2.png",
+      "sha256": "b68f2794d87769ffe9f60d7ff2e89a7e1345320210d8f727847da1f1e63c3a85",
+      "original_frame": "release/shots/44-minimum-map.png",
+      "caption": "Карта: белое скруглённое поле координаты среди квадратных кремовых контролов.",
+      "crop": [
+        0.19,
+        0.15,
+        0.63,
+        0.08
+      ]
+    },
+    {
+      "finding": "UI22:R6",
+      "file": "shots/R6-0.png",
+      "sha256": "b8b08d10615c350109053299d7613e470dd83785aef0ca66ed5bbccc42c6d255",
+      "original_frame": "release/shots/42-minimum-paint.png",
+      "caption": "Малый Paint: несколько уровней выбора выглядят почти одинаково.",
+      "crop": [
+        0,
+        0,
+        0.3077,
+        0.93
+      ]
+    },
+    {
+      "finding": "UI22:R6",
+      "file": "shots/R6-1.png",
+      "sha256": "6ef46036a627ec09e7d6b6e965ebf043bb6cb7d46ec28ae4476b65cadf1a8174",
+      "original_frame": "panels/welcome-six-recents-minimum.png",
+      "caption": "Тестовый стартовый экран с шестью недавними мирами: список и главные действия имеют схожий вес.",
+      "crop": [
+        0.28,
+        0,
+        0.44,
+        1
+      ]
+    },
+    {
+      "finding": "UI22:R7",
+      "file": "shots/R7-0.png",
+      "sha256": "b3c9ca515002ac0fb55b9ad9d196cc08f036ec841f1afcad77e22eb1e1fb337b",
+      "original_frame": "release/shots/19-chest-loot.png",
+      "caption": "Две нижние полосы: Save changes с галочкой и Save world с ещё одной галочкой.",
+      "crop": [
+        0,
+        0.865,
+        0.2163,
+        0.135
+      ]
+    },
+    {
+      "finding": "UI22:R7",
+      "file": "shots/R7-1.png",
+      "sha256": "8c36da91a40c8671649010d95b69f2f0ca371f2daaf458da1eb311059ec1a75d",
+      "original_frame": "release/shots/11-replace-preview.png",
+      "caption": "Явные Apply/Cancel в левой форме; тот же preview также управляется значками снизу.",
+      "crop": [
+        0,
+        0.405,
+        0.2163,
+        0.09
+      ]
+    },
+    {
+      "finding": "UI22:R8",
+      "file": "shots/R8-0.png",
+      "sha256": "f5ef6a7e61d1911271f749d59115079b4f1fc48e7ea6b41a882b231ccf1c3a3a",
+      "original_frame": "release/shots/09-house.png",
+      "caption": "У редактируемого дома карта занята крупными маркерами и длинными подписями.",
+      "crop": [
+        0.7838,
+        0,
+        0.2162,
+        0.39
+      ]
+    },
+    {
+      "finding": "UI22:R8",
+      "file": "shots/R8-1.png",
+      "sha256": "4ec908c9698b0d31908bb29f6f1702df033c21461cf31f61705dbc9826a88d58",
+      "original_frame": "release/shots/21-map-top.png",
+      "caption": "Развёрнутая карта: тот же вид подписей уже используется в большом рабочем представлении.",
+      "crop": null
+    },
+    {
+      "finding": "UI22:R9",
+      "file": "shots/R9-0.png",
+      "sha256": "5a43898d0aeb9cb7a1a94c7c39436f29b545a907a5a9ccad43ba3df316eb5318",
+      "original_frame": "release/shots/32-palette-entities-empty.png",
+      "caption": "Select подсвечен, хотя открыт каталог Entities для добавления в мир.",
+      "crop": [
+        0,
+        0,
+        0.2163,
+        0.5
+      ]
+    },
+    {
+      "finding": "UI22:R9",
+      "file": "shots/R9-1.png",
+      "sha256": "5e0fa7958328c47f5e97a69b26475b2ec103fc703337102ecb18b5a67379091d",
+      "original_frame": "release/shots/34-palette-effects-empty.png",
+      "caption": "Та же смена смысла у Effects; инструкции и элементы управления занимают значительную часть панели.",
+      "crop": [
+        0,
+        0,
+        0.2163,
+        0.57
+      ]
+    },
+    {
+      "finding": "UI22:R10",
+      "file": "shots/R10-0.png",
+      "sha256": "c6f7f961d49ce95d9a13fadaa04e7046c1ba3250f198c68df7be7360cffe2670",
+      "original_frame": "release/shots/07-villager-data.png",
+      "caption": "Properties Villager: длинные дробные координаты, тики и большой столбец флагов.",
+      "crop": [
+        0,
+        0.2,
+        0.2163,
+        0.67
+      ]
+    }
+  ]
+}
