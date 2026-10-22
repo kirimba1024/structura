@@ -173,3 +173,4 @@
 | 0164 | [Завершение загрузки terrain с ошибками](0164-terrain-failure-completion.md) | — |
 | 0165 | [Вода после удаления растений](0165-water-after-foliage-removal.md) | — |
 | 0166 | [Delete через общий Preview](0166-delete-through-preview.md) | — |
+| 0167 | [UUID в поиске сущностей](0167-entity-uuid-search.md) | — |

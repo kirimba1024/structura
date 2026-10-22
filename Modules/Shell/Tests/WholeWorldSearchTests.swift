@@ -7,6 +7,29 @@ import WorldModel
 import XCTest
 
 @MainActor final class WholeWorldSearchTests: XCTestCase {
+    func testUUIDSearchUsesTheSameIdentityForNearbyAndWholeWorldIncludingPassengers() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let file = fixture.world.appendingPathComponent("entities/r.0.0.mca")
+        let original = try Data(contentsOf: file)
+        let document = fixture.document(),search = ObjectSearchSession(document: document)
+        search.kind = .creatures
+        for scope in ObjectSearchScope.allCases {
+            search.scope = scope
+            for (uuid,id) in [("00000001-0000-0002-0000-000300000004","minecraft:pig"),
+                              ("00000005-0000-0006-0000-000700000008","minecraft:chicken")] {
+                search.text = uuid
+                search.find(selection: nil,cells: nil,center: .zero)
+                await search.waitUntilIdle()
+                XCTAssertEqual(search.result?.total,1,search.status)
+                XCTAssertEqual(search.chosen?.identity,id)
+                let valid = await search.validate()
+                XCTAssertTrue(valid)
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: file),original)
+    }
+
     func testEmptyRegionFilesDoNotHideTerrainOrAddUnreadableSearchResults() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }

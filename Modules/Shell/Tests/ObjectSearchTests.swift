@@ -8,6 +8,41 @@ import XCTest
 @testable import Shell
 
 final class ObjectSearchTests: XCTestCase {
+    func testUUIDSearchFindsRootsPassengersItemsAndLegacyIDsWithoutChangingData() throws {
+        func node(_ id: String,_ x: Double,_ fields: [String:NBT]) -> NBT {
+            .compound(fields.merging(["id":.string(id),"Pos":.list(type: 6,[.double(x),.double(2),.double(3.5)])]) { _,value in value })
+        }
+        let passenger = node("minecraft:zombie",3.5,["UUID":.ints([5,6,7,8])])
+        let root = node("minecraft:villager",3.5,["UUID":.ints([0x7e8868ed,0x632146c1,Int32(bitPattern: 0xb6dc6494),0x2f216e42]),
+            "Passengers":.list(type: 10,[passenger])])
+        let item = node("minecraft:item",4.5,["UUID":.ints([9,10,11,12]),"Item":.compound(["id":.string("minecraft:diamond")])])
+        let legacy = node("minecraft:pig",5.5,["UUIDMost":.long(Int64(bitPattern: 0xabcdef0123456789)),"UUIDLeast":.long(Int64(bitPattern: 0xabcdef0123456789))])
+        let malformed = node("minecraft:cow",6.5,["UUID":.ints([1,2,3])])
+        let missing = node("minecraft:sheep",7.5,[:])
+        var value = try column(.init(x: 0,z: 0),chests: [])
+        value.entities = try WorldEntity.read(.list(type: 10,[root,item,legacy,malformed,missing]))
+        let before = value.entities
+        for (text,kind,expected) in [
+            ("7e8868ed-6321-46c1-b6dc-64942f216e42",ObjectSearchKind.creatures,root),
+            ("VILLAGER 7E8868ED-6321-46C1-B6DC-64942F216E42",.all,root),
+            ("00000005-0000-0006-0000-000700000008",.creatures,passenger),
+            ("diamond 00000009-0000-000a-0000-000b0000000c",.items,item),
+            ("abcdef01-2345-6789-abcd-ef0123456789",.creatures,legacy)
+        ] {
+            let result = try ObjectSearch.search([value],text: text,kind: kind)
+            XCTAssertEqual(result.total,1,text)
+            XCTAssertEqual(result.matches.first?.entity?.data,expected,text)
+        }
+        let uuid = "7e8868ed-6321-46c1-b6dc-64942f216e42"
+        XCTAssertEqual(try ObjectSearch.search([value],text: uuid,kind: .items).total,0)
+        XCTAssertEqual(try ObjectSearch.search([value],text: uuid,kind: .creatures,cells: []).total,0)
+        XCTAssertEqual(try ObjectSearch.search([value],text: uuid,kind: .creatures,region: .init(.zero,.zero)).total,0)
+        XCTAssertEqual(try ObjectSearch.search([value],text: "00000001-0000-0002-0000-000300000004",kind: .all).total,0)
+        XCTAssertEqual(try ObjectSearch.search([value],text: "cow",kind: .creatures).matches.first?.entity?.data,malformed)
+        XCTAssertEqual(try ObjectSearch.search([value],text: "sheep",kind: .creatures).matches.first?.entity?.data,missing)
+        XCTAssertEqual(value.entities,before)
+    }
+
     func testIndependentCategoryUnionReadsEachColumnOnceAndDoesNotDuplicateBlockData() throws {
         let value = try column(.init(x: 0,z: 0),chests: [.init(x: 3,y: 2,z: 4)],creatures: [("minecraft:pig",SIMD3(2.5,1,1.5)),("minecraft:item",SIMD3(3.5,1,1.5))])
         let blocks = try ObjectSearch.search([value],text: "chest",kinds: [.blocks,.blockData])

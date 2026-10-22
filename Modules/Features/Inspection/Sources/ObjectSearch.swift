@@ -131,7 +131,7 @@ package enum ObjectSearch {
                 for entity in column.entities {
                     try check()
                     guard kinds.contains(entity.id == "minecraft:item" ? .items : .creatures),
-                          matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? ""),words: words) else { continue }
+                          matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? "")+" "+(EntityIdentity(entity.data)?.uuid.uuidString ?? ""),words: words) else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
                     if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity),entity: entity) }
                 }
