@@ -1,0 +1,12 @@
+[
+  {
+    "detail" : "opened=true; status=Loading terrain 0 \/ 3357; details=1 reads · 2 reused · 0 empty · Radius 512",
+    "passed" : false,
+    "scenario" : "malformed blocks field must reject Open"
+  },
+  {
+    "detail" : "original blocks=Optional(WorldModel.NBT.string(\"unrecognized block payload\")); saved blocks count=1",
+    "passed" : false,
+    "scenario" : "malformed blocks must not be silently replaced by Save"
+  }
+]

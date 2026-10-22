@@ -1,0 +1,20 @@
+{
+  "saved_item_has_int_count_7": true,
+  "saved_item_has_byte_slot_2": true,
+  "foreign_long_preserved": true,
+  "other_chest_fields_preserved": true,
+  "original_entities_preserved": true,
+  "expanded_contains_two_chests": true,
+  "expanded_chests_keep_items_and_foreign_long": true,
+  "expanded_origin": [
+    11,
+    [
+      -4,
+      0,
+      -3
+    ]
+  ],
+  "all_product_snapshot_files_unchanged": true,
+  "source_archive_sha256": "6d99188d2f2cdf6701c735607c9b70e1e88dc06947996fafd455475eeb6e7694",
+  "app_sha256": "b04596f4b7f29bfc3028c6af7c930529118af45b5020931ae9b4cb5f0cf22a22"
+}
