@@ -1,0 +1,1071 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-12",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r12/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-chain-start",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "immediate",
+     "value": true
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -800.5,
+      99.5,
+      550.5
+     ],
+     "target": [
+      -815,
+      88,
+      568
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "digest",
+     "key": "start",
+     "a": [
+      -872,
+      60,
+      498
+     ],
+     "b": [
+      -768,
+      112,
+      602
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "02-chain-paint",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -842.5,
+      76.5,
+      531.5
+     ],
+     "target": [
+      -848,
+      71,
+      539
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "tool",
+     "name": "Paint"
+    },
+    {
+     "op": "brush",
+     "operation": "Paint",
+     "radius": 1,
+     "shape": "Sphere",
+     "place": true
+    },
+    {
+     "op": "material",
+     "name": "minecraft:gold_block"
+    },
+    {
+     "op": "click",
+     "toward": [
+      -848.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "tool",
+     "name": "Select"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "03-chain-fill",
+   "steps": [
+    {
+     "op": "selectBox",
+     "a": [
+      -851,
+      72,
+      537
+     ],
+     "b": [
+      -846,
+      72,
+      541
+     ]
+    },
+    {
+     "op": "fill",
+     "material": "minecraft:smooth_stone"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "04-chain-replace",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -800.5,
+      99.5,
+      550.5
+     ],
+     "target": [
+      -815,
+      88,
+      568
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -819,
+      86,
+      563
+     ],
+     "b": [
+      -811,
+      92,
+      573
+     ]
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_planks",
+     "to": "minecraft:birch_planks",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "05-chain-move",
+   "steps": [
+    {
+     "op": "selectBox",
+     "a": [
+      -816,
+      78,
+      523
+     ],
+     "b": [
+      -809,
+      84,
+      529
+     ]
+    },
+    {
+     "op": "copy",
+     "intent": "move"
+    },
+    {
+     "op": "placeTo",
+     "x": -813.0,
+     "y": 78.0,
+     "z": 523.0
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "06-chain-rotate",
+   "steps": [
+    {
+     "op": "selectBox",
+     "a": [
+      -820,
+      86,
+      562
+     ],
+     "b": [
+      -810,
+      92,
+      572
+     ]
+    },
+    {
+     "op": "rotateSelection",
+     "quarters": 1
+    },
+    {
+     "op": "finishTransform"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "07-chain-delete-bell",
+   "steps": [
+    {
+     "op": "selectBox",
+     "a": [
+      -820,
+      80,
+      552
+     ],
+     "b": [
+      -818,
+      82,
+      554
+     ]
+    },
+    {
+     "op": "command",
+     "name": "delete"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "08-chain-move-cat",
+   "steps": [
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -818,
+      82,
+      556
+     ]
+    },
+    {
+     "op": "entityPoseTo",
+     "to": [
+      -815.5,
+      82.0,
+      553.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "09-chain-erase-brush",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -842.5,
+      76.5,
+      531.5
+     ],
+     "target": [
+      -848,
+      71,
+      539
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "tool",
+     "name": "Erase"
+    },
+    {
+     "op": "brush",
+     "radius": 1,
+     "shape": "Sphere"
+    },
+    {
+     "op": "click",
+     "toward": [
+      -845.5,
+      70.5,
+      538.5
+     ]
+    },
+    {
+     "op": "tool",
+     "name": "Select"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "10-chain-foliage",
+   "steps": [
+    {
+     "op": "selectBox",
+     "a": [
+      -860,
+      70,
+      540
+     ],
+     "b": [
+      -850,
+      73,
+      550
+     ]
+    },
+    {
+     "op": "removeFoliage"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "11-chain-pig-stamp",
+   "steps": [
+    {
+     "op": "palette",
+     "tab": "Entities"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:pig"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -843.5,
+      71.0,
+      536.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -843.5,
+      71.0,
+      536.5
+     ]
+    },
+    {
+     "op": "cancel"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "12-chain-after",
+   "steps": [
+    {
+     "op": "digest",
+     "key": "after",
+     "a": [
+      -872,
+      60,
+      498
+     ],
+     "b": [
+      -768,
+      112,
+      602
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "13-chain-undo-all",
+   "steps": [
+    {
+     "op": "undoAll",
+     "max": 60
+    },
+    {
+     "op": "expectDigest",
+     "key": "start",
+     "a": [
+      -872,
+      60,
+      498
+     ],
+     "b": [
+      -768,
+      112,
+      602
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "14-chain-redo-all",
+   "steps": [
+    {
+     "op": "redoAll",
+     "max": 60
+    },
+    {
+     "op": "expectDigest",
+     "key": "after",
+     "a": [
+      -872,
+      60,
+      498
+     ],
+     "b": [
+      -768,
+      112,
+      602
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "15-chain-undo-all-again",
+   "steps": [
+    {
+     "op": "undoAll",
+     "max": 60
+    },
+    {
+     "op": "expectDigest",
+     "key": "start",
+     "a": [
+      -872,
+      60,
+      498
+     ],
+     "b": [
+      -768,
+      112,
+      602
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "16-mirror-default-axis",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "immediate",
+     "value": false
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -806.5,
+      104.5,
+      532.5
+     ],
+     "target": [
+      -820,
+      90,
+      517
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -832,
+      84,
+      512
+     ],
+     "b": [
+      -822,
+      97,
+      522
+     ]
+    },
+    {
+     "op": "copy",
+     "intent": "copy"
+    },
+    {
+     "op": "paste"
+    },
+    {
+     "op": "placeTo",
+     "x": -817.0,
+     "y": 84.0,
+     "z": 512.0
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "turn",
+     "mirror": true
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "17-mirror-x-axis",
+   "steps": [
+    {
+     "op": "cancel"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -832,
+      84,
+      512
+     ],
+     "b": [
+      -822,
+      97,
+      522
+     ]
+    },
+    {
+     "op": "copy",
+     "intent": "copy"
+    },
+    {
+     "op": "paste"
+    },
+    {
+     "op": "placeTo",
+     "x": -817.0,
+     "y": 84.0,
+     "z": 512.0
+    },
+    {
+     "op": "transformAxis",
+     "axis": "X"
+    },
+    {
+     "op": "turn",
+     "mirror": true
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "18-mirror-x-applied",
+   "steps": [
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "saveCopy"
+    },
+    {
+     "op": "transformAxis",
+     "axis": "Y"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "19-model-bell",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -816.3,
+      82.5,
+      555.7
+     ],
+     "target": [
+      -818.5,
+      81.5,
+      553.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -818.5,
+      81.5,
+      553.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "20-model-composter",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -796.3,
+      81.5,
+      551.7
+     ],
+     "target": [
+      -798.5,
+      80.5,
+      549.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -798.5,
+      80.5,
+      549.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "21-model-stonecutter",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -787.3,
+      89.5,
+      564.7
+     ],
+     "target": [
+      -789.5,
+      88.5,
+      562.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -789.5,
+      88.5,
+      562.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "22-model-fletching-table",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -810.3,
+      88.5,
+      567.7
+     ],
+     "target": [
+      -812.5,
+      87.5,
+      565.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -812.5,
+      87.5,
+      565.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "23-model-trapdoors-open",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -824.9,
+      87.9,
+      554.1
+     ],
+     "target": [
+      -827.5,
+      86.5,
+      551.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -827.5,
+      86.5,
+      551.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "24-model-glass-panes",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -825.1,
+      87.1,
+      521.9
+     ],
+     "target": [
+      -827.5,
+      86.5,
+      519.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -827.5,
+      86.5,
+      519.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "25-model-bed",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -826.1,
+      86.7,
+      524.9
+     ],
+     "target": [
+      -828.5,
+      85.5,
+      522.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -828.5,
+      85.5,
+      522.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "26-model-door",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -823.1,
+      86.3,
+      523.9
+     ],
+     "target": [
+      -825.5,
+      85.5,
+      521.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -825.5,
+      85.5,
+      521.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "27-model-potted-dandelion",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -810.7,
+      89.3,
+      573.3
+     ],
+     "target": [
+      -812.5,
+      88.5,
+      571.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -812.5,
+      88.5,
+      571.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "28-model-candles-lit",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -871.7,
+      -9.7,
+      534.3
+     ],
+     "target": [
+      -873.5,
+      -10.5,
+      532.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -873.5,
+      -10.5,
+      532.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "29-model-chains",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -841.1,
+      -5.1,
+      591.9
+     ],
+     "target": [
+      -843.5,
+      -5.5,
+      589.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -843.5,
+      -5.5,
+      589.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "30-model-hay-axes",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -857.7,
+      72.7,
+      560.3
+     ],
+     "target": [
+      -860.5,
+      71.5,
+      557.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -860.5,
+      71.5,
+      557.5
+     ]
+    }
+   ],
+   "settle": 600
+  }
+ ]
+}

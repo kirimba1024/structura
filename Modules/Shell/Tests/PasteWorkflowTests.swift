@@ -13,6 +13,60 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
+    func testPinnedTransformsKeepCoordinatesAndTheSourceThroughApplySaveUndoAndRedo() async throws {
+        for (axis,mirror,quarters) in [(BlockAxis.x,true,1),(.z,true,1),(.y,false,1),(.y,false,-1)] {
+            let fixture = try PasteFixture(); defer { fixture.remove() }
+            let editing = fixture.editing,destination = BlockPosition(x: 4,y: 1,z: 1)
+            await fixture.copy()
+            editing.choose(destination,extending: false); editing.paste()
+            editing.setPlacementCoordinate(.x,to: Double(destination.x))
+            XCTAssertFalse(editing.placement.followsCursor)
+            editing.transformAxis = axis
+            editing.transform(mirror: mirror,quarters: quarters); await editing.waitForAction()
+            let plan = try XCTUnwrap(editing.preview?.placement)
+            XCTAssertEqual(plan.origin,destination,"\(axis) mirror=\(mirror) quarters=\(quarters)")
+            XCTAssertFalse(editing.placement.followsCursor)
+            let before = await editing.document.history()
+            XCTAssertTrue(before.entries.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: fixture.file),fixture.bytes)
+            editing.apply(); await editing.waitForAction()
+            _ = try await editing.document.save()
+            let saved = try StructureFormat.read(fixture.file)
+            for y in 1...2 { for x in 1...3 {
+                let point = BlockPosition(x: x,y: y,z: 1)
+                XCTAssertEqual(saved.state(point),fixture.value.state(point))
+            } }
+            for object in fixture.value.objects { XCTAssertEqual(saved.objects.first { $0.position == object.position },object) }
+            let original = try XCTUnwrap(fixture.value.entities?.first)
+            XCTAssertEqual(saved.entities?.first { $0["UUID"] == original["UUID"] },original)
+            for y in 0..<plan.clipboard.size.y { for z in 0..<plan.clipboard.size.z { for x in 0..<plan.clipboard.size.x {
+                let p = BlockPosition(x: x,y: y,z: z)
+                XCTAssertEqual(saved.state(destination+p),plan.clipboard.state(p))
+            } } }
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count,1)
+            editing.undo(); await editing.waitForAction()
+            _ = try await editing.document.save()
+            let undone = try StructureFormat.read(fixture.file)
+            XCTAssertEqual(undone.objects,fixture.value.objects)
+            XCTAssertEqual(undone.entities,fixture.value.entities)
+            for y in 0..<fixture.value.size.y { for z in 0..<fixture.value.size.z { for x in 0..<fixture.value.size.x {
+                let p = BlockPosition(x: x,y: y,z: z)
+                XCTAssertEqual(undone.state(p),fixture.value.state(p))
+            } } }
+            editing.redo(); await editing.waitForAction()
+            _ = try await editing.document.save()
+            let redone = try StructureFormat.read(fixture.file)
+            XCTAssertEqual(redone.size,saved.size)
+            XCTAssertEqual(redone.objects,saved.objects); XCTAssertEqual(redone.entities,saved.entities)
+            for y in 0..<saved.size.y { for z in 0..<saved.size.z { for x in 0..<saved.size.x {
+                let p = BlockPosition(x: x,y: y,z: z)
+                XCTAssertEqual(redone.state(p),saved.state(p))
+            } } }
+            await editing.finish()
+        }
+    }
+
     func testOrdinaryPasteDoesNotInheritRepeatFilterContentsOrAirOptionsAndHasOneUndo() async throws {
         let fixture = try PasteFixture(); defer { fixture.remove() }
         let editing = fixture.editing

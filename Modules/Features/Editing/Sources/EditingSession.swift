@@ -626,7 +626,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             var proposal: EditProposal?
             if var plan = self.preview?.placement {
                 let point = plan.origin
-                let origin = point+originalAnchor-anchor
+                let origin = followsCursor ? point+originalAnchor-anchor : point
                 plan.clipboard = result
                 plan.origin = origin
                 let current = EditProposal.placement(plan)

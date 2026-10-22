@@ -14,14 +14,14 @@ import AppKit
 import simd
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
-    func testPlacementRotationAndMirrorKeepTheSameWorldAnchorAndReturnAfterAFullCycle() async throws {
+    func testCursorFollowingTransformsKeepTheWorldAnchorAndReturnAfterAFullCycle() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(32,16,32)); defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         let source = BlockSelection(.zero,.init(x: 7,y: 6,z: 10))
         let value = try await editing.document.readSelection(source)
         editing.retainClipboard(value); editing.clipboardAnchor = .init(x: 2,y: 1,z: 3)
-        editing.paste(followCursor: false)
+        editing.paste(followCursor: true)
         editing.movePreview(to: .init(x: -18,y: 2,z: -20))
         let initial = try XCTUnwrap(editing.preview?.placement),anchor = editing.clipboardAnchor
         let fixed = initial.origin+anchor
@@ -30,12 +30,14 @@ import simd
             editing.transform(mirror: false); await editing.waitForAction()
             let plan = try XCTUnwrap(editing.preview?.placement)
             XCTAssertEqual(plan.origin+editing.clipboardAnchor,fixed)
+            XCTAssertTrue(editing.placement.followsCursor)
             XCTAssertEqual(plan.source,initial.source)
         }
         for _ in 0..<2 {
             editing.transform(mirror: true); await editing.waitForAction()
             let plan = try XCTUnwrap(editing.preview?.placement)
             XCTAssertEqual(plan.origin+editing.clipboardAnchor,fixed)
+            XCTAssertTrue(editing.placement.followsCursor)
         }
         let restored = try XCTUnwrap(editing.preview?.placement)
         XCTAssertEqual(restored.origin,initial.origin)
@@ -45,6 +47,7 @@ import simd
         let before = await editing.document.history()
         XCTAssertTrue(before.entries.isEmpty)
         await editing.previewWork.wait()
+        editing.placement.freezePlacement()
         editing.apply(); await editing.waitForAction()
         let history = await editing.document.history()
         XCTAssertEqual(history.entries.count,1)

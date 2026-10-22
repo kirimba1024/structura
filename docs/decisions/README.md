@@ -176,3 +176,4 @@
 | 0167 | [UUID в поиске сущностей](0167-entity-uuid-search.md) | — |
 | 0168 | [Рельефная кисть в основной панели](0168-visible-terrain-brush.md) | — |
 | 0169 | [Сообщение действия без снимка dirty](0169-action-status-without-dirty-snapshot.md) | — |
+| 0170 | [Преобразование закреплённой вставки](0170-pinned-placement-transform-origin.md) | — |
