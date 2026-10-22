@@ -1,0 +1,1998 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-4",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r4/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-wolf-pale",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -286.5,
+      72.7,
+      2913.5
+     ],
+     "target": [
+      -290,
+      71.6,
+      2910
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -290,
+      71.6,
+      2910
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -290,
+      71,
+      2910
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "02-wolf-woods",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -276.0,
+      104.7,
+      -2041.0
+     ],
+     "target": [
+      -279,
+      103.6,
+      -2044
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -279,
+      103.6,
+      -2044
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -279,
+      103,
+      -2044
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "03-wolf-rusty",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -257.0,
+      115.7,
+      -1671.0
+     ],
+     "target": [
+      -260,
+      114.6,
+      -1674
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -260,
+      114.6,
+      -1674
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -260,
+      114,
+      -1674
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "04-wolf-chestnut",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2047.0,
+      67.7,
+      -44.0
+     ],
+     "target": [
+      -2050,
+      66.6,
+      -47
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2050,
+      66.6,
+      -47
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2050,
+      66,
+      -47
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "05-wolf-black",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2049.0,
+      70.7,
+      2061.0
+     ],
+     "target": [
+      -2052,
+      69.6,
+      2058
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2052,
+      69.6,
+      2058
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2052,
+      69,
+      2058
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "06-wolf-snowy",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -304.0,
+      153.7,
+      927.0
+     ],
+     "target": [
+      -307,
+      152.6,
+      924
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -307,
+      152.6,
+      924
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -307,
+      152,
+      924
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "07-wolf-spotted",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      413.0,
+      138.7,
+      954.0
+     ],
+     "target": [
+      410,
+      137.6,
+      951
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      410,
+      137.6,
+      951
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      410,
+      137,
+      951
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "08-wolf-striped",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      3055.0,
+      109.7,
+      2431.0
+     ],
+     "target": [
+      3052,
+      108.6,
+      2428
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      3052,
+      108.6,
+      2428
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      3052,
+      108,
+      2428
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "09-wolf-ashen",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      2475.0,
+      65.7,
+      -1065.0
+     ],
+     "target": [
+      2472,
+      64.6,
+      -1068
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      2472,
+      64.6,
+      -1068
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      2472,
+      64,
+      -1068
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "10-cats-black-calico-ragdoll",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -814.9,
+      83.7,
+      560.0
+     ],
+     "target": [
+      -818.4,
+      82.6,
+      556.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -818.4,
+      82.6,
+      556.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -818.4,
+      82,
+      556.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "11-cats-red-siamese",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1.2999999999999998,
+      105.7,
+      -2043.0
+     ],
+     "target": [
+      -4.3,
+      104.6,
+      -2046
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -4.3,
+      104.6,
+      -2046
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -4.3,
+      104,
+      -2046
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "12-cats-british-tabby",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1239.6,
+      66.7,
+      -970.0
+     ],
+     "target": [
+      -1242.6,
+      65.6,
+      -973
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1242.6,
+      65.6,
+      -973
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1242.6,
+      65,
+      -973
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "13-cat-jellie",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -383.0,
+      92.7,
+      3280.0
+     ],
+     "target": [
+      -386,
+      91.6,
+      3277
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -386,
+      91.6,
+      3277
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -386,
+      91,
+      3277
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "14-cat-persian",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1514.2,
+      66.7,
+      -1320.7
+     ],
+     "target": [
+      -1517.2,
+      65.6,
+      -1323.7
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1517.2,
+      65.6,
+      -1323.7
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1517.2,
+      65,
+      -1323.7
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "15-cat-white",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2587.0,
+      66.7,
+      737.7
+     ],
+     "target": [
+      -2590,
+      65.6,
+      734.7
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2590,
+      65.6,
+      734.7
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2590,
+      65,
+      734.7
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "16-cat-all-black-witch",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      2392.5,
+      213.7,
+      -2026.5
+     ],
+     "target": [
+      2389.5,
+      212.6,
+      -2029.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      2389.5,
+      212.6,
+      -2029.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      2389.5,
+      212,
+      -2029.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "17-frog-temperate",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      1886.4,
+      68.7,
+      -2037.6
+     ],
+     "target": [
+      1884,
+      67.6,
+      -2040
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      1884,
+      67.6,
+      -2040
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      1884,
+      67,
+      -2040
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "18-frog-cold",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      2458.4,
+      66.7,
+      -1415.6
+     ],
+     "target": [
+      2456,
+      65.6,
+      -1418
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      2456,
+      65.6,
+      -1418
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      2456,
+      65,
+      -1418
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "19-axolotls-four",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -172.3,
+      42.2,
+      93.2
+     ],
+     "target": [
+      -175.5,
+      41.1,
+      90
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -175.5,
+      41.1,
+      90
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -175.5,
+      40.5,
+      90
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "20-parrots",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -371.5,
+      171.2,
+      -1312.5
+     ],
+     "target": [
+      -374.5,
+      170.1,
+      -1315.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -374.5,
+      170.1,
+      -1315.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -374.5,
+      169.5,
+      -1315.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "21-rabbit-white",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -443.6,
+      153.7,
+      -241.6
+     ],
+     "target": [
+      -446,
+      152.6,
+      -244
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -446,
+      152.6,
+      -244
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -446,
+      152,
+      -244
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "22-rabbit-splotched",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -687.6,
+      156.7,
+      -925.2
+     ],
+     "target": [
+      -690,
+      155.6,
+      -927.6
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -690,
+      155.6,
+      -927.6
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -690,
+      155,
+      -927.6
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "23-rabbit-gold",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      3448.4,
+      72.7,
+      1576.4
+     ],
+     "target": [
+      3446,
+      71.6,
+      1574
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      3446,
+      71.6,
+      1574
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      3446,
+      71,
+      1574
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "24-rabbit-salt",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -130.6,
+      129.7,
+      1046.4
+     ],
+     "target": [
+      -133,
+      128.6,
+      1044
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -133,
+      128.6,
+      1044
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -133,
+      128,
+      1044
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "25-rabbit-black",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -428.6,
+      104.7,
+      45.4
+     ],
+     "target": [
+      -431,
+      103.6,
+      43
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -431,
+      103.6,
+      43
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -431,
+      103,
+      43
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "26-fox-red",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1857.2,
+      69.7,
+      -380.2
+     ],
+     "target": [
+      -1860,
+      68.6,
+      -383
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1860,
+      68.6,
+      -383
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1860,
+      68,
+      -383
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "27-fox-snow",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -246.2,
+      105.7,
+      2033.8
+     ],
+     "target": [
+      -249,
+      104.6,
+      2031
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -249,
+      104.6,
+      2031
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -249,
+      104,
+      2031
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "28-llama-creamy",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      1784.4,
+      89.7,
+      2459.4
+     ],
+     "target": [
+      1781,
+      88.6,
+      2456
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      1781,
+      88.6,
+      2456
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      1781,
+      88,
+      2456
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "29-llama-brown",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      2536.4,
+      136.7,
+      2128.4
+     ],
+     "target": [
+      2533,
+      135.6,
+      2125
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      2533,
+      135.6,
+      2125
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      2533,
+      135,
+      2125
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "30-llama-gray",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -962.6,
+      137.7,
+      -1985.6
+     ],
+     "target": [
+      -966,
+      136.6,
+      -1989
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -966,
+      136.6,
+      -1989
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -966,
+      136,
+      -1989
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "31-horses-a",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -103.0,
+      110.7,
+      -314.0
+     ],
+     "target": [
+      -107,
+      109.6,
+      -318
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -107,
+      109.6,
+      -318
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -107,
+      109,
+      -318
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "32-horses-b",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -547.0,
+      73.7,
+      -829.0
+     ],
+     "target": [
+      -551,
+      72.6,
+      -833
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -551,
+      72.6,
+      -833
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -551,
+      72,
+      -833
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "33-mooshroom",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      767.4,
+      65.7,
+      2944.4
+     ],
+     "target": [
+      764,
+      64.6,
+      2941
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      764,
+      64.6,
+      2941
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      764,
+      64,
+      2941
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "34-panda-brown",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -290.4,
+      148.7,
+      -959.4
+     ],
+     "target": [
+      -294,
+      147.6,
+      -963
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -294,
+      147.6,
+      -963
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -294,
+      147,
+      -963
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "35-panda-worried",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -407.4,
+      98.7,
+      -1345.4
+     ],
+     "target": [
+      -411,
+      97.6,
+      -1349
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -411,
+      97.6,
+      -1349
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -411,
+      97,
+      -1349
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "36-panda-aggressive",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      68.6,
+      120.7,
+      -1402.4
+     ],
+     "target": [
+      65,
+      119.6,
+      -1406
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      65,
+      119.6,
+      -1406
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      65,
+      119,
+      -1406
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "37-villager-savanna",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2884.0,
+      101.7,
+      -1087.5
+     ],
+     "target": [
+      -2887,
+      100.6,
+      -1090.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2887,
+      100.6,
+      -1090.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2887,
+      100,
+      -1090.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "38-villager-taiga",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1881.0,
+      68.7,
+      1451.0
+     ],
+     "target": [
+      -1884,
+      67.6,
+      1448
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1884,
+      67.6,
+      1448
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1884,
+      67,
+      1448
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "39-villager-nitwit",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1519.3,
+      69.7,
+      -1303.4
+     ],
+     "target": [
+      -1522.3,
+      68.6,
+      -1306.4
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1522.3,
+      68.6,
+      -1306.4
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1522.3,
+      68,
+      -1306.4
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "40-goat-no-horns",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -417.0,
+      166.7,
+      1043.9
+     ],
+     "target": [
+      -420,
+      165.6,
+      1040.9
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -420,
+      165.6,
+      1040.9
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -420,
+      165,
+      1040.9
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "41-goat-screaming",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -360.0,
+      177.7,
+      1998.0
+     ],
+     "target": [
+      -363,
+      176.6,
+      1995
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -363,
+      176.6,
+      1995
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -363,
+      176,
+      1995
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "42-drowned-trident",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -170.5,
+      50.7,
+      2976.5
+     ],
+     "target": [
+      -173.5,
+      49.6,
+      2973.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -173.5,
+      49.6,
+      2973.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -173.5,
+      49,
+      2973.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "43-sheep-colors",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -120.5,
+      93.7,
+      -475.5
+     ],
+     "target": [
+      -125,
+      92.6,
+      -480
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -125,
+      92.6,
+      -480
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -125,
+      92,
+      -480
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "44-sheep-brown",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -91.3,
+      113.7,
+      -137.5
+     ],
+     "target": [
+      -94.3,
+      112.6,
+      -140.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -94.3,
+      112.6,
+      -140.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -94.3,
+      112,
+      -140.5
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "45-sheep-pink",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -975.0,
+      117.7,
+      -1632.0
+     ],
+     "target": [
+      -978,
+      116.6,
+      -1635
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -978,
+      116.6,
+      -1635
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -978,
+      116,
+      -1635
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "46-bee-nectar",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -274.4,
+      112.60000000000001,
+      -14.0
+     ],
+     "target": [
+      -276.4,
+      111.5,
+      -16
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -276.4,
+      111.5,
+      -16
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -276.4,
+      110.9,
+      -16
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "47-donkeys",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -197.5,
+      104.7,
+      -386.5
+     ],
+     "target": [
+      -201,
+      103.6,
+      -390
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -201,
+      103.6,
+      -390
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -201,
+      103,
+      -390
+     ],
+     "radius": 6
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "48-issues-after-mobs",
+   "steps": [
+    {
+     "op": "issues"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  }
+ ]
+}

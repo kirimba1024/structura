@@ -239,8 +239,8 @@
   },
   "package_files": {
     "README.md": {
-      "bytes": 11358,
-      "sha256": "fa0b7fb1000734053e891e1f13d3614f312e5d77bfb03b2a7fd40872f36fa457"
+      "bytes": 11831,
+      "sha256": "996958cc423722e443805727ccd36b65585aaf34881dd7fac7e9f561f56f832b"
     },
     "checks/asan-package-tests.log.gz": {
       "bytes": 1274,
@@ -458,5 +458,12 @@
       "bytes": 5907,
       "sha256": "e3e9b780e4b31b563a58e8508daf52a87c509d7e2ee4c73ed8e2aabeeba587d6"
     }
-  }
+  },
+  "updates": [
+    {
+      "kind": "second-report-reconciliation",
+      "source": "../claude-world-a-deep-2026-10-22/README.md",
+      "date": "2026-10-22"
+    }
+  ]
 }

@@ -1,0 +1,591 @@
+{
+  "source_report": "<LOCAL>/local-id-fca05a084fa9/scratchpad/structura-manual-testing-deep-2026-10-22.md",
+  "source_report_sha256": "8bf2fb7bc14ed20375cd811e66de1f64a4b2ea602a66f1735390f7e3e6a4cf38",
+  "source_packet": "<LOCAL>/local-id-fca05a084fa9/scratchpad/structura-manual-testing-deep-2026-10-22",
+  "review_head": "83181a87103dc4471906b6f6c034dd856c26ee15",
+  "imported_utc": "2026-10-22T11:41:25.523556+00:00",
+  "source_files": {
+    "frames/N1-llamas-always-chests.jpg": {
+      "bytes": 169473,
+      "sha256": "e57b0f7cdfeccfe7774c66ab8b3bd25d932fa050b34d59457052884e5a877226"
+    },
+    "frames/N2-taiga-villagers-base-skin.jpg": {
+      "bytes": 92388,
+      "sha256": "57d1b771be267732a7ea23aa286dca94314885662b79f98de895ad09cb7e444d"
+    },
+    "frames/N3-palette-mobs-bare.jpg": {
+      "bytes": 205835,
+      "sha256": "067d2afa198b3fbeddb4ca30338e4fec05651621850c7a41e00cef91f599cef9"
+    },
+    "frames/N4-spawner-empty-cage.jpg": {
+      "bytes": 82989,
+      "sha256": "77b4da329b7cbab3c877149889090e330e606d83d1ef5cd6e6f2163a5dbdc64a"
+    },
+    "frames/N5-save-refused-minecraft-open.jpg": {
+      "bytes": 184877,
+      "sha256": "9db27fa5b22511e2da87a865682ac6d058f52f629a828f03370a16fd7950e3f4"
+    },
+    "frames/N5b-bottom-bar-before-after.jpg": {
+      "bytes": 28749,
+      "sha256": "b3a63724adc68500d744bd38e52d38b0b09ccd1cffcb06668edbf2ee7281d3d1"
+    },
+    "frames/N6-game-saved-chunk-refusal.jpg": {
+      "bytes": 189840,
+      "sha256": "ed8bf4a3ed82b254687d69b86e615f4ea4ceae2c5aeabc914dd8c7db20140737"
+    },
+    "frames/N7-void-paste-refused-silently.jpg": {
+      "bytes": 60214,
+      "sha256": "1350637857edf9f306236a505d70ed6cbae19080b7c5c572c086f7fc11c86da8"
+    },
+    "frames/N7b-apply-disabled-vs-enabled.jpg": {
+      "bytes": 63031,
+      "sha256": "dec68b523ae3d01d4c10e67f10eaeb5544a17ea13c84bc520150545bc657bd74"
+    },
+    "frames/N8-before-0159-forest-cut-loading-33.jpg": {
+      "bytes": 153071,
+      "sha256": "1bc9905d692d80f62c224c3dac48eeab18227ce8413826730bdad6c963a20144"
+    },
+    "frames/N8b-after-0159-forest-continues.jpg": {
+      "bytes": 156914,
+      "sha256": "299420292cecff6b75a7f17d3eb0c60de76423b6e9ac8842b209b6b4d62fbf54"
+    },
+    "frames/N8c-after-0159-border-columns.jpg": {
+      "bytes": 128593,
+      "sha256": "0757c8f8849a332759fa027f44f76664a03391102c8a8be5291782a3f06b2918"
+    },
+    "frames/OK6-wolf-variants.jpg": {
+      "bytes": 286469,
+      "sha256": "642ec264c2135ed015a57475fbff00a074a1c13895a8609892184b6486542433"
+    },
+    "frames/OK7-cat-variants.jpg": {
+      "bytes": 232918,
+      "sha256": "fef86e3ece46a456b528736b1634334bf028e5b06eadcbaa3bc181a45f4215d4"
+    },
+    "frames/OK8-frogs-rabbits.jpg": {
+      "bytes": 261126,
+      "sha256": "56cd183cce1a7335b65509bb9ab1a8c4deb6b52289219cb50819a46d86024036"
+    },
+    "frames/OK9-block-entities.jpg": {
+      "bytes": 234282,
+      "sha256": "5d939ce929e976153602ad8cff38607bbddd896ba361a9204cab2b70dacb883e"
+    },
+    "frames/R1-replace-ghost-still.jpg": {
+      "bytes": 49246,
+      "sha256": "284f5a3ca3d591de453bc0cefdb44ccff86063c9fb0e28e3830d30d4ee5678eb"
+    },
+    "frames/R2-history-still-clipped.jpg": {
+      "bytes": 29090,
+      "sha256": "eb83a7d15d5a15ee0c80b24042fc2f1f88632f6042d7f0cbda4ed17f9268c3cc"
+    },
+    "frames/R3-diagnostics-fixed.jpg": {
+      "bytes": 23477,
+      "sha256": "c5258ed998ed6842fd31d74f0cf1367baa039580506501d6bdeb389906e457be"
+    },
+    "frames/R4-goto-still-blind-fly.jpg": {
+      "bytes": 174797,
+      "sha256": "a6833e4f92f1bc9abb4ec6e7ee3404367a598073490e39b5790ad0c3d1bbdaa0"
+    },
+    "harness/EditorTourTests.swift": {
+      "bytes": 57094,
+      "sha256": "face7d6e4d6fb6717dbfb212fe56ec15413f7aea51774d3923a356732e193be9"
+    },
+    "harness/build.sh": {
+      "bytes": 555,
+      "sha256": "58a368336d60f053c8ac8e7f92094085e210d085247d720aa3fb0b10f902723b"
+    },
+    "harness/compare.py": {
+      "bytes": 3577,
+      "sha256": "1e139ba6699f1e7d330a81cd1cca9d12542c850f6010c03f6e3a80cb84c14fb5"
+    },
+    "harness/count_status.py": {
+      "bytes": 879,
+      "sha256": "8f356d69f3b741092f211f4662ab89b67b538c9df00d30cfde806648e75d3ce1"
+    },
+    "harness/find_entities.py": {
+      "bytes": 746,
+      "sha256": "0763e62bc6edf8ec0965f3e72f58ba247c9f0e69d038e5140c4c29a7d40f9325"
+    },
+    "harness/game_touch_chunk.py": {
+      "bytes": 1175,
+      "sha256": "a899d78a097f76dbb30f057c54a02af77482f475d9f2551ac20e4dd82f49f875"
+    },
+    "harness/grid.py": {
+      "bytes": 671,
+      "sha256": "8c351a1db06b384e2b930dc19e11ed861519b9e2e2c9588a4da72c13eab60ae5"
+    },
+    "harness/hold_lock.py": {
+      "bytes": 193,
+      "sha256": "64dfab7b3d9b6088abca7cd2d169991299a6cbc535ce88d83e3a55a5af7c3720"
+    },
+    "harness/nbt.py": {
+      "bytes": 1647,
+      "sha256": "cd949c4253cea06d5b4c71cd8d1fe81e92521837299a0fd58be601f8d8a8ab49"
+    },
+    "harness/region_headers.py": {
+      "bytes": 1082,
+      "sha256": "558a578e17de0553eed6cfdce462487a8ace98f60897f1ce610c5e40851748e7"
+    },
+    "harness/rotcheck.py": {
+      "bytes": 1912,
+      "sha256": "ada5167a2d23db0f835f7e197e63ed7e85a2d4b2c7b001b8233b862afca533db"
+    },
+    "harness/run_tour.py": {
+      "bytes": 1504,
+      "sha256": "b7ff387c5e28ea3789b459225707ca70108baa8b6ba52ef5d4681d4cc8e3b6ce"
+    },
+    "harness/scan_bare.py": {
+      "bytes": 687,
+      "sha256": "c77d6f839f815e2d3f151a2074f4ac280490eb71144fd25153e0056b3ff61bea"
+    },
+    "harness/scan_be.py": {
+      "bytes": 674,
+      "sha256": "4c9f66e0c5f34d965e81ed6dba5d856e05955228a16b53149a04842707663172"
+    },
+    "harness/scan_entities.py": {
+      "bytes": 1676,
+      "sha256": "ec9d5436c157dfb47924a5595767e387e604b8f74a2553d504d0b5caf1dd8a35"
+    },
+    "harness/scan_variants.py": {
+      "bytes": 1762,
+      "sha256": "292901955b31b0c449cc8b3e6ba815b7dd88c8b45d5bd85cf71735908789b79b"
+    },
+    "harness/scout.py": {
+      "bytes": 592,
+      "sha256": "b6005e00af72455b8f0200a364ba599891b71d19d5de0863c282ce6d5ff6e94b"
+    },
+    "harness/strip.py": {
+      "bytes": 589,
+      "sha256": "ccd15c5018c82449762934c729bcaaf91b0d3aa7cacd41b67a0fec61bfb4e054"
+    },
+    "harness/verify_r1.py": {
+      "bytes": 1670,
+      "sha256": "0d09b063a64ae4852f8459291b37585d464ec6db12a83448af1f90414f612cef"
+    },
+    "harness/world.py": {
+      "bytes": 2082,
+      "sha256": "125b1d51275338a45e7583fb834f3f7e9fdcaf0aca1b13378c0b4fe11e682a32"
+    },
+    "logs/r4-frames.json": {
+      "bytes": 31456,
+      "sha256": "fc1034ddc366734d1686ded504ed1e30f9eb2b173a9e79a54759619482799470"
+    },
+    "logs/r4-tour.log": {
+      "bytes": 44297,
+      "sha256": "99bc2bed66e6f893659ae8800f7f25d39c3bfb662e1024873d7bd101d34787b4"
+    },
+    "logs/r4.out": {
+      "bytes": 85,
+      "sha256": "a44881ae40ce9716c284ea7851ae9040d06b803671bfe2d235fa3b285a17ca10"
+    },
+    "logs/r5-frames.json": {
+      "bytes": 9307,
+      "sha256": "f918a2bf9d802dd9ed65a9aa693b2c1053ebd77c97a7c5f74fd2550910d3593d"
+    },
+    "logs/r5-tour.log": {
+      "bytes": 13843,
+      "sha256": "ef87b68723bdb2f5354bf5e2af6488d1e27e631d23f38f55d40d741c3efa6763"
+    },
+    "logs/r5.out": {
+      "bytes": 84,
+      "sha256": "b0a7dee93a7d46ffc14c404434969a77f8527239dc19920b57066b11b10156f3"
+    },
+    "logs/r6-frames.json": {
+      "bytes": 1422,
+      "sha256": "db0b34bdcdd4fad216fecd4810994f1778eab2366e4b3c1314be0acae9428b1b"
+    },
+    "logs/r6-tour.log": {
+      "bytes": 2018,
+      "sha256": "47ee20b6565a620cd64a33266cfe1b074236fecd5c13191ae7e873c9313df469"
+    },
+    "logs/r6.out": {
+      "bytes": 82,
+      "sha256": "f94417ef5e8b6d46b055f1ec6c72264ee6d967f094d7600f168a53db25629b3a"
+    },
+    "logs/r7-frames.json": {
+      "bytes": 10582,
+      "sha256": "24626627482b9099955e3f1a5153d45e9ecab518ecd2f38443c24167aaf79eeb"
+    },
+    "logs/r7-tour.log": {
+      "bytes": 15312,
+      "sha256": "c0df66ade7067a6872e3a11d4748202010295f131481d23482fae1006e7bcd41"
+    },
+    "logs/r7.out": {
+      "bytes": 83,
+      "sha256": "d6dbaf2a00a71f68ca8c375811bee07a02d3607083b72bb355aeeaf2a8270136"
+    },
+    "logs/r8-frames.json": {
+      "bytes": 2894,
+      "sha256": "e6d78ef717f56ee4c4e40b131cee091239c48fda05c49a4e568583075044bc37"
+    },
+    "logs/r8-tour.log": {
+      "bytes": 4691,
+      "sha256": "52e3bf234847fa15cfe08454b99a005401f865e86de1d99107276b75d43ff161"
+    },
+    "logs/r8.out": {
+      "bytes": 82,
+      "sha256": "03c31ac45d4e0908c116e113dfcfc6e90f57a79d15d9f859481a5b7b9973ed44"
+    },
+    "logs/r9-frames.json": {
+      "bytes": 8548,
+      "sha256": "6b964b2eebe9b29852b74d0d66dd8997fdefdf0ab93e5e648c3c81147c4fb82a"
+    },
+    "logs/r9-tour.log": {
+      "bytes": 11785,
+      "sha256": "80d2a494f3e59308f8a137c0f5e030786fd60ccb27201e5e7d5e70a7a5f56810"
+    },
+    "logs/r9.out": {
+      "bytes": 85,
+      "sha256": "f630da6b7a355adb0c809bb286bf9492cc1523759b6c61ad54299b42d3ee9d40"
+    },
+    "logs/world-a-entity-variants.txt": {
+      "bytes": 12500,
+      "sha256": "ed11cfc7b2372dd30ed535ddaca505b030875fce0c7ce08496aa984c6a69ccaf"
+    },
+    "tours/make_r4.py": {
+      "bytes": 2571,
+      "sha256": "2818b25526a6fe2430a1fd0cd8ef41d319642d27de223a375d015c544aa0a95f"
+    },
+    "tours/make_r5.py": {
+      "bytes": 2222,
+      "sha256": "c80dc0e71e78103c69421c8b0f2bbf8784d284210d3a9294845f5d9d7d6c6782"
+    },
+    "tours/make_r6r7.py": {
+      "bytes": 3676,
+      "sha256": "4c49bdd528eb349ace644ee9715b4336e225d404f1d42288dbfdfc5e9985b66b"
+    },
+    "tours/make_r8.py": {
+      "bytes": 1467,
+      "sha256": "9f9935ea940b9c394c16e833a400e3702a8e284a0bcf8327a5ac8d706be52eeb"
+    },
+    "tours/make_r9.py": {
+      "bytes": 3471,
+      "sha256": "71ea90b7ae59fa8c115e03f795c0fe42e35cb12feab5ed624b1c67831a206e2f"
+    },
+    "tours/r4.json": {
+      "bytes": 24399,
+      "sha256": "c9b42aa4bf96724d0dd15b232c4fa77de1274ad21744997fd73e3925ffbc234f"
+    },
+    "tours/r5.json": {
+      "bytes": 9508,
+      "sha256": "8a9e5f1199402d91c778a15389d9b944e96b063ad55d5a25f3c7a198a0a04ba3"
+    },
+    "tours/r6.json": {
+      "bytes": 1555,
+      "sha256": "406ab2e4b300bfb1df8ff34dcae165201cbc5969b9914557efd8a26d359781c2"
+    },
+    "tours/r7.json": {
+      "bytes": 6316,
+      "sha256": "fbd648f5fe275fb308b481998c903710718b631268013b42e8f5639f11e51dac"
+    },
+    "tours/r8.json": {
+      "bytes": 3155,
+      "sha256": "e47ac11d9f4219fa10241cbf03f8141e414769d026eaf93134973e6a6acd6f81"
+    },
+    "tours/r9.json": {
+      "bytes": 7940,
+      "sha256": "d985c66e40cb6492ca1fa56eea3fa042ca9b93e3da973cf6d586122f0602d7ac"
+    }
+  },
+  "source_archive": "<PROJECT>/build/dev/reviews/claude-world-a-deep-intake-20261022T114125Z/claude-deep-evidence.tar.gz",
+  "source_archive_sha256": "b232acccdb80ad827eb865a470031cc07b73bdb9f71917870992ac0ae466e7b2",
+  "raw_directory": "<PROJECT>/build/dev/reviews/claude-world-a-deep-intake-20261022T114125Z",
+  "authority": "Original Claude text is preserved verbatim; scope, evidence limits and accepted plan are in README.md",
+  "package_files": {
+    "README.md": {
+      "bytes": 11276,
+      "sha256": "167c18f8e712efc2930707dafb83bae78c38d75707f8d68473d0344e1d508eb4"
+    },
+    "documentation-checks.json": {
+      "bytes": 340,
+      "sha256": "eed4602daa5794cbf112e5294274303723135b69b85e6aed86e362c60c98b80a"
+    },
+    "frames/N1-llamas-always-chests.jpg": {
+      "bytes": 169473,
+      "sha256": "e57b0f7cdfeccfe7774c66ab8b3bd25d932fa050b34d59457052884e5a877226"
+    },
+    "frames/N2-taiga-villagers-base-skin.jpg": {
+      "bytes": 92388,
+      "sha256": "57d1b771be267732a7ea23aa286dca94314885662b79f98de895ad09cb7e444d"
+    },
+    "frames/N3-palette-mobs-bare.jpg": {
+      "bytes": 205835,
+      "sha256": "067d2afa198b3fbeddb4ca30338e4fec05651621850c7a41e00cef91f599cef9"
+    },
+    "frames/N4-spawner-empty-cage.jpg": {
+      "bytes": 82989,
+      "sha256": "77b4da329b7cbab3c877149889090e330e606d83d1ef5cd6e6f2163a5dbdc64a"
+    },
+    "frames/N5-save-refused-minecraft-open.jpg": {
+      "bytes": 184877,
+      "sha256": "9db27fa5b22511e2da87a865682ac6d058f52f629a828f03370a16fd7950e3f4"
+    },
+    "frames/N5b-bottom-bar-before-after.jpg": {
+      "bytes": 28749,
+      "sha256": "b3a63724adc68500d744bd38e52d38b0b09ccd1cffcb06668edbf2ee7281d3d1"
+    },
+    "frames/N6-game-saved-chunk-refusal.jpg": {
+      "bytes": 189840,
+      "sha256": "ed8bf4a3ed82b254687d69b86e615f4ea4ceae2c5aeabc914dd8c7db20140737"
+    },
+    "frames/N7-void-paste-refused-silently.jpg": {
+      "bytes": 60214,
+      "sha256": "1350637857edf9f306236a505d70ed6cbae19080b7c5c572c086f7fc11c86da8"
+    },
+    "frames/N7b-apply-disabled-vs-enabled.jpg": {
+      "bytes": 63031,
+      "sha256": "dec68b523ae3d01d4c10e67f10eaeb5544a17ea13c84bc520150545bc657bd74"
+    },
+    "frames/N8-before-0159-forest-cut-loading-33.jpg": {
+      "bytes": 153071,
+      "sha256": "1bc9905d692d80f62c224c3dac48eeab18227ce8413826730bdad6c963a20144"
+    },
+    "frames/N8b-after-0159-forest-continues.jpg": {
+      "bytes": 156914,
+      "sha256": "299420292cecff6b75a7f17d3eb0c60de76423b6e9ac8842b209b6b4d62fbf54"
+    },
+    "frames/N8c-after-0159-border-columns.jpg": {
+      "bytes": 128593,
+      "sha256": "0757c8f8849a332759fa027f44f76664a03391102c8a8be5291782a3f06b2918"
+    },
+    "frames/OK6-wolf-variants.jpg": {
+      "bytes": 286469,
+      "sha256": "642ec264c2135ed015a57475fbff00a074a1c13895a8609892184b6486542433"
+    },
+    "frames/OK7-cat-variants.jpg": {
+      "bytes": 232918,
+      "sha256": "fef86e3ece46a456b528736b1634334bf028e5b06eadcbaa3bc181a45f4215d4"
+    },
+    "frames/OK8-frogs-rabbits.jpg": {
+      "bytes": 261126,
+      "sha256": "56cd183cce1a7335b65509bb9ab1a8c4deb6b52289219cb50819a46d86024036"
+    },
+    "frames/OK9-block-entities.jpg": {
+      "bytes": 234282,
+      "sha256": "5d939ce929e976153602ad8cff38607bbddd896ba361a9204cab2b70dacb883e"
+    },
+    "frames/R1-replace-ghost-still.jpg": {
+      "bytes": 49246,
+      "sha256": "284f5a3ca3d591de453bc0cefdb44ccff86063c9fb0e28e3830d30d4ee5678eb"
+    },
+    "frames/R2-history-still-clipped.jpg": {
+      "bytes": 29090,
+      "sha256": "eb83a7d15d5a15ee0c80b24042fc2f1f88632f6042d7f0cbda4ed17f9268c3cc"
+    },
+    "frames/R3-diagnostics-fixed.jpg": {
+      "bytes": 23477,
+      "sha256": "c5258ed998ed6842fd31d74f0cf1367baa039580506501d6bdeb389906e457be"
+    },
+    "frames/R4-goto-still-blind-fly.jpg": {
+      "bytes": 174797,
+      "sha256": "a6833e4f92f1bc9abb4ec6e7ee3404367a598073490e39b5790ad0c3d1bbdaa0"
+    },
+    "harness/EditorTourTests.swift": {
+      "bytes": 57094,
+      "sha256": "face7d6e4d6fb6717dbfb212fe56ec15413f7aea51774d3923a356732e193be9"
+    },
+    "harness/build.sh": {
+      "bytes": 555,
+      "sha256": "58a368336d60f053c8ac8e7f92094085e210d085247d720aa3fb0b10f902723b"
+    },
+    "harness/compare.py": {
+      "bytes": 3577,
+      "sha256": "1e139ba6699f1e7d330a81cd1cca9d12542c850f6010c03f6e3a80cb84c14fb5"
+    },
+    "harness/count_status.py": {
+      "bytes": 879,
+      "sha256": "8f356d69f3b741092f211f4662ab89b67b538c9df00d30cfde806648e75d3ce1"
+    },
+    "harness/find_entities.py": {
+      "bytes": 746,
+      "sha256": "0763e62bc6edf8ec0965f3e72f58ba247c9f0e69d038e5140c4c29a7d40f9325"
+    },
+    "harness/game_touch_chunk.py": {
+      "bytes": 1175,
+      "sha256": "a899d78a097f76dbb30f057c54a02af77482f475d9f2551ac20e4dd82f49f875"
+    },
+    "harness/grid.py": {
+      "bytes": 671,
+      "sha256": "8c351a1db06b384e2b930dc19e11ed861519b9e2e2c9588a4da72c13eab60ae5"
+    },
+    "harness/hold_lock.py": {
+      "bytes": 193,
+      "sha256": "64dfab7b3d9b6088abca7cd2d169991299a6cbc535ce88d83e3a55a5af7c3720"
+    },
+    "harness/nbt.py": {
+      "bytes": 1647,
+      "sha256": "cd949c4253cea06d5b4c71cd8d1fe81e92521837299a0fd58be601f8d8a8ab49"
+    },
+    "harness/region_headers.py": {
+      "bytes": 1082,
+      "sha256": "558a578e17de0553eed6cfdce462487a8ace98f60897f1ce610c5e40851748e7"
+    },
+    "harness/rotcheck.py": {
+      "bytes": 1912,
+      "sha256": "ada5167a2d23db0f835f7e197e63ed7e85a2d4b2c7b001b8233b862afca533db"
+    },
+    "harness/run_tour.py": {
+      "bytes": 1504,
+      "sha256": "b7ff387c5e28ea3789b459225707ca70108baa8b6ba52ef5d4681d4cc8e3b6ce"
+    },
+    "harness/scan_bare.py": {
+      "bytes": 687,
+      "sha256": "c77d6f839f815e2d3f151a2074f4ac280490eb71144fd25153e0056b3ff61bea"
+    },
+    "harness/scan_be.py": {
+      "bytes": 674,
+      "sha256": "4c9f66e0c5f34d965e81ed6dba5d856e05955228a16b53149a04842707663172"
+    },
+    "harness/scan_entities.py": {
+      "bytes": 1676,
+      "sha256": "ec9d5436c157dfb47924a5595767e387e604b8f74a2553d504d0b5caf1dd8a35"
+    },
+    "harness/scan_variants.py": {
+      "bytes": 1762,
+      "sha256": "292901955b31b0c449cc8b3e6ba815b7dd88c8b45d5bd85cf71735908789b79b"
+    },
+    "harness/scout.py": {
+      "bytes": 592,
+      "sha256": "b6005e00af72455b8f0200a364ba599891b71d19d5de0863c282ce6d5ff6e94b"
+    },
+    "harness/strip.py": {
+      "bytes": 589,
+      "sha256": "ccd15c5018c82449762934c729bcaaf91b0d3aa7cacd41b67a0fec61bfb4e054"
+    },
+    "harness/verify_r1.py": {
+      "bytes": 1670,
+      "sha256": "0d09b063a64ae4852f8459291b37585d464ec6db12a83448af1f90414f612cef"
+    },
+    "harness/world.py": {
+      "bytes": 2082,
+      "sha256": "125b1d51275338a45e7583fb834f3f7e9fdcaf0aca1b13378c0b4fe11e682a32"
+    },
+    "intake-checks.json": {
+      "bytes": 3616,
+      "sha256": "8afa2b533e77728815a8856cd5f08b79ed8c4a704ce774f6f51b5d05828abc16"
+    },
+    "logs/r4-frames.json": {
+      "bytes": 31456,
+      "sha256": "fc1034ddc366734d1686ded504ed1e30f9eb2b173a9e79a54759619482799470"
+    },
+    "logs/r4-tour.log.gz": {
+      "bytes": 8768,
+      "sha256": "f190da28e8ebc34acf9f9c4954b2678da3802f1327d71957a9278e8611e8b621"
+    },
+    "logs/r4.out": {
+      "bytes": 85,
+      "sha256": "a44881ae40ce9716c284ea7851ae9040d06b803671bfe2d235fa3b285a17ca10"
+    },
+    "logs/r5-frames.json": {
+      "bytes": 9307,
+      "sha256": "f918a2bf9d802dd9ed65a9aa693b2c1053ebd77c97a7c5f74fd2550910d3593d"
+    },
+    "logs/r5-tour.log.gz": {
+      "bytes": 2379,
+      "sha256": "38b6112518a4ea1d6f932b5ca48191f2940fea7a801c7cde3873bb93224d2557"
+    },
+    "logs/r5.out": {
+      "bytes": 84,
+      "sha256": "b0a7dee93a7d46ffc14c404434969a77f8527239dc19920b57066b11b10156f3"
+    },
+    "logs/r6-frames.json": {
+      "bytes": 1422,
+      "sha256": "db0b34bdcdd4fad216fecd4810994f1778eab2366e4b3c1314be0acae9428b1b"
+    },
+    "logs/r6-tour.log.gz": {
+      "bytes": 590,
+      "sha256": "cb7225ae1d5f8f1e2f40e5246643bd3fcfeb4cb8480871a2517d1d3c837822b2"
+    },
+    "logs/r6.out": {
+      "bytes": 82,
+      "sha256": "f94417ef5e8b6d46b055f1ec6c72264ee6d967f094d7600f168a53db25629b3a"
+    },
+    "logs/r7-frames.json": {
+      "bytes": 10582,
+      "sha256": "24626627482b9099955e3f1a5153d45e9ecab518ecd2f38443c24167aaf79eeb"
+    },
+    "logs/r7-tour.log.gz": {
+      "bytes": 1760,
+      "sha256": "c1aab482214f1d73985ab000bb4a7e43074636c5d00af8e52ea89e30a960fcd0"
+    },
+    "logs/r7.out": {
+      "bytes": 83,
+      "sha256": "d6dbaf2a00a71f68ca8c375811bee07a02d3607083b72bb355aeeaf2a8270136"
+    },
+    "logs/r8-frames.json": {
+      "bytes": 2894,
+      "sha256": "e6d78ef717f56ee4c4e40b131cee091239c48fda05c49a4e568583075044bc37"
+    },
+    "logs/r8-tour.log.gz": {
+      "bytes": 885,
+      "sha256": "d27179b19d5ca22bfc24b5ba6c9298158a581cf847cd38d62c176c1c57532a08"
+    },
+    "logs/r8.out": {
+      "bytes": 82,
+      "sha256": "03c31ac45d4e0908c116e113dfcfc6e90f57a79d15d9f859481a5b7b9973ed44"
+    },
+    "logs/r9-frames.json": {
+      "bytes": 8548,
+      "sha256": "6b964b2eebe9b29852b74d0d66dd8997fdefdf0ab93e5e648c3c81147c4fb82a"
+    },
+    "logs/r9-tour.log.gz": {
+      "bytes": 2108,
+      "sha256": "135f7c21ba7d90c48880ac9e4032a82e841dbf217fb8fdbf626d805919fd30ac"
+    },
+    "logs/r9.out": {
+      "bytes": 85,
+      "sha256": "f630da6b7a355adb0c809bb286bf9492cc1523759b6c61ad54299b42d3ee9d40"
+    },
+    "logs/world-a-entity-variants.txt": {
+      "bytes": 12500,
+      "sha256": "ed11cfc7b2372dd30ed535ddaca505b030875fce0c7ce08496aa984c6a69ccaf"
+    },
+    "source-report.md": {
+      "bytes": 15236,
+      "sha256": "8bf2fb7bc14ed20375cd811e66de1f64a4b2ea602a66f1735390f7e3e6a4cf38"
+    },
+    "tours/make_r4.py": {
+      "bytes": 2571,
+      "sha256": "2818b25526a6fe2430a1fd0cd8ef41d319642d27de223a375d015c544aa0a95f"
+    },
+    "tours/make_r5.py": {
+      "bytes": 2222,
+      "sha256": "c80dc0e71e78103c69421c8b0f2bbf8784d284210d3a9294845f5d9d7d6c6782"
+    },
+    "tours/make_r6r7.py": {
+      "bytes": 3676,
+      "sha256": "4c49bdd528eb349ace644ee9715b4336e225d404f1d42288dbfdfc5e9985b66b"
+    },
+    "tours/make_r8.py": {
+      "bytes": 1467,
+      "sha256": "9f9935ea940b9c394c16e833a400e3702a8e284a0bcf8327a5ac8d706be52eeb"
+    },
+    "tours/make_r9.py": {
+      "bytes": 3471,
+      "sha256": "71ea90b7ae59fa8c115e03f795c0fe42e35cb12feab5ed624b1c67831a206e2f"
+    },
+    "tours/r4.json": {
+      "bytes": 24399,
+      "sha256": "c9b42aa4bf96724d0dd15b232c4fa77de1274ad21744997fd73e3925ffbc234f"
+    },
+    "tours/r5.json": {
+      "bytes": 9508,
+      "sha256": "8a9e5f1199402d91c778a15389d9b944e96b063ad55d5a25f3c7a198a0a04ba3"
+    },
+    "tours/r6.json": {
+      "bytes": 1555,
+      "sha256": "406ab2e4b300bfb1df8ff34dcae165201cbc5969b9914557efd8a26d359781c2"
+    },
+    "tours/r7.json": {
+      "bytes": 6316,
+      "sha256": "fbd648f5fe275fb308b481998c903710718b631268013b42e8f5639f11e51dac"
+    },
+    "tours/r8.json": {
+      "bytes": 3155,
+      "sha256": "e47ac11d9f4219fa10241cbf03f8141e414769d026eaf93134973e6a6acd6f81"
+    },
+    "tours/r9.json": {
+      "bytes": 7940,
+      "sha256": "d985c66e40cb6492ca1fa56eea3fa042ca9b93e3da973cf6d586122f0602d7ac"
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "authority": "User-supplied Claude report and its saved tour metadata; tours were not rerun during intake",
+  "runs": [
+    {
+      "name": "R4",
+      "pid": 88385,
+      "exit": 65,
+      "seconds": 379,
+      "original_unchanged": true,
+      "shots": 48,
+      "metadata_frames": 48,
+      "step_errors": [
+        {
+          "frame": "02-wolf-woods",
+          "errors": [
+            "logEntitiesFull: invalid(\"Truncated region: r.-1.-5.mca\")"
+          ]
+        },
+        {
+          "frame": "11-cats-red-siamese",
+          "errors": [
+            "logEntitiesFull: invalid(\"Truncated region: r.-1.-5.mca\")"
+          ]
+        },
+        {
+          "frame": "17-frog-temperate",
+          "errors": [
+            "logEntitiesFull: invalid(\"Truncated region: r.3.-5.mca\")"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R5",
+      "pid": 91918,
+      "exit": 0,
+      "seconds": 100,
+      "original_unchanged": true,
+      "shots": 16,
+      "metadata_frames": 16,
+      "step_errors": []
+    },
+    {
+      "name": "R6",
+      "pid": 92635,
+      "exit": 0,
+      "seconds": 27,
+      "original_unchanged": true,
+      "shots": 3,
+      "metadata_frames": 3,
+      "step_errors": []
+    },
+    {
+      "name": "R7",
+      "pid": 93008,
+      "exit": 0,
+      "seconds": 68,
+      "original_unchanged": true,
+      "shots": 17,
+      "metadata_frames": 17,
+      "step_errors": []
+    },
+    {
+      "name": "R8",
+      "pid": 93866,
+      "exit": 0,
+      "seconds": 40,
+      "original_unchanged": true,
+      "shots": 6,
+      "metadata_frames": 6,
+      "step_errors": []
+    },
+    {
+      "name": "R9",
+      "pid": 94127,
+      "exit": 65,
+      "seconds": 339,
+      "original_unchanged": true,
+      "shots": 17,
+      "metadata_frames": 17,
+      "step_errors": [
+        {
+          "frame": "04-a3-save-border",
+          "errors": [
+            "saveCopy: invalid(\"All changes are saved\")"
+          ]
+        }
+      ]
+    }
+  ],
+  "reported_frames": 157,
+  "metadata_frames": 107,
+  "frame_count_discrepancy": true,
+  "r9_border": {
+    "camera": [
+      -256.5,
+      140.5,
+      -2280.5
+    ],
+    "image": "01-a1-border-region.png",
+    "name": "01-a1-border-region",
+    "seconds": 6.6059730052948,
+    "state": "tool Select · status Selection cleared",
+    "status": "captured",
+    "step_errors": [],
+    "terrain_active": 0,
+    "terrain_errors": [],
+    "terrain_loaded": 1674,
+    "terrain_missing": 1683,
+    "terrain_requested": 3357
+  },
+  "r9_failed_save_step": {
+    "camera": [
+      -256.5,
+      140.5,
+      -2280.5
+    ],
+    "image": "04-a3-save-border.png",
+    "name": "04-a3-save-border",
+    "seconds": 1.709841012954712,
+    "state": "tool Select · status No blocks under the brush",
+    "status": "step_failed",
+    "step_errors": [
+      "saveCopy: invalid(\"All changes are saved\")"
+    ],
+    "terrain_active": 0,
+    "terrain_errors": [],
+    "terrain_loaded": 1674,
+    "terrain_missing": 1683,
+    "terrain_requested": 3357
+  },
+  "r9_search_frame": {
+    "camera": [
+      -866.4365406036377,
+      75.5,
+      569.8885564804077
+    ],
+    "image": "17-e1-world-search-after-fix.png",
+    "name": "17-e1-world-search-after-fix",
+    "seconds": 258.1127769947052,
+    "state": "tool Select · status Selection cleared",
+    "status": "captured",
+    "step_errors": [],
+    "terrain_active": 0,
+    "terrain_errors": [],
+    "terrain_loaded": 3357,
+    "terrain_missing": 0,
+    "terrain_requested": 3357
+  },
+  "reviewed_images": [
+    "frames/N1-llamas-always-chests.jpg",
+    "frames/N5-save-refused-minecraft-open.jpg"
+  ]
+}

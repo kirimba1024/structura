@@ -1,0 +1,736 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-5",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r5/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-palette-mobs-placed",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2876.5,
+      104.5,
+      -1080.5
+     ],
+     "target": [
+      -2883,
+      98.5,
+      -1090
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "palette",
+     "tab": "Entities"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:cat"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2883.5,
+      98.95,
+      -1093.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2883.5,
+      98.95,
+      -1093.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:wolf"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2880.5,
+      98.95,
+      -1093.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2880.5,
+      98.95,
+      -1093.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:skeleton"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2883.5,
+      98.95,
+      -1087.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2883.5,
+      98.95,
+      -1087.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:pillager"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2880.5,
+      98.95,
+      -1087.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2880.5,
+      98.95,
+      -1087.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:villager"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2883.5,
+      99.0,
+      -1084.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2883.5,
+      99.0,
+      -1084.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:sheep"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -2880.5,
+      99.0,
+      -1084.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -2880.5,
+      99.0,
+      -1084.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "cancel"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2882,
+      99,
+      -1089
+     ],
+     "radius": 7
+    }
+   ],
+   "settle": 800
+  },
+  {
+   "name": "02-palette-skeleton-close",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2881.5,
+      100.6,
+      -1085.0
+     ],
+     "target": [
+      -2883.5,
+      99.6,
+      -1087.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -2884,
+      98,
+      -1088
+     ]
+    },
+    {
+     "op": "data",
+     "entities": true,
+     "tab": "Properties"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "03-palette-villager-vs-native",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2884.0,
+      101.0,
+      -1080.5
+     ],
+     "target": [
+      -2885.5,
+      99.6,
+      -1088.0
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -2887,
+      100,
+      -1090.5
+     ],
+     "radius": 8
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "04-palette-mobs-saved",
+   "steps": [
+    {
+     "op": "saveCopy"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "05-be-pot-sherds",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -877.3,
+      -9.2,
+      585.7
+     ],
+     "target": [
+      -879.5,
+      -10.5,
+      583.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -880,
+      -11,
+      583
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "06-be-vault",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -882.3,
+      -8.2,
+      540.7
+     ],
+     "target": [
+      -884.5,
+      -9.5,
+      538.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -885,
+      -10,
+      538
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "07-be-vault-ominous",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -870.3,
+      -9.2,
+      533.7
+     ],
+     "target": [
+      -872.5,
+      -10.5,
+      531.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -873,
+      -11,
+      531
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "08-be-trial-spawner",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -877.3,
+      -16.2,
+      545.7
+     ],
+     "target": [
+      -879.5,
+      -17.5,
+      543.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -880,
+      -18,
+      543
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "09-be-spawner-zombie",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -774.3,
+      -14.2,
+      543.7
+     ],
+     "target": [
+      -776.5,
+      -15.5,
+      541.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -777,
+      -16,
+      541
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "10-be-skull-ancient",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -259.3,
+      -44.2,
+      851.7
+     ],
+     "target": [
+      -261.5,
+      -45.5,
+      849.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -262,
+      -46,
+      849
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "11-be-lectern-furnace",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -286.3,
+      -47.2,
+      924.7
+     ],
+     "target": [
+      -288.5,
+      -48.5,
+      922.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -289,
+      -49,
+      922
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "12-be-shrieker",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -640.3,
+      -52.2,
+      608.7
+     ],
+     "target": [
+      -642.5,
+      -53.5,
+      606.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -643,
+      -54,
+      606
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "13-be-campfire",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -239.3,
+      -48.2,
+      908.7
+     ],
+     "target": [
+      -241.5,
+      -49.5,
+      906.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -242,
+      -50,
+      906
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "14-be-banner-savanna",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -2890.3,
+      103.8,
+      -1091.3
+     ],
+     "target": [
+      -2892.5,
+      102.5,
+      -1093.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -2893,
+      102,
+      -1094
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "15-be-beehive-bees",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -868.3,
+      72.8,
+      577.7
+     ],
+     "target": [
+      -870.5,
+      71.5,
+      575.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -871,
+      71,
+      575
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "Fields"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 500
+  },
+  {
+   "name": "16-issues-after-be",
+   "steps": [
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 500
+  }
+ ]
+}

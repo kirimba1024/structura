@@ -1,0 +1,594 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-9",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r9/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-a1-border-region",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -256.5,
+      140.5,
+      -2280.5
+     ],
+     "target": [
+      -256.5,
+      90,
+      -2330.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "02-a2-border-map",
+   "steps": [
+    {
+     "op": "map",
+     "projection": "Top"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "03-a3-paint-border",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -256.5,
+      140.5,
+      -2280.5
+     ],
+     "target": [
+      -256.5,
+      90,
+      -2330.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "tool",
+     "name": "Paint"
+    },
+    {
+     "op": "material",
+     "name": "minecraft:gold_block"
+    },
+    {
+     "op": "brush",
+     "radius": 0,
+     "place": true
+    },
+    {
+     "op": "immediate",
+     "value": true
+    },
+    {
+     "op": "click",
+     "at": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "op": "tool",
+     "name": "Select"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "04-a3-save-border",
+   "steps": [
+    {
+     "op": "saveCopy"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "05-a4-wolves-border",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -276.4,
+      104.7,
+      -2041.4
+     ],
+     "target": [
+      -279,
+      103.6,
+      -2044
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -279,
+      103,
+      -2044
+     ],
+     "radius": 6
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "06-a5-village-border",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      12.5,
+      118.5,
+      -2030.5
+     ],
+     "target": [
+      -5,
+      104,
+      -2052
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "07-b1-hidden-creatures",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -811.5,
+      84.5,
+      548.5
+     ],
+     "target": [
+      -816.5,
+      81.5,
+      558.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "view",
+     "set": {
+      "showsCreatures": false
+     }
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -816.4,
+      82.0,
+      559.3
+     ]
+    },
+    {
+     "op": "pick",
+     "toward": [
+      -816.4,
+      82.0,
+      559.3
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "08-b1-restore",
+   "steps": [
+    {
+     "op": "view",
+     "set": {
+      "showsCreatures": true
+     }
+    },
+    {
+     "op": "reset"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "09-f1-delete-preview-mode",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "immediate",
+     "value": false
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -800.5,
+      92.5,
+      512.5
+     ],
+     "target": [
+      -812.5,
+      81,
+      526
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -816,
+      78,
+      523
+     ],
+     "b": [
+      -809,
+      84,
+      529
+     ]
+    },
+    {
+     "op": "command",
+     "name": "delete"
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "10-f1-undo",
+   "steps": [
+    {
+     "op": "cancel"
+    },
+    {
+     "op": "undo"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "11-h1-replace-preview",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -804.5,
+      90.5,
+      556.5
+     ],
+     "target": [
+      -814,
+      88,
+      567
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -819,
+      86,
+      563
+     ],
+     "b": [
+      -811,
+      92,
+      573
+     ]
+    },
+    {
+     "op": "tools",
+     "section": "Blocks"
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_planks",
+     "to": "minecraft:spruce_planks",
+     "match": "Material"
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "12-h1-applied",
+   "steps": [
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "13-g1-history",
+   "steps": [
+    {
+     "op": "replace",
+     "from": "minecraft:oak_stairs",
+     "to": "minecraft:spruce_stairs",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_log",
+     "to": "minecraft:spruce_log",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_slab",
+     "to": "minecraft:spruce_slab",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_door",
+     "to": "minecraft:spruce_door",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "replace",
+     "from": "minecraft:oak_fence",
+     "to": "minecraft:spruce_fence",
+     "match": "Material"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "tools",
+     "section": "History"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "14-j2-move-handle",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "immediate",
+     "value": true
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -800.5,
+      95.5,
+      510.5
+     ],
+     "target": [
+      -805,
+      82,
+      526
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -816,
+      78,
+      523
+     ],
+     "b": [
+      -809,
+      84,
+      529
+     ]
+    },
+    {
+     "op": "copy",
+     "intent": "move"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -793.5,
+      86,
+      526.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -793.5,
+      86,
+      526.5
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "15-j1-diagnostics",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "tools",
+     "section": "World diagnostics"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "16-c1-goto-nearby",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -860.5,
+      90.5,
+      560.5
+     ],
+     "target": [
+      -871,
+      71,
+      575
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "bee_nest",
+     "scope": "Nearby",
+     "choose": 0
+    },
+    {
+     "op": "searchLog"
+    },
+    {
+     "op": "searchGo"
+    },
+    {
+     "op": "cameraBlock"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "17-e1-world-search-after-fix",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "bee_nest",
+     "scope": "Whole world"
+    },
+    {
+     "op": "searchLog"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  }
+ ]
+}
