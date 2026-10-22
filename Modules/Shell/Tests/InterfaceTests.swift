@@ -676,6 +676,36 @@ import CoreText
         await session.shutdown()
     }
 
+    func testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave() async throws {
+        let fixture = try TerrainFailureScenario(); defer { fixture.remove() }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",fixture.world.appendingPathComponent("logs").path]))
+        session.open(fixture.world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
+        let coordinator = try XCTUnwrap(session.coordinator,session.details)
+        _ = try await waitForTerrain(coordinator)
+        session.startSelecting()
+        let size = CGSize(width: 1040,height: 480)
+        var frames: [CGRect] = []
+        for failed in [true,false] {
+            if !failed { try fixture.repair(); await coordinator.retry(); _ = try await waitForTerrain(coordinator) }
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                name: failed ? "terrain-unavailable" : "terrain-retried",inspect: { host in
+                    @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                        if let target = view as? HoverHintTarget { return [target] }
+                        return view.subviews.flatMap(targets)
+                    }
+                    let hints = targets(host)
+                    let save = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Save world") == true })
+                    frames.append(save.convert(save.bounds,to: host))
+                    let retry = hints.first { $0.accessibilityHelp()?.hasPrefix("Retry unavailable terrain") == true }
+                    XCTAssertEqual(retry != nil,failed)
+                    if let retry { XCTAssertTrue(host.bounds.insetBy(dx: -1,dy: -1).contains(retry.convert(retry.bounds,to: host))) }
+                })
+            _ = try await loadedLayout(LoadingStatusBar(session: session),size: CGSize(width: 152,height: 28),name: failed ? "terrain-status-unavailable" : "terrain-status-retried")
+        }
+        XCTAssertEqual(frames.first,frames.last)
+        await session.shutdown()
+    }
+
     func testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

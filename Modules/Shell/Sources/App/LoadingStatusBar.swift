@@ -15,51 +15,60 @@ struct LoadingStatusBar: View {
             let isolating = session.editing?.isolationWork.running == true
             let progress = saving ? savingProgress : opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
             let active = saving || opening.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
+            let terrainFailed = terrain?.outcome == .failed && session.terrainErrors > 0
             let saveNotice = session.editing?.saveNotice
-            let failed = session.openingFailure != nil || saveNotice != nil
+            let failed = session.openingFailure != nil || saveNotice != nil || terrainFailed
             let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
-            Button { detailsShown.toggle() } label: {
-                if active {
-                    VStack(spacing: 3) {
-                        HStack(spacing: 4) {
-                            Text(title).lineLimit(1).truncationMode(.middle)
-                            Spacer(minLength: 0)
-                            if let fraction = progress?.step.fraction { Text("\(Int(min(1,max(0,fraction))*100))%").monospacedDigit() }
-                            else { ProgressView().controlSize(.mini).frame(width: 12,height: 12) }
-                        }.font(.system(size: 10))
-                        PixelProgressBar(value: progress?.step.fraction,height: 5)
-                    }.frame(width: 152,height: 28)
-                } else {
-                    Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
-                        .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
-                }
-            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
-                .accessibilityLabel("Document and loading details")
-                .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
-                    ScrollView {
-                    VStack(alignment: .leading,spacing: 8) {
-                        Text(saving ? "Saving" : opening.status).font(Appearance.body)
-                        if let saveNotice { Text(saveNotice).font(Appearance.note).textSelection(.enabled) }
-                        if let message = session.editing?.statusModel.fileMessage,!message.isEmpty,message != saveNotice { Text(message).font(Appearance.note).textSelection(.enabled) }
-                        Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
-                        Text(opening.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                        if let progress {
-                            Text(progress.step.title).font(Appearance.note)
-                            if let total = progress.step.total { Text("\(progress.step.completed) / \(total)").font(Appearance.note) }
-                            Text("Elapsed "+OperationTime.format(progress.elapsed(at: now))).font(Appearance.note)
-                            ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in
-                                HStack { Text(stage.title); Spacer(); Text(OperationTime.format(stage.seconds)) }.font(Appearance.note)
+            HStack(spacing: 4) {
+                Button { detailsShown.toggle() } label: {
+                    if active {
+                        VStack(spacing: 3) {
+                            HStack(spacing: 4) {
+                                Text(title).lineLimit(1).truncationMode(.middle)
+                                Spacer(minLength: 0)
+                                if let fraction = progress?.step.fraction { Text("\(Int(min(1,max(0,fraction))*100))%").monospacedDigit() }
+                                else { ProgressView().controlSize(.mini).frame(width: 12,height: 12) }
+                            }.font(.system(size: 10))
+                            PixelProgressBar(value: progress?.step.fraction,height: 5)
+                        }.frame(width: 152,height: 28)
+                    } else if terrainFailed {
+                        Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 10)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
+                    } else {
+                        Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                            .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
+                    }
+                }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
+                    .accessibilityLabel("Document and loading details")
+                    .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
+                        ScrollView {
+                        VStack(alignment: .leading,spacing: 8) {
+                            Text(saving ? "Saving" : opening.status).font(Appearance.body)
+                            if let saveNotice { Text(saveNotice).font(Appearance.note).textSelection(.enabled) }
+                            if let message = session.editing?.statusModel.fileMessage,!message.isEmpty,message != saveNotice { Text(message).font(Appearance.note).textSelection(.enabled) }
+                            Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
+                            Text(opening.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                            if let progress {
+                                Text(progress.step.title).font(Appearance.note)
+                                if let total = progress.step.total { Text("\(progress.step.completed) / \(total)").font(Appearance.note) }
+                                Text("Elapsed "+OperationTime.format(progress.elapsed(at: now))).font(Appearance.note)
+                                ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in
+                                    HStack { Text(stage.title); Spacer(); Text(OperationTime.format(stage.seconds)) }.font(Appearance.note)
+                                }
                             }
-                        }
-                        HStack {
-                            Button("Cancel opening") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
-                            Button("Retry terrain") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
-                        }
-                    }.padding(12)
-                    }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
+                            HStack {
+                                Button("Cancel opening") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
+                                Button("Retry terrain") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
+                            }
+                        }.padding(12)
+                        }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
+                    }
+                if !active,terrainFailed {
+                    Button("Retry") { Task { await session.coordinator?.retry() } }.font(Appearance.note).buttonStyle(PixelButtonStyle(expands: true)).frame(width: 48)
+                        .hoverHint("Retry unavailable terrain\nRead failed columns again. Loaded terrain and accepted edits are kept.")
                 }
-        }.fixedSize(horizontal: true,vertical: false).frame(height: Appearance.controlHeight).background(Appearance.paper)
+            }.frame(width: 152,alignment: .trailing)
+        }.frame(width: 152,height: Appearance.controlHeight).background(Appearance.paper)
 
     }
 

@@ -93,6 +93,7 @@ struct DocumentOpenFailure {
     var closing: Bool { stopped || exit.closed }
     var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
     private(set) var terrainErrors = 0
+    @ObservationIgnored private var terrainMessages = Set<String>()
     @ObservationIgnored private var terrainIssues = Set<String>()
     var showsBounds = true
     let players: PlayerSession
@@ -222,6 +223,7 @@ struct DocumentOpenFailure {
         let loading = LoadingProgress(name: openingName,step: LoadingStep(title: "Reading world"))
         self.loading = loading
         terrainErrors = 0
+        terrainMessages.removeAll()
         terrainIssues.removeAll()
         openedAt = CACurrentMediaTime()
         releaseInput()
@@ -561,26 +563,28 @@ struct DocumentOpenFailure {
             } else { issues.report(issue,code: "world.record_notice") }
         }
         terrainIssues = current
-        if update.errors.count > terrainErrors { for error in update.errors.suffix(update.errors.count-terrainErrors).prefix(8) { issues.report("Terrain load error: \(error)") } }
-        terrainErrors = update.errors.count
-        progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
+        let messages = Set(update.errors)
+        for error in messages.subtracting(terrainMessages).sorted().prefix(8) { issues.report("Terrain load error: \(error)") }
+        terrainMessages = messages
+        terrainErrors = update.failed
+        progress = Double(update.processed)/Double(max(1,update.requested))
+        let finished = update.active == 0 && (update.processed >= update.requested || update.failed > 0)
+        let outcome: LoadingProgress.Outcome = update.failed > 0 ? .failed : .completed
         if openingStage == nil {
-            loading?.update(LoadingStep(title: "Nearby terrain",completed: update.loaded+update.missing,total: update.requested))
-            if update.requested > 0,update.loaded+update.missing >= update.requested,update.active == 0,
-               let loading,loading.finish(.completed) {
+            loading?.update(LoadingStep(title: "Nearby terrain",completed: update.processed,total: update.requested))
+            if update.requested > 0,finished,let loading,loading.finish(outcome) {
                 issues.loading(loading)
-                recordPerformance(at: CACurrentMediaTime())
+                if outcome == .completed { recordPerformance(at: CACurrentMediaTime()) }
             }
         }
-        let complete = update.loaded+update.missing >= update.requested
-        if !complete,update.active > 0,terrainLoading?.snapshot.outcome != nil || terrainLoading == nil {
+        let previous = terrainLoading?.snapshot.outcome
+        if update.requested > 0,terrainLoading == nil || previous != nil && (update.active > 0 || previous != outcome) {
             terrainLoading = LoadingProgress(name: "Terrain",step: LoadingStep(title: "Loading terrain",total: update.requested))
         }
-        terrainLoading?.update(LoadingStep(title: "Loading terrain",completed: update.loaded+update.missing,total: update.requested))
-        if complete { terrainLoading?.finish(.completed) }
-        else if update.active == 0 { terrainLoading?.finish(.failed) }
-        status = complete ? "Terrain ready" : update.active == 0 ? "Terrain incomplete" : "Loading terrain \(update.loaded+update.missing) / \(update.requested)"
-        details = update.errors.isEmpty ? "\(update.readCount) reads · \(update.reuseCount) reused · \(update.missing) empty · Radius \(TerrainRange.blocks)" : "\(update.errors.count) load errors · \(update.errors.first ?? "")"
+        terrainLoading?.update(LoadingStep(title: "Loading terrain",completed: update.processed,total: update.requested))
+        if finished { terrainLoading?.finish(outcome) }
+        status = finished ? update.failed > 0 ? "Terrain incomplete · \(update.failed) unavailable" : "Terrain ready" : "Loading terrain \(update.processed) / \(update.requested)"
+        details = update.failed == 0 ? "\(update.readCount) reads · \(update.reuseCount) reused · \(update.missing) empty or unfinished · Radius \(TerrainRange.blocks)" : "\(update.failed) unavailable columns · \(update.errors.first ?? "")"
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
@@ -956,6 +960,8 @@ struct DocumentOpenFailure {
         dialogs.cancel()
         releaseInput()
         opening?.cancel()
+        terrainLoading?.finish(.cancelled)
+        if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         retryingOpening?.cancel()
         workspace?.stopAcceptingChanges()
         playerGeometry.cancel()

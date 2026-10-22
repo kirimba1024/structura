@@ -10,6 +10,7 @@ package struct StreamingStatus: Sendable {
     package let loaded: Int
     package let requested: Int
     package let missing: Int
+    package let failed: Int
     package let active: Int
     package let readCount: Int
     package let reuseCount: Int
@@ -20,10 +21,12 @@ package struct StreamingStatus: Sendable {
     package let completeRadiusMilliseconds: Double?
     package let errors: [String]
     package let issues: [String]
-    package init(loaded: Int, requested: Int, missing: Int, active: Int, readCount: Int, reuseCount: Int, meshMilliseconds: Double, cpuBytes: Int, approximateStates: [String], products: TerrainProductStatistics, completeRadiusMilliseconds: Double?, errors: [String],issues: [String] = []) {
+    package var processed: Int { loaded+missing+failed }
+    package init(loaded: Int, requested: Int, missing: Int, active: Int, readCount: Int, reuseCount: Int, meshMilliseconds: Double, cpuBytes: Int, approximateStates: [String], products: TerrainProductStatistics, completeRadiusMilliseconds: Double?, errors: [String],issues: [String] = [],failed: Int = 0) {
         self.loaded = loaded
         self.requested = requested
         self.missing = missing
+        self.failed = failed
         self.active = active
         self.readCount = readCount
         self.reuseCount = reuseCount
@@ -160,6 +163,7 @@ package actor TerrainCoordinator {
     }
 
     package func retry() async {
+        guard !stopped else { return }
         failures.removeAll(); rebuildFailed = false; pending = requested.reversed()
         pump(); await report(force: true)
     }
@@ -280,6 +284,6 @@ package actor TerrainCoordinator {
                                missing: missing.intersection(desired).count,active: active.count+(rebuilding == nil ? 0 : 1),readCount: source.sourceReads,reuseCount: source.sourceReuse,
                                meshMilliseconds: meshMilliseconds,cpuBytes: source.sourceBytes,approximateStates: approximations.sorted(),products: source,completeRadiusMilliseconds: completeRadiusMilliseconds,
                                errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 },
-                               issues: requested.flatMap { sourceIssues[$0,default: []].sorted() }.prefix(32).map { $0 })
+                               issues: requested.flatMap { sourceIssues[$0,default: []].sorted() }.prefix(32).map { $0 },failed: desired.intersection(failures.keys).count)
     }
 }

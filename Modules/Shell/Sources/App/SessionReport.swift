@@ -45,7 +45,7 @@ struct SessionReport: Sendable {
         if let renderer { report["rendering"] = try JSONSerialization.jsonObject(with: renderer) }
         if let terrain {
             report["products"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(terrain.products))
-            report["terrain"] = ["loaded": terrain.loaded,"requested": terrain.requested,"missing": terrain.missing,"active": terrain.active,
+            report["terrain"] = ["loaded": terrain.loaded,"requested": terrain.requested,"missing": terrain.missing,"failed": terrain.failed,"active": terrain.active,
                 "reads": terrain.readCount,"reused": terrain.reuseCount,"mesh_ms": terrain.meshMilliseconds,"cpu_bytes": terrain.cpuBytes,
                 "complete_radius_ms": terrain.completeRadiusMilliseconds as Any? ?? NSNull(),"errors": Array(terrain.errors.prefix(32))] as [String: Any]
         }

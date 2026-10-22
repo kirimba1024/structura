@@ -56,6 +56,29 @@ final class StreamingTests: XCTestCase {
         let resumed = try await waitForTerrain(coordinator)
         XCTAssertEqual(resumed.loaded,1); XCTAssertTrue(resumed.errors.isEmpty)
     }
+    @MainActor func testCancelledTerrainProgressRejectsLateDeliveryAndRetry() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let session = DocumentSession(options: try LaunchOptions([])),installed = expectation(description: "Installation started")
+        let scene = DelayedTerrainDestination(installed: installed,retaining: XCTestExpectation(description: "Unused retention"))
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: [:]),renderer: scene,radius: 16) { value in
+            if !session.closing { session.show(value) }
+        }
+        await coordinator.update(position: SIMD3(8,30,8))
+        await fulfillment(of: [installed],timeout: 5)
+        let progress = try XCTUnwrap(session.terrainLoading)
+        session.stop(); await coordinator.stop()
+        XCTAssertEqual(progress.snapshot.outcome,.cancelled)
+        let endedAt = progress.snapshot.endedAt
+        await scene.releaseAll()
+        let cancelled = try await waitForTerrain(coordinator)
+        await coordinator.retry()
+        let late = await coordinator.statistics()
+        XCTAssertEqual(cancelled.loaded,0)
+        XCTAssertEqual(late.readCount,cancelled.readCount)
+        XCTAssertEqual(progress.snapshot.outcome,.cancelled)
+        XCTAssertEqual(progress.snapshot.endedAt,endedAt)
+        await coordinator.finish()
+    }
     @MainActor func testFinalPublicationHasNoActiveWork() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
