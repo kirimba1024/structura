@@ -64,8 +64,9 @@ package struct IndividualTemplate: Sendable {
             let root = baseline.map { decoded.preservingEmptyListTypes(from: $0) } ?? decoded
             if kind == .item {
                 let stack = root["Item"] ?? root["item"]
+                let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
                 guard root["id"]?.text == "minecraft:item",let id = stack?["id"]?.text,
-                      let count = ItemStackSchema.countTag(in: stack)?.integer,(1...127).contains(count) else { throw WorldError.invalid("Dropped item data needs an item ID and count 1…127") }
+                      let count = ItemStackSchema.countTag(in: stack)?.integer,(1...maximum).contains(count) else { throw WorldError.invalid("Dropped item data needs an item ID and count 1…\(maximum)") }
                 guard try BlockState(identifier: id).properties.isEmpty else { throw WorldError.invalid("Use an item ID without block properties") }
             }
             let position = try EntityTree.position(root)
@@ -79,7 +80,8 @@ package struct IndividualTemplate: Sendable {
 
     package func settingCount(_ count: Int) throws -> Self {
         let decoded = try SNBT.decode(text)
-        guard kind == .item,(1...127).contains(count),case .compound(var root) = baseline.map({ decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…127") }
+        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+        guard kind == .item,(1...maximum).contains(count),case .compound(var root) = baseline.map({ decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…\(maximum)") }
         let key = root["Item"] != nil ? "Item" : "item"
         guard case .compound(var stack)? = root[key] else { throw WorldError.invalid("Item stack is missing") }
         try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &stack)

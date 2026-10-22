@@ -20,6 +20,23 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testQuantityLimitsFitInventoryAndIndividualAtTheMinimumPanelWidth() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        for version in [3700,3955] {
+            let root = try InventoryEditing.update(.compound(["id":.string("minecraft:chest")]),slot: 0,item: "minecraft:diamond",count: 1,dataVersion: version)
+            let text = try SNBT.encode(root),size = CGSize(width: 320,height: 480)
+            _ = try await loadedLayout(InventoryGridPanel(text: .constant(text),dataVersion: version,materials: editing.exportMaterials).padding(8).background(Appearance.paper).frame(width: size.width,height: size.height),size: size,name: "quantity-inventory-\(version)")
+        }
+        session.openIndividual(useSelection: false)
+        session.individual.choose("minecraft:diamond",kind: .item,in: session); await session.individual.waitUntilIdle()
+        session.individual.editorShown = true; session.individual.editorTab = .properties
+        let size = CGSize(width: 1040,height: 480)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "quantity-individual-components")
+        await session.shutdown()
+    }
+
     func testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

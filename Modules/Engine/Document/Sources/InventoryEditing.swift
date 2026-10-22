@@ -34,7 +34,8 @@ package enum InventoryEditing {
     }
 
     package static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int,key: String = "Items") throws -> NBT {
-        guard (-128...127).contains(slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; Quantity must be 0…127") }
+        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+        guard (-128...127).contains(slot),(0...maximum).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; Quantity must be 0…\(maximum)") }
         var entries = try items(root,key: key)
         let index = entries.firstIndex { $0["Slot"]?.integer == slot }
         if count == 0 {

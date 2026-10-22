@@ -8,6 +8,35 @@ import Document
 import XCTest
 
 @MainActor final class InventorySlotSessionTests: XCTestCase {
+    func testRejectedQuantityKeepsTheInputAndSourceThenAcceptsTheVersionBoundaryAndRemoval() async throws {
+        for (version,maximum,key) in [(3700,127,"Count"),(3955,99,"count")] {
+            let tag: NBT = version == 3700 ? .byte(1) : .int(1)
+            let root = NBT.compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[.compound([
+                "Slot":.byte(0),"id":.string("minecraft:diamond"),key:tag,"foreign":.long(42)])])])
+            var text = try SNBT.encode(root)
+            let original = text,editor = InventorySlotSession(worker: WorkPool(name: "Quantity bounds",count: 1))
+            editor.choose(0,entries: try entries(text))
+            editor.countText = String(maximum+1)
+            editor.acceptInput(source: text,key: "Items",path: [],dataVersion: version,acceptance: "",current: { text },accept: { text = $0 })
+            await editor.waitUntilIdle()
+            XCTAssertEqual(text,original)
+            XCTAssertEqual(editor.countText,String(maximum+1))
+            XCTAssertTrue(editor.hasInputChanges)
+            XCTAssertTrue(editor.message.contains(String(maximum)),editor.message)
+            editor.countText = String(maximum)
+            editor.acceptInput(source: text,key: "Items",path: [],dataVersion: version,acceptance: "",current: { text },accept: { text = $0 })
+            await editor.waitUntilIdle()
+            let stack = try XCTUnwrap(entries(text)[0])
+            XCTAssertEqual(ItemStackSchema.countTag(in: stack)?.integer,maximum)
+            XCTAssertEqual(stack["foreign"],.long(42))
+            XCTAssertFalse(editor.hasInputChanges,editor.message)
+            editor.countText = "0"
+            editor.acceptInput(source: text,key: "Items",path: [],dataVersion: version,acceptance: "",current: { text },accept: { text = $0 })
+            await editor.waitUntilIdle()
+            XCTAssertTrue(try InventoryEditing.items(SNBT.decode(text)).isEmpty)
+        }
+    }
+
     func testExplicitCancellationKeepsSlotInputAndAllowsASecondCopy() async throws {
         var text = try inventory()
         let editor = InventorySlotSession(worker: WorkPool(name: "Held item copy",count: 1))

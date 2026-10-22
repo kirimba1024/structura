@@ -29,8 +29,9 @@ package struct IndividualCountInput: Sendable {
 
     package func preparing(_ template: IndividualTemplate) throws -> IndividualTemplate {
         guard template.kind == .item,hasChanges else { return template }
-        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),(1...127).contains(amount) else {
-            throw WorldError.invalid("Item count must be a whole number from 1 to 127. Your input is kept.")
+        let maximum = ItemStackSchema(dataVersion: template.dataVersion).maximumCount
+        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),(1...maximum).contains(amount) else {
+            throw WorldError.invalid("Item count must be a whole number from 1 to \(maximum). Your input is kept.")
         }
         let current = try Self.amount(in: template)
         guard current == loaded || current == amount else {

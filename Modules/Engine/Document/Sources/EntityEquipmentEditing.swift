@@ -49,7 +49,8 @@ package enum EntityEquipmentEditing {
     }
 
     package static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int) throws -> NBT {
-        guard let slot = EntityEquipmentSlot(rawValue: slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Choose an equipment slot and Quantity 0…127") }
+        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+        guard let slot = EntityEquipmentSlot(rawValue: slot),(0...maximum).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Choose an equipment slot and Quantity 0…\(maximum)") }
         let existing = try items(root, dataVersion: dataVersion)
         if count == 0, !existing.contains(where: { $0["Slot"]?.integer == slot.rawValue }) { return root }
         guard let path = path(for: slot,in: root,dataVersion: dataVersion),case .key(let key) = path[0] else { throw WorldError.invalid("This legacy entity has no offhand slot") }

@@ -3,6 +3,7 @@ import WorldModel
 package struct ItemStackSchema: Sendable {
     package static let componentsVersion = 3837
     package let dataVersion: Int
+    package var maximumCount: Int { dataVersion >= Self.componentsVersion ? 99 : 127 }
 
     package init(dataVersion: Int) { self.dataVersion = dataVersion }
 
@@ -25,6 +26,7 @@ package struct ItemStackSchema: Sendable {
     }
 
     package func updateCount(_ count: Int, in fields: inout [String: NBT]) throws {
+        guard (1...maximumCount).contains(count) else { throw WorldError.invalid("Item count must be 1…\(maximumCount)") }
         let key = Self.storedCountKey(in: .compound(fields)) ?? (dataVersion >= Self.componentsVersion ? "count" : "Count")
         fields[key] = try (fields[key] ?? (key == "count" ? .int(0) : .byte(0))).replacingInteger(count)
     }

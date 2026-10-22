@@ -43,7 +43,8 @@ package struct EntityCreation: Sendable {
             }
         }
         if kind == .item {
-            guard (1...127).contains(count) else { throw WorldError.invalid("Item count must be 1…127") }
+            let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+            guard (1...maximum).contains(count) else { throw WorldError.invalid("Item count must be 1…\(maximum)") }
             let inventory = try InventoryEditing.update(.compound([:]),slot: 0,item: name.name,count: count,dataVersion: dataVersion)
             guard case .compound(var stack)? = inventory["Items"]?.items.first else { throw WorldError.invalid("Unable to create item stack") }
             if case .compound(let custom)? = fields["Item"] {

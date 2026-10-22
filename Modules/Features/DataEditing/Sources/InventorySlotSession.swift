@@ -76,7 +76,8 @@ import Observation
 
     package func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                      current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
-        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)) else { message = "Enter a whole number for Quantity (0…127). Your input is kept."; return }
+        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)),(0...maximum).contains(amount) else { message = "Enter a whole number for Quantity (0…\(maximum)). Your input is kept."; return }
         update(amount,source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: selecting,current: current,accept: accept)
     }
 
@@ -192,7 +193,8 @@ import Observation
                     let document = try SNBT.decode(source,check: check),containerPath = NBTPath(components: path)
                     guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
                     if pending {
-                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)) else { throw WorldError.invalid("Enter a whole number for Quantity (0…127). Your input is kept.") }
+                        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)),(0...maximum).contains(amount) else { throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.") }
                         try Self.checkInput(container,slot: slot,key: key,item: input.item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
                         container = try InventoryEditing.update(container,slot: slot,item: input.item,count: amount,dataVersion: dataVersion,key: key)
                     }

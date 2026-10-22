@@ -25,11 +25,11 @@ struct IndividualTemplatePanel: View {
                     VStack(spacing: 8) {
                         if draft.value.kind == .item {
                             HStack(spacing: 8) {
-                                Text("Quantity").hoverHint("NBT › Item › count / Count")
+                                Text("Quantity (1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount))").hoverHint("NBT › Item › count / Count")
                                 TextField("Count", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).onSubmit {
                                     individual.refresh(in: session)
                                 }
-                                Button("Update quantity") { individual.refresh(in: session) }
+                                Button("Update") { individual.refresh(in: session) }.accessibilityLabel("Update quantity")
                                     .hoverHint("Update quantity\nValidate this amount and refresh the template preview. Place adds the stack to the destination document.")
                                 Spacer(minLength: 0)
                             }

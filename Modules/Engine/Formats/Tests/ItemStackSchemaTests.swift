@@ -26,12 +26,30 @@ final class ItemStackSchemaTests: XCTestCase {
     func testExistingCountTypeSurvivesVersionChangeAndOverflowFailsWithoutMutation() throws {
         var fields: [String: NBT] = ["Count":.byte(2),"Unknown":.long(42)]
         let schema = ItemStackSchema(dataVersion: 3955)
-        try schema.updateCount(127,in: &fields)
-        XCTAssertEqual(fields["Count"],.byte(127))
+        try schema.updateCount(99,in: &fields)
+        XCTAssertEqual(fields["Count"],.byte(99))
         XCTAssertNil(fields["count"])
         let before = fields
-        XCTAssertThrowsError(try schema.updateCount(128,in: &fields))
+        XCTAssertThrowsError(try schema.updateCount(100,in: &fields))
         XCTAssertEqual(fields,before)
+    }
+
+    func testCountBoundariesFollowTheFormatAndRejectBeforeMutatingFields() throws {
+        for (version,maximum) in [(3700,127),(3836,127),(3837,99),(3955,99),(4325,99)] {
+            let schema = ItemStackSchema(dataVersion: version)
+            XCTAssertEqual(schema.maximumCount,maximum)
+            var fields: [String:NBT] = ["id":.string("example:part"),"count":.short(1),"foreign":.list(type: 4,[])]
+            for accepted in [1,maximum] {
+                try schema.updateCount(accepted,in: &fields)
+                XCTAssertEqual(fields["count"],.short(Int16(accepted)))
+                XCTAssertEqual(fields["foreign"],.list(type: 4,[]))
+            }
+            let before = fields
+            for rejected in [-1,0,maximum+1,Int.max] {
+                XCTAssertThrowsError(try schema.updateCount(rejected,in: &fields))
+                XCTAssertEqual(fields,before)
+            }
+        }
     }
 
     func testMalformedPreferredCountDoesNotHideBehindLegacyCount() {

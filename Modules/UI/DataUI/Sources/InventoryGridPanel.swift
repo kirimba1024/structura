@@ -122,7 +122,7 @@ package struct InventoryGridPanel: View {
                 labelPrefix: slotName(editor.selected)
             ).id(ObjectIdentifier(editor)).disabled(!ready)
             HStack(spacing: 4) {
-                Text("Quantity").font(Appearance.note)
+                Text("Quantity (0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount))").font(Appearance.note)
                 TextField("Count", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
                     width: 60
                 ).onSubmit { acceptInput() }.accessibilityLabel("Quantity")
