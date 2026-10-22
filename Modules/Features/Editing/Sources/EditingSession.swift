@@ -167,6 +167,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         set { pasteOptions.keepPlacing = newValue }
     }
     package var transformAxis: BlockAxis = .y
+    package var mirrorAxis: BlockAxis = .x
     package var structure: StructureSource?
     package var isNewStructure = false
     @ObservationIgnored  package var savedStructure: (@MainActor (StructureSource) -> Void)?
@@ -609,11 +610,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func transform(mirror: Bool,quarters: Int = 1) {
         guard !busy,let value = placement.stamp?.clipboard ?? preview?.placement?.clipboard ?? clipboard else { return }
         placement.freezeStamping()
-        let transform = BlockTransform(axis: transformAxis,mirror: mirror),allowed = allowedStates,files = files
+        let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis,mirror: mirror),allowed = allowedStates,files = files
         let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor
         placement.freezePlacement()
         let count = mirror ? 1 : (quarters%4+4)%4
-        prepareAction("Transform") { _,_ in
+        prepareAction(mirror ? "Mirror" : "Rotate") { _,_ in
             try await files.run {
                 var result = value,anchor = originalAnchor
                 for _ in 0..<count {
@@ -734,7 +735,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package func fail(_ error: Error,_ context: String? = nil) {
         let text = context.map { "\($0): \(error.localizedDescription)" } ?? error.localizedDescription
-        statusModel.message = text; issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
+        statusModel.showActionError(text); issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
     }
 
     package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,afterChange: Bool = false,updatesStatus: Bool = true,work: @escaping @MainActor () async throws -> Void) {

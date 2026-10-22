@@ -116,7 +116,7 @@ struct WorkspaceDock: View {
 
     var statusText: String {
         if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
-        return editing.saveNotice ?? editing.statusModel.savedMessage ?? inputHint
+        return editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage ?? inputHint
     }
 
     private var inputHint: String {

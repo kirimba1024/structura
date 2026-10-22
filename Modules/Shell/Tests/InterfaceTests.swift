@@ -20,6 +20,26 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testMirrorControlsAndRefusalFitTheMinimumWorkspaceWithoutMovingApply() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 1040,height: 480)
+        let sign = BlockState(name: "minecraft:oak_sign",properties: ["rotation":"0","waterlogged":"false"])
+        editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [sign],indices: [0],objects: []))
+        editing.paste(followCursor: false); editing.movePreview(to: .init(x: 12,y: 1,z: 3))
+        await editing.rotationWork.wait(); await editing.previewWork.wait()
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-horizontal-default-minimum")
+        editing.mirrorAxis = .y
+        editing.transform(mirror: true); await editing.waitForAction()
+        XCTAssertNotNil(editing.statusModel.actionError)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-vertical-visible-refusal-minimum")
+        editing.mirrorAxis = .x
+        editing.transform(mirror: true); await editing.waitForAction(); await editing.previewWork.wait()
+        XCTAssertNil(editing.statusModel.actionError)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-corrected-minimum")
+        await session.shutdown()
+    }
+
     func testQuantityLimitsFitInventoryAndIndividualAtTheMinimumPanelWidth() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

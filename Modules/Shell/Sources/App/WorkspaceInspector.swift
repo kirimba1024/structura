@@ -225,7 +225,7 @@ struct WorkspaceInspector: View {
     }
 
     private var placementInstruction: some View {
-        let reason = editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session)
+        let reason = editing.statusModel.actionError ?? (editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session))
         let message = reason ?? (editing.preview != nil ? "Apply to accept · Esc cancels" : session.palettePrompt.map { $0+" from the palette" } ?? (editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag to \(editing.brushAction) · Undo per stroke" : "Click to preview · Apply to \(editing.isStamping ? "place" : editing.brushAction)"))
         return Text(message).font(Appearance.note).foregroundStyle(reason == nil ? Appearance.ink : .red)
             .lineLimit(2).frame(maxWidth: .infinity,minHeight: 32,maxHeight: 32,alignment: .topLeading).hoverHint(message)

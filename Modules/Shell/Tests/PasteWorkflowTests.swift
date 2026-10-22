@@ -21,7 +21,8 @@ import XCTest
             editing.choose(destination,extending: false); editing.paste()
             editing.setPlacementCoordinate(.x,to: Double(destination.x))
             XCTAssertFalse(editing.placement.followsCursor)
-            editing.transformAxis = axis
+            if mirror { editing.mirrorAxis = axis }
+            else { editing.transformAxis = axis }
             editing.transform(mirror: mirror,quarters: quarters); await editing.waitForAction()
             let plan = try XCTUnwrap(editing.preview?.placement)
             XCTAssertEqual(plan.origin,destination,"\(axis) mirror=\(mirror) quarters=\(quarters)")

@@ -61,7 +61,7 @@ import XCTest
         draft.count.edit("bad")
         individual.place(in: session); await individual.waitUntilIdle()
         XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertNil(editing.preview)
-        XCTAssertEqual(draft.count.text,"bad"); XCTAssertTrue(individual.message.contains("1 to 127"))
+        XCTAssertEqual(draft.count.text,"bad"); XCTAssertTrue(individual.message.contains("1 to 99"))
         draft.count.edit("9")
         individual.place(in: session); await individual.waitUntilIdle()
         XCTAssertNil(session.toolWorkspace)

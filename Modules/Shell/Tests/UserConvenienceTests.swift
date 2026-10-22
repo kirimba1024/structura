@@ -110,7 +110,7 @@ import XCTest
         XCTAssertEqual(editing.preview?.placement?.clipboard.size,SIMD3(8,8,32))
         XCTAssertEqual(editing.virtualStructure?.value.size,SIMD3(8,8,32))
         XCTAssertTrue(editing.placement.followsCursor)
-        editing.transformAxis = .x
+        editing.mirrorAxis = .x
         let anchor = try XCTUnwrap(editing.preview?.placement).origin+editing.clipboardAnchor
         editing.transform(mirror: true); await editing.waitForAction(); await editing.rotationWork.wait()
         let mirrored = try XCTUnwrap(editing.preview?.placement)

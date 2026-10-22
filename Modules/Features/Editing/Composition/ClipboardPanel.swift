@@ -39,14 +39,7 @@ struct ClipboardPanel: View {
                             .disabled(editing.fileBusy || restriction != nil)
                         if let restriction { PanelNote(restriction) }
                     }
-                    HStack {
-                        Picker("Axis",selection: $editing.transformAxis) {
-                            ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                        }.frame(width: 104)
-                        Button("Rotate 90°") { editing.transform(mirror: false) }
-                        Button("Mirror") { editing.transform(mirror: true) }
-                            .hoverHint("Reflect across the selected axis. Y flips top and bottom; X or Z flips horizontally.")
-                    }
+                    ActionBar(editing: editing).placementTransforms
                     Text(editing.pasteOptions.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                     HStack(spacing: 4) {
                         Button("Paste with options") { editing.paste(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)

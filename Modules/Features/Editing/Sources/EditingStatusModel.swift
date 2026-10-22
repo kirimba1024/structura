@@ -9,7 +9,8 @@ import Observation
     package var canUndo = false
     package var canRedo = false
     package var history = DocumentHistory()
-    package var message = ""
+    package var message = "" { didSet { actionError = nil } }
+    package private(set) var actionError: String?
     package var saveProgress: LoadingProgress?
     package var saveNotice: String?
     private enum MessageKind { case file,saved,data }
@@ -18,6 +19,11 @@ import Observation
     package var isDirty = false
     package var savedFiles: [SavedFileChange] = []
     package var savedMessage: String? { messageKind == .saved ? fileMessage : nil }
+
+    package func showActionError(_ text: String) {
+        message = text
+        actionError = text
+    }
 
     package func showSavedMessage(_ message: String) {
         fileMessage = message

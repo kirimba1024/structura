@@ -14,6 +14,85 @@ import AppKit
 import simd
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
+    func testMirrorDefaultsToHorizontalAndKeepsTheRotationAxisIndependent() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let bed = BlockState(name: "minecraft:yellow_bed",properties: ["facing":"west","part":"foot","occupied":"false"])
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [bed,stone],indices: [0,1],objects: [])
+        let target = BlockPosition(x: 12,y: 1,z: 3),bytes = try Data(contentsOf: fixture.file)
+        editing.retainClipboard(value); editing.paste(followCursor: false); editing.movePreview(to: target)
+        XCTAssertEqual(editing.transformAxis,.y)
+        XCTAssertEqual(editing.mirrorAxis,.x)
+        editing.transform(mirror: true); await editing.waitForAction()
+        let mirrored = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(mirrored.origin,target)
+        XCTAssertEqual(mirrored.clipboard.state(.zero),stone)
+        XCTAssertEqual(mirrored.clipboard.state(.init(x: 1,y: 0,z: 0))?.properties["facing"],"east")
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertEqual(editing.transformAxis,.y)
+        editing.transform(mirror: true); await editing.waitForAction()
+        XCTAssertEqual(editing.preview?.placement?.clipboard.state(.zero),bed)
+        XCTAssertEqual(editing.preview?.placement?.clipboard.state(.init(x: 1,y: 0,z: 0)),stone)
+        editing.mirrorAxis = .y
+        await editing.rotationWork.wait()
+        XCTAssertTrue(editing.rotationAxes.contains(.y))
+        editing.transform(mirror: false); await editing.waitForAction()
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertEqual(editing.preview?.placement?.clipboard.size,SIMD3(1,1,2))
+        XCTAssertEqual(editing.preview?.placement?.origin,target)
+        XCTAssertEqual(editing.mirrorAxis,.y)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    func testRejectedMirrorShowsTheReasonKeepsThePreviewAndAllowsCancelOrCorrection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let sign = BlockState(name: "minecraft:oak_sign",properties: ["rotation":"0","waterlogged":"false"])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [sign],indices: [0],objects: [])
+        let target = BlockPosition(x: 12,y: 1,z: 3),bytes = try Data(contentsOf: fixture.file)
+        editing.retainClipboard(value); editing.paste(followCursor: false); editing.movePreview(to: target)
+        editing.mirrorAxis = .y
+        for cancel in [true,false] {
+            editing.transform(mirror: true); await editing.waitForAction(); await editing.previewWork.wait()
+            let reason = try XCTUnwrap(editing.statusModel.actionError),plan = try XCTUnwrap(editing.preview?.placement)
+            XCTAssertTrue(reason.hasPrefix("Mirror:"),reason)
+            XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,reason)
+            XCTAssertEqual(plan.clipboard.state(.zero),sign)
+            XCTAssertEqual(plan.origin,target)
+            XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+            let history = await editing.document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+            if cancel {
+                editing.cancel()
+                XCTAssertNil(editing.statusModel.actionError)
+                XCTAssertNil(editing.preview)
+                editing.paste(followCursor: false); editing.movePreview(to: target)
+            }
+        }
+        editing.mirrorAxis = .x
+        editing.transform(mirror: true)
+        XCTAssertNil(editing.statusModel.actionError)
+        await editing.waitForAction(); await editing.previewWork.wait()
+        XCTAssertNil(editing.statusModel.actionError)
+        editing.apply(); await editing.waitForAction()
+        let placed = try await editing.document.readSelection(BlockSelection(target,target))
+        XCTAssertEqual(placed.state(.zero)?.name,sign.name)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.readSelection(BlockSelection(target,target))
+        XCTAssertEqual(restored.state(.zero),fixture.value.state(target))
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
     func testCursorFollowingTransformsKeepTheWorldAnchorAndReturnAfterAFullCycle() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(32,16,32)); defer { fixture.remove() }
         await fixture.open()

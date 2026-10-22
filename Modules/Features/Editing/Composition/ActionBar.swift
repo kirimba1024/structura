@@ -86,17 +86,7 @@ struct ActionBar: View {
         VStack(alignment: .leading,spacing: 4) {
             Text(editing.placementName).font(Appearance.body).lineLimit(1)
             if editing.preview?.placement?.clipboard.isEntityOnly == false || editing.isStamping {
-                HStack(spacing: 4) {
-                    Picker("Axis",selection: $editing.transformAxis) {
-                        ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.labelsHidden().frame(width: 64).accessibilityLabel("Placement transform axis")
-                    Button("Rotate 90°") { editing.transform(mirror: false) }
-                        .disabled(!editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis))
-                        .hoverHint("Rotate placement · R / Shift-R\nTurn the preview around the chosen axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it."
-                            + (!editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis) ? "\nUnavailable: "+(editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis") : ""))
-                    Button("Mirror") { editing.transform(mirror: true) }
-                        .hoverHint("Mirror placement\nReflect the preview across the chosen axis. The source stays unchanged until Apply.")
-                }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+                placementTransforms
             }
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
@@ -137,6 +127,29 @@ struct ActionBar: View {
                 }.disabled(editing.busy)
             }
         }
+    }
+
+    var placementTransforms: some View {
+        let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
+        return VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                Picker("Rotation axis",selection: $editing.transformAxis) {
+                    ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                }.labelsHidden().frame(width: 64).accessibilityLabel("Placement rotation axis")
+                Button("Rotate 90°") { editing.transform(mirror: false) }.disabled(unavailable)
+                    .hoverHint("Rotate placement · R / Shift-R\nTurn the preview around the rotation axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it."
+                        + (unavailable ? "\nUnavailable: "+(editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis") : ""))
+            }
+            HStack(spacing: 4) {
+                Picker("Mirror axis",selection: $editing.mirrorAxis) {
+                    Text("X (horizontal)").tag(BlockAxis.x)
+                    Text("Z (horizontal)").tag(BlockAxis.z)
+                    Text("Y (vertical)").tag(BlockAxis.y)
+                }.labelsHidden().frame(width: 144).accessibilityLabel("Placement mirror axis")
+                Button("Mirror") { editing.transform(mirror: true) }
+                    .hoverHint("Mirror placement\nX or Z reflects horizontally; Y flips top and bottom. The rotation axis is separate. The source stays unchanged until Apply.")
+            }
+        }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }
 
     private func entityDestination(_ axis: BlockAxis) -> Binding<Double> {

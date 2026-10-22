@@ -34,8 +34,10 @@
 - Q3: [сдвиг](frames/R12-mirror-shifted.jpg) и [Apply поверх источника](frames/R12-mirror-applied.jpg)
   подтвердили UX21-22. Код [0170](../../decisions/0170-pinned-placement-transform-origin.md)
   сохраняет закреплённый origin; проверяется Apply/Save/Undo/Redo временной структуры.
-- Q2: [невидимый отказ Mirror Y](frames/R12-mirror-rejected.jpg). Нужны отдельная
-  ось отражения с горизонтальным умолчанием и видимая причина отказа.
+- Q2: [невидимый отказ Mirror Y](frames/R12-mirror-rejected.jpg). Код
+  [0172](../../decisions/0172-horizontal-mirror-and-visible-action-errors.md) разделяет
+  оси Mirror/Rotate, начинает Mirror с X и показывает отказ в существующих строках
+  интерфейса. Отмена и исправление проверены на временной структуре; повтор R12 открыт.
 - Q1: код [0171](../../decisions/0171-versioned-item-count-limits.md) ограничивает новую
   стопку по версии через ItemStackSchema: контейнер, игрок, выпавший предмет,
   снаряжение и Individual. Codec 1…99 с fallback 1 подтверждён javap установленного
