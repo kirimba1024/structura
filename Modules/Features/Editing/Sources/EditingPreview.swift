@@ -45,9 +45,9 @@ extension EditingSession {
                         return
                     }
                     let prepared = try await previewPool.runCancellable { check in try EntityPreview.build(before: plan.before,after: plan.after,materials: materials,check: check) }
-                    guard previewWork.accepts(request),previewGeneration == generation else { return }
+                    guard previewWork.accepts(request),previewGeneration == generation,await document.matches(edit) else { return }
                     let render = try await show(prepared.geometry)
-                    guard previewWork.accepts(request),previewGeneration == generation else { return }
+                    guard previewWork.accepts(request),previewGeneration == generation,await document.matches(edit) else { return }
                     presentedPreview = PreviewPresentation(proposal: proposal,shape: prepared.shape,render: render,edit: edit,generation: generation)
                     previewDetail = edit.summary+" · destination preview"
                     return

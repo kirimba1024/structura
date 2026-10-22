@@ -87,6 +87,9 @@ extension WorldDocument {
 extension DocumentCommand {
     func historyEntry(index: Int) -> HistoryEntry {
         HistoryEntry(index: index,label: label,changedBlocks: changedBlocks,commandID: identifier,
-            countsBlocks: entities == nil && !pages.isEmpty && pages.allSatisfy { $0.before?.changedCells != nil || $0.after.changedCells != nil })
+            countsBlocks: entities == nil && !pages.isEmpty && pages.allSatisfy { change in
+                if let before = change.before { return change.after.page != before.page && change.after.page.differences(from: before.page) != nil }
+                return change.after.changedCells != nil
+            })
     }
 }

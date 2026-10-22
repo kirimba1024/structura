@@ -190,7 +190,7 @@ struct MapCanvas: View {
                 let player = marker.entity.entity?.id == "minecraft:player"
                 guard selected || active || player || icons else { continue }
                 let text = context.resolve(Text(MapMarkerLayout.label(marker.entity,frame: frame)).font(Appearance.note).foregroundStyle(selected ? .yellow : active ? .cyan : .white))
-                let measured = text.measure(in: CGSize(width: min(220,size.width-16),height: 30))
+                let measured = text.measure(in: CGSize(width: max(1,min(220,size.width-16)),height: 30))
                 let rect = MapMarkerLayout.labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
                 guard !exclusions.contains(where: { $0.intersects(rect) }) else { continue }
                 guard selected || active || !occupied.contains(where: { $0.intersects(rect) }) else { continue }

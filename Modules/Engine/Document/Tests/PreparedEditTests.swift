@@ -75,6 +75,8 @@ final class PreparedEditTests: XCTestCase {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in original }
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [chest],indices: [0],objects: [object(.zero,value: 2)])
         let edits = [RegionEdit(selection: BlockSelection(point,point),state: chest,clipboard: clipboard)]
+        let other = point+SIMD3(1,0,0)
+        _ = try await document.fill(BlockSelection(other,other),with: .air,id: UUID())
         _ = try await document.edit(edits,label: "First NBT",id: UUID())
         let before = await document.snapshot(),history = await document.history()
         let next = BlockClipboard(dataVersion: 3955,size: clipboard.size,palette: [chest],indices: [0],objects: [object(.zero,value: 3)])
