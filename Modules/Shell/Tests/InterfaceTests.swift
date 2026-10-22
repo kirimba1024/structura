@@ -644,6 +644,38 @@ import CoreText
         }
     }
 
+    func testApplyRejectionIsVisibleWithoutMovingTheMinimumWorkspaceActions() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("logs").path]))
+        session.open(world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
+        session.startSelecting()
+        let editing = try XCTUnwrap(session.editing,session.details),size = CGSize(width: 1040,height: 480)
+        editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState(name: "minecraft:glass",properties: [:])],indices: [0],objects: []))
+        editing.paste(followCursor: false)
+        for catalog in [false,true] {
+            session.paintCatalogShown = catalog
+            var frames: [[CGRect]] = []
+            for (name,target) in [("ready",BlockPosition(x: 1,y: 1,z: 1)),("missing",.init(x: 512,y: 1,z: 1)),("below",.init(x: 1,y: -65,z: 1)),("above",.init(x: 1,y: 320,z: 1)),("corrected",.init(x: 1,y: 1,z: 1))] {
+                editing.movePreview(to: target); await editing.previewWork.wait()
+                _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "apply-"+(catalog ? "catalog-" : "")+name,inspect: { host in
+                    @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                        if let target = view as? HoverHintTarget { return [target] }
+                        return view.subviews.flatMap(targets)
+                    }
+                    let buttons = targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply preview · Return") == true }
+                    XCTAssertEqual(buttons.count,2)
+                    frames.append(buttons.map { $0.convert($0.bounds,to: host) })
+                    for frame in frames.last ?? [] { XCTAssertTrue(host.bounds.insetBy(dx: -1,dy: -1).contains(frame)) }
+                })
+            }
+            for frame in frames { XCTAssertEqual(frame,frames.first) }
+        }
+        await session.shutdown()
+    }
+
     func testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

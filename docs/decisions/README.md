@@ -169,3 +169,4 @@
 | 0160 | [Доступность и результат Save видны в рабочем экране](0160-visible-world-save-feedback.md) | — |
 | 0161 | [Сундуки лам соответствуют сохранённому NBT](0161-llama-chest-visibility.md) | — |
 | 0162 | [Одежда жителей по сохранённым данным](0162-villager-clothing-layers.md) | — |
+| 0163 | [Видимый отказ Apply](0163-visible-apply-rejection.md) | — |

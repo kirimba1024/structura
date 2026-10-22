@@ -114,7 +114,10 @@ struct WorkspaceDock: View {
             .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
     }
 
-    var statusText: String { editing.saveNotice ?? editing.statusModel.savedMessage ?? inputHint }
+    var statusText: String {
+        if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
+        return editing.saveNotice ?? editing.statusModel.savedMessage ?? inputHint
+    }
 
     private var inputHint: String {
         if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }

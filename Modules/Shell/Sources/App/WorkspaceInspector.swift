@@ -59,7 +59,10 @@ struct WorkspaceInspector: View {
             } else {
                 ScrollView {
                     VStack(spacing: 8) {
-                        if editing.preview != nil { previewActions }
+                        if editing.preview != nil {
+                            previewActions
+                            placementInstruction
+                        }
                         if let region = editing.selectionModel.region,let a = region.selected.a {
                             Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }.font(Appearance.note)
                         }
@@ -191,8 +194,7 @@ struct WorkspaceInspector: View {
                 Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
                     .font(Appearance.note).padding(.horizontal,Appearance.panelPadding).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
             }
-            Text(session.palettePrompt.map { $0+" from the palette" } ?? (editing.preview != nil ? "Apply to place · Esc cancels" : editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place"))
-                .font(Appearance.note).lineLimit(1).padding(.horizontal,Appearance.panelPadding).frame(maxWidth: .infinity,alignment: .leading)
+            placementInstruction.padding(.horizontal,Appearance.panelPadding)
             ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
         }
     }
@@ -200,11 +202,18 @@ struct WorkspaceInspector: View {
     private var previewActions: some View {
         HStack(spacing: 4) {
             Button("Apply") { EditorCommand.apply.perform(in: session) }
-                .buttonStyle(PixelButtonStyle(expands: true,selected: true)).disabled(!EditorCommand.apply.enabled(in: session))
+                .buttonStyle(PixelButtonStyle(expands: true,selected: EditorCommand.apply.enabled(in: session))).disabled(!EditorCommand.apply.enabled(in: session))
                 .hoverHint(EditorCommand.apply.hint+(EditorCommand.apply.disabledReason(in: session).map { "\n"+$0 } ?? ""))
             Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
                 .disabled(!EditorCommand.cancel.enabled(in: session)).hoverHint(EditorCommand.cancel.hint)
         }.frame(height: 28)
+    }
+
+    private var placementInstruction: some View {
+        let reason = editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session)
+        let message = reason ?? (editing.preview != nil ? "Apply to accept · Esc cancels" : session.palettePrompt.map { $0+" from the palette" } ?? (editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place"))
+        return Text(message).font(Appearance.note).foregroundStyle(reason == nil ? Appearance.ink : .red)
+            .lineLimit(2).frame(maxWidth: .infinity,minHeight: 32,maxHeight: 32,alignment: .topLeading).hoverHint(message)
     }
 
     private var previewHeight: CGFloat { min(280,max(120,height-380)) }
