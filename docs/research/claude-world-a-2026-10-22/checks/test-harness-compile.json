@@ -1,0 +1,36 @@
+{
+  "command": "test EmptyAnvilRegionTests",
+  "status": "failed",
+  "pid": 87199,
+  "steps": [
+    {
+      "name": "package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "WorldFilesTests\\.EmptyAnvilRegionTests"
+      ],
+      "status": "failed",
+      "log": "<PROJECT>/build/dev/runs/20261022T092718.122102Z-859db0/package-tests.log",
+      "pid": 87208,
+      "seconds": 2.921,
+      "exit_code": 1,
+      "summary_error": "Swift XCTest summary is missing."
+    }
+  ],
+  "started_utc": "20261022T092718.122102Z",
+  "source_sha256": "546a04c43b7654e10d4b37cf99a8babfc44fe73bb299ded7e358384fe8d8785a",
+  "directory": "<PROJECT>/build/dev/runs/20261022T092718.122102Z-859db0",
+  "head": "c02c4e794a0295628b66c0ebd8412536dca3f0b2",
+  "git_status": " M Modules/Shell/Tests/AtmosphereRenderingTests.swift\n M Modules/Shell/Tests/DirectEditingExperienceTests.swift\n M Modules/Shell/Tests/EditorToolsTests.swift\n M Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift\n M Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift\n M Modules/Shell/Tests/UserScenarioRepairTests.swift\n?? Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+  "sources_unchanged": true,
+  "seconds": 3.049,
+  "exit_code": 1
+}

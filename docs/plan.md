@@ -3,35 +3,35 @@
 Единственная очередь — этот файл; [подробные условия](codex-plan-2026-10-11.md) читаются по пункту.
 Глобальные приоритеты — [целостный план](research/structura-improvement-plan-2026-10-14.md) и [полный UX/UI-аудит 20.10](research/structura-product-ux-audit-2026-10-20.md), [сверка Клода и следующий порядок](research/structura-ux-followup-2026-10-20.md); новые возможности остаются предложениями.
 Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md), [Save/NBT audit:F1–F4](decisions/0128-save-receipts-and-palette-preservation.md), [native palette F5](decisions/0132-native-edited-palette-metadata.md), [подписи действий, контраст и руководство](decisions/0131-readable-selection-actions.md), [Save/Paste/Workshop/контекст 0133–0137](research/structura-ux-followup-2026-10-20.md), [Material Replace в редакторе](decisions/0138-material-replacement.md), [связанные размеры](decisions/0146-shared-terrain-layout.md), [стабильный инспектор, исходные текстуры и ручки](decisions/0147-stable-inspector-and-clear-gizmos.md).
-Доказательства — коммиты, build/dev/runs и [замеры](../measurements/README.md).
-ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — [исследование](research/structura-performance-2026-10-11.md).
+Доказательства — коммиты, build/dev/runs и [замеры](../measurements/README.md). ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — [исследование](research/structura-performance-2026-10-11.md).
 
 ## Ближайшие блоки
 
-1. UX/целостность: переходы/изоляция — [0144](decisions/0144-editor-state-and-complete-previews.md), центральные ручки, Compass и согласованные слои — [0145](decisions/0145-central-handles-and-model-consistency.md); остаётся живая приёмка ввода. Свет — проверка двух чанков сервером 1.21.1 по 0094; далее соединения, водные/возрастные растения, течение/соседи Paste; [сверка с игрой](research/structura-game-semantics-2026-10-20.md). Default мобов — [0142](decisions/0142-new-creature-persistence.md), наземные пары — [0143](decisions/0143-paired-plant-paint.md); игровая приёмка открыта.
+1. Мир A: приёмка пустых регионов после [0159](decisions/0159-zero-length-anvil-regions.md); далее Issues → скрытые сущности/Go to → Delete/история. Effects — после проверки 1.21.1; [находки Claude и условия](research/claude-world-a-2026-10-22/README.md).
+2. UX/целостность: переходы/изоляция — [0144](decisions/0144-editor-state-and-complete-previews.md), центральные ручки, Compass и согласованные слои — [0145](decisions/0145-central-handles-and-model-consistency.md); остаётся живая приёмка ввода. Свет — проверка двух чанков сервером 1.21.1 по 0094; далее соединения, водные/возрастные растения, течение/соседи Paste; [сверка с игрой](research/structura-game-semantics-2026-10-20.md). Default мобов — [0142](decisions/0142-new-creature-persistence.md), наземные пары — [0143](decisions/0143-paired-plant-paint.md); игровая приёмка открыта.
    Перенос свойств/NBT — 0138, листва — [0139](decisions/0139-painted-leaves.md), дверь/кровать — [0140](decisions/0140-paired-paint-placement.md), удержание воды Paint/Erase — [0141](decisions/0141-retain-water-in-paint.md); игровая приёмка открыта. Навигация — [следующий UX-порядок](research/structura-ux-followup-2026-10-20.md). Один конечный блок за раз.
    UX21: 0147–0150 и [0151–0158](decisions/README.md) — кодовые исправления Save/NBT, Preview/Apply, размещения, подписей/карты, каталога и форм; остаются живая приёмка, плотные маркеры на одном X/Z, внешний вид моделей и контраст ghost. [Тур и условия](research/structura-editor-tour-followup-2026-10-21.md), [зрелость редактора](research/structura-editor-maturity-2026-10-21.md). Isolate, смена Immediate/Preview, «Места», хотбар и применение по порогу — предложения, не автоматические правки.
    Константы: после 0146 сверить оставшиеся размеры секций/света и общие контракты Region/NBT; зависимые величины выводить у владельца, разные лимиты не склеивать. Инвентарь литералов — указатель для чтения, не доказательство полного аудита.
-2. Document/Voxel/Preview: кодовая часть A2/A7–A9 — [0156](decisions/0156-indexed-masks-and-copy-cancellation.md)/[0157](decisions/0157-reuse-prepared-data.md); остаются сопоставимые Release CPU/RSS и готовность Preview/Apply,
+3. Document/Voxel/Preview: кодовая часть A2/A7–A9 — [0156](decisions/0156-indexed-masks-and-copy-cancellation.md)/[0157](decisions/0157-reuse-prepared-data.md); остаются сопоставимые Release CPU/RSS и готовность Preview/Apply,
    остаточная JSON-кодировка/цена Apply — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов), [0021](decisions/0021-prepared-edits-and-local-freshness.md); ускорение по структурным счётчикам не объявлять.
-3. Ресурсы: физически cold чтение, первый GPU-кадр и пик памяти при Open;
+4. Ресурсы: физически cold чтение, первый GPU-кадр и пик памяти при Open;
    content reuse специальных NBT-моделей — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
-4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS по [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
+5. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS по [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
    точные изменения и зависимости вместо общего affected, ремеш секций без умножения draws — [A3](codex-plan-2026-10-11.md#a3-точные-изменения-и-ремеш); adoption мешей после совместимого формата.
-5. Сущности: аудит каталога (sprites, ноги/слои/UV, невидимые типы);
+6. Сущности: аудит каталога (sprites, ноги/слои/UV, невидимые типы);
    живая приёмка размещения/preview/текстур/Isometric по [0012](decisions/0012-entity-placement-target.md).
-6. admin:R7/карты: общий материал/проекции отдельно от точного voxel Slice; изменения плиток до GPU без полной пересборки/сравнения — [A4](codex-plan-2026-10-11.md#a4-локальное-обновление-карты),
+7. admin:R7/карты: общий материал/проекции отдельно от точного voxel Slice; изменения плиток до GPU без полной пересборки/сравнения — [A4](codex-plan-2026-10-11.md#a4-локальное-обновление-карты),
    сохранить depth/known/точный клик — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
-7. admin:R4–R7/M1: насыщенный R512 cold/warm, отклик, CPU/GPU, память, Save и latest-only камера;
+8. admin:R4–R7/M1: насыщенный R512 cold/warm, отклик, CPU/GPU, память, Save и latest-only камера;
    первая доставка плиток/живой простой, остальные busy-гейты/очередь Save — [условия](codex-plan-2026-10-11.md#отклик-и-прогрузка-r1-r4r7).
    Каталог после Save, encode/install/submitted quads; подготовка GPU-буферов вне актора кадра — [A5](codex-plan-2026-10-11.md#a5-подготовка-gpu-ресурсов-и-кадр), бюджет пика — [A6](codex-plan-2026-10-11.md#a6-пик-памяти-при-замене); opaque/cutout первым, arenas/ICB только по профилю.
-8. admin:T1/T2/T6/T8/T9: настоящие игровые миры/отчёты и серверная перезапись — [0054](decisions/0054-local-server-oracle-harness.md), [условия](codex-plan-2026-10-11.md#настоящие-входы-и-независимая-проверка-t1t2t6t7t8t9).
+9. admin:T1/T2/T6/T8/T9: настоящие игровые миры/отчёты и серверная перезапись — [0054](decisions/0054-local-server-oracle-harness.md), [условия](codex-plan-2026-10-11.md#настоящие-входы-и-независимая-проверка-t1t2t6t7t8t9).
    Block entity, Material Replace и версии: [новый отчёт и остаток](research/structura-game-semantics-2026-10-20.md#дополнение-от-2110-вывод-в-игру).
    Нужны пути/версии серверов; скачивания только с явным разрешением, EULA — решение пользователя.
-9. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
+10. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
    admin:B16: сравнение сжатия на настоящих чанках — [условия](codex-plan-2026-10-11.md#данные-и-удобство-оставшиеся-условия).
-10. Алгоритмы данных: кодовая часть A10–A12 — [0157](decisions/0157-reuse-prepared-data.md); остаются межпроцессные CPU/RSS и 1 MiB NBT, общий typed-снимок черновика только по измеренной пользе. Trim/Cleanup сохраняет документ или отказывает — [0158](decisions/0158-no-silent-scope-fallbacks.md).
-11. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20.
+11. Алгоритмы данных: кодовая часть A10–A12 — [0157](decisions/0157-reuse-prepared-data.md); остаются межпроцессные CPU/RSS и 1 MiB NBT, общий typed-снимок черновика только по измеренной пользе. Trim/Cleanup сохраняет документ или отказывает — [0158](decisions/0158-no-silent-scope-fallbacks.md).
+12. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20.
 
 ## Приёмка M1–M5
 

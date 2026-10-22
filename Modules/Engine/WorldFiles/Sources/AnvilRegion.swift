@@ -9,7 +9,9 @@ package struct AnvilRegion: Sendable {
         try check()
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
-        guard try handle.seekToEnd() >= 8192 else { throw WorldError.invalid("Truncated region header") }
+        let size = try handle.seekToEnd()
+        if size == 0 { return [] }
+        guard size >= 8192 else { throw WorldError.invalid("Truncated region header") }
         try handle.seek(toOffset: 0)
         let header = try handle.read(upToCount: 4096) ?? Data()
         guard header.count == 4096 else { throw WorldError.invalid("Truncated region header") }

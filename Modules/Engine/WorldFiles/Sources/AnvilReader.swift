@@ -22,6 +22,7 @@ package struct AnvilReader: Sendable {
         let file = try FileHandle(forReadingFrom: path)
         defer { try? file.close() }
         let fileSize = try file.seekToEnd()
+        if fileSize == 0 { return nil }
         guard fileSize >= 8192 else { throw WorldError.invalid("Truncated region: \(path.lastPathComponent)") }
         let index = (address.x - rx * 32) + 32 * (address.z - rz * 32)
         try file.seek(toOffset: UInt64(index * 4))

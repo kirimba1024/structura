@@ -1,0 +1,182 @@
+{
+  "result": "passed",
+  "scope": "Zero-length MCA handling and whole-world search on temporary worlds; no write to user world A",
+  "runs": {
+    "test-harness-compile": {
+      "record": "checks/test-harness-compile.json",
+      "status": "failed",
+      "source_sha256": "546a04c43b7654e10d4b37cf99a8babfc44fe73bb299ded7e358384fe8d8785a",
+      "sources_unchanged": true,
+      "pid": 87199,
+      "seconds": 3.049,
+      "tests": [
+        {
+          "step": "package-tests"
+        }
+      ]
+    },
+    "before-fix": {
+      "record": "checks/before-fix.json",
+      "status": "failed",
+      "source_sha256": "5207a2cde4c7f0bd8ac794894b4b8d680d4ccb9082cdfc3ab39baf631ad8848d",
+      "sources_unchanged": true,
+      "pid": 87367,
+      "seconds": 6.121,
+      "tests": [
+        {
+          "step": "package-tests",
+          "result": "Failed",
+          "totalTestCount": 4,
+          "passedTests": 1,
+          "failedTests": 3,
+          "skippedTests": 0,
+          "assertionFailures": 8,
+          "testFailures": [
+            {
+              "testIdentifierString": "-[WorldFilesTests.EmptyAnvilRegionTests testEmptyEntityAndPOIRegionsAllowTerrainAndEntityEditsUndoSaveAndReopen]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[WorldFilesTests.EmptyAnvilRegionTests testWriterInitializesAnEmptyFileAndStillRejectsExternalChanges]",
+              "failureText": "Test case failed; see full log"
+            },
+            {
+              "testIdentifierString": "-[WorldFilesTests.EmptyAnvilRegionTests testZeroLengthRegionsReadAndEnumerateAsEmptyAtNegativeCoordinates]",
+              "failureText": "Test case failed; see full log"
+            }
+          ]
+        }
+      ]
+    },
+    "targeted": {
+      "record": "checks/targeted.json",
+      "status": "passed",
+      "source_sha256": "6b80dcece1c150e503ea9cfb7896421fb4f955efa97ff78442da365608dcff72",
+      "sources_unchanged": true,
+      "pid": 87555,
+      "seconds": 15.398,
+      "tests": [
+        {
+          "step": "package-tests",
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "step": "tests",
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    "debug": {
+      "record": "checks/debug.json",
+      "status": "passed",
+      "source_sha256": "6b80dcece1c150e503ea9cfb7896421fb4f955efa97ff78442da365608dcff72",
+      "sources_unchanged": true,
+      "pid": 88157,
+      "seconds": 49.191,
+      "tests": [
+        {
+          "step": "package-tests",
+          "result": "Passed",
+          "totalTestCount": 115,
+          "passedTests": 115,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "step": "tests",
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    "release": {
+      "record": "checks/release.json",
+      "status": "passed",
+      "source_sha256": "6b80dcece1c150e503ea9cfb7896421fb4f955efa97ff78442da365608dcff72",
+      "sources_unchanged": true,
+      "pid": 88462,
+      "seconds": 116.636,
+      "tests": [
+        {
+          "step": "package-tests",
+          "result": "Passed",
+          "totalTestCount": 115,
+          "passedTests": 115,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "step": "tests",
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    "asan": {
+      "record": "checks/asan.json",
+      "status": "passed",
+      "source_sha256": "6b80dcece1c150e503ea9cfb7896421fb4f955efa97ff78442da365608dcff72",
+      "sources_unchanged": true,
+      "pid": 89081,
+      "seconds": 19.659,
+      "tests": [
+        {
+          "step": "package-tests",
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "step": "tests",
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    }
+  },
+  "source_archive": {
+    "source_sha256": "6b80dcece1c150e503ea9cfb7896421fb4f955efa97ff78442da365608dcff72",
+    "files": 1028,
+    "archive": "<PROJECT>/build/dev/reviews/claude-world-a-intake-20261022T092840Z/fixed-source-snapshot.tar.gz",
+    "archive_sha256": "153ab8e2a05b6398da6d51ea10178f1af870625a8bee7f11c583a880bd54a895",
+    "unchanged_during_archive": true
+  },
+  "notes": [
+    "First test-harness build could not access an internal AnvilRegion initializer; corrected the test to use the existing catalog API before reproducing the product failure.",
+    "Before-fix run has three failed cases; nonempty truncated-file protection already passed.",
+    "Debug and Release: all 115 WorldFiles tests and four WholeWorldSearch tests. ASan: four EmptyAnvilRegion tests and four WholeWorldSearch tests.",
+    "A concurrent unrelated dev run initially held the runner lock; the rejected call did not execute tests.",
+    "R512 and a full search over a fresh copy of A remain acceptance work."
+  ]
+}

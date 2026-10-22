@@ -7,6 +7,24 @@ import WorldModel
 import XCTest
 
 @MainActor final class WholeWorldSearchTests: XCTestCase {
+    func testEmptyRegionFilesDoNotHideTerrainOrAddUnreadableSearchResults() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let entities = fixture.world.appendingPathComponent("entities/r.0.0.mca")
+        let empty = fixture.world.appendingPathComponent("region/r.-1.-5.mca")
+        try Data().write(to: entities); try Data().write(to: empty)
+        let search = ObjectSearchSession(document: fixture.document())
+        search.scope = .wholeWorld; search.kind = .blocks; search.text = "stone"
+        search.find(selection: nil,cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertEqual(search.result?.searchedColumns,3)
+        XCTAssertEqual(search.result?.total,3*4095)
+        XCTAssertEqual(search.result?.unavailableColumns,0)
+        XCTAssertFalse(search.status.contains("unreadable"),search.status)
+        XCTAssertEqual(try Data(contentsOf: entities),Data())
+        XCTAssertEqual(try Data(contentsOf: empty),Data())
+    }
+
     func testWholeWorldFindsDistantUnsavedEditsAndNeverScansAnotherDimension() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }

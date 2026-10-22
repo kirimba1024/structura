@@ -1,0 +1,1054 @@
+{
+ "world": "<LOCAL>/local-id-fca05a084fa9/scratchpad/world-a-copy-1",
+ "output": "<LOCAL>/local-id-fca05a084fa9/scratchpad/runs/r1/shots",
+ "size": [
+  1480,
+  800
+ ],
+ "scale": 2,
+ "persistentHost": false,
+ "shots": [
+  {
+   "name": "01-odd-entities",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -100.5,
+      98.5,
+      -66.5
+     ],
+     "target": [
+      -106.5,
+      95.6,
+      -71.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -105.2,
+      96.0,
+      -71.7
+     ]
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "02-unknown-entity-inspector",
+   "steps": [
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -106,
+      95,
+      -72
+     ]
+    },
+    {
+     "op": "data",
+     "entities": true,
+     "tab": "Properties"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "03-lightning-inspector",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -100.5,
+      98.5,
+      -66.5
+     ],
+     "target": [
+      -106.5,
+      95.6,
+      -71.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -108,
+      95,
+      -71
+     ]
+    },
+    {
+     "op": "data",
+     "entities": true,
+     "tab": "Properties"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "04-bee-nest-data",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -153.5,
+      98.5,
+      -121.5
+     ],
+     "target": [
+      -157.5,
+      96.5,
+      -125.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBlock",
+     "block": [
+      -158,
+      96,
+      -126
+     ]
+    },
+    {
+     "op": "data",
+     "tab": "NBT"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "05-jockey-underwater",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -1081.5,
+      55,
+      2389.5
+     ],
+     "target": [
+      -1086.5,
+      49.5,
+      2394.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -1086.5,
+      49.6,
+      2394.5
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -1086.5,
+      49,
+      2394.5
+     ],
+     "radius": 3
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "06-jockey-selected",
+   "steps": [
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -1087,
+      49,
+      2394
+     ]
+    },
+    {
+     "op": "data",
+     "entities": true,
+     "tab": "Properties"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "07-minecart-inventory",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -13.5,
+      -16.2,
+      -462.5
+     ],
+     "target": [
+      -17.5,
+      -17.4,
+      -466.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -18,
+      -18,
+      -467
+     ]
+    },
+    {
+     "op": "data",
+     "entities": true,
+     "tab": "Inventory"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "08-creatures-hidden-hover",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -811.5,
+      84.5,
+      548.5
+     ],
+     "target": [
+      -816.5,
+      81.5,
+      558.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "view",
+     "set": {
+      "showsCreatures": false
+     }
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -816.4,
+      82.0,
+      559.3
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "09-creatures-hidden-pick",
+   "steps": [
+    {
+     "op": "pick",
+     "toward": [
+      -816.4,
+      82.0,
+      559.3
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "10-creatures-shown-again",
+   "steps": [
+    {
+     "op": "view",
+     "set": {
+      "showsCreatures": true
+     }
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "11-clip-cut-hover",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -806.5,
+      90.5,
+      556.5
+     ],
+     "target": [
+      -815,
+      88,
+      568
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "sliceMap",
+     "projection": "North",
+     "plane": 568
+    },
+    {
+     "op": "clip",
+     "mode": "Cut"
+    },
+    {
+     "op": "map"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -815,
+      88.5,
+      563.5
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "12-clip-cut-pick",
+   "steps": [
+    {
+     "op": "pick",
+     "toward": [
+      -815,
+      88.5,
+      563.5
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "13-clip-layer-hover",
+   "steps": [
+    {
+     "op": "clip",
+     "mode": "Layer"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -815,
+      88.5,
+      563.5
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "14-clip-cut-paint-click",
+   "steps": [
+    {
+     "op": "clip",
+     "mode": "Cut"
+    },
+    {
+     "op": "tool",
+     "name": "Paint"
+    },
+    {
+     "op": "material",
+     "name": "minecraft:gold_block"
+    },
+    {
+     "op": "brush",
+     "radius": 0,
+     "place": true
+    },
+    {
+     "op": "immediate",
+     "value": true
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -815,
+      88.5,
+      563.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -815,
+      88.5,
+      563.5
+     ]
+    },
+    {
+     "op": "expectBlocks",
+     "blocks": [
+      [
+       -815,
+       88,
+       563
+      ],
+      [
+       -815,
+       88,
+       562
+      ],
+      [
+       -815,
+       88,
+       567
+      ],
+      [
+       -815,
+       88,
+       568
+      ],
+      [
+       -815,
+       88,
+       569
+      ]
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "15-clip-paint-undo",
+   "steps": [
+    {
+     "op": "undo"
+    },
+    {
+     "op": "clip",
+     "mode": "All"
+    },
+    {
+     "op": "tool",
+     "name": "Select"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "16-search-bee-nest",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "bee_nest",
+     "scope": "Whole world",
+     "choose": 0
+    },
+    {
+     "op": "searchLog"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "17-search-go-bee-nest",
+   "steps": [
+    {
+     "op": "searchGo"
+    },
+    {
+     "op": "cameraBlock"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "18-search-minecart-go",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "chest_minecart",
+     "scope": "Whole world",
+     "choose": 0
+    },
+    {
+     "op": "searchLog"
+    },
+    {
+     "op": "searchGo"
+    },
+    {
+     "op": "cameraBlock"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "19-search-select-minecart",
+   "steps": [
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "chest_minecart",
+     "scope": "Whole world",
+     "choose": 0
+    },
+    {
+     "op": "searchSelect"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "20-search-signs",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "search",
+     "kind": "All objects",
+     "text": "sign",
+     "scope": "Whole world"
+    },
+    {
+     "op": "searchLog"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "21-map-click-select",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -811.5,
+      84.5,
+      548.5
+     ],
+     "target": [
+      -816.5,
+      81.5,
+      558.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "map",
+     "projection": "Top"
+    },
+    {
+     "op": "mapClick",
+     "block": [
+      -812,
+      84,
+      526
+     ]
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "22-map-double-click",
+   "steps": [
+    {
+     "op": "mapClick",
+     "block": [
+      -812,
+      84,
+      526
+     ],
+     "teleport": true
+    },
+    {
+     "op": "cameraBlock"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "23-move-house7-ghost",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -800.5,
+      95.5,
+      510.5
+     ],
+     "target": [
+      -805,
+      82,
+      526
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -816,
+      78,
+      523
+     ],
+     "b": [
+      -809,
+      84,
+      529
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -812.5,
+      80,
+      526
+     ],
+     "radius": 6
+    },
+    {
+     "op": "copy",
+     "intent": "move"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -793.5,
+      86,
+      526.5
+     ]
+    },
+    {
+     "op": "logPreview"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "24-move-house7-placed",
+   "steps": [
+    {
+     "op": "click",
+     "toward": [
+      -793.5,
+      86,
+      526.5
+     ]
+    },
+    {
+     "op": "logPreview"
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "expectBlockEntity",
+     "block": [
+      -811,
+      79,
+      525
+     ]
+    },
+    {
+     "op": "expectBlockEntity",
+     "block": [
+      -814,
+      79,
+      526
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -800,
+      82,
+      526
+     ],
+     "radius": 20
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "25-move-house7-undo",
+   "steps": [
+    {
+     "op": "undo"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "expectBlockEntity",
+     "block": [
+      -811,
+      79,
+      525
+     ]
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -800,
+      82,
+      526
+     ],
+     "radius": 20
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "26-move-house7-redo",
+   "steps": [
+    {
+     "op": "redo"
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "27-duplicate-cat",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -812.5,
+      85,
+      550.5
+     ],
+     "target": [
+      -818,
+      82,
+      556.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectEntityAt",
+     "block": [
+      -818,
+      82,
+      556
+     ]
+    },
+    {
+     "op": "copy",
+     "intent": "duplicate"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -822.5,
+      82,
+      552.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -822.5,
+      82,
+      552.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -819,
+      82,
+      555
+     ],
+     "radius": 8
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "28-effect-lightning",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -845.5,
+      75.5,
+      531.5
+     ],
+     "target": [
+      -845.5,
+      71,
+      539.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "palette",
+     "tab": "Effects"
+    },
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:lightning_bolt"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -845.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -845.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -845.5,
+      71,
+      539.5
+     ],
+     "radius": 2
+    },
+    {
+     "op": "logStatus"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "29-effect-firework",
+   "steps": [
+    {
+     "op": "chooseResource",
+     "kind": "Entities",
+     "id": "minecraft:firework_rocket"
+    },
+    {
+     "op": "hover",
+     "toward": [
+      -842.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "click",
+     "toward": [
+      -842.5,
+      71.0,
+      539.5
+     ]
+    },
+    {
+     "op": "command",
+     "name": "apply"
+    },
+    {
+     "op": "logEntitiesFull",
+     "near": [
+      -842.5,
+      71,
+      539.5
+     ],
+     "radius": 2
+    },
+    {
+     "op": "cancel"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "30-save-copy",
+   "steps": [
+    {
+     "op": "reset"
+    },
+    {
+     "op": "saveCopy"
+    },
+    {
+     "op": "logStatus"
+    },
+    {
+     "op": "issues"
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "31-big-window",
+   "steps": [
+    {
+     "op": "size",
+     "value": [
+      2560,
+      1440
+     ]
+    },
+    {
+     "op": "reset"
+    },
+    {
+     "op": "camera",
+     "eye": [
+      -811.5,
+      84.5,
+      548.5
+     ],
+     "target": [
+      -816.5,
+      81.5,
+      558.5
+     ]
+    },
+    {
+     "op": "cursor"
+    },
+    {
+     "op": "selectBox",
+     "a": [
+      -819,
+      86,
+      563
+     ],
+     "b": [
+      -811,
+      92,
+      573
+     ]
+    }
+   ],
+   "settle": 600
+  },
+  {
+   "name": "32-big-window-map",
+   "steps": [
+    {
+     "op": "map",
+     "projection": "Top"
+    }
+   ],
+   "settle": 600
+  }
+ ]
+}

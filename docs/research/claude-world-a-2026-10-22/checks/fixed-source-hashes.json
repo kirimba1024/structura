@@ -1,0 +1,7 @@
+{
+  "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "5bcdfa988f42d58c6fbea3d02caa22f0438af3762c017e4dc48ec1d63c3c67a2",
+  "Modules/Engine/WorldFiles/Sources/AnvilRegion.swift": "be7c07b64fabb6982cdba30e809824e22eb06d5d4fb8b699a5281410f3daf184",
+  "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "043fb14ecd81514f9bdd18fb7ea2282bc26bb22739527793c542197845b1d14f",
+  "Modules/Engine/WorldFiles/Tests/EmptyAnvilRegionTests.swift": "71fa2e767f7f1313a8bcb6e076235b72c2cd0f53c9a5c207303394ca8397d5d7",
+  "Modules/Shell/Tests/WholeWorldSearchTests.swift": "cee358e96d98fafad3b3a5e0e55e58faf12cf2760841ad8ace9a2308958cb672"
+}

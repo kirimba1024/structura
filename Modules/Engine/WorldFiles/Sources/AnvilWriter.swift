@@ -94,6 +94,7 @@ package enum AnvilWriter {
             let exists = FileManager.default.fileExists(atPath: file.path)
             var data = try exists ? BoundedFile.read(file,limit: 512 << 20,reason: "Invalid region export size") : Data(repeating: 0,count: 8192)
             let expected = exists ? Data(SHA256.hash(data: data)) : nil
+            if data.isEmpty { data = Data(repeating: 0,count: 8192) }
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             var sectors = try RegionSectors(data)
