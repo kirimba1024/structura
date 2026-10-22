@@ -42,10 +42,10 @@ final class PreparedEditTests: XCTestCase {
         XCTAssertEqual(prepared.edit.command.changedBlocks,points.count)
         let applied = try await document.apply(prepared.edit,id: UUID())
         XCTAssertEqual(applied?.changedBlocks,points.count)
-        let value = try await document.readSelection(selection)
+        let value = try await document.readSelection(SelectionRequest(selection: selection))
         for y in selection.lower.y...selection.upper.y { for z in selection.lower.z...selection.upper.z { for x in selection.lower.x...selection.upper.x {
             let point = BlockPosition(x: x,y: y,z: z)
-            XCTAssertEqual(value.state(point-selection.lower),points.contains(point) ? .air : stone)
+            XCTAssertEqual(value.value.state(point-selection.lower),points.contains(point) ? .air : stone)
         } } }
         _ = try await document.undo(id: UUID())
         let empty = try await document.prepareEdit([RegionEdit(selection: selection,state: .air,cells: [])],label: "Empty mask")
