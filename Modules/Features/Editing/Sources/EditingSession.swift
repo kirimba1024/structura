@@ -477,7 +477,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                     await changed(change)
                 }
                 await refreshStatus()
-                statusModel.message = label+count+" · \(hasUnsavedChanges ? "Unsaved changes" : "No unsaved changes")"
+                statusModel.message = label+count
             } catch is CancellationError { statusModel.message = "History navigation cancelled" }
             catch { fail(error) }
         }
@@ -785,7 +785,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
                 await refreshStatus(searching: change.affected)
                 let entry = statusModel.history.entries.first { $0.index == statusModel.history.cursor && $0.label == change.label }
-                statusModel.message = "\(entry?.summary ?? change.label) · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
+                statusModel.message = entry?.summary ?? change.label
                 await changed(change)
                 preview = retained
                 if change.changedBlocks > 0 {

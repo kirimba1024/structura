@@ -175,3 +175,4 @@
 | 0166 | [Delete через общий Preview](0166-delete-through-preview.md) | — |
 | 0167 | [UUID в поиске сущностей](0167-entity-uuid-search.md) | — |
 | 0168 | [Рельефная кисть в основной панели](0168-visible-terrain-brush.md) | — |
+| 0169 | [Сообщение действия без снимка dirty](0169-action-status-without-dirty-snapshot.md) | — |

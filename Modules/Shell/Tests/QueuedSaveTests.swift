@@ -34,7 +34,17 @@ import XCTest
         XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome,.completed)
         let state = await editing.document.status()
         XCTAssertEqual(state.revision,2); XCTAssertFalse(state.isDirty)
+        XCTAssertEqual(editing.statusModel.message,"Fill · 1 block")
+        XCTAssertNotNil(editing.statusModel.savedMessage)
         XCTAssertEqual(try fixture.root()["test:foreign"],SaveWorldFixture.typed)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.isDirty)
+        XCTAssertEqual(editing.statusModel.message,"Undo Fill · 1 block")
+        editing.save(); await editing.waitForAcceptedWrites()
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertEqual(editing.statusModel.message,"Undo Fill · 1 block")
+        XCTAssertNotNil(editing.statusModel.savedMessage)
+        XCTAssertEqual(try AnvilReader(world: fixture.world).read(SaveWorldFixture.first)?.sections[0]?.state(1,1,1).name,"minecraft:stone")
         await editing.finish()
     }
 

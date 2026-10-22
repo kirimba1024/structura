@@ -727,6 +727,33 @@ import CoreText
         await session.shutdown()
     }
 
+    func testStructureHomeActionsFitTheMinimumPanelWithAndWithoutASelection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 1040,height: 480)
+        session.openTools(.structures)
+        for selected in [false,true] {
+            if selected { editing.select(.init(.zero,.init(x: 7,y: 6,z: 7))) }
+            else { editing.clear() }
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: selected ? "structure-home-selection" : "structure-home-empty",inspect: { host in
+                @MainActor func hints(_ view: NSView) -> [HoverHintTarget] {
+                    (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+                }
+                let targets = hints(host)
+                for title in ["New structure\n","Open structure\n","Edit selection as a structure\n","Individual · I\n"] {
+                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true },title)
+                    let frame = target.convert(target.bounds,to: host)
+                    XCTAssertGreaterThanOrEqual(frame.minX,16)
+                    XCTAssertLessThanOrEqual(frame.maxX,Appearance.panelWidth-16)
+                    XCTAssertTrue(host.bounds.contains(frame))
+                }
+            })
+        }
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     func testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave() async throws {
         let fixture = try TerrainFailureScenario(); defer { fixture.remove() }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",fixture.world.appendingPathComponent("logs").path]))
