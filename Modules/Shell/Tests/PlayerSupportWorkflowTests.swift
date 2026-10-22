@@ -22,10 +22,10 @@ import XCTest
         let before = session.players.text
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
-        let destination = PlayerDestination(position: SIMD3(-20.125, 82.5, 9.25), dimension: "minecraft:the_nether")
-        let moved = await session.applyPlayerSupport(.move(destination), id: scenario.player.id)
+        let destination = AsyncTestCheckpoint(PlayerDestination(position: SIMD3(-20.125, 82.5, 9.25), dimension: "minecraft:the_nether"))
+        let moved = await session.applyPlayerSupport(.move(destination.value), id: scenario.player.id)
         XCTAssertTrue(moved, session.players.status)
-        XCTAssertEqual(try SNBT.decode(session.players.text)["Dimension"], .string(destination.dimension))
+        XCTAssertEqual(try SNBT.decode(session.players.text)["Dimension"], .string(destination.value.dimension))
         XCTAssertNil(session.scenePlayer.displayed)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         editing.undo()
@@ -47,7 +47,7 @@ import XCTest
         session.players.text = afterMove
         let saved = await session.players.save()
         XCTAssertTrue(saved, session.players.status)
-        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.dimension, destination.dimension)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.dimension, destination.value.dimension)
         await session.shutdown()
     }
 

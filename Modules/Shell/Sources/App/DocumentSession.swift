@@ -846,15 +846,15 @@ struct DocumentOpenFailure {
             closeDataEditor()
             look(at: location.position+SIMD3(0,0.9,0)); startLooking()
         } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
-            let editing = editing
+            let request = PlayerNavigationRequest(location: location,player: player,storage: dimension.storage,editing: editing)
             return Task {
-                guard await confirmClose(), self.editing === editing, !closing else { return }
-                open(dimension.storage, preparedMaterials: editing?.exportMaterials)
+                guard await confirmClose(), self.editing === request.editing, !closing else { return }
+                open(request.storage, preparedMaterials: request.editing?.exportMaterials)
                 let ticket = generation
                 await opening?.value
-                guard generation == ticket, dimensionID == location.dimension, !closing else { return }
-                if let player { showPlayer(player) }
-                look(at: location.position+SIMD3(0,0.9,0)); startLooking()
+                guard generation == ticket, dimensionID == request.location.dimension, !closing else { return }
+                if let player = request.player { showPlayer(player) }
+                look(at: request.location.position+SIMD3(0,0.9,0)); startLooking()
             }
         } else { issues.report("This dimension has no saved terrain: "+location.dimension) }
         return nil
@@ -1035,4 +1035,18 @@ struct DocumentOpenFailure {
     }
 
 
+}
+
+@MainActor private final class PlayerNavigationRequest {
+    let location: PlayerDestination
+    let player: PlayerData?
+    let storage: URL
+    let editing: EditingSession?
+
+    init(location: PlayerDestination,player: PlayerData?,storage: URL,editing: EditingSession?) {
+        self.location = location
+        self.player = player
+        self.storage = storage
+        self.editing = editing
+    }
 }
