@@ -26,6 +26,7 @@ struct HoverKey: Equatable {
     var brush: BrushSettings? = nil
     var terrain = false
     var planeY: Int? = nil
+    var showsCreatures = true
 }
 
 @MainActor final class MetalViewport: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
@@ -285,7 +286,7 @@ struct HoverKey: Equatable {
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
             brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
-            brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY)
+            brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY,showsCreatures: session.viewOptions.showsCreatures)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
@@ -460,7 +461,6 @@ struct HoverKey: Equatable {
         ray.includesFluids = session.input.optionHeld
         ray.terrain = session.editing?.usesTerrainBrush == true
         ray.terrainGuide = session.editing?.exportMaterials?.guide
-        ray.visible = session.sceneFilter
         ray.skipsContainingSolid = true
         if let materials = session.editing?.exportMaterials {
             ray.isOpaqueVolume = { state in
@@ -468,12 +468,11 @@ struct HoverKey: Equatable {
                 return block.kind == 0 && block.occlusion.allSatisfy { $0 == .full }
             }
         }
-        if let mask = session.editing?.isolationMask,mask.entity != nil { ray.entityVisible = { mask.containsEntity($0) } }
         if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         ray.bounds = session.editing?.editingBounds
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
-        return ray
+        return session.sceneRay(ray)
     }
     override func rightMouseDown(with event: NSEvent) {
         if cancelTransientInteraction() { return }

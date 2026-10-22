@@ -7,6 +7,12 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PointerLifetimeTests: XCTestCase {
+    func testCreatureVisibilityInvalidatesAStationaryHover() {
+        let visible = HoverKey(camera: CameraPresentation(FlightCamera()),pointer: .zero,revision: 1,selecting: true,option: false,stamping: false,following: false,preview: 1)
+        var hidden = visible; hidden.showsCreatures = false
+        XCTAssertNotEqual(visible,hidden)
+    }
+
     func testMissingPointerDoesNotInvalidateTheSameHoverRequest() {
         let camera = CameraPresentation(FlightCamera())
         let first = HoverKey(camera: camera,pointer: nil,revision: 1,selecting: true,option: false,stamping: false,following: false,preview: 1)

@@ -91,7 +91,12 @@ struct DocumentOpenFailure {
     @ObservationIgnored var focusScene: (() -> Void)?
     @ObservationIgnored private var stopped = false
     var closing: Bool { stopped || exit.closed }
-    var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
+    var viewOptions = ViewOptions() { didSet {
+        preferences.view = viewOptions
+        if oldValue.showsCreatures != viewOptions.showsCreatures {
+            scenePlayer.cancelPicking(); editing?.selectionModel.picking.cancel(); entityDrag.cancel(); clearHover()
+        }
+    } }
     private(set) var terrainErrors = 0
     @ObservationIgnored private var terrainMessages = Set<String>()
     @ObservationIgnored private var terrainIssues = Set<String>()
@@ -457,6 +462,14 @@ struct DocumentOpenFailure {
         editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping()
     }
 
+    func sceneRay(_ value: BlockRay) -> BlockRay {
+        var ray = value
+        ray.visible = sceneFilter
+        if !viewOptions.showsCreatures { ray.entityVisible = { _ in false } }
+        else if let mask = editing?.isolationMask,mask.entity != nil { ray.entityVisible = { mask.containsEntity($0) } }
+        return ray
+    }
+
     func releaseInput() {
         freezePointerInput()
         camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
@@ -695,7 +708,7 @@ struct DocumentOpenFailure {
     }
 
     func hover(_ ray: BlockRay?) {
-        var ray = ray
+        var ray = ray.map(sceneRay)
         ray?.placementNames = editing?.brushPlacementNames ?? []
         let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
         let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
@@ -751,14 +764,19 @@ struct DocumentOpenFailure {
         guard let editing else { return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
+        frame(box)
+    }
+
+    private func frame(_ box: BlockSelection,target: Bool = false) {
+        guard let editing else { return }
         let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
+        let searchGeneration = editing.search.generation,revision = editing.documentRevision
         let aspect = max(1,sceneViewportSize.width-scenePanelWidth*2)/max(1,sceneViewportSize.height)
         let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
         framingMessage = "Finding a clear view…"
         framing.start { [weak self,weak editing] ticket in
             guard let self,let editing else { return }
             do {
-                let revision = await document.revision
                 let search = try await editing.previewPool.runCancellable { check in
                     try check()
                     let search = SelectionFraming.search(candidates,bounds: box)
@@ -767,13 +785,18 @@ struct DocumentOpenFailure {
                 }
                 let captured = try await Self.framingColumns(search.1,document: document)
                 let result = try await editing.previewPool.runCancellable { check in try SelectionFraming.best(search.0,bounds: box,columns: captured,visibility: visibility,check: check) }
+                let currentRevision = await document.revision
                 guard framing.accepts(ticket),self.editing === editing,editing.selectionRequest == request,cameraPresentation == initialCamera,
-                      await document.revision == revision,let result else { if framing.accepts(ticket) { framingMessage = nil }; return }
+                      editing.search.generation == searchGeneration,currentRevision == revision else { if framing.accepts(ticket) { framingMessage = nil }; return }
+                let unavailable = target ? "No clear view of this target · Load the area or use Cut/Layer" : "Selection is enclosed · Isolate to inspect it clearly"
+                guard let result else { framingMessage = unavailable; return }
+                let missingTarget = isolation?.entity == nil && (captured[box.lower.column] == nil || captured[box.upper.column] == nil)
+                if target,(!result.cameraClear || result.visibleProbes == 0 || missingTarget) { framingMessage = unavailable; return }
                 let forward = result.camera.forward
                 camera.yaw = atan2(-forward.x,forward.z)*180/Double.pi
                 camera.pitch = asin(-forward.y)*180/Double.pi
                 moveCamera(to: result.camera.position)
-                framingMessage = !result.cameraClear || result.visibleProbes < 5 ? "Selection is enclosed · Isolate to inspect it clearly" : nil
+                framingMessage = !result.cameraClear || result.visibleProbes < 5 ? unavailable : nil
             } catch is CancellationError { if framing.accepts(ticket) { framingMessage = nil } }
             catch { if framing.accepts(ticket) { framingMessage = error.localizedDescription; editing.fail(error) } }
         }
@@ -831,23 +854,31 @@ struct DocumentOpenFailure {
         moveCamera(to: point-SIMD3<Double>(camera.forward)*8)
     }
 
-    func goToObject(_ point: SIMD3<Double>) {
+    @discardableResult func goToObject(_ point: SIMD3<Double>,entity: WorldEntity? = nil) -> Task<Void,Never>? {
+        guard let cell = try? BlockPosition.containing(point),editing != nil else { return nil }
         sheet = nil
-        look(at: point)
-        startLooking()
+        freezePointerInput(); startSelecting()
+        var bounds = BlockSelection(cell,cell)
+        if let box = entity.flatMap(EntityBounds.box),let lower = try? BlockPosition.containing(box.lower),
+           let upper = try? BlockPosition.containing(box.upper-SIMD3(repeating: 0.001)) { bounds = BlockSelection(lower,upper) }
+        frame(bounds,target: true)
+        return framing.task
     }
 
-    func goToPlayer(_ player: PlayerData) {
-        guard let position = player.position else { return }
-        goToPlayerLocation(PlayerDestination(position: position, dimension: player.dimension), player: player)
+    @discardableResult func goToPlayer(_ player: PlayerData) -> Task<Void,Never>? {
+        guard let position = player.position else { return nil }
+        return goToPlayerLocation(PlayerDestination(position: position, dimension: player.dimension), player: player)
     }
 
     @discardableResult func goToPlayerLocation(_ location: PlayerDestination, player: PlayerData? = nil) -> Task<Void, Never>? {
         guard canNavigateWorkspace else { return nil }
         sheet = nil
         if location.dimension == dimensionID {
-            if let player { showPlayer(player) }
             closeDataEditor()
+            if let player {
+                showPlayer(player)
+                return goToObject(location.position+SIMD3(0,0.9,0),entity: playerEntity(player))
+            }
             look(at: location.position+SIMD3(0,0.9,0)); startLooking()
         } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
             let request = PlayerNavigationRequest(location: location,player: player,storage: dimension.storage,editing: editing)
@@ -857,8 +888,10 @@ struct DocumentOpenFailure {
                 let ticket = generation
                 await opening?.value
                 guard generation == ticket, dimensionID == request.location.dimension, !closing else { return }
-                if let player = request.player { showPlayer(player) }
-                look(at: request.location.position+SIMD3(0,0.9,0)); startLooking()
+                if let player = request.player {
+                    showPlayer(player)
+                    await goToObject(request.location.position+SIMD3(0,0.9,0),entity: playerEntity(player))?.value
+                } else { look(at: request.location.position+SIMD3(0,0.9,0)); startLooking() }
             }
         } else { issues.report("This dimension has no saved terrain: "+location.dimension) }
         return nil
@@ -871,10 +904,7 @@ struct DocumentOpenFailure {
     }
 
     func showPlayer(_ player: PlayerData,coalescing: Bool = false) {
-        guard let materials = editing?.exportMaterials,let renderer,case .compound(var data) = player.player else { return }
-        data["id"] = .string("minecraft:player")
-        data["CustomName"] = .string(player.name)
-        guard let entity = try? WorldEntity.read(.list(type: 10,[.compound(data)])).first else { return }
+        guard let materials = editing?.exportMaterials,let renderer,let entity = playerEntity(player) else { return }
         let worker = playerWorker
         playerGeometry.start(coalescing: coalescing) { [self] ticket in
             do {
@@ -900,8 +930,15 @@ struct DocumentOpenFailure {
 
     func waitForPlayerGeometry() async { await playerGeometry.wait() }
 
+    private func playerEntity(_ player: PlayerData) -> WorldEntity? {
+        guard case .compound(var data) = player.player else { return nil }
+        data["id"] = .string("minecraft:player"); data["CustomName"] = .string(player.name)
+        return try? WorldEntity.read(.list(type: 10,[.compound(data)])).first
+    }
+
     func pickTarget(_ ray: BlockRay,extending: Bool) {
         guard let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
+        let ray = sceneRay(ray)
         paintCatalogShown = false
         if ray.additionalEntities.isEmpty { scenePlayer.clear(); editing.pick(ray,extending: extending) }
         else { scenePlayer.pick(ray,editing: editing,extending: extending) }

@@ -186,12 +186,12 @@ extension DocumentSession {
         let request = generation ?? search.generation
         guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace else { return }
         guard let playerID = match.playerID else {
-            closeTools(); goToObject(match.position); return
+            closeTools(); await goToObject(match.position,entity: match.entity)?.value; return
         }
         await players.loadIfNeeded()
         guard self.editing === editing else { return }
         let chosen = await players.choose(playerID)
         guard chosen,await search.validate(generation: request),self.editing === editing,let player = players.selected else { return }
-        closeTools(); goToPlayer(player)
+        closeTools(); await goToPlayer(player)?.value
     }
 }

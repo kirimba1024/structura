@@ -20,6 +20,20 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testGoToRefusalFitsTheMinimumWorkspaceAndLeavesCursorVisible() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        try Deflater.encode(NBTWriter.encode(.compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = fixture.session,size = CGSize(width: 1040,height: 480)
+        session.open(world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
+        XCTAssertNil(session.openingFailure,session.details)
+        await session.goToObject(SIMD3(2000.5,3.5,2000.5))?.value
+        XCTAssertTrue(session.cursorMode)
+        XCTAssertNotNil(session.framingMessage)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "goto-no-clear-view-keeps-cursor")
+        await session.shutdown()
+    }
+
     func testGroupedSearchIssuesKeepSaveAndExamplesReadableOffscreen() async throws {
         let log = IssueLog(directory: nil,mode: .off)
         log.report("Save: close this world in Minecraft before saving",code: "file.failed")

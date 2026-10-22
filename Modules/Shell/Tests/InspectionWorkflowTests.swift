@@ -115,7 +115,7 @@ final class InspectionWorkflowTests: XCTestCase {
     @MainActor func testPlayerGoToAndInventorySavePreserveUnknownPlayerAndWorldData() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let player = NBT.compound(["Pos":.list(type: 6,[.double(10),.double(70),.double(-20)]),"Dimension":.string("minecraft:overworld"),"CustomPlayer":.long(42),"Inventory":.list(type: 10,[])])
+        let player = NBT.compound(["Pos":.list(type: 6,[.double(8),.double(70),.double(8)]),"Dimension":.string("minecraft:overworld"),"CustomPlayer":.long(42),"Inventory":.list(type: 10,[])])
         let root = NBT.compound(["Data":.compound(["Player":player,"DataVersion":.int(3955),"LevelName":.string("Keep me")]),"CustomRoot":.long(99)])
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
@@ -124,15 +124,15 @@ final class InspectionWorkflowTests: XCTestCase {
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
-        session.goToPlayer(saved)
-        let target = SIMD3<Double>(10,70.9,-20)
+        await session.goToPlayer(saved)?.value
+        let target = SIMD3<Double>(8,70.9,8)
         let displacement = target-session.camera.position
         let distance = sqrt(displacement.x*displacement.x+displacement.y*displacement.y+displacement.z*displacement.z)
         XCTAssertGreaterThan(distance,4)
         XCTAssertLessThan(distance,12)
         let facing = SIMD3<Double>(session.camera.forward)
         XCTAssertGreaterThan((displacement.x*facing.x+displacement.y*facing.y+displacement.z*facing.z)/distance,0.99)
-        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertFalse(session.input.prefersLook)
         await session.shutdown()
         let updated = try InventoryEditing.update(saved.player,slot: 0,item: "minecraft:diamond",count: 12,dataVersion: 3955,key: "Inventory")
         try PlayerStorage.save(saved,updated)

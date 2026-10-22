@@ -236,7 +236,7 @@ import simd
         let editing = try XCTUnwrap(session.editing,session.details)
         await session.players.reload()
         let saved = try XCTUnwrap(session.players.selected)
-        session.goToPlayer(saved); await session.waitForPlayerGeometry()
+        await session.goToPlayer(saved)?.value; await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
         let transform = session.entityTransform
         let displayed = try XCTUnwrap(session.scenePlayer.entity)

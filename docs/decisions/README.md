@@ -180,3 +180,5 @@
 | 0171 | [Количество предметов по версии](0171-versioned-item-count-limits.md) | — |
 | 0172 | [Горизонтальный Mirror и видимый отказ](0172-horizontal-mirror-and-visible-action-errors.md) | — |
 | 0173 | [Ошибки поиска по причине и файлу](0173-grouped-search-issues.md) | — |
+| 0174 | [Выбор только видимых сущностей](0174-visible-scene-picking.md) | — |
+| 0175 | [Go to с поиском ракурса](0175-clear-object-navigation.md) | — |
