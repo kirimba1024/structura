@@ -41,7 +41,7 @@ struct SelectionCompositionButton: View {
     let editing: EditingSession
     @State private var shown = false
     var body: some View {
-        Button { shown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).hoverHint("About this selection").accessibilityLabel("About this selection")
+        IconActionButton("info.circle",title: "About this selection",detail: "Show the selection's contents, counts and data version. Viewing this summary does not change the selected objects.") { shown.toggle() }
             .hintPopover(isPresented: $shown) {
                 ScrollView { VStack(alignment: .leading,spacing: 8) {
                     Text(editing.selectionSummary).font(Appearance.body)

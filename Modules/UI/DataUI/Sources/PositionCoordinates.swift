@@ -8,12 +8,10 @@ package struct PositionCoordinates: View {
     package var label: String? = nil
 
     package var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             if let label { Text(label) }
             ForEach(0..<3,id: \.self) { axis in
-                Text(integral ? "\(["X","Y","Z"][axis]) \(Int(position[axis]))"
-                     : String(format: "%@ %.1f",["X","Y","Z"][axis],position[axis]))
-                    .foregroundStyle(Appearance.axes[axis])
+                AxisValue(axis: axis,value: integral ? String(Int(position[axis])) : String(format: "%.1f",position[axis]))
             }
         }.font(Appearance.note.monospaced()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
     }

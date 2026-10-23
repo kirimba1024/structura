@@ -12,22 +12,20 @@ struct EntityTransformPanel: View {
         let transform = session.entityTransform
         VStack(alignment: .leading,spacing: 4) {
             if transform.pose(in: session) != nil {
-                Text("World position").font(Appearance.note)
                 HStack(spacing: 4) {
                     ForEach(0..<3) { axis in
-                        Text(["X","Y","Z"][axis]).foregroundStyle(Appearance.axes[axis])
-                        TextField("Position",value: coordinate(axis),format: .number.precision(.fractionLength(0...3)))
-                            .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
-                            .hoverHint(["X · East / West","Y · Height","Z · South / North"][axis]+"\nSet this object's position in world blocks. Decimal values place it between block boundaries. Press Return to finish one undoable move.")
+                        TextField("",value: coordinate(axis),format: .number.precision(.fractionLength(0...3)))
+                            .modifier(PixelTextFieldAppearance(axis: axis,title: "Position",detail: "Set this object's position in the active document. Structures use local coordinates; worlds use world coordinates. Decimal values place it between block boundaries. Press Return to finish one undoable move."))
+                            .onSubmit { transform.finishGesture(in: session) }
                     }
                 }
                 if let attachment = transform.attachment(in: session) {
                     VStack(spacing: 4) {
                         ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) },id: \.self) { axis in
                             HStack(spacing: 4) {
-                                Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).frame(width: 14)
-                                Button("−90°") { transform.turn(axis,quarters: -1,in: session) }
-                                Button("+90°") { transform.turn(axis,quarters: 1,in: session) }
+                                Rectangle().fill(Appearance.axes[axis.index]).frame(width: Appearance.grid,height: Appearance.controlHeight-Appearance.grid*2).accessibilityHidden(true)
+                                IconActionButton("rotate.left",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.") { transform.turn(axis,quarters: -1,in: session) }
+                                IconActionButton("rotate.right",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.") { transform.turn(axis,quarters: 1,in: session) }
                             }
                         }
                     }.buttonStyle(PixelButtonStyle(expands: true))
@@ -43,8 +41,8 @@ struct EntityTransformPanel: View {
                 }
                 if transform.supportsPitch(in: session) {
                     HStack(spacing: 4) {
-                        Button("Look at camera",systemImage: "camera") { transform.look(at: session.camera.position,in: session) }
-                        Button("Look at point",systemImage: "scope") {
+                        IconActionButton("camera",title: "Look at camera",detail: "Turn this creature to face the camera. Undo restores its previous facing.") { transform.look(at: session.camera.position,in: session) }
+                        IconActionButton("scope",title: "Look at point",detail: "Choose a block or creature to aim at. Esc cancels the target choice; Undo restores an accepted turn.") {
                             transform.pickingLookTarget = true; session.startSelecting()
                             session.editing?.statusModel.message = "Click a block or creature to look at it · Esc cancels"
                         }

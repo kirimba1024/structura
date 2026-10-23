@@ -1,5 +1,6 @@
 # Предложения
 
+- [Рабочая область по задачам](task-based-workspace.md) — разбор вкладок, панелей, общих операций и двух компоновок; общий редизайн ожидает выбора.
 - [mod-server](mod-server.md)
 - [ground-and-foliage](ground-and-foliage.md)
 - [terrain-brush](terrain-brush.md)

@@ -189,7 +189,7 @@ struct DataWorkspace: View {
                     }
                 case .fields:
                     NBTTreePanel(
-                        text: text, expanded: true, fillsSpace: true, focusPath: context.focusPath, player: context.target == .player,
+                        text: text, expanded: true, fillsSpace: true, showsHeader: false, focusPath: context.focusPath, player: context.target == .player,
                         paths: sections.sections.first { $0.id == section }?.paths, worker: context.target == .player ? players.worker : editing.files
                     )
                     .id(section).frame(height: maximumHeight)
@@ -245,9 +245,9 @@ struct DataWorkspace: View {
                     if inventoryKey == .inventory,
                         let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
                     {
-                        Button("Equipment") {
+                        IconActionButton("tshirt",title: "Equipment",detail: "Open this profile's armor and held item fields. Changes stay in this profile until Save player.") {
                             section = equipment.id; tab.wrappedValue = .fields
-                        }.hoverHint("Edit armor and held items")
+                        }.frame(width: Appearance.controlHeight)
                     }
                     Spacer(minLength: 0)
                 }.font(Appearance.note).frame(height: 28)
@@ -255,9 +255,10 @@ struct DataWorkspace: View {
                     text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
                     acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
                     properties: propertyInput)
-                Button(inventoryKey == .ender ? "Restore Ender chest from backup…" : "Restore inventory from backup…") {
+                IconActionButton("clock.arrow.circlepath",title: inventoryKey == .ender ? "Restore Ender chest from backup" : "Restore inventory from backup",
+                                 detail: "Choose a saved profile, world folder or ZIP with the same DataVersion. Replace these items in this profile's draft; Save player writes them.",enabled: players.selected?.canSave == true) {
                     if let id = context.playerID { session.restorePlayerInventory(id: id, enderChest: inventoryKey == .ender) }
-                }.disabled(players.selected?.canSave != true)
+                }.frame(width: Appearance.controlHeight)
             } else {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
@@ -270,26 +271,22 @@ struct DataWorkspace: View {
     private var actions: some View {
         HStack(spacing: 4) {
             if context.target == .player {
+                IconActionButton("square.and.arrow.down",hint: EditorCommand.save.hint(in: session),
+                                 disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.save.disabledReason(in: session),action: savePlayer).frame(width: Appearance.controlHeight)
                 if embedded, session.individual.context?.id == context.id {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
-                Button("Save player",action: savePlayer).disabled(busy || !EditorCommand.save.enabled(in: session))
-                    .hoverHint("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
             } else {
-                if editing.preview == nil {
-                    Button("Apply changes") { EditorCommand.apply.perform(in: session) }.disabled(busy || !EditorCommand.apply.enabled(in: session))
-                        .hoverHint(EditorCommand.apply.hint(in: session)+(EditorCommand.apply.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
-                    IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)
-                    IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : nil) { reload() }.frame(width: 28)
-                    IconActionButton("trash",title: context.target == .entities ? "Preview removing entities" : "Preview removing block data",
-                                     detail: (context.target == .entities ? "Remove the entities in this data editor. Terrain blocks stay unchanged." : "Remove this block's stored NBT data. The block and its state stay unchanged.")+" Apply accepts the preview; Cancel discards it. Undo restores accepted data.",
-                                     disabledReason: inputUnavailable) { session.previewDataRemoval(context) }.frame(width: 28)
-                } else {
-                    Button("Apply") { EditorCommand.apply.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true,selected: true))
-                        .disabled(busy || !EditorCommand.apply.enabled(in: session)).hoverHint(EditorCommand.apply.hint)
-                    Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
-                        .disabled(busy || !EditorCommand.cancel.enabled(in: session)).hoverHint(EditorCommand.cancel.hint)
-                }
+                let previewing = editing.preview != nil
+                IconActionButton("checkmark",hint: EditorCommand.apply.hint(in: session),
+                                 selected: previewing,disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.apply.disabledReason(in: session)) { EditorCommand.apply.perform(in: session) }.frame(width: Appearance.controlHeight)
+                IconActionButton("xmark",hint: EditorCommand.cancel.hint(in: session),
+                                 disabledReason: busy ? "Wait for the current edit or file operation to finish" : previewing ? EditorCommand.cancel.disabledReason(in: session) : "No preview to cancel") { EditorCommand.cancel.perform(in: session) }.frame(width: Appearance.controlHeight)
+                IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: previewing ? "Apply or cancel the current preview first" : inputUnavailable) { preview() }.frame(width: Appearance.controlHeight)
+                IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : previewing ? "Apply or cancel the current preview first" : nil) { reload() }.frame(width: Appearance.controlHeight)
+                IconActionButton("trash",title: context.target == .entities ? "Preview removing entities" : "Preview removing block data",
+                                 detail: (context.target == .entities ? "Remove the entities in this data editor. Terrain blocks stay unchanged." : "Remove this block's stored NBT data. The block and its state stay unchanged.")+" Apply accepts the preview; Cancel discards it. Undo restores accepted data.",
+                                 disabledReason: previewing ? "Apply or cancel the current preview first" : inputUnavailable) { session.previewDataRemoval(context) }.frame(width: Appearance.controlHeight)
             }
             Spacer(minLength: 0)
         }.font(Appearance.note)

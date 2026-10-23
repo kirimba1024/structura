@@ -38,35 +38,34 @@ struct ObjectSearchPanel: View {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
                     if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
-                    else { TextField("Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
-                    Button(search.running ? "Stop" : "Find") { search.running ? search.cancel() : find() }
-                        .disabled(!search.running && search.kinds.isEmpty)
+                    else { TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
+                    IconActionButton(search.running ? "stop.fill" : "magnifyingglass",title: search.running ? "Stop search" : "Find objects · Return",
+                        detail: search.running ? "Stop reading more data and keep the results found so far, marked as partial." : "Search the selected categories by name, ID or UUID in "+(search.inSelection ? "the selection." : editing.structure == nil ? "the chosen world area." : "this structure."),
+                        disabledReason: !search.running && search.kinds.isEmpty ? "Choose at least one search category." : nil) { search.running ? search.cancel() : find() }
                 }
                 HStack(spacing: 4) {
                     ForEach(ObjectSearchKind.allCases,id: \.self) { kind in
                         let selected = kind == .all ? search.kinds.count == ObjectSearchKind.selectable.count : search.kinds.contains(kind)
-                        Button {
+                        IconActionButton(symbol(kind),title: kind.rawValue,
+                            detail: kind == .players && session.players.world == nil ? "Open a world to search saved player profiles. You can turn off this category here." : "Toggle this category. Other search categories stay selected.",
+                            selected: selected,disabledReason: kind == .players && session.players.world == nil && !selected ? "Open a world to search saved player profiles." : nil) {
                             if kind == .all { search.kinds = selected ? [] : Set(ObjectSearchKind.selectable) }
                             else if selected { search.kinds.remove(kind) }
                             else { search.kinds.insert(kind) }
-                        } label: { Image(systemName: symbol(kind)) }
-                            .buttonStyle(PixelButtonStyle(expands: true,selected: selected)).frame(width: 28)
-                            .accessibilityLabel(kind.rawValue).accessibilityAddTraits(selected ? .isSelected : [])
-                            .disabled(kind == .players && session.players.world == nil && !selected)
-                            .hoverHint(kind.rawValue+"\n"+(kind == .players && session.players.world == nil ? "Open a world to search saved player profiles. You can turn off this category here." : "Toggle this category. Other search categories stay selected."))
+                        }
                     }
                 }
                 if editing.structure == nil {
                     HStack(spacing: 4) {
                         ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
-                            Button(scope.rawValue) { search.scope = scope }
-                                .buttonStyle(PixelButtonStyle(expands: true,selected: search.scope == scope))
-                                .hoverHint(scope == .nearby ? "Nearby\nSearch within 8 chunks of the camera." : "Whole world\nSearch saved chunks in this dimension. Stop keeps the results found so far.")
+                            IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,
+                                detail: scope == .nearby ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
+                                selected: search.scope == scope,disabledReason: search.inSelection ? "Turn off In selection to change the search area." : nil) { search.scope = scope }
                         }
-                    }.disabled(search.inSelection)
+                    }
                 }
                 Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil && !search.inSelection)
-                PanelNote(search.status)
+                PanelNote(search.resultQuery.isEmpty ? (search.inSelection ? "Search in selection" : editing.structure == nil ? "Search "+search.scope.rawValue.lowercased() : "Search this structure") : search.status)
                 if search.kinds.contains(.inventory) {
                     Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil && !search.includesPlayers)
                         .hoverHint("Inventory search\nSearch stored item stacks, nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
@@ -98,22 +97,24 @@ struct ObjectSearchPanel: View {
                 }
             }.frame(height: resultHeight ?? (fillsSpace ? 420 : 160))
             HStack {
-                Button("‹") { search.turnPage(-1) }.disabled(search.page == 0)
+                IconActionButton("chevron.left",title: "Previous results",detail: "Show the previous page of up to 64 matches.",disabledReason: search.page == 0 ? "This is the first page." : nil) { search.turnPage(-1) }
                 let first = search.page*ObjectSearchSession.pageSize
                 Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
-                Button("›") { search.turnPage(1) }.disabled(search.page+1 >= search.pageCount)
+                IconActionButton("chevron.right",title: "Next results",detail: "Show the next page of up to 64 matches.",disabledReason: search.page+1 >= search.pageCount ? "This is the last page." : nil) { search.turnPage(1) }
             }
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
                 if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
                 if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
                 HStack {
-                    Button("Go to") { go(match) }.disabled(search.stale)
-                    Button("Select") {
+                    IconActionButton("location",title: "Go to result",detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",disabledReason: search.stale ? "Search again for current results." : nil) { go(match) }
+                    IconActionButton("cursorarrow",title: "Select result",detail: "Select this object in the active document without changing its data.",
+                        disabledReason: search.stale ? "Search again for current results." : match.playerID != nil ? "Use Inspect result to open this saved player profile." : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil) {
                         let generation = search.generation
                         Task { _ = await session.selectSearchResult(match,editing: editing,generation: generation) }
-                    }.disabled(editing.busy || editing.preview != nil || search.stale || match.playerID != nil)
-                    Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || search.stale)
+                    }
+                    IconActionButton("slider.horizontal.3",title: "Inspect result",detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
+                        disabledReason: search.stale ? "Search again for current results." : editing.busy || editing.fileBusy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil) { inspect(match) }
                 }
             }
         }
@@ -124,7 +125,7 @@ struct ObjectSearchPanel: View {
             HStack(spacing: 4) {
                 Text(match.name).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
-                Text("\(match.block.x), \(match.block.y), \(match.block.z)").font(Appearance.note)
+                PositionCoordinates(position: SIMD3<Double>(Double(match.block.x),Double(match.block.y),Double(match.block.z)),integral: true)
             }
             .padding(.vertical,2).padding(.horizontal,4)
             .background(search.chosen == match ? Appearance.highlight : .clear)

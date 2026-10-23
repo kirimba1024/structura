@@ -8,7 +8,7 @@ import WorldModel
 import SwiftUI
 
 struct ActionBar: View {
-    static let compactWidth: CGFloat = 220
+    static let compactWidth = Appearance.controlHeight*4+Appearance.grid*3
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var session: DocumentSession?
@@ -24,27 +24,19 @@ struct ActionBar: View {
     private var controls: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                if let session,case .player = session.saveOwner {
-                    let primary = EditorCommand.primary(in: session)
-                    let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
-                    commandButton(primary).frame(maxWidth: .infinity)
-                    commandButton(secondary).frame(maxWidth: .infinity)
-                    commandButton(.save).frame(width: 124)
-                } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                commandButton(primary).frame(width: compact || primary == .undo ? 28 : 64)
-                commandButton(.redo).frame(width: 28)
-                commandButton(.apply).frame(width: compact ? 28 : 72)
-                commandButton(.save).frame(maxWidth: .infinity)
-                }
+                commandButton(primary)
+                commandButton(.redo)
+                commandButton(.apply)
+                commandButton(.save)
+                if !compact { Spacer(minLength: 0) }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
             if !compact { HStack(alignment: .top,spacing: 4) {
                 Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
                 .fixedSize(horizontal: false,vertical: true)
                 .frame(maxWidth: .infinity,alignment: .topLeading).hoverHint(status)
                 if let session,editing.objectModel.drafts.isDirty || session.players.hasUnsavedChanges {
-                    Button("Review \(editing.objectModel.drafts.dirtyCount+session.players.dirtyCount)") { session.reviewNBTDrafts() }
-                        .buttonStyle(PixelButtonStyle()).disabled(!session.canReviewChanges)
+                    IconActionButton("doc.text.magnifyingglass",title:"Review \(editing.objectModel.drafts.dirtyCount+session.players.dirtyCount)",detail:"Review pending object and player input before saving. Each draft stays with its original owner.") { session.reviewNBTDrafts() }.disabled(!session.canReviewChanges)
                 } else if let session {
                     ChangedFilesButton(session: session,editing: editing,players: session.players)
                 }
@@ -57,13 +49,11 @@ struct ActionBar: View {
         if let session { reason = command.disabledReason(in: session) }
         else { reason = command.disabledReason(in: editing) }
         let title = session.map { command.title(in: $0) } ?? command.title(in: editing)
-        return Button {
+        let hint = session.map { command.hint(in: $0) } ?? command.hint(in: editing)
+        return IconActionButton(command.symbol,hint: hint,disabledReason: reason) {
             if let session { command.perform(in: session) }
             else { command.perform(in: editing) }
-        } label: {
-            if compact && command != .save || command == .undo || command == .redo { Image(systemName: command.symbol) }
-            else { Text(title).lineLimit(1) }
-        }.disabled(reason != nil).hoverHint((session.map { command.hint(in: $0) } ?? command.hint(in: editing))+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(title)
+        }.accessibilityLabel(title)
     }
 
     private var status: String {
@@ -102,8 +92,7 @@ struct ActionBar: View {
                 HStack {
                     Text("Duplicate").font(Appearance.body)
                     Spacer()
-                    Button("Done") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
-                        .hoverHint("Finish duplication · Esc\nStop placing copies. Previously accepted copies stay in the document and can be undone.")
+                    IconActionButton("checkmark",title:"Done",detail:"Stop repeated placement. Previously accepted copies stay in the document and can be undone.") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
                 }
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
@@ -115,9 +104,9 @@ struct ActionBar: View {
                     Text("To")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         if editing.preview?.placement?.clipboard.isEntityOnly == true {
-                            TextField(axis.rawValue,value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance()).onSubmit { editing.confirmPlacement() }
+                            TextField("",value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
                         } else {
-                            TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).onSubmit { editing.confirmPlacement() }
+                            TextField("",value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position in whole blocks. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
                         }
                     }
                 }.disabled(editing.busy)
@@ -132,9 +121,7 @@ struct ActionBar: View {
                 Picker("Rotation axis",selection: $editing.transformAxis) {
                     ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
                 }.labelsHidden().frame(width: 64).accessibilityLabel("Placement rotation axis")
-                Button("Rotate 90°") { editing.transform(mirror: false) }.disabled(unavailable)
-                    .hoverHint("Rotate placement · R / Shift-R\nTurn the preview around the rotation axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it."
-                        + (unavailable ? "\nUnavailable: "+(editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis") : ""))
+                IconActionButton("rotate.right",title:"Rotate 90°",detail:"Rotate the placement preview by 90 degrees around the chosen axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it.",disabledReason: unavailable ? editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis" : nil) { editing.transform(mirror: false) }
             }
             HStack(spacing: 4) {
                 Picker("Mirror axis",selection: $editing.mirrorAxis) {
@@ -142,8 +129,7 @@ struct ActionBar: View {
                     Text("Z (horizontal)").tag(BlockAxis.z)
                     Text("Y (vertical)").tag(BlockAxis.y)
                 }.labelsHidden().frame(width: 144).accessibilityLabel("Placement mirror axis")
-                Button("Mirror") { editing.transform(mirror: true) }
-                    .hoverHint("Mirror placement\nX or Z reflects horizontally; Y flips top and bottom. The rotation axis is separate. The source stays unchanged until Apply.")
+                IconActionButton("arrow.left.and.right",title:"Mirror",detail:"Mirror the preview around the chosen axis. X/Z reflect horizontally; Y flips top and bottom. The source stays unchanged until placement.") { editing.transform(mirror: true) }
             }
         }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }
@@ -194,7 +180,7 @@ private struct PastePlacementOptions: View {
                     do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
                 })).disabled(editing.preview?.placement?.blocks != true)
                 Spacer(minLength: 0)
-                Button("Options…") { shown = true }
+                IconActionButton("slider.horizontal.3",title:"Options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
                     .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
                 Button { editing.resetPasteOptions() } label: { Image(systemName: "arrow.counterclockwise") }
                     .frame(width: 28).accessibilityLabel("Reset paste options")

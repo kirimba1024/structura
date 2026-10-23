@@ -30,17 +30,15 @@ struct GoToSheet: View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Go to coordinates").font(Appearance.title)
             HStack {
-                ForEach([("X",$x),("Y",$y),("Z",$z)],id: \.0) { label,value in
-                    Text(label)
-                    TextField(label,text: value).modifier(PixelTextFieldAppearance())
+                ForEach(0..<3,id: \.self) { axis in
+                    TextField("",text: [$x,$y,$z][axis]).modifier(PixelTextFieldAppearance(axis: axis,title: "Camera destination",detail: "Move the camera to this block. Terrain around it loads while you look around. World contents stay unchanged."))
                 }
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false,vertical: true) }
-            PanelNote("The camera moves to this block; terrain around it loads while you look around.")
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Go") { go() }.keyboardShortcut(.defaultAction)
+                IconActionButton("xmark",title:"Cancel",detail:"Close the destination form and keep the current camera and document.") { dismiss() }.keyboardShortcut(.cancelAction)
+                IconActionButton("location",title:"Go",detail:"Move the camera to the entered destination. This does not move or edit world objects.") { go() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20).frame(width: 400).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
@@ -112,7 +110,7 @@ struct ControlsSheet: View {
             PanelNote("Keys follow their position on the keyboard, so they also work with other input languages.")
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                IconActionButton("xmark",title:"Done",detail:"Close the controls reference and return to the editor. Data stays unchanged.") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20).frame(width: 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

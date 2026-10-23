@@ -1,4 +1,5 @@
 import Editing
+import DataUI
 import PixelUI
 import Voxel
 import Meshing
@@ -24,8 +25,8 @@ struct CrashReportPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             VStack(spacing: 4) {
-                Button("Open report…") { open() }
-                Button(running ? "Stop" : "Find locations") { running ? stop() : parse() }
+                IconActionButton("folder",title:"Open report…",detail:"Choose a Minecraft crash report to inspect. Reading it does not change world files.") { open() }
+                IconActionButton(running ? "stop.fill" : "magnifyingglass",title: running ? "Stop report search" : "Find report locations",detail: "Read coordinate clues from the crash report. This does not change the current world.") { running ? stop() : parse() }
             }.buttonStyle(PixelButtonStyle(expands: true))
             Toggle("Use current dimension when unspecified",isOn: $useCurrentDimension)
                 .fixedSize(horizontal: false,vertical: true)
@@ -33,13 +34,16 @@ struct CrashReportPanel: View {
             PanelNote(status)
             ForEach(hints) { hint in
                 VStack(alignment: .leading,spacing: 4) {
-                    Text("\(hint.position.x), \(hint.position.y), \(hint.position.z) · \(hint.dimension ?? "Dimension unspecified")").font(Appearance.body)
+                    HStack(spacing: Appearance.grid*2) {
+                        PositionCoordinates(position: hint.position.vector,integral: true)
+                        Text(hint.dimension ?? "Dimension unspecified").font(Appearance.note)
+                    }
                     if let identity = hint.identity { Text(identity).textSelection(.enabled) }
                     if let uuid = hint.uuid { Text(uuid.uuidString).font(Appearance.note).textSelection(.enabled) }
                     Text(hint.excerpt).font(.system(size: 11,design: .monospaced)).textSelection(.enabled)
                     HStack {
-                        Button("Go to") { session.goToObject(hint.position.vector+0.5) }.disabled(!available(hint))
-                        Button("Inspect current object") { inspect(hint) }.disabled(!available(hint) || editing.busy || editing.fileBusy || editing.preview != nil)
+                        IconActionButton("location",title:"Go to",detail:"Move the camera to this reported position. The current world contents stay unchanged.") { session.goToObject(hint.position.vector+0.5) }.disabled(!available(hint))
+                        IconActionButton("magnifyingglass",title:"Inspect current object",detail:"Inspect the currently saved object at this reported position. Reading the report does not apply changes.") { inspect(hint) }.disabled(!available(hint) || editing.busy || editing.fileBusy || editing.preview != nil)
                     }
                 }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.input)
             }

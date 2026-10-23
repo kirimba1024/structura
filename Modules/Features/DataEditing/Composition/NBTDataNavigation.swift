@@ -26,9 +26,9 @@ struct NBTDataNavigation: View {
             if tab == .fields {
                 HStack(spacing: 8) {
                     Picker("Section",selection: $section) {
-                        Text("All fields").tag("")
+                        Text("All").tag("")
                         ForEach(sections) { section in Text(section.title).tag(section.id) }
-                    }.labelsHidden().frame(maxWidth: 280)
+                    }.labelsHidden().frame(maxWidth: 280).hoverHint("Field section\nChoose which stored fields to show. All includes unknown and mod data in this same object.")
                     Spacer(minLength: 0)
                 }.frame(height: 28)
             }

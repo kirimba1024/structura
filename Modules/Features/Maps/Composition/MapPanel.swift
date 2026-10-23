@@ -14,9 +14,7 @@ struct MapPanel: View {
             MapCanvas(session: session,frame: session.maps.frame,image: session.maps.image,projection: .top,labelExclusions: [expandFrame])
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
-                    Button { session.toggleMap() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-                        .accessibilityLabel("Expand map").hoverHint("Expand map · M").padding(4)
+                    IconActionButton("arrow.up.left.and.arrow.down.right",title: "Expand map · M",detail: "Open this document's map with its view and zoom. M or Esc returns to the scene.") { session.toggleMap() }.padding(4)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("minimap")) } action: { expandFrame = $0 }
                 }
                 .coordinateSpace(name: "minimap")
@@ -60,11 +58,12 @@ struct MapWorkspace: View {
     @ViewBuilder private var planeControls: some View {
         if session.maps.mode == .slice || session.maps.mode == .projection {
             PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: [MapProjection.top,.north,.south,.east,.west],label: { $0.title }).frame(width: 156)
-            Button("−") { session.maps.setPlane(session.maps.effectivePlane-1) }.frame(width: 28)
-            TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never)).frame(width: 64)
-            Button("+") { session.maps.setPlane(session.maps.effectivePlane+1) }.frame(width: 28)
-            Button("Follow") { session.maps.setPlane(nil) }.disabled(session.maps.slice == nil)
-                .hoverHint("Follow the camera coordinate. Side projections start there; Slice shows only that plane.")
+            IconActionButton("minus",title: "Previous plane",detail: "Decrease the coordinate by one block in the current projection.") { session.maps.setPlane(session.maps.effectivePlane-1) }
+            TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never))
+                .modifier(PixelTextFieldAppearance(axis: session.maps.projection.depthAxis,title: "Map plane",detail: "Set the block coordinate of this projection. Follow camera returns to the camera's coordinate.")).frame(width: 80)
+            IconActionButton("plus",title: "Next plane",detail: "Increase the coordinate by one block in the current projection.") { session.maps.setPlane(session.maps.effectivePlane+1) }
+            IconActionButton("location.fill",title: "Follow camera",detail: "Follow the camera coordinate. Side projections start there; Slice shows only that plane.",selected: session.maps.slice == nil,
+                disabledReason: session.maps.slice == nil ? "The plane already follows the camera." : nil) { session.maps.setPlane(nil) }
         }
     }
 
@@ -79,8 +78,8 @@ struct MapWorkspace: View {
                 .disabled(session.maps.projection.depthAxis != 1).hoverHint("Height contours every 8 blocks")
         }
         if session.maps.mode == .isometric {
-            Button("Rotate left") { session.maps.isometricTurn = (session.maps.isometricTurn+3)%4 }
-            Button("Rotate right") { session.maps.isometricTurn = (session.maps.isometricTurn+1)%4 }
+            IconActionButton("rotate.left",title: "Rotate map left",detail: "Turn the isometric map 90 degrees left. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+3)%4 }
+            IconActionButton("rotate.right",title: "Rotate map right",detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+1)%4 }
         }
         Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(.checkbox).font(Appearance.note)
         if session.maps.mode != .isometric {
@@ -122,21 +121,20 @@ struct MapWorkspace: View {
         HStack(spacing: 4) {
             IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
-                Button(mode == .surface ? "Top view" : mode.title) { session.maps.chooseMode(mode) }
-                    .buttonStyle(PixelButtonStyle(selected: session.maps.mode == mode))
-                    .hoverHint((mode == .surface ? "Top view" : mode.title)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
+                IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
+                    title: mode == .surface ? "Top view" : mode.title,
+                    detail: mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it.",
+                    selected: session.maps.mode == mode) { session.maps.chooseMode(mode) }
             }
         }.fixedSize()
     }
 
     private var navigation: some View {
         HStack(spacing: 4) {
-            Button("−") { session.maps.zoom(0.5) }.frame(width: 28)
-            Button("+") { session.maps.zoom(2) }.frame(width: 28)
-            Button("Go to camera") { session.maps.centerOnCamera() }.frame(width: 132)
-                .hoverHint("Move the map to the camera without changing zoom")
-            Button("Fit local") { session.maps.fitWorld() }.frame(width: 104)
-                .disabled(session.maps.contents[session.maps.projection]?.frame == nil).hoverHint("Show the current 32-chunk radius")
+            IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show twice as much map without moving the camera.") { session.maps.zoom(0.5) }
+            IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show the map at twice the scale without moving the camera.") { session.maps.zoom(2) }
+            IconActionButton("camera",title: "Center map on camera",detail: "Move the map to the camera without changing zoom or document data.") { session.maps.centerOnCamera() }
+            IconActionButton("viewfinder",title: "Fit local map",detail: "Show the current 32-chunk radius.",disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil) { session.maps.fitWorld() }
         }.fixedSize()
     }
 

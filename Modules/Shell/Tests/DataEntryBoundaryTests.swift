@@ -7,11 +7,81 @@ import Formats
 import PixelUI
 import SwiftUI
 import TestSupport
+import WorldFiles
 import WorldModel
 import XCTest
 @testable import Shell
 
 @MainActor final class DataEntryBoundaryTests: XCTestCase {
+    func testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.dataEditor)
+        editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .long(123)))
+        var initial: [String:CGRect] = [:]
+        for phase in 0..<3 {
+            if phase == 1 { editing.proposeNBT(); await editing.waitForDataChange(); XCTAssertNotNil(editing.preview) }
+            if phase == 2 { EditorCommand.cancel.perform(in: session); await editing.waitForAction(); XCTAssertNil(editing.preview) }
+            let host = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "data-actions-fixed-\(phase)")
+            var frames: [String:CGRect] = [:]
+            for hint in hints(in: host) {
+                let help = hint.accessibilityHelp() ?? "",title = String(help.split(separator: "\n").first ?? "")
+                let key = title.hasPrefix("Apply") ? "Apply" : title
+                guard ["Apply","Cancel preview · Esc","Preview changes","Reload document values","Preview removing block data"].contains(key) else { continue }
+                XCTAssertTrue(help.contains("\n"))
+                let frame = hint.convert(hint.bounds,to: host)
+                XCTAssertTrue(host.bounds.contains(frame),key)
+                XCTAssertEqual(frame.width,Appearance.controlHeight,accuracy: 0.5,key)
+                XCTAssertEqual(frame.height,Appearance.controlHeight,accuracy: 0.5,key)
+                frames[key] = frame
+            }
+            XCTAssertEqual(frames.count,5)
+            if phase == 0 { initial = frames } else { XCTAssertEqual(frames,initial) }
+        }
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
+    func testPlayerListRoutesToTheSharedFormWithPendingSlotAndSeparateSave() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let profile = try PlayerSaveScenario(nested: false); defer { profile.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.players.world = profile.world
+        await session.players.reload(); await session.players.choose(profile.player.id)
+        let inventory = try XCTUnwrap(session.players.inventoryInput(for: profile.player.id))
+        let input = inventory.editor(key: "Inventory",path: [],dataVersion: 3955)
+        let entries = Dictionary(uniqueKeysWithValues: try InventoryEditing.items(profile.player.player,key: "Inventory").map { ($0["Slot"]!.integer!,$0) })
+        input.choose(3,entries: entries); input.item = "minecraft:diamond"; input.countText = "bad"
+        session.sheet = .players
+        let list = try await layout(PlayersPanel(session: session,players: session.players),size: CGSize(width: 600,height: 560),name: "players-shared-entry-icons")
+        for title in ["Player properties","Player inventory","Go to player","Save player","Reload players","Discard drafts and reload","Close players · Esc"] { try assertAction(title,in: list) }
+        let move = try await layout(PlayerSupportPanel(session: session,players: session.players,id: profile.player.id).controls.padding(8).frame(width: 304,height: 160).background(Appearance.paper),size: CGSize(width: 304,height: 160),name: "player-move-compact-popover")
+        for title in ["Use camera","Use last death","Apply move"] { try assertAction(title,in: move) }
+        session.openPlayerDataEditor(tab: .inventory)
+        XCTAssertNil(session.sheet); XCTAssertEqual(session.dataEditor?.playerID,profile.player.id)
+        XCTAssertEqual(session.dataEditor?.tab,.inventory)
+        XCTAssertTrue(session.players.inventoryInput(for: profile.player.id) === inventory)
+        XCTAssertEqual(input.selected,3); XCTAssertEqual(input.countText,"bad")
+        XCTAssertEqual(session.saveOwner,.player(profile.player.id))
+        EditorCommand.save.perform(in: session); await session.waitForDataAcceptance()
+        XCTAssertEqual(input.countText,"bad"); XCTAssertEqual(try Data(contentsOf: profile.file),profile.original)
+        input.countText = "12"
+        EditorCommand.save.perform(in: session); await session.waitForDataAcceptance()
+        let saved = try XCTUnwrap(PlayerStorage.list(profile.world).first)
+        XCTAssertEqual(saved.player["Inventory"]?.items.first?["id"],.string("minecraft:diamond"))
+        XCTAssertEqual(saved.player["Inventory"]?.items.first?["count"],.int(12))
+        XCTAssertEqual(saved.player["CustomPlayer"],.long(42))
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     func testInformationAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)

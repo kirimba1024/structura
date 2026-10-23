@@ -35,7 +35,7 @@ package struct ResourceBrowser: View {
                 HStack {
                 Text(browser.title).font(Appearance.body)
                 Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark") }.frame(width: 28).buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction).hoverHint("Close").accessibilityLabel("Close")
+                IconActionButton("xmark",title: "Close resources · Esc",detail: "Close this resource browser without choosing a different resource.") { dismiss() }.keyboardShortcut(.cancelAction)
             } }
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
@@ -45,7 +45,7 @@ package struct ResourceBrowser: View {
             }.font(Appearance.note).frame(height: 20)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
-                    Button("All") { browser.category = nil }.buttonStyle(PixelButtonStyle(selected: browser.category == nil))
+                    IconActionButton("square.grid.2x2",title: "All categories",detail: "Show every category in the current catalog. The selected material and document stay unchanged.",selected: browser.category == nil) { browser.category = nil }
                     ForEach(browser.content?.categories ?? []) { category in
                         Button { browser.category = category.id } label: {
                             if let image = browser.groupImages[category.id] {
@@ -87,19 +87,11 @@ package struct ResourceBrowser: View {
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) {
-                    Button {
-                        browser.turnPage(-1)
-                    } label: {
-                        Image(systemName: "chevron.left")
-                    }
-                    .disabled(!browser.isCurrent || browser.page == 0).hoverHint("Previous page").accessibilityLabel("Previous page")
+                    IconActionButton("chevron.left",title: "Previous page",detail: "Show the previous page of resources in this category and search.",
+                        disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page == 0 ? "This is the first page." : nil) { browser.turnPage(-1) }
                     Text("\(browser.content?.total ?? 0) · \((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)").lineLimit(1)
-                    Button {
-                        browser.turnPage(1)
-                    } label: {
-                        Image(systemName: "chevron.right")
-                    }
-                    .disabled(!browser.isCurrent || browser.page + 1 >= (browser.content?.count ?? 1)).hoverHint("Next page").accessibilityLabel("Next page")
+                    IconActionButton("chevron.right",title: "Next page",detail: "Show the next page of resources in this category and search.",
+                        disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page + 1 >= (browser.content?.count ?? 1) ? "This is the last page." : nil) { browser.turnPage(1) }
                 }.buttonStyle(PixelButtonStyle())
             }.frame(height: 34)
         }.padding(embedded ? 8 : 12)

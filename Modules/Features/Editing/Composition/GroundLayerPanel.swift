@@ -10,10 +10,9 @@ struct GroundLayerPanel: View {
         DisclosureGroup("Material layers…") {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
-                    Text("Y")
-                    TextField("Minimum",value: $editing[dynamicMember: \.groundModel.layerMinimum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
-                    Text("to")
-                    TextField("Maximum",value: $editing[dynamicMember: \.groundModel.layerMaximum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                    TextField("",value: $editing[dynamicMember: \.groundModel.layerMinimum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: 1,title: "Minimum height",detail: "Lower end of the material layer in source coordinates; a virtual copy without an origin uses local height."))
+                    Image(systemName: "arrow.right").accessibilityHidden(true)
+                    TextField("",value: $editing[dynamicMember: \.groundModel.layerMaximum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: 1,title: "Maximum height",detail: "Upper end of the material layer in source coordinates; a virtual copy without an origin uses local height."))
                 }
                 MaterialChoices(title: "Materials to change",expression: $editing[dynamicMember: \.groundModel.layerFilter],materials: editing.exportMaterials)
                 HStack {
@@ -21,8 +20,8 @@ struct GroundLayerPanel: View {
                     ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement],materials: editing.exportMaterials,kind: "block")
                 }
                 HStack {
-                    Button("Replace layer") { editing.changeGroundLayer(erase: false) }
-                    Button("Erase layer") { editing.changeGroundLayer(erase: true) }
+                    IconActionButton("arrow.triangle.2.circlepath",title:"Replace layer",detail:"Replace matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: false) }
+                    IconActionButton("eraser",title:"Erase layer",detail:"Erase matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: true) }
                 }.buttonStyle(PixelButtonStyle(expands: true))
                     .hoverHint("Material layers\nChange matching materials inside the selection and Y range, keeping blocks with data and entity positions. Use source coordinates; a virtual copy without an origin uses local Y.")
             }

@@ -6,7 +6,7 @@ import WorldModel
 import SwiftUI
 
 struct SelectionBoundsPanel: View {
-    static let height = Appearance.controlHeight*4+12
+    static let height = Appearance.controlHeight*3+Appearance.grid*2
     @Bindable var editing: EditingSession
     @State private var second = false
     @State private var step = 1
@@ -27,10 +27,8 @@ struct SelectionBoundsPanel: View {
                     Button(corner ? "B" : "A") { editing.selectionModel.pickingCorner = corner; pick?() }
                         .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
-                        Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).font(Appearance.note)
-                        TextField(axis.rawValue,value: coordinate(axis,corner: corner),formatter: Formatter.blockCoordinate)
-                            .modifier(PixelTextFieldAppearance()).font(Appearance.note.monospaced())
-                            .accessibilityLabel("Corner \(corner ? "B" : "A") \(axis.rawValue)")
+                        TextField("",value: coordinate(axis,corner: corner),formatter: Formatter.blockCoordinate)
+                            .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Corner \(corner ? "B" : "A")",detail: "Set the selection boundary in whole blocks. This changes the selection, not its contents.")).font(Appearance.note.monospaced())
                     }
                 }
             }
@@ -47,18 +45,21 @@ struct SelectionBoundsPanel: View {
                 }
                 Spacer(minLength: 4)
                 Text("Step").font(Appearance.note)
-                TextField("Step",value: $step,formatter: Formatter.blockCoordinate)
+                TextField("",value: $step,formatter: Formatter.blockCoordinate)
                     .modifier(PixelTextFieldAppearance()).frame(width: 64)
+                    .accessibilityLabel("Selection step").hoverHint("Selection step\nSet how many whole blocks the corner adjustment buttons move the selection boundary.")
                     .onChange(of: step) { _,value in step = min(1_000_000,max(1,value)) }
             }
-            ForEach(BlockAxis.allCases,id: \.self) { axis in
-                HStack(spacing: 4) {
-                    Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).frame(width: 20)
-                    Button("−") { editing.shiftCorner(second: second,axis: axis,by: -step) }.frame(width: 32)
-                    TextField("Coordinate",value: coordinate(axis),formatter: Formatter.blockCoordinate)
-                        .modifier(PixelTextFieldAppearance()).font(Appearance.note.monospaced())
-                        .accessibilityLabel("Corner \(second ? "B" : "A") \(axis.rawValue)")
-                    Button("+") { editing.shiftCorner(second: second,axis: axis,by: step) }.frame(width: 32)
+            HStack(spacing: Appearance.grid) {
+                ForEach(BlockAxis.allCases,id: \.self) { axis in
+                    VStack(spacing: Appearance.grid) {
+                        TextField("",value: coordinate(axis),formatter: Formatter.blockCoordinate)
+                            .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Corner \(second ? "B" : "A")",detail: "Set the selection boundary in whole blocks. This changes the selection, not its contents.")).font(Appearance.note.monospaced())
+                        HStack(spacing: Appearance.grid) {
+                            IconActionButton("minus",title: "Decrease "+axis.rawValue,detail: "Move the selected corner by −\(step) blocks along "+axis.rawValue+". The selected blocks stay unchanged.") { editing.shiftCorner(second: second,axis: axis,by: -step) }
+                            IconActionButton("plus",title: "Increase "+axis.rawValue,detail: "Move the selected corner by \(step) blocks along "+axis.rawValue+". The selected blocks stay unchanged.") { editing.shiftCorner(second: second,axis: axis,by: step) }
+                        }
+                    }
                 }
             }
         }.frame(height: Self.height).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)

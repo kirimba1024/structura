@@ -100,12 +100,17 @@ struct WorkspaceDraftMenu: View {
                 Button("Close draft") { Task { if workshop.editor === editor { await workshop.close() } } }
             }
         } label: {
-            if pending.isEmpty { Image(systemName: "cube.box") }
-            else { Text("Drafts \(pending.count)").font(Appearance.note).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8) }
+            Image(systemName: "cube.box").frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+                .overlay(alignment: .topTrailing) {
+                    if !pending.isEmpty {
+                        Text(pending.count > 99 ? "99+" : String(pending.count)).font(.system(size: 9,weight: .semibold)).monospacedDigit()
+                            .foregroundStyle(Appearance.paper).padding(1).background(Appearance.accent)
+                    }
+                }
         }.foregroundStyle(workshop.active || !pending.isEmpty ? Appearance.accent : Appearance.ink)
-            .menuStyle(.borderlessButton).frame(width: pending.isEmpty ? 28 : 76)
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
             .disabled(workshop.busy || pending.isEmpty && workshop.editor == nil)
-            .hoverHint(pending.isEmpty ? "Structure draft\nReturn, edit the copy or place it in the destination." : "Pending changes\n"+pending.map { $0.title+" · "+$0.detail }.joined(separator: "\n"))
+            .hoverHint(pending.isEmpty ? "Structure draft\nReturn, edit the copy or place it in the destination." : "Pending changes\nOpen an owner to review its changes without applying or saving them.\n"+pending.map { $0.title+" · "+$0.detail }.joined(separator: "\n"))
             .accessibilityLabel(pending.isEmpty ? "Structure draft" : "Pending changes · \(pending.count)")
     }
 }

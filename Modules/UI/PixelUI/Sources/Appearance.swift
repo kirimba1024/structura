@@ -53,13 +53,14 @@ package struct PanelHelp: View {
 package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
+    private let horizontalPadding: CGFloat
     @Environment(\.isEnabled) private var enabled
     @State private var hovered = false
 
     package func makeBody(configuration: Configuration) -> some View {
         let color = enabled ? Appearance.ink : Appearance.secondaryInk
         configuration.label.foregroundStyle(color).textRenderer(PixelTextRenderer(color: color))
-            .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,8)
+            .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,horizontalPadding)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
             .background(enabled && configuration.isPressed ? Appearance.pressed : selected ? Appearance.highlight : enabled && hovered ? Appearance.hover : Appearance.paper)
             .overlay(alignment: .top) { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) }
@@ -67,19 +68,54 @@ package struct PixelButtonStyle: ButtonStyle {
             .border(selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed,width: 1)
             .onHover { hovered = $0 }
     }
-    package init(expands: Bool = false, selected: Bool = false) {
+    package init(expands: Bool = false, selected: Bool = false,horizontalPadding: CGFloat = 8) {
         self.expands = expands
         self.selected = selected
+        self.horizontalPadding = horizontalPadding
     }
 }
 
 package struct PixelTextFieldAppearance: ViewModifier {
-    package init() {}
+    private let axis: Int?
+    private let title: String
+    private let detail: String
+
+    package init(axis: Int? = nil,title: String = "Coordinate",detail: String = "") {
+        self.axis = axis; self.title = title; self.detail = detail
+    }
 
     package func body(content: Content) -> some View {
-        content.textFieldStyle(.plain).padding(.horizontal,4)
+        let field = content.textFieldStyle(.plain).padding(.leading,axis == nil ? 4 : 12).padding(.trailing,4)
             .frame(height: Appearance.controlHeight)
             .background(Appearance.input).border(Appearance.muted,width: 1)
+            .overlay(alignment: .leading) {
+                if let axis { Rectangle().fill(Appearance.axes[axis]).frame(width: Appearance.grid).padding(.vertical,Appearance.grid).padding(.leading,Appearance.grid).allowsHitTesting(false) }
+            }
+        if let axis {
+            field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
+                .hoverHint(title+" · "+AxisPresentation.names[axis]+"\n"+AxisPresentation.directions[axis]+(detail.isEmpty ? "" : "\n"+detail))
+        } else { field }
+    }
+}
+
+package enum AxisPresentation {
+    package static let names = ["X","Y","Z"]
+    package static let directions = ["East / West", "Height · Up / Down", "South / North"]
+}
+
+package struct AxisValue: View {
+    package let axis: Int
+    package let value: String
+
+    package init(axis: Int,value: String) { self.axis = axis; self.value = value }
+
+    package var body: some View {
+        HStack(spacing: Appearance.grid) {
+            Rectangle().fill(Appearance.axes[axis]).frame(width: 3,height: 12)
+            Text(value).foregroundStyle(Appearance.ink)
+        }.fixedSize().accessibilityElement(children: .ignore)
+            .accessibilityLabel(AxisPresentation.names[axis]+" "+value)
+            .hoverHint(AxisPresentation.names[axis]+" · "+AxisPresentation.directions[axis]+"\n"+value)
     }
 }
 

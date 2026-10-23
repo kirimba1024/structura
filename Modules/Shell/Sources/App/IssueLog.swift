@@ -159,16 +159,13 @@ struct Issue: Identifiable, Sendable {
 
 struct IssuesButton: View {
     @ObservedObject var log: IssueLog
-    var compact = false
     let open: () -> Void
 
     var body: some View {
         Button(action: open) {
-            if compact {
-                HStack(spacing: 2) { Image(systemName: "exclamationmark.triangle"); if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(Appearance.note) } }
-            } else { Text("Issues \(log.issues.count)") }
-        }.disabled(log.issues.isEmpty).frame(width: compact ? 48 : 104)
-            .hoverHint("Issues · \(log.issues.count) · Read or copy recent problems").accessibilityLabel("Issues, \(log.issues.count)")
+            HStack(spacing: 2) { Image(systemName: "exclamationmark.triangle"); if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(Appearance.note) } }
+        }.disabled(log.issues.isEmpty).frame(width: 48)
+            .hoverHint("Issues · \(log.issues.count)\nRead or copy recent problems, including their affected files and locations.").accessibilityLabel("Issues, \(log.issues.count)")
     }
 }
 
@@ -184,8 +181,8 @@ struct IssuesSheet: View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Issues").font(Appearance.title)
             if recordCount > 0 { HStack {
-                Button("Recent issues") { recordsShown = false }.buttonStyle(PixelButtonStyle(selected: !recordsShown))
-                Button("Unreadable records · \(recordCount)") { recordsShown = true }.buttonStyle(PixelButtonStyle(selected: recordsShown))
+                IconActionButton("list.bullet",title: "Recent issues",detail: "Show recent errors and recovery details for this session.",selected: !recordsShown) { recordsShown = false }
+                IconActionButton("exclamationmark.triangle",title: "Unreadable records · \(recordCount)",detail: "Review preserved raw records that could not be decoded. Reading them does not change world files.",selected: recordsShown) { recordsShown = true }
                     .hoverHint("Unreadable saved records\nThese records are kept unchanged because their contents could not be interpreted safely. Inspect them only when you need to diagnose that area; normal editing can continue.")
             } }
             if recordsShown,let editing {
@@ -199,11 +196,10 @@ struct IssuesSheet: View {
             .frame(height: 220).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
             }
             HStack {
-                Button("Copy details") { log.copyDetails() }.disabled(log.issues.isEmpty)
+                IconActionButton("doc.on.doc",title:"Copy details",detail:"Copy the visible issue details for inspection or sharing. The issue list and document stay unchanged.") { log.copyDetails() }.disabled(log.issues.isEmpty)
                 Spacer()
-                Button("Clear list") { log.clear(); dismiss() }.disabled(log.issues.isEmpty)
-                    .hoverHint("Clear issue list\nDismiss the listed messages. Saved data and unreadable records are kept unchanged.")
-                Button("Close") { dismiss() }.keyboardShortcut(.defaultAction)
+                IconActionButton("trash",title:"Clear list",detail:"Clear this session's issue list and close it. World contents and quarantined records stay unchanged.") { log.clear(); dismiss() }.disabled(log.issues.isEmpty)
+                IconActionButton("xmark",title:"Close",detail:"Close Issues and return to the editor. The recorded issues remain available.") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20).frame(width: recordsShown ? 760 : 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

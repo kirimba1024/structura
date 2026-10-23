@@ -29,10 +29,8 @@ struct PointerTools: View {
                         ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
                     }
                     HStack(spacing: 4) {
-                        Button("Place") { editing.brushModel.placeBlocks = true }
-                            .buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
-                        Button("Replace") { editing.brushModel.placeBlocks = false }
-                            .buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
+                        IconActionButton("plus",title: "Place blocks",detail: "Add blocks against the pointed face. Empty structures start on the build plane. Each completed stroke is one Undo.",selected: editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = true }
+                        IconActionButton("arrow.triangle.2.circlepath",title: "Replace pointed blocks",detail: "Paint existing blocks under the pointer. Each completed stroke is one Undo.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
                         PanelHelp("Place adds blocks against the face under the pointer. Replace paints the pointed blocks. In an empty structure, both start on the build plane. One completed stroke is one Undo.")
                     }.disabled(editing.brushModel.strokeActive)
                     if let bounds = editing.editingBounds {
@@ -67,7 +65,7 @@ struct PointerTools: View {
                 }
             }.disabled(editing.busy || editing.preview != nil) }
             if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
-                Button("Select whole structure") { editing.selectDocument() }.disabled(editing.busy)
+                IconActionButton("square.dashed",title: "Select whole structure",detail: "Select all structure contents without changing blocks or entities.",enabled: !editing.busy) { editing.selectDocument() }
             }
         }
     }
@@ -98,22 +96,16 @@ struct PointerTools: View {
     var buttons: some View {
         HStack(spacing: 4) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
-                    Button {
+                    IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",title: tool.rawValue,
+                        detail: tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
+                        selected: session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)) {
                         if let session { session.choosePointerTool(tool) }
                         else { editing.choosePointerTool(tool) }
-                    } label: {
-                        Text(tool.rawValue).font(Appearance.note).lineLimit(1)
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(session?.selectedPointerTool == tool ? .isSelected : [])
-                    .hoverHint(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
-                        PixelButtonStyle(
-                            expands: true, selected: session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)))
                 }
                 if let session {
-                    Button("Search") { session.openSearch() }.font(Appearance.note).lineLimit(1)
-                        .buttonStyle(PixelButtonStyle(expands: true, selected: session.editorMode == .search))
+                    IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
-                        .disabled(!WorkspaceCommand.findObjects.enabled(in: session))
-                        .hoverHint(WorkspaceCommand.findObjects.hint + (WorkspaceCommand.findObjects.disabledReason(in: session).map { "\nUnavailable: " + $0 } ?? ""))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(session.map { !$0.canChangeEditorMode } ?? (editing.busy || editing.preview != nil))
     }

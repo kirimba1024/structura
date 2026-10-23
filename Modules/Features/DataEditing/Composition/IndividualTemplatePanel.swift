@@ -26,24 +26,22 @@ struct IndividualTemplatePanel: View {
                         if draft.value.kind == .item {
                             HStack(spacing: 8) {
                                 Text("Quantity (1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount))").hoverHint("NBT › Item › count / Count")
-                                TextField("Count", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).onSubmit {
+                                TextField("", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).accessibilityLabel("Quantity").hoverHint("Quantity\nSet the number of items in this template. Update preview validates it; Place adds the stack to the destination document.").onSubmit {
                                     individual.refresh(in: session)
                                 }
-                                Button("Update") { individual.refresh(in: session) }.accessibilityLabel("Update quantity")
-                                    .hoverHint("Update quantity\nValidate this amount and refresh the template preview. Place adds the stack to the destination document.")
+                                IconActionButton("checkmark",title: "Update quantity",detail: "Validate this amount and refresh the template preview. Place adds the stack to the destination document.") { individual.refresh(in: session) }.frame(width: Appearance.controlHeight)
                                 Spacer(minLength: 0)
                             }
                         }
                         if draft.value.text.isEmpty {
-                            PanelNote("This block has no stored NBT data. Block states are beside the preview.")
-                            Button("Add block data") { individual.addBlockData(in: session) }
-                                .hoverHint("Add block data\nCreate an NBT draft for this block template. It stays in the template until a copy is placed.")
+                            PanelNote("No block data")
+                            IconActionButton("plus",title: "Add block data",detail: "Create an NBT draft for this block template. It stays in the template until a copy is placed.") { individual.addBlockData(in: session) }.frame(width: Appearance.controlHeight)
                             Spacer(minLength: 0)
                         } else if tab == .properties {
                             NBTPropertiesPanel(text: $draft.value.text, input: draft.properties, dataVersion: draft.value.dataVersion)
                         } else {
                             NBTTreePanel(
-                                text: $draft.value.text, expanded: true, fillsSpace: true, paths: sections.sections.first { $0.id == section }?.paths,
+                                text: $draft.value.text, expanded: true, fillsSpace: true, showsHeader: false, paths: sections.sections.first { $0.id == section }?.paths,
                                 worker: editing.files
                             ).id(section)
                         }

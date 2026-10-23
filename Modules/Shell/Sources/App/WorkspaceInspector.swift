@@ -33,9 +33,9 @@ struct WorkspaceInspector: View {
                 ApplyModeToggle(editing: editing)
                 Spacer(minLength: 0)
                 if session.canOrbitScene {
-                    Button("Fit") { session.frameSelection() }.hoverHint("Frame selection · F\nFind a clear view of the selected object without moving it.")
-                    Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out").hoverHint("Zoom out\nMove the camera farther from the object; its size stays unchanged.")
-                    Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in").hoverHint("Zoom in\nMove the camera closer to inspect the object.")
+                    IconActionButton("viewfinder",title:"Fit",detail:"Frame the selected object without changing its position or contents. Shortcut: F.") { session.frameSelection() }
+                    IconActionButton("minus.magnifyingglass",title:"−",detail:"Move the camera farther from the structure. Data stays unchanged.") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
+                    IconActionButton("plus.magnifyingglass",title:"+",detail:"Move the camera closer to the structure. Data stays unchanged.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
                 }
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
                     Button { session.openDataEditor(entities: true,tab: .inventory) } label: { Image(systemName: "tshirt") }
@@ -66,7 +66,7 @@ struct WorkspaceInspector: View {
                             placementError
                         }
                         if let region = editing.selectionModel.region,let a = region.selected.a {
-                            Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }.font(Appearance.note)
+                            IconActionButton("arrow.uturn.backward",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
                         }
                         if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement
@@ -82,7 +82,7 @@ struct WorkspaceInspector: View {
                             SelectionActions(editing: editing,session: session)
                             inspectorContent
                         } else {
-                            if editing.structure != nil { Button("Select whole structure") { editing.selectDocument() } }
+                            if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() } }
                             ClipboardPanel(editing: editing,session: session)
                             if session.cursorMode,!session.inspection.name.isEmpty {
                                 CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
@@ -193,10 +193,8 @@ struct WorkspaceInspector: View {
                         previewActions
                     } else if session.paletteTab == .blocks,!editing.isStamping {
                         if !editing.usesTerrainBrush {
-                            Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
-                                .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
-                            Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
-                                .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                            IconActionButton("plus",title: "Place blocks",detail: "Add blocks against the pointed face, building outward from the existing surface.",selected: editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = true }
+                            IconActionButton("arrow.triangle.2.circlepath",title: "Replace blocks",detail: "Change the blocks under the pointer without adding a layer in front of the surface.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
                         }
                         Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
                             .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
@@ -217,11 +215,8 @@ struct WorkspaceInspector: View {
 
     private var previewActions: some View {
         HStack(spacing: 4) {
-            Button("Apply") { EditorCommand.apply.perform(in: session) }
-                .buttonStyle(PixelButtonStyle(expands: true,selected: EditorCommand.apply.enabled(in: session))).disabled(!EditorCommand.apply.enabled(in: session))
-                .hoverHint(EditorCommand.apply.hint+(EditorCommand.apply.disabledReason(in: session).map { "\n"+$0 } ?? ""))
-            Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
-                .disabled(!EditorCommand.cancel.enabled(in: session)).hoverHint(EditorCommand.cancel.hint)
+            IconActionButton(EditorCommand.apply.symbol,hint: EditorCommand.apply.hint(in: session),disabledReason: EditorCommand.apply.disabledReason(in: session)) { EditorCommand.apply.perform(in: session) }
+            IconActionButton(EditorCommand.cancel.symbol,hint: EditorCommand.cancel.hint(in: session),disabledReason: EditorCommand.cancel.disabledReason(in: session)) { EditorCommand.cancel.perform(in: session) }
         }.frame(height: 28)
     }
 
@@ -260,76 +255,54 @@ struct WorkspaceInspector: View {
 struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
-    @State var moreActionsShown = false
-
     private enum Action: CaseIterable,Hashable {
-        case frame,isolate,properties,inventory,move,copy,duplicate,paste,editCopy,nbt,exportStructure,exportModel,delete
+        case move,copy,inventory,properties,fill,duplicate,paste,frame,isolate,editCopy,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
-        let primary = primaryActions
-        return VStack(spacing: 4) {
-            actionGrid(primary)
-            if editing.selectedEntity == nil,editing.virtualStructure == nil,editing.selection != nil {
-                button("paintbrush.pointed",label: "Fill / Replace…",title: "Fill or replace blocks",detail: "Choose a material and prepare a fill or replacement for this selection. No blocks change when you open these options.") { session.openTools(.blocks) }
-            }
-            DisclosureGroup("More actions",isExpanded: $moreActionsShown) {
-                actionGrid(Action.allCases.filter { !primary.contains($0) })
-            }
-        }
-    }
-
-    private var primaryActions: [Action] {
-        let actions: [Action]
-        if editing.virtualStructure != nil { actions = [.copy,.duplicate,.editCopy,.exportStructure] }
-        else if editing.selectionHasInventory { actions = [.move,.copy,.inventory,.properties] }
-        else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 { actions = [.move,.copy,.duplicate,.isolate] }
-        else { actions = [.move,.copy,.duplicate,.properties] }
-        return actions
-    }
-
-    private func actionGrid(_ actions: [Action]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 2),spacing: 4) {
-            ForEach(actions,id: \.self) { action($0) }
-        }
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(Appearance.controlHeight),spacing: Appearance.grid),count: 7),alignment: .leading,spacing: Appearance.grid) {
+            ForEach(Action.allCases,id: \.self) { action($0) }
+        }.frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight*2+Appearance.grid,alignment: .top)
     }
 
     private func action(_ action: Action) -> IconActionButton {
         switch action {
+        case .fill:
+            button("paintbrush.pointed",title: "Fill or replace blocks",detail: "Choose a material and prepare a fill or replacement for this selection. Opening the options does not change blocks.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil) { session.openTools(.blocks) }
         case .frame:
-            button("viewfinder",label: "Frame",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
+            button("viewfinder",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
         case .isolate:
-            button("cube.transparent",label: "Isolate",title: "Isolate selection",detail: "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isWorkshop ? "You are already editing a separate structure" : session.isolateSelectionUnavailable) { session.isolateSelection() }
+            button("cube.transparent",title: "Isolate selection",detail: "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isWorkshop ? "You are already editing a separate structure" : session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .properties:
-            button("slider.horizontal.3",label: "Properties",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
+            button("slider.horizontal.3",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
         case .inventory:
-            button("shippingbox",label: "Inventory",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
+            button("shippingbox",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
         case .move:
-            button("move.3d",label: "Move",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
+            button("move.3d",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
                 if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
                 else { session.copySelection(.move) }
             }
         case .copy:
-            button("doc.on.doc",label: "Copy",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { session.copySelection() }
+            button("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { session.copySelection() }
         case .duplicate:
-            button("plus.square.on.square",label: "Duplicate",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { session.copySelection(.stamp) }
+            button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { session.copySelection(.stamp) }
         case .paste:
-            button("doc.on.clipboard",label: "Paste",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { session.pasteClipboard() }
+            button("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { session.pasteClipboard() }
         case .editCopy:
-            button("square.and.pencil",label: "Edit copy",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
+            button("square.and.pencil",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
         case .nbt:
-            button("curlybraces",label: "Edit NBT",title: "Edit NBT",detail: "Open the complete saved data, including fields without a dedicated form. Changes wait for acceptance. For a block region, this edits only corner A.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor(tab: .nbt) }
+            button("curlybraces",title: "Edit NBT",detail: "Open the complete saved data, including fields without a dedicated form. Changes wait for acceptance. For a block region, this edits only corner A.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor(tab: .nbt) }
         case .exportStructure:
-            button("square.and.arrow.up",label: "Export…",title: "Export structure",detail: "Write this selection to a new Minecraft structure file. The source world stays in memory until Save.") { editing.exportSelection() }
+            button("square.and.arrow.up",title: "Export structure",detail: "Write this selection to a new Minecraft structure file. The source world stays in memory until Save.") { editing.exportSelection() }
         case .exportModel:
-            button("shippingbox.and.arrow.backward",label: "3D model…",title: "Export 3D model",detail: "Export the visible geometry and textures of this selection for use in another 3D application.") { editing.exportModel() }
+            button("shippingbox.and.arrow.backward",title: "Export 3D model",detail: "Export the visible geometry and textures of this selection for use in another 3D application.") { editing.exportModel() }
         case .delete:
-            button("trash",label: editing.virtualStructure == nil ? "Delete" : "Dismiss",title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",detail: editing.virtualStructure == nil ? "Remove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents." : "Clear this prepared virtual structure from the inspector. No document blocks are removed.",reason: editing.virtualStructure == nil ? EditorCommand.delete.disabledReason(in: session) : nil) { editing.deleteSelection() }
+            button("trash",title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",detail: editing.virtualStructure == nil ? "Remove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents." : "Clear this prepared virtual structure from the inspector. No document blocks are removed.",reason: editing.virtualStructure == nil ? EditorCommand.delete.disabledReason(in: session) : nil) { editing.deleteSelection() }
         }
     }
 
-    private func button(_ symbol: String,label: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> IconActionButton {
-        IconActionButton(symbol,label: label,title: title,detail: detail,selected: selected,disabledReason: commonUnavailable ?? reason,action: perform)
+    private func button(_ symbol: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> IconActionButton {
+        IconActionButton(symbol,title: title,detail: detail,selected: selected,disabledReason: commonUnavailable ?? reason,action: perform)
     }
 
     private var commonUnavailable: String? {
@@ -343,5 +316,4 @@ struct SelectionActions: View {
         if let reason = WorkspaceCommand.editData.disabledReason(in: session) { return reason }
         return editing.selectionHasInventory ? nil : "This selection has no supported container inventory. Equipment is available through the armor icon."
     }
-
 }

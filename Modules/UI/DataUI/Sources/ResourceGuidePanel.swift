@@ -58,8 +58,8 @@ package struct ResourceReference: View {
                 } }
             }.frame(maxWidth: .infinity,alignment: embedded ? .center : .leading)
             Group {
-                Button { gallery.toggle() } label: { Label("Textures",systemImage: "square.grid.2x2") }.font(Appearance.note)
-                    .buttonStyle(PixelButtonStyle(expands: true,selected: gallery)).disabled(materials == nil)
+                IconActionButton("square.grid.2x2",title: "Textures",detail: "Show the source textures used by this resource. Inspecting them does not change the object or resource pack.",selected: gallery,
+                    disabledReason: materials == nil ? "Load a client resource library to inspect its textures." : nil) { gallery.toggle() }
                 if gallery {
                     ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
                 }
@@ -131,8 +131,16 @@ package struct ResourceGuideCard: View {
                 }.font(Appearance.note)
             }
             if !drops.isEmpty { ResourceDropsCard(identifiers: drops,materials: materials) }
-            if let source = entry.source { Link("Source: Minecraft.net ↗",destination: source).font(Appearance.note) }
-            if let url = entry.wiki { Link("Read on Minecraft Wiki ↗",destination: url).font(Appearance.note) }
+            HStack(spacing: Appearance.grid) {
+                if let source = entry.source {
+                    Link(destination: source) { Image(systemName: "link").frame(width: Appearance.controlHeight,height: Appearance.controlHeight) }
+                        .accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource in your browser. The document stays unchanged.")
+                }
+                if let url = entry.wiki {
+                    Link(destination: url) { Image(systemName: "book").frame(width: Appearance.controlHeight,height: Appearance.controlHeight) }
+                        .accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference in your browser. The document stays unchanged.")
+                }
+            }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
     package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil) {
@@ -163,7 +171,7 @@ package struct ResourceGuidePanel: View {
             HStack {
                 Text("Minecraft reference").font(Appearance.title)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                IconActionButton("xmark",title:"Done",detail:"Close the resource reference and return to the current editor. Data stays unchanged.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             TextField("Search blocks, items, entities and categories",text: $search).modifier(PixelTextFieldAppearance())
             HStack(alignment: .top,spacing: 12) {

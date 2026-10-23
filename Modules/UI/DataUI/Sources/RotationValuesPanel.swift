@@ -14,11 +14,9 @@ package struct RotationValuesPanel: View {
     package var body: some View {
         HStack(alignment: .bottom,spacing: 4) {
             ForEach(axes,id: \.self) { axis in
-                VStack(alignment: .leading,spacing: 4) {
-                    Text(axis == 1 ? "Facing · °" : "Tilt · °").foregroundStyle(Appearance.axes[axis])
-                    TextField(axis == 1 ? "Facing in degrees" : "Tilt in degrees",value: values(axis),format: .number.precision(.fractionLength(0...2)))
-                        .modifier(PixelTextFieldAppearance()).onSubmit(finish)
-                }.hoverHint(axis == 1 ? "Facing · Yaw\nTurn left or right around world Y. 0° faces south, 90° west, 180° north and −90° east. Press Return to finish the rotation." : "Tilt · Pitch\nLook up or down around the object's local X axis. 0° is level, −90° looks straight up and 90° straight down.")
+                TextField("",value: values(axis),format: .number.precision(.fractionLength(0...2)))
+                    .modifier(PixelTextFieldAppearance(axis: axis,title: axis == 1 ? "Facing in degrees" : "Tilt in degrees",detail: axis == 1 ? "Turn left or right around world Y. 0° faces south, 90° west, 180° north and −90° east. Press Return to finish the rotation." : "Look up or down around the object's local X axis. 0° is level, −90° looks straight up and 90° straight down."))
+                    .onSubmit(finish)
             }
             IconActionButton("arrow.counterclockwise",title: "Reset rotation",detail: "Set the displayed angles to 0°. The position stays unchanged. Undo restores the previous rotation.",action: reset).frame(width: 28)
         }.font(Appearance.note).monospacedDigit()

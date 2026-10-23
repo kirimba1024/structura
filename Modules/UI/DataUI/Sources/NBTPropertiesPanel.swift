@@ -44,7 +44,7 @@ package struct NBTPropertiesPanel: View {
                 let fields = all.filter { !positionIDs.contains($0.id) }
                     let firstToggle = fields.firstIndex { $0.control == .toggle } ?? fields.count
                     VStack(alignment: .leading, spacing: 8) {
-                    if groups.count > 1 { Text(group).font(Appearance.body) }
+                    if groups.count > 1,!["Properties","Player","Item"].contains(group) { Text(group).font(Appearance.body) }
                     if firstToggle > 0 {
                         PropertyColumns {
                             ForEach(fields.prefix(firstToggle)) { property in row(property) }
@@ -59,12 +59,10 @@ package struct NBTPropertiesPanel: View {
                     }
                     if !positions.isEmpty {
                         VStack(alignment: .leading,spacing: 4) {
-                            Text("Position").font(Appearance.note)
-                            ForEach(positions) { property in
-                                if case .index(let axis)? = property.path.last {
-                                    HStack(spacing: 8) {
-                                        Text(["X", "Y", "Z"][axis]).font(Appearance.note).frame(width: 16,alignment: .leading)
-                                        TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).hoverHint(property.id)
+                            HStack(spacing: Appearance.grid) {
+                                ForEach(positions) { property in
+                                    if case .index(let axis)? = property.path.last {
+                                        TextField("",text: binding(property)).modifier(PixelTextFieldAppearance(axis: axis,title: "Position",detail: property.id+"\nChanges remain in this object's fields until accepted."))
                                     }
                                 }
                             }
@@ -74,7 +72,7 @@ package struct NBTPropertiesPanel: View {
                 }
             if input.hasChanges {
                 HStack {
-                    Spacer(minLength: 0); Button("Reset fields") { input.discard() }.hoverHint("Discard unaccepted property input")
+                    Spacer(minLength: 0); IconActionButton("arrow.counterclockwise",title:"Reset fields",detail:"Discard the unaccepted property fields for this object. Accepted document edits stay unchanged.") { input.discard() }
                 }
             }
                 if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
@@ -103,17 +101,23 @@ package struct NBTPropertiesPanel: View {
                         get: { ["1", "true"].contains(input.text(for: property)) }, set: { input.edit($0 ? "1" : "0", property: property) })
                 ).toggleStyle(.checkbox)
             } else {
-                Text(property.title).font(Appearance.note).frame(width: 104, alignment: .leading)
+                Text(title(property)).font(Appearance.note).frame(width: 104, alignment: .leading)
                 if case .choice(let choices) = property.control {
                     Picker(property.title, selection: binding(property)) {
                         ForEach(choices, id: \.value) { choice in Text(choice.title).tag(choice.value) }
                     }.labelsHidden().frame(maxWidth: .infinity)
                 } else {
-                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance())
+                    TextField("", text: binding(property)).modifier(PixelTextFieldAppearance()).accessibilityLabel(title(property))
                 }
             }
             if property.control == .toggle { Spacer(minLength: 0) }
-        }.frame(minHeight: Appearance.controlHeight).hoverHint(property.id)
+        }.frame(minHeight: Appearance.controlHeight)
+            .hoverHint(title(property)+"\n"+property.id+"\nEdit this property in the current form. Changes remain pending until the form is accepted.")
+    }
+
+    private func title(_ property: NBTProperty) -> String {
+        guard property.group == "Item",["Name","Item name"].contains(property.title) else { return property.title }
+        return input.fields.contains { $0.group != "Item" && $0.title == "Name" } ? "Item name" : "Name"
     }
 
     package init(

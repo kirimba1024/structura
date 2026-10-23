@@ -24,8 +24,7 @@ struct MapEntityFilterPanel: View {
             if maps.creatureFamily == .specific {
                 HStack(alignment: .top) {
                     ResourcePicker(identifier: $entity,materials: session.editing?.exportMaterials,kind: "entity")
-                    Button("Show entity") { maps.creatureIdentifier = entity }
-                        .hoverHint("Show this entity type\nDisplay only entities with this exact ID. Modded names keep their namespace.")
+                    IconActionButton("line.3.horizontal.decrease",title: "Show this entity type",detail: "Display only entities with this exact ID. Modded names keep their namespace; document data stays unchanged.") { maps.creatureIdentifier = entity }
                 }.frame(maxWidth: 620,alignment: .leading)
             }
         }.font(Appearance.note).padding(.horizontal,8).padding(.bottom,8)

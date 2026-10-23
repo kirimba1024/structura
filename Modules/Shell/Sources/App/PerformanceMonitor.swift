@@ -64,7 +64,7 @@ struct PerformanceMonitor: View {
             if let execution { row("Work running / queued","\(execution.running) / \(execution.waiting)") }
             Text("Frame and stage rows show elapsed time. Encoding CPU shows processor time on the render thread, helping distinguish computation from waiting. Queue wait is separate. GPU covers the whole frame; the report includes maps, caches, input latency and camera position.")
                 .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
-            Button("Copy performance report") { session.copyPerformanceReport() }
+            IconActionButton("doc.on.doc",title:"Copy performance report",detail:"Copy the current performance measurements and workspace context. This does not change the document.") { session.copyPerformanceReport() }
         }.padding(12)
         }.frame(width: 376,height: 540).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }

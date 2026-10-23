@@ -11,21 +11,18 @@ struct BlockRotationPanel: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 Spacer(minLength: 0)
-                Button { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) } label: { Image(systemName: "arrow.counterclockwise") }
-                    .buttonStyle(.plain).frame(width: 24,height: 28).hoverHint("Reset rotation").accessibilityLabel("Reset rotation")
+                IconActionButton("arrow.counterclockwise",title: "Reset rotation",detail: "Return the selection to its starting rotation in this document. Undo restores its previous state; Save writes the document.") { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) }
                 PanelHelp("Rotation is relative to the selection, around world axes. Use the ±90° buttons in the scene, the controls below, or R / Shift-R around Y. An axis is unavailable when some selected blocks cannot turn around it.")
             }
             HStack(spacing: 4) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
                     VStack(spacing: 4) {
-                        HStack(spacing: 4) {
-                            Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index])
-                            TextField(axis.rawValue,value: angle(axis),format: .number.precision(.fractionLength(0)))
-                                .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
-                        }
+                        TextField("",value: angle(axis),format: .number.precision(.fractionLength(0)))
+                            .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Rotation",detail: "Turn the selection around this world axis in degrees, rounded to quarter turns. Press Return to finish one undoable rotation."))
+                            .onSubmit { editing.blockTransform.finish(in: editing) }
                         HStack(spacing: 2) {
-                            Button(axis.rawValue+"−") { turn(axis,-1) }.hoverHint("Rotate −90° around the world "+axis.rawValue+" axis")
-                            Button(axis.rawValue+"+") { turn(axis,1) }.hoverHint("Rotate +90° around the world "+axis.rawValue+" axis")
+                            IconActionButton("rotate.left",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the selection one quarter turn backwards around the world "+axis.rawValue+" axis. Undo restores its previous state.") { turn(axis,-1) }
+                            IconActionButton("rotate.right",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the selection one quarter turn forwards around the world "+axis.rawValue+" axis. Undo restores its previous state.") { turn(axis,1) }
                         }.buttonStyle(PixelButtonStyle(expands: true))
                     }.disabled(!editing.rotationAxes.contains(axis))
                         .hoverHint(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")

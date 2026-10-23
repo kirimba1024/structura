@@ -16,11 +16,9 @@ struct IndividualWorkspace: View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
-                Button("Browse") { catalogShown.toggle() }.buttonStyle(PixelButtonStyle(selected: catalogShown))
-                    .hoverHint("Browse individuals\nChoose a block, entity, item or saved player. Pending input stays with its original object.")
+                IconActionButton("square.grid.2x2",title: "Browse individuals",detail: "Choose a block, entity, item or saved player. Pending input stays with its original object.",selected: catalogShown) { catalogShown.toggle() }.frame(width: Appearance.controlHeight)
                 Spacer(minLength: 0)
-                Button("Edit") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
-                    .hoverHint("Edit properties\nOpen this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.")
+                IconActionButton("slider.horizontal.3",title: "Edit properties",detail: "Open this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.",enabled: individual.hasContent,selected: individual.editorShown) { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.frame(width: Appearance.controlHeight)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
                         .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
@@ -34,10 +32,13 @@ struct IndividualWorkspace: View {
                 if catalogShown || !individual.hasContent {
                     IndividualCatalog(session: session,individual: individual,players: session.players)
                 } else if individual.editorShown {
-                    if let context = individual.context,individual.isLive(in: session) {
-                        DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
-                    } else if let draft = individual.draft {
-                        IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)
+                    GeometryReader { geometry in
+                        HStack(spacing: 0) {
+                            if geometry.size.width >= Appearance.panelWidth*2 {
+                                ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width/2,previewHeight: max(1,geometry.size.height-ProjectionPanel.height+ProjectionPanel.defaultPreviewHeight),allowsExpansion: false)
+                            }
+                            individualEditor.frame(maxWidth: .infinity,maxHeight: .infinity)
+                        }
                     }
                 } else {
                     individualDetail.frame(maxWidth: .infinity,maxHeight: .infinity)
@@ -58,38 +59,61 @@ struct IndividualWorkspace: View {
     }
 
     private var individualDetail: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading,spacing: 8) {
-                    identityDetails.padding(.horizontal,8)
-                    if individual.kind == .player,individual.isLive(in: session) {
-                        PanelNote(individual.playerPreviewStatus(in: session)).padding(.horizontal,8).frame(height: 28)
-                    }
-                    ProjectionPanel(projections: editing.projections,session: session,allowsExpansion: false)
-                    if individual.isLive(in: session),individual.kind == .block { IndividualLiveBlockPanel(editing: editing) }
-                    if let draft = individual.draft,draft.value.kind == .block {
-                        VStack(alignment: .leading,spacing: 8) {
-                            Text("Block states").font(Appearance.body)
-                            IndividualBlockStateForm(state: Binding(get: { draft.value.state },set: { draft.value.state = $0 }),guide: editing.exportMaterials?.guide)
-                        }.padding(8).disabled(individual.busy || editing.preview != nil)
-                    }
-                    if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry,showsSummary: false).padding(8) }
+        GeometryReader { geometry in
+            if geometry.size.width >= Appearance.panelWidth*2 {
+                HStack(spacing: 0) {
+                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width-Appearance.panelWidth,previewHeight: max(1,geometry.size.height-ProjectionPanel.height+ProjectionPanel.defaultPreviewHeight),allowsExpansion: false)
+                    VStack(spacing: 0) {
+                        ScrollView { individualInformation }
+                        if individual.draft == nil { individualActions }
+                    }.frame(width: Appearance.panelWidth)
                 }
-            }.frame(maxHeight: .infinity)
-            if individual.draft == nil {
-                Rectangle().fill(Appearance.muted).frame(height: 1)
-                individualActions
+            } else {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,allowsExpansion: false)
+                            individualInformation
+                        }
+                    }
+                    if individual.draft == nil { individualActions }
+                }
             }
-        }.frame(width: Appearance.panelWidth)
+        }
+    }
+
+    @ViewBuilder private var individualEditor: some View {
+        if let context = individual.context,individual.isLive(in: session) {
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
+        } else if let draft = individual.draft {
+            IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)
+        }
+    }
+
+    private var individualInformation: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            identityDetails.padding(8)
+            if individual.kind == .player,individual.isLive(in: session) {
+                PanelNote(individual.playerPreviewStatus(in: session)).padding(.horizontal,8)
+            }
+            if individual.isLive(in: session),individual.kind == .block { IndividualLiveBlockPanel(editing: editing) }
+            if let draft = individual.draft,draft.value.kind == .block {
+                VStack(alignment: .leading,spacing: 8) {
+                    IndividualBlockStateForm(state: Binding(get: { draft.value.state },set: { draft.value.state = $0 }),guide: editing.exportMaterials?.guide)
+                }.padding(8).disabled(individual.busy || editing.preview != nil)
+            }
+            if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry,showsSummary: false).padding(8) }
+        }.frame(maxWidth: .infinity,alignment: .leading)
     }
 
     private var individualActions: some View {
-            VStack(spacing: 4) {
+            HStack(spacing: Appearance.grid) {
                 if individual.isLive(in: session),individual.kind != .player {
-                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) }.hoverHint("Use this block for painting\nChoose this block and its states as the paint material. This does not change the selected block.") }
-                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) }.hoverHint("Edit a copy\nCreate an independent template with this object's current data. Placing the template adds a copy to the destination document.") }
+                    if individual.kind == .block { IconActionButton("eyedropper",title: "Use this block for painting",detail: "Choose this block and its states as the paint material. This does not change the selected block.") { individual.useSelectedBlock(in: session) }.frame(width: Appearance.controlHeight) }
+                    if individual.canEditCopy(in: session) { IconActionButton("square.and.pencil",title: "Edit a copy",detail: "Create an independent template with this object's current data. Placing the template adds a copy to the destination document.") { individual.editCopy(in: session) }.frame(width: Appearance.controlHeight) }
                 }
-            }.buttonStyle(PixelButtonStyle(expands: true)).padding(8).frame(height: 76,alignment: .top)
+                Spacer(minLength: 0)
+            }.padding(8).frame(height: Appearance.controlHeight+Appearance.panelPadding*2)
                 .disabled(individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
     }
 

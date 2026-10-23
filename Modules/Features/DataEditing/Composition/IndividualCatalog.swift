@@ -48,6 +48,7 @@ struct IndividualCatalog: View {
                 ForEach(IndividualKind.allCases,id: \.self) { kind in
                     Button(kind.rawValue) { individual.catalogKind = kind; individual.search = ""; limit = 80 }
                         .buttonStyle(PixelButtonStyle(expands: true,selected: individual.catalogKind == kind))
+                        .hoverHint(kind.rawValue+"\n"+(kind == .player ? "Browse saved profiles in this world. Choosing a profile opens its existing data; it cannot be placed as a scene object." : "Browse this catalog category. Choosing a resource prepares an independent template; the document stays unchanged until a copy is placed."))
                 }
             }
             if individual.catalogKind == .entity {
@@ -63,19 +64,19 @@ struct IndividualCatalog: View {
                     } else if let entry = matches.first { individual.choose(entry.id,kind: individual.catalogKind,in: session) }
                     else { submitted = searchKey }
                 }
-                Button("Clear") { _ = searchInput.receive("",typing: false); individual.search = ""; submitted = nil }.font(Appearance.note).disabled(individual.search.isEmpty).frame(width: 48)
-            }
-            if !individual.recent.isEmpty {
-                Menu("Recent individuals") {
+                IconActionButton("xmark",title: "Clear search",detail: "Clear the search text and show this category again. The current template and its pending input are kept.",enabled: !individual.search.isEmpty) { _ = searchInput.receive("",typing: false); individual.search = ""; submitted = nil }.frame(width: Appearance.controlHeight)
+                Menu {
                     ForEach(individual.recent.prefix(20),id: \.id) { draft in
                         Button(draft.name+" · "+draft.source) { individual.resume(draft,in: session) }
                     }
-                }
+                } label: { Image(systemName: "clock.arrow.circlepath") }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+                    .disabled(individual.recent.isEmpty).accessibilityLabel("Recent individuals")
+                    .hoverHint("Recent individuals\nResume a previous template with its own pending fields and quantity. Opening it does not place or save it.")
             }
             HStack {
                 Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
-                if models { Text("Hover to rotate").foregroundStyle(Appearance.secondaryInk) }
             }.font(Appearance.note).frame(height: 20)
             ScrollView {
                 LazyVStack(alignment: .leading,spacing: 4) {
@@ -92,17 +93,17 @@ struct IndividualCatalog: View {
                                 }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                                     .background(individual.identifier == entry.id && individual.context == nil && individual.draft?.value.kind == individual.catalogKind ? Appearance.highlight : Appearance.paper)
                                     .contentShape(Rectangle())
-                            }.buttonStyle(.plain).hoverHint(entry.description).onHover { hovered = $0 ? entry.id : nil }
+                            }.buttonStyle(.plain).hoverHint(entry.name+"\nPrepare an independent template for "+entry.id+". The document stays unchanged until a copy is placed."+(entry.description.isEmpty ? "" : "\n"+entry.description)).onHover { hovered = $0 ? entry.id : nil }
                         } }
-                        if total > matches.count,!loading { Button("Show more · \(total.formatted()) results") { limit += 80 }.font(Appearance.note) }
-                        if matches.isEmpty,!loading { PanelNote("No matching resources. Enter a full ID to use custom data.") }
+                        if total > matches.count,!loading {
+                            IconActionButton("chevron.down",title: "Show more results",detail: "Show the next 80 matching resources. There are \(total.formatted()) results in this category.") { limit += 80 }.frame(width: Appearance.controlHeight)
+                        }
+                        if matches.isEmpty,!loading { PanelNote("No matching resources") }
                     }
                 }
             }.frame(maxHeight: .infinity)
             if individual.catalogKind != .player {
-                Button("Use custom ID") { individual.choose(individual.search,kind: individual.catalogKind,in: session) }
-                    .disabled(!individual.search.contains(":"))
-                    .hoverHint("Create a template for an ID absent from the catalog. Add required mod fields in NBT.")
+                IconActionButton("plus.square",title: "Use custom ID",detail: "Create a template for the full ID in the search field, even if it is absent from the catalog. Add required mod fields in NBT; the document changes only when a copy is placed.",enabled: individual.search.contains(":")) { individual.choose(individual.search,kind: individual.catalogKind,in: session) }.frame(width: Appearance.controlHeight)
             }
             Text(loading ? "Searching…" : individual.catalogKind == .player ? "Saved profiles in this world" : "\(total.formatted()) resources · offline catalog").font(Appearance.note)
         }.padding(8).frame(maxWidth: .infinity,maxHeight: .infinity)
@@ -126,7 +127,7 @@ struct IndividualCatalog: View {
                         Text(player.id).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                         .background(individual.context?.playerID == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plain).hoverHint(player.name+"\nOpen this saved profile from "+player.file.lastPathComponent+". Pending input stays with this player; choosing the profile does not write it.")
             }
             if players.world != nil,players.profiles.isEmpty { PanelNote(players.busy ? "Reading saved profiles…" : "No saved player profiles.") }
             if players.world != nil,!players.profiles.isEmpty,matchingPlayers.isEmpty { PanelNote("No matching players. Clear the search to see saved profiles.") }

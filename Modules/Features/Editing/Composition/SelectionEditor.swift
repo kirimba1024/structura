@@ -22,8 +22,8 @@ struct SelectionEditor: View {
             HStack {
                 Text("Bounds").font(Appearance.note)
                 Spacer()
-                if editing.structure != nil { Button("All") { editing.selectDocument() }.disabled(editing.busy).hoverHint("Select the whole structure") }
-                Button("Clear") { editing.clear() }.disabled(editing.busy).hoverHint("Clear selection\nRemove the selection outline. The blocks and accepted edits stay unchanged.")
+                if editing.structure != nil { IconActionButton("square.dashed",title:"All",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(editing.busy) }
+                IconActionButton("xmark",title:"Clear",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(editing.busy)
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             affectedBlocks
@@ -54,10 +54,8 @@ struct SelectionEditor: View {
             if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
             Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
             HStack {
-                Button("Expand…") { editing.proposeMorphology(dilate: true) }
-                    .hoverHint("Expand shape\nPreview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
-                Button("Shrink…") { editing.proposeMorphology(dilate: false) }
-                    .hoverHint("Shrink shape\nPreview eroding the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
+                IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }
+                IconActionButton("arrow.down.right.and.arrow.up.left",title:"Shrink…",detail:"Preview shrinking the non-air shape by the chosen radius. Apply accepts the result; Undo restores the contents.") { editing.proposeMorphology(dilate: false) }
             }
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
     }

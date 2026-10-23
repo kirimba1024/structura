@@ -57,15 +57,14 @@ struct LoadingStatusBar: View {
                                 }
                             }
                             HStack {
-                                Button("Cancel opening") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
-                                Button("Retry terrain") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
+                                IconActionButton("xmark",title:"Cancel opening",detail:"Cancel the current document opening. The previous document remains available.") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
+                                IconActionButton("arrow.clockwise",title:"Retry terrain",detail:"Retry reading unavailable terrain columns. Accepted document edits stay unchanged.") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
                             }
                         }.padding(12)
                         }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
                     }
                 if !active,terrainFailed {
-                    Button("Retry") { Task { await session.coordinator?.retry() } }.font(Appearance.note).buttonStyle(PixelButtonStyle(expands: true)).frame(width: 48)
-                        .hoverHint("Retry unavailable terrain\nRead failed columns again. Loaded terrain and accepted edits are kept.")
+                    IconActionButton("arrow.clockwise",title:"Retry unavailable terrain",detail:"Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read.") { Task { await session.coordinator?.retry() } }
                 }
             }.frame(width: 152,alignment: .trailing)
         }.frame(width: 152,height: Appearance.controlHeight).background(Appearance.paper)

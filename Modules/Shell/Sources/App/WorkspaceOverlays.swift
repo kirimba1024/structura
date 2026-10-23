@@ -29,10 +29,7 @@ struct WorkspaceOverlays: View {
                 WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)
-                ViewThatFits(in: .horizontal) {
-                    sceneControls(compact: false).fixedSize()
-                    sceneControls(compact: true).fixedSize()
-                }
+                sceneControls.fixedSize()
                     .frame(width: max(1,geometry.size.width-session.scenePanelWidth*2-compassSize-24),alignment: .leading)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
@@ -54,16 +51,11 @@ struct WorkspaceOverlays: View {
         editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
     }
 
-    private func sceneControls(compact: Bool) -> some View {
+    private var sceneControls: some View {
         HStack(spacing: 4) {
             if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil {
                 let title = session.returnDocumentTitle
-                Button { session.showWorld() } label: {
-                    if compact { Image(systemName: "arrow.uturn.backward") }
-                    else { Label(title,systemImage: "arrow.uturn.backward") }
-                }.font(Appearance.note).frame(width: compact ? Appearance.controlHeight : nil)
-                    .accessibilityLabel(title)
-                    .hoverHint(title+"\n"+session.returnDocumentDetail)
+                IconActionButton("arrow.uturn.backward",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
             }
             SceneLightingControls(session: session)
             SceneModeControls(session: session)
@@ -122,7 +114,7 @@ struct WorkspaceDock: View {
                     .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText+"\n"+inputHint)
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
-                IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
+                IssuesButton(log: session.issues) { session.sheet = .issues }
             }.font(Appearance.note).padding(.horizontal,6).frame(width: geometry.size.width,height: Appearance.dockHeight)
         }.frame(height: Appearance.dockHeight).background(Appearance.paper)
             .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
@@ -201,10 +193,8 @@ struct MapCrossSection: View {
                     .toggleStyle(.checkbox).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
                 Spacer(minLength: 0)
                 Text("Zoom").foregroundStyle(Appearance.secondaryInk)
-                Button("−") { session.maps.zoomCrossSection(direction,factor: 0.5) }.frame(width: 24)
-                    .hoverHint("Zoom out").accessibilityLabel("Zoom out")
-                Button("+") { session.maps.zoomCrossSection(direction,factor: 2) }.frame(width: 24)
-                    .hoverHint("Zoom in").accessibilityLabel("Zoom in")
+                IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.") { session.maps.zoomCrossSection(direction,factor: 0.5) }
+                IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show more detail in this cross-section. Camera and document contents stay unchanged.") { session.maps.zoomCrossSection(direction,factor: 2) }
             }.font(Appearance.note).padding(.horizontal,4).frame(height: Self.headerHeight)
             MapCanvas(session: session,frame: plane.frame,image: plane.image,projection: plane.projection)
                 .frame(height: imageHeight)

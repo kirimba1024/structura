@@ -31,10 +31,8 @@ struct SceneLightingControls: View {
                 PanelHelp("Editor provides clear working light without weather. World shows the sky and saved lighting, with optional time and weather overrides. These settings only change the view. The biome and altitude choose rain or snow. Light is never calculated.")
             }
             HStack(spacing: 4) {
-                Button("Editor") { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil; session.viewOptions.savedLighting = false }
-                    .buttonStyle(PixelButtonStyle(expands: true,selected: isEditor))
-                Button("World") { session.viewOptions.dayTime = time; session.viewOptions.useWorldTime = session.worldDayTime != nil; session.viewOptions.savedLighting = true }
-                    .buttonStyle(PixelButtonStyle(expands: true,selected: isWorld))
+                IconActionButton("sun.max",title: "Editor lighting",detail: "Use clear working light without weather. Saved world lighting stays unchanged.",selected: isEditor) { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil; session.viewOptions.savedLighting = false }
+                IconActionButton("globe",title: "World lighting",detail: "Show the world's sky and saved lighting with the selected time and weather. World files stay unchanged.",selected: isWorld) { session.viewOptions.dayTime = time; session.viewOptions.useWorldTime = session.worldDayTime != nil; session.viewOptions.savedLighting = true }
             }
             Toggle("Use saved time",isOn: Binding(get: { session.viewOptions.useWorldTime == true },set: { session.viewOptions.useWorldTime = $0; session.viewOptions.dayTime = time }))
                 .disabled(isEditor || session.worldDayTime == nil)

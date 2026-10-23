@@ -35,12 +35,11 @@ struct HistoryPanel: View {
                     .onChange(of: history.entries.count) { _,_ in chosen = nil }
                 }
                 if let chosen,chosen != history.cursor {
-                    Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
+                    IconActionButton("clock.arrow.circlepath",title: title(target: chosen,cursor: history.cursor),detail: "Restore the document to the chosen history step. Save writes the resulting accepted contents.") { editing.restoreHistory(to: chosen) }
                         .disabled(!(chosen < history.cursor ? EditorCommand.undo : .redo).enabled(in: editing))
                 }
-                Button("Clear history…") { clearing = history }
+                IconActionButton("trash",title:"Clear history…",detail:"Review clearing the undo history. Accepted document contents stay in memory; this does not save them.") { clearing = history }
                     .disabled(!editing.canClearHistory)
-                    .hoverHint(editing.historyClearRestriction ?? "Clear undo and redo history while keeping current changes")
             }
         }.confirmationDialog("Clear undo and redo history?",isPresented: Binding(get: { clearing != nil },set: { if !$0 { clearing = nil } }),titleVisibility: .visible) {
             Button("Clear history",role: .destructive) {

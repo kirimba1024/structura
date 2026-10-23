@@ -19,11 +19,10 @@ struct PlayerSupportPanel: View {
     @State private var deathNote = "Reading the last death location…"
     @State private var message = ""
 
-    init(session: DocumentSession, players: PlayerSession, id: String, initiallyExpanded: Bool = false) {
+    init(session: DocumentSession, players: PlayerSession, id: String) {
         self.session = session
         self.players = players
         self.id = id
-        _expanded = State(initialValue: initiallyExpanded)
     }
 
     private var text: String { players.draftText(for: id) ?? "" }
@@ -37,56 +36,39 @@ struct PlayerSupportPanel: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            DisclosureGroup("Move player", isExpanded: $expanded) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Picker(
-                        "Dimension",
-                        selection: Binding(
-                            get: { dimension },
-                            set: {
-                                dimension = $0
-                                entered = true
-                            })
-                    ) {
-                        ForEach(dimensions, id: \.self) { value in Text(value.hasPrefix("minecraft:") ? ObjectNames.display(value) : value).tag(value) }
-                    }.pickerStyle(.menu)
-                    HStack(spacing: 8) {
-                        ForEach(0..<3, id: \.self) { axis in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(["X", "Y", "Z"][axis])
-                                TextField(
-                                    ["X", "Y", "Z"][axis],
-                                    text: Binding(
-                                        get: { coordinates[axis] },
-                                        set: {
-                                            coordinates[axis] = $0
-                                            entered = true
-                                        })
-                                )
-                                .modifier(PixelTextFieldAppearance()).accessibilityLabel("Destination " + ["X", "Y", "Z"][axis])
-                            }.frame(maxWidth: .infinity)
-                        }
-                    }
-                    HStack(spacing: 8) {
-                        Button("Use camera") { setDestination(PlayerDestination(position: session.camera.position, dimension: session.dimensionID)) }
-                        Button("Use last death") { if let death { setDestination(death) } }.disabled(death == nil)
-                            .hoverHint(death == nil ? deathNote : "Fill the destination from this player's saved last death location.")
-                    }
-                    Button("Apply move") { move() }.disabled(readOnly)
-                        .hoverHint("Move player\nChange the profile's position and dimension in memory. Undo is available; Save player writes it.")
-                    if !message.isEmpty { PanelNote(message) }
-                }.padding(.top, 8)
-            }
-            Button("Go to last death") { Task { await session.goToLastDeath(id: id) } }.disabled(death == nil)
-                .hoverHint("Go to last death\nMove the camera to the saved death location and open its dimension.\n" + deathNote)
-            PanelNote(deathNote)
-            Button("Restore inventory from backup…") {
+        HStack(spacing: 4) {
+            IconActionButton("move.3d",title: "Move player",detail: "Choose a destination in a fixed form, then accept it in this profile's memory. Save player writes the profile.",enabled: !readOnly) { expanded.toggle() }.frame(width: Appearance.controlHeight)
+                .hintPopover(isPresented: $expanded) { controls.padding(8).frame(width: 304,height: 160).background(Appearance.paper).font(Appearance.note) }
+            IconActionButton("location",title: "Go to last death",detail: "Move the camera to the saved death location and open its dimension.\n"+deathNote,disabledReason: death == nil ? deathNote : nil) { Task { await session.goToLastDeath(id: id) } }.frame(width: Appearance.controlHeight)
+            IconActionButton("clock.arrow.circlepath",title: "Restore items from backup",detail: "Choose a player file, world folder or ZIP with the same DataVersion. Replaces these items in the draft; Undo is available. Save player writes the profile.",enabled: !readOnly) {
                 session.restorePlayerInventory(id: id)
-            }.disabled(readOnly)
-                .hoverHint(
-                    "Restore items from backup\nChoose a player file, world folder or ZIP with the same DataVersion. Replaces these items in the draft; Undo is available. Save player writes the profile."
-                )
+            }.frame(width: Appearance.controlHeight)
+            Spacer(minLength: 0)
+        }.font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading).disabled(unavailable)
+            .task(id: text) { await refresh() }
+    }
+
+    var controls: AnyView { AnyView(movementControls) }
+
+    private var movementControls: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            Picker("Dimension",selection: Binding(get: { dimension },set: { dimension = $0; entered = true })) {
+                ForEach(dimensions,id: \.self) { value in Text(value.hasPrefix("minecraft:") ? ObjectNames.display(value) : value).tag(value) }
+            }.pickerStyle(.menu).labelsHidden().hoverHint("Destination dimension\nChoose the dimension for this move. Apply move accepts the destination in the profile; Save player writes it.")
+            HStack(spacing: Appearance.grid) {
+                ForEach(0..<3,id: \.self) { axis in
+                    TextField("",text: Binding(get: { coordinates[axis] },set: { coordinates[axis] = $0; entered = true }))
+                        .modifier(PixelTextFieldAppearance(axis: axis,title: "Destination",detail: "Set the player's destination in the selected dimension. Apply move accepts it in memory; Save player writes the profile."))
+                }
+            }
+            HStack(spacing: 8) {
+                IconActionButton("camera",title: "Use camera",detail: "Fill the destination from the current camera position and dimension. The player stays unchanged until Apply move.") { setDestination(PlayerDestination(position: session.camera.position, dimension: session.dimensionID)) }.frame(width: Appearance.controlHeight)
+                IconActionButton("arrow.uturn.backward",title: "Use last death",detail: "Fill the destination from this player's saved last death location. The player stays unchanged until Apply move.",disabledReason: death == nil ? deathNote : nil) { if let death { setDestination(death) } }.frame(width: Appearance.controlHeight)
+                Spacer(minLength: 0)
+                IconActionButton("checkmark",title: "Apply move",detail: "Change the profile's position and dimension in memory. Undo is available; Save player writes it.",enabled: !readOnly) { move() }.frame(width: Appearance.controlHeight)
+            }
+            Text(message).font(Appearance.note).lineLimit(2).hoverHint(message).frame(maxWidth: .infinity,minHeight: 36,alignment: .topLeading)
+            Spacer(minLength: 0)
         }.font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading).disabled(unavailable)
             .task(id: text) { await refresh() }
     }

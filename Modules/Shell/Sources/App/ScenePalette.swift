@@ -52,22 +52,21 @@ struct ScenePalette: View {
             if !embedded { HStack {
                 Text(session.isWorkshop ? "Build structure" : "Add to world")
                 Spacer(minLength: 0)
-                Button { session.choosePointerTool(.select) } label: { Image(systemName: "xmark") }.frame(width: 28).hoverHint("Close palette · Esc")
+                IconActionButton("xmark",title: "Close palette · Esc",detail: "Return to Select in this document. Closing the catalog does not add its selected resource.") { session.choosePointerTool(.select) }
             }.padding(.horizontal,12).padding(.top,8) }
             HStack(spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
-                    Button { session.choosePaletteTab(value) } label: { Text(value.rawValue).font(Appearance.note).lineLimit(1) }
-                        .buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
-                        .disabled(!session.canChangeEditorMode)
-                        .hoverHint(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
+                    IconActionButton(value == .blocks ? "cube" : value == .entities ? "pawprint" : value == .items ? "shippingbox" : "sparkles",title: value.rawValue,
+                        detail: value == .blocks ? "Choose a block to paint the active document." : value == .entities ? "Choose an entity to place in the active document." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview.",
+                        enabled: session.canChangeEditorMode,selected: value == tab) { session.choosePaletteTab(value) }
                 }
             }.padding(.horizontal,12).padding(.top,8)
             if tab == .effects {
                 HStack(spacing: 4) {
                     Text("Visual previews").font(Appearance.note)
                     Spacer(minLength: 0)
-                    Button(session.effectPlayback.paused ? "Play" : "Pause") { session.effectPlayback.toggle() }
-                    Button { session.effectPlayback.restart() } label: { Image(systemName: "arrow.counterclockwise") }.hoverHint("Restart effect previews")
+                    IconActionButton(session.effectPlayback.paused ? "play.fill" : "pause.fill",title: session.effectPlayback.paused ? "Play effect previews" : "Pause effect previews",detail: "Approximate animation without game simulation. Playback does not change saved data.") { session.effectPlayback.toggle() }
+                    IconActionButton("arrow.counterclockwise",title: "Restart effect previews",detail: "Play the approximate effect animations again from the beginning. Saved data stays unchanged.") { session.effectPlayback.restart() }
                 }.padding(.horizontal,8).padding(.top,4)
                     .hoverHint("Effect previews\nApproximate animation without game simulation. Playback does not change saved data.")
             }

@@ -12,16 +12,16 @@ import SwiftUI
 struct IndividualBlockStateForm: View {
     @Binding var state: BlockState
     let guide: ResourceGuide?
+    var acceptance = "Changes remain in this template until a copy is placed."
     @State private var identifier = ""
     @State private var message = ""
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            Text(state.name.hasPrefix("minecraft:") ? ObjectNames.display(state.name) : state.name).font(Appearance.body)
-            DisclosureGroup("Advanced block ID") {
             HStack(spacing: 4) {
-                TextField("Block state",text: $identifier).modifier(PixelTextFieldAppearance())
-                Button("Set") {
+                TextField("",text: $identifier).modifier(PixelTextFieldAppearance()).accessibilityLabel("Block state identifier")
+                    .hoverHint("Block state identifier\nEnter a block ID with optional state properties. Set validates the value and updates this object's block state.")
+                IconActionButton("checkmark",title: "Set block state",detail: "Validate this exact block ID and its properties, then update this object's state. "+acceptance) {
                     do { state = try BlockCatalog.resolve(identifier); message = "" }
                     catch {
                         do {
@@ -30,8 +30,7 @@ struct IndividualBlockStateForm: View {
                             else { message = error.localizedDescription }
                         } catch { message = error.localizedDescription }
                     }
-                }
-            }
+                }.frame(width: Appearance.controlHeight)
             }
             ForEach(state.properties.keys.sorted(),id: \.self) { key in
                 HStack {
@@ -39,7 +38,7 @@ struct IndividualBlockStateForm: View {
                     Spacer(minLength: 8)
                     Picker(key,selection: property(key)) {
                         ForEach(guide?.entry(state.name)?.properties[key] ?? [state.properties[key] ?? ""],id: \.self) { Text(ObjectNames.display($0)).tag($0) }
-                    }.labelsHidden().frame(width: 120)
+                    }.labelsHidden().frame(width: 120).hoverHint("Block state · "+key+"\nChoose this block's "+ObjectNames.display(key).lowercased()+" value. "+acceptance)
                 }.frame(height: Appearance.controlHeight)
             }
             if !message.isEmpty { PanelNote(message) }
@@ -64,10 +63,9 @@ struct IndividualLiveBlockPanel: View {
             IndividualBlockStateForm(state: Binding(get: { state },set: { value in
                 state = value
                 if let current = editing.selectionModel.selectionState,let point = editing.cornerA { editing.previewIndividualState(value,expected: current,at: point,immediately: true) }
-            }),guide: editing.exportMaterials?.guide)
-            PanelNote("Changes apply to this block · Undo reverses them · Save writes the document")
+            }),guide: editing.exportMaterials?.guide,acceptance: "Changes apply to the selected block in memory. Undo reverses them; Save writes the document.")
+                .hoverHint("Block states\nChanges apply to the selected block in memory. Undo reverses them; Save writes the document."+(editing.objectModel.drafts.isDirty ? "\nUnavailable: Apply or discard this object's pending data first." : ""))
             } else { PanelNote("Reading block settings…") }
-            if editing.objectModel.drafts.isDirty { PanelNote("Apply the pending object changes before changing its block settings.") }
         }.padding(8).disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.objectModel.drafts.isDirty)
             .onChange(of: editing.selectionModel.selectionState,initial: true) { _,value in if let value { state = value } }
     }

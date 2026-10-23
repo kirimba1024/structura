@@ -49,7 +49,7 @@ struct ChangedFilesPanel: View {
             HStack(spacing: 4) {
                 Text("Changed files · \(list.count)").lineLimit(1)
                 Spacer(minLength: 4)
-                Button("Copy list") { copy(list.text) }.disabled(list.count == 0)
+                IconActionButton("doc.on.doc",title:"Copy list",detail:"Copy the saved file list, including its folder and written or removed paths. Files stay unchanged.") { copy(list.text) }.disabled(list.count == 0)
             }
             if let root = list.root {
                 Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(root.path+"\nFiles saved in this document session. Paths are relative to this folder.")
@@ -69,7 +69,7 @@ struct ChangedFilesPanel: View {
             HStack(spacing: 4) {
                 Text("\(title) · \(paths.count)")
                 Spacer(minLength: 4)
-                Button("Copy paths") { copy(list.paths(paths)) }.hoverHint("Copy paths relative to the folder above")
+                IconActionButton("doc.on.doc",title:"Copy paths",detail:"Copy these paths relative to the displayed folder. Files stay unchanged.") { copy(list.paths(paths)) }
             }
             LazyVStack(alignment: .leading,spacing: 0) {
                 ForEach(paths,id: \.self) { path in
@@ -94,8 +94,7 @@ struct ChangedFilesButton: View {
     var body: some View {
         let count = editing.statusModel.savedFiles.count+players.savedFiles.count
         if count > 0 {
-            Button("Files \(count)") { session.openTools(.files) }.buttonStyle(PixelButtonStyle())
-                .hoverHint("Show and copy the files changed by Save in this document session")
+            IconActionButton("doc.text",title:"Files \(count)",detail:"Show the files changed by Save in this document session, including saved player profiles.") { session.openTools(.files) }
         }
     }
 }

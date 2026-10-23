@@ -123,15 +123,15 @@ package struct InventoryGridPanel: View {
             ).id(ObjectIdentifier(editor)).disabled(!ready)
             HStack(spacing: 4) {
                 Text("Quantity (0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount))").font(Appearance.note)
-                TextField("Count", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
+                TextField("", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
                     width: 60
-                ).onSubmit { acceptInput() }.accessibilityLabel("Quantity")
+                ).onSubmit { acceptInput() }.accessibilityLabel("Quantity").hoverHint("Quantity\nSet the number of items in this slot. Add or Update validates the stack in the current inventory draft.")
 
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(!ready)
             HStack(spacing: 4) {
-                Button(entries[editor.selected] == nil ? "Add item" : "Update item") { acceptInput() }
+                IconActionButton("checkmark",title:entries[editor.selected] == nil ? "Add item" : "Update item",detail:"Validate this stack and update the current inventory draft. The owning document or profile is written by its Save action.") { acceptInput() }
                     .disabled(editor.busy || !ready || editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button("Remove") { update(0) }.disabled(editor.busy || !ready || entries[editor.selected] == nil && !editor.hasInputChanges)
+                IconActionButton("trash",title:"Remove",detail:"Remove the selected inventory stack in the current draft. Apply accepts object fields; Save writes the owning document or profile.") { update(0) }.disabled(editor.busy || !ready || entries[editor.selected] == nil && !editor.hasInputChanges)
                 PanelHelp(
                     acceptance + " Switching sections keeps your input." + (copyItem == nil ? "" : " Edit item copy opens a separate copy in Individual."))
             }.buttonStyle(PixelButtonStyle(expands: true))
@@ -143,7 +143,7 @@ package struct InventoryGridPanel: View {
             }
             DisclosureGroup("More item options") {
                 if copyItem != nil {
-                    Button("Edit item copy") { copySelectedItem() }.disabled(editor.busy || !ready || entries[editor.selected] == nil)
+                    IconActionButton("square.and.pencil",title:"Edit item copy",detail:"Open an independent copy of this inventory stack in Individual. The original slot stays unchanged.") { copySelectedItem() }.disabled(editor.busy || !ready || entries[editor.selected] == nil)
                 }
                 if !entityEquipment { otherSlot }
                 if let path = itemPaths[editor.selected] {
@@ -157,7 +157,7 @@ package struct InventoryGridPanel: View {
             HStack(spacing: 4) {
             Text("Other slot").font(Appearance.note)
                 TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
-                Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
+                IconActionButton("scope",title:"Select slot",detail:"Select the entered slot number. Pending input remains with its current slot until validated.") { selectSlotNumber() }.disabled(editor.busy || !ready)
             }
     }
 

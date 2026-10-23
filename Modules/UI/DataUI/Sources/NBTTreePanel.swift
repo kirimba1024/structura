@@ -17,6 +17,7 @@ package struct NBTTreePanel: View {
     @State private var feedback = ""
     @State private var expandedPanel: Bool
     package let fillsSpace: Bool
+    package let showsHeader: Bool
     package let focusPath: [NBTPath.Component]?
     @State private var focused = false
     @State private var inlinePath: [NBTPath.Component]?
@@ -31,11 +32,12 @@ package struct NBTTreePanel: View {
     }
     private var root: NBT? { fields.root }
 
-    package init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
+    package init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,showsHeader: Bool = true,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
         _text = text
         _fields = State(initialValue: NBTFieldSession(worker: worker))
         _expandedPanel = State(initialValue: expanded)
         self.fillsSpace = fillsSpace
+        self.showsHeader = showsHeader
         self.focusPath = focusPath
         self.player = player
         self.paths = paths
@@ -43,25 +45,10 @@ package struct NBTTreePanel: View {
     }
 
     package var body: some View {
-        DisclosureGroup(paths == nil ? "All fields…" : "Section fields…",isExpanded: $expandedPanel) {
-            VStack(alignment: .leading,spacing: 6) {
-                if let paths {
-                    Text("NBT › "+paths.map { NBTOutline.row(.compound([:]),path: $0).pathText }.joined(separator: " · "))
-                        .font(Appearance.note).lineLimit(2).textSelection(.enabled)
-                }
-                TextField("Find a field or value",text: $search).modifier(PixelTextFieldAppearance())
-                if root != nil {
-                    ScrollView {
-                        LazyVStack(alignment: .leading,spacing: 0) {
-                            ForEach(fields.rows) { row in line(row,flat: !search.isEmpty) }
-                        }
-                    }.frame(height: fillsSpace ? nil : 200).frame(maxHeight: fillsSpace ? .infinity : nil)
-                    if fields.rows.count >= NBTOutline.rowLimit { PanelNote("Showing the first \(NBTOutline.rowLimit.formatted()) fields; use Find or the NBT text for the rest.") }
-                    if let chosen,inlinePath == nil { editor(chosen) }
-                } else {
-                    PanelNote(fields.problem)
-                }
-            }
+        Group {
+            if showsHeader {
+                DisclosureGroup(paths == nil ? "All fields…" : "Section fields…",isExpanded: $expandedPanel) { content }
+            } else { content }
         }
         .task(id: Request(text: text,expanded: expanded,search: search,paths: paths)) {
             await fields.refresh(text,expanded: expanded,search: search,paths: paths)
@@ -70,6 +57,27 @@ package struct NBTTreePanel: View {
         }
         .onDisappear(perform: cancelWriting)
         .onChange(of: text) { _,_ in cancelWriting() }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading,spacing: 6) {
+            if let paths {
+                Text("NBT › "+paths.map { NBTOutline.row(.compound([:]),path: $0).pathText }.joined(separator: " · "))
+                    .font(Appearance.note).lineLimit(2).textSelection(.enabled)
+            }
+            TextField("Find a field or value",text: $search).modifier(PixelTextFieldAppearance())
+            if root != nil {
+                ScrollView {
+                    LazyVStack(alignment: .leading,spacing: 0) {
+                        ForEach(fields.rows) { row in line(row,flat: !search.isEmpty) }
+                    }
+                }.frame(height: fillsSpace ? nil : 200).frame(maxHeight: fillsSpace ? .infinity : nil)
+                if fields.rows.count >= NBTOutline.rowLimit { PanelNote("Showing the first \(NBTOutline.rowLimit.formatted()) fields; use Find or the NBT text for the rest.") }
+                if let chosen,inlinePath == nil { editor(chosen) }
+            } else {
+                PanelNote(fields.problem)
+            }
+        }
     }
 
     @ViewBuilder private func line(_ row: NBTRow,flat: Bool) -> some View {
@@ -114,7 +122,7 @@ package struct NBTTreePanel: View {
         if row.editable {
             HStack {
                 valueEditor(row)
-                Button("Set") { set() }.disabled(writing != nil)
+                IconActionButton("checkmark",title:"Set",detail:"Validate and update this typed NBT field in the current draft. Unrelated fields and types stay unchanged.") { set() }.disabled(writing != nil)
             }
             PanelNote(feedback.isEmpty ? hint(row) : feedback)
         } else {

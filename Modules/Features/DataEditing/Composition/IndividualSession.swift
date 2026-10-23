@@ -230,7 +230,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                 let id = value.kind == .block ? value.state.name : (try WorldEntity.read(.list(type: 10,prepared.1.entities ?? [])).first?.referenceIdentifier ?? draft.identifier)
                 identifier = id; draft.identifier = id
                 name = editing.exportMaterials?.guide?.entry(id)?.name ?? ObjectNames.display(id); draft.name = name
-                message = "Place creates a copy · Choose a position, then Apply. Undo reverses placement."
+                message = "Preview updated"
                 draft.message = message
             } catch { if work.accepts(ticket),self.draft === draft,draft.matches(expected),draft.count.revision == count.revision { message = error.localizedDescription; draft.message = message } }
         }
@@ -310,7 +310,7 @@ enum IndividualPlacementTarget { case current,world,structure }
             name = player.name; identifier = "minecraft:player"
             source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent
             context = DataEditorContext(target: .player,title: name,playerID: id)
-            message = "Editing a saved profile · Save player accepts its NBT changes."
+            message = "Profile loaded"
             playerPreviewText = nil
             editing.projections.update(nil)
             refreshPlayer(in: session)
@@ -337,7 +337,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                       session.players.chosen == id,session.players.draftText(for: id) == text,let entity else { return }
                 editing.projections.showEntity(entity)
                 playerPreviewText = text
-                message = "Preview updated · Save player accepts the profile changes."
+                message = "Preview updated"
             } catch { if work.accepts(ticket),self.context?.id == context.id,session.players.draftText(for: id) == text { message = error.localizedDescription } }
         }
     }

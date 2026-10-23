@@ -14,13 +14,10 @@ struct SaveRestrictionNotice: View {
             HStack(spacing: 6) {
                 Image(systemName: "exclamationmark.triangle")
                 Text(showsMessage ? "Save needs attention" : "Saving unavailable").font(Appearance.note).lineLimit(1)
-                Button { detailsShown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).hoverHint(message).accessibilityLabel("Why saving is unavailable")
+                IconActionButton("info.circle",title: "Why saving is unavailable",detail: message) { detailsShown.toggle() }.frame(width: Appearance.controlHeight)
                     .hintPopover(isPresented: $detailsShown) { ScrollView { Text(message).font(Appearance.note).padding(12) }.frame(width: 320,height: 160).background(Appearance.paper) }
                 if let export {
-                    Button(action: export) {
-                        if showsMessage { Label("Export…",systemImage: "square.and.arrow.up") }
-                        else { Image(systemName: "square.and.arrow.up") }
-                    }.frame(width: showsMessage ? nil : 28,height: 28).disabled(!canExport).hoverHint("Export selection…").accessibilityLabel("Export selection")
+                    IconActionButton("square.and.arrow.up",title: "Export selection",detail: "Write the current selection to a separate structure file. The source world and its files stay unchanged.",enabled: canExport,action: export).frame(width: Appearance.controlHeight)
                 }
             }.frame(height: Appearance.controlHeight)
             if showsMessage {

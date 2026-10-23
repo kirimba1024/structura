@@ -75,16 +75,15 @@ struct PendingNBTDraftsPanel: View {
                             Spacer()
                             Text(editing.statusModel.isDirty || editing.isNewStructure ? "Unsaved accepted edits" : "Accepted edits saved").font(Appearance.note)
                         }
-                        Button(EditorCommand.save.title(in: editing)) { EditorCommand.save.perform(in: editing) }
-                            .disabled(!canSaveDocument).hoverHint(EditorCommand.save.hint(in: editing))
+                        IconActionButton("square.and.arrow.down",title: EditorCommand.save.title(in: editing),detail: "Write this document's accepted edits. Pending object input must be reviewed and applied or discarded first; saved player profiles remain separate.",enabled: canSaveDocument) { EditorCommand.save.perform(in: editing) }.frame(width: Appearance.controlHeight)
                         if editing.preview != nil || session.entityTransform.hasPlayerPreview { PanelNote("A preview is waiting for Apply or Cancel in the scene.") }
                     }
                     ForEach(drafts.pending) { draft in
                         HStack(spacing: 8) {
                             Text(label(draft)).font(Appearance.body).textSelection(.enabled)
                             Spacer(minLength: 8)
-                            Button("Review") { session.reviewNBTDraft(draft) }.disabled(!session.canReviewNBTDrafts)
-                            Button("Discard…") { discarding = draft }.disabled(!session.canReviewNBTDrafts)
+                            IconActionButton("square.and.pencil",title: "Review object changes",detail: "Open "+label(draft)+" with its pending fields and inventory. Opening it does not apply or save the input.",enabled: session.canReviewNBTDrafts) { session.reviewNBTDraft(draft) }.frame(width: Appearance.controlHeight)
+                            IconActionButton("trash",title: "Discard object input",detail: "Confirm discarding only "+label(draft)+" pending fields and inventory. Accepted document edits stay unchanged.",enabled: session.canReviewNBTDrafts) { discarding = draft }.frame(width: Appearance.controlHeight)
                         }
                     }
                     ForEach(players.pendingProfiles,id: \.id) { player in
@@ -95,7 +94,7 @@ struct PendingNBTDraftsPanel: View {
                                 if let restriction = playerSaveRestriction(for: player) { PanelNote(restriction) }
                             }
                             Spacer(minLength: 8)
-                            Button("Review") { session.reviewPlayerDraft(player.id) }.disabled(!session.canReviewNBTDrafts || players.busy)
+                            IconActionButton("square.and.pencil",title: "Review player changes",detail: "Open "+player.name+" and its pending profile input. Reviewing does not write the profile or the document.",enabled: session.canReviewNBTDrafts && !players.busy) { session.reviewPlayerDraft(player.id) }.frame(width: Appearance.controlHeight)
                         }
                     }
                     if drafts.pending.isEmpty && !players.hasUnsavedChanges { PanelNote("No pending object input or unsaved player profiles.") }
@@ -103,7 +102,7 @@ struct PendingNBTDraftsPanel: View {
             }.frame(maxHeight: .infinity)
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                IconActionButton("checkmark",title: "Done",detail: "Close this review. All remaining pending object and profile input is kept.") { dismiss() }.frame(width: Appearance.controlHeight).keyboardShortcut(.defaultAction)
             }
         }.padding(20).frame(width: 560,height: 320).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .confirmationDialog("Discard this NBT draft?",isPresented: Binding(get: { discarding != nil },set: { if !$0 { discarding = nil } }),titleVisibility: .visible) {

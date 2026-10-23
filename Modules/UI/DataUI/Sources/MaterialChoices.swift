@@ -22,16 +22,15 @@ package struct MaterialChoices: View {
                 HStack {
                     Text(ResourceIdentifier(identifier).path.replacingOccurrences(of: "_",with: " ").capitalized)
                     Spacer()
-                    Button("Remove") { expression = selected.filter { $0 != identifier }.joined(separator: " | ") }
-                        .buttonStyle(PixelButtonStyle())
+                    IconActionButton("minus",title:"Remove",detail:"Remove this material from the condition. Existing blocks stay unchanged until an edit is accepted.") { expression = selected.filter { $0 != identifier }.joined(separator: " | ") }
                 }
             }
             HStack {
                 ResourcePicker(identifier: $choice,materials: materials,kind: "block")
-                Button("Add") {
+                IconActionButton("plus",title:"Add",detail:"Add the chosen material to this condition. Existing blocks stay unchanged until an edit is accepted.") {
                     guard let state = try? BlockCatalog.resolve(choice),!selected.contains(state.name) else { return }
                     expression = (selected+[state.name]).joined(separator: " | ")
-                }.buttonStyle(PixelButtonStyle())
+                }
             }
         }
     }

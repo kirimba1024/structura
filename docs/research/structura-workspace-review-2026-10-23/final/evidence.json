@@ -1,0 +1,155 @@
+{
+  "source_sha256": "d02b476b9b0dd649319181d2a1d597bb879b5e1490bb1fd07567d0859537bfb5",
+  "sources_unchanged": true,
+  "run": "build/dev/runs/20261023T161340.392550Z-53230c/run.json",
+  "command": "test opening editing save maps DataEditing NavigationRegressionTests WorkspaceNavigationTests CommandAvailabilityTests WorkspaceEditorModeTests WorkspaceContextTests PlacementIsolationTests PalettePlacementTests IndividualWorkflowTests WorkshopReplacementTests IsolatedStructureTests SceneEditingRegressionTests DirectEditingExperienceTests GestureCompletionTests PointerLifetimeTests EditingFileWorkflowTests PlayerDraftTests InventoryItemWorkflowTests WorkflowQualityTests InterfaceTests InteractionCorrectionsTests SearchWorkspaceTests UsabilityRegressionTests InspectionWorkflowTests HoverCadenceTests DataScenarioBoundaryTests DataEntryBoundaryTests InventoryChoiceWorkflowTests UserScenarioRepairTests WorkspaceCommandFeedbackTests CommandAcknowledgementTests QueuedSaveTests WorldSaveFeedbackTests ObservationBoundaryTests PlayerCloseTests ApplicationExitTests",
+  "runner_pid": 2140,
+  "status": "failed",
+  "tests": {
+    "package": 78,
+    "xcode_passed": 434,
+    "xcode_failed": 1,
+    "total": 513
+  },
+  "failure": "InterfaceTests/testSaveFailureReasonAndSelectionExportFitTheMinimumSceneWidth expected the superseded text-button label and width; production files unchanged for its repair",
+  "steps": [
+    {
+      "name": "package-tests",
+      "pid": 2149,
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261023T161340.392550Z-53230c/package-tests.log"
+    },
+    {
+      "name": "tests",
+      "pid": 2330,
+      "status": "failed",
+      "log": "<PROJECT>/build/dev/runs/20261023T161340.392550Z-53230c/tests.log"
+    }
+  ],
+  "images": {
+    "selection-actions-common.png": {
+      "sha256": "6ff961394cbb1a770ea84c76d0704a4fdea223281eb12d31182e48ea499dbd67",
+      "pixels": [
+        608,
+        120
+      ]
+    },
+    "add-dropped-item.png": {
+      "sha256": "89ae8eb724f3e426501ea7c1db28ce9f607bb9cd5a509ee1afbd3d4029b15b34",
+      "pixels": [
+        608,
+        518
+      ]
+    },
+    "individual-editor-closed-minimum.png": {
+      "sha256": "77629b646f24dee228a43224616901050969511f76906d7e668e3f3402ce951c",
+      "pixels": [
+        2080,
+        960
+      ]
+    },
+    "copy-context-1040-search.png": {
+      "sha256": "3f2344ffb9e48d962f4e4c245bc3ca4dff2aeba0c12e096cbbf8e89fdd9c1a36",
+      "pixels": [
+        2080,
+        960
+      ]
+    },
+    "copy-context-1040-select.png": {
+      "sha256": "f5924f63c99d890c8cc3e1ebb6c62677b16a3785f862e84b31a9ca0c046820cc",
+      "pixels": [
+        2080,
+        960
+      ]
+    },
+    "copy-context-1040-paint.png": {
+      "sha256": "982794a567bf9a1dc3cedc1702c716051c6e2f7bcc858e5407f01fafbdb35570",
+      "pixels": [
+        2080,
+        960
+      ]
+    },
+    "world-map-loaded.png": {
+      "sha256": "deb0ef985d0d5dc26d3ca3a8f50b1c8580c52d870da95c199818255df55ee842",
+      "pixels": [
+        2400,
+        1360
+      ]
+    },
+    "structure-home-empty.png": {
+      "sha256": "fc9fb7c907efb76288ec6ee5ea4c176f885e9ea3ab312addcad29cf805b7f5ce",
+      "pixels": [
+        2080,
+        960
+      ]
+    }
+  },
+  "native_input": "not verified",
+  "test_only_source_correction": {
+    "before_sha256": "d02b476b9b0dd649319181d2a1d597bb879b5e1490bb1fd07567d0859537bfb5",
+    "after_sha256": "ca4a3d4ca1aa050399f70163676fec3eb4b39646ff540ecdc4eb3cd26da1f671",
+    "changed_files": [
+      "Modules/Shell/Tests/InterfaceTests.swift"
+    ],
+    "application_sources_unchanged": true
+  },
+  "export_followup": {
+    "run": "build/dev/runs/20261023T162103.424494Z-13e204/run.json",
+    "command": "test InterfaceTests/testSaveFailureReasonAndSelectionExportFitTheMinimumSceneWidth",
+    "runner_pid": 3406,
+    "status": "passed",
+    "source_sha256": "ca4a3d4ca1aa050399f70163676fec3eb4b39646ff540ecdc4eb3cd26da1f671",
+    "sources_unchanged": true,
+    "tests": 1,
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 3415,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261023T162103.424494Z-13e204/tests.log"
+      }
+    ]
+  },
+  "release": {
+    "run": "build/dev/runs/20261023T162142.705098Z-01beca/run.json",
+    "command": "test opening editing save maps DataEditing NavigationRegressionTests WorkspaceNavigationTests CommandAvailabilityTests WorkspaceEditorModeTests WorkspaceContextTests PlacementIsolationTests PalettePlacementTests IndividualWorkflowTests WorkshopReplacementTests IsolatedStructureTests SceneEditingRegressionTests DirectEditingExperienceTests GestureCompletionTests PointerLifetimeTests EditingFileWorkflowTests PlayerDraftTests InventoryItemWorkflowTests WorkflowQualityTests InterfaceTests InteractionCorrectionsTests SearchWorkspaceTests UsabilityRegressionTests InspectionWorkflowTests HoverCadenceTests DataScenarioBoundaryTests DataEntryBoundaryTests InventoryChoiceWorkflowTests UserScenarioRepairTests WorkspaceCommandFeedbackTests CommandAcknowledgementTests QueuedSaveTests WorldSaveFeedbackTests ObservationBoundaryTests PlayerCloseTests ApplicationExitTests --configuration Release",
+    "runner_pid": 3467,
+    "source_sha256": "ca4a3d4ca1aa050399f70163676fec3eb4b39646ff540ecdc4eb3cd26da1f671",
+    "sources_unchanged": true,
+    "status": "passed",
+    "tests": 513,
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 3477,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261023T162142.705098Z-01beca/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "pid": 3663,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261023T162142.705098Z-01beca/tests.log"
+      }
+    ]
+  },
+  "asan": {
+    "run": "build/dev/runs/20261023T161015.237184Z-5903dd/run.json",
+    "command": "test DataEntryBoundaryTests IndividualWorkflowTests InventoryChoiceWorkflowTests DataScenarioBoundaryTests UserJourneyTests --asan",
+    "runner_pid": 1901,
+    "source_sha256": "d02b476b9b0dd649319181d2a1d597bb879b5e1490bb1fd07567d0859537bfb5",
+    "sources_unchanged": true,
+    "status": "passed",
+    "tests": 40,
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 1910,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261023T161015.237184Z-5903dd/tests.log"
+      }
+    ]
+  },
+  "completed_source_sha256": "ca4a3d4ca1aa050399f70163676fec3eb4b39646ff540ecdc4eb3cd26da1f671",
+  "coverage_note": "Debug 512 passed and one obsolete Export label/width assertion failed; that test alone was corrected and passed 1/1. Full Release passed 513/513. Manifest comparison confirms unchanged application files between these snapshots."
+}

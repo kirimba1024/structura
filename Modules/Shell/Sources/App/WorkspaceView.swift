@@ -91,15 +91,18 @@ struct WorkspaceView: View {
             } else {
                 Text("Build something").font(Appearance.title)
                 PanelNote("Create a structure or open a Minecraft world. Accepted edits stay in memory until you save.")
-                Button("New structure…") { session.workshop.createEmpty() }
-                Button("Browse worlds and structures…") { session.chooseWorld() }
+                IconActionButton("plus.square",title:"New structure…",detail:"Open a separate empty structure with a build grid. No blocks are added to the source world.") { session.workshop.createEmpty() }
+                IconActionButton("folder",title:"Browse worlds and structures…",detail:"Choose a world or structure file to open. Unsaved work is reviewed before switching documents.") { session.chooseWorld() }
                 PanelNote("B: Paint · ⌘Z: Undo · ⌘S: Save")
                 if session.client == nil {
-                    Button("Choose Minecraft client…") { session.chooseClient() }
+                    IconActionButton("shippingbox",title:"Choose Minecraft client…",detail:"Choose an installed Minecraft client for textures and models. This does not download files or change the world.") { session.chooseClient() }
                     PanelNote("Choose an installed Java client for textures and models.")
                 }
                 ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
-                    Button("Open \(world.name)") { session.chooseShortcut(world.url) }
+                    HStack(spacing: Appearance.grid) {
+                        Text(world.name).lineLimit(1)
+                        IconActionButton("folder",title: "Open \(world.name)",detail: "Open this recent world or structure. Unsaved work is reviewed before switching documents.") { session.chooseShortcut(world.url) }
+                    }
                 }
             }
         }.padding(20).frame(maxWidth: 440,alignment: .leading).background(Appearance.paper)
@@ -122,10 +125,9 @@ struct OpeningFailureNotice: View {
             }
             Text(failure.message).font(Appearance.note).lineLimit(5).textSelection(.enabled).hoverHint(failure.message)
             HStack(spacing: 4) {
-                Button("Retry") { session.retryOpening() }
-                Button("Browse…") { session.chooseWorld() }.accessibilityLabel("Choose another file")
-                    .hoverHint("Choose another file\nOpen a different world or structure.")
-                Button("Details") { session.sheet = .issues }
+                IconActionButton("arrow.clockwise",title:"Retry",detail:"Retry opening the document that failed. The previous document remains available if opening fails again.") { session.retryOpening() }
+                IconActionButton("folder",title:"Browse…",detail:"Choose another world or structure to open. The previous document stays available until opening succeeds.") { session.chooseWorld() }.accessibilityLabel("Choose another file")
+                IconActionButton("exclamationmark.triangle",title:"Details",detail:"Open Issues for the reason opening failed and available recovery details.") { session.sheet = .issues }
             }.buttonStyle(PixelButtonStyle(expands: true))
         }.padding(12).foregroundStyle(Appearance.ink).background(Appearance.paper).border(Appearance.muted)
     }

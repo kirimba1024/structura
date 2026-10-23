@@ -44,12 +44,11 @@ struct ObjectIdentityHeader: View {
                 Spacer(minLength: 0)
                 Text(identity.kind).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
             }
-            Text(identity.detail).font(Appearance.note).lineLimit(2).frame(maxWidth: .infinity,alignment: .topLeading)
             if let source {
                 Text("Source: "+source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).hoverHint(source)
             }
         }
-        .frame(height: source == nil ? 56 : 76,alignment: .top).padding(.horizontal,8).padding(.top,4)
+        .frame(height: source == nil ? Appearance.controlHeight : Appearance.controlHeight+20,alignment: .top).padding(.horizontal,8).padding(.top,4)
         .hoverHint(identity.help+(source.map { "\nSource: "+$0 } ?? ""))
         .accessibilityElement(children: .combine)
         }

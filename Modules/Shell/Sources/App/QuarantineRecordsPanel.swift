@@ -1,4 +1,5 @@
 import Document
+import DataUI
 import Editing
 import PixelUI
 import WorldModel
@@ -21,8 +22,8 @@ struct QuarantineRecordsPanel: View {
         VStack(alignment: .leading,spacing: 8) {
             Text(summary).font(Appearance.note)
             if review.canGoBack || review.canGoForward { HStack {
-                Button("Previous records") { review.previousPage() }.disabled(!review.canGoBack)
-                Button("Next records") { review.nextPage() }.disabled(!review.canGoForward)
+                IconActionButton("chevron.left",title:"Previous records",detail:"Show the previous page of unreadable records. World data stays unchanged.") { review.previousPage() }.disabled(!review.canGoBack)
+                IconActionButton("chevron.right",title:"Next records",detail:"Show the next page of unreadable records. World data stays unchanged.") { review.nextPage() }.disabled(!review.canGoForward)
             } }
             HStack(alignment: .top,spacing: 8) {
                 ScrollView {
@@ -41,16 +42,17 @@ struct QuarantineRecordsPanel: View {
                 if let entry = review.chosen {
                     VStack(alignment: .leading,spacing: 8) {
                         Text(entry.record.reason).textSelection(.enabled)
-                        Text(entry.record.position.map { "Position: \($0.x), \($0.y), \($0.z)" } ?? "Position unavailable; this record is shown at its source chunk.").font(Appearance.note)
+                        if let point = entry.record.position { PositionCoordinates(position: SIMD3(Double(point.x),Double(point.y),Double(point.z)),integral: true) }
+                        else { Text("Position unavailable; this record is shown at its source chunk.").font(Appearance.note) }
                         ScrollView {
                             LazyVStack(alignment: .leading,spacing: 2) {
                                 ForEach(review.rows) { row in
                                     HStack {
                                         if row.childCount != nil {
-                                            Button(review.expanded.contains(row.path) ? "▾" : "▸") {
+                                            IconActionButton(review.expanded.contains(row.path) ? "chevron.down" : "chevron.right",title: review.expanded.contains(row.path) ? "Collapse NBT value" : "Expand NBT value",detail: "Show or hide this value's children inside the preserved raw record. The record stays unchanged.") {
                                                 if review.expanded.contains(row.path) { review.expanded.remove(row.path) }
                                                 else { review.expanded.insert(row.path) }
-                                            }.buttonStyle(.plain).frame(width: 16)
+                                            }
                                         }
                                         Text(row.label).lineLimit(1)
                                         Spacer(minLength: 4)
@@ -66,7 +68,7 @@ struct QuarantineRecordsPanel: View {
                                     .frame(maxWidth: .infinity,alignment: .leading)
                             }.frame(height: 96)
                             if entry.record.payload.count > 65536 { Text("Showing the first 64 KiB; Copy raw NBT includes every byte.").font(Appearance.note) }
-                            Button("Copy raw NBT as Base64") {
+                            IconActionButton("doc.on.doc",title:"Copy raw NBT as Base64",detail:"Copy the preserved raw NBT bytes as Base64. The source record stays unchanged.") {
                                 copying = true
                                 Task {
                                     defer { copying = false }
@@ -75,7 +77,7 @@ struct QuarantineRecordsPanel: View {
                             }.disabled(copying)
                         }
                         Text(entry.record.removalDescription).font(Appearance.note)
-                        Button("Preview removal") {
+                        IconActionButton("trash",title:"Preview removal",detail:"Preview removing this unreadable record. Apply accepts the removal; Save writes it. The raw bytes remain available for review before acceptance.") {
                             editing.acceptProposal(.quarantineRemoval(entry)); preview()
                         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.playerPreview || editing.brushModel.strokeActive)
                     }.frame(maxWidth: .infinity,alignment: .leading)

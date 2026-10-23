@@ -18,37 +18,28 @@ struct ClipboardPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             if showsActions { HStack(spacing: 4) {
-                Button { session.copySelection() } label: { ToolLabel("Copy",.copy) }
-                    .disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    .hoverHint("Copy the current selection (⌘C)")
-                Button { session.pasteClipboard() } label: { ToolLabel("Paste",.paste) }
-                    .disabled(editing.clipboard == nil)
-                    .hoverHint("Place the clipboard contents (⌘V)")
+                IconActionButton("doc.on.doc",title: "Copy · ⌘C",detail: "Keep the current selection on the clipboard. The original stays unchanged.",enabled: editing.selection != nil || editing.virtualStructure != nil) { session.copySelection() }
+                IconActionButton("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",enabled: editing.clipboard != nil) { session.pasteClipboard() }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
-                    Button("Restore selection") { session.restoreCopiedSelection() }
+                    IconActionButton("selection.pin.in.out",title:"Restore selection",detail:"Select the original copied area again. This does not paste or change blocks.") { session.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
-                        .hoverHint("Select the original copied area again. This does not paste or change blocks.")
-                    Button("Paste at original position") { session.pasteClipboard(atOriginalPosition: true) }
-                        .disabled(editing.originalPasteUnavailable != nil)
-                        .hoverHint("Paste at original position\nPreview one complete copy at its original lower corner. Apply accepts it."
-                            + (editing.originalPasteUnavailable.map { "\nUnavailable: "+$0 } ?? ""))
+                    IconActionButton("arrow.uturn.backward",title:"Paste at original position",detail:"Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",disabledReason: editing.originalPasteUnavailable) { session.pasteClipboard(atOriginalPosition: true) }
                     if clipboard.dataVersion < MinecraftTarget.dataVersion {
                         let restriction = JavaTranslation.upgradeRestriction(clipboard)
-                        Button("Upgrade to Java \(MinecraftTarget.name)") { editing.upgradeClipboard() }
+                        IconActionButton("arrow.up.circle",title:"Upgrade to Java \(MinecraftTarget.name)",detail:"Translate the clipboard to the supported Java data version. The source file and placed copies stay unchanged.") { editing.upgradeClipboard() }
                             .disabled(editing.fileBusy || restriction != nil)
                         if let restriction { PanelNote(restriction) }
                     }
                     ActionBar(editing: editing).placementTransforms
                     Text(editing.pasteOptions.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                     HStack(spacing: 4) {
-                        Button("Paste with options") { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)
-                            .hoverHint("Paste with options\nUse Copies, Step and the destination filter. Ordinary Paste starts with one complete copy; Duplicate places copies with clicks.")
-                        Button("Options…") { optionsShown = true }.disabled(editing.isStamping)
+                        IconActionButton("doc.on.clipboard",title:"Paste with options",detail:"Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options.") { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)
+                        IconActionButton("slider.horizontal.3",title:"Options…",detail:"Open clipboard copy count, step and destination filter. Opening the form does not change the document.") { optionsShown = true }.disabled(editing.isStamping)
                             .hintPopover(isPresented: $optionsShown) { PasteOptionsEditor(editing: editing) { optionsShown = false } }
                     }.buttonStyle(PixelButtonStyle(expands: true))
-                    Button("Export clipboard…") { editing.exportStructure() }.disabled(editing.fileBusy)
+                    IconActionButton("square.and.arrow.up",title:"Export clipboard…",detail:"Write the clipboard contents to a separate structure file. The source document stays unchanged.") { editing.exportStructure() }.disabled(editing.fileBusy)
                 }.disabled(editing.busy)
             }
         }
@@ -76,8 +67,8 @@ struct PasteOptionsEditor: View {
             HStack(spacing: 4) {
                 Text("Step")
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
-                    TextField(axis.rawValue,value: step(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
-                        .accessibilityLabel("Copy step "+axis.rawValue)
+                    TextField("",value: step(axis),formatter: Formatter.blockCoordinate)
+                        .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Copy step",detail: "Offset between repeated copies in whole blocks. The current preview changes only when you accept these options."))
                 }
             }
             Text("Destination filter").font(Appearance.note)
@@ -86,11 +77,11 @@ struct PasteOptionsEditor: View {
             Toggle("Keep placing after Apply",isOn: $options.keepPlacing)
             if let error { PanelNote(error) }
             HStack(spacing: 4) {
-                Button(editing.preview == nil ? "Use options" : "Update preview") {
+                IconActionButton("checkmark",title:editing.preview == nil ? "Use options" : "Update preview",detail:"Validate these clipboard placement options and update the preview. The document changes only when placement is accepted.") {
                     do { try editing.updatePasteOptions(options); dismiss() }
                     catch { self.error = error.localizedDescription; editing.fail(error) }
                 }
-                Button("Reset options") { editing.resetPasteOptions(); options = editing.pasteOptions; error = nil }
+                IconActionButton("arrow.counterclockwise",title:"Reset options",detail:"Reset clipboard placement options to defaults. The document and source clipboard stay unchanged.") { editing.resetPasteOptions(); options = editing.pasteOptions; error = nil }
             }.buttonStyle(PixelButtonStyle(expands: true))
             .hoverHint("Paste options\nOrdinary Paste (⌘V) starts with default options. Apply accepts only the preview shown in the scene.")
         }.padding(8).frame(width: 320).background(Appearance.paper)

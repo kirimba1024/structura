@@ -18,14 +18,15 @@ struct NearbyObjectsPanel: View {
             ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true)
             PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
             HStack {
-                Button("Go to nearest") {
+                IconActionButton("location",title: "Go to nearest result",detail: "Move the camera to the first result, ordered by distance from the camera. Document data stays unchanged.",
+                    disabledReason: search.stale ? "Search again for current results." : search.result?.matches.isEmpty != false ? "Find at least one matching object first." : nil) {
                     if let match = search.result?.matches.first {
                         let generation = search.generation
                         Task { await session.goToSearchResult(match,editing: editing,generation: generation) }
                     }
-                }.disabled(search.stale || search.result?.matches.isEmpty != false)
+                }
                 Spacer()
-                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+                IconActionButton("xmark",title: "Close search · Esc",detail: "Close this search panel. The current query and results remain available.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }.padding(16).frame(width: 480).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .disclosureGroupStyle(PixelDisclosureStyle())
