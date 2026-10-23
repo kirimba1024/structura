@@ -102,6 +102,10 @@ import simd
     package var rotationTitleRect: CGRect? {
         quarterTurns.first.map { CGRect(x: $0.rect.minX-GizmoMetrics.axisLabelWidth,y: $0.rect.maxY,width: GizmoMetrics.axisLabelWidth+GizmoMetrics.cell*2,height: GizmoMetrics.rotationTitleHeight) }
     }
+    package var rotationControlBounds: CGRect? {
+        guard let title = rotationTitleRect else { return nil }
+        return quarterTurns.reduce(title) { $0.union($1.rect) }
+    }
     package var isDragging: Bool { dragging != nil || ringDrag != nil || lookDrag != nil || pressedTurn != nil }
     package override var isOpaque: Bool { false }
 

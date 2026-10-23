@@ -36,6 +36,7 @@ import XCTest
             await editing.placement.waitForTracking()
             await editing.previewWork.wait()
             XCTAssertNotNil(editing.placement.hint)
+            XCTAssertEqual(editing.placement.hint?.label,"Place")
             editing.stamp(ray)
             await editing.placement.waitForStamping()
             await editing.waitForAction()
@@ -51,6 +52,7 @@ import XCTest
         }
         let history = await editing.document.history()
         XCTAssertEqual(history.entries.count, 4)
+        XCTAssertEqual(history.entries.map(\.label),["Place","Place","Place","Place"])
         XCTAssertEqual(Set(placed.compactMap { EntityIdentity($0.data) }).count, 4)
         await session.shutdown()
     }

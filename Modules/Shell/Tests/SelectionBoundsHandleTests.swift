@@ -9,6 +9,24 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SelectionBoundsHandleTests: XCTestCase {
+    func testReservedRotationControlsExcludeResizeDrawingAndPickingUntilTheyMove() throws {
+        let view = view(),handle = try XCTUnwrap(view.handles.first { $0.edge == nil })
+        let area = CGRect(x: handle.point.x-18,y: handle.point.y-18,width: 36,height: 36)
+        XCTAssertNotNil(view.handle(at: handle.point))
+        view.update(camera: camera(),a: .zero,b: .init(x: 9,y: 9,z: 9),enabled: true,excluding: [area])
+        XCTAssertNil(view.handle(at: handle.point))
+        XCTAssertTrue(view.handles.allSatisfy { !area.insetBy(dx: -8,dy: -8).contains($0.point) })
+        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds,to: bitmap)
+        for y in Int(area.minY.rounded(.up))..<Int(area.maxY.rounded(.down)) {
+            for x in Int(area.minX.rounded(.up))..<Int(area.maxX.rounded(.down)) {
+                XCTAssertEqual(bitmap.colorAt(x: x,y: Int(view.bounds.height)-y-1)?.alphaComponent,0)
+            }
+        }
+        view.update(camera: camera(),a: .zero,b: .init(x: 9,y: 9,z: 9),enabled: true)
+        XCTAssertNotNil(view.handle(at: handle.point))
+    }
+
     func testCornerKeysAndResizingShareTheDimensionsHeight() async {
         let document = WorldDocument(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)) { _ in nil }
         let editing = EditingSession(document: document,height: WorldHeight(minimum: 0,height: 256)) { _ in }

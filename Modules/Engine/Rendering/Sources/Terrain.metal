@@ -356,9 +356,9 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
     if (color.a < 0.1) { discard_fragment(); }
     color *= in.color;
-    if (in.erase != 2) {
-        color.rgb = mix(color.rgb,in.erase == 1 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase == 1 ? 0.7 : 0.1);
-        if (in.erase == 1) { color.a *= 0.65; }
+    if (in.erase == 1) {
+        color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);
+        color.a *= 0.65;
     }
     return color;
 }

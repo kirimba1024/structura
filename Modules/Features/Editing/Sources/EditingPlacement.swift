@@ -135,7 +135,7 @@ extension EditingSession {
         if !immediately {
             placement.freezeStamping()
         }
-        submit(.edit(edit,label: "Duplicate"),immediately: immediately)
+        submit(.edit(edit,label: placement.stamp?.label ?? "Duplicate"),immediately: immediately)
     }
 
     package func confirmPlacement(_ ray: BlockRay? = nil) {

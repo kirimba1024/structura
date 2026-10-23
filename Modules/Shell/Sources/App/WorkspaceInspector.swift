@@ -42,7 +42,7 @@ struct WorkspaceInspector: View {
                         .frame(width: 28).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
                         .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
                 }
-                if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name ?? "") {
                     ResourceInfoButton(entry: entry,materials: editing.exportMaterials)
                 } else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionButton(editing: editing)
@@ -109,7 +109,7 @@ struct WorkspaceInspector: View {
         let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelContentWidth,previewHeight: previewHeight,compact: true,showsHeader: false)
         return VStack(alignment: .leading,spacing: 8) {
             if let identity = session.selectionIdentity {
-                ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name,materials: editing.exportMaterials)
+                ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,materials: editing.exportMaterials)
             }
             HStack(spacing: 4) {
                 ForEach(availablePages,id: \.self) { value in
@@ -127,7 +127,7 @@ struct WorkspaceInspector: View {
             case .info:
                 if editing.selectedEntity == nil,session.scenePlayer.selected == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
-                } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name ?? "") {
                     ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: inspectedEntity,failed: { editing.fail($0) })
                 }
                 SelectionInformationPanel(editing: editing,session: session)
@@ -143,11 +143,11 @@ struct WorkspaceInspector: View {
         }
     }
 
-    private var inspectedEntity: WorldEntity? { session.scenePlayer.selectedEntity ?? editing.selectedEntity }
+    private var inspectedEntity: WorldEntity? { editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity }
 
     private var textureStates: [BlockState] {
         guard inspectedEntity == nil else { return [] }
-        if let state = editing.selectionModel.selectionState,editing.selection?.volume == 1 { return [state] }
+        if let state = editing.inspectionState,editing.selection?.volume == 1 { return [state] }
         return (editing.projections.composition?.materials ?? []).map { BlockState(name: $0.id,properties: [:]) }
     }
 

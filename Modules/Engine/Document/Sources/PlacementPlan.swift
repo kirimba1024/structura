@@ -13,6 +13,7 @@ package struct PlacementPlan: Sendable {
     package var step: SIMD3<Int> = .zero
     package var blocks = true
     package var creatures = true
+    package var actionLabel: String?
 
     package var selection: BlockSelection { clipboard.selection(at: origin) }
     package var position: SIMD3<Double> {
@@ -28,7 +29,7 @@ package struct PlacementPlan: Sendable {
         return placed
     }
 
-    package var label: String { source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste" }
+    package var label: String { actionLabel ?? (source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste") }
     package var extent: BlockSelection {
         let offset = step &* SIMD3(repeating: max(0,repeatCount-1)),a = selection.lower,b = selection.upper
         return BlockSelection(BlockPosition(x: min(a.x,a.x+offset.x),y: min(a.y,a.y+offset.y),z: min(a.z,a.z+offset.z)),
@@ -54,7 +55,7 @@ package struct PlacementPlan: Sendable {
         }
         return result
     }
-    package init(clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true, repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true) {
+    package init(clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true, repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil) {
         self.clipboard = clipboard
         self.origin = origin
         self.source = source
@@ -64,5 +65,6 @@ package struct PlacementPlan: Sendable {
         self.step = step
         self.blocks = blocks
         self.creatures = creatures
+        actionLabel = label
     }
 }

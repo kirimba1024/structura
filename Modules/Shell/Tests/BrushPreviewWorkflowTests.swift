@@ -29,7 +29,7 @@ import simd
             XCTAssertEqual(editing.previewDetail,"Preparing exact preview…")
             XCTAssertFalse(editing.statusModel.message.contains("616"))
             await editing.previewWork.wait()
-            let expected = count == 0 ? "No changes" : "Replace · \(count) block\(count == 1 ? "" : "s")"
+            let expected = count == 0 ? "No changes" : "Replace Stone → Glass · Exact state · \(count) block\(count == 1 ? "" : "s")"
             XCTAssertEqual(editing.previewDetail,expected)
             XCTAssertEqual(editing.presentedPreview?.edit?.summary,expected)
             let before = await document.history()

@@ -8,6 +8,35 @@ import XCTest
 import simd
 
 final class PreviewRotationTests: XCTestCase {
+    func testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let pixel: [UInt8] = [160,70,25,255]
+        let rgba = Array(repeating: pixel,count: 256).flatMap { $0 }
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: rgba)],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 160,height: 120,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(0,1,6),forward: SIMD3(0,0,-1),aspect: 4/3,inputAt: nil)
+        var frame = DrawableFrame(texture: texture,camera: camera)
+        frame.time = 0; frame.view.clouds = false; frame.view.dayTime = nil; frame.view.effectPreviews = false
+        try await draw(frame,using: renderer)
+        let empty = pixels(texture)
+        var images: [[UInt8]] = []
+        for mode: Float in [0,2,1] {
+            let vertices = [SIMD4<Float>(-1,0,0,1),SIMD4<Float>(1,0,0,1),SIMD4<Float>(0,2,0,1)].map {
+                PreviewVertex(position: $0,texture: SIMD4(0.5,0.5,0,mode),color: SIMD4(repeating: 1))
+            }
+            frame.preview = try await renderer.preparePreview(PreviewGeometry(vertices: vertices,origin: .zero,changedCells: 1))
+            try await draw(frame,using: renderer)
+            images.append(pixels(texture))
+        }
+        XCTAssertNotEqual(images[0],empty)
+        XCTAssertEqual(images[0],images[1])
+        XCTAssertNotEqual(images[0],images[2])
+        await renderer.finish()
+    }
+
     func testEffectAndGeometryPositionsUseTheSameRotationAsBlocks() {
         let center = SIMD3<Double>(12,7,-3),point = SIMD3<Int>(2,-3,5)
         let rotation = PreviewRotation(center: center,radians: RotationSense.radians(90,around: .y))

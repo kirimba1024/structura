@@ -60,7 +60,7 @@ import Observation
                 let target = try stamp.target(on: ray,hit: hit)
                 guard hintPoint != target else { return }
                 hintPoint = target
-                hint = .edit(try stamp.edit(at: target,blocks: blocks,creatures: creatures),label: "Duplicate")
+                hint = .edit(try stamp.edit(at: target,blocks: blocks,creatures: creatures),label: stamp.label)
             } catch is CancellationError {
             } catch { if tracking.accepts(ticket) { failed(error) } }
         }

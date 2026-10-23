@@ -17,11 +17,12 @@ import simd
         let camera: CameraSnapshot
         let bounds: CGRect
         let controls: CGRect
+        let exclusions: [CGRect]
         let a: BlockPosition
         let b: BlockPosition
         let height: ClosedRange<Int>
         static func == (lhs: Self,rhs: Self) -> Bool {
-            lhs.camera.position == rhs.camera.position && lhs.camera.forward == rhs.camera.forward && lhs.camera.aspect == rhs.camera.aspect && lhs.camera.orthographicSpan == rhs.camera.orthographicSpan && lhs.bounds == rhs.bounds && lhs.controls == rhs.controls && lhs.a == rhs.a && lhs.b == rhs.b && lhs.height == rhs.height
+            lhs.camera.position == rhs.camera.position && lhs.camera.forward == rhs.camera.forward && lhs.camera.aspect == rhs.camera.aspect && lhs.camera.orthographicSpan == rhs.camera.orthographicSpan && lhs.bounds == rhs.bounds && lhs.controls == rhs.controls && lhs.exclusions == rhs.exclusions && lhs.a == rhs.a && lhs.b == rhs.b && lhs.height == rhs.height
         }
     }
     private struct Drag {
@@ -47,7 +48,7 @@ import simd
     package var isDragging: Bool { drag != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,a: BlockPosition?,b: BlockPosition?,enabled: Bool,controlBounds: CGRect? = nil,target: PlacementGizmo.Target? = nil,height: ClosedRange<Int> = -2048...2047) {
+    package func update(camera: CameraSnapshot,a: BlockPosition?,b: BlockPosition?,enabled: Bool,controlBounds: CGRect? = nil,excluding: [CGRect] = [],target: PlacementGizmo.Target? = nil,height: ClosedRange<Int> = -2048...2047) {
         if self.target != target {
             if !committing { cancelGesture() }
             self.target = target
@@ -60,7 +61,7 @@ import simd
             if drag.model.a != a || drag.model.b != b { cancelGesture(); active = nil }
             else { return }
         }
-        let next = Layout(camera: camera,bounds: bounds,controls: controlBounds ?? bounds,a: a,b: b,height: height)
+        let next = Layout(camera: camera,bounds: bounds,controls: controlBounds ?? bounds,exclusions: excluding,a: a,b: b,height: height)
         guard layout != next else { return }
         if let layout,(layout.a != a || layout.b != b),!committing { active = nil }
         committing = false; layout = next
@@ -71,7 +72,8 @@ import simd
             for axis in grip.axes { position[axis] = grip.sides[axis] < 0 ? low[axis] : high[axis] }
             let toward = camera.orthographicSpan == nil ? camera.position-position : -SIMD3<Double>(camera.forward)
             guard grip.axes.contains(where: { toward[$0]*Double(grip.sides[$0]) > 0.001 }),
-                  let point = project(position),next.controls.insetBy(dx: 8,dy: 8).contains(point) else { return nil }
+                  let point = project(position),next.controls.insetBy(dx: 8,dy: 8).contains(point),
+                  !next.exclusions.contains(where: { $0.insetBy(dx: -8,dy: -8).contains(point) }) else { return nil }
             var vectors: [Int:SIMD2<Double>] = [:]
             for axis in grip.axes {
                 var unit = SIMD3<Double>.zero; unit[axis] = 1
@@ -109,7 +111,7 @@ import simd
         return CGPoint(x: (Double(p.x)+1)*bounds.width/2,y: (Double(p.y)+1)*bounds.height/2)
     }
     package func handle(at point: CGPoint) -> Handle? {
-        guard blocksHit?(point) != true else { return nil }
+        guard blocksHit?(point) != true,layout?.exclusions.contains(where: { $0.insetBy(dx: -4,dy: -4).contains(point) }) != true else { return nil }
         if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x-point.x,$0.point.y-point.y) <= 8 })
             .min(by: { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) })
         { return direct }
@@ -192,6 +194,11 @@ import simd
         camera.ray(x: Double((point.x-bounds.minX)*2/bounds.width-1),y: Double((point.y-bounds.minY)*2/bounds.height-1))
     }
     package override func draw(_ dirtyRect: NSRect) {
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        let clip = NSBezierPath(rect: bounds)
+        for rect in layout?.exclusions ?? [] { clip.appendRect(rect.insetBy(dx: -2,dy: -2)) }
+        clip.windingRule = .evenOdd; clip.addClip()
         let candidate = drag.map { $0.model.resized(by: $0.offset) }
         let shown = candidate.map { BlockSelection($0.a,$0.b) }
         func location(_ grip: SelectionResize.Grip) -> SIMD3<Double>? {

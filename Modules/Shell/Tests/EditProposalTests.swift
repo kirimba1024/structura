@@ -128,6 +128,8 @@ import XCTest
         fixture.editing.select(extent)
         fixture.editing.growStructure()
         XCTAssertEqual(fixture.editing.preview?.selection,extent)
+        await fixture.editing.previewWork.wait()
+        XCTAssertEqual(fixture.editing.projections.status,"Grow structure to selection · bounds preview")
         fixture.editing.apply()
         await fixture.editing.waitForAction()
         let grown = await fixture.document.bounds

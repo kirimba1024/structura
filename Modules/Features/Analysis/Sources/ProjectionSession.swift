@@ -122,15 +122,21 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         refresh()
     }
 
-    package func showVirtual(_ value: BlockClipboard) {
+    package func showVirtual(_ value: BlockClipboard,at origin: BlockPosition = .zero,reveal: Bool = true) {
         clearReadyContent()
         standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
-        request = Request(selection: value.selection(at: BlockPosition.zero))
+        request = Request(selection: value.selection(at: origin))
         captured = nil
-        shown = true
+        if reveal { shown = true }
         refresh()
+    }
+
+    package func preparePreview(_ message: String = "Preparing exact preview…") {
+        cancel(); clearReadyContent()
+        request = nil; virtualValue = nil; standaloneEntity = nil
+        status = message
     }
 
     package func showEntity(_ entity: WorldEntity) {

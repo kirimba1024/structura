@@ -20,6 +20,44 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entries = (1...80).map { HistoryEntry(index: $0,label: "Replace Oak Planks → Spruce Planks · Material",changedBlocks: $0) }
+        session.openTools(.history)
+        for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
+            editing.statusModel.history = DocumentHistory(entries: entries,cursor: 80,savedCursor: 72)
+            for cursor in [80,6,72,0] {
+                _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                    name: "history-height-\(Int(size.width))-\(cursor)",inspect: { host in
+                        @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                            if let hint = view as? HoverHintTarget { return [hint] }
+                            return view.subviews.flatMap(targets)
+                        }
+                        let hints = targets(host)
+                        let current = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("History state \(cursor) · ") == true })
+                        var ancestor = current.superview
+                        while ancestor != nil && !(ancestor is NSScrollView) { ancestor = ancestor?.superview }
+                        let scroll = try XCTUnwrap(ancestor as? NSScrollView)
+                        let visible = scroll.contentView.convert(scroll.contentView.bounds,to: host)
+                        let row = current.convert(current.bounds,to: host)
+                        XCTAssertGreaterThan(visible.height,144)
+                        XCTAssertTrue(visible.insetBy(dx: -1,dy: -1).contains(row),"\(row) outside \(visible)")
+                        let clear = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Clear history…\n") == true })
+                        XCTAssertTrue(host.bounds.contains(clear.convert(clear.bounds,to: host)))
+                    },afterLayout: {
+                        editing.statusModel.history.cursor = cursor
+                        if cursor == 72 {
+                            editing.statusModel.history.entries.append(.init(index: 81,label: "Place",changedBlocks: 1))
+                        }
+                        if cursor == 0 { editing.statusModel.history = DocumentHistory() }
+                    })
+            }
+        }
+        await session.shutdown()
+    }
+
     func testPropertyNamesOnlyKeepTheQualifierWhenTwoOwnersNeedIt() async throws {
         let examples = [
             ("item",#"{id:"minecraft:item",Pos:[0d,0d,0d],Item:{id:"minecraft:diamond",count:1},Foreign:99L}"#,Set(["Name"])),

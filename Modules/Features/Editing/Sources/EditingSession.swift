@@ -42,7 +42,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var presentedPreview: PreviewPresentation? {
         didSet {
             if let entity = presentedPreview?.proposal.displayedEntity { projections.showEntity(entity) }
-            else if oldValue?.proposal.displayedEntity != nil { projections.update(selectionRequest) }
+            else if let presentedPreview,let inspection = presentedPreview.inspection {
+                projections.showVirtual(inspection,at: presentedPreview.proposal.extent.lower,reveal: false)
+            } else if presentedPreview == nil { projections.update(selectionRequest) }
         }
     }
     package var previewShape: EntityShape? { presentedPreview?.shape }
@@ -280,7 +282,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     private func selectionChanged() {
         virtualStructure = nil
-        projections.update(selectionRequest,preservingModel: operations.active?.kind == .change || editHistory.running)
+        if preview == nil,placement.hint == nil { projections.update(selectionRequest,preservingModel: operations.active?.kind == .change || editHistory.running) }
         selectionModel.updateInformation(document: document,shapes: entityShapes)
         updateRotationAxes()
     }
@@ -313,6 +315,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 materialModel.recentMaterials = Array(([edit.state.identifier]+materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))
                 preferences?.recentMaterials = materialModel.recentMaterials
             }
+            var label: String?
             if replace {
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
                 if materialModel.replaceMatch == .exactState { edit.matching = match }
@@ -320,11 +323,20 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 if materialModel.replaceMatch == .material {
                     edit.materialReplacement = try BlockState(identifier: materialModel.editInput.identifier)
                 }
+                func name(_ state: BlockState) -> String {
+                    let title = state.name.hasPrefix("minecraft:") ? ObjectNames.display(state.name) : state.name
+                    let properties = state.properties.keys.sorted().map { $0+"="+state.properties[$0]! }.joined(separator: ",")
+                    return title+(properties.isEmpty ? "" : " ["+properties+"]")
+                }
+                let source = materialModel.replaceMatch == .exactState ? try BlockState(identifier: materialModel.replaceIdentifier) : BlockState(name: match.name,properties: [:])
+                let target = try BlockState(identifier: materialModel.editInput.identifier)
+                let destination = edit.pattern.map { $0.entries.map { "\($0.weight) × "+name($0.state) }.joined(separator: "; ") } ?? name(target)
+                label = "Replace \(name(source)) → \(destination) · \(materialModel.replaceMatch.rawValue)"
             }
             edit.shape = selectionModel.shape
             edit.cells = selectedCells
             edit.thickness = selectionModel.thickness
-            let proposal = EditProposal.edit(edit,label: replace ? "Replace" : nil)
+            let proposal = EditProposal.edit(edit,label: label)
             _ = try proposal.validatedEdits()
             placement.stopStamping()
             preview = proposal
@@ -519,7 +531,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             }
         } else if fileBusy { statusModel.fileMessage = "Finishing the file operation…" }
         else if busy { statusModel.message = "Finishing the file operation…" }
-        else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Duplication stopped" : "Preview cancelled" }
+        else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Placement stopped" : "Preview cancelled" }
     }
 
     package func copy(_ intent: CopyIntent = .copy) {
@@ -528,7 +540,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             let options = pasteOptions
             retainClipboard(virtualStructure.value,origin: virtualStructure.origin)
             if stamping { pasteOptions = options }
-            if place { paste(stamping: stamping,followCursor: true) }
+            if place { paste(stamping: stamping,followCursor: true,label: "Duplicate") }
             else { statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate" }
             return
         }
@@ -555,27 +567,27 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 self.preview = .placement(PlacementPlan(clipboard: value,origin: selection.lower,
                     source: SelectionRequest(selection: selection,cells: sourceCells,entity: request.entity),blocks: request.entity == nil && self.placement.blocks,creatures: self.placement.creatures))
             }
-            if place { try self.preparePlacement(stamping: stamping,followCursor: true,options: stamping ? self.pasteOptions : PasteOptions(),defaultContents: !stamping) }
+            if place { try self.preparePlacement(stamping: stamping,followCursor: true,options: stamping ? self.pasteOptions : PasteOptions(),defaultContents: !stamping,label: "Duplicate") }
             if !place { self.statusModel.message = move ? "Move the preview, click to fix its position, then Apply" : request.entity == nil ? "Copied blocks, block entities and creatures" : "Copied the selected entity" }
         }
     }
 
-    package func paste(stamping: Bool = false,followCursor: Bool = true,usingOptions: Bool = false) {
+    package func paste(stamping: Bool = false,followCursor: Bool = true,usingOptions: Bool = false,label: String? = nil) {
         guard !retired,!busy,clipboard != nil else { return }
-        do { try preparePlacement(stamping: stamping,followCursor: followCursor,options: stamping || usingOptions ? pasteOptions : PasteOptions(),defaultContents: !stamping && !usingOptions) }
+        do { try preparePlacement(stamping: stamping,followCursor: followCursor,options: stamping || usingOptions ? pasteOptions : PasteOptions(),defaultContents: !stamping && !usingOptions,label: label) }
         catch { fail(error) }
     }
 
-    func preparePlacement(stamping: Bool,followCursor: Bool,options: PasteOptions = PasteOptions(),origin: BlockPosition? = nil,defaultContents: Bool = true) throws {
+    func preparePlacement(stamping: Bool,followCursor: Bool,options: PasteOptions = PasteOptions(),origin: BlockPosition? = nil,defaultContents: Bool = true,label: String? = nil) throws {
         guard let clipboard else { return }
         let point = cornerA ?? virtualStructure?.origin ?? BlockPosition.zero
         let origin = origin ?? point-clipboardAnchor
         let blocks = defaultContents ? !clipboard.isEntityOnly : placement.blocks,creatures = defaultContents || placement.creatures
         var applied = options
         if stamping { applied.copies = 1; applied.step = .zero; applied.keepPlacing = false }
-        let plan = try applied.applying(to: PlacementPlan(clipboard: clipboard,origin: origin,blocks: blocks,creatures: creatures))
+        let plan = try applied.applying(to: PlacementPlan(clipboard: clipboard,origin: origin,blocks: blocks,creatures: creatures,label: label))
         if stamping {
-            let stamp = StampPlacement(clipboard: clipboard,anchor: clipboardAnchor,predicate: plan.predicate,includeAir: options.includeAir)
+            let stamp = StampPlacement(clipboard: clipboard,anchor: clipboardAnchor,predicate: plan.predicate,includeAir: options.includeAir,label: label ?? "Duplicate")
             _ = try stamp.edit(at: origin,blocks: blocks,creatures: creatures)
             placement.stopStamping(); placement.freezePlacement(); selectionModel.picking.cancel()
             preview = nil
@@ -601,8 +613,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             plan.origin = point
             let moved = EditProposal.placement(plan)
             _ = try moved.validatedEdits()
-            blockTransform.relocate(plan)
-            preview = moved
+            preview = .placement(blockTransform.relocate(plan))
             return true
         } catch { fail(error); return false }
     }

@@ -40,11 +40,14 @@ import Observation
         return candidate.origin.vector+rotation.pivot(size: original.clipboard.size)
     }
 
-    package func relocate(_ placed: PlacementPlan) {
-        guard original != nil else { return }
+    package func relocate(_ value: PlacementPlan) -> PlacementPlan {
+        guard let original else { return value }
+        var placed = value
+        name(&placed,from: original,rotation: rotation,anchored: anchored)
         candidate = placed
         failed = false
         freeze()
+        return placed
     }
 
     package func move(_ position: BlockPosition,in editing: EditingSession) {
@@ -111,6 +114,7 @@ import Observation
                 let offset = motion.anchored ? nextRotation.originOffset(size: original.clipboard.size) : .zero
                 let reference = motion.positionAnchored ? motion.positionRotation.originOffset(size: original.clipboard.size) : .zero
                 placed.origin = (motion.position ?? original.origin)+(offset &- reference)
+                name(&placed,from: original,rotation: nextRotation,anchored: motion.anchored)
                 let proposal = EditProposal.placement(placed)
                 _ = try proposal.validatedEdits()
                 guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
@@ -122,6 +126,13 @@ import Observation
                 if input.accepts(ticket),!(error is CancellationError) { failed = true; editing.statusModel.message = error.localizedDescription }
             }
         }
+    }
+
+    private func name(_ placed: inout PlacementPlan,from original: PlacementPlan,rotation: GridRotation,anchored: Bool) {
+        guard original.source != nil else { return }
+        let offset = anchored ? rotation.originOffset(size: original.clipboard.size) : .zero
+        let moved = placed.origin != original.origin+offset
+        placed.actionLabel = rotation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
     }
 
     package func finish(in editing: EditingSession,immediately: Bool? = nil) {

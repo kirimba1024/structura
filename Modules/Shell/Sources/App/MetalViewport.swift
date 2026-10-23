@@ -283,7 +283,7 @@ private struct SceneBackdropState: Equatable {
             pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? editing?.rotationAxes ?? [],controlBounds: session.sceneControlBounds(bounds),lookOrigin: lookOrigin,discrete: attachment != nil)
         selectionHandles.update(camera: camera,a: editing?.cornerA,b: editing?.cornerB,
             enabled: blocks && editing?.preview == nil && editing?.busy == false && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
-            controlBounds: session.sceneControlBounds(bounds),target: gizmoTarget,
+            controlBounds: session.sceneControlBounds(bounds),excluding: gizmo.rotationControlBounds.map { [$0] } ?? [],target: gizmoTarget,
             height: editing.map { $0.height.minimum...($0.height.maximum-1) } ?? session.heightRange)
     }
 

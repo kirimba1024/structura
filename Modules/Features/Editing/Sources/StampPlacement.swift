@@ -9,6 +9,7 @@ package struct StampPlacement: Sendable {
     package var anchor: BlockPosition
     package let predicate: BlockPredicate
     package let includeAir: Bool
+    package let label: String
 
     package func target(on ray: BlockRay,hit: BlockRay.Hit) throws -> SIMD3<Double> {
         if clipboard.isEntityOnly,let first = clipboard.entities?.first {
@@ -34,10 +35,11 @@ package struct StampPlacement: Sendable {
         _ = try EditLimits.validate([edit])
         return edit
     }
-    package init(clipboard: BlockClipboard, anchor: BlockPosition, predicate: BlockPredicate, includeAir: Bool) {
+    package init(clipboard: BlockClipboard, anchor: BlockPosition, predicate: BlockPredicate, includeAir: Bool,label: String = "Duplicate") {
         self.clipboard = clipboard
         self.anchor = anchor
         self.predicate = predicate
         self.includeAir = includeAir
+        self.label = label
     }
 }

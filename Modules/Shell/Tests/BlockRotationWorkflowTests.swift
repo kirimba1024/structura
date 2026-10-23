@@ -58,9 +58,11 @@ import simd
             host.layoutSubtreeIfNeeded()
             host.cacheDisplay(in: host.bounds,to: bitmap)
             if !immediate {
+                XCTAssertEqual(scenario.editing.preview?.label,"Rotate")
                 try await scenario.verifyPreview(expected: rotated)
                 await scenario.apply()
             }
+            XCTAssertEqual(scenario.editing.statusModel.history.entries.last?.label,"Rotate")
             try await scenario.verifyState(rotated)
             await scenario.undo()
             try await scenario.verifyState(original)
@@ -83,6 +85,7 @@ import simd
         try scenario.verifyGizmoFollowsPreview()
         try await scenario.dragRing(.y)
         XCTAssertEqual(scenario.editing.preview?.placement?.origin,.init(x: 14,y: 1,z: 2))
+        XCTAssertEqual(scenario.editing.preview?.label,"Move and rotate")
         await scenario.apply()
         try await scenario.verifyState(.air)
         try await scenario.verifyState(.init(name: "minecraft:birch_log",properties: ["axis":"x"]),at: .init(x: 14,y: 1,z: 2))
@@ -293,7 +296,7 @@ import simd
         XCTAssertNotNil(editing.preview)
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
         XCTAssertEqual(prepared.command.changedBlocks,expected == original ? 0 : 1)
-        XCTAssertTrue(editing.previewDetail.hasPrefix(expected == original ? "No changes" : "Move · 1 block"),editing.previewDetail)
+        XCTAssertTrue(editing.previewDetail.hasPrefix(expected == original ? "No changes" : "Rotate · 1 block"),editing.previewDetail)
         try await verifyState(original)
         let shown = try await SceneCapture.pixels(viewport.sceneFrame(texture: texture,camera: camera),in: fixture.session)
         XCTAssertGreaterThan(Set(shown).count,4)

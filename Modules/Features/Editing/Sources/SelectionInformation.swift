@@ -16,6 +16,13 @@ package struct SelectionIdentity: Equatable,Sendable {
 }
 
 extension EditingSession {
+    package var inspectionState: BlockState? {
+        guard preview != nil || placement.hint != nil else { return selectionModel.selectionState }
+        guard let presentedPreview,presentedPreview.generation == previewGeneration,
+              let value = presentedPreview.inspection,value.size == SIMD3(repeating: 1) else { return nil }
+        return value.state(.zero)
+    }
+
     package var selectionIdentity: SelectionIdentity? {
         if let entity = preview?.displayedEntity ?? selectedEntity {
             let kind = entity.id == "minecraft:item" ? "Dropped item" : EntityEffect.supports(entity.id) ? "Effect" : "Entity"
@@ -40,7 +47,9 @@ extension EditingSession {
             let count = selectedCells.map { "\($0.count.formatted()) selected cells" } ?? "\(selection.volume.formatted()) cells in bounds"
             return SelectionIdentity(title: "Selected region",kind: structure == nil ? "World region" : "Structure region",detail: "\(size.x) × \(size.y) × \(size.z) · \(count). Blocks, air and entities inside this area are included.")
         }
-        return blockIdentity(state: selectionModel.selectionState,at: selection.lower,unavailable: selectionModel.informationUnavailable)
+        let identity = blockIdentity(state: inspectionState,at: selection.lower,unavailable: selectionModel.informationUnavailable)
+        guard preview != nil else { return identity }
+        return SelectionIdentity(title: identity.title,kind: identity.kind,detail: "Preview result. "+identity.detail+" Apply accepts this result; Cancel restores the original.")
     }
 
     package func blockIdentity(state: BlockState?,at point: BlockPosition,unavailable: Bool = false) -> SelectionIdentity {

@@ -44,7 +44,7 @@ import XCTest
         let accepted = try await document.readSelection(selection),history = await document.history()
         XCTAssertEqual(history.entries.count,2)
         XCTAssertEqual(history.entries.last?.commandID,prepared.command.identifier)
-        XCTAssertEqual(history.entries.last?.label,"Replace")
+        XCTAssertEqual(history.entries.last?.label,"Replace Oak Leaves → Spruce Leaves · Material")
         for i in 0..<20 {
             XCTAssertEqual(accepted.state(.init(x: i,y: 0,z: 0))?.name,"minecraft:spruce_leaves")
             XCTAssertEqual(accepted.state(.init(x: i,y: 0,z: 0))?.properties,states[i].properties)

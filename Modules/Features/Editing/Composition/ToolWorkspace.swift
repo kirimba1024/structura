@@ -58,6 +58,7 @@ struct ToolWorkspace: View {
                     }
                 }
             } else if section == .diagnostics { ScrollView { CrashReportPanel(session: session,editing: editing) } }
+            else if section == .history { HistoryPanel(editing: editing,expanded: true,fillsSpace: true).padding(8) }
             else { ScrollView {
                 EditingPanel(editing: editing,session: session,section: section)
                     .frame(maxWidth: section == .objects || section == .history ? 1100 : 640,alignment: .leading)
