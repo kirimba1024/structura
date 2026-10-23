@@ -96,7 +96,7 @@ import XCTest
         for tab in [ScenePaletteTab.entities,.items,.effects] {
             session.choosePaletteTab(tab)
             XCTAssertEqual(session.paletteTab,tab)
-            XCTAssertEqual(editing.brushModel.pointerTool,.select)
+            XCTAssertEqual(editing.brushModel.pointerTool,.paint)
             XCTAssertNil(editing.brushHoverPoint)
             XCTAssertNil(editing.placement.hint)
             XCTAssertFalse(editing.isStamping)
@@ -107,7 +107,7 @@ import XCTest
         XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:gold_block")
         session.choosePointerTool(.select)
         session.choosePointerTool(.paint)
-        XCTAssertEqual(editing.brushModel.pointerTool,.select)
+        XCTAssertEqual(editing.brushModel.pointerTool,.paint)
         XCTAssertEqual(session.palettePrompt,ScenePaletteTab.effects.prompt)
         session.palettePlacement.start { ticket in
             await Task.yield()

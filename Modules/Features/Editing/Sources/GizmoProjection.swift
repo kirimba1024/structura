@@ -60,7 +60,9 @@ package struct GizmoProjection {
 
     package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,controlBounds: CGRect? = nil) {
         self.camera = camera; self.bounds = bounds; self.center = center
-        guard bounds.width > 1,bounds.height > 1,let projected = Self.project(center,camera: camera,bounds: bounds),
+        let controls = controlBounds ?? bounds
+        guard !controls.isNull,!controls.isInfinite,controls.width > GizmoMetrics.margin*2,controls.height > GizmoMetrics.margin*2,
+              bounds.width > 1,bounds.height > 1,let projected = Self.project(center,camera: camera,bounds: bounds),
               bounds.insetBy(dx: -120,dy: -120).contains(projected) else { return nil }
         let depth = Double(simd_dot(SIMD3<Float>(center-camera.position),camera.forward))
         let units = camera.orthographicSpan.map { Double($0)/bounds.height }

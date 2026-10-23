@@ -189,7 +189,7 @@ import CoreText
                 for child in view.subviews { visit(child) }
             }
             visit(host)
-            let expected = isolated ? common.subtracting(["Properties"]).union(["Show world"]) : common
+            let expected = isolated ? common.subtracting(["Properties"]).union(["Back to document"]) : common
             XCTAssertTrue(expected.isSubset(of: Set(frames.keys)))
             if expanded {
                 XCTAssertEqual(frames.count,14)
@@ -207,9 +207,11 @@ import CoreText
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
         _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-preview",inspect: { inspect($0,expanded: false,preview: true) })
         editing.cancel(); await editing.settleCurrentAction()
-        editing.isolation = editing.selection
-        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-isolated",inspect: { inspect($0,expanded: false,preview: false,isolated: true) })
-        editing.isolation = nil
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        await copy.selectionModel.information.wait()
+        _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-isolated",inspect: { inspect($0,expanded: false,preview: false,isolated: true) })
+        child.showWorld()
         for height in [480.0,650.0] {
             _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: height).hoverHints(),size: CGSize(width: Appearance.panelWidth,height: height),name: "readable-inspector-\(Int(height))")
         }
@@ -621,7 +623,6 @@ import CoreText
         session.closeDataEditor()
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),building = try XCTUnwrap(child.editing)
-        child.paletteShown = false
         let builderSize = CGSize(width: 320,height: 650)
         let dockSize = CGSize(width: Appearance.minimumWorkspaceWidth, height: Appearance.dockHeight)
         var modeFrames: [CGRect] = []
@@ -736,9 +737,9 @@ import CoreText
         session.startSelecting()
         let editing = try XCTUnwrap(session.editing,session.details),size = CGSize(width: 1040,height: 480)
         editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState(name: "minecraft:glass",properties: [:])],indices: [0],objects: []))
-        editing.paste(followCursor: false)
         for catalog in [false,true] {
-            session.paintCatalogShown = catalog
+            session.choosePointerTool(catalog ? .paint : .select)
+            editing.paste(followCursor: false)
             var frames: [[CGRect]] = []
             for (name,target) in [("ready",BlockPosition(x: 1,y: 1,z: 1)),("missing",.init(x: 512,y: 1,z: 1)),("below",.init(x: 1,y: -65,z: 1)),("above",.init(x: 1,y: 320,z: 1)),("corrected",.init(x: 1,y: 1,z: 1))] {
                 editing.movePreview(to: target); await editing.previewWork.wait()
@@ -783,7 +784,7 @@ import CoreText
                 XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
                 let targets = hints(host)
                 XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true },operation == .paint)
-                let message = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Click to preview · Apply to ") == true })
+                let message = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.contains("\nClick or drag to preview · Apply to ") == true })
                 XCTAssertTrue(message.accessibilityHelp()?.hasSuffix(editing.brushAction) == true)
             })
             guard operation == .raise || operation == .level else { continue }

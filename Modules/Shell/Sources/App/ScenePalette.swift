@@ -44,12 +44,13 @@ struct ScenePalette: View {
             if !embedded { HStack {
                 Text(session.isWorkshop ? "Build structure" : "Add to world")
                 Spacer(minLength: 0)
-                Button { session.paletteShown = false } label: { Image(systemName: "xmark") }.frame(width: 28).hoverHint("Close palette · Esc")
+                Button { session.choosePointerTool(.select) } label: { Image(systemName: "xmark") }.frame(width: 28).hoverHint("Close palette · Esc")
             }.padding(.horizontal,12).padding(.top,8) }
-            LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
+            HStack(spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
-                    Button(value.rawValue) { session.choosePaletteTab(value) }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
-                        .disabled(!session.canChoosePalette)
+                    Button { session.choosePaletteTab(value) } label: { Text(value.rawValue).font(Appearance.note).lineLimit(1) }
+                        .buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
+                        .disabled(!session.canChangeEditorMode)
                         .hoverHint(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
                 }
             }.padding(.horizontal,12).padding(.top,8)
@@ -60,7 +61,7 @@ struct ScenePalette: View {
                     Button(session.effectPlayback.paused ? "Play" : "Pause") { session.effectPlayback.toggle() }
                     Button { session.effectPlayback.restart() } label: { Image(systemName: "arrow.counterclockwise") }.hoverHint("Restart effect previews")
                 }.padding(.horizontal,8).padding(.top,4)
-                Text("Approximate animation · no game simulation").font(Appearance.note).lineLimit(2).padding(.horizontal,8)
+                    .hoverHint("Effect previews\nApproximate animation without game simulation. Playback does not change saved data.")
             }
             if let browser = browsers[tab] {
                 ResourceBrowser(browser: browser,selected: tab == .blocks ? (session.editing?.materialModel.blockIdentifier ?? "").components(separatedBy: "[")[0] : "",showsHeader: false,embedded: embedded,canChoose: session.canChoosePalette) { entry in
@@ -77,13 +78,12 @@ extension DocumentSession {
     }
 
     func choosePaletteTab(_ tab: ScenePaletteTab) {
-        guard tab != paletteTab,canChoosePalette,let editing else { return }
-        palettePlacement.cancel()
-        freezePointerInput()
-        editing.choosePointerTool(tab == .blocks ? .paint : .select)
+        guard tab != paletteTab,canChangeEditorMode,let editing else { return }
+        endEditorMode()
+        if !paintCatalogShown { showWorkspace(.scene(.paint)) }
+        editing.choosePointerTool(.paint)
         editing.hoverBrush(at: nil)
         paletteTab = tab
-        paintCatalogShown = true
     }
 
     var canChoosePalette: Bool {
@@ -91,13 +91,13 @@ extension DocumentSession {
     }
 
     func openPalette() {
-        guard canChoosePalette else { return }
-        showWorkspace(.scene); choosePointerTool(.paint); startSelecting(); paletteShown = false
+        guard canChangeEditorMode else { return }
+        choosePointerTool(.paint)
     }
 
     func choosePalette(_ identifier: String,kind: IndividualKind) {
         guard canChoosePalette,kind != .player,let editing else { return }
-        paletteShown = false
+        choosePointerTool(.paint)
         freezePointerInput()
         editing.placement.stopStamping()
         entityTransform.reset()
@@ -105,15 +105,14 @@ extension DocumentSession {
         palettePlacement.start { [self] ticket in
             do {
                 let template = try await editing.files.run { try IndividualTemplate.create(kind: kind,identifier: identifier,dataVersion: version) }
-                guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
+                guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,paintCatalogShown else { return }
                 if kind == .block {
                     choosePaletteTab(.blocks)
                     editing.chooseMaterial(identifier)
                     choosePointerTool(.paint)
                 } else {
                     let value = try await editing.files.run { try template.clipboard() }
-                    guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
-                    showWorkspace(.scene)
+                    guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,paintCatalogShown else { return }
                     try editing.placeIndividual(value,stamping: true)
                     startSelecting()
                 }

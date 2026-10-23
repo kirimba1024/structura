@@ -52,8 +52,7 @@ struct ChangedFilesPanel: View {
                 Button("Copy list") { copy(list.text) }.disabled(list.count == 0)
             }
             if let root = list.root {
-                PanelNote("Saved in this document session. Paths below are relative to this folder:")
-                Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(root.path)
+                Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(root.path+"\nFiles saved in this document session. Paths are relative to this folder.")
                 ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
                         if !list.written.isEmpty { group("Written",paths: list.written) }
@@ -61,7 +60,7 @@ struct ChangedFilesPanel: View {
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 }.frame(height: 240)
                 if !list.removed.isEmpty { PanelNote("Remove deleted files from the server separately when transferring this world.") }
-            } else { PanelNote("Save accepted edits to see the files to transfer. Player saves are included.") }
+            } else { PanelNote("No saved files").hoverHint("Save accepted edits to see the files to transfer. Player saves are included.") }
         }.font(Appearance.body).buttonStyle(PixelButtonStyle()).padding(8).background(Appearance.paper).border(Appearance.muted,width: 1)
     }
 

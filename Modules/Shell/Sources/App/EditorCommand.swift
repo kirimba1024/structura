@@ -147,6 +147,7 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.retired { return "This document is no longer active" }
             return editing.busy ? "Wait for the current edit to finish" : nil
         }
+        if self == .delete,let tool = session.selectedPointerTool,tool != .select { return "Switch to Select to delete the selection" }
         return disabledReason(in: session.editing)
     }
 

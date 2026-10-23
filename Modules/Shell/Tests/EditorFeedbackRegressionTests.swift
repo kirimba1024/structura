@@ -113,7 +113,7 @@ import XCTest
         let parent = fixture.session,disk = try Data(contentsOf: fixture.file)
         parent.workshop.createEmpty(); await parent.workshop.waitUntilReady()
         let child = try XCTUnwrap(parent.workshop.activeEditor),editing = try XCTUnwrap(child.editing,child.details)
-        XCTAssertFalse(child.paletteShown); XCTAssertNil(editing.selection)
+        XCTAssertNil(editing.selection)
         XCTAssertEqual(editing.brushModel.pointerTool,.paint)
         XCTAssertTrue(editing.brushModel.placeBlocks)
         XCTAssertFalse(child.input.prefersLook)
@@ -123,7 +123,6 @@ import XCTest
         XCTAssertTrue((7...8).contains(initialTarget.x) && (7...8).contains(initialTarget.z))
         child.choosePalette("minecraft:copper_block",kind: .block); await child.palettePlacement.wait()
         XCTAssertEqual(editing.materialModel.blockIdentifier,"minecraft:copper_block")
-        XCTAssertFalse(child.paletteShown)
         let ray = BlockRay(origin: SIMD3(4.25,30,5.75),direction: SIMD3(0,-1,0))
         editing.brushModel.applyImmediately = true
         editing.beginStroke(ray); await editing.waitForStroke()

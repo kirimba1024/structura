@@ -26,7 +26,7 @@ package struct ResourceBrowser: View {
             .task(id: models ? hovered : nil) { await preview.load(models ? hovered : nil,kind: browser.kind,materials: browser.materials,motion: !reduceMotion) }
             .onChange(of: models,initial: true) { _,value in browser.models = value }
             .onChange(of: browser.request) { _,_ in hovered = nil }
-            .onAppear { searching = true }
+            .onAppear { if !embedded { searching = true } }
     }
 
     private var content: some View {
@@ -42,7 +42,6 @@ package struct ResourceBrowser: View {
             HStack {
                 Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
-                if models { Text("Hover to rotate").foregroundStyle(Appearance.secondaryInk) }
             }.font(Appearance.note).frame(height: 20)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {

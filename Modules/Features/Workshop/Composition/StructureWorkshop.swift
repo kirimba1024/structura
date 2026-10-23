@@ -28,7 +28,7 @@ import Observation
     func createEmpty() {
         guard let parent,!busy,!choosing else { return }
         choosing = true
-        let document = parent.editing
+        let document = parent.editing,navigation = parent.workspaceRevision
         let version = document?.structure?.clipboard.dataVersion,world = parent.players.world
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         creation = Task {
@@ -38,7 +38,7 @@ import Observation
                     let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? MinecraftTarget.dataVersion } ?? MinecraftTarget.dataVersion
                     return version
                 }
-                guard parent.editing === document,!parent.closing else { return }
+                guard parent.editing === document,parent.workspaceRevision == navigation,!parent.closing else { return }
                 let value = BlockClipboard(dataVersion: version,size: SIMD3(16,16,16),palette: [BlockState.air],indices: Array(repeating: 0,count: 4096),objects: [])
                 try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
             } catch { parent.issues.report("Unable to create the structure: "+error.localizedDescription) }
@@ -53,10 +53,11 @@ import Observation
         let panel = NSOpenPanel()
         panel.title = "Open structure"
         panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
+        let document = parent.editing,navigation = parent.workspaceRevision
         choosing = true
         Task {
             defer { choosing = false }
-            guard let file = await parent.chooseFile(panel) else { return }
+            guard let file = await parent.chooseFile(panel),parent.editing === document,parent.workspaceRevision == navigation else { return }
             do { try await openForPlacement(file) }
             catch { parent.issues.report("Unable to open the structure: "+error.localizedDescription) }
         }
@@ -85,6 +86,7 @@ import Observation
         let selection = editing.selectionModel.targetVersion,previous = editor
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         parent.releaseInput()
+        let navigation = parent.workspaceRevision
         choosing = true
         creation = Task {
             defer { choosing = false; creation = nil }
@@ -93,10 +95,10 @@ import Observation
                 if let virtual { value = virtual }
                 else if let request { value = try await editing.document.readSelection(request).value }
                 else { return }
-                guard parent.editing === editing,editing.selectionModel.targetVersion == selection,!parent.closing,!Task.isCancelled else { return }
+                guard parent.editing === editing,parent.workspaceRevision == navigation,editing.selectionModel.targetVersion == selection,!parent.closing,!Task.isCancelled else { return }
                 try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
                 if isolated,let child = activeEditor,child !== previous,let copy = child.editing {
-                    copy.choosePointerTool(.select)
+                    child.choosePointerTool(.select)
                     copy.selectDocument()
                     if request?.entity != nil,let bounds = copy.documentBounds,
                        let column = try await copy.document.column(bounds.lower.column),let entity = column.entities.first {
@@ -104,7 +106,7 @@ import Observation
                         copy.select(entity)
                     }
                     guard activeEditor === child,!Task.isCancelled else { return }
-                    child.showWorkspace(.scene)
+                    child.showScene()
                     child.startSelecting()
                     child.frameSelection()
                 }
@@ -127,9 +129,10 @@ import Observation
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
-        let previous = editor,previousEditing = previous?.editing,document = parent.editing
+        let previous = editor,previousEditing = previous?.editing,document = parent.editing,navigation = parent.workspaceRevision
+        let previousNavigation = previous?.workspaceRevision
         if let write { try await files.run(write) }
-        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
+        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,!Task.isCancelled else { return }
         let child = DocumentSession(options: parent.options, application: parent.application)
         child.dialogs.window = parent.dialogs.window
         child.inheritedEnvironment = parent.sceneEnvironment
@@ -143,15 +146,15 @@ import Observation
             } onCancel: {
                 Task { @MainActor in child.cancelOpening() }
             }
-            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,
-                  previous?.editing === previousEditing,!Task.isCancelled else { throw CancellationError() }
+            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,
+                  previous?.editing === previousEditing,previous?.workspaceRevision == previousNavigation,!Task.isCancelled else { throw CancellationError() }
             guard child.editing != nil else {
                 guard child.openingFailure != nil else { throw CancellationError() }
                 throw WorldError.invalid(child.details)
             }
             if let previous,!(await previous.confirmClose()) { throw CancellationError() }
-            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,
-                  previous?.editing === previousEditing,!Task.isCancelled else { throw CancellationError() }
+            guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,
+                  previous?.editing === previousEditing,previous?.workspaceRevision == previousNavigation,!Task.isCancelled else { throw CancellationError() }
             parent.workshopDocument = child
             opening = nil
             parent.individual.cancel()
@@ -176,7 +179,7 @@ import Observation
         editor?.releaseInput()
         active = false
         parent?.editing?.isolation = nil
-        parent?.showWorkspace(.scene)
+        parent?.showScene()
     }
 
     func placeInDocument() async throws {
@@ -190,6 +193,7 @@ import Observation
         guard parent.editing === target,editor?.editing === source else { throw CancellationError() }
         guard await source.document.revision == captured.revision,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
         returnToDocument()
+        parent.choosePointerTool(.paint)
         let anchor = captured.value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: captured.value.size.x/2,y: 0,z: captured.value.size.z/2)
         try target.placeCopy(captured.value,blocks: true,creatures: true,anchor: anchor)
         parent.startSelecting()

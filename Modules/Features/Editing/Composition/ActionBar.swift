@@ -110,11 +110,9 @@ struct ActionBar: View {
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
                 Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
-                PanelNote(editing.brushModel.applyImmediately ? "Click or drag to place copies. Undo reverses each copy." : "Click to preview a copy, then Apply or Cancel.")
             } else {
                 Toggle("Follow cursor",isOn: $placing.followsCursor)
                     .hoverHint("Follow cursor\nMove the placement preview with the pointed surface. Turn off to keep a fixed destination while inspecting it.")
-                PanelNote(editing.brushModel.applyImmediately ? "Click to apply the placement. Undo reverses it." : "Click to fix the preview, then Apply. Esc or Cancel discards it.")
                 HStack {
                     Text("To")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in

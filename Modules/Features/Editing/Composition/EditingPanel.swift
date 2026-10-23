@@ -21,7 +21,7 @@ struct EditingPanel: View {
                         GroundSeparationPanel(editing: editing)
                     }.disabled(editing.selectedEntity != nil)
                 }
-                else { PanelNote("Select blocks to fill, replace or erase.") }
+                else { Button("Select blocks") { session.choosePointerTool(.select) }.hoverHint("Select blocks\nChoose a block or region in the scene to fill, replace or erase.") }
             } else if section == .objects {
                 VStack(alignment: .leading,spacing: 8) {
                     ForEach([WorkspaceCommand.players,.editData,.editEntities],id: \.self) { command in
@@ -36,7 +36,7 @@ struct EditingPanel: View {
                 VStack(alignment: .leading,spacing: 4) {
                     DocumentChangedFilesPanel(editing: editing,players: session.players)
                     VStack(alignment: .leading,spacing: 4) {
-                        Button("Import…") { editing.importStructure() }
+                        Button("Import…") { session.importClipboard() }.hoverHint("Import structure\nChoose a file, then place its copy in Paint. The source file stays unchanged.")
                         Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                         Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                         fragments
@@ -69,9 +69,6 @@ struct EditingPanel: View {
             PixelPicker(title: "Replace mode",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
                 .disabled(editing.busy || editing.preview != nil)
                 .hoverHint("Replacement mode\nExact state matches one saved state. All states matches every state of the source block. Material also preserves compatible properties and supported block data; explicit target properties take priority.")
-            PanelNote(editing.materialModel.replaceMatch == .material
-                ? "Preserves compatible properties and supported sign, shulker and banner data. Explicit target properties take priority."
-                : "Replacement uses the target state and its defaults. Source properties and block data are not preserved.")
             HStack(spacing: 4) {
                 ForEach([EditorCommand.apply,.cancel],id: \.self) { command in
                     Button(command.title) { command.perform(in: session) }
@@ -101,7 +98,7 @@ struct EditingPanel: View {
                     Button("Grow structure to selection…") { editing.growStructure() }.disabled(editing.busy)
                 } else {
                     Button("Create empty columns here") { editing.createColumns() }.disabled(editing.busy)
-                    PanelNote("Creates only missing columns as empty space, without terrain generation. Undo restores the draft; Save writes them to Minecraft.")
+                        .hoverHint("Create empty columns\nCreate missing columns as empty space without terrain generation. Undo restores the draft; Save writes them to Minecraft.")
                 }
                 HStack {
                     Button("Connected") { editing.selectConnected(planar: false) }
@@ -120,9 +117,9 @@ struct EditingPanel: View {
                     Stepper("Extrude: \(editing.brushModel.extrudeDistance)",value: $editing[dynamicMember: \.brushModel.extrudeDistance],in: -128...128)
                     Button("Preview") { editing.proposeExtrude() }
                 }
-                PanelNote("Extrude repeats a one-block-thick selection along the chosen axis.")
+                .hoverHint("Extrude\nRepeat a one-block-thick selection along the chosen axis.")
                 TextField("Only: stone | dirt & y=0..64",text: $editing[dynamicMember: \.materialModel.filterExpression]).modifier(PixelTextFieldAppearance())
-                PanelNote("Conditions: air, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
+                    .hoverHint("Conditions\nair, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
                 TextField("Mix: 3*stone; 1*dirt",text: $editing[dynamicMember: \.materialModel.mixture]).modifier(PixelTextFieldAppearance())
                 HStack {
                     Picker("Mix",selection: $editing[dynamicMember: \.materialModel.gradient]) {
@@ -160,7 +157,7 @@ struct EditingPanel: View {
             DisclosureGroup("Change NBT values…") {
                 TextField("Path, e.g. Items[0].Count",text: $editing[dynamicMember: \.objectModel.nbtPath])
                 TextField("Typed value, e.g. 64b",text: $editing[dynamicMember: \.objectModel.nbtValue])
-                PanelNote("Updates existing paths in selected block objects and creatures. Keeps each NBT type.")
+                    .hoverHint("NBT changes\nUpdate existing paths in selected block objects and creatures, preserving each NBT type.")
                 Button("Preview NBT changes") { editing.proposeNBTBatch() }.disabled(editing.busy)
             }
             DisclosureGroup("Creatures and inventories…",isExpanded: $editing[dynamicMember: \.objectModel.showsCreatures]) {

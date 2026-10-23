@@ -51,6 +51,11 @@ struct HoverKey: Equatable {
     private var notifications: [NSObjectProtocol] = []
     private var menuActive = false
     private var selectionPress: (point: CGPoint,ray: BlockRay,extending: Bool,placement: Bool)?
+    private var pointerPressRevision: UInt64?
+    private var inputRevision: UInt64 = 0
+    private var gizmoInputRevision: UInt64?
+    private var boundsInputRevision: UInt64?
+    private var rotationInputRevision: UInt64?
     private var gizmoTarget: PlacementGizmo.Target? {
         session.editing.map { PlacementGizmo.Target(document: ObjectIdentifier($0),selection: $0.selectionModel.targetVersion,player: session.scenePlayer.selected?.id) }
     }
@@ -70,21 +75,23 @@ struct HoverKey: Equatable {
         selectionHandles.wantsLayer = true; addSubview(selectionHandles)
         selectionHandles.acceptsSelection = { [weak self,weak session] target,a,b in
             guard let self,let session,session.cursorMode,let editing = session.editing,target == gizmoTarget else { return false }
-            return editing.cornerA == a && editing.cornerB == b && !editing.busy && editing.preview == nil && editing.brushModel.pointerTool == .select
+            return editing.cornerA == a && editing.cornerB == b && !editing.busy && editing.preview == nil && session.canPickScene
+                && (boundsInputRevision == nil || boundsInputRevision == session.sceneInputRevision)
         }
         selectionHandles.blocksHit = { [weak gizmo,weak session] point in session?.input.extending == true || gizmo?.hitTest(point) != nil }
-        selectionHandles.started = { [weak session] in session?.startSelecting() }
+        selectionHandles.started = { [weak self,weak session] in self?.boundsInputRevision = session?.sceneInputRevision; session?.startSelecting() }
         selectionHandles.resized = { [weak self,weak session] a,b in
-            guard let self,let editing = session?.editing else { return }
+            guard let self,let session,boundsInputRevision == session.sceneInputRevision,session.canPickScene,let editing = session.editing else { return }
             editing.resizeSelection(a: a,b: b)
             if let camera = gizmoCamera { updateGizmo(camera: camera) }
         }
         gizmo.acceptsTarget = { [weak self] target in
             guard let self,let current = gizmoTarget else { return false }
-            return target == current
+            return target == current && session.canManipulateScene && (gizmoInputRevision == nil || gizmoInputRevision == session.sceneInputRevision)
         }
         gizmo.started = { [weak self,weak session] in
             guard let self,let session,let editing = session.editing else { return }
+            gizmoInputRevision = session.sceneInputRevision
             trackpadRotation.cancel()
             selectionHandles.cancelGesture()
             gizmoRotation = editing.blockTransform.rotation
@@ -95,9 +102,13 @@ struct HoverKey: Equatable {
             }
             session.startSelecting()
         }
-        gizmo.cancelled = { [weak self] in self?.restoreGizmo?(); self?.restoreGizmo = nil }
-        gizmo.move = { [weak session] position in
-            guard let session,session.input.canSelect,session.sheet == nil else { return }
+        gizmo.cancelled = { [weak self] in
+            guard let self else { return }
+            if gizmoInputRevision == session.sceneInputRevision { restoreGizmo?() }
+            restoreGizmo = nil
+        }
+        gizmo.move = { [weak self,weak session] position in
+            guard let self,let session,gizmoInputRevision == session.sceneInputRevision,session.canManipulateScene,session.input.canSelect,session.sheet == nil else { return }
             if var pose = session.entityTransform.pose(in: session) {
                 pose.position = position; session.entityTransform.update(pose,in: session)
             } else {
@@ -107,18 +118,18 @@ struct HoverKey: Equatable {
         }
         gizmo.finished = { [weak self,weak session] in
             self?.restoreGizmo = nil
-            guard let session,session.input.canSelect,session.sheet == nil else { return }
+            guard let self,let session,gizmoInputRevision == session.sceneInputRevision,session.canManipulateScene,session.input.canSelect,session.sheet == nil else { return }
             if session.entityTransform.pose(in: session) != nil { session.entityTransform.finishGesture(in: session) }
             else if let editing = session.editing { editing.blockTransform.finish(in: editing) }
         }
-        gizmo.rotate = { [weak session] rotation in
-            guard let session,session.input.canSelect,session.sheet == nil else { return }
+        gizmo.rotate = { [weak self,weak session] rotation in
+            guard let self,let session,gizmoInputRevision == session.sceneInputRevision,session.canManipulateScene,session.input.canSelect,session.sheet == nil else { return }
             if var pose = session.entityTransform.pose(in: session) {
                 pose.yaw = rotation.x; pose.pitch = rotation.y; session.entityTransform.update(pose,in: session)
             }
         }
         gizmo.rotateBlocks = { [weak self,weak session] axis,quarters in
-            guard let self,let session,session.input.canSelect,session.sheet == nil,let editing = session.editing else { return }
+            guard let self,let session,gizmoInputRevision == session.sceneInputRevision,session.canManipulateScene,session.input.canSelect,session.sheet == nil,let editing = session.editing else { return }
             if session.entityTransform.attachment(in: session) != nil { session.entityTransform.turn(axis,quarters: quarters,in: session) }
             else { editing.blockTransform.rotate(around: axis,quarters: quarters,from: gizmoRotation,in: editing) }
         }
@@ -139,6 +150,7 @@ struct HoverKey: Equatable {
             window.makeFirstResponder(self)
             self.updateInput()
         }
+        session.cancelSceneGesture = { [weak self] in _ = self?.cancelTransientInteraction() }
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown,.flagsChanged]) { [weak self] event in
             guard let self,let window = self.window else { return event }
             let workspaceKey = event.keyCode == ViewportKey.tab || event.keyCode == ViewportKey.escape
@@ -223,7 +235,7 @@ struct HoverKey: Equatable {
     func updateGizmo(camera: CameraSnapshot) {
         gizmoCamera = camera
         let editing = session.editing
-        let enabled = session.cursorMode && session.palettePrompt == nil && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
+        let enabled = session.cursorMode && session.canManipulateScene
         let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
         let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
         let pose = enabled ? entity.map(EntityPose.init) : nil
@@ -246,13 +258,13 @@ struct HoverKey: Equatable {
     }
 
     func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
-        let painting = session.editing?.brushModel.pointerTool == .paint && session.editing?.usesTerrainBrush != true
+        let painting = session.editorMode == .paint && session.editing?.usesTerrainBrush != true
         let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes,options = session.sceneViewOptions
         let buildPlane = session.canOrbitScene ? session.editing?.editingBounds : nil
         let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.buildPlaneY) : nil
-        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
+        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog,water: options.waterFog != false,lava: options.lavaFog != false))
         if let editing = session.editing,let rotation = trackpadRotation.rotation(in: editing),let preview = trackpadRotation.preview {
@@ -274,7 +286,7 @@ struct HoverKey: Equatable {
 
     private var pendingSelection: BlockSelection? {
         guard session.cursorMode,session.input.extending || session.editing?.selectionModel.pickingCorner == true,
-              let editing = session.editing,editing.brushModel.pointerTool == .select,editing.preview == nil,!editing.isStamping,
+              let editing = session.editing,session.canPickScene,editing.preview == nil,!editing.isStamping,
               let corner = editing.cornerA,let hover = session.hoverBlock,hover != corner else { return nil }
         return BlockSelection(corner,hover)
     }
@@ -283,7 +295,7 @@ struct HoverKey: Equatable {
         guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true else { hoverKey = nil; session.clearHover(); return }
         let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
-            selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
+            selecting: session.canPickScene,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
             brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
             brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY,showsCreatures: session.viewOptions.showsCreatures)
@@ -319,6 +331,14 @@ struct HoverKey: Equatable {
     }
 
     func updateInput() {
+        if inputRevision != session.sceneInputRevision {
+            inputRevision = session.sceneInputRevision
+            gizmo.cancelGesture(); restoreGizmo = nil; gizmoInputRevision = nil
+            selectionHandles.cancelGesture(); boundsInputRevision = nil
+            trackpadRotation.cancel(); rotationInputRevision = nil
+            selectionPress = nil; pointerPressRevision = nil
+        }
+        session.synchronizeSceneTool()
         let active = window?.isKeyWindow == true && window?.firstResponder === self && session.acceptsSceneInput && !menuActive
         if !active,session.input.active { session.releaseInput(); selectionPress = nil }
         var input = session.input
@@ -340,7 +360,7 @@ struct HoverKey: Equatable {
         if newWindow !== window {
             gizmo.cancelGesture()
             selectionHandles.cancelGesture()
-            capturePointer(false); session.focusScene = nil
+            capturePointer(false); session.focusScene = nil; session.cancelSceneGesture = nil
             scheduleInputUpdate()
             if let eventMonitor { NSEvent.removeMonitor(eventMonitor); self.eventMonitor = nil }
             notifications.forEach(NotificationCenter.default.removeObserver)
@@ -365,9 +385,12 @@ struct HoverKey: Equatable {
     }
 
     override func rotate(with event: NSEvent) {
-        guard session.acceptsSceneInput,session.cursorMode,session.editing?.selectedEntity == nil else { return }
+        guard session.acceptsSceneInput,session.cursorMode,session.canManipulateScene,session.editing?.selectedEntity == nil else { return }
         guard !gizmo.isDragging,!selectionHandles.isDragging,let editing = session.editing,let camera = gizmoCamera else { return }
-        if event.phase == .began { trackpadRotation.cancel() }
+        if event.phase == .began || event.phase.isEmpty && !trackpadRotation.active {
+            trackpadRotation.cancel(); rotationInputRevision = session.sceneInputRevision
+        }
+        guard rotationInputRevision == session.sceneInputRevision else { return }
         if event.phase == .cancelled { trackpadRotation.cancel(); return }
         trackpadRotation.motionEnabled = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         guard trackpadRotation.update(Double(event.rotation),camera: camera,in: editing) else { return }
@@ -375,7 +398,7 @@ struct HoverKey: Equatable {
     }
 
     private func rotateSelection(quarters: Int) {
-        guard session.input.canSelect,!gizmo.isDragging,!selectionHandles.isDragging,!trackpadRotation.active,let editing = session.editing,
+        guard session.input.canSelect,session.canManipulateScene,!gizmo.isDragging,!selectionHandles.isDragging,!trackpadRotation.active,let editing = session.editing,
               !editing.busy,!editing.blockTransform.isRunning,editing.rotationAxes.contains(.y) else { return }
         if let plan = editing.preview?.placement,plan.source == nil,!plan.clipboard.isEntityOnly {
             editing.transformAxis = .y
@@ -394,33 +417,39 @@ struct HoverKey: Equatable {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         updateInput()
-        guard session.input.canSelect else { return }
+        pointerPressRevision = nil
+        guard session.input.canSelect,session.palettePrompt == nil else { return }
         guard let ray = ray(at: event.locationInWindow) else { return }
+        pointerPressRevision = session.sceneInputRevision
         selectionPress = nil
         selectionHandles.cancelGesture()
-        if session.entityTransform.pickLookTarget(ray,in: session) { return }
-        if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
+        if session.canPickScene,session.entityTransform.pickLookTarget(ray,in: session) { return }
+        if session.editorMode == .paint,session.editing?.isStamping == true { session.editing?.stamp(ray); return }
         if session.editing?.preview?.isPlacement == true {
+            guard session.canManipulateScene else { return }
             selectionPress = (event.locationInWindow,ray,false,true)
             if let editing = session.editing { session.entityDrag.begin(ray,editing: editing,session: session) }
             return
         }
-        if session.editing?.brushModel.pointerTool == .select {
+        if session.canPickScene {
             selectionPress = (event.locationInWindow,ray,session.input.extending,false)
             if !session.input.extending,let editing = session.editing { session.entityDrag.begin(ray,editing: editing,session: session) }
         }
-        else { session.entityDrag.cancel(); session.scenePlayer.clear(); session.editing?.beginStroke(ray) }
+        else if session.canBrushScene { session.entityDrag.cancel(); session.scenePlayer.clear(); session.editing?.beginStroke(ray) }
     }
     override func mouseDragged(with event: NSEvent) {
-        if let press = selectionPress,hypot(event.locationInWindow.x-press.point.x,event.locationInWindow.y-press.point.y) > 4 { selectionPress = nil }
         if aiming { mouseMoved(with: event) }
+        guard pointerPressRevision == session.sceneInputRevision else { return }
+        if let press = selectionPress,hypot(event.locationInWindow.x-press.point.x,event.locationInWindow.y-press.point.y) > 4 { selectionPress = nil }
         if session.input.canSelect,let ray = ray(at: event.locationInWindow) {
-            if session.editing?.isStamping == true { session.editing?.stamp(ray,spaced: true) }
-            else if session.editing?.brushModel.pointerTool == .select,selectionPress == nil { session.entityDrag.move(ray) }
-            else { session.editing?.sampleStroke(ray) }
+            if session.editorMode == .paint,session.editing?.isStamping == true { session.editing?.stamp(ray,spaced: true) }
+            else if session.canManipulateScene,selectionPress == nil { session.entityDrag.move(ray) }
+            else if session.canBrushScene { session.editing?.sampleStroke(ray) }
         }
     }
     override func mouseUp(with event: NSEvent) {
+        defer { pointerPressRevision = nil; selectionPress = nil }
+        guard pointerPressRevision == session.sceneInputRevision else { return }
         if let press = selectionPress,session.input.canSelect {
             if press.placement { session.editing?.confirmPlacement(ray(at: event.locationInWindow)) }
             else { session.pickTarget(press.ray,extending: press.extending) }
@@ -432,21 +461,23 @@ struct HoverKey: Equatable {
         session.editing?.releaseStroke(ray)
     }
     override func otherMouseDown(with event: NSEvent) {
-        guard session.input.canSelect,event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
+        guard session.input.canSelect,session.canPickScene || session.editorMode == .paint && session.paletteTab == .blocks,
+              event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
         session.editing?.pickMaterial(ray)
     }
     private var entityAuras: [EntityAura] {
+        guard session.canManipulateScene else { return [] }
         var result: [EntityAura] = []
         if let shape = session.editing?.sceneEntityShape { result.append(EntityAura(shape: shape,selected: true)) }
         if let shape = session.scenePlayer.selectedShape { result.append(EntityAura(shape: shape,selected: true)) }
-        if !transforming,session.editing?.isStamping != true,session.editing?.brushModel.pointerTool == .select,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
+        if !transforming,session.editing?.isStamping != true,session.canPickScene,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
             result.append(EntityAura(shape: shape,selected: false))
         }
         return result
     }
 
     private var brushCursor: BrushCursor? {
-        guard session.cursorMode,let editing = session.editing,editing.brushModel.pointerTool != .select,!editing.isStamping,
+        guard session.cursorMode,session.canBrushScene,let editing = session.editing,!editing.isStamping,
               editing.preview == nil || editing.brushModel.strokeActive,let center = editing.brushHoverPoint else { return nil }
         return BrushCursor(center: center,settings: editing.brushSettings,erase: editing.brushModel.pointerTool == .erase || editing.usesTerrainBrush && editing.brushModel.brushOperation == .lower)
     }
@@ -468,7 +499,7 @@ struct HoverKey: Equatable {
                 return block.kind == 0 && block.occlusion.allSatisfy { $0 == .full }
             }
         }
-        if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
+        if let tool = session.selectedPointerTool,tool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         ray.bounds = session.editing?.editingBounds
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
@@ -495,7 +526,7 @@ struct HoverKey: Equatable {
                 session.orbitStructure(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime())
             } else { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
         }
-        if session.input.canSelect,let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
+        if session.input.canSelect,session.editorMode == .paint || session.canManipulateScene,let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
     override func keyDown(with event: NSEvent) {
@@ -518,11 +549,11 @@ struct HoverKey: Equatable {
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)
         case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session) }
-        case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,!event.isARepeat { EditorCommand.delete.perform(in: session) }
+        case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,session.canPickScene,!event.isARepeat { EditorCommand.delete.perform(in: session) }
         case ViewportKey.f: if !event.isARepeat { session.frameSelection() }
         case ViewportKey.rotate: if !event.isARepeat { rotateSelection(quarters: event.modifierFlags.contains(.shift) ? -1 : 1) }
         case ViewportKey.cornerA,ViewportKey.cornerB:
-            if session.input.canSelect,!event.isARepeat {
+            if session.input.canSelect,session.canPickScene,!event.isARepeat {
                 let p = session.camera.position
                 session.editing?.setCorner(BlockPosition(x: Int(floor(p.x)),y: Int(floor(p.y)),z: Int(floor(p.z))),second: event.keyCode == ViewportKey.cornerB)
             }
@@ -556,7 +587,7 @@ struct HoverKey: Equatable {
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }
         case ViewportKey.palette:
-            guard !editingText,session.canChoosePalette else { return false }
+            guard !editingText,session.canChangeEditorMode else { return false }
             if !event.isARepeat { session.openPalette() }
         case ViewportKey.individual,ViewportKey.structure:
             guard !editingText,session.editing != nil else { return false }

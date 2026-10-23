@@ -37,8 +37,6 @@ struct HistoryPanel: View {
                 if let chosen,chosen != history.cursor {
                     Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
                         .disabled(!(chosen < history.cursor ? EditorCommand.undo : .redo).enabled(in: editing))
-                } else {
-                    PanelNote("Choose a row to return to that state as one action. Later rows stay available until the next edit.")
                 }
                 Button("Clear history…") { clearing = history }
                     .disabled(!editing.canClearHistory)
@@ -68,7 +66,7 @@ struct HistoryPanel: View {
             .background(chosen == index || history.cursor == index ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).id(index)
+        .buttonStyle(.plain).id(index).hoverHint("History state\nChoose this row, then confirm to return to this state. Later rows stay available until the next edit.")
     }
 
     private func title(target: Int,cursor: Int) -> String {

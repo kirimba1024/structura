@@ -24,7 +24,7 @@ struct GroundLayerPanel: View {
                     Button("Replace layer") { editing.changeGroundLayer(erase: false) }
                     Button("Erase layer") { editing.changeGroundLayer(erase: true) }
                 }.buttonStyle(PixelButtonStyle(expands: true))
-                PanelNote("Changes matching materials inside the selection and Y range. Keeps blocks with data and entity positions. Uses source coordinates; a virtual copy without an origin uses local Y.")
+                    .hoverHint("Material layers\nChange matching materials inside the selection and Y range, keeping blocks with data and entity positions. Use source coordinates; a virtual copy without an origin uses local Y.")
             }
         }
     }

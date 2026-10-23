@@ -96,7 +96,7 @@ extension DocumentSession {
     func closeDataEditor() {
         guard canNavigateWorkspace else { return }
         if editing?.busy == true { editing?.cancel() }
-        showWorkspace(.scene)
+        showScene()
     }
 }
 

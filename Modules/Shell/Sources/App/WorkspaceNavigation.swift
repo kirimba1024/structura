@@ -2,6 +2,7 @@ import Voxel
 import Meshing
 import MapsCore
 import Foundation
+import Editing
 
 enum WorkspaceCommand: CaseIterable,Hashable {
     case findObjects,players,diagnostics,editData,editEntities,studySelection,individual,structure
@@ -40,8 +41,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         case .diagnostics,.structure: return nil
         case .findObjects:
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
-            if editing.preview != nil || editing.playerPreview { return "Apply or cancel the current preview first" }
-            return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
+            return nil
         case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
         case .studySelection:
             return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
@@ -78,39 +78,63 @@ enum WorkspaceCommand: CaseIterable,Hashable {
 }
 
 enum WorkspaceDestination {
-    case scene,map(MapProjection?),tools(ToolSection),data(DataEditorContext)
+    case scene(PointerTool),map(MapProjection?),tools(ToolSection),data(DataEditorContext)
 }
+
+enum WorkspaceEditorMode { case select,paint,erase,search }
 
 extension DocumentSession {
     var showsScene: Bool { if case .scene = destination { true } else { false } }
     var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
 
-    var selectedPointerTool: PointerTool? {
-        guard !input.prefersLook,toolWorkspace != .search,let editing else { return nil }
-        return paintCatalogShown || editing.isStamping ? .paint : editing.brushModel.pointerTool
+    var editorMode: WorkspaceEditorMode? {
+        switch destination {
+        case .scene(.select): .select
+        case .scene(.paint): .paint
+        case .scene(.erase): .erase
+        case .tools(.search): .search
+        default: nil
+        }
     }
+
+    var selectedPointerTool: PointerTool? {
+        if case .scene(let tool) = destination { tool } else { nil }
+    }
+
+    var paintCatalogShown: Bool { selectedPointerTool == .paint }
+    var canPickScene: Bool { showsScene && editorMode == .select }
+    var canBrushScene: Bool { showsScene && (editorMode == .erase || editorMode == .paint && paletteTab == .blocks) && palettePrompt == nil }
+    var canManipulateScene: Bool { showsScene && palettePrompt == nil && (canPickScene || editorMode == .paint && editing?.preview?.isPlacement == true) && editing?.isStamping == false }
+    var canChangeEditorMode: Bool { canNavigateWorkspace && editing?.busy == false && editing?.fileBusy == false }
 
     func choosePointerTool(_ tool: PointerTool) {
-        guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
-        palettePlacement.cancel()
+        guard canChangeEditorMode,let editing else { return }
         revealSidePanels()
-        paintCatalogShown = tool == .paint
-        editing.choosePointerTool(tool == .paint && paletteTab != .blocks ? .select : tool)
-        showWorkspace(.scene)
+        if selectedPointerTool == tool { startSelecting(); return }
+        endEditorMode()
+        editing.choosePointerTool(tool)
+        showWorkspace(.scene(tool))
         startSelecting()
     }
+
+    func endEditorMode() {
+        palettePlacement.cancel()
+        freezePointerInput()
+        _ = cancelGhost()
+        editing?.selectionModel.pickingCorner = nil
+    }
+
+    func synchronizeSceneTool() {
+        guard let tool = selectedPointerTool,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,
+              !editing.isStamping,!editing.brushModel.strokeActive,editing.brushModel.pointerTool != tool else { return }
+        editing.choosePointerTool(tool)
+    }
+
+    func showScene() { showWorkspace(.scene(lastSceneTool)) }
 
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
-    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !paletteShown && showsScene }
-
-    func showPlacementInScene() {
-        guard let editing,editing.preview?.isPlacement == true || editing.isStamping else { return }
-        revealSidePanels()
-        let follows = editing.placement.followsCursor
-        if !showsScene { showWorkspace(.scene); editing.placement.followsCursor = follows }
-        startSelecting()
-    }
+    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }
 
     func chooseSceneLook(_ looking: Bool) {
         guard acceptsSceneInput else { return }
@@ -121,12 +145,9 @@ extension DocumentSession {
         guard sheet == nil,editing != nil else { return }
         if lightingShown { lightingShown = false; return }
         if isWorkshop || editing?.isolation != nil { showWorld(); return }
-        if paletteShown { paletteShown = false; return }
         if palettePlacement.running { palettePlacement.cancel(); return }
         if cancelGhost() { return }
-        if paintCatalogShown || editing?.brushModel.pointerTool != .select {
-            choosePointerTool(.select); paintCatalogShown = false; return
-        }
+        if selectedPointerTool != nil && selectedPointerTool != .select { choosePointerTool(.select); return }
         switch destination {
         case .data: closeDataEditor()
         case .tools: closeTools()
@@ -156,7 +177,7 @@ extension DocumentSession {
 
     func openIndividual(useSelection: Bool = true) {
         guard WorkspaceCommand.individual.enabled(in: self) else { return }
-        if toolWorkspace == .individual { showWorkspace(.scene); return }
+        if toolWorkspace == .individual { showScene(); return }
         showWorkspace(.tools(.individual))
         if useSelection,hasIndividualSelection { individual.inspect(in: self) }
         else { individual.browse(in: self) }
@@ -165,11 +186,11 @@ extension DocumentSession {
     func openStructure() {
         guard WorkspaceCommand.structure.enabled(in: self) else { return }
         let root = applicationRoot
-        if editing?.structure != nil { showWorkspace(.scene) }
+        if editing?.structure != nil { showScene() }
         else if let child = root.workshop.editor {
-            showWorkspace(.scene)
+            showScene()
             root.workshop.active = true
-            child.showWorkspace(.scene)
+            child.showScene()
             child.focusScene?()
         } else { showWorkspace(.tools(.structures)) }
     }

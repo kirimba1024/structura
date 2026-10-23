@@ -186,3 +186,4 @@
 | 0177 | [Выбор без преждевременного Move](0177-selection-without-premature-move.md) | — |
 | 0178 | [Сохранённый моб внутри спавнера](0178-saved-spawner-model.md) | — |
 | 0179 | [Выбор и рисование в независимой структуре](0179-isolated-selection-and-paint.md) | — |
+| 0180 | [Один активный режим редактора](0180-explicit-editor-modes.md) | — |

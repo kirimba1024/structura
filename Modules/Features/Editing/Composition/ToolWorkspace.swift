@@ -12,12 +12,14 @@ extension DocumentSession {
 
     func openSearch() {
         guard WorkspaceCommand.findObjects.enabled(in: self), let editing else { return }
-        paintCatalogShown = false
+        if toolWorkspace == .search { return }
+        endEditorMode()
         editing.choosePointerTool(.select)
+        showWorkspace(.scene(.select))
         openTools(.search)
     }
 
-    func closeTools() { showWorkspace(.scene) }
+    func closeTools() { showScene() }
 }
 
 struct ToolWorkspace: View {

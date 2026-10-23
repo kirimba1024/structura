@@ -20,7 +20,7 @@ extension DocumentSession {
         palettePlacement.cancel()
         editing?.isolation = nil
         if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument(); return }
-        if !showsScene { showWorkspace(.scene) } else { focusScene?() }
+        if !showsScene { showScene() } else { focusScene?() }
     }
 
     func isolateSelection() {

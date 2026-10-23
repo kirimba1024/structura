@@ -55,7 +55,7 @@ import XCTest
 
     private func verifyPendingFrame(in session: DocumentSession,shape: EntityShape) throws {
         let viewport = MetalViewport(session: session)
-        viewport.frame = CGRect(x: 0,y: 0,width: 256,height: 160)
+        viewport.frame = CGRect(x: 0,y: 0,width: 1040,height: 650)
         let camera = CameraSnapshot(position: SIMD3(12,10,-12),forward: SIMD3(0,-0.4,1),aspect: 1.6,inputAt: nil)
         viewport.layout()
         viewport.updateGizmo(camera: camera)
@@ -94,11 +94,13 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        editing.brushModel.pointerTool = .paint; editing.brushModel.brushRadius = 0
+        session.choosePointerTool(.paint); editing.brushModel.brushRadius = 0
+        editing.brushModel.placeBlocks = false
         editing.brushModel.applyImmediately = true
         editing.materialModel.blockIdentifier = "minecraft:glass"
-        editing.beginStroke(fixture.ray(8.5))
-        try releaseMouse(in: session,at: SIMD3(14.5,1,2.5))
+        let mouse = GestureViewportFixture(session: session); defer { mouse.close() }
+        try mouse.press(at: SIMD3(8.5,1,2.5))
+        try mouse.release(at: SIMD3(14.5,1,2.5))
         await editing.waitForStroke(); await editing.waitForAction()
         let column = try await editing.document.column(.init(x: 0,z: 0))
         for x in 8...14 { XCTAssertEqual(column?.sections[0]?.state(x,0,2).name,"minecraft:glass") }
@@ -116,9 +118,10 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.brushModel.applyImmediately = true
-        session.entityDrag.begin(fixture.ray(2.1),editing: editing,session: session)
-        session.entityDrag.move(fixture.ray(8.5))
-        try releaseMouse(in: session,at: SIMD3(20.375,1,2.5))
+        let mouse = GestureViewportFixture(session: session); defer { mouse.close() }
+        try mouse.press(at: SIMD3(2.1,1,2.5))
+        try mouse.drag(at: SIMD3(8.5,1,2.5))
+        try mouse.release(at: SIMD3(20.375,1,2.5))
         await session.entityDrag.waitUntilIdle(); await editing.waitForAction()
         let column = try await editing.document.column(.init(x: 1,z: 0))
         let entity = try XCTUnwrap(column?.entities.first)
@@ -173,9 +176,10 @@ import XCTest
         guard case .block(let hit) = sourceTarget else { XCTFail("The drag must start on the chest"); await session.shutdown(); return }
         XCTAssertEqual(hit.position,BlockPosition(x: 5,y: 1,z: 5))
         editing.choose(hit.position,extending: false)
-        session.entityDrag.begin(ray,editing: editing,session: session)
-        session.entityDrag.move(BlockRay(origin: SIMD3(8.5,5,5.5),direction: SIMD3(0,-1,0)))
-        try releaseMouse(in: session,at: SIMD3(20.5,1,5.5))
+        let mouse = GestureViewportFixture(session: session); defer { mouse.close() }
+        try mouse.press(at: SIMD3(5.5,1,5.5))
+        try mouse.drag(at: SIMD3(8.5,1,5.5))
+        try mouse.release(at: SIMD3(20.5,1,5.5))
         await session.entityDrag.waitUntilIdle(); await editing.waitForAction()
         let target = BlockPosition(x: 20,y: 1,z: 5)
         XCTAssertEqual(editing.selection?.lower,target,editing.statusModel.message)
@@ -341,15 +345,51 @@ import XCTest
         await fixture.editing.finish()
     }
 
-    private func releaseMouse(in session: DocumentSession,at point: SIMD3<Double>) throws {
-        let viewport = MetalViewport(session: session)
+}
+
+@MainActor private final class GestureViewportFixture {
+    let session: DocumentSession
+    let window: NSWindow
+    let viewport: MetalViewport
+
+    init(session: DocumentSession) {
+        self.session = session
+        window = GestureTestWindow(contentRect: CGRect(x: 0,y: 0,width: 200,height: 200),styleMask: [.borderless],backing: .buffered,defer: false)
+        window.isReleasedWhenClosed = false
+        viewport = MetalViewport(session: session)
+        window.contentView = viewport
         viewport.frame = CGRect(x: 0,y: 0,width: 200,height: 200)
+        window.makeFirstResponder(viewport)
+        session.startSelecting()
+    }
+
+    func press(at point: SIMD3<Double>) throws {
+        session.camera.position = point+SIMD3(0,4,0)
+        session.camera.yaw = 0; session.camera.pitch = 90
+        viewport.mouseDown(with: try event(.leftMouseDown))
+    }
+
+    func drag(at point: SIMD3<Double>) throws {
+        session.camera.position = point+SIMD3(0,4,0)
+        viewport.mouseDragged(with: try event(.leftMouseDragged,x: 110))
+    }
+
+    func release(at point: SIMD3<Double>) throws {
         session.camera.position = point+SIMD3(4*tan(.pi/180),4,0)
         session.camera.yaw = 90; session.camera.pitch = 89
-        session.input.prefersLook = false; session.input.active = true
-        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseUp,location: CGPoint(x: 100,y: 100),modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
-        viewport.mouseUp(with: event)
+        viewport.mouseUp(with: try event(.leftMouseUp))
     }
+
+    func close() { window.contentView = nil; window.close() }
+
+    private func event(_ type: NSEvent.EventType,x: Double = 100) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: x,y: 100),modifierFlags: [],timestamp: 1,
+            windowNumber: window.windowNumber,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+    }
+}
+
+@MainActor private final class GestureTestWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
 }
 
 @MainActor private final class GestureInputFixture {

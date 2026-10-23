@@ -64,7 +64,7 @@ struct ProjectionControls: View {
             if panelWidth <= ProjectionPanel.width,allowsExpansion {
                 Button {
                     projections.rotationPaused = true
-                    if session.isWorkshop { session.showWorkspace(.scene); session.frameSelection() }
+                    if session.isWorkshop { session.showScene(); session.frameSelection() }
                     else { session.isolateSelection() }
                 } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)

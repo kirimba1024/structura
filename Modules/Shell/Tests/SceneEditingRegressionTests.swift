@@ -359,6 +359,7 @@ import XCTest
         let editing = try XCTUnwrap(fixture.session.editing)
         let point = BlockPosition(x: 10,y: 0,z: 4)
         editing.choosePointerTool(.paint)
+        editing.brushModel.placeBlocks = false
         editing.setApplyImmediately(false)
         editing.chooseMaterial("  minecraft:gold_block \n")
         editing.hoverBrush(at: point)
@@ -515,9 +516,8 @@ import XCTest
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         let before = await editing.document.revision
         session.openTools(.files)
-        editing.importStructure(from: fixture.file)
+        session.importClipboard(from: fixture.file)
         await editing.settleCurrentAction()
-        session.showPlacementInScene()
         XCTAssertTrue(session.showsScene)
         XCTAssertTrue(editing.placement.followsCursor)
         XCTAssertEqual(editing.preview?.placement?.clipboard.size,fixture.value.size)

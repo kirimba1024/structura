@@ -47,9 +47,7 @@ import simd
         let editing = try XCTUnwrap(session.editing)
         XCTAssertTrue(session.cursorMode)
         XCTAssertTrue(editing.brushModel.applyImmediately)
-        XCTAssertFalse(session.paletteShown)
         XCTAssertEqual(editing.brushModel.pointerTool,.paint)
-        session.paletteShown = false
         for x in 0..<10 { await paint(editing, at: BlockPosition(x: x, y: 0, z: 2)) }
         XCTAssertNil(editing.preview)
         XCTAssertEqual(editing.statusModel.history.entries.count, 10)

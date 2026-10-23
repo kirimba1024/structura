@@ -59,7 +59,6 @@ struct SelectionEditor: View {
                 Button("Shrink…") { editing.proposeMorphology(dilate: false) }
                     .hoverHint("Shrink shape\nPreview eroding the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
             }
-            PanelNote("Shapes use six face neighbors inside the selection.")
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
     }
 

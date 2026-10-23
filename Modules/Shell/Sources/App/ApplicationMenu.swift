@@ -127,9 +127,9 @@ import AppKit
         command(primary,to: menu,title: primary == .cancel ? "Cancel preview" : nil,key: "z")
         command(.redo,to: menu,key: "Z")
         menu.addItem(.separator())
-        add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
-        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(.move) }
-        add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
+        add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { origin.copySelection() }
+        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
+        add("Paste",to: menu,key: "v",enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
         command(.delete,to: menu,key: "\u{8}")
         let deselect = add("Deselect",to: menu,key: "a",enabled: ready() && origin.hasSelection) { origin.clearSelection() }
         deselect.keyEquivalentModifierMask = [.command,.shift]
@@ -167,7 +167,7 @@ import AppKit
         let editing = session.editing
         for tool in PointerTool.allCases {
             add(tool.rawValue,to: menu,enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing?.brushModel.pointerTool == tool) { self.session.choosePointerTool(tool) }
+                checked: editing != nil && session.selectedPointerTool == tool) { self.session.choosePointerTool(tool) }
         }
         add("Fill, replace and selection options…",to: menu,enabled: editing != nil) { self.session.openTools(.blocks) }
         add("Apply immediately",to: menu,enabled: editing?.canChangeApplyMode == true,checked: editing?.brushModel.applyImmediately ?? false) { editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false)) }
@@ -195,7 +195,7 @@ import AppKit
         add("Frame selection (F)",to: menu,enabled: ready) { self.session.frameSelection() }
         add("Go to coordinates…",to: menu,enabled: ready) { self.session.sheet = .goTo }
         menu.addItem(.separator())
-        add("Lighting…",to: menu,enabled: ready) { self.session.showWorkspace(.scene); self.session.lightingShown = true }
+        add("Lighting…",to: menu,enabled: ready) { self.session.showScene(); self.session.lightingShown = true }
         add("Water and lava fog",to: menu,checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled) {
             self.session.viewOptions.setFluidFog(!(self.session.viewOptions.waterFogEnabled || self.session.viewOptions.lavaFogEnabled))
         }

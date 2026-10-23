@@ -387,7 +387,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                       session.toolWorkspace == .individual,session.canNavigateWorkspace,target.canNavigateWorkspace else { return }
                 guard !destination.busy,!destination.fileBusy,destination.preview == nil,!destination.brushModel.strokeActive,
                       !target.entityTransform.hasPlayerPreview else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }
-                target.showWorkspace(.scene)
+                target.choosePointerTool(.paint)
                 try destination.placeIndividual(prepared.1)
                 draft.value = prepared.0
                 draft.count = prepared.2

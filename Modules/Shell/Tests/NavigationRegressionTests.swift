@@ -44,7 +44,7 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertEqual(focused, 3)
         session.toggleLook()
         XCTAssertFalse(session.input.prefersLook)
-        session.paletteShown = true
+        session.sheet = .issues
         session.chooseSceneLook(true)
         XCTAssertFalse(session.input.prefersLook)
         await session.shutdown()

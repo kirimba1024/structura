@@ -47,28 +47,28 @@ struct WorkspaceInspector: View {
                 }
                 Button {
                     if editing.preview != nil { EditorCommand.cancel.perform(in: session) }
-                    else if session.paintCatalogShown || editing.brushModel.pointerTool != .select { session.choosePointerTool(.select) }
+                    else if session.selectedPointerTool != .select { session.choosePointerTool(.select) }
                     else { session.clearSelection() }
                 } label: { Image(systemName: "xmark") }
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
             }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).padding(.bottom,4)
-            if session.paintCatalogShown || editing.brushModel.pointerTool == .paint {
+            if session.editorMode == .paint {
                 paintPanel
             } else {
                 ScrollView {
                     VStack(spacing: 8) {
                         if editing.preview != nil {
                             previewActions
-                            placementInstruction
+                            placementError
                         }
                         if let region = editing.selectionModel.region,let a = region.selected.a {
                             Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }.font(Appearance.note)
                         }
                         if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement
-                        } else if editing.brushModel.pointerTool == .erase {
+                        } else if session.selectedPointerTool == .erase {
                             PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false)
                         } else if session.scenePlayer.selected != nil {
                             playerActions
@@ -80,9 +80,8 @@ struct WorkspaceInspector: View {
                             SelectionActions(editing: editing,session: session)
                             inspectorContent
                         } else {
-                            Text("Select a block or entity to inspect it").font(Appearance.note)
                             if editing.structure != nil { Button("Select whole structure") { editing.selectDocument() } }
-                            ClipboardPanel(editing: editing)
+                            ClipboardPanel(editing: editing,session: session)
                             if session.cursorMode,!session.inspection.name.isEmpty {
                                 CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                             }
@@ -135,7 +134,7 @@ struct WorkspaceInspector: View {
                 else { BlockRotationPanel(editing: editing) }
             case .shape:
                 SelectionEditor(editing: editing,session: session,includesBounds: false)
-                ClipboardPanel(editing: editing,showsActions: false)
+                ClipboardPanel(editing: editing,session: session,showsActions: false)
             }
         }.onChange(of: activePage,initial: true) { _,value in
             if value == .model { editing.projections.mode = .model }
@@ -161,48 +160,48 @@ struct WorkspaceInspector: View {
 
     private var paintPanel: some View {
         VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                if editing.preview?.isPlacement != true,!editing.isStamping,session.paletteTab == .blocks {
-                    PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
-                        .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
-                        .hoverHint("Brush operation\nPaint places or replaces blocks. Raise, Lower, Level and Smooth edit the ground. A completed stroke is one Undo.")
-                } else {
-                    Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.prompt)
-                        .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
-                }
-                if editing.preview?.isPlacement == true || editing.isStamping || session.paletteTab == .blocks && !editing.usesTerrainBrush {
-                Button {
-                    if editing.preview == nil,!editing.isStamping,session.paletteTab == .blocks { session.choosePointerTool(.paint) }
-                    brushSettingsShown.toggle()
-                } label: { Image(systemName: "slider.horizontal.3") }.hoverHint("Placement settings\nChange the brush shape, size or placement coordinates. These settings affect the next edit.")
-                    .accessibilityLabel("Placement settings")
-                    .hintPopover(isPresented: $brushSettingsShown) {
-                        ScrollView {
-                            if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
-                            else { PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false).padding(8) }
-                        }.frame(width: 320,height: 400).background(Appearance.paper)
+            if session.paletteTab == .blocks || editing.preview?.isPlacement == true || editing.isStamping {
+                HStack(spacing: 4) {
+                    if editing.preview?.isPlacement != true,!editing.isStamping,session.paletteTab == .blocks {
+                        PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
+                            .disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
+                            .hoverHint("Brush operation\nPaint places or replaces blocks. Raise, Lower, Level and Smooth edit the ground. A completed stroke is one Undo.")
+                    } else {
+                        Text(editing.placementName)
+                            .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
                     }
-                }
-            }.frame(height: Appearance.controlHeight).padding(.horizontal,Appearance.panelPadding)
-            HStack(spacing: 4) {
-                if editing.preview != nil {
-                    previewActions
-                } else if session.paletteTab == .blocks,!editing.isStamping {
-                    if !editing.usesTerrainBrush {
-                        Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
-                            .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
-                        Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
-                            .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                    if editing.preview?.isPlacement == true || editing.isStamping || session.paletteTab == .blocks && !editing.usesTerrainBrush {
+                        Button {
+                            if editing.preview == nil,!editing.isStamping,session.paletteTab == .blocks { session.choosePointerTool(.paint) }
+                            brushSettingsShown.toggle()
+                        } label: { Image(systemName: "slider.horizontal.3") }.hoverHint("Placement settings\nChange the brush shape, size or placement coordinates. These settings affect the next edit.")
+                            .accessibilityLabel("Placement settings")
+                            .hintPopover(isPresented: $brushSettingsShown) {
+                                ScrollView {
+                                    if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
+                                    else { PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false).padding(8) }
+                                }.frame(width: 320,height: 400).background(Appearance.paper)
+                            }
                     }
-                    Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
-                        .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
-                }
-            }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).disabled(editing.busy || editing.brushModel.strokeActive)
-            if session.canOrbitScene,session.paletteTab == .blocks,!editing.usesTerrainBrush {
-                Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
-                    .font(Appearance.note).padding(.horizontal,Appearance.panelPadding).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
+                }.frame(height: Appearance.controlHeight).padding(.horizontal,Appearance.panelPadding)
             }
-            placementInstruction.padding(.horizontal,Appearance.panelPadding)
+            if editing.preview != nil || session.paletteTab == .blocks && !editing.isStamping {
+                HStack(spacing: 4) {
+                    if editing.preview != nil {
+                        previewActions
+                    } else if session.paletteTab == .blocks,!editing.isStamping {
+                        if !editing.usesTerrainBrush {
+                            Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
+                                .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
+                            Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
+                                .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                        }
+                        Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
+                            .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
+                    }
+                }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).disabled(editing.busy || editing.brushModel.strokeActive)
+            }
+            placementError.padding(.horizontal,Appearance.panelPadding)
             if editing.usesTerrainBrush,!editing.isStamping,session.paletteTab == .blocks {
                 ScrollView {
                     PointerTools(editing: editing,session: session).terrainSettings.padding(Appearance.panelPadding)
@@ -224,11 +223,11 @@ struct WorkspaceInspector: View {
         }.frame(height: 28)
     }
 
-    private var placementInstruction: some View {
-        let reason = editing.statusModel.actionError ?? (editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session))
-        let message = reason ?? (editing.preview != nil ? "Apply to accept · Esc cancels" : session.palettePrompt.map { $0+" from the palette" } ?? (editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag to \(editing.brushAction) · Undo per stroke" : "Click to preview · Apply to \(editing.isStamping ? "place" : editing.brushAction)"))
-        return Text(message).font(Appearance.note).foregroundStyle(reason == nil ? Appearance.ink : .red)
-            .lineLimit(2).frame(maxWidth: .infinity,minHeight: 32,maxHeight: 32,alignment: .topLeading).hoverHint(message)
+    @ViewBuilder private var placementError: some View {
+        if let message = editing.statusModel.actionError ?? (editing.preview == nil ? nil : EditorCommand.apply.disabledReason(in: session)) {
+            Text(message).font(Appearance.note).foregroundStyle(.red)
+                .lineLimit(2).frame(maxWidth: .infinity,alignment: .topLeading).hoverHint(message)
+        }
     }
 
     private var previewHeight: CGFloat { min(280,max(120,height-380)) }
@@ -238,7 +237,6 @@ struct WorkspaceInspector: View {
             if let virtual = editing.virtualStructure {
                 Text("Virtual structure · \(virtual.value.size.x) × \(virtual.value.size.y) × \(virtual.value.size.z)")
                 if let origin = virtual.origin { PositionCoordinates(position: origin.vector,integral: true,label: "Source") }
-                Text("Copy to transfer this structure, or Duplicate to place copies with a cursor preview.")
             } else if let entity = editing.selectedEntity {
                 PositionCoordinates(position: entity.position)
             } else if let selection = editing.selection {
@@ -308,14 +306,14 @@ struct SelectionActions: View {
         case .move:
             button("move.3d",label: "Move",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
                 if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
-                else { editing.copy(.move) }
+                else { session.copySelection(.move) }
             }
         case .copy:
-            button("doc.on.doc",label: "Copy",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { editing.copy(.copy) }
+            button("doc.on.doc",label: "Copy",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { session.copySelection() }
         case .duplicate:
-            button("plus.square.on.square",label: "Duplicate",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { editing.copy(.stamp) }
+            button("plus.square.on.square",label: "Duplicate",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { session.copySelection(.stamp) }
         case .paste:
-            button("doc.on.clipboard",label: "Paste",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { editing.paste(followCursor: true) }
+            button("doc.on.clipboard",label: "Paste",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { session.pasteClipboard() }
         case .editCopy:
             button("square.and.pencil",label: "Edit copy",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
         case .nbt:

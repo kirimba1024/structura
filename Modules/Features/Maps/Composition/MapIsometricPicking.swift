@@ -93,8 +93,7 @@ import Observation
                 else { session.mapClick(point,teleport: true,exact: true,projection: .top) }
                 return
             }
-            editing.brushModel.pointerTool = .select
-            session.paintCatalogShown = false
+            guard session.prepareMapSelection() else { return }
             if case .entity(let entity) = target,!extending,editing.selectionModel.pickingCorner == nil {
                 session.maps.marker = nil
                 if MapMarkerLayout.same(entity,session.scenePlayer.entity) { session.scenePlayer.selectDisplayed(editing: editing) }

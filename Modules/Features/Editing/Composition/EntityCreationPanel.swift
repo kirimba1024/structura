@@ -39,10 +39,10 @@ struct EntityCreationPanel: View {
                 }
                 DisclosureGroup("Custom NBT…") {
                     TextEditor(text: $creation.nbt).font(.system(size: 12,design: .monospaced)).frame(height: 160)
-                    PanelNote("Optional compound, e.g. {Health:20f}. Keeps custom fields and passengers; creates fresh entity IDs. ID and position use the fields above.")
+                        .hoverHint("Custom NBT\nOptional compound, for example {Health:20f}. Preserve custom fields and passengers with fresh entity IDs. ID and position use the fields above.")
                 }
                 Button(editing.brushModel.applyImmediately ? "Add" : "Preview addition") { editing.createEntity(creation,at: position) }
-                PanelNote("Use NBT to add fields required by a mod. Esc or Cancel discards a preview; Undo reverses an applied addition.")
+                    .hoverHint("Add entity\nUse Custom NBT for fields required by a mod. Esc or Cancel discards the preview; Undo reverses an accepted addition.")
             }
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
             .onAppear { if editing.selection != nil { useSelection() } else { position = session.camera.position } }

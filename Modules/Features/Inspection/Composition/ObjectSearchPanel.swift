@@ -61,17 +61,15 @@ struct ObjectSearchPanel: View {
                         ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
                             Button(scope.rawValue) { search.scope = scope }
                                 .buttonStyle(PixelButtonStyle(expands: true,selected: search.scope == scope))
+                                .hoverHint(scope == .nearby ? "Nearby\nSearch within 8 chunks of the camera." : "Whole world\nSearch saved chunks in this dimension. Stop keeps the results found so far.")
                         }
                     }.disabled(search.inSelection)
-                    PanelNote(search.scope == .nearby
-                        ? "Search within 8 chunks of the camera."
-                        : "Search saved chunks in the current dimension. Stop keeps the results found so far.")
                 }
                 Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil && !search.inSelection)
                 PanelNote(search.status)
                 if search.kinds.contains(.inventory) {
                     Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil && !search.includesPlayers)
-                    PanelNote("Searches stored item stacks, including nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
+                        .hoverHint("Inventory search\nSearch stored item stacks, nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
                 }
                 if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
                 if let result = search.result,!result.matches.isEmpty {

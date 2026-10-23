@@ -65,7 +65,9 @@ struct DocumentOpenFailure {
     private(set) var openingFailure: DocumentOpenFailure?
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
-    private(set) var destination = WorkspaceDestination.scene
+    private(set) var destination = WorkspaceDestination.scene(.select)
+    private(set) var lastSceneTool = PointerTool.select
+    private(set) var workspaceRevision: UInt64 = 0
     var details = ""
     var resourcePacks: [URL] {
         get { application.resourcePacks }
@@ -89,6 +91,7 @@ struct DocumentOpenFailure {
     var lookMode: Bool { input.looking }
     var cursorMode: Bool { input.cursorMode && showsScene }
     @ObservationIgnored var focusScene: (() -> Void)?
+    @ObservationIgnored var cancelSceneGesture: (() -> Void)?
     @ObservationIgnored private var stopped = false
     var closing: Bool { stopped || exit.closed }
     var viewOptions = ViewOptions() { didSet {
@@ -122,11 +125,10 @@ struct DocumentOpenFailure {
     private(set) var sidePanelsShown = true
     var scenePanelWidth: CGFloat { sidePanelsShown ? Appearance.panelWidth : 0 }
     var missingLightColumns = 0
-    var paintCatalogShown = false
     var paletteTab = ScenePaletteTab.blocks
     let effectPlayback = EffectPlayback()
-    var paletteShown = false
     let palettePlacement = LatestTask()
+    private(set) var sceneInputRevision: UInt64 = 0
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
@@ -302,12 +304,12 @@ struct DocumentOpenFailure {
                         editing.clear()
                         editing.chooseMaterial("minecraft:stone")
                         editing.choosePointerTool(.paint)
+                        destination = .scene(.paint); lastSceneTool = .paint
                         camera.yaw = 135; camera.pitch = 35
                         var center = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2+0.5
                         center.y = Double(structure.bounds.lower.y)
                         camera.position = center-SIMD3<Double>(camera.forward)*(simd_length(SIMD3<Double>(structure.bounds.dimensions))*0.9+4)
                         self.input.prefersLook = false
-                        paletteShown = false
                     }
                 }
                 editing.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
@@ -383,8 +385,8 @@ struct DocumentOpenFailure {
 
     private func retireDocument() -> Task<Void,Never> {
         isolationDemand.cancel()
-        palettePlacement.cancel(); paletteShown = false; paintCatalogShown = false; lightingShown = false; framingMessage = nil
-        destination = .scene
+        palettePlacement.cancel(); lightingShown = false; framingMessage = nil
+        destination = .scene(.select); lastSceneTool = .select
         maps.shown = false
         documentGeneration = nil
         dialogs.cancel()
@@ -454,6 +456,8 @@ struct DocumentOpenFailure {
     }
 
     func freezePointerInput() {
+        cancelSceneGesture?()
+        sceneInputRevision &+= 1
         scenePlayer.cancelPicking()
         editing?.selectionModel.picking.cancel()
         entityDrag.cancel()
@@ -479,7 +483,7 @@ struct DocumentOpenFailure {
         guard canNavigateWorkspace,sheet == nil else { return }
         let looking = !input.prefersLook
         palettePlacement.cancel()
-        if !showsScene || paletteShown { showWorkspace(.scene) }
+        if !showsScene { showScene() }
         if looking { startLooking() } else { startSelecting() }
     }
 
@@ -681,7 +685,9 @@ struct DocumentOpenFailure {
             } else { details = "This map point has no exact blocks to select" }
         }) { return }
         if teleport { goToMapPoint(p,exact: exact,projection: projection) }
-        else if maps.shown { editing.selectMapPoint(p,exact: exact,extending: NSEvent.modifierFlags.contains(.shift)) }
+        else if maps.shown,prepareMapSelection() {
+            editing.selectMapPoint(p,exact: exact,extending: NSEvent.modifierFlags.contains(.shift))
+        }
     }
 
     private func goToMapPoint(_ point: BlockPosition,exact: Bool,projection: MapProjection) {
@@ -696,24 +702,24 @@ struct DocumentOpenFailure {
     func selectMapEntity(_ marker: MapEntity) {
         guard let editing,!editing.busy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
         maps.marker = nil
+        guard prepareMapSelection() else { return }
         if MapMarkerLayout.same(marker.entity,scenePlayer.entity) {
-            editing.brushModel.pointerTool = .select
             scenePlayer.selectDisplayed(editing: editing)
             return
         }
         scenePlayer.clear()
-        editing.brushModel.pointerTool = .select
         if let entity = marker.entity { editing.selectCreature(entity) }
         else { editing.selectCreature(at: marker.position) }
     }
 
     func hover(_ ray: BlockRay?) {
+        guard showsScene,palettePrompt == nil else { inspection.clear(); return }
         var ray = ray.map(sceneRay)
         ray?.placementNames = editing?.brushPlacementNames ?? []
-        let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
+        let painting = selectedPointerTool == .paint && paletteTab == .blocks && editing?.usesTerrainBrush == false
         let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
         inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,
-            entities: editing?.brushModel.pointerTool == .select || input?.targetsEntities == true,
+            entities: canPickScene || input?.targetsEntities == true,
             placing: painting ? editing?.brushModel.placeBlocks : nil,planeY: editing?.buildPlaneY)
     }
 
@@ -721,7 +727,7 @@ struct DocumentOpenFailure {
 
     func showWorkspace(_ destination: WorkspaceDestination) {
         guard canNavigateWorkspace else { return }
-        paletteShown = false
+        workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
         if toolWorkspace == .individual {
             individual.cancel()
@@ -736,7 +742,9 @@ struct DocumentOpenFailure {
         maps.returnToScene()
         self.destination = destination
         switch destination {
-        case .scene:
+        case .scene(let tool):
+            lastSceneTool = tool
+            synchronizeSceneTool()
             updateMap()
             focusScene?()
         case .map(let projection):
@@ -747,9 +755,16 @@ struct DocumentOpenFailure {
         }
     }
 
+    @discardableResult func prepareMapSelection() -> Bool {
+        guard canChangeEditorMode,let editing,editing.preview == nil,!editing.brushModel.strokeActive else { return false }
+        if showsScene { choosePointerTool(.select) }
+        else { lastSceneTool = .select; editing.choosePointerTool(.select) }
+        return true
+    }
+
     func toggleMap() {
         guard canNavigateWorkspace else { return }
-        if case .map = destination { showWorkspace(.scene) }
+        if case .map = destination { showScene() }
         else {
             if dataEditor != nil,editing?.busy == true { editing?.cancel() }
             showWorkspace(.map(nil))
@@ -937,9 +952,8 @@ struct DocumentOpenFailure {
     }
 
     func pickTarget(_ ray: BlockRay,extending: Bool) {
-        guard let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
+        guard canPickScene,let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
         let ray = sceneRay(ray)
-        paintCatalogShown = false
         if ray.additionalEntities.isEmpty { scenePlayer.clear(); editing.pick(ray,extending: extending) }
         else { scenePlayer.pick(ray,editing: editing,extending: extending) }
     }
@@ -1060,7 +1074,7 @@ struct DocumentOpenFailure {
     func shutdown(drainRendering: Bool = true) async {
         isolationDemand.cancel()
         if ownsSharedContext { issues.stopObservingWorkspace() }
-        destination = .scene
+        destination = .scene(.select); lastSceneTool = .select
         maps.shown = false
         stop()
         if !isWorkshop { await workshop.editor?.shutdown(drainRendering: drainRendering) }

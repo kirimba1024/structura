@@ -48,12 +48,6 @@ struct WorkspaceOverlays: View {
         .onChange(of: editing.virtualStructure?.id) { _,_ in updateProjectionVisibility() }
         .onChange(of: session.scenePlayer.selected?.id) { _,_ in updateProjectionVisibility() }
         .onChange(of: session.sidePanelsShown) { _,_ in updateProjectionVisibility() }
-        .onChange(of: editing.placement.isStamping,initial: true) { _,stamping in
-            if stamping { session.showPlacementInScene() }
-        }
-        .onChange(of: editing.preview?.isPlacement) { _,placing in
-            if placing == true { session.showPlacementInScene() }
-        }
     }
 
     private func updateProjectionVisibility() {
@@ -118,7 +112,7 @@ struct WorkspaceDock: View {
                     }
                 WorkshopDraftMenu(session: session)
                 Text(statusText).lineLimit(1).truncationMode(.tail)
-                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText)
+                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText+"\n"+inputHint)
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
@@ -129,7 +123,15 @@ struct WorkspaceDock: View {
 
     var statusText: String {
         if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
-        return editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage ?? inputHint
+        if let message = editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage { return message }
+        if let section = session.toolWorkspace { return section.rawValue }
+        if session.dataEditor != nil { return session.selectionIdentity?.title ?? "Data" }
+        if editing.preview != nil { return editing.previewDetail }
+        if editing.isStamping { return editing.placementName }
+        if session.selectedPointerTool == .paint {
+            return session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.rawValue
+        }
+        return editing.selectionSummary
     }
 
     private var inputHint: String {
@@ -144,7 +146,7 @@ struct WorkspaceDock: View {
             }
             return "Preview · Apply to accept · Esc: cancel"
         }
-        switch editing.brushModel.pointerTool {
+        switch session.selectedPointerTool ?? .select {
         case .select: return "Edit · Click to select · Shift-click to extend"
         case .paint:
             let action = editing.brushAction
@@ -155,7 +157,7 @@ struct WorkspaceDock: View {
 
     private var hoverHint: String {
         if let prompt = session.palettePrompt { return prompt+" from the palette" }
-        if session.cursorMode,editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
+        if session.cursorMode,session.selectedPointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
             return "\(editing.brushModel.placeBlocks ? "Place" : "Replace with") \(ObjectNames.display(editing.materialModel.blockIdentifier)) · \(point.x), \(point.y), \(point.z)"
         }
         return session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint

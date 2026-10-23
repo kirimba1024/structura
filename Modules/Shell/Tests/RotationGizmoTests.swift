@@ -13,6 +13,18 @@ import simd
 @testable import Shell
 
 @MainActor final class RotationGizmoTests: XCTestCase {
+    func testCollapsedControlAreaCannotProduceNonfiniteHandlesOrHeadTilt() throws {
+        let view = gizmo(try EntityPose(entity())),camera = try XCTUnwrap(view.projection?.camera)
+        for area in [CGRect.null,.infinite,.zero,view.bounds.insetBy(dx: view.bounds.width,dy: 8),CGRect(x: 8,y: 8,width: 24,height: 24)] {
+            view.update(camera: camera,selection: nil,pose: try EntityPose(entity()),controlBounds: area)
+            XCTAssertNil(view.projection)
+            XCTAssertTrue(view.handles.isEmpty)
+            XCTAssertTrue(view.quarterTurns.isEmpty)
+        }
+        view.update(camera: camera,selection: nil,pose: try EntityPose(entity()),controlBounds: view.bounds)
+        XCTAssertNotNil(view.projection?.look)
+    }
+
     func testSignedQuarterTurnsKeepTheirWorldAxisMeaningFromEveryCameraOctant() throws {
         let selection = BlockSelection(.zero,.init(x: 3,y: 3,z: 3)),center = SIMD3<Double>(repeating: 2)
         for x in -1...1 { for y in -1...1 { for z in -1...1 where x != 0 || y != 0 || z != 0 {
