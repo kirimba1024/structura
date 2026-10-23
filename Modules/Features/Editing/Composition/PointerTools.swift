@@ -25,7 +25,7 @@ struct PointerTools: View {
                 if settingsTool == .paint,!editing.usesTerrainBrush {
                     if session != nil {
                         ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: showsToolButtons)
-                        PanelNote(editing.brushModel.applyImmediately ? "Click to place · Drag to build · ⌘Z to undo" : "Click to preview · Apply to place · Esc to cancel")
+                        PanelNote(editing.brushModel.applyImmediately ? "Click or drag to \(editing.brushAction) · ⌘Z to undo" : "Click to preview · Apply to \(editing.brushAction) · Esc to cancel")
                     } else {
                         ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
                     }
@@ -108,7 +108,7 @@ struct PointerTools: View {
                         Text(tool.rawValue).font(Appearance.note).lineLimit(1)
                     }.hoverHint(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
                         PixelButtonStyle(
-                            expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true && session?.toolWorkspace != .search))
+                            expands: true, selected: session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)))
                 }
                 if let session {
                     Button("Search") { session.openSearch() }.font(Appearance.note).lineLimit(1)

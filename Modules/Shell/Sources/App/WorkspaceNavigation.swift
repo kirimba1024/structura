@@ -86,6 +86,11 @@ extension DocumentSession {
     var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
 
+    var selectedPointerTool: PointerTool? {
+        guard !input.prefersLook,toolWorkspace != .search,let editing else { return nil }
+        return paintCatalogShown || editing.isStamping ? .paint : editing.brushModel.pointerTool
+    }
+
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
         palettePlacement.cancel()

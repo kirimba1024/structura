@@ -73,7 +73,7 @@ N7/[завершения загрузки](../../decisions/0164-terrain-failure-
 | T4/T5, P4: статус после быстрого Save и обрезанные Tools | Код [0169](../../decisions/0169-action-status-without-dirty-snapshot.md) не копирует dirty в сообщение действия; очередь Save и Undo/Save проверены. В Structure Individual вынесен из тесного заголовка, Edit copy получил короткую подпись; два кадра 320 pt без обрезки. [Исходные панели](frames/T5-tool-panels.jpg); повтор на копии A открыт. |
 
 Код F/[Delete](../../decisions/0166-delete-through-preview.md) и T1–T5 готов,
-повтор на копии A открыт. Код K/[Issues](../../decisions/0173-grouped-search-issues.md), B/[выбора](../../decisions/0174-visible-scene-picking.md) и C/[Go to](../../decisions/0175-clear-object-navigation.md) готов; далее N8 → G → H/J2. Семейная замена уточняет C9; вода/биомы,
+повтор на копии A открыт. Код K/[Issues](../../decisions/0173-grouped-search-issues.md), B/[выбора](../../decisions/0174-visible-scene-picking.md) и C/[Go to](../../decisions/0175-clear-object-navigation.md) готов; N8 — по [0178](../../decisions/0178-saved-spawner-model.md); далее G → H/J2. Семейная замена уточняет C9; вода/биомы,
 подсветка перед Save и массовые действия остаются кандидатами из оригинального
 отчёта. Предложения объединения каталогов и действий требуют сверки сценариев;
 они не означают удаления существующих возможностей. Игровые умолчания мобов/Effects
@@ -90,9 +90,9 @@ N7/[завершения загрузки](../../decisions/0164-terrain-failure-
 | N2, P2: слои жителей | Добавить соответствующие NBT слои биома, профессии и уровня для villager/zombie_villager из ресурсов проверенной версии. Контроль plains/taiga/savanna, unemployed/nitwit/профессия и resource pack; исходное `VillagerData` сохраняется. [Кадр тайги](frames/N2-taiga-villagers-base-skin.jpg). |
 | N6, P3: неясный отказ Apply | Причина рядом с Apply и в статусе, заметное недоступное состояние, понятное место отказа. Preview не предлагает подтверждение заведомо недоступной вставки. Проверить отсутствие чанка, границы высоты, исправление координат и повтор Apply. [Сравнение кнопок](frames/N7b-apply-disabled-vs-enabled.jpg). |
 | N7, P3: загрузка не завершается после ошибки | Завершать запросы с ошибкой в отдельный итог и показывать число недоступных колонок/Retry. Проверить один повреждённый непустой регион среди исправных, отмену и повтор; не путать ошибку с незавершённой генерацией. Кадр 33% до 0159 сам по себе не доказывает этот общий путь на новом коде — нужен такой fixture. |
-| N8, P3: моб в обычном спавнере | Показать сущность из `SpawnData.entity` внутри клетки. Проверить zombie и другой ID, размер/положение модели, недоступный тип и сохранность SpawnData/SpawnPotentials. [Кадр](frames/N4-spawner-empty-cage.jpg). |
+| N8, P3: моб в обычном спавнере | Код [0178](../../decisions/0178-saved-spawner-model.md) показывает модель из `SpawnData.entity` внутри клетки как часть блока. Zombie/sheep, недоступный тип, размер/положение, кэш и сохранность SpawnData/SpawnPotentials проверены headless/offscreen; повтор на копии A открыт. [Исходный кадр](frames/N4-spawner-empty-cage.jpg). |
 
-K, B и C закрыты в коде по [0173–0175](../../decisions/README.md); далее N8 → G → H/J2, затем E и стоимость поиска.
+K, B и C закрыты в коде по [0173–0175](../../decisions/README.md), N8 — по [0178](../../decisions/0178-saved-spawner-model.md); далее G → H/J2, затем E и стоимость поиска.
 Повторные кадры: [история](frames/R2-history-still-clipped.jpg),
 [материал Replace](frames/R1-replace-ghost-still.jpg),
 [Go to](frames/R4-goto-still-blind-fly.jpg). Высота истории и вызов scrollTo

@@ -184,3 +184,5 @@
 | 0175 | [Go to с поиском ракурса](0175-clear-object-navigation.md) | — |
 | 0176 | [Isolated — независимая структура](0176-independent-isolated-structures.md) | — |
 | 0177 | [Выбор без преждевременного Move](0177-selection-without-premature-move.md) | — |
+| 0178 | [Сохранённый моб внутри спавнера](0178-saved-spawner-model.md) | — |
+| 0179 | [Выбор и рисование в независимой структуре](0179-isolated-selection-and-paint.md) | — |

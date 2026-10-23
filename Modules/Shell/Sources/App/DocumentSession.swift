@@ -290,8 +290,10 @@ struct DocumentOpenFailure {
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
                 let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
                 self.editing = editing
-                if structure != nil {
+                if let structure {
                     editing.setApplyImmediately(true)
+                    editing.brushModel.placeBlocks = true
+                    editing.brushModel.planeY = structure.bounds.lower.y
                     self.input.prefersLook = false
                 }
                 if newStructure {
@@ -300,8 +302,6 @@ struct DocumentOpenFailure {
                         editing.clear()
                         editing.chooseMaterial("minecraft:stone")
                         editing.choosePointerTool(.paint)
-                        editing.brushModel.planeY = structure.bounds.lower.y
-                        editing.brushModel.placeBlocks = true
                         camera.yaw = 135; camera.pitch = 35
                         var center = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2+0.5
                         center.y = Double(structure.bounds.lower.y)

@@ -34,7 +34,7 @@ package struct ObjectMesher {
             let section = column.sections[sy]!
             let shapes = try section.palette.enumerated().map { index,state in
                 if index & 63 == 0 { try check() }
-                return library.block(state)
+                return library.block(state) ?? (state.name == "minecraft:spawner" ? [] : nil)
             }
             if shapes.allSatisfy({ $0 == nil }) { continue }
             for (index,id) in section.indices.enumerated() {
@@ -44,7 +44,13 @@ package struct ObjectMesher {
                 let position = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
                 if let cells,!cells.contains(position) { continue }
                 let state = section.palette[Int(id)]
-                let parts = BlockObjectDetails(library: library).apply(shape,state: state,data: data[position],approximate: &approximate)
+                var parts = BlockObjectDetails(library: library).apply(shape,state: state,data: data[position],approximate: &approximate)
+                if state.name == "minecraft:spawner",let saved = data[position] {
+                    let display = try SpawnerGeometry.build(saved,dataVersion: column.dataVersion,library: library,materials: materials,check: check)
+                    parts += display.quads
+                    approximate.formUnion(display.approximate)
+                    packet.issues.formUnion(display.issues.map { "Spawner at \(position.x), \(position.y), \(position.z): "+$0 })
+                }
                 try append(BlockObjectDetails.orient(parts,state: state),offset: SIMD3(Float(x),Float(y),Float(z)))
             }
         }

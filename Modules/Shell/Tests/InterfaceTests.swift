@@ -20,6 +20,29 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.zero,.init(x: 2,y: 1,z: 2)))
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        let size = CGSize(width: 1040,height: 480)
+        XCTAssertEqual(child.selectedPointerTool,.select)
+        _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-select-minimum")
+        child.choosePointerTool(.paint)
+        XCTAssertEqual(child.selectedPointerTool,.paint)
+        XCTAssertTrue(copy.brushModel.placeBlocks)
+        _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-paint-place-minimum")
+        child.choosePaletteTab(.entities)
+        XCTAssertEqual(child.selectedPointerTool,.paint)
+        _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-entity-palette-minimum")
+        child.choosePointerTool(.select)
+        XCTAssertEqual(child.selectedPointerTool,.select)
+        XCTAssertNil(child.palettePrompt)
+        await session.shutdown()
+    }
+
     func testGoToRefusalFitsTheMinimumWorkspaceAndLeavesCursorVisible() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }

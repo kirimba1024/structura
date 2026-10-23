@@ -101,7 +101,9 @@ extension EditingSession {
                     if extending || selectionModel.pickingCorner != nil {
                         choose(try EntityTree.block(entity.data),extending: extending)
                     } else { select(entity) }
-                case nil: statusModel.message = "No target within 512 blocks; move closer"
+                case nil:
+                    if structure != nil,!extending,selectionModel.pickingCorner == nil { clear() }
+                    else { statusModel.message = "No target within 512 blocks; move closer" }
                 }
             } catch is CancellationError {
             } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
