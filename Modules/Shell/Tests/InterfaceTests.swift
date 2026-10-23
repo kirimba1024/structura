@@ -20,6 +20,60 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testIsolatedContextRemainsVisibleThroughDataSearchPaintReturnAndReopeningAtBothWindowSizes() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        let provenance = try XCTUnwrap(child.structureProvenance)
+        for size in [CGSize(width: 1040,height: 480),CGSize(width: 1480,height: 800)] {
+            var contextFrame: CGRect?
+            @MainActor func inspect(_ host: NSView) {
+                var contexts: [NSView] = [],returns: [NSView] = []
+                func visit(_ view: NSView) {
+                    if let target = view as? HoverHintTarget,let help = target.accessibilityHelp() {
+                        if help.hasPrefix("source.nbt › Isolated copy\n") { contexts.append(view) }
+                        if help.hasPrefix("Return to source.nbt\n") { returns.append(view) }
+                    }
+                    for child in view.subviews { visit(child) }
+                }
+                visit(host)
+                XCTAssertEqual(contexts.count,1); XCTAssertEqual(returns.count,1)
+                if let context = contexts.first {
+                    let frame = context.convert(context.bounds,to: host)
+                    XCTAssertGreaterThan(frame.width,100)
+                    if let contextFrame { XCTAssertEqual(frame,contextFrame) }
+                    else { contextFrame = frame }
+                }
+            }
+            for step in ["select","data","search","paint","reopened"] {
+                switch step {
+                case "select": child.choosePointerTool(.select)
+                case "data": child.openDataEditor(tab: .inventory); XCTAssertNotNil(child.dataEditor)
+                case "search":
+                    child.escapeWorkspace(); await copy.waitForAction(); child.openSearch()
+                    XCTAssertEqual(child.toolWorkspace,.search)
+                case "paint": child.choosePaletteTab(.blocks)
+                default:
+                    child.showWorld()
+                    XCTAssertTrue(session.editing === editing)
+                    session.openStructure()
+                    XCTAssertTrue(session.workshop.activeEditor === child)
+                }
+                let name = "copy-context-\(Int(size.width))-"+step
+                _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: name,inspect: inspect)
+                XCTAssertEqual(child.structureProvenance,provenance)
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        let sourceHistory = await editing.document.history(),copyHistory = await copy.document.history()
+        XCTAssertTrue(sourceHistory.entries.isEmpty); XCTAssertTrue(copyHistory.entries.isEmpty)
+        await session.shutdown()
+    }
+
     func testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -145,14 +199,16 @@ import CoreText
         await fixture.open()
         let editing = try XCTUnwrap(session.editing)
         let original = WorkspaceDocumentContext(session: session,editing: editing)
-        XCTAssertEqual(original.title,"Structure · Editing file")
+        XCTAssertEqual(original.title,"Structure · source.nbt")
+        XCTAssertEqual(original.subtitle,"Editing file")
         _ = try await loadedLayout(original.details,size: CGSize(width: 320,height: 340),name: "document-context-original")
         editing.select(try XCTUnwrap(editing.documentBounds))
         session.isolateSelection(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),draft = try XCTUnwrap(child.editing)
         _ = try await loadedLayout(WorkspaceInspector(session: child,editing: draft,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
         let copy = WorkspaceDocumentContext(session: child,editing: draft)
-        XCTAssertTrue(copy.title.contains("New draft"))
+        XCTAssertEqual(copy.title,"source.nbt › Isolated copy")
+        XCTAssertTrue(copy.subtitle.contains("Source origin 0, 0, 0"))
         XCTAssertTrue(copy.explanation.contains("separate structure"))
         _ = try await loadedLayout(copy.details,size: CGSize(width: 320,height: 380),name: "document-context-draft")
         session.workshop.returnToDocument()
@@ -160,7 +216,8 @@ import CoreText
         let document = WorldDocument(world: fixture.file) { _ in nil }
         let readonly = EditingSession(document: document,worldDataVersion: 4786) { _ in }
         let restricted = WorkspaceDocumentContext(session: session,editing: readonly)
-        XCTAssertEqual(restricted.title,"World · View only")
+        XCTAssertEqual(restricted.title,"World · source.nbt")
+        XCTAssertEqual(restricted.subtitle,"View only")
         XCTAssertEqual(restricted.explanation,readonly.saveRestriction)
         _ = try await loadedLayout(restricted.details,size: CGSize(width: 320,height: 380),name: "document-context-unsupported")
         XCTAssertEqual(try Data(contentsOf: fixture.file),before)
@@ -189,7 +246,7 @@ import CoreText
                 for child in view.subviews { visit(child) }
             }
             visit(host)
-            let expected = isolated ? common.subtracting(["Properties"]).union(["Back to document"]) : common
+            let expected = common
             XCTAssertTrue(expected.isSubset(of: Set(frames.keys)))
             if expanded {
                 XCTAssertEqual(frames.count,14)

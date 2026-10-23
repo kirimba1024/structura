@@ -38,7 +38,8 @@ import XCTest
         await copy.projections.waitUntilIdle()
         XCTAssertEqual(copy.projections.model?.faces,6,"All faces must be rebuilt without the original world's neighbors")
         let context = WorkspaceDocumentContext(session: child,editing: copy)
-        XCTAssertEqual(context.title,"Structure · New draft")
+        XCTAssertEqual(context.title,(session.documentName ?? "")+" › Isolated copy")
+        XCTAssertTrue(context.subtitle.contains("Source origin 10, 4, 4"))
         XCTAssertTrue(context.explanation.contains("separate structure"))
 
         let target = BlockPosition(x: 1,y: 0,z: 0)

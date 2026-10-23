@@ -24,7 +24,7 @@ extension DocumentSession {
     }
 
     func isolateSelection() {
-        if isWorkshop { showWorld(); return }
+        if isWorkshop { showScene(); frameSelection(); return }
         guard canIsolateSelection else { return }
         workshop.editSelected(isolated: true)
     }

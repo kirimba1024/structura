@@ -56,14 +56,14 @@ struct WorkspaceOverlays: View {
 
     private func sceneControls(compact: Bool) -> some View {
         HStack(spacing: 4) {
-            if session.isWorkshop || editing.isolation != nil {
-                let title = session.applicationRoot.editing?.structure == nil ? "Back to world" : "Back to document"
+            if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil {
+                let title = session.returnDocumentTitle
                 Button { session.showWorld() } label: {
                     if compact { Image(systemName: "arrow.uturn.backward") }
                     else { Label(title,systemImage: "arrow.uturn.backward") }
                 }.font(Appearance.note).frame(width: compact ? Appearance.controlHeight : nil)
                     .accessibilityLabel(title)
-                    .hoverHint(title+" · Esc\nReturn to the original document. The separate structure draft is kept; an unfinished preview is cancelled.")
+                    .hoverHint(title+"\n"+session.returnDocumentDetail)
             }
             SceneLightingControls(session: session)
             SceneModeControls(session: session)
@@ -71,6 +71,13 @@ struct WorkspaceOverlays: View {
     }
 
     @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            WorkspaceDocumentContext(session: session,editing: editing)
+            panelContents(height: max(1,height-WorkspaceDocumentContext.height))
+        }
+    }
+
+    @ViewBuilder private func panelContents(height: CGFloat) -> some View {
         if let context = session.dataEditor {
             VStack(spacing: 0) {
                 HStack {
@@ -82,7 +89,7 @@ struct WorkspaceOverlays: View {
         } else if let section = session.toolWorkspace {
             ToolWorkspace(session: session,editing: editing,section: section)
         } else {
-            WorkspaceInspector(session: session,editing: editing,height: height)
+            WorkspaceInspector(session: session,editing: editing,height: height,showsDocumentContext: false)
         }
     }
 

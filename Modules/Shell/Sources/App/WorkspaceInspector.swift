@@ -14,19 +14,21 @@ struct WorkspaceInspector: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     let height: CGFloat
+    let showsDocumentContext: Bool
     @State private var page = InspectorPage.model
     @State private var brushSettingsShown = false
 
-    init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model) {
+    init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model,showsDocumentContext: Bool = true) {
         self.session = session; self.editing = editing; placing = editing.placement; self.height = height
+        self.showsDocumentContext = showsDocumentContext
         _page = State(initialValue: initialPage)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            WorkspaceDocumentContext(session: session,editing: editing)
+            if showsDocumentContext { WorkspaceDocumentContext(session: session,editing: editing) }
             PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
-                .padding(.horizontal,Appearance.panelPadding).padding(.top,8).padding(.bottom,4)
+                .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing)
                 Spacer(minLength: 0)
@@ -53,7 +55,7 @@ struct WorkspaceInspector: View {
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
-            }.frame(height: 28).padding(.horizontal,Appearance.panelPadding).padding(.bottom,4)
+            }.frame(height: 28).padding(.horizontal,Appearance.panelPadding)
             if session.editorMode == .paint {
                 paintPanel
             } else {
@@ -278,12 +280,11 @@ struct SelectionActions: View {
     }
 
     private var primaryActions: [Action] {
-        var actions: [Action]
+        let actions: [Action]
         if editing.virtualStructure != nil { actions = [.copy,.duplicate,.editCopy,.exportStructure] }
         else if hasInventory { actions = [.move,.copy,.inventory,.properties] }
         else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 { actions = [.move,.copy,.duplicate,.isolate] }
         else { actions = [.move,.copy,.duplicate,.properties] }
-        if session.isWorkshop { actions[3] = .isolate }
         return actions
     }
 
@@ -298,7 +299,7 @@ struct SelectionActions: View {
         case .frame:
             button("viewfinder",label: "Frame",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
         case .isolate:
-            button(session.isWorkshop ? "arrow.uturn.backward" : "cube.transparent",label: session.isWorkshop ? "Return" : "Isolate",title: session.isWorkshop ? "Back to document" : "Isolate selection",detail: session.isWorkshop ? "Return to the original document and keep this separate draft." : "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isolateSelectionUnavailable) { session.isolateSelection() }
+            button("cube.transparent",label: "Isolate",title: "Isolate selection",detail: "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isWorkshop ? "You are already editing a separate structure" : session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .properties:
             button("slider.horizontal.3",label: "Properties",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
         case .inventory:

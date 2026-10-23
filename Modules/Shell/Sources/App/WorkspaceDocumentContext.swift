@@ -2,19 +2,41 @@ import Editing
 import PixelUI
 import SwiftUI
 
+struct StructureProvenance: Equatable {
+    let document: String
+    let target: String
+    let position: String
+    let isolated: Bool
+    var title: String { document+" › "+(isolated ? "Isolated copy" : "Selection copy") }
+    var detail: String { target+(position.isEmpty ? "" : " · "+position) }
+}
+
+extension DocumentSession {
+    var documentContextTitle: String { editing.map { documentContextTitle(for: $0) } ?? "No document" }
+    func documentContextTitle(for editing: EditingSession) -> String {
+        if let structureProvenance { return structureProvenance.title }
+        return (editing.structure == nil ? "World · " : "Structure · ")+(documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
+    }
+    var returnDocumentTitle: String { "Return to "+(applicationRoot.documentName ?? "document") }
+    var returnDocumentDetail: String { "Keep this separate structure draft and return to its source document. Unfinished placement is cancelled." }
+}
+
 struct WorkspaceDocumentContext: View {
+    static let height: CGFloat = 36
     let session: DocumentSession
     let editing: EditingSession
     @State private var shown = false
 
-    var title: String {
+    var title: String { session.documentContextTitle(for: editing) }
+
+    var subtitle: String {
+        if let provenance = session.structureProvenance { return provenance.detail }
         if editing.structure != nil {
-            if editing.isNewStructure { return "Structure · New draft" }
-            if session.isWorkshop { return "Structure · Separate document" }
-            return "Structure · Editing file"
+            if editing.isNewStructure { return "New draft" }
+            if session.isWorkshop { return "Separate document" }
+            return "Editing file"
         }
-        if !editing.canSaveToSource { return "World · View only" }
-        return "World · Editing original"
+        return editing.canSaveToSource ? "Editing original" : "View only"
     }
 
     var explanation: String {
@@ -31,22 +53,28 @@ struct WorkspaceDocumentContext: View {
     }
 
     var body: some View {
-        Button { shown.toggle() } label: {
-            HStack(spacing: 4) {
-                Text(title).lineLimit(1)
-                Spacer(minLength: 0)
-                Image(systemName: "info.circle")
-            }.frame(maxWidth: .infinity,minHeight: Appearance.controlHeight,alignment: .leading).contentShape(Rectangle())
-        }.buttonStyle(.plain).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-            .padding(.horizontal,8)
-            .hoverHint(title+"\n"+explanation)
-            .accessibilityLabel("Document context: "+title).accessibilityHint(explanation)
-            .hintPopover(isPresented: $shown) { details }
+        HStack(spacing: 4) {
+            if session.isWorkshop {
+                IconActionButton("arrow.uturn.backward",title: session.returnDocumentTitle,detail: session.returnDocumentDetail) { session.showWorld() }.frame(width: 28)
+            }
+            Button { shown.toggle() } label: {
+                HStack(spacing: 4) {
+                    VStack(alignment: .leading,spacing: 0) {
+                        Text(title).foregroundStyle(Appearance.ink)
+                        Text(subtitle).foregroundStyle(Appearance.secondaryInk)
+                    }.lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
+                    Image(systemName: "info.circle")
+                }.frame(maxWidth: .infinity,alignment: .leading).contentShape(Rectangle())
+            }.buttonStyle(.plain).hoverHint(title+"\n"+subtitle+"\n"+explanation)
+                .accessibilityLabel("Document context: "+title).accessibilityValue(subtitle).accessibilityHint(explanation)
+                .hintPopover(isPresented: $shown) { details }
+        }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk).padding(.horizontal,8).frame(height: Self.height)
     }
 
     var details: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text(title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
+            Text(subtitle).fixedSize(horizontal: false,vertical: true)
             Text(session.documentName ?? editing.structure?.file.lastPathComponent ?? "World").lineLimit(2).textSelection(.enabled)
             Text(explanation).fixedSize(horizontal: false,vertical: true)
             if editing.isNewStructure {

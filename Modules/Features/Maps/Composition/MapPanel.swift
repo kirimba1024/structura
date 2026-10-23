@@ -52,11 +52,9 @@ struct MapWorkspace: View {
             map
                 .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
                 .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
-            HStack {
-                Text("Drag / trackpad: pan · Wheel / pinch: zoom · Double-click: go · M / Esc: back")
-                Spacer(minLength: 8)
-            }.font(Appearance.note).padding(.horizontal,8).frame(height: 28)
+            if let editing = session.editing { WorkspaceDocumentContext(session: session,editing: editing) }
         }.font(Appearance.body).background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
+            .hoverHint("Map controls\nDrag or trackpad to pan. Wheel or pinch to zoom. Double-click to go. M or Esc returns to this document's scene.")
     }
 
     @ViewBuilder private var planeControls: some View {

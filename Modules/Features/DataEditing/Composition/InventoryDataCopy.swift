@@ -40,7 +40,7 @@ extension DataWorkspace {
             guard players.chosen == context.playerID,let player = players.selected else { return false }
             source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent
         } else {
-            source = (editing.structure == nil ? "World" : "Structure")+" · "+(session.documentName ?? "Structura")+" · "+context.title
+            source = session.documentContextTitle+" · "+context.title
             if context.target == .entities,let entity = editing.selectedEntity {
                 let point = entity.position
                 source += " · \(point.x), \(point.y), \(point.z)"

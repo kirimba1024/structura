@@ -148,15 +148,18 @@ extension DocumentSession {
     func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
         if lightingShown { lightingShown = false; return }
-        if isWorkshop || editing?.isolation != nil { showWorld(); return }
         if palettePlacement.running { palettePlacement.cancel(); return }
-        if cancelGhost() { return }
-        if selectedPointerTool != nil && selectedPointerTool != .select { choosePointerTool(.select); return }
+        if editing?.preview != nil || editing?.isStamping == true || editing?.brushModel.strokeActive == true || entityTransform.hasPlayerPreview {
+            if cancelGhost() { return }
+        }
         switch destination {
         case .data: closeDataEditor()
         case .tools: closeTools()
         case .map: toggleMap()
         case .scene:
+            if cancelGhost() { return }
+            if selectedPointerTool != .select { choosePointerTool(.select); return }
+            if isWorkshop || editing?.isolation != nil { showWorld(); return }
             if editing?.focusRegion() == true { return }
             if hasSelection { clearSelection(); return }
             entityDrag.cancel()
@@ -190,12 +193,9 @@ extension DocumentSession {
     func openStructure() {
         guard WorkspaceCommand.structure.enabled(in: self) else { return }
         let root = applicationRoot
-        if editing?.structure != nil { showScene() }
-        else if let child = root.workshop.editor {
-            showScene()
-            root.workshop.active = true
-            child.showScene()
-            child.focusScene?()
-        } else { showWorkspace(.tools(.structures)) }
+        if isWorkshop { showScene() }
+        else if root.workshop.editor != nil { root.workshop.resume() }
+        else if editing?.structure != nil { showScene() }
+        else { showWorkspace(.tools(.structures)) }
     }
 }

@@ -58,10 +58,12 @@ import Observation
         Task {
             defer { choosing = false }
             guard let file = await parent.chooseFile(panel),parent.editing === document,parent.workspaceRevision == navigation else { return }
-            do { try await openForPlacement(file) }
+            do { try await openForEditing(file) }
             catch { parent.issues.report("Unable to open the structure: "+error.localizedDescription) }
         }
     }
+
+    func openForEditing(_ file: URL) async throws { try await replace(with: file) }
 
     func openForPlacement(_ file: URL) async throws {
         let previous = editor,target = parent?.editing
@@ -84,6 +86,9 @@ import Observation
         let request = isolated ? editing.selectionRequest : editing.regionRequest,virtual = editing.virtualStructure?.value
         guard request != nil || virtual != nil else { return }
         let selection = editing.selectionModel.targetVersion,previous = editor
+        let point = request?.selection.lower
+        let position = point.map { "Source origin \($0.x), \($0.y), \($0.z)" } ?? ""
+        let provenance = StructureProvenance(document: parent.documentName ?? "Untitled",target: editing.selectionIdentity?.title ?? editing.selectionName,position: position,isolated: isolated)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         parent.releaseInput()
         let navigation = parent.workspaceRevision
@@ -96,7 +101,7 @@ import Observation
                 else if let request { value = try await editing.document.readSelection(request).value }
                 else { return }
                 guard parent.editing === editing,parent.workspaceRevision == navigation,editing.selectionModel.targetVersion == selection,!parent.closing,!Task.isCancelled else { return }
-                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
+                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true,provenance: provenance)
                 if isolated,let child = activeEditor,child !== previous,let copy = child.editing {
                     child.choosePointerTool(.select)
                     copy.selectDocument()
@@ -116,16 +121,16 @@ import Observation
         }
     }
 
-    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false) async throws {
+    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false,provenance: StructureProvenance? = nil) async throws {
         if newStructure {
             let source = try await files.run { try StructureSource(value: value,file: file) }
-            try await replace(with: file,newStructure: true,structure: source)
+            try await replace(with: file,newStructure: true,structure: source,provenance: provenance)
         } else {
-            try await replace(with: file) { try StructureFormat.write(value,to: file) }
+            try await replace(with: file,provenance: provenance) { try StructureFormat.write(value,to: file) }
         }
     }
 
-    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
+    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,provenance: StructureProvenance? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
@@ -155,6 +160,7 @@ import Observation
             if let previous,!(await previous.confirmClose()) { throw CancellationError() }
             guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,
                   previous?.editing === previousEditing,previous?.workspaceRevision == previousNavigation,!Task.isCancelled else { throw CancellationError() }
+            child.structureProvenance = provenance
             parent.workshopDocument = child
             opening = nil
             parent.individual.cancel()
@@ -166,6 +172,14 @@ import Observation
             if error is CancellationError { return }
             throw error
         }
+    }
+
+    func resume() {
+        guard let parent,let editor,editor.canNavigateWorkspace,!busy else { return }
+        parent.showScene()
+        active = true
+        editor.showScene()
+        editor.focusScene?()
     }
 
     func returnToDocument() {
@@ -251,9 +265,9 @@ struct WorkshopDraftMenu: View {
     var body: some View {
         Menu {
             if let editor = workshop.editor {
-                    Text((workshop.active ? "Editing copy · " : "Draft · ")+(editor.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
+                    Text(editor.documentContextTitle).font(Appearance.note).lineLimit(1)
                     if workshop.active {
-                        Button("Show world") { workshop.returnToDocument() }
+                        Button(session.returnDocumentTitle) { editor.showWorld() }
                         Button(session.editing?.structure == nil ? "Place in world" : "Place in document") {
                             Task {
                                 do { try await workshop.placeInDocument() }
@@ -261,7 +275,7 @@ struct WorkshopDraftMenu: View {
                             }
                         }.disabled(session.editing == nil || editor.editing == nil || session.editing?.preview != nil || editor.editing?.busy == true || session.editing?.busy == true)
                             .hoverHint("Choose a position in the destination, inspect the copy, then Apply")
-                    } else { Button("Edit copy") { session.releaseInput(); workshop.active = true } }
+                    } else { Button("Edit copy") { workshop.resume() } }
                     Button("Close draft") { Task { await workshop.close() } }
             }
         } label: { Image(systemName: "cube.box").foregroundStyle(workshop.active ? Appearance.accent : Appearance.ink) }

@@ -56,7 +56,8 @@ struct DocumentOpenFailure {
     var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
     private(set) var documentName: String?
-    var title: String { documentName.map { $0+" — Structura" } ?? "Structura" }
+    var structureProvenance: StructureProvenance?
+    var title: String { (structureProvenance?.title ?? documentName).map { $0+" — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
     var dataAcceptanceID: UUID?
     @ObservationIgnored var dataAcceptanceTask: Task<Void,Never>?
@@ -285,6 +286,7 @@ struct DocumentOpenFailure {
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
                 camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch
                 documentName = location.name
+                structureProvenance = nil
                 dimensions = source.dimensions; dimensionID = source.dimensionID
                 worldEnvironment = source.environment
                 players.world = source.profileWorld

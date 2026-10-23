@@ -42,7 +42,7 @@ struct DataEditorContext {
 
     @MainActor func source(in session: DocumentSession) -> String {
         if target == .player { return "World · "+(session.players.world?.lastPathComponent ?? "Untitled")+" · Profile "+(playerID ?? title) }
-        return (session.editing?.structure == nil ? "World · " : "Structure · ")+(session.documentName ?? "Untitled")
+        return session.documentContextTitle
     }
 }
 

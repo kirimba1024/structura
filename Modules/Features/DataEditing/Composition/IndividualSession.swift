@@ -128,7 +128,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         editorShown = false
         owner = editing; draft = nil
         message = "Editing the selected object · Save changes writes its document."
-        source = (editing.structure == nil ? "World" : "Structure")+" · "+(session.documentName ?? "Structura")
+        source = session.documentContextTitle
         if let player = session.scenePlayer.selected {
             selectPlayer(player.id,in: session)
         } else if let entity = editing.selectedEntity {

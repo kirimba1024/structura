@@ -15,7 +15,7 @@ struct StructureHome: View {
             Button("New structure") { session.applicationRoot.workshop.createEmpty() }
                 .hoverHint("New structure\nCreate an empty structure draft. The current world stays unchanged.")
             Button("Open structure…") { session.applicationRoot.workshop.openFile() }
-                .hoverHint("Open structure\nChoose a structure file.")
+                .hoverHint("Open structure\nEdit a structure file as a separate document. Place in world starts a copy only when you choose it explicitly.")
             Button("Edit copy…") { session.applicationRoot.workshop.editSelected() }
                 .disabled(session.editing?.selection == nil && session.editing?.virtualStructure == nil)
                 .hoverHint("Edit selection as a structure\nOpen a separate draft of the selection. The source world stays unchanged until you place the result.")
