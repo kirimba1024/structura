@@ -297,7 +297,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func resetBlockInspection() {
-        objectModel.showsInventory = false
         blockInspection = nil; entityInspection = nil; pendingNBTDraft = nil
         objectModel.inspectedState = ""; objectModel.inspectedObject = false
         objectModel.drafts.deactivate()

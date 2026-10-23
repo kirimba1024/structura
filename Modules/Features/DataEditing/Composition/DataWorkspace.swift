@@ -92,6 +92,13 @@ extension DocumentSession {
 
     func waitForDataAcceptance() async { await dataAcceptanceTask?.value }
 
+    func previewDataRemoval(_ context: DataEditorContext) {
+        guard canNavigateWorkspace,sheet == nil,activeDataContext?.id == context.id,context.target != .player,dataAcceptanceID == nil,
+              let editing,!editing.retired,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        if context.target == .entities { editing.proposeEntities(remove: true) }
+        else { editing.proposeNBT(remove: true) }
+    }
+
     func closeDataEditor() {
         guard canNavigateWorkspace else { return }
         if editing?.busy == true { editing?.cancel() }
@@ -274,6 +281,9 @@ struct DataWorkspace: View {
                         .hoverHint(EditorCommand.apply.hint(in: session)+(EditorCommand.apply.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)
                     IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : nil) { reload() }.frame(width: 28)
+                    IconActionButton("trash",title: context.target == .entities ? "Preview removing entities" : "Preview removing block data",
+                                     detail: (context.target == .entities ? "Remove the entities in this data editor. Terrain blocks stay unchanged." : "Remove this block's stored NBT data. The block and its state stay unchanged.")+" Apply accepts the preview; Cancel discards it. Undo restores accepted data.",
+                                     disabledReason: inputUnavailable) { session.previewDataRemoval(context) }.frame(width: 28)
                 } else {
                     Button("Apply") { EditorCommand.apply.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true,selected: true))
                         .disabled(busy || !EditorCommand.apply.enabled(in: session)).hoverHint(EditorCommand.apply.hint)

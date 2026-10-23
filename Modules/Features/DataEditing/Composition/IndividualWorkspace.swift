@@ -43,6 +43,10 @@ struct IndividualWorkspace: View {
                     individualDetail.frame(maxWidth: .infinity,maxHeight: .infinity)
                 }
             }.frame(maxWidth: .infinity,maxHeight: .infinity)
+            if !catalogShown,let draft = individual.draft {
+                Rectangle().fill(Appearance.muted).frame(height: 1)
+                IndividualTemplateActions(session: session,editing: editing,individual: individual,draft: draft)
+            }
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ScrollView {
                 Text(individual.message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
@@ -72,8 +76,10 @@ struct IndividualWorkspace: View {
                     if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry,showsSummary: false).padding(8) }
                 }
             }.frame(maxHeight: .infinity)
-            Rectangle().fill(Appearance.muted).frame(height: 1)
-            individualActions
+            if individual.draft == nil {
+                Rectangle().fill(Appearance.muted).frame(height: 1)
+                individualActions
+            }
         }.frame(width: Appearance.panelWidth)
     }
 
@@ -82,25 +88,6 @@ struct IndividualWorkspace: View {
                 if individual.isLive(in: session),individual.kind != .player {
                     if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) }.hoverHint("Use this block for painting\nChoose this block and its states as the paint material. This does not change the selected block.") }
                     if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) }.hoverHint("Edit a copy\nCreate an independent template with this object's current data. Placing the template adds a copy to the destination document.") }
-                } else if individual.draft != nil {
-                    Button(editing.structure == nil ? "Place in world" : "Place in structure") { individual.place(in: session) }
-                        .disabled(!individual.canPlace(in: session))
-                        .hoverHint("Place a copy\nValidate the template and its pending fields, return to the scene and choose a position with the cursor. Undo reverses placement.")
-                    if editing.structure == nil {
-                        if session.applicationRoot.workshop.editor == nil {
-                            Button("New structure") { session.applicationRoot.workshop.createEmpty() }
-                                .disabled(session.applicationRoot.workshop.busy)
-                                .hoverHint("New structure\nOpen an empty structure for direct building. This template stays available in Individual.")
-                        } else {
-                            Button("Place in structure") { individual.place(in: session,target: .structure) }
-                                .disabled(!individual.canPlace(in: session,target: .structure))
-                                .hoverHint("Place in structure\nSwitch to the open structure and place a copy of this template there.")
-                        }
-                    } else if session !== session.applicationRoot,let parent = session.applicationRoot.editing,parent.structure == nil {
-                        Button("Place in world") { individual.place(in: session,target: .world) }
-                            .disabled(!individual.canPlace(in: session,target: .world))
-                            .hoverHint("Place in world\nReturn to the parent world and place a copy of this template there. The structure keeps its own history.")
-                    }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8).frame(height: 76,alignment: .top)
                 .disabled(individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)

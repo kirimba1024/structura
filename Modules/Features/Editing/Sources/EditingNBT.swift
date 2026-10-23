@@ -4,12 +4,19 @@ import DataUI
 import Diagnostics
 import Voxel
 import Meshing
+import Minecraft
 import Formats
 import Document
 import WorldModel
 import Foundation
 
 extension EditingSession {
+    package var selectionHasInventory: Bool {
+        if let entity = selectedEntity { return InventoryEditing.containsInventory(entity.data) }
+        if let object = selectionModel.selectionObject,InventoryEditing.containsInventory(object) { return true }
+        return selectionModel.selectionState.map { ContainerSchema.isBlock(identifier: $0.name) } == true
+    }
+
     package func inspectBlock(reload: Bool = true) {
         guard !busy,let p = cornerA else { return }
         if !reload,blockInspection?.point == p,blockInspection?.revision == documentRevision { return }

@@ -65,13 +65,6 @@ struct IndividualTemplatePanel: View {
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(individual.busy || editing.preview != nil)
-            Rectangle().fill(Appearance.muted).frame(height: 1)
-            HStack(spacing: 8) {
-                Button("Update preview") { individual.refresh(in: session) }.disabled(individual.busy || editing.preview != nil)
-                    .hoverHint("Update template preview\nValidate the properties, inventory and quantity, then refresh the model. The source document stays unchanged; Place creates a copy.")
-                PanelHelp("Updates this template. Place creates a copy in the document.")
-                Spacer(minLength: 0)
-            }.padding(8).frame(height: 44)
         }.task(id: draft.value.text) {
             let text = draft.value.text, revision = draft.count.revision
             await sections.refresh(text, entities: false, worker: editing.files)

@@ -130,7 +130,7 @@ struct WorkspaceInspector: View {
                 } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
                     ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: inspectedEntity,failed: { editing.fail($0) })
                 }
-                SelectionInformationPanel(editing: editing)
+                SelectionInformationPanel(editing: editing,session: session)
             case .position:
                 if editing.selectedEntity != nil || session.scenePlayer.selected != nil { EntityTransformPanel(session: session) }
                 else { BlockRotationPanel(editing: editing) }
@@ -282,7 +282,7 @@ struct SelectionActions: View {
     private var primaryActions: [Action] {
         let actions: [Action]
         if editing.virtualStructure != nil { actions = [.copy,.duplicate,.editCopy,.exportStructure] }
-        else if hasInventory { actions = [.move,.copy,.inventory,.properties] }
+        else if editing.selectionHasInventory { actions = [.move,.copy,.inventory,.properties] }
         else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 { actions = [.move,.copy,.duplicate,.isolate] }
         else { actions = [.move,.copy,.duplicate,.properties] }
         return actions
@@ -341,12 +341,7 @@ struct SelectionActions: View {
 
     var inventoryUnavailable: String? {
         if let reason = WorkspaceCommand.editData.disabledReason(in: session) { return reason }
-        return hasInventory ? nil : "This selection has no supported container inventory. Equipment is available through the armor icon."
+        return editing.selectionHasInventory ? nil : "This selection has no supported container inventory. Equipment is available through the armor icon."
     }
 
-    private var hasInventory: Bool {
-        if let entity = editing.selectedEntity { return InventoryEditing.containsInventory(entity.data) }
-        if let object = editing.selectionModel.selectionObject,InventoryEditing.containsInventory(object) { return true }
-        return editing.selectionModel.selectionState.map { ContainerSchema.isBlock(identifier: $0.name) } == true
-    }
 }

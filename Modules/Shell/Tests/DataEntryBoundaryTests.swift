@@ -1,0 +1,178 @@
+import AppKit
+import CoreText
+import DataEditing
+import Document
+import Editing
+import Formats
+import PixelUI
+import SwiftUI
+import TestSupport
+import WorldModel
+import XCTest
+@testable import Shell
+
+@MainActor final class DataEntryBoundaryTests: XCTestCase {
+    func testInformationAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        XCTAssertTrue(editing.selectionHasInventory)
+        let info = try await layout(SelectionInformationPanel(editing: editing,session: session).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 240),name: "info-shared-inventory")
+        try assertAction("Inventory",in: info)
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.tab,.inventory)
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let input = draft.inventory.editor(key: "Items",path: [],dataVersion: 3955)
+        input.choose(17,entries: [:]); input.item = "minecraft:diamond"; input.countText = "bad"
+        editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .long(123)))
+        let text = editing.objectModel.objectNBT
+        session.closeDataEditor(); session.openTools(.objects)
+        let tools = try await layout(EditingPanel(editing: editing,session: session,section: .objects),size: CGSize(width: 320,height: 480),name: "objects-shared-inventory")
+        try assertAction("Inventory",in: tools)
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.tab,.inventory)
+        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.id,draft.id)
+        XCTAssertTrue(draft.inventory.editor(key: "Items",path: [],dataVersion: 3955) === input)
+        XCTAssertEqual(input.selected,17); XCTAssertEqual(input.countText,"bad"); XCTAssertEqual(editing.objectModel.objectNBT,text)
+        EditorCommand.apply.perform(in: session); await session.waitForDataAcceptance()
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty); XCTAssertNil(editing.preview)
+        XCTAssertEqual(input.countText,"bad"); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        input.countText = "6"
+        let context = try XCTUnwrap(session.dataEditor)
+        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-inventory-preview")
+        try assertAction("Preview changes",in: form)
+        editing.proposeNBT()
+        await editing.waitForDataChange()
+        XCTAssertNotNil(editing.preview); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        EditorCommand.apply.perform(in: session); await editing.waitForAction()
+        let changed = try await editing.document.column(point.column)
+        let chest = try XCTUnwrap(changed?.blockEntities.first { $0.position == point })
+        XCTAssertEqual(chest.data["CustomChest"],.long(123))
+        XCTAssertEqual(chest.data["Items"]?.items.first?["Slot"],.byte(17))
+        XCTAssertEqual(chest.data["Items"]?.items.first?["count"],.int(6))
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
+    func testTemplatePlacementRemainsVisibleInEveryFormAndUsesPendingInput() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        individual.editorShown = true; draft.count.edit("bad")
+        for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
+            for tab in DataEditorTab.allCases {
+                individual.editorTab = tab
+                let host = try await layout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "template-actions-\(tab.rawValue)-\(Int(size.width))")
+                let hints = hints(in: host)
+                for title in ["Update preview\n","Place in structure\n"] {
+                    let hint = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
+                    XCTAssertTrue(host.bounds.contains(hint.convert(hint.bounds,to: host)))
+                }
+                let place = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Place in structure\n") == true })
+                XCTAssertTrue(place.accessibilityHelp()?.contains(session.documentContextTitle) == true)
+                if size.width == 1040,tab == .properties {
+                    individual.place(in: session); await individual.waitUntilIdle()
+                    XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertEqual(individual.editorTab,.properties)
+                    XCTAssertEqual(draft.count.text,"bad"); XCTAssertNil(editing.preview)
+                    XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+                }
+            }
+        }
+        individual.editorShown = false
+        let preview = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-preview-shared-actions")
+        XCTAssertNotNil(hints(in: preview).first { $0.accessibilityHelp()?.hasPrefix("Place in structure\n") == true })
+        individual.editorShown = true; individual.editorTab = .nbt; draft.count.edit("7")
+        guard case .compound(var root) = try SNBT.decode(draft.value.text) else { return XCTFail("Item template") }
+        root["Foreign"] = .long(84); draft.value.text = try SNBT.encode(.compound(root))
+        let form = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-nbt-place-pending-input")
+        try assertAction("Place in structure",in: form)
+        individual.place(in: session); await individual.waitUntilIdle()
+        XCTAssertNil(session.toolWorkspace)
+        let copy = try XCTUnwrap(editing.preview?.placement?.clipboard.entities?.first)
+        XCTAssertEqual(copy["Foreign"],.long(84)); XCTAssertEqual(copy["Item"]?["count"],.int(7))
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(8.5,2,8.5)))
+        editing.apply(); await editing.waitForAction()
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
+    func testSharedDataRemovalKeepsTheBlockAndOtherEntitiesAndRejectsAnOldForm() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let old = try XCTUnwrap(session.dataEditor)
+        session.closeDataEditor(); session.openDataEditor(); await editing.waitForDataChange()
+        session.previewDataRemoval(old); await editing.waitForDataChange()
+        XCTAssertNil(editing.preview)
+        let context = try XCTUnwrap(session.dataEditor)
+        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-data-remove-preview")
+        try assertAction("Preview removing block data",in: form)
+        session.previewDataRemoval(context); await editing.waitForDataChange()
+        XCTAssertNotNil(editing.preview); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        editing.apply(); await editing.waitForAction()
+        let removed = try await editing.document.column(point.column)
+        XCTAssertEqual(removed?.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15).name,"minecraft:chest")
+        XCTAssertFalse(removed?.blockEntities.contains { $0.position == point } == true)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.column(point.column)
+        XCTAssertEqual(restored?.blockEntities.first { $0.position == point }?.data["CustomChest"],.long(99))
+        session.closeDataEditor()
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+        editing.select(entity); await editing.waitForSelection()
+        session.openDataEditor(entities: true); await editing.waitForDataChange()
+        session.previewDataRemoval(try XCTUnwrap(session.dataEditor)); await editing.waitForDataChange()
+        XCTAssertNotNil(editing.preview)
+        editing.cancel(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.isDirty)
+        session.previewDataRemoval(try XCTUnwrap(session.dataEditor)); await editing.waitForDataChange()
+        editing.apply(); await editing.waitForAction()
+        let entities = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(entities?.entities.count,(fixture.value.entities ?? []).count-1)
+        XCTAssertFalse(entities?.entities.contains { $0.data["UUID"] == entity.data["UUID"] } == true)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
+    private func layout<V: View>(_ view: V,size: CGSize,name: String) async throws -> NSView {
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
+            .buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle()).hoverHints())
+        host.appearance = NSAppearance(named: .aqua); host.frame = NSRect(origin: .zero,size: size)
+        host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(400)); host.layoutSubtreeIfNeeded()
+        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds,to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+        }
+        return host
+    }
+
+    private func hints(in view: NSView) -> [HoverHintTarget] {
+        if let hint = view as? HoverHintTarget { return [hint] }
+        return view.subviews.flatMap { hints(in: $0) }
+    }
+
+    private func assertAction(_ title: String,in view: NSView) throws {
+        let hint = try XCTUnwrap(hints(in: view).first { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true },title)
+        let frame = hint.convert(hint.bounds,to: view)
+        XCTAssertTrue(view.bounds.contains(frame),title+" · \(frame) within \(view.bounds)")
+    }
+}

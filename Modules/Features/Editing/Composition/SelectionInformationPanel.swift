@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SelectionInformationPanel: View {
     @Bindable var editing: EditingSession
+    let session: DocumentSession
 
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
@@ -21,19 +22,15 @@ struct SelectionInformationPanel: View {
                 }
                 if let object = editing.selectionModel.selectionObject {
                     savedValues(object)
-                    Button(InventoryEditing.containsInventory(object) ? "Open inventory" : "Open block data") {
-                        editing.objectModel.showsInventory = true
-                        editing.inspectBlock()
-                    }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
-                    if editing.objectModel.showsInventory,editing.objectModel.inspectedObject {
-                        if InventoryEditing.containsInventory(object) {
-                            InventoryGridPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials,input: editing.blockInventoryInput)
-                        }
-                        Button("Preview changes") { editing.proposeNBT() }
-                            .buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
-                        DisclosureGroup("Raw block data…") { NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true,worker: editing.files) }
-                    }
                 }
+            }
+            if editing.selectionHasInventory || editing.selectionModel.selectionObject != nil {
+                IconActionButton(editing.selectionHasInventory ? "shippingbox" : "slider.horizontal.3",
+                                 title: editing.selectionHasInventory ? "Inventory" : "Block data",
+                                 detail: "Open this object's shared data editor. Pending fields and inventory stay with the object; Apply changes accepts one undoable edit.",
+                                 disabledReason: WorkspaceCommand.editData.disabledReason(in: session)) {
+                    session.openDataEditor(tab: editing.selectionHasInventory ? .inventory : .properties)
+                }.frame(width: Appearance.controlHeight)
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }

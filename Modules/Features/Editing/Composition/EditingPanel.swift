@@ -28,6 +28,11 @@ struct EditingPanel: View {
                         Button(command.title) { command.perform(in: session) }.disabled(!command.enabled(in: session))
                             .hoverHint(command.hint+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     }
+                    if editing.selectionHasInventory {
+                        IconActionButton("shippingbox",title: "Inventory",detail: "Open the selected object's inventory in the shared data editor.",disabledReason: WorkspaceCommand.editData.disabledReason(in: session)) {
+                            session.openDataEditor(tab: .inventory)
+                        }.frame(width: Appearance.controlHeight)
+                    }
                     EntityCreationPanel(editing: editing,session: session)
                     if editing.selection != nil { objectSection }
                 }
@@ -141,37 +146,12 @@ struct EditingPanel: View {
 
     private var objectSection: some View {
         VStack(alignment: .leading,spacing: 4) {
-            DisclosureGroup("Inspect and block NBT…",isExpanded: $editing[dynamicMember: \.objectModel.showsBlockInspector]) {
-                Button { editing.inspectBlock() } label: { ToolLabel("Inspect corner A",.inspect) }
-                if !editing.objectModel.inspectedState.isEmpty { Text(editing.objectModel.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
-                if editing.objectModel.inspectedObject {
-                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true,worker: editing.files)
-                    InventoryPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials,input: editing.blockInventoryInput)
-                    TextEditor(text: $editing[dynamicMember: \.objectModel.objectNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
-                    HStack {
-                        Button("Preview NBT") { editing.proposeNBT() }
-                        Button("Clear NBT…") { editing.proposeNBT(remove: true) }
-                    }
-                }
-            }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Change NBT values…") {
                 TextField("Path, e.g. Items[0].Count",text: $editing[dynamicMember: \.objectModel.nbtPath])
                 TextField("Typed value, e.g. 64b",text: $editing[dynamicMember: \.objectModel.nbtValue])
                     .hoverHint("NBT changes\nUpdate existing paths in selected block objects and creatures, preserving each NBT type.")
                 Button("Preview NBT changes") { editing.proposeNBTBatch() }.disabled(editing.busy)
             }
-            DisclosureGroup("Creatures and inventories…",isExpanded: $editing[dynamicMember: \.objectModel.showsCreatures]) {
-                Button("Find in selection") { editing.inspectEntities() }
-                if !editing.objectModel.entitySummary.isEmpty {
-                    Text(editing.objectModel.entitySummary).fixedSize(horizontal: false,vertical: true)
-                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.entitiesNBT],expanded: true,worker: editing.files)
-                    TextEditor(text: $editing[dynamicMember: \.objectModel.entitiesNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
-                    HStack {
-                        Button("Preview NBT") { editing.proposeEntities() }
-                        Button("Remove…") { editing.proposeEntities(remove: true) }
-                    }
-                }
-            }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
         }
     }
 

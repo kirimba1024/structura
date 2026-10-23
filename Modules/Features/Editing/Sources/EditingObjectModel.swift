@@ -19,9 +19,6 @@ import Observation
     package var nbtPath = "Items[0].Count"
     package var nbtValue = "64b"
     package var entitySummary = ""
-    package var showsBlockInspector = false
-    package var showsInventory = false
-    package var showsCreatures = false
     package var inspectedState = ""
     package var inspectedObject = false
 }
