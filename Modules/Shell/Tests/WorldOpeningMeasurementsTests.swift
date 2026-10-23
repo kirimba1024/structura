@@ -1,5 +1,7 @@
 import Analysis
 import Assets
+import Voxel
+import Meshing
 import Concurrency
 import CryptoKit
 import Foundation
@@ -76,6 +78,7 @@ import XCTest
             var pixels = [UInt8](repeating: 0,count: texture.width*texture.height*4)
             texture.getBytes(&pixels,bytesPerRow: texture.width*4,from: MTLRegionMake2D(0,0,texture.width,texture.height),mipmapLevel: 0)
             let pixelDigest = SHA256.hash(data: Data(pixels)).map { String(format: "%02x",$0) }.joined()
+            let sparsePreview = try await measureSparsePreview(renderer,texture: texture,session: session)
             let products = try JSONSerialization.jsonObject(with: JSONEncoder().encode(status.products))
             let report: [String: Any] = ["scope":"Existing world read-only; R512, fresh Store; resources measured separately; 1680x1424 offscreen Metal completion, no window or present; OS cache uncontrolled",
                 "terrain_cache":cachePath == nil ? "off" : "explicit measurement directory","products":products,
@@ -85,7 +88,8 @@ import XCTest
                 "missing":status.missing,"reads":status.readCount,"mesh_ms":status.meshMilliseconds,"cpu_bytes":status.cpuBytes,
                 "opening_frames":frames,"heartbeat_p99_ms":percentile(heartbeat,0.99),"heartbeat_max_ms":heartbeat.max() ?? 0,
                 "steady_completion_p50_ms":percentile(steady,0.5),"steady_completion_p95_ms":percentile(steady,0.95),
-                "pixel_sha256":pixelDigest,"graphics":graphics,"maps":maps]
+                "pixel_sha256":pixelDigest,"graphics":graphics,"maps":maps,"sparse_preview":sparsePreview,
+                "metal_diagnostics":MetalRuntimeDiagnostics.environment]
             try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: output.appendingPathComponent("world-opening.json"))
             if let frame = session.maps.frame {
                 try ExportImages.png([UInt8](frame.pixels),width: frame.imageWidth,height: frame.imageHeight).write(to: output.appendingPathComponent("surface.png"))
@@ -105,6 +109,35 @@ import XCTest
     private func draw(_ renderer: MetalRenderer,texture: any MTLTexture,session: DocumentSession) async throws {
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(texture.width)/Float(texture.height),inputAt: nil)
         let frame = DrawableFrame(texture: texture,camera: camera,selection: nil,view: session.viewOptions)
+        try await draw(renderer,frame: frame)
+    }
+
+    private func measureSparsePreview(_ renderer: MetalRenderer,texture: any MTLTexture,session: DocumentSession) async throws -> [String:Any] {
+        let document = try XCTUnwrap(session.editing).document
+        let ray = BlockRay(origin: session.camera.position,direction: SIMD3<Double>(session.camera.forward))
+        let hit = try await ray.pick { try await document.buildingColumn($0) }
+        let point = try XCTUnwrap(hit)
+        let geometry = PreviewGeometry(vertices: [],origin: point,changedCells: 1,replacedBlocks: [point])
+        let preview = try await renderer.preparePreview(geometry)
+        let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(texture.width)/Float(texture.height),inputAt: nil)
+        var report: [String:Any] = [:],expected: Data?
+        for reference in [true,false] {
+            var frame = DrawableFrame(texture: texture,camera: camera,preview: preview,view: session.viewOptions)
+            frame.referenceTerrain = reference; frame.presentationState = "SparsePreview"
+            for _ in 0..<64 { try await draw(renderer,frame: frame) }
+            let profiles = await renderer.liveMetrics()
+            let profile = try XCTUnwrap(profiles.first { $0.context.presentation == "SparsePreview" && $0.context.terrainPath == (reference ? "reference" : "optimized") })
+            var pixels = [UInt8](repeating: 0,count: texture.width*texture.height*4)
+            texture.getBytes(&pixels,bytesPerRow: texture.width*4,from: MTLRegionMake2D(0,0,texture.width,texture.height),mipmapLevel: 0)
+            let digest = Data(SHA256.hash(data: Data(pixels)))
+            if let expected { XCTAssertEqual(digest,expected) } else { expected = digest }
+            report[reference ? "reference" : "optimized"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(profile))
+        }
+        report["identical_pixels"] = true
+        return report
+    }
+
+    private func draw(_ renderer: MetalRenderer,frame: DrawableFrame) async throws {
         let error = await withCheckedContinuation { (done: CheckedContinuation<String?,Never>) in
             Task { await renderer.draw(frame) { _,error in done.resume(returning: error) } }
         }

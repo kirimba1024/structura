@@ -11,6 +11,12 @@ import Synchronization
 @testable import Shell
 
 final class ObservabilityTests: XCTestCase {
+    func testMetalDiagnosticsDistinguishEnabledAndDisabledFlags() {
+        XCTAssertEqual(MetalRuntimeDiagnostics.active(in: [:]),[])
+        XCTAssertEqual(MetalRuntimeDiagnostics.active(in: ["MTL_DEBUG_LAYER":"0","MTL_SHADER_VALIDATION":"false","MTL_CAPTURE_ENABLED":"NO"]),[])
+        XCTAssertEqual(MetalRuntimeDiagnostics.active(in: ["MTL_DEBUG_LAYER":"1","MTL_SHADER_VALIDATION":"1"]),["API Validation","Shader Validation"])
+    }
+
     func testDiagnosticModeIsExplicitAndRejectsUnknownValues() throws {
         XCTAssertEqual(try LaunchOptions([]).diagnostics,.normal)
         for mode in [DiagnosticMode.off,.normal,.profile] {

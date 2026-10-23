@@ -515,7 +515,7 @@ package actor MetalRenderer: TerrainDestination {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
         return try RenderPreview(geometry: buffer(vertices),overlays: buffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
-            mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects)
+            maskedColumns: Set(geometry.replacedBlocks.map(\.column)),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects)
     }
 
     package func commitPreview(_ preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>) {
@@ -650,8 +650,9 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         let mask = preview?.mask
         var maskSize = mask?.count ?? 0
-        let compact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && (submission.isolation == nil || submission.isolatedTerrain != nil)
-            && maskSize == 0 && !submission.view.surfaceGrid && submission.view.showsCreatures
+        let supportsCompact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && (submission.isolation == nil || submission.isolatedTerrain != nil)
+            && !submission.view.surfaceGrid && submission.view.showsCreatures
+        let compact = supportsCompact && maskSize == 0
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
         var emptyMaskOffset = SIMD4<Float>.zero
@@ -672,15 +673,20 @@ package actor MetalRenderer: TerrainDestination {
             let transparent = passIndex == 3,overlay = passIndex == 1,objects = passIndex == 2
             encoder.setCullMode(passIndex <= 1 ? .back : .none)
             encoder.setFragmentTexture(objects ? objectTexture : texture,index: 0)
-            encoder.setRenderPipelineState(objects ? compact ? compactObjectPipeline : objectPipeline : transparent ? compact ? compactWaterPipeline : waterPipeline : compact ? compactOpaquePipeline : opaquePipeline)
+            var currentCompact: Bool?
             encoder.setDepthStencilState(transparent || overlay ? depthRead : depthWrite)
             encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
             for column in transparent ? Array(ordered.reversed()) : ordered {
                 let address = column.address,geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : transparent ? geometry.translucent : geometry.opaque else { continue }
+                let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true
+                if currentCompact != columnCompact {
+                    encoder.setRenderPipelineState(objects ? columnCompact ? compactObjectPipeline : objectPipeline : transparent ? columnCompact ? compactWaterPipeline : waterPipeline : columnCompact ? compactOpaquePipeline : opaquePipeline)
+                    currentCompact = columnCompact
+                }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
-                if mask != nil || submission.referenceTerrain {
+                if !columnCompact && (mask != nil || submission.referenceTerrain) {
                     let maskOrigin = mask?.origin ?? .zero
                     var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                     encoder.setVertexBytes(&maskOffset,length: 16,index: 4)

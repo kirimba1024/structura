@@ -9,6 +9,7 @@ import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 import dev
@@ -16,6 +17,18 @@ import dev_runs
 
 
 class DevelopmentCommandsTests(unittest.TestCase):
+    def test_release_launch_avoids_metal_debug_overhead_and_debug_launch_keeps_validation(self):
+        schemes = dev.ROOT / "Structura.xcodeproj/xcshareddata/xcschemes"
+        for name in ["Structura", "StructuraPerformance"]:
+            launch = ET.parse(schemes / (name + ".xcscheme")).getroot().find("LaunchAction")
+            self.assertEqual(launch.get("buildConfiguration"), "Release")
+            self.assertEqual(launch.get("enableGPUValidationMode"), "1")
+            self.assertEqual(launch.get("enableGPUFrameCaptureMode"), "3")
+        debug = ET.parse(schemes / "StructuraDebug.xcscheme").getroot()
+        self.assertEqual(debug.find("LaunchAction").get("buildConfiguration"), "Debug")
+        self.assertIsNone(debug.find("LaunchAction").get("enableGPUValidationMode"))
+        self.assertIsNone(debug.find("TestAction").get("enableGPUValidationMode"))
+
     def setUp(self):
         git_variables = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).splitlines()
         environment = {name: value for name, value in os.environ.items() if name not in git_variables}

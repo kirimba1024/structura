@@ -194,3 +194,4 @@
 | 0185 | [Компактные координаты и команды](0185-compact-editor-controls.md) | — |
 | 0186 | [Общие входы данных и размещение из формы](0186-shared-data-entry-and-template-placement.md) | — |
 | 0187 | [История и инспектор подготовленной правки](0187-readable-history-and-prepared-inspection.md) | — |
+| 0188 | [Обычный запуск Metal и локальная маска preview](0188-release-metal-and-local-preview.md) | — |

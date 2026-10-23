@@ -410,7 +410,25 @@ import CoreText
         let welcomeSize = CGSize(width: 1040,height: 480-Appearance.statusHeight)
         _ = try await loadedLayout(
             WorkspaceView(session: session).welcome.frame(width: welcomeSize.width,height: welcomeSize.height),
-            size: welcomeSize,name: "welcome-six-recents-minimum"
+            size: welcomeSize,name: "welcome-six-recents-minimum",inspect: { host in
+                @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                    if let target = view as? HoverHintTarget { return [target] }
+                    return view.subviews.flatMap(targets)
+                }
+                let hints = targets(host)
+                let create = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("New structure…\n") == true })
+                let browse = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Browse worlds and structures…\n") == true })
+                let first = create.convert(create.bounds,to: host),second = browse.convert(browse.bounds,to: host)
+                XCTAssertEqual(first.width,28,accuracy: 1)
+                XCTAssertEqual(first.height,28,accuracy: 1)
+                XCTAssertEqual(second.minY,first.minY,accuracy: 1)
+                XCTAssertEqual(second.minX-first.maxX,Appearance.grid,accuracy: 1)
+                let actions = hints.filter { $0.accessibilityHelp()?.hasPrefix("Open Recent world ") == true }
+                XCTAssertEqual(actions.count,6)
+                for action in actions {
+                    XCTAssertTrue(host.bounds.contains(action.convert(action.bounds,to: host)))
+                }
+            }
         )
         await fixture.open()
         let editing = try XCTUnwrap(session.editing)

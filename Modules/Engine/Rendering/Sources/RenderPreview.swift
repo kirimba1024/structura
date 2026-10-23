@@ -18,13 +18,15 @@ package struct RenderPreview: @unchecked Sendable {
     package let overlays: (buffer: any MTLBuffer,count: Int)?
     package let origin: BlockPosition
     package let entities: Set<Data>
+    package let maskedColumns: Set<ColumnAddress>
     package let mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition)
     package let effects: [EntityEffect]
-    package init(geometry: (buffer: any MTLBuffer,count: Int)?, overlays: (buffer: any MTLBuffer,count: Int)?, origin: BlockPosition, entities: Set<Data>, mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition),effects: [EntityEffect] = []) {
+    package init(geometry: (buffer: any MTLBuffer,count: Int)?, overlays: (buffer: any MTLBuffer,count: Int)?, origin: BlockPosition, entities: Set<Data>, maskedColumns: Set<ColumnAddress>, mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition),effects: [EntityEffect] = []) {
         self.geometry = geometry
         self.overlays = overlays
         self.origin = origin
         self.entities = entities
+        self.maskedColumns = maskedColumns
         self.mask = mask
         self.effects = effects
     }

@@ -85,27 +85,30 @@ struct WorkspaceView: View {
     }
 
     private var welcomeContents: some View {
-        VStack(alignment: .leading,spacing: 12) {
+        VStack(alignment: .leading,spacing: 8) {
             if let failure = session.openingFailure {
                 OpeningFailureNotice(session: session,failure: failure)
             } else {
                 Text("Build something").font(Appearance.title)
-                PanelNote("Create a structure or open a Minecraft world. Accepted edits stay in memory until you save.")
-                IconActionButton("plus.square",title:"New structure…",detail:"Open a separate empty structure with a build grid. No blocks are added to the source world.") { session.workshop.createEmpty() }
-                IconActionButton("folder",title:"Browse worlds and structures…",detail:"Choose a world or structure file to open. Unsaved work is reviewed before switching documents.") { session.chooseWorld() }
-                PanelNote("B: Paint · ⌘Z: Undo · ⌘S: Save")
+                HStack(spacing: Appearance.grid) {
+                    IconActionButton("plus.square",title:"New structure…",detail:"Open a separate empty structure with a build grid. No blocks are added to the source world.") { session.workshop.createEmpty() }
+                    IconActionButton("folder",title:"Browse worlds and structures…",detail:"Choose a world or structure file to open. Unsaved work is reviewed before switching documents.") { session.chooseWorld() }
+                    if session.client == nil {
+                        IconActionButton("shippingbox",title:"Choose Minecraft client…",detail:"Choose an installed Minecraft client for textures and models. This does not download files or change the world.") { session.chooseClient() }
+                    }
+                }
                 if session.client == nil {
-                    IconActionButton("shippingbox",title:"Choose Minecraft client…",detail:"Choose an installed Minecraft client for textures and models. This does not download files or change the world.") { session.chooseClient() }
-                    PanelNote("Choose an installed Java client for textures and models.")
+                    PanelNote("Choose an installed Java client for textures.")
                 }
                 ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
                     HStack(spacing: Appearance.grid) {
-                        Text(world.name).lineLimit(1)
                         IconActionButton("folder",title: "Open \(world.name)",detail: "Open this recent world or structure. Unsaved work is reviewed before switching documents.") { session.chooseShortcut(world.url) }
+                        Text(world.name).lineLimit(1)
                     }
                 }
+                PanelNote("B: Paint · ⌘Z: Undo · ⌘S: Save")
             }
-        }.padding(20).frame(maxWidth: 440,alignment: .leading).background(Appearance.paper)
+        }.padding(12).frame(width: Appearance.panelWidth,alignment: .leading).fixedSize(horizontal: false,vertical: true).background(Appearance.paper)
     }
 
 }

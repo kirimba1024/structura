@@ -1,4 +1,5 @@
 import Meshing
+import Voxel
 import WorldModel
 import Assets
 import Rendering
@@ -37,6 +38,66 @@ final class RenderingTests: XCTestCase {
 }
 
 extension RenderingTests {
+    func testEraseGhostDoesNotRevealTheSkyOrBlocksBehindIt() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let before = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
+        let empty = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [.air],indices: [0],objects: [])
+        let geometry = try PreviewGeometry.build(before: before,after: empty,origin: .zero,materials: materials)
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let prepared = try await renderer.preparePreview(geometry)
+        let preview = try XCTUnwrap(prepared)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 64,height: 64,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(0.5,0.5,-3),forward: SIMD3(0,0,1),aspect: 1,inputAt: nil)
+        let frame = DrawableFrame(texture: texture,camera: camera,preview: preview)
+        let sky = try await image(renderer,frame: frame)
+        let background = try ClipboardColumns.build(before,at: BlockPosition(x: 0,y: 0,z: 2))
+        _ = await renderer.retain(Set(background.keys),revision: 1)
+        _ = try await renderer.install(background.values.map { TerrainMesher.build($0,neighbors: background,materials: materials) },documentRevision: 0)
+        let backed = try await image(renderer,frame: frame)
+        for y in 29...35 { for x in 29...35 {
+            let offset = (y*64+x)*4
+            XCTAssertEqual(Array(sky[offset..<offset+4]),Array(backed[offset..<offset+4]))
+            XCTAssertGreaterThan(sky[offset+2],sky[offset+1])
+        } }
+        await renderer.finish()
+    }
+
+    func testSparsePreviewKeepsOtherColumnsIdenticalToTheReferencePath() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(5,1,1),palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: [1,0,1,0,1],objects: [])
+        let columns = try ClipboardColumns.build(value,at: BlockPosition(x: -2,y: 0,z: 0))
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        _ = await renderer.retain(Set(columns.keys),revision: 1)
+        _ = try await renderer.install(columns.values.map { TerrainMesher.build($0,neighbors: columns,materials: materials) },documentRevision: 0)
+        let point = BlockPosition(x: -2,y: 0,z: 0)
+        let mask = PreviewGeometry(vertices: [],origin: point,changedCells: 1,replacedBlocks: [point])
+        let preview = try await renderer.preparePreview(mask)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 192,height: 96,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(0.5,1,-6),forward: simd_normalize(SIMD3<Float>(0,-0.5,6)),aspect: 2,inputAt: nil)
+        var frame = DrawableFrame(texture: texture,camera: camera)
+        let original = try await image(renderer,frame: frame)
+        frame.preview = preview
+        for mode in 0..<4 {
+            frame.view.surfaceGrid = mode == 1
+            frame.view.showsCreatures = mode != 2
+            frame.clip = mode == 3 ? SIMD4(0,1,0,0.9) : .zero
+            frame.referenceTerrain = true
+            let reference = try await image(renderer,frame: frame)
+            frame.referenceTerrain = false
+            let optimized = try await image(renderer,frame: frame)
+            XCTAssertEqual(optimized,reference)
+            if mode == 0 { XCTAssertNotEqual(optimized,original) }
+        }
+        await renderer.finish()
+    }
+
     func testIndexedTerrainCrossesTheSixteenBitChunkBoundaryWithoutChangingPixels() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])

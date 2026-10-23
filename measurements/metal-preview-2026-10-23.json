@@ -1,0 +1,351 @@
+{
+  "format": 1,
+  "date": "2026-10-23",
+  "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+  "scope": "Existing world A read-only; R512; 1680x1424 offscreen Metal completion; Editor lighting, clouds off, saved light off; warm explicit terrain cache; OS cache uncontrolled. No window, input or presentation measurement.",
+  "observed_session": {
+    "time": "2026-10-23T19:13:35Z",
+    "metal_diagnostics": {
+      "MTL_DEBUG_LAYER": "1"
+    },
+    "encoding_cpu_p95_ms": 6.607708,
+    "terrain_cpu_stage_p95_ms": 5.502333166077733,
+    "main_thread_max_ms": 538.983167,
+    "main_thread_over250": 2,
+    "visible_columns": 868,
+    "draw_calls": 2191
+  },
+  "api_validation_pair": {
+    "processes_per_variant": 1,
+    "before_source_sha256": "1662a023228a458e786c74eba99b753f06701cef173862227506b4a4bfffe1ee",
+    "without_validation": {
+      "encode_elapsed_p95_ms": 0.8629164658486843,
+      "encoding_cpu_p95_ms": 0.832,
+      "gpu_p95_ms": 7.7483749482780695,
+      "pixel_sha256": "6018d58990a11a5df6dc7e9e8252c849e8b53283f0b1b9d2455fdf2494bfa017"
+    },
+    "with_MTL_DEBUG_LAYER_1": {
+      "encode_elapsed_p95_ms": 5.075958324596286,
+      "encoding_cpu_p95_ms": 5.027083,
+      "gpu_p95_ms": 8.580374997109175,
+      "pixel_sha256": "6018d58990a11a5df6dc7e9e8252c849e8b53283f0b1b9d2455fdf2494bfa017"
+    },
+    "identical_pixels": true,
+    "interpretation": "Descriptive same-binary causal comparison of explicit validation flag; not a live FPS or general performance gate."
+  },
+  "sparse_preview": {
+    "independent_processes": 3,
+    "frames_per_path_per_process": 64,
+    "order_in_each_process": [
+      "reference",
+      "optimized"
+    ],
+    "reference_gpu_p95_ms": [
+      15.28774993494153,
+      15.135958325117826,
+      15.127500053495169
+    ],
+    "optimized_gpu_p95_ms": [
+      5.551124922931194,
+      5.357333226129413,
+      5.286416504532099
+    ],
+    "median_reference_gpu_p95_ms": 15.135958325117826,
+    "median_optimized_gpu_p95_ms": 5.357333226129413,
+    "ratio_of_medians": 2.8252784895468066,
+    "identical_pixels_in_every_process": true,
+    "same_unmasked_frame_hash": true,
+    "visible_columns": 945,
+    "draw_calls": 2392,
+    "quads": 5454435,
+    "interpretation": "Descriptive median across three independent processes, one fixed camera and one-cell mask. Reference forces the previous general pipeline; optimized keeps unrelated columns compact. No significance claim across machines or scenes."
+  },
+  "verification": {
+    "debug_initial": {
+      "command": "test opening editing save RenderingTests EntityPreviewTests LightingRegressionTests BrushPreviewWorkflowTests PreparedPreviewInspectionTests InterfaceTests ObservabilityTests --configuration Debug",
+      "status": "failed",
+      "pid": 23531,
+      "source_sha256": "87c3a92e1216409b16504ba651724a2075f7b1c1336e7db14b89658df1515ec5",
+      "sources_unchanged": true,
+      "seconds": 211.534,
+      "directory": "20261023T193107.965609Z-b76f11",
+      "tests": [
+        {
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        {
+          "totalTestCount": 195,
+          "passedTests": 194,
+          "failedTests": 1,
+          "skippedTests": 0
+        }
+      ]
+    },
+    "debug_followup": {
+      "command": "test EntityPreviewTests/testCommittedMoveKeepsOneModelUntilBothColumnsAreInstalled --configuration Debug",
+      "status": "passed",
+      "pid": 24223,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 11.163,
+      "directory": "20261023T193618.736774Z-fc8256",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    "debug_failure": "One stale expectation required preview tint to change after Apply. Updated the test to verify real movement, identical shown/committed appearance, partial installation continuity and exact installed mesh.",
+    "files_changed_after_debug": [
+      "Modules/Shell/Tests/EntityPreviewTests.swift"
+    ],
+    "production_unchanged_after_debug": true,
+    "release_with_metal_validation": {
+      "command": "test opening editing save RenderingTests EntityPreviewTests LightingRegressionTests BrushPreviewWorkflowTests PreparedPreviewInspectionTests InterfaceTests ObservabilityTests --configuration Release",
+      "status": "passed",
+      "pid": 24296,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 228.659,
+      "directory": "20261023T193703.089045Z-de9cf9",
+      "tests": [
+        {
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        {
+          "totalTestCount": 195,
+          "passedTests": 195,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    "quick": {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 24822,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 6.966,
+      "directory": "20261023T194216.171262Z-98595f",
+      "tests": []
+    }
+  },
+  "limits": [
+    "Separate main-thread stalls of 259-539 ms in the reported session were not reproduced or attributed by the headless renderer benchmark. Live input and presentation acceptance remain open.",
+    "Metal Validation remains available through StructuraDebug and explicit environment variables; tests and sanitizer settings were not disabled."
+  ],
+  "runs": [
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "failed",
+      "pid": 22193,
+      "source_sha256": "1662a023228a458e786c74eba99b753f06701cef173862227506b4a4bfffe1ee",
+      "sources_unchanged": true,
+      "seconds": 1.411,
+      "directory": "20261023T191937.004532Z-13e81c",
+      "tests": []
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 22238,
+      "source_sha256": "1662a023228a458e786c74eba99b753f06701cef173862227506b4a4bfffe1ee",
+      "sources_unchanged": true,
+      "seconds": 12.784,
+      "directory": "20261023T191956.760387Z-14b102",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 22386,
+      "source_sha256": "1662a023228a458e786c74eba99b753f06701cef173862227506b4a4bfffe1ee",
+      "sources_unchanged": true,
+      "seconds": 8.653,
+      "directory": "20261023T192058.536182Z-8ce172",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 22506,
+      "source_sha256": "1662a023228a458e786c74eba99b753f06701cef173862227506b4a4bfffe1ee",
+      "sources_unchanged": true,
+      "seconds": 9.233,
+      "directory": "20261023T192211.831729Z-6a1204",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test RenderingTests ObservabilityTests InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting --configuration Debug",
+      "status": "passed",
+      "pid": 22808,
+      "source_sha256": "87c3a92e1216409b16504ba651724a2075f7b1c1336e7db14b89658df1515ec5",
+      "sources_unchanged": true,
+      "seconds": 24.63,
+      "directory": "20261023T192723.522321Z-7adfe7",
+      "tests": [
+        {
+          "totalTestCount": 18,
+          "passedTests": 18,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 23238,
+      "source_sha256": "87c3a92e1216409b16504ba651724a2075f7b1c1336e7db14b89658df1515ec5",
+      "sources_unchanged": true,
+      "seconds": 123.893,
+      "directory": "20261023T192759.736648Z-97e4a7",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test opening editing save RenderingTests EntityPreviewTests LightingRegressionTests BrushPreviewWorkflowTests PreparedPreviewInspectionTests InterfaceTests ObservabilityTests --configuration Debug",
+      "status": "failed",
+      "pid": 23531,
+      "source_sha256": "87c3a92e1216409b16504ba651724a2075f7b1c1336e7db14b89658df1515ec5",
+      "sources_unchanged": true,
+      "seconds": 211.534,
+      "directory": "20261023T193107.965609Z-b76f11",
+      "tests": [
+        {
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        {
+          "totalTestCount": 195,
+          "passedTests": 194,
+          "failedTests": 1,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test EntityPreviewTests/testCommittedMoveKeepsOneModelUntilBothColumnsAreInstalled --configuration Debug",
+      "status": "passed",
+      "pid": 24223,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 11.163,
+      "directory": "20261023T193618.736774Z-fc8256",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test opening editing save RenderingTests EntityPreviewTests LightingRegressionTests BrushPreviewWorkflowTests PreparedPreviewInspectionTests InterfaceTests ObservabilityTests --configuration Release",
+      "status": "passed",
+      "pid": 24296,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 228.659,
+      "directory": "20261023T193703.089045Z-de9cf9",
+      "tests": [
+        {
+          "totalTestCount": 24,
+          "passedTests": 24,
+          "failedTests": 0,
+          "skippedTests": 0
+        },
+        {
+          "totalTestCount": 195,
+          "passedTests": 195,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 24677,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 10.655,
+      "directory": "20261023T194122.524484Z-d6ce0d",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "test WorldOpeningMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 24751,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 10.035,
+      "directory": "20261023T194133.221253Z-3cc702",
+      "tests": [
+        {
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 24822,
+      "source_sha256": "2cd2e7b46648944ef91059b68c5420777c9b248e72c1957baf77dae290fc0711",
+      "sources_unchanged": true,
+      "seconds": 6.966,
+      "directory": "20261023T194216.171262Z-98595f",
+      "tests": []
+    }
+  ]
+}

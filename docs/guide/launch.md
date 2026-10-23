@@ -5,6 +5,11 @@
 macOS 15+; проверено на M4 Pro/macOS 27.0.1 (26A434). Xcode 27 + Metal Toolchain
 нужны разработчику. Подпись ad-hoc; macOS 15 и notarization отдельно не приняты.
 
+Обычная схема Xcode `Structura` запускает Release без автоматического Metal API
+Validation и Frame Capture; для отладки есть `StructuraDebug`. Если эти слои
+включены явно через окружение, Performance показывает их над измерениями.
+Подробности и проверка причины замедления — [0188](../decisions/0188-release-metal-and-local-preview.md).
+
 ### Первый результат
 
 1. На начальном экране выберите `New structure…`. Для существующего файла —

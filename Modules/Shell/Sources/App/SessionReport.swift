@@ -7,6 +7,17 @@ import Streaming
 import Concurrency
 import Foundation
 
+enum MetalRuntimeDiagnostics {
+    static let environment = ProcessInfo.processInfo.environment.filter { ["MTL_DEBUG_LAYER","MTL_SHADER_VALIDATION","MTL_CAPTURE_ENABLED"].contains($0.key) }
+    static var active: [String] { active(in: environment) }
+    static func active(in environment: [String:String]) -> [String] {
+        [("MTL_DEBUG_LAYER","API Validation"),("MTL_SHADER_VALIDATION","Shader Validation"),("MTL_CAPTURE_ENABLED","Frame Capture")].compactMap { key,name in
+            guard let value = environment[key],!value.isEmpty,!["0","false","no","off"].contains(value.lowercased()) else { return nil }
+            return name
+        }
+    }
+}
+
 struct SessionReport: Sendable {
     let source: String?
     let camera: SIMD3<Double>
@@ -36,7 +47,7 @@ struct SessionReport: Sendable {
             "processors": ProcessInfo.processInfo.processorCount,"active_processors": ProcessInfo.processInfo.activeProcessorCount,
             "thermal_state": ProcessInfo.processInfo.thermalState.rawValue,"configuration": configuration]
         report["execution"] = try execution.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
-        report["metal_diagnostics"] = ProcessInfo.processInfo.environment.filter { ["MTL_DEBUG_LAYER","MTL_SHADER_VALIDATION","MTL_CAPTURE_ENABLED"].contains($0.key) }
+        report["metal_diagnostics"] = MetalRuntimeDiagnostics.environment
         report["journal"] = try journal.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
         report["issue_occurrences"] = issueOccurrences
         report["main_thread"] = try mainThread.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()

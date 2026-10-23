@@ -40,6 +40,10 @@ struct PerformanceMonitor: View {
         ScrollView {
         VStack(alignment: .leading,spacing: 8) {
             HStack { Text("Performance"); Spacer(); Text("5 s window").font(Appearance.note) }
+            if !MetalRuntimeDiagnostics.active.isEmpty {
+                Text("Metal diagnostics: "+MetalRuntimeDiagnostics.active.joined(separator: ", ")+". Use the Structura Release scheme for normal performance.")
+                    .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
+            }
             if let profile = profiles.first {
                 HStack { Text((profile.context.scene ?? "Scene")+" · "+profile.context.lighting); Spacer(); Text("\(profile.context.width) × \(profile.context.height)") }.font(Appearance.note)
                 row("Presented FPS",profile.fps.map { String(format: "%.1f",$0) } ?? "Waiting for display")

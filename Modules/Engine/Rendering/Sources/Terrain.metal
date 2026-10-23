@@ -358,7 +358,7 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing
     color *= in.color;
     if (in.erase == 1) {
         color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);
-        color.a *= 0.65;
+        color.a = 1;
     }
     return color;
 }
