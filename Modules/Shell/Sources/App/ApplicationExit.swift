@@ -26,9 +26,11 @@ import Darwin
     var busy: Bool { phase == .saving || phase == .finishing }
     var progress: String { phase == .finishing ? "Finishing save…" : "Saving changes…" }
     var closed: Bool { phase == .closed }
-    var hasUnsavedChanges: Bool {
-        documents.contains { $0.editing?.hasUnsavedChanges == true || $0.players.hasUnsavedChanges }
+    var hasUnsavedDocumentChanges: Bool {
+        application?.pendingChanges.contains { if case .template = $0 { false } else { true } } == true
     }
+    var modifiedTemplates: [IndividualDraft] { application?.individual.modifiedDrafts ?? [] }
+    var hasUnsavedChanges: Bool { application?.pendingChanges.isEmpty == false }
 
     private var documents: [DocumentSession] {
         guard let application else { return [] }
@@ -52,16 +54,23 @@ import Darwin
         error = ""
         let active = session.workshop.activeEditor ?? session
         active.editing?.updatePreviewGeometry()
-        active.startLooking()
-        Task { @MainActor [weak session] in
+        let navigation = active.workspaceRevision
+        Task { @MainActor [weak session,weak active] in
             await Task.yield()
-            guard let session,!session.closing,!self.busy else { return }
-            (session.workshop.activeEditor ?? session).focusScene?()
+            guard let session,let active,!session.closing,!self.busy,
+                  (session.workshop.activeEditor ?? session) === active,active.workspaceRevision == navigation,
+                  active.sheet == nil,active.showsScene else { return }
+            active.focusScene?()
         }
     }
 
-    func quit(save: Bool) {
+    func quit(save: Bool,discardTemplates: Bool = false) {
         guard let session,!closed,phase != .finishing,!session.closing else { return }
+        guard modifiedTemplates.isEmpty || discardTemplates else {
+            error = "Modified templates have no saved file. Choose an explicit discard action to quit."
+            (session.workshop.activeEditor ?? session).sheet = .exit
+            return
+        }
         if !save {
             let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
             let journal = application?.issues.journal
@@ -108,7 +117,7 @@ import Darwin
             defer { saving = nil }
             do {
                 try await self.save(targets)
-                if phase == .saving { quit(save: false) }
+                if phase == .saving { quit(save: false,discardTemplates: discardTemplates) }
             } catch {
                 guard phase == .saving else { return }
                 phase = .editing
@@ -138,6 +147,6 @@ import Darwin
         let saving = targets.map { WorkspaceSave.Target(editing: $0.editing,players: $0.session.players) }
         try await WorkspaceSave.run(saving) { try requireCurrent(targets) }
         try requireCurrent(targets)
-        guard !hasUnsavedChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
+        guard !hasUnsavedDocumentChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
     }
 }

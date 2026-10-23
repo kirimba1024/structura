@@ -257,28 +257,3 @@ struct WorkshopContainer: View {
         session.dialogs.window?.title = (workshop.activeEditor ?? session).title
     }
 }
-
-struct WorkshopDraftMenu: View {
-    let session: DocumentSession
-    @Bindable var workshop: StructureWorkshop
-    init(session: DocumentSession) { self.session = session.applicationRoot; workshop = session.workshop }
-    var body: some View {
-        Menu {
-            if let editor = workshop.editor {
-                    Text(editor.documentContextTitle).font(Appearance.note).lineLimit(1)
-                    if workshop.active {
-                        Button(session.returnDocumentTitle) { editor.showWorld() }
-                        Button(session.editing?.structure == nil ? "Place in world" : "Place in document") {
-                            Task {
-                                do { try await workshop.placeInDocument() }
-                                catch { session.issues.report(error.localizedDescription) }
-                            }
-                        }.disabled(session.editing == nil || editor.editing == nil || session.editing?.preview != nil || editor.editing?.busy == true || session.editing?.busy == true)
-                            .hoverHint("Choose a position in the destination, inspect the copy, then Apply")
-                    } else { Button("Edit copy") { workshop.resume() } }
-                    Button("Close draft") { Task { await workshop.close() } }
-            }
-        } label: { Image(systemName: "cube.box").foregroundStyle(workshop.active ? Appearance.accent : Appearance.ink) }
-            .menuStyle(.borderlessButton).frame(width: 28).disabled(workshop.editor == nil || workshop.busy).hoverHint("Structure draft · Show world, edit copy or place it").accessibilityLabel("Structure draft")
-    }
-}

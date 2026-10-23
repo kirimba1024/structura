@@ -20,6 +20,58 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testPendingOwnersAndTemplateDiscardActionsFitTheMinimumWindow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let player = try PlayerSaveScenario(nested: false); defer { player.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        child.showWorld()
+        session.players.world = player.world
+        await session.players.reload(); await session.players.choose(player.player.id)
+        session.players.text = try SNBT.encode(player.updated)
+        session.openIndividual(useSelection: false)
+        for item in ["minecraft:diamond","minecraft:apple"] {
+            session.individual.choose(item,kind: .item,in: session); await session.individual.waitUntilIdle()
+            try XCTUnwrap(session.individual.draft).count.edit("17")
+        }
+        session.showScene()
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertEqual(session.application.pendingChanges.count,4)
+        for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                name: "pending-owners-\(Int(size.width))",inspect: { host in
+                    @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                        if let target = view as? HoverHintTarget { return [target] }
+                        return view.subviews.flatMap(targets)
+                    }
+                    let menu = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Pending changes\n") == true })
+                    XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
+                    let text = menu.accessibilityHelp() ?? ""
+                    for name in ["Isolated copy","Player · Alex","Template · Diamond","Template · Apple"] { XCTAssertTrue(text.contains(name),text) }
+                })
+        }
+        session.exit.request()
+        let size = CGSize(width: 440,height: 420)
+        _ = try await loadedLayout(ExitSheet(session: session).frame(maxHeight: size.height,alignment: .top),size: size,
+            name: "exit-pending-templates-and-files",inspect: { host in
+                @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                    if let target = view as? HoverHintTarget { return [target] }
+                    return view.subviews.flatMap(targets)
+                }
+                let hints = targets(host)
+                for title in ["Save files and quit\n","Discard all and quit\n"] {
+                    let button = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
+                    XCTAssertTrue(host.bounds.contains(button.convert(button.bounds,to: host)))
+                }
+            })
+        session.exit.continueEditing()
+        XCTAssertEqual(session.individual.modifiedDrafts.count,2)
+        await session.shutdown()
+    }
+
     func testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes() async throws {
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
             let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }

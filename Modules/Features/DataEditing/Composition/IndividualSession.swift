@@ -64,6 +64,7 @@ enum IndividualPlacementTarget { case current,world,structure }
     private var playerPreviewText: String?
 
     var hasContent: Bool { draft != nil || context != nil }
+    var modifiedDrafts: [IndividualDraft] { recent.filter(\.isModified) }
     func identity(in session: DocumentSession) -> SelectionIdentity? {
         if let context,isLive(in: session) { return context.identity(in: session) }
         guard let draft else { return nil }
@@ -191,11 +192,12 @@ enum IndividualPlacementTarget { case current,world,structure }
         kind = draft.value.kind; source = draft.source; name = draft.name; identifier = draft.identifier; message = draft.message
         draft.clearPreview()
         session.editing?.projections.update(nil)
-        refresh(in: session)
+        if !draft.count.hasChanges,!draft.inventory.hasChanges,!draft.properties.hasChanges { refresh(in: session) }
     }
 
     func resume(_ draft: IndividualDraft,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        cancel()
         catalogKind = draft.value.kind
         show(draft,in: session)
     }

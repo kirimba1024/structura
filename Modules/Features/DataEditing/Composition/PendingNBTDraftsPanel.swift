@@ -38,11 +38,13 @@ extension DocumentSession {
         }
     }
 
-    @discardableResult func reviewPlayerDraft(_ id: String) -> Task<Void,Never>? {
-        guard sheet == .drafts,canReviewNBTDrafts,let editing,!players.busy,players.pendingProfiles.contains(where: { $0.id == id }) else { return nil }
-        let scope = players.scopeID
+    @discardableResult func reviewPlayerDraft(_ id: String,expectedSheet: WorkspaceSheet? = .drafts) -> Task<Void,Never>? {
+        guard sheet == expectedSheet,canReviewNBTDrafts,let editing,!players.busy,players.pendingProfiles.contains(where: { $0.id == id }) else { return nil }
+        let scope = players.scopeID,navigation = workspaceRevision
         return Task {
-            guard sheet == .drafts,await players.choose(id),self.editing === editing,players.scopeID == scope,canReviewNBTDrafts,sheet == .drafts else { return }
+            guard sheet == expectedSheet,workspaceRevision == navigation else { return }
+            guard await players.choose(id),self.editing === editing,players.scopeID == scope,
+                  canReviewNBTDrafts,sheet == expectedSheet,workspaceRevision == navigation else { return }
             openPlayerDataEditor()
         }
     }

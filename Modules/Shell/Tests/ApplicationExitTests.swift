@@ -15,6 +15,213 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ApplicationExitTests: XCTestCase {
+    func testExitListsTwoModifiedTemplatesAndCancelKeepsBothInputsAndTheEditor() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let first = try XCTUnwrap(individual.draft)
+        first.count.edit("bad")
+        individual.choose("minecraft:apple",kind: .item,in: session); await individual.waitUntilIdle()
+        let second = try XCTUnwrap(individual.draft)
+        guard case .compound(var fields) = try SNBT.decode(second.value.text) else { return XCTFail("Template compound") }
+        fields["Custom"] = .long(9_007_199_254_740_993)
+        second.value.text = try SNBT.encode(.compound(fields))
+        individual.editorShown = true; individual.editorTab = .nbt
+        let text = second.value.text,bytes = try Data(contentsOf: fixture.file)
+        XCTAssertFalse(session.exit.hasUnsavedDocumentChanges)
+        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        XCTAssertEqual(Set(session.exit.modifiedTemplates.map(\.id)),Set([first.id,second.id]))
+        XCTAssertEqual(session.application.pendingChanges.count,2)
+        session.exit.request()
+        XCTAssertEqual(session.sheet,.exit)
+        var terminations = 0
+        session.exit.terminate = { terminations += 1 }
+        session.exit.quit(save: true)
+        XCTAssertEqual(terminations,0)
+        XCTAssertTrue(session.exit.error.contains("explicit discard"))
+        session.exit.continueEditing()
+        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.toolWorkspace,.individual)
+        XCTAssertTrue(individual.editorShown); XCTAssertEqual(individual.editorTab,.nbt)
+        XCTAssertTrue(individual.draft === second)
+        XCTAssertEqual(first.count.text,"bad"); XCTAssertEqual(second.value.text,text)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        let templateEntry = try XCTUnwrap(session.application.pendingChanges.first { $0.id == .template(first.id) })
+        templateEntry.review(in: session); await individual.waitUntilIdle()
+        XCTAssertTrue(individual.draft === first)
+        XCTAssertEqual(first.count.text,"bad"); XCTAssertTrue(first.count.hasChanges)
+        XCTAssertEqual(second.value.text,text)
+        session.exit.quit(save: false,discardTemplates: true)
+        XCTAssertEqual(terminations,1)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    func testSaveFilesAndExplicitlyDiscardTemplatesStillSavesDocumentsAndProfiles() async throws {
+        let scenario = try ExitScenario(nested: false); defer { scenario.remove() }
+        try await scenario.open(); try await scenario.editDocuments()
+        let root = scenario.session,child = try XCTUnwrap(root.workshop.activeEditor)
+        root.players.text = try SNBT.encode(scenario.player.updated)
+        child.openIndividual(useSelection: false)
+        child.individual.choose("minecraft:diamond",kind: .item,in: child); await child.individual.waitUntilIdle()
+        let draft = try XCTUnwrap(child.individual.draft)
+        draft.count.edit("17")
+        var terminations = 0
+        root.exit.terminate = { terminations += 1 }
+        root.exit.request(); root.exit.quit(save: true,discardTemplates: true)
+        await root.exit.waitForSaving()
+        XCTAssertEqual(terminations,1,root.exit.error)
+        try scenario.verifySavedDocuments()
+        XCTAssertEqual(try PlayerStorage.list(scenario.player.world).first?.player,scenario.player.updated)
+        XCTAssertEqual(draft.count.text,"17")
+        await root.shutdown()
+    }
+
+    func testReviewingATemplateKeepsAValidQuantityUnapplied() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft),text = draft.value.text
+        draft.count.edit("17")
+        individual.choose("minecraft:apple",kind: .item,in: session); await individual.waitUntilIdle()
+        let entry = try XCTUnwrap(session.application.pendingChanges.first { $0.id == .template(draft.id) })
+        entry.review(in: session); await individual.waitUntilIdle()
+        XCTAssertTrue(individual.draft === draft)
+        XCTAssertEqual(draft.value.text,text)
+        XCTAssertEqual(draft.count.text,"17"); XCTAssertTrue(draft.count.hasChanges)
+        XCTAssertTrue(try XCTUnwrap(session.editing).statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testAnOldPendingCopyEntryCannotOpenAReplacementWorkshop() async throws {
+        let scenario = try ExitScenario(nested: false); defer { scenario.remove() }
+        try await scenario.open()
+        let root = scenario.session,old = try XCTUnwrap(root.workshop.editor?.editing)
+        _ = try await old.document.fill(BlockSelection(.zero,.zero),with: ExitScenario.gold,id: UUID())
+        await old.refreshStatus()
+        let entry = try XCTUnwrap(root.application.pendingChanges.first)
+        try await old.saveAccepted()
+        let replacement = scenario.player.world.appendingPathComponent("next.nbt")
+        try await root.workshop.create(try StructureFormat.read(scenario.structure),to: replacement)
+        let child = try XCTUnwrap(root.workshop.activeEditor)
+        child.showWorld()
+        XCTAssertNil(entry.review(in: root))
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertTrue(root.workshop.editor === child)
+        await root.shutdown()
+    }
+
+    func testAnOldPendingProfileEntryCannotOpenTheSameUUIDFromAnotherWorld() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let first = try PlayerSaveScenario(nested: false); defer { first.remove() }
+        let second = try PlayerSaveScenario(nested: false); defer { second.remove() }
+        await fixture.open()
+        let session = fixture.session,players = session.players
+        players.world = first.world
+        await players.reload(); await players.choose(first.player.id)
+        players.text = try SNBT.encode(first.updated)
+        let entry = try XCTUnwrap(session.application.pendingChanges.first)
+        players.world = second.world
+        await players.reload(); await players.choose(second.player.id)
+        players.text = try SNBT.encode(second.updated)
+        let text = players.text
+        XCTAssertNil(entry.review(in: session))
+        XCTAssertNil(session.sheet); XCTAssertNil(session.dataEditor)
+        XCTAssertEqual(players.text,text)
+        XCTAssertEqual(try Data(contentsOf: first.file),first.original)
+        XCTAssertEqual(try Data(contentsOf: second.file),second.original)
+        await session.shutdown()
+    }
+
+    func testCancellingExitRestoresCursorWithoutHeldMovement() async throws {
+        let scenario = try ExitInputScenario(looking: false); defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        await scenario.verify(in: self)
+        await scenario.fixture.session.shutdown()
+    }
+
+    func testCancellingExitRestoresFlyWithoutHeldMovement() async throws {
+        let scenario = try ExitInputScenario(looking: true); defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        await scenario.verify(in: self)
+        await scenario.fixture.session.shutdown()
+    }
+
+    func testCancellingExitInCopyDataKeepsTheFormInputAndDoesNotFocusTheScene() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session,original = try XCTUnwrap(root.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        original.choose(point,extending: false); await original.waitForSelection()
+        root.isolateSelection(); await root.workshop.waitUntilReady()
+        let child = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(child.editing)
+        child.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        let context = try XCTUnwrap(child.dataEditor)
+        editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .long(123)))
+        let input = editing.objectModel.objectNBT
+        child.input.prefersLook = false; child.camera.keys = [ViewportKey.w]
+        var focused = 0
+        child.focusScene = { focused += 1 }
+        root.exit.request(); root.exit.continueEditing()
+        await editing.previewWork.wait(); await Task.yield()
+        XCTAssertEqual(focused,0)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        XCTAssertEqual(child.dataEditor?.id,context.id)
+        XCTAssertFalse(child.input.prefersLook); XCTAssertTrue(child.camera.keys.isEmpty)
+        XCTAssertEqual(editing.objectModel.objectNBT,input)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(original.statusModel.history.entries.isEmpty)
+        child.showWorld()
+        let entry = try XCTUnwrap(root.application.pendingChanges.first)
+        entry.review(in: root)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        XCTAssertEqual(child.sheet,.drafts)
+        XCTAssertEqual(editing.objectModel.objectNBT,input)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await root.shutdown()
+    }
+
+    func testPendingCopyAndProfileStayDiscoverableFromACleanWorldAndReviewKeepsTheirOwners() async throws {
+        let scenario = try ExitScenario(nested: false); defer { scenario.remove() }
+        try await scenario.open()
+        let root = scenario.session,child = try XCTUnwrap(root.workshop.editor),copy = try XCTUnwrap(child.editing)
+        let region = scenario.player.world.appendingPathComponent("region/r.0.0.mca"),worldBytes = try Data(contentsOf: region)
+        let structureBytes = try Data(contentsOf: scenario.structure)
+        _ = try await copy.document.fill(BlockSelection(.zero,.zero),with: ExitScenario.gold,id: UUID())
+        await copy.refreshStatus()
+        root.players.text = try SNBT.encode(scenario.player.updated)
+        let playerInput = root.players.text
+        child.showWorld()
+        XCTAssertFalse(try XCTUnwrap(root.editing).hasUnsavedChanges)
+        let pending = root.application.pendingChanges
+        XCTAssertEqual(pending.count,2)
+        let copyEntry = try XCTUnwrap(pending.first { if case .document = $0 { true } else { false } })
+        let profileEntry = try XCTUnwrap(pending.first { if case .player = $0 { true } else { false } })
+        copyEntry.review(in: root)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        let review = try XCTUnwrap(profileEntry.review(in: child))
+        await review.value
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertEqual(root.dataEditor?.target,.player)
+        XCTAssertEqual(root.dataEditor?.playerID,scenario.player.player.id)
+        XCTAssertEqual(root.players.text,playerInput)
+        XCTAssertTrue(copy.statusModel.isDirty)
+        XCTAssertEqual(copy.statusModel.history.entries.count,1)
+        XCTAssertEqual(try Data(contentsOf: region),worldBytes)
+        XCTAssertEqual(try Data(contentsOf: scenario.structure),structureBytes)
+        XCTAssertEqual(try Data(contentsOf: scenario.player.file),scenario.player.original)
+        root.showScene()
+        let abandoned = try XCTUnwrap(profileEntry.review(in: root))
+        root.openSearch(); await abandoned.value
+        XCTAssertEqual(root.toolWorkspace,.search)
+        XCTAssertNil(root.dataEditor)
+        XCTAssertEqual(root.players.text,playerInput)
+        await root.shutdown()
+    }
+
     func testWindowCloseOffersSavingAndCancelKeepsEveryUnsavedOwner() async throws {
         let scenario = try ExitScenario(); defer { scenario.remove() }
         try await scenario.open(); try await scenario.editDocuments()
@@ -374,6 +581,32 @@ import XCTest
     private func waitForSave(_ editing: EditingSession) async throws {
         for _ in 0..<2000 where editing.statusModel.saveProgress == nil { try await Task.sleep(for: .milliseconds(5)) }
         _ = try XCTUnwrap(editing.statusModel.saveProgress,"Save did not reach the document writer")
+    }
+}
+
+@MainActor private final class ExitInputScenario {
+    let fixture: EditorFeedbackFixture
+    let looking: Bool
+    private let restored = XCTestExpectation(description: "Scene focus restored")
+    private var camera: CameraPresentation!
+
+    init(looking: Bool) throws { fixture = try EditorFeedbackFixture(); self.looking = looking }
+
+    func verify(in test: XCTestCase) async {
+        let session = fixture.session,restored = restored
+        session.focusScene = { restored.fulfill() }
+        session.input.prefersLook = looking; session.input.active = true
+        session.input.rightButtonHeld = true; session.camera.keys = [ViewportKey.w]
+        session.camera.inputAt = 20
+        camera = session.cameraPresentation
+        session.exit.request(); session.exit.continueEditing()
+        await test.fulfillment(of: [restored],timeout: 3)
+        XCTAssertEqual(session.input.prefersLook,looking)
+        XCTAssertFalse(session.input.rightButtonHeld)
+        XCTAssertTrue(session.camera.keys.isEmpty); XCTAssertNil(session.camera.inputAt)
+        session.tick(at: 21,delta: 1,fast: true)
+        XCTAssertEqual(session.cameraPresentation,camera)
+        session.focusScene = nil
     }
 }
 

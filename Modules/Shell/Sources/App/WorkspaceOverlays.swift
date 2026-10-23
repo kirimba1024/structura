@@ -117,7 +117,7 @@ struct WorkspaceDock: View {
                         VStack(alignment: .leading,spacing: 8) { Text(session.selectionIdentity?.help ?? "No selected object"); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                     }
-                WorkshopDraftMenu(session: session)
+                WorkspaceDraftMenu(session: session)
                 Text(statusText).lineLimit(1).truncationMode(.tail)
                     .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText+"\n"+inputHint)
                 LoadingStatusBar(session: session)

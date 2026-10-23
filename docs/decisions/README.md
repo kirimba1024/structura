@@ -190,3 +190,4 @@
 | 0181 | [Размещение принадлежит выбранному контексту](0181-placement-context-isolation.md) | — |
 | 0182 | [Источник копии и возврат по текущему шагу](0182-document-context-and-nested-return.md) | — |
 | 0183 | [Принятие полей, показ Preview и владелец Save](0183-data-preview-and-save-owner.md) | — |
+| 0184 | [Ожидающие изменения и возврат из выхода](0184-pending-owners-and-exit.md) | — |
