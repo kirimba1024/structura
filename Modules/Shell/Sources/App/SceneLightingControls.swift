@@ -15,12 +15,10 @@ struct SceneLightingControls: View {
     }
 
     var body: some View {
-        Button { session.lightingShown.toggle() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: isEditor || DaylightPreview(time: time).brightness > 0.4 ? "sun.max" : "moon")
-                Text(isEditor ? "Lighting" : DaylightPreview(time: time).clock).font(Appearance.note).monospacedDigit()
-            }
-        }.hoverHint("Viewport lighting and time of day")
+        IconActionButton(isEditor || DaylightPreview(time: time).brightness > 0.4 ? "sun.max" : "moon",title: "Lighting",
+                         detail: (isEditor ? "Editor working light." : "World light · "+DaylightPreview(time: time).clock+".")+" Adjust viewport lighting, time and weather without changing the document.",selected: session.lightingShown) {
+            session.lightingShown.toggle()
+        }.frame(width: Appearance.controlHeight)
             .hintPopover(isPresented: $session.lightingShown,arrowEdge: .bottom) { controls }
     }
 
