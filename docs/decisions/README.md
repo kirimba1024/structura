@@ -189,3 +189,4 @@
 | 0180 | [Один активный режим редактора](0180-explicit-editor-modes.md) | — |
 | 0181 | [Размещение принадлежит выбранному контексту](0181-placement-context-isolation.md) | — |
 | 0182 | [Источник копии и возврат по текущему шагу](0182-document-context-and-nested-return.md) | — |
+| 0183 | [Принятие полей, показ Preview и владелец Save](0183-data-preview-and-save-owner.md) | — |

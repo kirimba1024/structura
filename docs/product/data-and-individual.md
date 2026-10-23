@@ -68,9 +68,10 @@ Show arms, Hide base plate и Invisible. Просмотр и возврат пе
 скопированного моба сохраняются. [Решение](../decisions/0142-new-creature-persistence.md).
 
 Ввод принадлежит объекту, профилю или шаблону, переживает переходы и считается
-несохранённым. Save changes и ⌘S в редакторе объекта проверяют свойства и инвентарь,
-принимают одну правку с Undo и записывают документ. Значок Apply changes оставляет
-правку в памяти; соседний Preview changes даёт явный preview с Apply / Cancel. Неверные значения,
+несохранённым. Apply changes в редакторе объекта проверяет свойства и инвентарь
+и принимает одну правку с Undo в памяти. Save world / Save structure и ⌘S пишут
+принятые правки документа после разбора непринятых полей; чужой ввод не принимается.
+Соседний Preview changes даёт явный preview с Apply / Cancel. Неверные значения,
 конфликт с Raw и более новый ввод сохраняются с объяснением ошибки.
 У шаблона Update preview / Place принимают эти поля; Save player пишет профиль.
 Заголовок различает World / Structure и показывает имя документа. Place in world
@@ -147,7 +148,7 @@ Mannequin — размещаемый аватар без подключённо�
 
 Сценарии приёмки: I без выбора → найти Sheep → Properties → Update preview →
 U → создать структуру → I → Place in structure → клик/Apply → Undo; одиночный сундук
-из мира → Inventory → Quantity 64 → 1 → Save changes → Undo; предмет
+из мира → Inventory → Quantity 64 → 1 → Apply changes → Save structure → Undo; предмет
 с custom components → Edit a copy → разместить в структуре с новыми UUID;
 сохранённый игрок → Inventory/Ender chest → Save player. I/U в текстовом поле
 остаются буквами; средняя кнопка сохраняет прежний выбор материала.

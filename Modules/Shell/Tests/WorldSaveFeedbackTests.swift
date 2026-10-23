@@ -44,7 +44,7 @@ import XCTest
         editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: .air,id: id) }
         await editing.waitForAction()
         XCTAssertNil(editing.statusModel.savedMessage)
-        XCTAssertTrue(WorkspaceDock(session: session,editing: editing).statusText.hasPrefix("Edit"))
+        XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,editing.selectionSummary)
         await session.shutdown()
     }
 

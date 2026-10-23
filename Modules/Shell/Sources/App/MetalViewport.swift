@@ -29,11 +29,30 @@ struct HoverKey: Equatable {
     var showsCreatures = true
 }
 
+private struct SceneBackdropState: Equatable {
+    let document: ObjectIdentifier
+    let navigation: UInt64
+    let revision: UInt64
+    let preview: UInt64
+    let presentation: UInt64?
+    let player: UInt64
+    let camera: CameraPresentation
+    let pixels: SIMD2<Int>
+    let options: ViewOptions
+    let environment: WorldEnvironment?
+    let clip: SIMD4<Float>
+    let clip2: SIMD4<Float>
+    let panels: CGFloat
+    let bounds: Bool
+    let terrain: Double
+}
+
 @MainActor final class MetalViewport: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
     let session: DocumentSession
     private let metalLayer = CAMetalLayer()
     private var displayLink: CAMetalDisplayLink?
     private var lastFrame = 0.0
+    private var backdropState: SceneBackdropState?
     private let submitting = DispatchSemaphore(value: 1)
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
@@ -209,7 +228,7 @@ struct HoverKey: Equatable {
         let inputEnd = CACurrentMediaTime()
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
         let tickEnd = CACurrentMediaTime()
-        guard session.showsScene else { return }
+        guard !session.maps.shown else { return }
         guard let renderer = session.renderer else { return }
         guard submitting.wait(timeout: .now()) == .success else { Task { await renderer.missedFrameRequest() }; return }
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
@@ -224,12 +243,28 @@ struct HoverKey: Equatable {
             preparedBrush = brush.settings
             Task { await renderer.prepareBrush(brush.settings) }
         }
-        var submission = sceneFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera)
+        guard var submission = presentationFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera) else { submitting.signal(); return }
         submission.requestedAt = CACurrentMediaTime()
         submission.viewportStages = SIMD4((inputEnd-time)*1000,(tickEnd-inputEnd)*1000,(gizmoEnd-tickEnd)*1000,(hoverEnd-gizmoEnd)*1000)
         let submitting = submitting
         submission.encoded = { _ = submitting.signal() }
         Task { await renderer.draw(submission) }
+    }
+
+    func presentationFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame? {
+        guard !session.closing,!session.maps.shown,let editing = session.editing else { backdropState = nil; return nil }
+        if session.showsScene { backdropState = nil }
+        else {
+            let planes = session.clipPlanes
+            let state = SceneBackdropState(document: ObjectIdentifier(editing),navigation: session.workspaceRevision,
+                revision: editing.documentRevision,preview: editing.previewTicket,presentation: editing.presentedPreview?.generation,
+                player: session.scenePlayer.revision,camera: session.cameraPresentation,pixels: SIMD2(texture.width,texture.height),
+                options: session.sceneViewOptions,environment: session.sceneEnvironment,clip: planes.0,clip2: planes.1,
+                panels: session.scenePanelWidth,bounds: session.showsBounds,terrain: session.progress)
+            guard state != backdropState else { return nil }
+            backdropState = state
+        }
+        return sceneFrame(texture: texture,drawable: drawable,camera: camera)
     }
 
     func updateGizmo(camera: CameraSnapshot) {

@@ -26,7 +26,7 @@ import XCTest
             let input = draft.inventory.editor(key: "Items",path: [],dataVersion: 3955)
             input.choose(16,entries: [:])
             input.item = "minecraft:diamond"; input.countText = "many"
-            EditorCommand.save.perform(in: session)
+            EditorCommand.apply.perform(in: session)
             await session.waitForDataAcceptance()
             XCTAssertTrue(editing.statusModel.fileMessage.contains("Enter a whole number"))
             input.countText = "6"
@@ -37,7 +37,7 @@ import XCTest
                 editing.apply()
                 await editing.waitForAction()
             } else {
-                session.acceptDataEditorChanges(try XCTUnwrap(session.activeDataContext),saving: false)
+                session.applyDataEditorChanges(try XCTUnwrap(session.activeDataContext))
                 await session.waitForDataAcceptance()
             }
             XCTAssertEqual(editing.statusModel.fileMessage,"")
@@ -52,7 +52,7 @@ import XCTest
             XCTAssertEqual(next.count,6)
             editing.statusModel.fileMessage = "Injected file write failure"
             next.countText = "7"
-            session.acceptDataEditorChanges(try XCTUnwrap(session.activeDataContext),saving: false)
+            session.applyDataEditorChanges(try XCTUnwrap(session.activeDataContext))
             await session.waitForDataAcceptance()
             XCTAssertEqual(editing.statusModel.fileMessage,"Injected file write failure")
             await session.shutdown()
@@ -79,8 +79,11 @@ import XCTest
         XCTAssertEqual(input.count, 1)
         XCTAssertTrue(session.exit.hasUnsavedChanges)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
-        EditorCommand.save.perform(in: session)
+        EditorCommand.apply.perform(in: session)
         await session.waitForDataAcceptance()
+        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        EditorCommand.save.perform(in: session)
+        await editing.waitForAcceptedWrites()
         let saved = try XCTUnwrap(StructureFormat.read(fixture.file).objects.first { $0.position == point })
         XCTAssertEqual(saved.data["Items"]?.items.count, 1)
         XCTAssertEqual(saved.data["Items"]?.items.first?["id"], .string("minecraft:stone"))

@@ -84,9 +84,12 @@ import AppKit
     }
 
     private func command(_ command: EditorCommand,to menu: NSMenu,title: String? = nil,key: String = "") {
-        let origin = session
-        add(title ?? command.title(in: origin),to: menu,key: key,enabled: command.enabled(in: origin),
-            disabledReason: command.disabledReason(in: origin)) { command.perform(in: origin) }
+        let origin = session,owner = origin.saveOwner
+        add(title ?? command.title(in: origin),to: menu,key: key,enabled: (command != .save || origin.saveOwner == owner) && command.enabled(in: origin),
+            disabledReason: command == .save && origin.saveOwner != owner ? "The save target changed; reopen this menu" : command.disabledReason(in: origin)) {
+            guard command != .save || origin.saveOwner == owner else { return }
+            command.perform(in: origin)
+        }
     }
 
     private func submenu(_ title: String,in menu: NSMenu,build: (NSMenu) -> Void) {

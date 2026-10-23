@@ -63,7 +63,8 @@ struct PendingNBTDraftsPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Review changes · \(drafts.dirtyCount+players.dirtyCount)").font(Appearance.title)
-            PanelNote(message.isEmpty ? "Review each object's input, then use Save changes or Apply changes. Save world / Save structure writes accepted document edits; Save player writes that profile. Previews wait for Apply." : message)
+                .hoverHint("Review changes\nApply or discard each object's fields before saving the document. Save player writes that profile. Previews wait for Apply or Cancel.")
+            if !message.isEmpty { PanelNote(message) }
             ScrollView {
                 VStack(alignment: .leading,spacing: 12) {
                     if let editing = session.editing {

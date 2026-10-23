@@ -24,14 +24,12 @@ struct ActionBar: View {
     private var controls: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
+                if let session,case .player = session.saveOwner {
                     let primary = EditorCommand.primary(in: session)
                     let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
                     commandButton(primary).frame(maxWidth: .infinity)
                     commandButton(secondary).frame(maxWidth: .infinity)
-                    Button { Task { await session.entityTransform.savePlayer(in: session) } } label: {
-                        Text("Save player")
-                    }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 124).hoverHint(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile").accessibilityLabel("Save player")
+                    commandButton(.save).frame(width: 124)
                 } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
                 commandButton(primary).frame(width: compact || primary == .undo ? 28 : 64)
@@ -69,7 +67,7 @@ struct ActionBar: View {
     }
 
     private var status: String {
-        if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
+        if let session,case .player = session.saveOwner {
             return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
         }
         let owner = editing.structure == nil ? "World" : "Structure"

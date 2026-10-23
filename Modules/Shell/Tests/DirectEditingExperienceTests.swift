@@ -97,8 +97,11 @@ import simd
         let previousHistory = editing.statusModel.history.entries.count
         XCTAssertEqual(try Data(contentsOf: fixture.file), originalFile)
         fixture.session.openDataEditor(tab: .inventory)
-        EditorCommand.save.perform(in: fixture.session)
+        EditorCommand.apply.perform(in: fixture.session)
         await fixture.session.waitForDataAcceptance()
+        XCTAssertEqual(try Data(contentsOf: fixture.file),originalFile)
+        EditorCommand.save.perform(in: fixture.session)
+        await editing.waitForAcceptedWrites()
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         XCTAssertFalse(editing.statusModel.isDirty, editing.statusModel.fileMessage)
@@ -170,7 +173,7 @@ import simd
         await session.shutdown()
     }
 
-    func testInvalidInventorySaveKeepsInputAndExplainsTheFailureAfterAPreviousSave() async throws {
+    func testInvalidInventoryApplyKeepsInputAndExplainsTheFailureAfterAPreviousSave() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -188,7 +191,7 @@ import simd
         input.countText = "wrong"
         editing.statusModel.fileMessage = "Saved"
         let before = try Data(contentsOf: fixture.file)
-        EditorCommand.save.perform(in: session)
+        EditorCommand.apply.perform(in: session)
         await session.waitForDataAcceptance()
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertTrue(input.hasInputChanges)

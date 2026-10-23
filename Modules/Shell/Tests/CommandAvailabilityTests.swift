@@ -7,7 +7,7 @@ import AppKit
 @testable import Shell
 
 @MainActor final class CommandAvailabilityTests: XCTestCase {
-    func testObjectSaveUsesTheSameAvailabilityBeforeAndAfterAcceptingInput() async throws {
+    func testObjectFieldsMustBeAppliedBeforeSavingTheDocument() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
@@ -19,8 +19,19 @@ import AppKit
         var root = try SNBT.decode(editing.objectModel.objectNBT)
         root = try NBTPath("CustomChest").replacing(in: root,with: .long(123))
         editing.objectModel.objectNBT = try SNBT.encode(root)
+        let original = try Data(contentsOf: fixture.file)
+        XCTAssertFalse(EditorCommand.save.enabled(in: session))
+        EditorCommand.save.perform(in: session)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+        XCTAssertEqual(EditorCommand.apply.title(in: session),"Apply changes")
+        EditorCommand.apply.perform(in: session); await session.waitForDataAcceptance(); await editing.waitForDataChange()
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
         XCTAssertTrue(EditorCommand.save.enabled(in: session))
-        EditorCommand.save.perform(in: session); await session.waitForDataAcceptance(); await editing.waitForDataChange()
+        EditorCommand.save.perform(in: session); await editing.waitForAcceptedWrites()
+        XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertEqual(EditorCommand.save.disabledReason(in: session),"All changes are saved")
         await session.shutdown()
     }

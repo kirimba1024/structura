@@ -20,6 +20,48 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testDataApplyAndNamedSaveStayVisibleThroughInvalidInputAndAcceptanceAtBothWindowSizes() async throws {
+        for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            let original = try Data(contentsOf: fixture.file)
+            await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+            editing.choose(point,extending: false); await editing.waitForSelection()
+            session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+            let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+            let input = draft.inventory.editor(key: "Items",path: [],dataVersion: 3955)
+            input.choose(0,entries: [:]); input.item = "minecraft:diamond"; input.countText = "11"
+            var saveFrame: CGRect?
+            for phase in ["pending","invalid","applied"] {
+                if phase == "invalid" { input.countText = "bad" }
+                if phase != "pending" {
+                    if phase == "applied" { input.countText = "11" }
+                    EditorCommand.apply.perform(in: session); await session.waitForDataAcceptance()
+                }
+                _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                    name: "data-actions-\(Int(size.width))-\(phase)",inspect: { host in
+                        @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
+                            if let target = view as? HoverHintTarget { return [target] }
+                            return view.subviews.flatMap(targets)
+                        }
+                        let hints = targets(host)
+                        let save = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Save structure · ⌘S") == true })
+                        let frame = save.convert(save.bounds,to: host)
+                        XCTAssertTrue(host.bounds.contains(frame))
+                        if let saveFrame { XCTAssertEqual(frame,saveFrame) } else { saveFrame = frame }
+                        let apply = hints.filter { $0.accessibilityHelp()?.hasPrefix("Apply changes\n") == true }
+                        XCTAssertFalse(apply.isEmpty)
+                        for target in apply { XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host))) }
+                        XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Save changes") == true })
+                    })
+                XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+                XCTAssertEqual(EditorCommand.save.enabled(in: session),phase == "applied")
+                XCTAssertEqual(editing.statusModel.history.entries.count,phase == "applied" ? 1 : 0)
+            }
+            await session.shutdown()
+        }
+    }
+
     func testIsolatedContextRemainsVisibleThroughDataSearchPaintReturnAndReopeningAtBothWindowSizes() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)

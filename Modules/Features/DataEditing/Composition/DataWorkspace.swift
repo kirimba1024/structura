@@ -44,6 +44,14 @@ struct DataEditorContext {
         if target == .player { return "World · "+(session.players.world?.lastPathComponent ?? "Untitled")+" · Profile "+(playerID ?? title) }
         return session.documentContextTitle
     }
+
+    @MainActor func draft(in editing: EditingSession) -> NBTDraftSession.Draft? {
+        switch target {
+        case .block: editing.cornerA.flatMap { editing.objectModel.drafts.current(.block($0)) }
+        case .entities: editing.selectionRequest.flatMap { editing.objectModel.drafts.current(.entities($0)) }
+        case .player: nil
+        }
+    }
 }
 
 extension DocumentSession {
@@ -66,26 +74,17 @@ extension DocumentSession {
         return nil
     }
 
-    func acceptDataEditorChanges(_ context: DataEditorContext,saving: Bool) {
-        guard dataAcceptanceID == nil,activeDataContext?.id == context.id,let editing,!editing.retired else { return }
-        let playerSave: Task<Void,Never>?
-        if context.target == .player {
-            guard players.chosen == context.playerID,let save = requestPlayerSaveData() else { return }
-            playerSave = save
-        } else {
-            guard !editing.busy,!editing.fileBusy,editing.preview == nil else { return }
-            playerSave = nil
-        }
+    func applyDataEditorChanges(_ context: DataEditorContext) {
+        guard dataAcceptanceID == nil,activeDataContext?.id == context.id,context.target != .player,let editing,
+              !editing.retired,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         let ticket = UUID()
         dataAcceptanceID = ticket
         dataAcceptanceTask = Task { [weak self] in
             guard let self else { return }
             defer { if dataAcceptanceID == ticket { dataAcceptanceID = nil; dataAcceptanceTask = nil } }
-            if let playerSave { await playerSave.value; return }
+            guard self.editing === editing,!closing,activeDataContext?.id == context.id else { return }
             do {
                 try await editing.acceptObjectData(entities: context.target == .entities)
-                guard self.editing === editing,!editing.retired,activeDataContext?.id == context.id else { return }
-                if saving { editing.save(); await editing.waitForDataChange() }
             } catch is CancellationError {}
             catch { editing.statusModel.showDataError(error.localizedDescription); issues.report(error.localizedDescription) }
         }
@@ -211,7 +210,7 @@ struct DataWorkspace: View {
                 if !embedded {
                     VStack(spacing: 4) {
                         Button { session.closeDataEditor() } label: { Image(systemName: "xmark") }
-                            .frame(width: 28).hoverHint("Back to scene · Esc\nClose this editor and keep its pending input. Save changes accepts and writes it.").accessibilityLabel("Back to scene")
+                            .frame(width: 28).hoverHint("Back to scene · Esc\nClose this editor and keep its pending input. Apply changes accepts the fields; Save writes the document.").accessibilityLabel("Back to scene")
                         if tab.wrappedValue == .fields || tab.wrappedValue == .nbt {
                             Button { expanded.toggle() } label: {
                                 Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
@@ -256,7 +255,7 @@ struct DataWorkspace: View {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
                     worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
-                    acceptance: "Save changes saves these items.", properties: propertyInput)
+                    acceptance: "Apply changes accepts these items. Save writes the document.", properties: propertyInput)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -271,9 +270,8 @@ struct DataWorkspace: View {
                     .hoverHint("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
             } else {
                 if editing.preview == nil {
-                    Button("Save changes") { EditorCommand.save.perform(in: session) }.disabled(busy || !EditorCommand.save.enabled(in: session))
-                        .hoverHint("Save changes · ⌘S\nValidate the current fields and inventory, accept them as one undoable edit, and write the document."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
-                    IconActionButton("checkmark",title: "Apply changes in memory",detail: "Validate and accept this input as one undoable edit. Save writes the document later.",disabledReason: inputUnavailable) { acceptChanges(saving: false) }.frame(width: 28)
+                    Button("Apply changes") { EditorCommand.apply.perform(in: session) }.disabled(busy || !EditorCommand.apply.enabled(in: session))
+                        .hoverHint(EditorCommand.apply.hint(in: session)+(EditorCommand.apply.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)
                     IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : nil) { reload() }.frame(width: 28)
                 } else {
@@ -307,8 +305,6 @@ struct DataWorkspace: View {
         }
     }
 
-    private func acceptChanges(saving: Bool) { session.acceptDataEditorChanges(context,saving: saving) }
-
     private var inventoryInput: InventoryInputSession? {
         switch context.target {
         case .player: players.inventoryInput(for: context.playerID ?? players.chosen)
@@ -329,7 +325,9 @@ struct DataWorkspace: View {
         }
     }
     private var feedback: String {
-        let draft = editing.hasUnsavedChanges || editing.objectModel.drafts.isDirty ? "Unsaved changes" : ""
+        let fields = editing.preview != nil ? "Preview · Not applied" : context.draft(in: editing)?.isDirty == true ? "Fields not applied" : ""
+        let owner = editing.structure == nil ? "World" : "Structure"
+        let document = editing.statusModel.isDirty || editing.isNewStructure ? owner+" unsaved" : owner+" saved"
         let relevant = editing.busy || session.issues.issues.contains { $0.text == editing.statusModel.message }
         let message: String
         if !editing.statusModel.fileMessage.isEmpty {
@@ -339,7 +337,7 @@ struct DataWorkspace: View {
         } else {
             message = relevant ? editing.statusModel.message : ""
         }
-        return [draft, message].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [fields,document,message].filter { !$0.isEmpty }.joined(separator: " · ")
     }
     private var coordinateNote: String {
         let origin = editing.selection.map { "\($0.lower.x), \($0.lower.y), \($0.lower.z)" } ?? ""
@@ -360,7 +358,7 @@ struct DataWorkspace: View {
     }
     private func savePlayer() {
         guard !busy,session.editing === editing,players.chosen == context.playerID else { return }
-        session.acceptDataEditorChanges(context,saving: true)
+        EditorCommand.save.perform(in: session)
         Task {
             await session.waitForDataAcceptance()
             guard embedded,session.editing === editing,session.individual.context?.id == context.id else { return }

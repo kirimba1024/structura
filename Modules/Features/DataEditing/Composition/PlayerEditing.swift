@@ -66,6 +66,19 @@ extension DocumentSession {
         }
     }
 
+    func saveCurrentPlayer() {
+        guard dataAcceptanceID == nil,case .player(let id) = saveOwner,let id,let editing else { return }
+        let fromScene = playerSaveContext == nil,ticket = UUID()
+        dataAcceptanceID = ticket
+        dataAcceptanceTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if dataAcceptanceID == ticket { dataAcceptanceID = nil; dataAcceptanceTask = nil } }
+            guard self.editing === editing,!closing,saveOwner == .player(id) else { return }
+            if fromScene { await entityTransform.savePlayer(in: self) }
+            else if players.chosen == id { await savePlayerData() }
+        }
+    }
+
     func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession,title: String = "Move player",beforeValue: NBT? = nil) {
         let displayed = scenePlayer.displayed?.id == player.id
         let previous = beforeValue ?? player.player

@@ -11,10 +11,12 @@ import Observation
     private(set) var selectedShape: EntityShape?
     private(set) var displayed: PlayerData?
     private(set) var entity: WorldEntity?
+    private(set) var revision: UInt64 = 0
     private let picking = LatestTask()
     var selectedEntity: WorldEntity? { selected == nil ? nil : entity }
 
     func show(_ player: PlayerData,entity: WorldEntity,shape: EntityShape? = nil) {
+        revision &+= 1
         displayed = player; self.entity = entity
         if selected != nil { selected = player; selectedShape = shape }
     }
@@ -52,6 +54,6 @@ import Observation
 
     func cancelPicking() { picking.cancel() }
     func clear() { cancelPicking(); selected = nil; selectedShape = nil }
-    func reset() { clear(); displayed = nil; entity = nil }
+    func reset() { clear(); displayed = nil; entity = nil; revision &+= 1 }
     func waitUntilIdle() async { await picking.wait() }
 }
