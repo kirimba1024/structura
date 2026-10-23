@@ -40,6 +40,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         switch self {
         case .diagnostics,.structure: return nil
         case .findObjects:
+            if session.sheet != nil { return "Close the current dialog before changing editor mode" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
             return nil
         case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
@@ -104,9 +105,12 @@ extension DocumentSession {
 
     var paintCatalogShown: Bool { selectedPointerTool == .paint }
     var canPickScene: Bool { showsScene && editorMode == .select }
-    var canBrushScene: Bool { showsScene && (editorMode == .erase || editorMode == .paint && paletteTab == .blocks) && palettePrompt == nil }
+    var canBrushScene: Bool {
+        showsScene && (editorMode == .erase || editorMode == .paint && paletteTab == .blocks) && palettePrompt == nil &&
+        !palettePlacement.running && editing?.preparingFile == false && editing?.isStamping == false && editing?.preview?.isPlacement != true
+    }
     var canManipulateScene: Bool { showsScene && palettePrompt == nil && (canPickScene || editorMode == .paint && editing?.preview?.isPlacement == true) && editing?.isStamping == false }
-    var canChangeEditorMode: Bool { canNavigateWorkspace && editing?.busy == false && editing?.fileBusy == false }
+    var canChangeEditorMode: Bool { canNavigateWorkspace && sheet == nil && editing?.busy == false && editing?.fileBusy == false }
 
     func choosePointerTool(_ tool: PointerTool) {
         guard canChangeEditorMode,let editing else { return }

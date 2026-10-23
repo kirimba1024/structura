@@ -11,6 +11,14 @@ import SwiftUI
 
 enum ScenePaletteTab: String,CaseIterable,Sendable {
     case blocks = "Blocks",entities = "Entities",items = "Items",effects = "Effects"
+    init(entity identifier: String) {
+        self = identifier == "minecraft:item" ? .items : EntityEffect.supports(identifier) ? .effects : .entities
+    }
+    init(clipboard: BlockClipboard) {
+        guard clipboard.isEntityOnly else { self = .blocks; return }
+        let tabs = (clipboard.entities ?? []).map { Self(entity: $0["id"]?.text ?? "") }
+        self = tabs.allSatisfy { $0 == .items } ? .items : tabs.allSatisfy { $0 == .effects } ? .effects : .entities
+    }
     var kind: IndividualKind { self == .blocks ? .block : self == .items ? .item : .entity }
     var prompt: String {
         switch self {
@@ -78,12 +86,19 @@ extension DocumentSession {
     }
 
     func choosePaletteTab(_ tab: ScenePaletteTab) {
-        guard tab != paletteTab,canChangeEditorMode,let editing else { return }
+        guard tab != paletteTab || !paintCatalogShown else { return }
+        _ = beginPaintPlacement(tab)
+    }
+
+    @discardableResult func beginPaintPlacement(_ tab: ScenePaletteTab) -> Bool {
+        guard canChangeEditorMode,let editing else { return false }
         endEditorMode()
-        if !paintCatalogShown { showWorkspace(.scene(.paint)) }
-        editing.choosePointerTool(.paint)
-        editing.hoverBrush(at: nil)
         paletteTab = tab
+        showWorkspace(.scene(.paint))
+        editing.hoverBrush(at: nil)
+        revealSidePanels()
+        startSelecting()
+        return true
     }
 
     var canChoosePalette: Bool {
@@ -97,22 +112,20 @@ extension DocumentSession {
 
     func choosePalette(_ identifier: String,kind: IndividualKind) {
         guard canChoosePalette,kind != .player,let editing else { return }
-        choosePointerTool(.paint)
-        freezePointerInput()
-        editing.placement.stopStamping()
+        let tab: ScenePaletteTab = kind == .block ? .blocks : kind == .item ? .items : .init(entity: identifier)
+        guard beginPaintPlacement(tab) else { return }
         entityTransform.reset()
         let version = editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion
+        let navigation = workspaceRevision
         palettePlacement.start { [self] ticket in
             do {
                 let template = try await editing.files.run { try IndividualTemplate.create(kind: kind,identifier: identifier,dataVersion: version) }
-                guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,paintCatalogShown else { return }
+                guard palettePlacement.accepts(ticket),self.editing === editing,workspaceRevision == navigation,canChoosePalette,paintCatalogShown,paletteTab == tab else { return }
                 if kind == .block {
-                    choosePaletteTab(.blocks)
                     editing.chooseMaterial(identifier)
-                    choosePointerTool(.paint)
                 } else {
                     let value = try await editing.files.run { try template.clipboard() }
-                    guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,paintCatalogShown else { return }
+                    guard palettePlacement.accepts(ticket),self.editing === editing,workspaceRevision == navigation,canChoosePalette,paintCatalogShown,paletteTab == tab else { return }
                     try editing.placeIndividual(value,stamping: true)
                     startSelecting()
                 }

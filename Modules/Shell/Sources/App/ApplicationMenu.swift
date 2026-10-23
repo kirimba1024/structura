@@ -106,7 +106,7 @@ import AppKit
         add("Review changes…",to: menu,enabled: self.session.canReviewChanges && (editing?.objectModel.drafts.isDirty == true || self.session.players.hasUnsavedChanges || editing?.preview != nil || editing?.playerPreview == true)) { self.session.reviewNBTDrafts() }
         add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
-        add("Import structure…",to: menu,enabled: ready()) { editing?.importStructure() }
+        add("Import structure…",to: menu,enabled: ready()) { self.session.importClipboard() }
         add("Export structure…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
         add("Export 3D model…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
         menu.addItem(.separator())

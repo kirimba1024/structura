@@ -351,9 +351,9 @@ enum IndividualPlacementTarget { case current,world,structure }
     }
 
     func canPlace(in session: DocumentSession,target: IndividualPlacementTarget = .current) -> Bool {
-        guard draft != nil,!busy,session.canNavigateWorkspace,session.toolWorkspace == .individual,
+        guard draft != nil,!busy,session.canNavigateWorkspace,session.sheet == nil,session.toolWorkspace == .individual,
               let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil,
-              let target = placementEditor(in: session,target: target),target.canNavigateWorkspace,
+              let target = placementEditor(in: session,target: target),target.canNavigateWorkspace,target.sheet == nil,
               let destination = target.editing,!destination.busy,!destination.fileBusy,destination.preview == nil,
               !destination.brushModel.strokeActive,!target.entityTransform.hasPlayerPreview else { return false }
         return true
@@ -366,6 +366,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         let target = placementEditor(in: session,target: placementTarget)
         guard let target,let destination = target.editing,!destination.busy,!destination.fileBusy,destination.preview == nil else { return }
         let value = draft.value,worker = editing.files,count = draft.count
+        let navigation = session.workspaceRevision,targetNavigation = target.workspaceRevision,activeEditor = root.workshop.activeEditor
         busy = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
@@ -384,11 +385,11 @@ enum IndividualPlacementTarget { case current,world,structure }
                     return (updated,try updated.clipboard(),accepted)
                 }
                 guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,!draft.inventory.hasChanges,!draft.properties.hasChanges,session.editing === editing,target.editing === destination,
-                      session.toolWorkspace == .individual,session.canNavigateWorkspace,target.canNavigateWorkspace else { return }
+                      session.toolWorkspace == .individual,session.canNavigateWorkspace,session.sheet == nil,target.canNavigateWorkspace,target.sheet == nil,
+                      session.workspaceRevision == navigation,target.workspaceRevision == targetNavigation,root.workshop.activeEditor === activeEditor else { return }
                 guard !destination.busy,!destination.fileBusy,destination.preview == nil,!destination.brushModel.strokeActive,
                       !target.entityTransform.hasPlayerPreview else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }
-                target.choosePointerTool(.paint)
-                try destination.placeIndividual(prepared.1)
+                try target.placeCopy(prepared.1,blocks: !prepared.1.isEntityOnly,creatures: prepared.1.isEntityOnly)
                 draft.value = prepared.0
                 draft.count = prepared.2
                 if target !== session { session.releaseInput(); root.workshop.active = target !== root }

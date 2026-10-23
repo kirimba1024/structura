@@ -461,7 +461,7 @@ struct HoverKey: Equatable {
         session.editing?.releaseStroke(ray)
     }
     override func otherMouseDown(with event: NSEvent) {
-        guard session.input.canSelect,session.canPickScene || session.editorMode == .paint && session.paletteTab == .blocks,
+        guard session.input.canSelect,session.canPickScene || session.editorMode == .paint && session.canBrushScene,
               event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
         session.editing?.pickMaterial(ray)
     }

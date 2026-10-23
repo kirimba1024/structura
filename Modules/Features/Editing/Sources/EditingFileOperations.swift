@@ -13,11 +13,11 @@ package enum EditingFileRequest: Sendable {
 }
 
 extension EditingSession {
-    package func importStructure(from file: URL? = nil) {
+    package func importStructure(from file: URL? = nil,acceptPlacement: (@MainActor (BlockClipboard) -> Bool)? = nil) {
         guard !busy,!fileBusy,!retired else { return }
         guard let file else {
             let ticket = clipboardTicket
-            requestFile({ .importStructure },current: { self.clipboardTicket == ticket }) { self.importStructure(from: $0) }
+            requestFile({ .importStructure },current: { self.clipboardTicket == ticket }) { self.importStructure(from: $0,acceptPlacement: acceptPlacement) }
             return
         }
         let ticket = beginClipboardRead()
@@ -25,6 +25,7 @@ extension EditingSession {
             let value = try await self.files.runCancellable { check in try check(); return try StructureFormat.read(file) }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             guard ticket == self.clipboardTicket else { throw WorldError.invalid("The clipboard changed while importing. Its newer contents were kept; import the structure again if needed.") }
+            guard acceptPlacement?(value) != false else { throw CancellationError() }
             self.showVirtual(value,name: file.deletingPathExtension().lastPathComponent)
             self.clipboardAnchor = value.isEntityOnly ? .zero : BlockPosition(x: value.size.x/2,y: 0,z: value.size.z/2)
             self.paste()

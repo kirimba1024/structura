@@ -66,6 +66,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
     package var busy: Bool { operations.busy || historyOperation != nil }
     package var fileBusy: Bool { operations.fileBusy }
+    package var preparingFile: Bool { operations.preparingFile }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
     package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
     package var retired: Bool { operations.retired }

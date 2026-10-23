@@ -72,6 +72,15 @@ import XCTest
                 XCTAssertEqual(session.sceneInputRevision,revision,"The active tab must not restart its input")
             }
         }
+        for from in modes {
+            choose(from)
+            session.sheet = .goTo
+            for to in modes { choose(to); XCTAssertEqual(session.editorMode,from) }
+            session.choosePaletteTab(.items)
+            XCTAssertEqual(session.editorMode,from)
+            XCTAssertEqual(session.paletteTab,.blocks)
+            session.sheet = nil
+        }
         await session.shutdown()
     }
 
@@ -128,8 +137,10 @@ import XCTest
         editing.select(entity)
         session.copySelection(.stamp)
         XCTAssertEqual(session.editorMode,.paint)
+        XCTAssertEqual(session.paletteTab,.entities)
         await editing.waitForAction()
         XCTAssertTrue(editing.isStamping)
+        XCTAssertFalse(session.canBrushScene)
         XCTAssertEqual(editing.clipboard?.entities?.count,1)
         XCTAssertEqual(editing.clipboard?.entities?.first?["id"],.string(entity.id))
         XCTAssertEqual(session.editorMode,.paint)
@@ -152,6 +163,8 @@ import XCTest
         XCTAssertNil(editing.preview)
         session.pasteClipboard()
         XCTAssertEqual(session.editorMode,.paint)
+        XCTAssertEqual(session.paletteTab,.blocks)
+        XCTAssertFalse(session.canBrushScene)
         XCTAssertNil(editing.preview?.placement?.source)
         XCTAssertNotNil(editing.preview)
         session.toggleMap()

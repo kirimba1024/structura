@@ -183,20 +183,24 @@ import Observation
     }
 
     func placeInDocument() async throws {
-        guard !busy,let parent,let source = editor?.editing,let target = parent.editing,
-              !source.busy,!source.fileBusy,!target.busy,!target.fileBusy else { return }
-        guard source.preview == nil,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("Apply the structure's pending changes before placing it") }
+        guard !busy,let parent,let child = editor,let source = child.editing,let target = parent.editing,
+              parent.canChangeEditorMode,child.canChangeEditorMode else { return }
+        guard source.preview == nil,!source.brushModel.strokeActive,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("Apply the structure's pending changes before placing it") }
+        guard target.preview == nil,!target.brushModel.strokeActive,!parent.entityTransform.hasPlayerPreview else { throw WorldError.invalid("Apply or cancel the destination preview before placing the structure") }
+        let navigation = parent.workspaceRevision,sourceNavigation = child.workspaceRevision,wasActive = active
         busy = true
         defer { busy = false }
         guard let bounds = await source.document.bounds else { return }
         let captured = try await source.document.readSelection(SelectionRequest(selection: bounds))
-        guard parent.editing === target,editor?.editing === source else { throw CancellationError() }
-        guard await source.document.revision == captured.revision,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
+        let revision = await source.document.revision
+        try Task.checkCancellation()
+        guard parent.editing === target,editor === child,child.editing === source,parent.canNavigateWorkspace,child.canNavigateWorkspace,parent.sheet == nil,child.sheet == nil,
+              parent.workspaceRevision == navigation,child.workspaceRevision == sourceNavigation,active == wasActive else { throw CancellationError() }
+        guard revision == captured.revision,!source.busy,!source.fileBusy,!source.objectModel.drafts.isDirty,source.preview == nil,!source.brushModel.strokeActive else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
+        guard !target.busy,!target.fileBusy,target.preview == nil,!target.brushModel.strokeActive,!parent.entityTransform.hasPlayerPreview else { throw WorldError.invalid("Apply or cancel the destination preview before placing the structure") }
         returnToDocument()
-        parent.choosePointerTool(.paint)
         let anchor = captured.value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: captured.value.size.x/2,y: 0,z: captured.value.size.z/2)
-        try target.placeCopy(captured.value,blocks: true,creatures: true,anchor: anchor)
-        parent.startSelecting()
+        try parent.placeCopy(captured.value,blocks: true,creatures: true,anchor: anchor)
     }
 
     func useInDocument() async throws {

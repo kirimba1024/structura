@@ -713,7 +713,7 @@ struct DocumentOpenFailure {
     }
 
     func hover(_ ray: BlockRay?) {
-        guard showsScene,palettePrompt == nil else { inspection.clear(); return }
+        guard canPickScene || canBrushScene else { inspection.clear(); return }
         var ray = ray.map(sceneRay)
         ray?.placementNames = editing?.brushPlacementNames ?? []
         let painting = selectedPointerTool == .paint && paletteTab == .blocks && editing?.usesTerrainBrush == false
