@@ -178,4 +178,21 @@ final class StructurePreservationTests: XCTestCase {
         XCTAssertThrowsError(try source.export(changed,to: output)) { XCTAssertTrue($0.localizedDescription.contains("ambiguous")) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
     }
+
+    func testNativeSaveKeepsRecordMetadataWithTheMovedUUIDInsteadOfTheNewOccupant() throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let input = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("moved.nbt")
+        var root = try structure(entities: [pig(1.5,uuid: [1,2,3,4])])
+        root = try adding("CustomEntity",.long(9_007_199_254_740_993),to: root,at: [.key("entities"),.index(0)])
+        try StructureFormat.writeRoot(root,to: input)
+        let before = try Data(contentsOf: input),source = try StructureSource(file: input)
+        var changed = source.clipboard
+        changed.entities = [pig(1.5,uuid: [5,6,7,8]),pig(5.5,uuid: [1,2,3,4])]
+        try source.export(changed,to: output)
+        let restored = try StructureFormat.decode(Data(contentsOf: output),text: false)["entities"]!.items
+        XCTAssertNil(restored[0]["CustomEntity"])
+        XCTAssertEqual(restored[1]["CustomEntity"],.long(9_007_199_254_740_993))
+        XCTAssertEqual(try StructureFormat.read(output).entities,changed.entities)
+        XCTAssertEqual(try Data(contentsOf: input),before)
+    }
 }

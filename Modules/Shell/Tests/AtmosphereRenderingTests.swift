@@ -1,13 +1,16 @@
 import Assets
 import Concurrency
 import CryptoKit
+import Darwin
 import Diagnostics
 import Formats
 import Meshing
 import Metal
 import QuartzCore
+import RenderStyle
 import Rendering
 import Streaming
+import Synchronization
 import TestSupport
 import WorldModel
 import XCTest
@@ -468,7 +471,87 @@ final class AtmosphereRenderingTests: XCTestCase {
         await renderer.finish()
     }
 
-    private func prepareWorld(_ world: URL, using renderer: MetalRenderer,center: SIMD3<Double> = SIMD3(-1307,80,501),radius: Int = TerrainRange.blocks) async throws -> Preparation {
+    func testOptionalDirectionalCullingStudy() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["STRUCTURA_PERFORMANCE"] == "1",let path = environment["STRUCTURA_ATMOSPHERE_WORLD"],
+              let output = environment["STRUCTURA_CULLING_OUTPUT"] else { throw XCTSkip("Enable optional read-only culling research") }
+        let width = 3024,height = 1760,inset = 640
+        let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height)
+        let packets = Mutex<[TerrainPacket]>([])
+        let preparation = try await prepareWorld(URL(fileURLWithPath: path),using: renderer,center: SIMD3(-148,100,100),radius: 512) { packet in
+            packets.withLock { $0.append(packet) }
+        }
+        let source = packets.withLock { $0 }
+        let directory = URL(fileURLWithPath: output).appendingPathComponent("\(ProcessInfo.processInfo.processIdentifier)")
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        var reports: [[String:Any]] = []
+        for (name,position,direction,span) in [
+            ("forward",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0,0.1,1),nil as Float?),
+            ("down",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0,-0.8,0.6),nil),
+            ("orthographic",SIMD3<Double>(-134,175,-15),SIMD3<Float>(0.6,-0.6,0.6),Float(256))
+        ] {
+            let camera = CameraSnapshot(position: position,forward: simd_normalize(direction),aspect: Float(width)/Float(height),inputAt: nil,orthographicSpan: span)
+            let started = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
+            let filtered = source.map { Self.cullingStudyPacket($0,camera: camera) }
+            let filteringCPU = Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)-started)/1e6
+            var gpu: [String:[Double]] = [:],wall: [String:[Double]] = [:],hashes: [String:String] = [:]
+            for cycle in 0..<3 {
+                for variant in cycle.isMultiple(of: 2) ? ["full","filtered"] : ["filtered","full"] {
+                    for packet in variant == "full" ? source : filtered { _ = try await renderer.install(packet) }
+                    for sample in 0..<40 {
+                        var submission = DrawableFrame(texture: texture,camera: camera)
+                        submission.view.animatedTextures = false; submission.view.savedLighting = false; submission.view.clouds = false
+                        submission.visibleArea = SIMD4(inset,0,width-inset*2,height); submission.time = 0
+                        submission.presentationState = "CullingStudy-"+name+"-"+variant
+                        let started = CACurrentMediaTime(),time = try await render(submission,using: renderer)
+                        if sample >= 8 { gpu[variant,default: []].append(time); wall[variant,default: []].append((CACurrentMediaTime()-started)*1000) }
+                        if sample == 8 {
+                            let bytes = pixels(texture),hash = SHA256.hash(data: Data(bytes)).map { String(format: "%02x",$0) }.joined()
+                            if let previous = hashes[variant] { XCTAssertEqual(hash,previous) }
+                            hashes[variant] = hash
+                            if cycle == 0 {
+                                let buffer = try XCTUnwrap(bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
+                                try FrameCapture(buffer: buffer,width: width,height: height,stride: width*4,path: directory.appendingPathComponent(name+"-"+variant+".png")).save()
+                            }
+                        }
+                    }
+                }
+            }
+            XCTAssertEqual(hashes["full"],hashes["filtered"],name)
+            let profiles = await renderer.liveMetrics()
+            reports.append(["camera":name,"filtering_cpu_ms":filteringCPU,"gpu_samples_ms":gpu,"draw_to_complete_samples_ms":wall,"pixels":hashes,
+                "full_packet_bytes":source.reduce(0) { $0+$1.byteCount },"filtered_packet_bytes":filtered.reduce(0) { $0+$1.byteCount },
+                "full_opaque_quads":source.reduce(0) { $0+$1.opaque.count },"filtered_opaque_quads":filtered.reduce(0) { $0+$1.opaque.count },
+                "runtime":try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles))])
+        }
+        let report: [String:Any] = ["scope":"Research ceiling: prefilter known axis-aligned backfaces before upload for each fixed camera. Both variants use current compact shaders. Per-frame dynamic filtering, range preparation and changing-camera costs are not implemented or measured; not a shipped optimization or live FPS measurement.",
+            "pid":ProcessInfo.processInfo.processIdentifier,"device":texture.device.name,"resolution":[width,height],"visible_width":width-inset*2,
+            "preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),"cameras":reports,"memory":ProcessMemory.read()?.fields ?? [:]]
+        try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent("culling.json"))
+        await renderer.finish()
+    }
+
+    private static func cullingStudyPacket(_ packet: TerrainPacket,camera: CameraSnapshot) -> TerrainPacket {
+        func visible(_ quad: TerrainQuad) -> Bool {
+            let face = Int((quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask),shape = quad.shape
+            guard face < 6,shape == 0 || TerrainFaceClip.valid(shape) ||
+                    shape & RenderMergedShape != 0 && shape & (RenderMergedFluidFlag | RenderLegacyWaterFlag) == 0 else { return true }
+            let axis = face/2,positive = (face ^ (quad.surface & RenderTerrainBackFace == 0 ? 0 : 1)) & 1 != 0
+            if camera.orthographicSpan != nil { return positive ? camera.forward[axis] <= 0.00001 : camera.forward[axis] >= -0.00001 }
+            let origin = SIMD3(Double(packet.address.x*16),0,Double(packet.address.z*16))
+            let block = SIMD3(Double(RenderPositionX(quad.position)),Double(RenderPositionY(quad.position)),Double(RenderPositionZ(quad.position)))
+            let plane = origin[axis]+block[axis]+Double(face & 1)
+            return positive ? camera.position[axis] >= plane-0.001 : camera.position[axis] <= plane+0.001
+        }
+        var result = TerrainPacket(address: packet.address,opaque: packet.opaque.filter(visible),translucent: packet.translucent,
+            minimumY: packet.minimumY,maximumY: packet.maximumY,sourceFingerprint: packet.sourceFingerprint,approximateStates: packet.approximateStates,
+            objects: packet.objects,entityRanges: packet.entityRanges,overlays: packet.overlays.filter(visible),issues: packet.issues)
+        result.motions = packet.motions; result.weather = packet.weather; result.effects = packet.effects
+        return result
+    }
+
+    private func prepareWorld(_ world: URL, using renderer: MetalRenderer,center: SIMD3<Double> = SIMD3(-1307,80,501),radius: Int = TerrainRange.blocks,
+                              observe: @Sendable (TerrainPacket) -> Void = { _ in }) async throws -> Preparation {
         let started = CACurrentMediaTime()
         let cpu = await ScenarioBenchmark.cpuTime()
         let memory = ProcessMemory.read()?.fields
@@ -489,6 +572,7 @@ final class AtmosphereRenderingTests: XCTestCase {
             while let prepared = try await group.next() {
                 if let prepared {
                     meshMilliseconds += prepared.meshMilliseconds
+                    observe(prepared.packet)
                     _ = try await renderer.install(prepared.packet)
                 }
                 enqueue()

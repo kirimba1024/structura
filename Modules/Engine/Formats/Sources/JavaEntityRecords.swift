@@ -3,10 +3,24 @@ import Foundation
 
 package enum JavaEntityRecords {
     private static let known: Set<String> = ["pos","blockPos","nbt"]
+    private struct Location: Hashable {
+        let kind: NBT?
+        let point: SIMD3<Double>
+    }
     private struct Record {
         let wrapper: NBT
-        let node: NBT
         let digest: Data
+        let identity: EntityIdentity?
+        let location: Location
+        let extra: Bool
+
+        init(_ wrapper: NBT,node: NBT) throws {
+            self.wrapper = wrapper
+            digest = try EntityTree.digest(node)
+            identity = EntityIdentity(node)
+            location = try Location(kind: node["id"],point: EntityTree.position(node))
+            extra = hasExtraFields(wrapper)
+        }
     }
 
     package static func preserving(_ generated: NBT,from original: NBT,offset: SIMD3<Double>) throws -> NBT {
@@ -15,32 +29,42 @@ package enum JavaEntityRecords {
         var records: [Record] = []
         for wrapper in old {
             let moved = try EntityTree.translated([node(wrapper)],by: offset,dataVersion: original["DataVersion"]?.integer)[0]
-            records.append(Record(wrapper: wrapper,node: moved,digest: try EntityTree.digest(moved)))
+            records.append(try Record(wrapper,node: moved))
         }
         let fresh = generated["entities"]?.items ?? []
-        let nodes = try fresh.map(node)
-        var remaining = Set(records.indices)
-        var matches: [Int: Int] = [:]
-        for (index,value) in nodes.enumerated() {
-            let digest = try EntityTree.digest(value)
-            let exact = remaining.filter { records[$0].digest == digest }.sorted()
-            let identified = EntityIdentity(value).map { identity in remaining.filter { EntityIdentity(records[$0].node) == identity } } ?? []
-            let position = try EntityTree.position(value)
-            let positioned = try remaining.filter {
-                guard records[$0].node["id"] == value["id"] else { return false }
-                return try EntityTree.position(records[$0].node) == position
+        let updated = try fresh.map { try Record($0,node: node($0)) }
+        var remaining = [Bool](repeating: true,count: records.count)
+        var matches = [Int?](repeating: nil,count: updated.count)
+        func match<Key: Hashable>(_ key: (Record) -> Key?,unique: Bool) {
+            var groups: [Key:[Int]] = [:]
+            for index in records.indices.reversed() where remaining[index] {
+                if let value = key(records[index]) { groups[value,default: []].append(index) }
             }
-            if let match = exact.first ?? (identified.count == 1 ? identified.first : nil) ?? (positioned.count == 1 ? positioned.first : nil) {
-                matches[index] = match; remaining.remove(match)
+            for index in updated.indices where matches[index] == nil {
+                guard let value = key(updated[index]),let count = groups[value]?.count,count > 0,!unique || count == 1 else { continue }
+                let stored = groups[value]!.removeLast()
+                matches[index] = stored; remaining[stored] = false
             }
         }
-        for (index,value) in nodes.enumerated() where matches[index] == nil {
-            let candidates = remaining.filter { records[$0].node["id"] == value["id"] }
-            let unmatched = nodes.indices.filter { matches[$0] == nil && nodes[$0]["id"] == value["id"] }
-            guard !candidates.contains(where: { hasExtraFields(records[$0].wrapper) }) || candidates.count == 1 && unmatched.count == 1 else {
+        match({ $0.digest },unique: false)
+        match({ $0.identity },unique: true)
+        match({ $0.location },unique: true)
+        var candidates: [NBT?:[Int]] = [:],unmatched: [NBT?:Int] = [:],extras = Set<NBT?>()
+        for index in records.indices where remaining[index] {
+            let kind = records[index].location.kind
+            candidates[kind,default: []].append(index)
+            if records[index].extra { extras.insert(kind) }
+        }
+        for index in updated.indices where matches[index] == nil { unmatched[updated[index].location.kind,default: 0] += 1 }
+        for index in updated.indices where matches[index] == nil {
+            let kind = updated[index].location.kind
+            let unique = candidates[kind]?.count == 1 && unmatched[kind] == 1
+            guard !extras.contains(kind) || unique else {
                 throw WorldError.invalid("Cannot preserve entity record metadata after an ambiguous edit; keep unique UUIDs")
             }
-            if candidates.count == 1,unmatched.count == 1,let match = candidates.first { matches[index] = match; remaining.remove(match) }
+            if unique {
+                matches[index] = candidates[kind]!.removeLast(); unmatched[kind] = 0; extras.remove(kind)
+            }
         }
         guard case .compound(var fields) = generated else { throw WorldError.invalid("Invalid structure root") }
         fields["entities"] = .list(type: 10,fresh.enumerated().map { index,value in

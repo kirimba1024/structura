@@ -1,0 +1,1048 @@
+{
+  "format": "structura-culling-and-entity-records-v1",
+  "date": "2026-10-24",
+  "scope": "Read-only R512 offscreen GPU research and native structure matching/save correction. No windows, downloads or external dependencies. Culling remains a test-only research ceiling; no new live FPS claim.",
+  "provenance": {
+    "head_at_export": "bb0d6a0fe0db0174d2ae49d4f3d21404b8f55d23",
+    "verified_source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+    "owned_source_sha256": {
+      "Modules/Engine/Formats/Sources/JavaEntityRecords.swift": "d49287ae5bc142f499a81450a80a6c6c0a7177f9a0c23db2bba5cea1c1f3fe07",
+      "Modules/Engine/Formats/Tests/JavaEntityRecordsTests.swift": "3a1f8383e1b33929d44f81aacd870cb81055da1e3840ed82409524c20884c60d",
+      "Modules/Engine/WorldFiles/Tests/StructurePreservationTests.swift": "850e77c3519495edff52f7af3305c3c55d9045279f7a2d9bd6a02197d93120d5",
+      "Modules/Engine/WorldFiles/Tests/EntityRecordMeasurementsTests.swift": "0641065a63ad30423c995db2f250a890574f1af049caa1fbe63dcfa27a4e71d8",
+      "Modules/Shell/Tests/AtmosphereRenderingTests.swift": "95b838ff03ef14f233e8bce864ad53db55e9966a304df2fb5a8e1b886f771e2c"
+    },
+    "baseline_algorithm_sha256": "1d5fe2fe56234745f2635de4799a73ec62093cd97fd0eb050db6fda15bd9b763"
+  },
+  "save": {
+    "conditions": {
+      "entities_per_large_case": 10000,
+      "independent_processes_per_primary_variant": 3,
+      "samples_per_process_per_case_per_operation": 1,
+      "write_target": "new temporary structure file; input bytes checked unchanged",
+      "primary_command": "./dev test EntityRecordMeasurementsTests --configuration Release",
+      "environment": {
+        "STRUCTURA_ENTITY_RECORD_COUNT": "10000",
+        "STRUCTURA_ENTITY_RECORD_SAMPLES": "1"
+      },
+      "memory": "ru_maxrss is cumulative peak RSS for the whole process, not an allocation delta or per-operation peak."
+    },
+    "summary": {
+      "unchanged": {
+        "before": {
+          "matching": {
+            "wall_ms": 13022.736333,
+            "cpu_ms": 13021.818
+          },
+          "save": {
+            "wall_ms": 14033.202083,
+            "cpu_ms": 14029.776
+          },
+          "median_cumulative_peak_rss_bytes": 111820800,
+          "pids": [
+            56375,
+            56583,
+            56716
+          ],
+          "output_sizes_bytes": [
+            192699,
+            192699,
+            192699
+          ]
+        },
+        "after": {
+          "matching": {
+            "wall_ms": 54.292334,
+            "cpu_ms": 54.258
+          },
+          "save": {
+            "wall_ms": 95.07475,
+            "cpu_ms": 90.123
+          },
+          "median_cumulative_peak_rss_bytes": 109789184,
+          "pids": [
+            58641,
+            58738,
+            59874
+          ],
+          "output_sizes_bytes": [
+            192699,
+            192699,
+            192699
+          ]
+        },
+        "save_wall_speedup": 147.6017773699116
+      },
+      "reversed": {
+        "before": {
+          "matching": {
+            "wall_ms": 12974.183583,
+            "cpu_ms": 12973.003
+          },
+          "save": {
+            "wall_ms": 13958.072167,
+            "cpu_ms": 13952.039
+          },
+          "median_cumulative_peak_rss_bytes": 116260864,
+          "pids": [
+            56375,
+            56583,
+            56716
+          ],
+          "output_sizes_bytes": [
+            192061,
+            192061,
+            192061
+          ]
+        },
+        "after": {
+          "matching": {
+            "wall_ms": 54.081291,
+            "cpu_ms": 54.072
+          },
+          "save": {
+            "wall_ms": 94.077459,
+            "cpu_ms": 90.192
+          },
+          "median_cumulative_peak_rss_bytes": 110395392,
+          "pids": [
+            58641,
+            58738,
+            59874
+          ],
+          "output_sizes_bytes": [
+            192061,
+            192061,
+            192061
+          ]
+        },
+        "save_wall_speedup": 148.3678695764944
+      },
+      "moved": {
+        "before": {
+          "matching": {
+            "wall_ms": 12914.387917,
+            "cpu_ms": 12913.136
+          },
+          "save": {
+            "wall_ms": 13956.952042,
+            "cpu_ms": 13951.78
+          },
+          "median_cumulative_peak_rss_bytes": 121257984,
+          "pids": [
+            56375,
+            56583,
+            56716
+          ],
+          "output_sizes_bytes": [
+            193590,
+            193590,
+            193590
+          ]
+        },
+        "after": {
+          "matching": {
+            "wall_ms": 56.152625,
+            "cpu_ms": 56.153
+          },
+          "save": {
+            "wall_ms": 95.443041,
+            "cpu_ms": 91.75
+          },
+          "median_cumulative_peak_rss_bytes": 115097600,
+          "pids": [
+            58641,
+            58738,
+            59874
+          ],
+          "output_sizes_bytes": [
+            193590,
+            193590,
+            193590
+          ]
+        },
+        "save_wall_speedup": 146.2333125156815
+      },
+      "small": {
+        "before": {
+          "matching": {
+            "wall_ms": 0.012542,
+            "cpu_ms": 0.015
+          },
+          "save": {
+            "wall_ms": 3.599458,
+            "cpu_ms": 0.366
+          },
+          "median_cumulative_peak_rss_bytes": 121307136,
+          "pids": [
+            56375,
+            56583,
+            56716
+          ],
+          "output_sizes_bytes": [
+            216,
+            216,
+            216
+          ]
+        },
+        "after": {
+          "matching": {
+            "wall_ms": 0.013291,
+            "cpu_ms": 0.014
+          },
+          "save": {
+            "wall_ms": 3.03025,
+            "cpu_ms": 0.371
+          },
+          "median_cumulative_peak_rss_bytes": 115163136,
+          "pids": [
+            58641,
+            58738,
+            59874
+          ],
+          "output_sizes_bytes": [
+            216,
+            216,
+            216
+          ]
+        },
+        "save_wall_speedup": 1.1878419272337264
+      }
+    },
+    "primary_before_pids": [
+      56375,
+      56583,
+      56716
+    ],
+    "primary_after_pids": [
+      58641,
+      58738,
+      59874
+    ],
+    "supplemental_mixed_run": {
+      "pid": 58010,
+      "reason": "Different test filter, includes correctness suites. Retained separately from identical-command primary cohorts; higher RSS cause unknown.",
+      "raw": {
+        "pid": 58010,
+        "scenarios": [
+          {
+            "count": 10000,
+            "operations": {
+              "matching": [
+                {
+                  "cpu_ms": 52.979,
+                  "wall_ms": 52.981417
+                }
+              ],
+              "save": [
+                {
+                  "cpu_ms": 89.677,
+                  "wall_ms": 97.622167
+                }
+              ]
+            },
+            "output_bytes": 192699,
+            "peak_rss_bytes": 161660928,
+            "scenario": "unchanged"
+          },
+          {
+            "count": 10000,
+            "operations": {
+              "matching": [
+                {
+                  "cpu_ms": 52.87,
+                  "wall_ms": 52.869875
+                }
+              ],
+              "save": [
+                {
+                  "cpu_ms": 89.451,
+                  "wall_ms": 93.329208
+                }
+              ]
+            },
+            "output_bytes": 192061,
+            "peak_rss_bytes": 162217984,
+            "scenario": "reversed"
+          },
+          {
+            "count": 10000,
+            "operations": {
+              "matching": [
+                {
+                  "cpu_ms": 55.019,
+                  "wall_ms": 55.029042
+                }
+              ],
+              "save": [
+                {
+                  "cpu_ms": 92.142,
+                  "wall_ms": 95.155625
+                }
+              ]
+            },
+            "output_bytes": 193590,
+            "peak_rss_bytes": 166871040,
+            "scenario": "moved"
+          },
+          {
+            "count": 1,
+            "operations": {
+              "matching": [
+                {
+                  "cpu_ms": 0.012,
+                  "wall_ms": 0.011833
+                }
+              ],
+              "save": [
+                {
+                  "cpu_ms": 0.348,
+                  "wall_ms": 3.975583
+                }
+              ]
+            },
+            "output_bytes": 216,
+            "peak_rss_bytes": 166920192,
+            "scenario": "small"
+          }
+        ]
+      }
+    },
+    "interpretation": "Global exact/UUID matches precede positional/type fallback. Expected linear matching passes excluding NBT hashing/validation. Data includes unchanged, reversed and moved entities with foreign typed wrapper fields. Not a whole-world Save or FPS speedup."
+  },
+  "culling": {
+    "conditions": {
+      "device": "Apple M4 Pro",
+      "radius": 512,
+      "resolution": [
+        3024,
+        1760
+      ],
+      "visible_width": 1744,
+      "processes": 3,
+      "blocks_per_variant_per_camera": 3,
+      "warmup_frames_per_block": 8,
+      "samples_per_block": 32,
+      "camera_position": [
+        -134,
+        175,
+        -15
+      ],
+      "lighting": "Editor",
+      "saved_light": false,
+      "clouds": false,
+      "animated_textures": false,
+      "order": "Full/filtered blocks alternate order each cycle; not per-frame interleaving",
+      "shaders": "Both variants use the current optimized compact path",
+      "environment": {
+        "TEST_RUNNER_STRUCTURA_PERFORMANCE": "1",
+        "TEST_RUNNER_MTL_DEBUG_LAYER": "0"
+      }
+    },
+    "summary": {
+      "forward": {
+        "paths": {
+          "full": {
+            "median_process_gpu_p95_ms": 6.501249969005585,
+            "process_gpu_p95_ms": [
+              5.560416728258133,
+              6.929083494469523,
+              6.501249969005585
+            ],
+            "median_process_gpu_p50_ms": 5.429062410257757,
+            "process_draw_to_complete_p95_ms": [
+              6.662041647359729,
+              8.310916600748897,
+              7.662999909371138
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.845334,
+              1.164958,
+              0.870083
+            ],
+            "quads": 5034312,
+            "draw_calls": [
+              2650,
+              2650,
+              2650
+            ],
+            "visible_columns": [
+              925,
+              925,
+              925
+            ]
+          },
+          "filtered": {
+            "median_process_gpu_p95_ms": 4.397208336740732,
+            "process_gpu_p95_ms": [
+              4.397208336740732,
+              4.42625000141561,
+              4.360374994575977
+            ],
+            "median_process_gpu_p50_ms": 4.29664587136358,
+            "process_draw_to_complete_p95_ms": [
+              5.252874922007322,
+              5.844749975949526,
+              5.3545834962278605
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.783667,
+              1.053792,
+              0.834083
+            ],
+            "quads": 3388376,
+            "draw_calls": [
+              2629,
+              2629,
+              2629
+            ],
+            "visible_columns": [
+              925,
+              925,
+              925
+            ]
+          }
+        },
+        "pixel_sha256": "fe3a7337127d411cf791fa54bc6608bba4dc5d6c31adc670326e04bf797aacf5",
+        "filtering_cpu_ms": [
+          133.314,
+          133.22,
+          138.653
+        ],
+        "process_gpu_p95_reduction_percent": [
+          20.919446299878132,
+          36.120700451243806,
+          32.930205493345625
+        ]
+      },
+      "down": {
+        "paths": {
+          "full": {
+            "median_process_gpu_p95_ms": 7.36937508918345,
+            "process_gpu_p95_ms": [
+              6.72520836815238,
+              7.462166715413332,
+              7.36937508918345
+            ],
+            "median_process_gpu_p50_ms": 6.683916668407619,
+            "process_draw_to_complete_p95_ms": [
+              7.812333293259144,
+              9.060041746124625,
+              8.743000216782093
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.932209,
+              1.289583,
+              1.01475
+            ],
+            "quads": 6759061,
+            "draw_calls": [
+              3484,
+              3484,
+              3484
+            ],
+            "visible_columns": [
+              1237,
+              1237,
+              1237
+            ]
+          },
+          "filtered": {
+            "median_process_gpu_p95_ms": 6.399333477020264,
+            "process_gpu_p95_ms": [
+              5.139208398759365,
+              7.359124952927232,
+              6.399333477020264
+            ],
+            "median_process_gpu_p50_ms": 5.127583164721727,
+            "process_draw_to_complete_p95_ms": [
+              6.20125001296401,
+              9.044749895110726,
+              7.60820833966136
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.928666,
+              1.206542,
+              1.016458
+            ],
+            "quads": 4518164,
+            "draw_calls": [
+              3459,
+              3459,
+              3459
+            ],
+            "visible_columns": [
+              1237,
+              1237,
+              1237
+            ]
+          }
+        },
+        "pixel_sha256": "866044bf94131b99acda4904cf1224211d7173dad3bd7921aefa26c1ffd420ee",
+        "filtering_cpu_ms": [
+          115.915,
+          125.981,
+          123.896
+        ],
+        "process_gpu_p95_reduction_percent": [
+          23.58291197197118,
+          1.3808558079152045,
+          13.163146134154369
+        ]
+      },
+      "orthographic": {
+        "paths": {
+          "full": {
+            "median_process_gpu_p95_ms": 4.949625115841627,
+            "process_gpu_p95_ms": [
+              4.949625115841627,
+              4.985500127077103,
+              4.91825002245605
+            ],
+            "median_process_gpu_p50_ms": 4.888666793704033,
+            "process_draw_to_complete_p95_ms": [
+              5.693749990314245,
+              6.249708356335759,
+              6.028083385899663
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.658709,
+              0.866125,
+              0.763542
+            ],
+            "quads": 4518742,
+            "draw_calls": [
+              2076,
+              2076,
+              2076
+            ],
+            "visible_columns": [
+              770,
+              770,
+              770
+            ]
+          },
+          "filtered": {
+            "median_process_gpu_p95_ms": 4.245291696861386,
+            "process_gpu_p95_ms": [
+              4.2502498254179955,
+              3.890249878168106,
+              4.245291696861386
+            ],
+            "median_process_gpu_p50_ms": 3.84095823392272,
+            "process_draw_to_complete_p95_ms": [
+              5.123833427205682,
+              5.300499964505434,
+              5.170624935999513
+            ],
+            "process_encoding_cpu_p95_ms": [
+              0.709208,
+              1.069541,
+              0.748375
+            ],
+            "quads": 2930793,
+            "draw_calls": [
+              2057,
+              2057,
+              2057
+            ],
+            "visible_columns": [
+              770,
+              770,
+              770
+            ]
+          }
+        },
+        "pixel_sha256": "fb06150390f305c7985e00f5908ec3b7c324c2db3ba4ece4efe62d578c423b70",
+        "filtering_cpu_ms": [
+          107.815,
+          99.738,
+          99.031
+        ],
+        "process_gpu_p95_reduction_percent": [
+          14.129863859491731,
+          21.96871368953549,
+          13.682881564012172
+        ]
+      }
+    },
+    "pids": [
+      58467,
+      59373,
+      59426
+    ],
+    "interpretation": [
+      "Known planar backfaces are filtered once for each fixed camera before upload. Arbitrary models, fluids, objects and translucent geometry remain.",
+      "This excludes the cost of a dynamic range/bucket mechanism and cannot be shipped as a per-frame full-packet scan.",
+      "Process variation is retained; notably one downward-camera p95 pair improves only 1.4%. No cause is assigned without a trace.",
+      "The research keeps both original and filtered packet arrays. Its process memory is not a prediction for a production culling implementation.",
+      "Raw runtime profiles include warmup frames; reported GPU sample p95 excludes the first eight frames of each block."
+    ]
+  },
+  "verification": {
+    "final_runs": {
+      "debug": "20261024T121340.387518Z-779784",
+      "release": "20261024T121719.116710Z-5ed5f9",
+      "asan": "20261024T121956.129468Z-0a1b13",
+      "quick": "20261024T122712.882026Z-b18a76"
+    },
+    "runs": [
+      {
+        "command": "test JavaEntityRecordsTests EntityRecordMeasurementsTests --configuration Release",
+        "status": "failed",
+        "pid": 55533,
+        "source_sha256": "bb11c18ef4cc5f54294fca9ea687d7a233ecf9bc818f6a25e29b9e26f11cc061",
+        "sources_unchanged": false,
+        "seconds": 53.974,
+        "run": "20261024T114919.326395Z-587e61",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 55545,
+            "seconds": 53.622,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 7,
+              "passedTests": 5,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "assertionFailures": 4,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[FormatsTests.JavaEntityRecordsTests testExactMatchesAreReservedBeforeAnEarlierPositionFallback]",
+                  "failureText": "Test case failed; see full log"
+                },
+                {
+                  "testIdentifierString": "-[FormatsTests.JavaEntityRecordsTests testLaterIdentityKeepsItsMetadataWhenANewEntityOccupiesItsOldPosition]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 56232,
+        "source_sha256": "1433509036a5d59e7106762aaeec52453f5183a932a30fbc01cf13d067773b25",
+        "sources_unchanged": true,
+        "seconds": 96.437,
+        "run": "20261024T115251.880043Z-992c87",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 56241,
+            "seconds": 96.3,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 56491,
+        "source_sha256": "1433509036a5d59e7106762aaeec52453f5183a932a30fbc01cf13d067773b25",
+        "sources_unchanged": true,
+        "seconds": 86.176,
+        "run": "20261024T115507.404870Z-6c0c6b",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 56500,
+            "seconds": 86.051,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 56652,
+        "source_sha256": "1433509036a5d59e7106762aaeec52453f5183a932a30fbc01cf13d067773b25",
+        "sources_unchanged": true,
+        "seconds": 85.808,
+        "run": "20261024T115633.625042Z-ab4080",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 56661,
+            "seconds": 85.679,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test JavaEntityRecordsTests StructurePreservationTests EntityRecordMeasurementsTests --configuration Release",
+        "status": "failed",
+        "pid": 56807,
+        "source_sha256": "d7bbc28d38a3424bb18d1343cfe910aee689d2dfa41fa6b529f8545d62f31944",
+        "sources_unchanged": false,
+        "seconds": 67.291,
+        "run": "20261024T115840.848909Z-c8a720",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 56816,
+            "seconds": 67.141,
+            "tests": null
+          }
+        ]
+      },
+      {
+        "command": "test JavaEntityRecordsTests StructurePreservationTests EntityRecordMeasurementsTests AtmosphereRenderingTests/testOptionalDirectionalCullingStudy --configuration Release",
+        "status": "passed",
+        "pid": 57724,
+        "source_sha256": "04fb05db3dcdbe2b1cb5eeae399bec614c21cda812f221819431a911f51694c6",
+        "sources_unchanged": true,
+        "seconds": 293.207,
+        "run": "20261024T120043.770598Z-fb7c0c",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 57733,
+            "seconds": 43.385,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 15,
+              "passedTests": 15,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 58042,
+            "seconds": 249.528,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 58516,
+        "source_sha256": "04fb05db3dcdbe2b1cb5eeae399bec614c21cda812f221819431a911f51694c6",
+        "sources_unchanged": true,
+        "seconds": 11.803,
+        "run": "20261024T120604.280923Z-09ecb0",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 58525,
+            "seconds": 11.663,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 58675,
+        "source_sha256": "04fb05db3dcdbe2b1cb5eeae399bec614c21cda812f221819431a911f51694c6",
+        "sources_unchanged": true,
+        "seconds": 5.498,
+        "run": "20261024T120616.129195Z-055c43",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 58684,
+            "seconds": 5.366,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test AtmosphereRenderingTests/testOptionalDirectionalCullingStudy --configuration Release",
+        "status": "passed",
+        "pid": 58865,
+        "source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+        "sources_unchanged": true,
+        "seconds": 149.548,
+        "run": "20261024T120712.125751Z-c21d97",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 58874,
+            "seconds": 149.244,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test AtmosphereRenderingTests/testOptionalDirectionalCullingStudy --configuration Release",
+        "status": "passed",
+        "pid": 59401,
+        "source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+        "sources_unchanged": true,
+        "seconds": 17.864,
+        "run": "20261024T120941.729168Z-302313",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 59412,
+            "seconds": 17.66,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test EntityRecordMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 59511,
+        "source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+        "sources_unchanged": true,
+        "seconds": 56.841,
+        "run": "20261024T121202.812460Z-2b47e3",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 59520,
+            "seconds": 56.706,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test Formats WorldFiles RenderingTests LightingRegressionTests WorldLightingStabilityTests SearchAlgorithmTests TerrainNeighborhoodTests --configuration Debug",
+        "status": "passed",
+        "pid": 59918,
+        "source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+        "sources_unchanged": true,
+        "seconds": 89.202,
+        "run": "20261024T121340.387518Z-779784",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 59927,
+            "seconds": 62.055,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 171,
+              "passedTests": 171,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 60584,
+            "seconds": 26.924,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test Formats WorldFiles RenderingTests LightingRegressionTests WorldLightingStabilityTests SearchAlgorithmTests TerrainNeighborhoodTests --configuration Release",
+        "status": "passed",
+        "pid": 60944,
+        "source_sha256": "bb13486b5e9e1df711a0b7349d87ed6af08fe7f328fef20605770913714c58dc",
+        "sources_unchanged": true,
+        "seconds": 24.777,
+        "run": "20261024T121719.116710Z-5ed5f9",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 60952,
+            "seconds": 20.394,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 171,
+              "passedTests": 171,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 61128,
+            "seconds": 4.198,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test Formats WorldFiles --asan",
+        "status": "passed",
+        "pid": 61562,
+        "source_sha256": "706e2ac9aee6bffa5ed5b5527e3a10c426d061819bf12f7fb8cc39992136d577",
+        "sources_unchanged": true,
+        "seconds": 144.122,
+        "run": "20261024T121956.129468Z-0a1b13",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 61571,
+            "seconds": 143.857,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 170,
+              "passedTests": 170,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "check --quick",
+        "status": "passed",
+        "pid": 63983,
+        "source_sha256": "706e2ac9aee6bffa5ed5b5527e3a10c426d061819bf12f7fb8cc39992136d577",
+        "sources_unchanged": true,
+        "seconds": 7.417,
+        "run": "20261024T122712.882026Z-b18a76",
+        "steps": [
+          {
+            "name": "architecture",
+            "status": "passed",
+            "pid": 63992,
+            "seconds": 4.163,
+            "tests": null
+          },
+          {
+            "name": "module-map",
+            "status": "passed",
+            "pid": 63998,
+            "seconds": 0.104,
+            "tests": null
+          },
+          {
+            "name": "tool-tests",
+            "status": "passed",
+            "pid": 64000,
+            "seconds": 3.002,
+            "tests": null
+          }
+        ]
+      }
+    ],
+    "snapshot_boundary": "Each final run has unchanged sources throughout execution, and all owned source hashes match across configurations. Between Release and ASan, a parallel UI task changed only Modules/UI/DataUI/Sources/CatalogPreview.swift; whole-workspace snapshot hashes therefore differ. This work does not certify that separate UI change.",
+    "baseline_failures": "Two new association regressions failed before the correction.",
+    "transient_build_failure": "A parallel Maps edit referenced MapEntityFilter before its new file was available to the first build; no unrelated source was reverted. The subsequent build succeeded."
+  },
+  "primary_sources": [
+    "https://developer.apple.com/videos/play/wwdc2020/10632/",
+    "https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-counter-statistics",
+    "https://developer.apple.com/documentation/metal/culling-occluded-geometry-using-the-visibility-result-buffer",
+    "https://developer.apple.com/documentation/xcode/improving-app-responsiveness"
+  ],
+  "remaining": [
+    "A production directional range mechanism must justify preparation, draw-call encoding and memory costs with moving-camera correctness.",
+    "Rare 250–537 ms live main-thread delays from the previous audit still lack a contemporaneous stack. Offscreen completion does not close live input-to-present acceptance."
+  ],
+  "archive": {
+    "path": "culling-and-entity-records-2026-10-24-raw.zip",
+    "bytes": 13883047,
+    "sha256": "a38149bcdae06f03729ceda4a8ff2407abda5c0b5bb79fffeb7d80fd3d8498bc",
+    "contents": "Raw samples, PNGs with deduplicated aliases, commands/PIDs/logs/source snapshots, old algorithm, owned final sources and evidence builder."
+  }
+}
