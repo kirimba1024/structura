@@ -64,8 +64,8 @@ struct ProjectionControls: View {
             if panelWidth <= ProjectionPanel.width,allowsExpansion {
                 Button {
                     projections.rotationPaused = true
-                    if session.isWorkshop { session.showScene(); session.frameSelection() }
-                    else { session.isolateSelection() }
+                    if session.isWorkshop { session.openModelStudy() }
+                    else { session.isolateSelection(expanded: true) }
                 } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)
                     .hoverHint(session.isWorkshop ? "Inspect in scene\nFrame the selected object in this separate structure." : "Inspect in Isolate\nOpen an independent structure copy to orbit, zoom and edit. The original document stays unchanged.")

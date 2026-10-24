@@ -40,11 +40,11 @@ import SwiftUI
         switch self {
         case .document(let owner,let editing):
             guard owner.editing === editing else { return nil }
-            if owner.isWorkshop { root.workshop.resume() }
+            if owner.isWorkshop { root.workshop.resume(owner) }
             else { root.workshop.activeEditor?.showWorld(); owner.showScene() }
             if editing.objectModel.drafts.isDirty { owner.reviewNBTDrafts() }
         case .player(let owner,let player):
-            if owner.isWorkshop { root.workshop.resume() }
+            if owner.isWorkshop { root.workshop.resume(owner) }
             else { root.workshop.activeEditor?.showWorld() }
             return owner.reviewPlayerDraft(player.id,expectedSheet: nil)
         case .template(let draft):
@@ -57,7 +57,7 @@ import SwiftUI
 
 extension AppSession {
     var pendingChanges: [WorkspaceChange] {
-        [document,workshop.editor].compactMap { $0 }.flatMap { session in
+        documentSessions.flatMap { session in
             let document = session.editing.flatMap { $0.hasUnsavedChanges ? WorkspaceChange.document(session,$0) : nil }
             return (document.map { [$0] } ?? [])+session.players.pendingProfiles.map { WorkspaceChange.player(session,$0) }
         }+individual.modifiedDrafts.map(WorkspaceChange.template)
@@ -82,6 +82,9 @@ struct WorkspaceDraftMenu: View {
             ForEach(pending) { change in
                 Button(change.title+" · "+change.detail) { change.review(in: session) }
                     .disabled(!(workshop.activeEditor ?? session).canReviewNBTDrafts || (workshop.activeEditor ?? session).dataAcceptanceID != nil)
+            }
+            ForEach(Array(workshop.retainedEditors.enumerated()),id: \.offset) { _,draft in
+                Button("Edit "+draft.documentContextTitle+" · "+(draft.structureProvenance?.target ?? "Draft")) { workshop.resume(draft) }
             }
             if let editor = workshop.editor {
                 if !pending.isEmpty { Divider() }

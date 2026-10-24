@@ -34,7 +34,7 @@ import Darwin
 
     private var documents: [DocumentSession] {
         guard let application else { return [] }
-        return [application.document,application.workshop.editor].compactMap { $0 }
+        return application.documentSessions
     }
 
     func request() {
@@ -64,9 +64,11 @@ import Darwin
         }
     }
 
-    func quit(save: Bool,discardTemplates: Bool = false) {
+    func saveFiles() { quit(save: true,closeAfterSaving: false) }
+
+    func quit(save: Bool,discardTemplates: Bool = false,closeAfterSaving: Bool = true) {
         guard let session,!closed,phase != .finishing,!session.closing else { return }
-        guard modifiedTemplates.isEmpty || discardTemplates else {
+        guard modifiedTemplates.isEmpty || discardTemplates || !closeAfterSaving else {
             error = "Modified templates have no saved file. Choose an explicit discard action to quit."
             (session.workshop.activeEditor ?? session).sheet = .exit
             return
@@ -113,15 +115,29 @@ import Darwin
         }
         phase = .saving
         error = ""
+        for document in documents { document.sheet = nil }
         saving = Task {
             defer { saving = nil }
             do {
+                let deadline = Date(timeIntervalSinceNow: 3)
+                while targets.contains(where: { $0.session.dialogs.window?.attachedSheet != nil }),Date() < deadline {
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                guard !targets.contains(where: { $0.session.dialogs.window?.attachedSheet != nil }) else {
+                    throw WorldError.invalid("Close the current dialog before saving. Your changes are kept.")
+                }
                 try await self.save(targets)
-                if phase == .saving { quit(save: false,discardTemplates: discardTemplates) }
+                if phase == .saving {
+                    if closeAfterSaving { quit(save: false,discardTemplates: discardTemplates) }
+                    else { phase = .editing; (session.workshop.activeEditor ?? session).sheet = .exit }
+                }
             } catch {
                 guard phase == .saving else { return }
                 phase = .editing
-                if !session.closing { self.error = error.localizedDescription }
+                if !session.closing {
+                    self.error = error is CancellationError ? "" : error.localizedDescription
+                    (session.workshop.activeEditor ?? session).sheet = .exit
+                }
             }
         }
     }

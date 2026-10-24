@@ -15,6 +15,41 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ApplicationExitTests: XCTestCase {
+    func testSaveInQuitDialogWritesAndKeepsTheDialogOpen() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 1,y: 0,z: 1),glass = BlockState(name: "minecraft:glass",properties: [:])
+        editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: glass,id: id) }
+        await editing.waitForAction()
+        var terminations = 0
+        session.exit.terminate = { terminations += 1 }
+        session.exit.request(); session.exit.saveFiles(); await session.exit.waitForSaving()
+        XCTAssertEqual(terminations,0)
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(session.exit.hasUnsavedDocumentChanges)
+        XCTAssertTrue(session.exit.error.isEmpty)
+        XCTAssertEqual(try StructureFormat.read(fixture.file).state(point),glass)
+        session.exit.quit(save: false)
+        XCTAssertEqual(terminations,1)
+        await session.shutdown()
+    }
+
+    func testCancellingFirstSaveReturnsToQuitWithoutCancellationError() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session
+        root.workshop.createEmpty(); await root.workshop.waitUntilReady()
+        let child = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(child.editing)
+        root.exit.request(); root.exit.saveFiles(); await root.exit.waitForSaving()
+        XCTAssertFalse(root.exit.closed)
+        XCTAssertEqual(child.sheet,.exit)
+        XCTAssertTrue(root.exit.error.isEmpty)
+        XCTAssertTrue(child.editing === editing)
+        XCTAssertTrue(editing.isNewStructure)
+        await root.shutdown()
+    }
+
     func testExitListsTwoModifiedTemplatesAndCancelKeepsBothInputsAndTheEditor() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

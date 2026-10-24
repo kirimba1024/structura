@@ -25,13 +25,13 @@ import XCTest
         var initial: [String:CGRect] = [:]
         for phase in 0..<3 {
             if phase == 1 { editing.proposeNBT(); await editing.waitForDataChange(); XCTAssertNotNil(editing.preview) }
-            if phase == 2 { EditorCommand.cancel.perform(in: session); await editing.waitForAction(); XCTAssertNil(editing.preview) }
+            if phase == 2 { EditorCommand.cancel.perform(in: session); await session.waitForDataAcceptance(); XCTAssertNil(editing.preview) }
             let host = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "data-actions-fixed-\(phase)")
             var frames: [String:CGRect] = [:]
             for hint in hints(in: host) {
                 let help = hint.accessibilityHelp() ?? "",title = String(help.split(separator: "\n").first ?? "")
                 let key = title.hasPrefix("Apply") ? "Apply" : title
-                guard ["Apply","Cancel preview · Esc","Preview changes","Reload document values","Preview removing block data"].contains(key) else { continue }
+                guard ["Apply","Reject changes · Esc"].contains(key) else { continue }
                 XCTAssertTrue(help.contains("\n"))
                 let frame = hint.convert(hint.bounds,to: host)
                 XCTAssertTrue(host.bounds.contains(frame),key)
@@ -39,7 +39,7 @@ import XCTest
                 XCTAssertEqual(frame.height,Appearance.controlHeight,accuracy: 0.5,key)
                 frames[key] = frame
             }
-            XCTAssertEqual(frames.count,5)
+            XCTAssertEqual(frames.count,2)
             if phase == 0 { initial = frames } else { XCTAssertEqual(frames,initial) }
         }
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -114,7 +114,7 @@ import XCTest
         input.countText = "6"
         let context = try XCTUnwrap(session.dataEditor)
         let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-inventory-preview")
-        try assertAction("Preview changes",in: form)
+        try assertAction("Apply and save",in: form)
         editing.proposeNBT()
         await editing.waitForDataChange()
         XCTAssertNotNil(editing.preview); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -193,7 +193,7 @@ import XCTest
         XCTAssertNil(editing.preview)
         let context = try XCTUnwrap(session.dataEditor)
         let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-data-remove-preview")
-        try assertAction("Preview removing block data",in: form)
+        XCTAssertFalse(hints(in: form).contains { $0.accessibilityHelp()?.hasPrefix("Preview removing") == true })
         session.previewDataRemoval(context); await editing.waitForDataChange()
         XCTAssertNotNil(editing.preview); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
         editing.apply(); await editing.waitForAction()

@@ -23,15 +23,7 @@ struct NBTDataNavigation: View {
                     help
                 }
             }.font(Appearance.note)
-            if tab == .fields {
-                HStack(spacing: 8) {
-                    Picker("Section",selection: $section) {
-                        Text("All").tag("")
-                        ForEach(sections) { section in Text(section.title).tag(section.id) }
-                    }.labelsHidden().frame(maxWidth: 280).hoverHint("Field section\nChoose which stored fields to show. All includes unknown and mod data in this same object.")
-                    Spacer(minLength: 0)
-                }.frame(height: 28)
-            }
+
         }.padding(8).fixedSize(horizontal: false,vertical: true)
     }
 
@@ -47,7 +39,7 @@ struct NBTDataNavigation: View {
         switch value {
         case .properties: "Properties\nEdit common settings with named fields. The complete saved data remains available in Fields and Raw NBT."
         case .inventory: "Inventory\nChoose a slot, item and quantity. The actions below accept the current input together with the other properties."
-        case .fields: "All fields\nInspect and edit every stored field, including unknown and mod data. Section choices focus this same data."
+        case .fields: "All fields\nInspect and edit every stored field, including unknown and mod data."
         case .nbt: "Raw NBT\nEdit the original typed representation. This changes the same object as Properties, Inventory and Fields."
         }
     }
@@ -56,7 +48,7 @@ struct NBTDataNavigation: View {
         switch tab {
         case .properties: "Common settings. Fields and Raw NBT keep every stored field."
         case .inventory: "Choose a slot, then an item and quantity. The actions below accept the current input."
-        case .fields: "Choose a section to edit stored fields. All fields includes unknown and mod data."
+        case .fields: "Inspect all stored fields, including unknown and mod data."
         case .nbt: "Raw NBT edits the same object. Original types and unknown fields are preserved."
         }
     }

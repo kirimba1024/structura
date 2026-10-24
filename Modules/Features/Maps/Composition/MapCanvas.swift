@@ -178,10 +178,6 @@ struct MapCanvas: View {
                     let dot = Path(CGRect(x: floor(p.x)-2,y: floor(p.y)-2,width: 5,height: 5))
                     iconContext.fill(dot,with: .color(.orange)); iconContext.stroke(dot,with: .color(Appearance.ink),lineWidth: 1)
                 }
-                if below {
-                    let ring = Path(ellipseIn: CGRect(x: p.x-9,y: p.y-9,width: 18,height: 18))
-                    context.stroke(ring,with: .color(.white),style: StrokeStyle(lineWidth: 1,dash: [2,2]))
-                }
             }
             var occupied = markers.map { CGRect(x: $0.point.x-13,y: $0.point.y-13,width: 26,height: 26) }
             for marker in markers {

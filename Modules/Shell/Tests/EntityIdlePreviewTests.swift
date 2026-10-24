@@ -46,8 +46,8 @@ final class EntityIdlePreviewTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 256,height: 256,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        func render(_ time: Double,enabled: Bool) async -> [UInt8] {
-            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 1,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: 1,animatedTextures: false,animatedEntities: enabled,time: time)
+        func render(_ time: Double,enabled: Bool,hurt: Float? = nil) async -> [UInt8] {
+            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 1,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: 1,animatedTextures: false,animatedEntities: enabled,time: time,hurtProgress: hurt)
             await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
             var result = [UInt8](repeating: 0,count: 256*256*4)
             texture.getBytes(&result,bytesPerRow: 256*4,from: MTLRegionMake2D(0,0,256,256),mipmapLevel: 0)
@@ -57,6 +57,10 @@ final class EntityIdlePreviewTests: XCTestCase {
         XCTAssertNotEqual(rest,moving)
         let paused = await render(4,enabled: false),later = await render(10,enabled: false)
         XCTAssertEqual(paused,later); XCTAssertEqual(paused,rest)
+        let hurt = await render(0,enabled: false,hurt: 0.4)
+        XCTAssertNotEqual(hurt,rest)
+        let recovered = await render(0,enabled: false,hurt: 1)
+        XCTAssertEqual(recovered,rest)
         await renderer.finish()
     }
 }

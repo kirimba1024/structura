@@ -38,6 +38,51 @@ final class RenderingTests: XCTestCase {
 }
 
 extension RenderingTests {
+    func testGridAndCreatureVisibilityPreserveTerrainWaterObjectsAndPreviewPixels() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let atlas = ObjectAtlas(width: 1,height: 1,pixels: [255,255,255,255],tiles: [:])
+        let objects = ObjectModels(glyphs: [:],atlas: atlas,fingerprint: Data(),version: "fixture",creatures: [:],models: [:],blocks: [:],bakedBlocks: [:],properties: [:])
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024)),
+            TexturePixels(name: "water_still",rgba: (0..<256).flatMap { _ in [UInt8(40),90,220,180] })],
+            layers: ["stone":0,"water_still":1,"water_flow":1],objects: objects)
+        let size = SIMD3(32,2,16),stone = BlockState(name: "minecraft:stone",properties: [:])
+        let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
+        let value = BlockClipboard(dataVersion: 3955,size: size,palette: [stone,water],
+            indices: (0..<(size.x*size.y*size.z)).map { $0/(size.x*size.z) == 0 || $0%size.x%7 == 0 ? 0 : 1 },objects: [])
+        let columns = try ClipboardColumns.build(value,at: .init(x: -8,y: 0,z: 0))
+        let quad = ObjectQuad(points: [SIMD3(2,2,4),SIMD3(4,2,4),SIMD3(4,5,4),SIMD3(2,5,4)],
+            uv: [.zero,SIMD2(1,0),SIMD2(1,1),SIMD2(0,1)],tint: 0xff0000ff)
+        var packets = columns.values.map { TerrainMesher.build($0,neighbors: columns,materials: materials) }
+        let index = try XCTUnwrap(packets.firstIndex { $0.address == .init(x: 0,z: 0) })
+        packets[index].objects = [quad,quad.translated(SIMD3(4,0,0)).creature()]
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        _ = await renderer.retain(Set(columns.keys),revision: 1)
+        _ = try await renderer.install(packets,documentRevision: 0)
+        try await renderer.setSceneObjects(SceneObjects(origin: .zero,quads: [quad.translated(SIMD3(8,0,0)).creature()]))
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 192,height: 128,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(8,12,-20),forward: simd_normalize(SIMD3<Float>(0,-8,25)),aspect: 1.5,inputAt: nil)
+        let point = BlockPosition(x: -2,y: 1,z: 2)
+        let preview = try await renderer.preparePreview(PreviewGeometry(vertices: [],origin: point,changedCells: 1,replacedBlocks: [point]))
+        var cases: [String:[UInt8]] = [:]
+        for grid in [false,true] { for creatures in [false,true] { for mode in 0..<3 {
+            var frame = DrawableFrame(texture: texture,camera: camera,preview: mode == 1 ? preview : nil)
+            frame.view.surfaceGrid = grid; frame.view.showsCreatures = creatures; frame.view.animatedTextures = false
+            if mode == 2 { frame.clip = SIMD4(1,0,0,0) }
+            frame.referenceTerrain = true
+            let expected = try await image(renderer,frame: frame)
+            frame.referenceTerrain = false
+            let actual = try await image(renderer,frame: frame)
+            XCTAssertEqual(actual,expected,"Grid \(grid), creatures \(creatures), mode \(mode)")
+            cases["\(grid)-\(creatures)-\(mode)"] = actual
+        } } }
+        XCTAssertNotEqual(cases["false-true-0"],cases["false-false-0"])
+        XCTAssertNotEqual(cases["false-true-0"],cases["true-true-0"])
+        XCTAssertNotEqual(cases["true-true-0"],cases["true-true-1"])
+        await renderer.finish()
+    }
+
     func testEraseGhostDoesNotRevealTheSkyOrBlocksBehindIt() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])

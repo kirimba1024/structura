@@ -12,7 +12,7 @@ constant bool usesGrid = !is_function_constant_defined(terrainGrid) || terrainGr
 struct Quad { uint position; uint surface; uint tint; uint shape; uint light; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct PartMotion { float4 pivot; float4 axis; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; float4 previewRotation; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; float4 previewRotation; float4 modelReaction; float4 modelPivot; };
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
     float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
@@ -290,6 +290,11 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
         float3 v = point-motion.pivot.xyz,axis = motion.axis.xyz;
         point = motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
     }
+    if (camera.modelReaction.x != 0) {
+        float2 offset = point.xy-camera.modelPivot.xy;
+        float c = cos(camera.modelReaction.x),s = sin(camera.modelReaction.x);
+        point.xy = camera.modelPivot.xy+float2(offset.x*c-offset.y*s,offset.x*s+offset.y*c);
+    }
     float3 relative = point+origin.xyz;
     if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
         float2 offset = relative.xz-camera.previewRotation.xy;
@@ -311,7 +316,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     return out;
 }
 
-fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
+fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],constant CameraFrame &camera [[buffer(1)]],texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     if ((in.singleSided != 0 || in.layer >= 0 && in.color.a >= 1.0) && !frontFacing) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     float4 color;
@@ -323,6 +328,7 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [
     }
     if (color.a < (in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
     color.rgb *= in.color.rgb;
+    color.rgb = mix(color.rgb,float3(1.0,0.15,0.15),camera.modelReaction.y);
     color.a = in.color.a < 1.0 ? min(color.a,in.color.a) : 1.0;
     return color;
 }

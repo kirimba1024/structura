@@ -64,7 +64,7 @@ struct AxisCompass: View {
                 let circle = Path(ellipseIn: CGRect(x: end.x-11,y: end.y-11,width: 22,height: 22))
                 context.fill(circle,with: .color(.black.opacity(0.85)))
                 context.stroke(circle,with: .color(color),lineWidth: 2)
-                let text = Text(["X","Y","Z"][axis.index]).font(Appearance.body).foregroundStyle(color)
+                let text = Text(["X","Y","Z"][axis.index]).font(.system(size: 14,weight: .bold,design: .monospaced)).foregroundStyle(color)
                 context.draw(text,at: end)
                 let badge = CGPoint(x: end.x+9,y: end.y+9)
                 if axis.mark != .letter {

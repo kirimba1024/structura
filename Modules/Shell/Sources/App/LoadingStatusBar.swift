@@ -35,12 +35,15 @@ struct LoadingStatusBar: View {
                     } else if terrainFailed {
                         Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 10)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
                     } else {
-                        Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
-                            .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
+                        HStack(spacing: 6) {
+                            Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                            Text(failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved").font(Appearance.note)
+                            Spacer(minLength: 0)
+                        }.foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 152,height: 28)
                     }
                 }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                     .accessibilityLabel("Document and loading details")
-                    .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
+                    .hintPopover(isPresented: $detailsShown,arrowEdge: .bottom) {
                         ScrollView {
                         VStack(alignment: .leading,spacing: 8) {
                             Text(saving ? "Saving" : opening.status).font(Appearance.body)

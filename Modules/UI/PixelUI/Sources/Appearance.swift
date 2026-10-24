@@ -115,7 +115,7 @@ package struct AxisValue: View {
             Text(value).foregroundStyle(Appearance.ink)
         }.fixedSize().accessibilityElement(children: .ignore)
             .accessibilityLabel(AxisPresentation.names[axis]+" "+value)
-            .hoverHint(AxisPresentation.names[axis]+" · "+AxisPresentation.directions[axis]+"\n"+value)
+            .hoverHint(AxisPresentation.names[axis]+" · "+AxisPresentation.directions[axis]+" · "+value)
     }
 }
 

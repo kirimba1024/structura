@@ -22,9 +22,10 @@ extension DocumentSession {
 }
 
 struct WorkspaceDocumentContext: View {
-    static let height: CGFloat = 36
+    static let height: CGFloat = 32
     let session: DocumentSession
     let editing: EditingSession
+    var showsReturn = true
     @State private var shown = false
 
     var title: String { session.documentContextTitle(for: editing) }
@@ -34,9 +35,9 @@ struct WorkspaceDocumentContext: View {
         if editing.structure != nil {
             if editing.isNewStructure { return "New draft" }
             if session.isWorkshop { return "Separate document" }
-            return "Editing file"
+            return ""
         }
-        return editing.canSaveToSource ? "Editing original" : "View only"
+        return editing.canSaveToSource ? "" : "View only"
     }
 
     var explanation: String {
@@ -44,24 +45,24 @@ struct WorkspaceDocumentContext: View {
         if editing.structure != nil {
             if session.isWorkshop {
                 let target = session.applicationRoot.editing
-                let placement = target.map { " Use the Structure draft menu below to place a copy in "+($0.structure == nil ? "the world." : "the original structure.") } ?? ""
+                let placement = target.map { " Use the Structure draft menu to place a copy in "+($0.structure == nil ? "the world." : "the original structure.") } ?? ""
                 return "Edits belong to this separate structure. Save structure writes only its file."+placement
             }
             return "Edits belong to this structure. Save structure writes accepted changes to its file."
         }
-        return "Edits belong to this world. Each chunk's data version is checked before an edit or write. Save world writes accepted world changes; player profiles have their own Save."
+        return "Edits belong to this world. Each chunk's data version is checked before an edit or write. Accepted edits are saved automatically. Player profiles are written separately."
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            if session.isWorkshop {
+            if session.isWorkshop,showsReturn {
                 IconActionButton("arrow.uturn.backward",title: session.returnDocumentTitle,detail: session.returnDocumentDetail) { session.showWorld() }.frame(width: 28)
             }
             Button { shown.toggle() } label: {
                 HStack(spacing: 4) {
                     VStack(alignment: .leading,spacing: 0) {
                         Text(title).foregroundStyle(Appearance.ink)
-                        Text(subtitle).foregroundStyle(Appearance.secondaryInk)
+                        if !subtitle.isEmpty { Text(subtitle).foregroundStyle(Appearance.secondaryInk) }
                     }.lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
                     Image(systemName: "info.circle")
                 }.frame(maxWidth: .infinity,alignment: .leading).contentShape(Rectangle())
@@ -74,7 +75,7 @@ struct WorkspaceDocumentContext: View {
     var details: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text(title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
-            Text(subtitle).fixedSize(horizontal: false,vertical: true)
+            if !subtitle.isEmpty { Text(subtitle).fixedSize(horizontal: false,vertical: true) }
             Text(session.documentName ?? editing.structure?.file.lastPathComponent ?? "World").lineLimit(2).textSelection(.enabled)
             Text(explanation).fixedSize(horizontal: false,vertical: true)
             if editing.isNewStructure {

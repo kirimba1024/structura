@@ -13,6 +13,11 @@ import Observation
 
 @Observable @MainActor final class StructureWorkshop {
     var editor: DocumentSession? { application?.document?.workshopDocument }
+    private(set) var retainedEditors: [DocumentSession] {
+        get { parent?.retainedWorkshopDocuments ?? [] }
+        set { parent?.retainedWorkshopDocuments = newValue }
+    }
+    var documents: [DocumentSession] { [editor].compactMap { $0 }+retainedEditors }
     var active = false
     private(set) var busy = false
     private(set) var opening: DocumentSession?
@@ -80,7 +85,7 @@ import Observation
         try await placeInDocument()
     }
 
-    func editSelected(isolated: Bool = false) {
+    func editSelected(isolated: Bool = false,expanded: Bool = false) {
         guard let parent,let editing = parent.editing,!busy,!choosing,!editing.busy,!editing.fileBusy,
               editing.preview == nil else { return }
         let request = isolated ? editing.selectionRequest : editing.regionRequest,virtual = editing.virtualStructure?.value
@@ -114,6 +119,7 @@ import Observation
                     child.showScene()
                     child.startSelecting()
                     child.frameSelection()
+                    if expanded { child.openModelStudy() }
                 }
             } catch {
                 if !(error is CancellationError) { parent.issues.report("Unable to create the structure workspace: "+error.localizedDescription) }
@@ -157,7 +163,7 @@ import Observation
                 guard child.openingFailure != nil else { throw CancellationError() }
                 throw WorldError.invalid(child.details)
             }
-            if let previous,!(await previous.confirmClose()) { throw CancellationError() }
+            if !newStructure,let previous,!(await previous.confirmClose()) { throw CancellationError() }
             guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,
                   previous?.editing === previousEditing,previous?.workspaceRevision == previousNavigation,!Task.isCancelled else { throw CancellationError() }
             child.structureProvenance = provenance
@@ -166,7 +172,10 @@ import Observation
             parent.individual.cancel()
             parent.releaseInput()
             active = true
-            await previous?.shutdown()
+            if newStructure,let previous {
+                previous.releaseInput()
+                retainedEditors.append(previous)
+            } else { await previous?.shutdown() }
         } catch {
             await child.shutdown()
             if error is CancellationError { return }
@@ -180,6 +189,15 @@ import Observation
         active = true
         editor.showScene()
         editor.focusScene?()
+    }
+
+    func resume(_ document: DocumentSession) {
+        if document === editor { resume(); return }
+        guard !busy,retainedEditors.contains(where: { $0 === document }),let parent else { return }
+        retainedEditors.removeAll { $0 === document }
+        if let current = editor { current.releaseInput(); retainedEditors.append(current) }
+        parent.workshopDocument = document
+        resume()
     }
 
     func returnToDocument() {
@@ -237,7 +255,7 @@ import Observation
         guard await editor.confirmClose(),self.editor === editor,!parent.closing,!parent.exit.busy else { return }
         returnToDocument()
         await editor.shutdown()
-        parent.workshopDocument = nil
+        parent.workshopDocument = retainedEditors.popLast()
     }
 }
 

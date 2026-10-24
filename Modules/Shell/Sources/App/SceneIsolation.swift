@@ -23,9 +23,12 @@ extension DocumentSession {
         if !showsScene { showScene() } else { focusScene?() }
     }
 
-    func isolateSelection() {
-        if isWorkshop { showScene(); frameSelection(); return }
+    func isolateSelection(expanded: Bool = false) {
+        if isWorkshop {
+            if expanded { openModelStudy() } else { showScene(); frameSelection() }
+            return
+        }
         guard canIsolateSelection else { return }
-        workshop.editSelected(isolated: true)
+        workshop.editSelected(isolated: true,expanded: expanded)
     }
 }

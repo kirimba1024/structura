@@ -21,7 +21,7 @@ import XCTest
         let editing = try XCTUnwrap(session.editing,session.details)
         let warning = try XCTUnwrap(editing.saveNotice)
         XCTAssertTrue(warning.contains("Close this world in Minecraft"),warning)
-        XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,warning)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,warning)
         XCTAssertTrue(game.process.isRunning)
         XCTAssertThrowsError(try SaveLease(document: world,isWorld: true))
         let region = world.appendingPathComponent("region/r.0.0.mca"),before = try Data(contentsOf: region)
@@ -40,11 +40,11 @@ import XCTest
         XCTAssertFalse(editing.hasUnsavedChanges,editing.statusModel.fileMessage)
         XCTAssertEqual(try AnvilReader(world: world).read(point.column)?.sections[0]?.state(1,1,1),glass)
         XCTAssertNotNil(editing.statusModel.savedMessage)
-        XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,editing.statusModel.fileMessage)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,editing.statusModel.fileMessage)
         editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: .air,id: id) }
         await editing.waitForAction()
         XCTAssertNil(editing.statusModel.savedMessage)
-        XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,editing.selectionSummary)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,editing.selectionSummary)
         await session.shutdown()
     }
 
@@ -66,7 +66,7 @@ import XCTest
         EditorCommand.save.perform(in: session); await editing.waitForAcceptedWrites()
         let notice = try XCTUnwrap(editing.saveNotice)
         XCTAssertTrue(notice.contains("world changed"),notice)
-        XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,notice)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,notice)
         XCTAssertTrue(editing.hasUnsavedChanges)
         XCTAssertTrue(editing.statusModel.canUndo)
         XCTAssertEqual(try Data(contentsOf: region),external)

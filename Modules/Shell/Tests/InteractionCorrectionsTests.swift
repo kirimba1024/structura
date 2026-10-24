@@ -113,7 +113,7 @@ import simd
         func key(_ code: UInt16,_ time: Double) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: false,keyCode: code))
         }
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1),editingText: true))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1),editingText: true))
         XCTAssertTrue(session.paintCatalogShown)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try key(ViewportKey.escape,1.1)))
         XCTAssertFalse(session.paintCatalogShown); XCTAssertEqual(editing.brushModel.pointerTool,.select)

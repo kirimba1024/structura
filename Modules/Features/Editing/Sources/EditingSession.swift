@@ -63,6 +63,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored package var previewGeneration: UInt64 = 0
     package let rotationWork = LatestTask()
     package var rotationAxes: Set<BlockAxis> = []
+    @ObservationIgnored package var rotationTarget: SelectionRequest?
+    @ObservationIgnored package var rotationRevision: UInt64?
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
@@ -345,7 +347,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func apply() {
-        guard preview != nil,!busy,!brushModel.strokeActive else { return }
+        guard canApplyPreview,!busy,!brushModel.strokeActive else { return }
         guard submitPreview(immediately: true) else { return }
         let retainedStamp = placement.stamp
         placement.stopStamping()
@@ -417,6 +419,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
     package var canApplyPreview: Bool {
         guard let preview,previewFailure == nil else { return false }
+        if let pendingNBTDraft {
+            guard let current = objectModel.drafts.current(pendingNBTDraft.target),current.id == pendingNBTDraft.id,
+                  current.text == pendingNBTDraft.text,current.inputSnapshot == pendingNBTDraft.inputSnapshot,
+                  current.propertySnapshot == pendingNBTDraft.propertySnapshot else { return false }
+        }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return true
     }

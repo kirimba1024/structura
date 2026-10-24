@@ -65,7 +65,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         case .players: session.releaseInput(); session.sheet = .players
         case .diagnostics: session.openTools(.diagnostics)
         case .studySelection:
-            if session.editing?.regionRequest != nil { session.isolateSelection() }
+            if session.editing?.regionRequest != nil { session.isolateSelection(expanded: true) }
             else if session.hasIndividualSelection { session.openIndividual() }
             else { session.openTools(.structure) }
         case .individual: session.openIndividual()
@@ -85,7 +85,7 @@ enum WorkspaceDestination {
 enum WorkspaceEditorMode { case select,paint,erase,search }
 
 extension DocumentSession {
-    var showsScene: Bool { if case .scene = destination { true } else { false } }
+    var showsScene: Bool { if case .scene = destination { !modelStudyShown } else { false } }
     var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
 
@@ -149,6 +149,11 @@ extension DocumentSession {
         guard sheet == nil,editing != nil else { return }
         if lightingShown { lightingShown = false; return }
         if palettePlacement.running { palettePlacement.cancel(); return }
+        if let context = activeDataContext,context.target != .player,let editing,
+           context.draft(in: editing)?.isDirty == true || editing.preview != nil {
+            rejectDataEditorChanges(context); return
+        }
+        if modelStudyShown,dataEditor == nil { modelStudyShown = false; showWorld(); return }
         if editing?.preview != nil || editing?.isStamping == true || editing?.brushModel.strokeActive == true || entityTransform.hasPlayerPreview {
             if cancelGhost() { return }
         }

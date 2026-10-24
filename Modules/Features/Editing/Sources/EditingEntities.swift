@@ -38,7 +38,7 @@ extension EditingSession {
             self.entityInspection = (request,revision)
             self.objectModel.inspectedDataVersion = value.dataVersion
             self.objectModel.entitySummary = request.entity.map { "Selected \(ObjectNames.label($0)) · positions use document coordinates" } ?? "\(nodes.count) root entities · positions are relative to the selection"
-            if reload { self.statusModel.fileMessage = "Entity data ready · Preview changes before Apply" }
+            if reload { self.statusModel.fileMessage = "Entity data ready · Edits preview automatically" }
         }
     }
 

@@ -206,13 +206,13 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
             guard generation == ticket,!Task.isCancelled,session.editing === editing,!session.closing,
                   session.players.chosen == player.id,session.players.text == source,session.scenePlayer.selected?.id == player.id else { return }
             session.players.text = text
-            session.recordPlayerChange(player: player,before: source,after: text,editing: editing)
+            await session.recordPlayerChange(player: player,before: source,after: text,editing: editing)
             editing.playerPreview = false
             self.player = nil; enabled = false; original = nil; self.candidate = nil
             session.showPlayer(player.replacing(updated))
             await session.waitForPlayerGeometry()
             guard generation == ticket,!Task.isCancelled,session.editing === editing,!session.closing else { return }
-            editing.statusModel.message = "Player position updated · Save player writes the profile"
+            editing.statusModel.message = session.application.automaticallySavesEdits ? (session.players.hasUnsavedChanges ? session.players.status : "Player position saved") : "Player position updated · Save player writes the profile"
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 

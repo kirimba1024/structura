@@ -23,7 +23,8 @@ struct WorkspaceView: View {
         VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
-                    WorkspaceOverlays(session: session,editing: editing)
+                    if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
+                    else { WorkspaceOverlays(session: session,editing: editing) }
                     switch session.destination {
                     case .scene: EmptyView()
                     case .map: MapWorkspace(session: session)
@@ -31,29 +32,26 @@ struct WorkspaceView: View {
                     }
                 } else {
                     ViewportHost(session: session)
-                    if session.openingStage != nil { Appearance.highlight.opacity(0.4).allowsHitTesting(false) }
-                    else { welcome }
+                    if session.editing == nil { welcome }
+                    else {
+                        Appearance.highlight.opacity(0.4).allowsHitTesting(false)
+                        OpeningProgressNotice(session: session).frame(width: 360).padding(16)
+                    }
                 }
 
             }
-            if !session.maps.shown,let editing = session.editing,session.openingStage == nil {
-                WorkspaceDock(session: session,editing: editing)
-            }
-            if session.editing == nil || session.openingStage != nil { LoadingStatusBar(session: session).frame(height: Appearance.statusHeight) }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
-            .overlay(alignment: .bottom) {
-                if let editing = session.editing,session.openingStage == nil,let message = editing.saveNotice {
-                    SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy,showsMessage: true)
-                        .padding(.horizontal,session.scenePanelWidth+8).padding(.bottom,Appearance.dockHeight+8)
-                }
-            }
             .overlay(alignment: .top) {
                 if session.editing != nil,let failure = session.openingFailure {
                     OpeningFailureNotice(session: session,failure: failure).frame(maxWidth: 480).padding(.horizontal,12).padding(.top,56)
                 }
             }
             .hoverHints()
-            .onExitCommand { session.escapeWorkspace() }
+            .onExitCommand {
+                let opening = session.workshop.opening ?? session
+                if opening.openingStage != nil { opening.cancelOpening() }
+                else { session.escapeWorkspace() }
+            }
             .sheet(item: Binding(get: { session.sheet },set: { value in
                 if session.sheet == .exit && value == nil { session.exit.continueEditing() }
                 else { session.sheet = value }
@@ -76,40 +74,7 @@ struct WorkspaceView: View {
             }
     }
 
-    var welcome: some View {
-        GeometryReader { geometry in
-            ScrollView {
-                welcomeContents.frame(maxWidth: .infinity,minHeight: geometry.size.height)
-            }
-        }
-    }
-
-    private var welcomeContents: some View {
-        VStack(alignment: .leading,spacing: 8) {
-            if let failure = session.openingFailure {
-                OpeningFailureNotice(session: session,failure: failure)
-            } else {
-                Text("Build something").font(Appearance.title)
-                HStack(spacing: Appearance.grid) {
-                    IconActionButton("plus.square",title:"New structure…",detail:"Open a separate empty structure with a build grid. No blocks are added to the source world.") { session.workshop.createEmpty() }
-                    IconActionButton("folder",title:"Browse worlds and structures…",detail:"Choose a world or structure file to open. Unsaved work is reviewed before switching documents.") { session.chooseWorld() }
-                    if session.client == nil {
-                        IconActionButton("shippingbox",title:"Choose Minecraft client…",detail:"Choose an installed Minecraft client for textures and models. This does not download files or change the world.") { session.chooseClient() }
-                    }
-                }
-                if session.client == nil {
-                    PanelNote("Choose an installed Java client for textures.")
-                }
-                ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
-                    HStack(spacing: Appearance.grid) {
-                        IconActionButton("folder",title: "Open \(world.name)",detail: "Open this recent world or structure. Unsaved work is reviewed before switching documents.") { session.chooseShortcut(world.url) }
-                        Text(world.name).lineLimit(1)
-                    }
-                }
-                PanelNote("B: Paint · ⌘Z: Undo · ⌘S: Save")
-            }
-        }.padding(12).frame(width: Appearance.panelWidth,alignment: .leading).fixedSize(horizontal: false,vertical: true).background(Appearance.paper)
-    }
+    var welcome: some View { WelcomeScreen(session: session) }
 
 }
 

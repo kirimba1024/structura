@@ -15,7 +15,7 @@ extension DocumentSession {
             let change = try await players.applySupport(action, for: id)
             guard self.editing === editing, !closing, players.scopeID == scope else { return false }
             if change.before != change.after || change.beforeValue != change.player.player {
-                recordPlayerChange(player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
+                await recordPlayerChange(player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
             }
             await updatePlayerDisplay(change.player)
             return true
@@ -79,7 +79,7 @@ extension DocumentSession {
         }
     }
 
-    func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession,title: String = "Move player",beforeValue: NBT? = nil) {
+    func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession,title: String = "Move player",beforeValue: NBT? = nil) async {
         let displayed = scenePlayer.displayed?.id == player.id
         let previous = beforeValue ?? player.player
         editing.editHistory.recordPlayer(title+" · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
@@ -96,8 +96,10 @@ extension DocumentSession {
                 throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo")
             }
             await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: displayed)
+            await saveAcceptedPlayer(player.id,in: editing)
         }
         editing.updateHistoryStatus()
+        await saveAcceptedPlayer(player.id,in: editing)
     }
 
     func updatePlayerDisplay(_ player: PlayerData, previouslyDisplayed: Bool = false) async {

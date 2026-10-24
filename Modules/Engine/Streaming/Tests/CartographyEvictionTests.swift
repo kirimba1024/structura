@@ -2,12 +2,44 @@ import Assets
 import Document
 import Foundation
 import Meshing
+import MapsCore
 import Streaming
 import TestSupport
 import WorldModel
 import XCTest
 
 final class CartographyEvictionTests: XCTestCase {
+    @MainActor func testRevisitedRawSourceRestoresSliceAfterItsDecodedCachesWereEvicted() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world,byteLimit: 0)
+        let materials = MaterialLibrary(textures: [],layers: [:])
+        let overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        let address = ColumnAddress(x: 0,z: 0)
+        _ = try await store.read(address)
+        var frames: [MapFrame] = []
+        let map = WorldMap(store: store,materials: materials,localPresentation: true) { frames.append($0) }
+        let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 15,z: 0)),projection: .north,mode: .slice,plane: 0)
+        await map.update(geometry: geometry,view: DocumentView(),revision: 1,includeMarkers: false)
+        await map.waitUntilIdle()
+        let original = try XCTUnwrap(frames.last)
+        XCTAssertTrue(original.known?.allSatisfy { $0 == 255 } == true)
+        await store.evictDecodedAndCompressedCartography()
+        _ = try await store.source(address)
+        let reads = await store.statistics()
+        await map.update(geometry: geometry,view: DocumentView(),revision: 2,includeMarkers: false)
+        await map.waitUntilIdle()
+        let revisited = try XCTUnwrap(frames.last)
+        XCTAssertEqual(revisited.revision,2)
+        XCTAssertEqual(revisited.known,original.known)
+        XCTAssertEqual(revisited.pixels,original.pixels)
+        let after = await store.statistics()
+        XCTAssertEqual(after.reads,reads.reads)
+        await map.finish()
+        await overview.stop()
+    }
+
     func testKnownSideMapColumnsRecoverAfterBothDecodedAndSourceCachesEvictThem() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
@@ -33,5 +65,12 @@ final class CartographyEvictionTests: XCTestCase {
         let unknown = await store.cartographyFingerprints([address])
         XCTAssertNil(unknown[address])
         await overview.stop()
+    }
+}
+
+private extension WorldStore {
+    func evictDecodedAndCompressedCartography() {
+        cartographySources = WorldCartographySources()
+        mapVolumes.invalidate(nil)
     }
 }

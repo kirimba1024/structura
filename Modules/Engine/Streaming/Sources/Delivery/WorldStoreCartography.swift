@@ -47,6 +47,13 @@ extension WorldStore {
         return result
     }
 
+    package func pendingCartographyColumns(_ addresses: [ColumnAddress]) -> [ColumnAddress] {
+        let fingerprints = cartographyFingerprints(addresses)
+        return addresses.filter { address in
+            cartographyKnowledge[address] != nil && fingerprints[address] == nil && cartographySources[address].map { !$0.unavailable } == true
+        }
+    }
+
     package func cartographyColumns(_ addresses: [ColumnAddress]) async throws -> [ColumnAddress: ChunkColumn] {
         var result: [ColumnAddress: ChunkColumn] = [:]
         var missing: [CartographyRequest] = []

@@ -22,7 +22,7 @@ import XCTest
         await editing.waitForAction()
         let viewport = MetalViewport(session: session)
         let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 10,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: false,keyCode: ViewportKey.escape))
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: event,editingText: true))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: event,editingText: true))
         XCTAssertNotNil(session.dataEditor)
         session.escapeWorkspace()
         XCTAssertNil(session.dataEditor)

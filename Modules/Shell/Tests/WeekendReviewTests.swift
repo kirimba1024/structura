@@ -1,0 +1,145 @@
+import Analysis
+import Assets
+import DataUI
+import Editing
+import Formats
+import Meshing
+import PixelUI
+import Rendering
+import TestSupport
+import WorldModel
+import XCTest
+import ImageIO
+@testable import Shell
+
+@MainActor final class WeekendReviewTests: XCTestCase {
+    func testHeaderUsesTheSharedStaticHeadAndPortraitUsesFullResolution() async throws {
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
+        for kind in ["pig","sheep","cow","skeleton","zombie","chicken","horse","rabbit"] {
+            let data = try SNBT.decode("{id:'minecraft:\(kind)',Pos:[0.5d,0d,0.5d],Rotation:[90f,30f],Custom:42L}")
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+            let shared = try XCTUnwrap(EntityIcons.icon(entity,models: models),kind)
+            let icon = CatalogPreview()
+            await icon.load(entity.id,kind: "entity",materials: materials,motion: false,entity: entity,iconOnly: true)
+            let image = try XCTUnwrap(icon.frames.first,kind)
+            XCTAssertEqual(icon.frames.count,1)
+            XCTAssertEqual(image.width,shared.width); XCTAssertEqual(image.height,shared.height)
+            XCTAssertEqual(image.dataProvider?.data as Data?,Data(shared.pixels))
+            let portrait = CatalogPreview()
+            await portrait.load(entity.id,kind: "entity",materials: materials,motion: false,entity: entity,side: 192)
+            let full = try XCTUnwrap(portrait.frames.first,kind)
+            XCTAssertEqual(full.width,192); XCTAssertEqual(full.height,192)
+            XCTAssertEqual(entity.data,data)
+            if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                let output = URL(fileURLWithPath: directory).appendingPathComponent("portrait-"+kind+".png")
+                let destination = try XCTUnwrap(CGImageDestinationCreateWithURL(output as CFURL,"public.png" as CFString,1,nil))
+                CGImageDestinationAddImage(destination,full,nil)
+                XCTAssertTrue(CGImageDestinationFinalize(destination))
+            }
+        }
+    }
+
+    func testStaleNBTPreviewCannotBeAppliedAndRejectRestoresAcceptedValues() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let baseline = editing.objectModel.objectNBT
+        editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(baseline),with: .long(123)))
+        editing.proposeNBT(); await editing.waitForDataChange()
+        XCTAssertTrue(editing.canApplyPreview)
+        editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(baseline),with: .long(456)))
+        XCTAssertFalse(editing.canApplyPreview)
+        EditorCommand.apply.perform(in: session); await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        session.escapeWorkspace(); await session.waitForDataAcceptance()
+        XCTAssertNil(editing.preview)
+        XCTAssertEqual(editing.objectModel.objectNBT,baseline)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        session.escapeWorkspace()
+        XCTAssertNil(session.dataEditor)
+        session.escapeWorkspace()
+        XCTAssertFalse(session.hasSelection)
+        await session.shutdown()
+    }
+
+    func testNewStructureCanReturnToWelcomeAndResumeTheSameBufferWithoutAWorld() async throws {
+        let root = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: [])
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("Untitled.nbt")
+        try await root.workshop.create(value,to: file,newStructure: true)
+        let child = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(child.editing)
+        XCTAssertNil(root.editing)
+        child.showWorld()
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertTrue(root.workshop.documents.contains { $0 === child })
+        root.workshop.resume(child)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        XCTAssertTrue(child.editing === editing)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        await root.shutdown()
+    }
+
+    func testExpandedPreviewUsesAnIndependentBufferAndKeepsItOnReturn() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session,source = try XCTUnwrap(root.editing),bytes = try Data(contentsOf: fixture.file)
+        source.select(.init(.zero,.init(x: 1,y: 0,z: 0)))
+        root.isolateSelection(expanded: true); await root.workshop.waitUntilReady()
+        let child = try XCTUnwrap(root.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        XCTAssertTrue(child.modelStudyShown)
+        XCTAssertFalse(copy.document === source.document)
+        XCTAssertTrue(copy.isNewStructure)
+        child.closeModelStudy()
+        XCTAssertTrue(child.showsScene)
+        child.openModelStudy()
+        child.escapeWorkspace()
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertTrue(root.workshop.editor === child)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        XCTAssertTrue(source.statusModel.history.entries.isEmpty)
+        await root.shutdown()
+    }
+
+    func testBlockMoveKeepsRotationControlsWhilePreviewSupportRefreshes() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
+        await editing.waitForSelection(); await editing.rotationWork.wait()
+        let axes = editing.rotationAxes
+        XCTAssertFalse(axes.isEmpty)
+        editing.blockTransform.move(.init(x: 3,y: 0,z: 1),in: editing)
+        await editing.blockTransform.waitUntilIdle(); await editing.rotationWork.wait()
+        XCTAssertEqual(editing.rotationAxes,axes)
+        editing.updatePreviewGeometry()
+        XCTAssertEqual(editing.rotationAxes,axes,"The rotation panel must stay visible while the same object's preview is rebuilt")
+        await editing.rotationWork.wait()
+        editing.clear()
+        XCTAssertTrue(editing.rotationAxes.isEmpty)
+        await fixture.session.shutdown()
+    }
+
+    func testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose() {
+        let playback = ModelPlayback()
+        playback.select(.hurt,at: 10)
+        XCTAssertEqual(playback.hurtProgress(at: 10.25),0.5)
+        playback.toggle(at: 10.25)
+        XCTAssertEqual(playback.hurtProgress(at: 20),0.5)
+        playback.seek(0.4,at: 20)
+        XCTAssertEqual(playback.hurtProgress(at: 30),0.8)
+        playback.toggle(at: 30)
+        XCTAssertEqual(playback.hurtProgress(at: 31),1)
+        playback.toggle(at: 31)
+        XCTAssertEqual(playback.hurtProgress(at: 31.25),0.5)
+        playback.select(.still,at: 40)
+        XCTAssertNil(playback.hurtProgress(at: 50))
+        XCTAssertEqual(playback.time(at: 50),0)
+        XCTAssertEqual(ModelReaction(progress: nil),ModelReaction(progress: 0))
+        XCTAssertEqual(ModelReaction(progress: 0),ModelReaction(progress: 1))
+        XCTAssertGreaterThan(ModelReaction(progress: 0.4).angle,0)
+        XCTAssertGreaterThan(ModelReaction(progress: 0.4).flash,0)
+        XCTAssertEqual(ModelReaction(progress: .nan),ModelReaction(progress: nil))
+    }
+}

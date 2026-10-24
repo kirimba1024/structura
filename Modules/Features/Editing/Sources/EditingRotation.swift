@@ -5,12 +5,13 @@ import Foundation
 extension EditingSession {
     package func updateRotationAxes() {
         rotationWork.cancel()
-        rotationAxes = []
         let clipboard = preview?.placement?.clipboard
         guard !retired,!isStamping,selectedEntity == nil || clipboard?.isEntityOnly == false,virtualStructure == nil || clipboard != nil,
-              preview == nil || preview?.isPlacement == true else { return }
+              preview == nil || preview?.isPlacement == true else { rotationAxes = []; rotationTarget = nil; rotationRevision = nil; return }
         let request = selectionRequest
-        guard clipboard != nil || request != nil else { return }
+        guard clipboard != nil || request != nil else { rotationAxes = []; rotationTarget = nil; rotationRevision = nil; return }
+        if rotationTarget != request || rotationRevision != documentRevision { rotationAxes = [] }
+        rotationTarget = request; rotationRevision = documentRevision
         let document = document,allowed = allowedStates
         rotationWork.start { [self] ticket in
             do {
@@ -30,7 +31,7 @@ extension EditingSession {
                 rotationAxes = axes
             } catch is CancellationError {}
             catch {
-                if rotationWork.accepts(ticket) { statusModel.message = "Rotation unavailable: "+error.localizedDescription }
+                if rotationWork.accepts(ticket) { rotationAxes = []; statusModel.message = "Rotation unavailable: "+error.localizedDescription }
             }
         }
     }

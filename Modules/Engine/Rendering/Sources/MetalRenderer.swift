@@ -76,7 +76,8 @@ package struct ModelFrame: @unchecked Sendable {
     package var animatedTextures = true
     package var animatedEntities: Bool
     package var time: Double? = nil
-    package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, eye: SIMD3<Float>, center: SIMD3<Float>, aspect: Float, animatedTextures: Bool = true,animatedEntities: Bool? = nil, time: Double? = nil) {
+    package var hurtProgress: Float? = nil
+    package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, eye: SIMD3<Float>, center: SIMD3<Float>, aspect: Float, animatedTextures: Bool = true,animatedEntities: Bool? = nil, time: Double? = nil,hurtProgress: Float? = nil) {
         self.texture = texture
         self.drawable = drawable
         self.eye = eye
@@ -85,6 +86,7 @@ package struct ModelFrame: @unchecked Sendable {
         self.animatedTextures = animatedTextures
         self.animatedEntities = animatedEntities ?? animatedTextures
         self.time = time
+        self.hurtProgress = hurtProgress
     }
 }
 
@@ -101,6 +103,8 @@ package struct CameraFrame {
     var isolationUpper: SIMD4<Float> = .zero
     var viewport: SIMD4<Float> = .zero
     var previewRotation = SIMD4<Float>(0,0,1,0)
+    var modelReaction = SIMD4<Float>.zero
+    var modelPivot = SIMD4<Float>.zero
 
     package init(right: SIMD4<Float>,up: SIMD4<Float>,forward: SIMD4<Float>,projection: SIMD4<Float>,clip: SIMD4<Float> = .zero,
                  clip2: SIMD4<Float> = .zero,fog: SIMD4<Float> = .zero,atmosphere: SIMD4<Float> = .zero,
@@ -459,6 +463,9 @@ package actor MetalRenderer: TerrainDestination {
         let phase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
         let animationFlags = frame.animatedEntities && modelMotions != nil ? Float(UInt32(RenderEntityAnimation) | phase<<8) : 0
         var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,animationFlags),clip: .zero)
+        let reaction = ModelReaction(progress: frame.hurtProgress)
+        camera.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
+        camera.modelPivot = SIMD4(frame.center,0)
         var origin = SIMD4(-frame.eye,0)
         encoder.setCullMode(.none)
         encoder.setFrontFacing(.counterClockwise)

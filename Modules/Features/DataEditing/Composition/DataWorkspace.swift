@@ -99,6 +99,23 @@ extension DocumentSession {
         else { editing.proposeNBT(remove: true) }
     }
 
+    func rejectDataEditorChanges(_ context: DataEditorContext) {
+        guard dataAcceptanceID == nil,activeDataContext?.id == context.id,context.target != .player,let editing,!editing.retired else { return }
+        let ticket = UUID()
+        dataAcceptanceID = ticket
+        dataAcceptanceTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if dataAcceptanceID == ticket { dataAcceptanceID = nil; dataAcceptanceTask = nil } }
+            editing.cancel()
+            await editing.waitForDataChange()
+            guard !Task.isCancelled,self.editing === editing,activeDataContext?.id == context.id,!closing,!editing.busy else { return }
+            if let draft = context.draft(in: editing) { _ = editing.objectModel.drafts.discard(draft) }
+            if context.target == .entities { editing.inspectEntities(reload: true) }
+            else { editing.inspectBlock(reload: true) }
+            await editing.waitForDataChange()
+        }
+    }
+
     func closeDataEditor() {
         guard canNavigateWorkspace else { return }
         if editing?.busy == true { editing?.cancel() }
@@ -117,6 +134,7 @@ struct DataWorkspace: View {
     private var tab: Binding<DataEditorTab> { sharedTab ?? $localTab }
     @State private var sections = NBTSectionSession()
     @State private var section = ""
+    private struct PreviewRequest: Equatable { let revision: UInt64; let ready: Bool }
     @State private var inventoryKey = InventoryTab.inventory
     @State private var expanded = false
     @State private var headerHeight: CGFloat = 88
@@ -151,8 +169,21 @@ struct DataWorkspace: View {
                         .padding(12)
                 }
             }
-        }.task(id: text.wrappedValue) {
-            await sections.refresh(text.wrappedValue, entities: context.target == .entities, worker: context.target == .player ? players.worker : editing.files)
+        }.task(id: PreviewRequest(revision: editing.objectModel.drafts.revision,ready: !busy)) {
+            let requested = text.wrappedValue
+            if context.target == .player {
+                await sections.refresh(requested,entities: false,worker: players.worker)
+                return
+            }
+            guard session.activeDataContext?.id == context.id,!busy else { return }
+            if editing.preview != nil,editing.canApplyPreview { return }
+            if editing.preview != nil { editing.cancel() }
+            guard context.draft(in: editing)?.isDirty == true else { return }
+            do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+            guard !Task.isCancelled,session.activeDataContext?.id == context.id,!busy,text.wrappedValue == requested else { return }
+            preview()
+            await editing.previewWork.wait()
+            guard !Task.isCancelled,text.wrappedValue == requested else { return }
         }
         .onChange(of: editing.documentRevision) { _, _ in refreshAcceptedValues() }
         .onChange(of: editing.busy) { _, _ in refreshAcceptedValues() }
@@ -190,9 +221,9 @@ struct DataWorkspace: View {
                 case .fields:
                     NBTTreePanel(
                         text: text, expanded: true, fillsSpace: true, showsHeader: false, focusPath: context.focusPath, player: context.target == .player,
-                        paths: sections.sections.first { $0.id == section }?.paths, worker: context.target == .player ? players.worker : editing.files
+                        paths: nil, worker: context.target == .player ? players.worker : editing.files
                     )
-                    .id(section).frame(height: maximumHeight)
+                    .frame(height: maximumHeight)
                 case .inventory:
                     ContentSizedScrollView(maximumHeight: maximumHeight) {
                         inventoryContent
@@ -201,7 +232,7 @@ struct DataWorkspace: View {
                     TextEditor(text: text).font(.system(size: 14, design: .monospaced)).frame(height: maximumHeight)
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil, alignment: .topLeading)
-                .disabled(busy || editing.preview != nil)
+                .disabled(busy)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             actions.padding(8).frame(height: 44)
             feedbackView.padding(.horizontal,8).frame(height: 20,alignment: .topLeading)
@@ -212,7 +243,7 @@ struct DataWorkspace: View {
         VStack(spacing: 0) {
             HStack(alignment: .top,spacing: 0) {
                 if !embedded || session.toolWorkspace != .individual {
-                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session))
+                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: context.target == .entities ? editing.selectedEntity?.referenceIdentifier : editing.selectionModel.selectionState?.name,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
                 }
                 if !embedded {
                     VStack(spacing: 4) {
@@ -246,7 +277,7 @@ struct DataWorkspace: View {
                         let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
                     {
                         IconActionButton("tshirt",title: "Equipment",detail: "Open this profile's armor and held item fields. Changes stay in this profile until Save player.") {
-                            section = equipment.id; tab.wrappedValue = .fields
+                            session.openPlayerDataEditor(focusPath: [.key("equipment")],tab: .fields)
                         }.frame(width: Appearance.controlHeight)
                     }
                     Spacer(minLength: 0)
@@ -263,7 +294,7 @@ struct DataWorkspace: View {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
                     worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
-                    acceptance: "Apply changes accepts these items. Save writes the document.", properties: propertyInput)
+                    acceptance: "Apply accepts and saves these items. A virtual structure keeps its own buffer until its first Save.", properties: propertyInput)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -277,16 +308,15 @@ struct DataWorkspace: View {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
             } else {
-                let previewing = editing.preview != nil
-                IconActionButton("checkmark",hint: EditorCommand.apply.hint(in: session),
-                                 selected: previewing,disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.apply.disabledReason(in: session)) { EditorCommand.apply.perform(in: session) }.frame(width: Appearance.controlHeight)
-                IconActionButton("xmark",hint: EditorCommand.cancel.hint(in: session),
-                                 disabledReason: busy ? "Wait for the current edit or file operation to finish" : previewing ? EditorCommand.cancel.disabledReason(in: session) : "No preview to cancel") { EditorCommand.cancel.perform(in: session) }.frame(width: Appearance.controlHeight)
-                IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: previewing ? "Apply or cancel the current preview first" : inputUnavailable) { preview() }.frame(width: Appearance.controlHeight)
-                IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : previewing ? "Apply or cancel the current preview first" : nil) { reload() }.frame(width: Appearance.controlHeight)
-                IconActionButton("trash",title: context.target == .entities ? "Preview removing entities" : "Preview removing block data",
-                                 detail: (context.target == .entities ? "Remove the entities in this data editor. Terrain blocks stay unchanged." : "Remove this block's stored NBT data. The block and its state stay unchanged.")+" Apply accepts the preview; Cancel discards it. Undo restores accepted data.",
-                                 disabledReason: previewing ? "Apply or cancel the current preview first" : inputUnavailable) { session.previewDataRemoval(context) }.frame(width: Appearance.controlHeight)
+                let ready = editing.canApplyPreview
+                IconActionButton("checkmark",title: "Apply and save",detail: "Accept the displayed data change as one undoable edit and write it to the document. Virtual structures stay in their own buffer until their first Save.",
+                    selected: ready,disabledReason: busy ? "Wait for the current operation to finish" : !ready ? "Edit the fields and wait for a valid preview" : EditorCommand.apply.disabledReason(in: session)) {
+                    EditorCommand.apply.perform(in: session)
+                }
+                IconActionButton("xmark",title: "Reject changes · Esc",detail: "Discard pending fields and preview, restoring this object's accepted values.",
+                    disabledReason: session.dataAcceptanceID != nil || editing.fileBusy && !editing.canCancel ? "Wait for the current operation to finish" : nil) {
+                    session.rejectDataEditorChanges(context)
+                }
             }
             Spacer(minLength: 0)
         }.font(Appearance.note)

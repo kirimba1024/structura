@@ -10,7 +10,7 @@ struct ApplyModeToggle: View {
                 .frame(maxWidth: .infinity)
         }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.applyImmediately)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
             .disabled(!editing.canChangeApplyMode)
-            .hoverHint(editing.brushModel.applyImmediately ? "Apply immediately · On\nBrush strokes, moves and rotations are accepted when you finish the gesture. Click to require a preview and Apply first. Each edit can be undone; Save writes the file." : "Apply immediately · Off\nEdits wait for Apply so you can inspect the preview. Click to accept edits as soon as the gesture finishes. Each edit can be undone; Save writes the file.")
+            .hoverHint(editing.brushModel.applyImmediately ? "Apply immediately · On\nFinish a stroke, move or rotation to apply and save it. Click to review a preview before applying. Undo is available. Virtual structures keep their own buffer until their first Save." : "Apply immediately · Off\nInspect the preview, then Apply to accept and save it. Click to apply and save when each gesture finishes. Undo is available. Virtual structures keep their own buffer until their first Save.")
             .accessibilityLabel("Apply immediately").accessibilityValue(editing.brushModel.applyImmediately ? "On" : "Off")
     }
 }

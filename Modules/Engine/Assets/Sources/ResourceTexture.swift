@@ -8,6 +8,8 @@ import ImageIO
 package struct ResourceTexture: Identifiable, Sendable {
     package let id: String
     package let image: CGImage
+    package let pixels: Data
+    package let png: Data
     package static let countLimit = 64
     package static let byteLimit = 32 << 20
 
@@ -32,9 +34,13 @@ package struct ResourceTexture: Identifiable, Sendable {
                 let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
             else { throw WorldError.invalid("Unable to read original texture: " + path) }
             let decodedBytes = image.bytesPerRow * image.height
-            guard decodedBytes <= byteLimit - bytes else { throw WorldError.invalid("Original textures exceed the image memory limit") }
-            bytes += decodedBytes
-            result.append(Self(id: path, image: image))
+            guard decodedBytes + data.count <= byteLimit - bytes else { throw WorldError.invalid("Original textures exceed the image memory limit") }
+            bytes += decodedBytes + data.count
+            guard let pixels = TexturePixel.rgba(image),let display = PixelImage.rgba(pixels,width: width,height: height) else {
+                throw WorldError.invalid("Unable to decode original texture: "+path)
+            }
+            try check()
+            result.append(Self(id: path,image: display,pixels: pixels,png: data))
         }
         return result
     }

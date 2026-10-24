@@ -26,11 +26,15 @@ struct WorkspaceOverlays: View {
                     WorkspaceMaps(session: session,height: geometry.size.height)
                 }.opacity(session.sidePanelsShown ? 1 : 0)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
-                WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
+                VStack(spacing: 4) {
+                    WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
+                    CameraCoordinates(session: session).frame(width: compassSize)
+                }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)
-                sceneControls.fixedSize()
+                WorkspaceToolbar(session: session,editing: editing)
                     .frame(width: max(1,geometry.size.width-session.scenePanelWidth*2-compassSize-24),alignment: .leading)
+                    .fixedSize(horizontal: false,vertical: true)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if let message = session.framingMessage {
@@ -49,17 +53,6 @@ struct WorkspaceOverlays: View {
 
     private func updateProjectionVisibility() {
         editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
-    }
-
-    private var sceneControls: some View {
-        HStack(spacing: 4) {
-            if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil {
-                let title = session.returnDocumentTitle
-                IconActionButton("arrow.uturn.backward",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
-            }
-            SceneLightingControls(session: session)
-            SceneModeControls(session: session)
-        }
     }
 
     @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
@@ -89,79 +82,6 @@ struct WorkspaceOverlays: View {
 
 }
 
-struct WorkspaceDock: View {
-    @Bindable var session: DocumentSession
-    @Bindable var editing: EditingSession
-    @State private var coordinatesShown = false
-    @State private var selectionShown = false
-
-    var body: some View {
-        GeometryReader { geometry in
-            HStack(spacing: 6) {
-                ActionBar(editing: editing,session: session,compact: true)
-                Divider().frame(height: 18)
-                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).hoverHint("Camera coordinates\nShow the camera's X, Y and Z position. Moving the camera does not move the selection.")
-                    .accessibilityLabel("Camera coordinates").hintPopover(isPresented: $coordinatesShown,arrowEdge: .top) {
-                        PositionCoordinates(position: session.camera.position).font(Appearance.note).padding(12).background(Appearance.paper)
-                    }
-                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).hoverHint("Selection details\n"+editing.selectionSummary+". Show its coordinates and the controls for the current mode.")
-                    .accessibilityLabel("Selection details").hintPopover(isPresented: $selectionShown,arrowEdge: .top) {
-                        VStack(alignment: .leading,spacing: 8) { Text(session.selectionIdentity?.help ?? "No selected object"); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
-                            .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
-                    }
-                WorkspaceDraftMenu(session: session)
-                Text(statusText).lineLimit(1).truncationMode(.tail)
-                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(statusText+"\n"+inputHint)
-                LoadingStatusBar(session: session)
-                PerformanceMonitor(session: session)
-                IssuesButton(log: session.issues) { session.sheet = .issues }
-            }.font(Appearance.note).padding(.horizontal,6).frame(width: geometry.size.width,height: Appearance.dockHeight)
-        }.frame(height: Appearance.dockHeight).background(Appearance.paper)
-            .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
-    }
-
-    var statusText: String {
-        if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
-        if let message = editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage { return message }
-        if let section = session.toolWorkspace { return section.rawValue }
-        if session.dataEditor != nil { return session.selectionIdentity?.title ?? "Data" }
-        if editing.preview != nil { return editing.previewDetail }
-        if editing.isStamping { return editing.placementName }
-        if session.selectedPointerTool == .paint {
-            return session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.rawValue
-        }
-        return editing.selectionSummary
-    }
-
-    private var inputHint: String {
-        if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }
-        if let prompt = session.palettePrompt { return prompt+" from the palette" }
-        if editing.isStamping {
-            return editing.brushModel.applyImmediately ? "Click to place a copy · ⌘Z: undo" : "Click to preview a copy · Apply to place"
-        }
-        if let preview = editing.preview {
-            if preview.isPlacement,editing.placement.followsCursor {
-                return editing.brushModel.applyImmediately ? "Click to place · Esc: cancel" : "Click to fix placement · Apply to accept"
-            }
-            return "Preview · Apply to accept · Esc: cancel"
-        }
-        switch session.selectedPointerTool ?? .select {
-        case .select: return "Edit · Click to select · Shift-click to extend"
-        case .paint:
-            let action = editing.brushAction
-            return editing.brushModel.applyImmediately ? "Click or drag to \(action) · ⌘Z: undo" : "Click or drag to preview · Apply to \(action)"
-        case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
-        }
-    }
-
-    private var hoverHint: String {
-        if let prompt = session.palettePrompt { return prompt+" from the palette" }
-        if session.cursorMode,session.selectedPointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
-            return "\(editing.brushModel.placeBlocks ? "Place" : "Replace with") \(ObjectNames.display(editing.materialModel.blockIdentifier)) · \(point.x), \(point.y), \(point.z)"
-        }
-        return session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint
-    }
-}
 
 struct SceneModeControls: View {
     @Bindable var session: DocumentSession

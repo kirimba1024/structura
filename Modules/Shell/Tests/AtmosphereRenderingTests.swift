@@ -1,5 +1,6 @@
 import Assets
 import Concurrency
+import CryptoKit
 import Diagnostics
 import Formats
 import Meshing
@@ -410,6 +411,60 @@ final class AtmosphereRenderingTests: XCTestCase {
             "renderer":try JSONSerialization.jsonObject(with: report)],options: [.prettyPrinted,.sortedKeys])
         try data.write(to: directory.appendingPathComponent("gpu.json"))
         print("RIVER_GPU "+String(decoding: try JSONSerialization.data(withJSONObject: summary(samples),options: [.sortedKeys]),as: UTF8.self))
+        await renderer.finish()
+    }
+
+    func testOptionalTerrainFeatureFrameCosts() async throws {
+        try ScenarioBenchmark.requireReleaseProfile()
+        let environment = ProcessInfo.processInfo.environment
+        guard let path = environment["STRUCTURA_ATMOSPHERE_WORLD"],let output = environment["STRUCTURA_FPS_FEATURE_OUTPUT"] else {
+            throw XCTSkip("Set a read-only world and an output directory for terrain feature measurements")
+        }
+        let width = 3024,height = 1760,inset = 640
+        let setupStarted = CACurrentMediaTime()
+        let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height)
+        let setupMilliseconds = (CACurrentMediaTime()-setupStarted)*1000
+        let preparation = try await prepareWorld(URL(fileURLWithPath: path),using: renderer,center: SIMD3(-148,100,100),radius: 512)
+        let directory = URL(fileURLWithPath: output,isDirectory: true).appendingPathComponent("\(ProcessInfo.processInfo.processIdentifier)",isDirectory: true)
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        var samples: [String:[Double]] = [:],wall: [String:[Double]] = [:],digests: [String:String] = [:]
+        let names = ["control","hidden_creatures","grid","grid_hidden_creatures"]
+        for cycle in 0..<40 {
+            for name in names {
+                let order = cycle.isMultiple(of: 2) ? [true,false] : [false,true]
+                for reference in order {
+                    var submission = frame(texture,time: 10617,position: SIMD3(-134,175,-15),direction: SIMD3(0,0.1,1))
+                    submission.view.dayTime = nil; submission.view.savedLighting = false; submission.view.animatedTextures = false
+                    submission.view.showsCreatures = !name.contains("hidden"); submission.view.surfaceGrid = name.contains("grid")
+                    submission.visibleArea = SIMD4(inset,0,width-inset*2,height)
+                    submission.referenceTerrain = reference; submission.presentationState = "Feature-"+name
+                    let key = name+(reference ? "-reference" : "-optimized"),started = CACurrentMediaTime()
+                    let gpu = try await render(submission,using: renderer)
+                    let elapsed = (CACurrentMediaTime()-started)*1000
+                    if cycle >= 8 { samples[key,default: []].append(gpu); wall[key,default: []].append(elapsed) }
+                    if cycle == 8 {
+                        let bytes = pixels(texture)
+                        digests[key] = SHA256.hash(data: Data(bytes)).map { String(format: "%02x",$0) }.joined()
+                        if !reference {
+                            let buffer = try XCTUnwrap(bytes.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
+                            try FrameCapture(buffer: buffer,width: width,height: height,stride: width*4,path: directory.appendingPathComponent(name+".png")).save()
+                        }
+                    }
+                }
+            }
+        }
+        for name in names { XCTAssertEqual(digests[name+"-reference"],digests[name+"-optimized"],name) }
+        func summary(_ source: [String:[Double]]) -> [String:[String:Any]] { source.mapValues { values in
+            let ordered = values.sorted()
+            return ["p50_ms":ordered[ordered.count/2],"p95_ms":ordered[Int(Double(ordered.count-1)*0.95)],"samples":values]
+        } }
+        let profiles = await renderer.liveMetrics()
+        let report: [String:Any] = ["scope":"Read-only R512 world; offscreen GPU completion; 32 samples after 8 warmups per path; alternating reference/optimized; no live FPS claim. The control already used compact terrain before this change.",
+            "pid":ProcessInfo.processInfo.processIdentifier,"device":texture.device.name,"resolution":[width,height],"visible_width":width-inset*2,
+            "setup_ms":setupMilliseconds,"preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),
+            "gpu":summary(samples),"draw_to_complete":summary(wall),"pixels":digests,
+            "runtime":try JSONSerialization.jsonObject(with: JSONEncoder().encode(profiles)),"memory":ProcessMemory.read()?.fields ?? [:]]
+        try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent("frames.json"))
         await renderer.finish()
     }
 

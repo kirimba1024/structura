@@ -48,7 +48,7 @@ enum EditorCommand: CaseIterable, Hashable {
         switch self {
         case .undo: "Undo · ⌘Z\nReverse the last accepted edit in this document. A completed gesture is one history step."
         case .redo: "Redo · ⇧⌘Z\nRestore the last edit you undid. Creating a new edit starts a new history branch."
-        case .apply: "Apply preview · Return\nAccept the displayed change as an undoable edit. Save writes it to the file."
+        case .apply: "Apply and save · Return\nAccept the displayed change as one undoable edit and write it to the source. Virtual structures remain in their own buffer until their first Save."
         case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
         case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
         case .delete: "Delete selection\nRemove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents."
@@ -68,7 +68,7 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func title(in session: DocumentSession) -> String {
         if self == .save,case .player = session.saveOwner { return "Save player" }
-        if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply changes" }
+        if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply and save" }
         return title(in: session.editing)
     }
 
@@ -96,7 +96,7 @@ enum EditorCommand: CaseIterable, Hashable {
             return "Save player · ⌘S\nValidate this profile's fields and inventory, accept its position preview, then write this profile. Document edits and other profiles stay separate."
         }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
-            return "Apply changes\nValidate this object's fields and inventory and accept one undoable edit in memory. Save world or Save structure writes the document."
+            return "Apply and save\nReview the automatic preview, accept it as one undoable edit and write the document. Virtual structures stay in their own buffer until their first Save."
         }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."
@@ -182,6 +182,8 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.retired { return "This document is no longer active" }
             return editing.busy ? "Wait for the current edit to finish" : nil
         }
+        if self == .cancel,let context = session.activeDataContext,context.target != .player,
+           let editing = session.editing,context.draft(in: editing)?.isDirty == true { return nil }
         if self == .delete,let tool = session.selectedPointerTool,tool != .select { return "Switch to Select to delete the selection" }
         return disabledReason(in: session.editing)
     }
@@ -195,6 +197,9 @@ enum EditorCommand: CaseIterable, Hashable {
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
             session.applyDataEditorChanges(context)
             return
+        }
+        if self == .cancel,let context = session.activeDataContext,context.target != .player {
+            session.rejectDataEditorChanges(context); return
         }
         if self == .cancel,session.cancelGhost() { return }
         if self == .apply,session.entityTransform.hasPlayerPreview {

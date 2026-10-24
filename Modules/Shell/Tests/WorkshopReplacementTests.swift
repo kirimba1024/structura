@@ -168,7 +168,7 @@ import Darwin
         await fixture.session.shutdown()
     }
 
-    func testSuccessfulReplacementConfirmsAfterPreparationAndRetiresTheOldScene() async throws {
+    func testNewVirtualStructureRetainsThePreviousDraftWithoutAClosingPrompt() async throws {
         let fixture = try WorkshopReplacementFixture()
         defer { fixture.remove() }
         try await fixture.open()
@@ -185,8 +185,16 @@ import Darwin
         XCTAssertFalse(successor === fixture.previous)
         XCTAssertNotNil(successor.editing)
         XCTAssertFalse(successor.closing)
-        XCTAssertTrue(fixture.previous.closing)
-        XCTAssertEqual(fixture.confirmations,1)
+        XCTAssertFalse(fixture.previous.closing)
+        XCTAssertEqual(fixture.confirmations,0)
+        XCTAssertTrue(fixture.session.workshop.retainedEditors.contains { $0 === fixture.previous })
+        let previousRevision = await fixture.previous.editing?.document.revision
+        fixture.session.workshop.resume(fixture.previous)
+        XCTAssertTrue(fixture.session.workshop.editor === fixture.previous)
+        XCTAssertTrue(fixture.session.workshop.retainedEditors.contains { $0 === successor })
+        let restoredRevision = await fixture.previous.editing?.document.revision
+        XCTAssertEqual(restoredRevision,previousRevision)
+        fixture.session.workshop.resume(successor)
         XCTAssertTrue(fixture.session.editing === parent)
         XCTAssertTrue(fixture.session.workshop.active)
         XCTAssertNil(fixture.session.workshop.opening)

@@ -62,7 +62,7 @@ import simd
             editing.transform(mirror: true); await editing.waitForAction(); await editing.previewWork.wait()
             let reason = try XCTUnwrap(editing.statusModel.actionError),plan = try XCTUnwrap(editing.preview?.placement)
             XCTAssertTrue(reason.hasPrefix("Mirror:"),reason)
-            XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,reason)
+            XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,reason)
             XCTAssertEqual(plan.clipboard.state(.zero),sign)
             XCTAssertEqual(plan.origin,target)
             XCTAssertTrue(EditorCommand.apply.enabled(in: session))

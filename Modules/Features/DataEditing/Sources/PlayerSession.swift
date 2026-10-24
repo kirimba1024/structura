@@ -315,7 +315,7 @@ import Combine
         return await save(chosen)
     }
 
-    private func save(_ playerID: String) async -> Bool {
+    @discardableResult package func save(_ playerID: String) async -> Bool {
         guard acceptsSaves else { return false }
         let scope = lifetime
         while let saving {

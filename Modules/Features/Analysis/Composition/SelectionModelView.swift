@@ -24,6 +24,7 @@ import SwiftUI
     private var failedRevision: Int?
     private var installed = -1
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
+    var playback: ModelPlayback?
     private var submitting = false
     var allowsRotation = true {
         didSet { toolTip = "Pinch or scroll to zoom · drag to turn · Play resumes rotation" }
@@ -83,12 +84,13 @@ import SwiftUI
             return
         }
         let size = bounds.size
-        let animatesEntity = !projections.rotationPaused && session.viewOptions.animatedTextures && !model.motions.isEmpty
-        let animation = (model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity) ? Int(time*20) : 0
+        let motionTime = playback?.time(at: time) ?? time
+        let animatesEntity = (playback.map { $0.clip == .idle } ?? (!projections.rotationPaused && session.viewOptions.animatedTextures)) && !model.motions.isEmpty
+        let animation = playback.map { ($0.revision & 1023)*1_000_000+Int(motionTime*60) % 1_000_000 } ?? ((model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity) ? Int(time*20) : 0)
         if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode { return }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: time)
+        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: motionTime,hurtProgress: playback?.hurtProgress(at: time))
         let nextDrawn = (revision,orbit,size,animation,projections.mode)
         Task {
             defer { submitting = false }
@@ -131,7 +133,8 @@ import SwiftUI
 struct SelectionModelView: NSViewRepresentable {
     let session: DocumentSession
     let projections: ProjectionSession
+    var playback: ModelPlayback? = nil
     var allowsRotation = true
     func makeNSView(context: Context) -> SelectionModelCanvas { SelectionModelCanvas(session: session,projections: projections) }
-    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { nsView.allowsRotation = allowsRotation }
+    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { nsView.allowsRotation = allowsRotation; nsView.playback = playback }
 }

@@ -25,7 +25,7 @@ import XCTest
             await editing.previewWork.wait()
             let reason = try XCTUnwrap(EditorCommand.apply.disabledReason(in: session))
             XCTAssertTrue(reason.contains(expected),reason)
-            XCTAssertEqual(WorkspaceDock(session: session,editing: editing).statusText,"Cannot apply: "+reason)
+            XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,"Cannot apply: "+reason)
             EditorCommand.apply.perform(in: session); await editing.waitForAction()
             XCTAssertNotNil(editing.preview)
             let unchanged = await editing.document.history()
@@ -34,7 +34,7 @@ import XCTest
             await editing.previewWork.wait()
             XCTAssertNil(editing.previewFailure)
             XCTAssertTrue(EditorCommand.apply.enabled(in: session))
-            XCTAssertFalse(WorkspaceDock(session: session,editing: editing).statusText.hasPrefix("Cannot apply:"))
+            XCTAssertFalse(WorkspaceToolbar(session: session,editing: editing).statusText.hasPrefix("Cannot apply:"))
         }
         EditorCommand.apply.perform(in: session); await editing.waitForAction()
         let placed = try await editing.document.column(point.column)

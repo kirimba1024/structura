@@ -3,6 +3,7 @@ import Foundation
 import Observation
 
 @Observable @MainActor final class AppSession {
+    var automaticallySavesEdits = false
     let options: LaunchOptions
     let preferences: WorkspacePreferences
     let issues: IssueLog
@@ -10,6 +11,7 @@ import Observation
     var resourcePacks: [URL]
     var chosenClient: URL?
     private let installedClient = MinecraftClient.automatic()
+    var documentSessions: [DocumentSession] { [document].compactMap { $0 }+workshop.documents }
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
     @ObservationIgnored weak var document: DocumentSession?
     @ObservationIgnored let resources = ResourceMaterials()

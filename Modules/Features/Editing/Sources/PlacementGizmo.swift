@@ -76,7 +76,7 @@ import simd
     private var changed = false
     private var origin: SIMD3<Double>?
     private var dragging: (handle: Handle,origin: SIMD3<Double>,constraint: ConstraintDrag,projection: GizmoProjection)?
-    private var pressedTurn: QuarterTurn?
+    package private(set) var pressedTurn: QuarterTurn?
     private var tracking: NSTrackingArea?
     private var target: Target?
     package private(set) var bodyBox: OutlineBox?

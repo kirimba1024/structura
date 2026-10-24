@@ -1,4 +1,6 @@
 import Editing
+import Meshing
+import WorldModel
 import DataUI
 import Assets
 import PixelUI
@@ -10,7 +12,13 @@ struct ObjectIdentityHeader: View {
     var compact = false
     var identifier: String? = nil
     var materials: MaterialLibrary? = nil
+    var entity: WorldEntity? = nil
     @State private var preview = CatalogPreview()
+
+    private var previewKey: String {
+        let appearance = entity.flatMap { value in materials?.objects.flatMap { EntityIcons.key(value,models: $0) } } ?? ""
+        return (identifier ?? "")+appearance+(materials?.fingerprint.base64EncodedString() ?? "")
+    }
 
     private var symbol: String {
         switch identity.kind {
@@ -32,10 +40,10 @@ struct ObjectIdentityHeader: View {
                 }.frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
                 Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity,alignment: .leading)
-            }.frame(height: Appearance.controlHeight).hoverHint(identity.help)
+            }.frame(height: Appearance.controlHeight).hoverHint(identity.help+(source.map { "\n"+$0 } ?? ""))
                 .accessibilityElement(children: .combine)
-                .task(id: (identifier ?? "") + (materials?.fingerprint.base64EncodedString() ?? "")) {
-                    await preview.load(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,motion: false)
+                .task(id: previewKey) {
+                    await preview.load(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,motion: false,entity: entity,iconOnly: true)
                 }
         } else {
         VStack(alignment: .leading,spacing: 2) {

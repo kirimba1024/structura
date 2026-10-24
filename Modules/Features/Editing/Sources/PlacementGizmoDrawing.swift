@@ -47,10 +47,11 @@ extension PlacementGizmo {
     private func drawQuarterTurns(_ projection: GizmoProjection) {
         for turn in quarterTurns {
             let selected = hoveredTurn == turn,color = selected ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[turn.axis.index])
-            NSColor(calibratedWhite: selected ? 0.2 : 0.08,alpha: 1).setFill()
+            let pressed = pressedTurn == turn
+            NSColor(calibratedWhite: pressed ? 0.32 : selected ? 0.2 : 0.08,alpha: 1).setFill()
             let background = NSBezierPath(rect: turn.rect.insetBy(dx: 0.5,dy: 0.5)); background.fill()
             color.setStroke(); background.lineWidth = selected ? 2 : 1; background.stroke()
-            drawLabel(turn.quarters > 0 ? "+" : "−",at: turn.point,color: color,size: 16)
+            drawLabel(turn.quarters > 0 ? "+" : "−",at: CGPoint(x: turn.point.x,y: turn.point.y-(pressed ? 1 : 0)),color: color,size: 16)
             if turn.quarters > 0 {
                 let rect = CGRect(x: turn.rect.minX-GizmoMetrics.axisLabelWidth,y: turn.rect.minY,width: GizmoMetrics.axisLabelWidth,height: turn.rect.height)
                 NSColor(calibratedWhite: 0.08,alpha: 1).setFill(); NSBezierPath(rect: rect).fill()

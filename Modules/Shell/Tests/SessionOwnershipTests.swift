@@ -1,4 +1,5 @@
 import XCTest
+import WorldModel
 @testable import Shell
 
 @MainActor final class SessionOwnershipTests: XCTestCase {
@@ -16,6 +17,25 @@ import XCTest
         XCTAssertNil(rootReference)
         XCTAssertNil(childReference)
         XCTAssertNil(application)
+    }
+
+    func testRetainedVirtualDraftsAreReleasedWithTheirOwner() async throws {
+        var owner: DocumentSession? = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        var previous: DocumentSession? = DocumentSession(options: try LaunchOptions([]),application: owner!.application)
+        owner?.workshopDocument = previous
+        weak var previousReference = previous
+        weak var ownerReference = owner
+        weak var applicationReference = owner?.application
+        previous = nil
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: [])
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("Virtual.nbt")
+        try await owner!.workshop.create(value,to: file,newStructure: true)
+        XCTAssertEqual(owner?.workshop.retainedEditors.count,1)
+        await owner?.shutdown()
+        owner = nil
+        XCTAssertNil(ownerReference)
+        XCTAssertNil(previousReference)
+        XCTAssertNil(applicationReference)
     }
 
     func testClosingWorkshopKeepsPrimaryDocumentAndApplication() async throws {

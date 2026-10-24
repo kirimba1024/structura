@@ -271,6 +271,7 @@ private struct SceneBackdropState: Equatable {
         gizmoCamera = camera
         let editing = session.editing
         let enabled = session.cursorMode && session.canManipulateScene
+        if session.cursorMode,session.showsScene,editing?.busy == true,gizmo.projection != nil { return }
         let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
         let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
         let pose = enabled ? entity.map(EntityPose.init) : nil
@@ -610,12 +611,7 @@ private struct SceneBackdropState: Equatable {
             return true
         case ViewportKey.escape:
             guard !event.isARepeat else { return true }
-            if editingText {
-                event.window?.endEditing(for: nil)
-                window?.makeFirstResponder(self)
-                session.freezePointerInput()
-                return true
-            }
+            if editingText { return false }
             if cancelTransientInteraction() { return true }
             session.escapeWorkspace()
         case ViewportKey.map:

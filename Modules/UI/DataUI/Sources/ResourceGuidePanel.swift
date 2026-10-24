@@ -50,29 +50,35 @@ package struct ResourceReference: View {
     }
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
-            HStack(spacing: 12) {
-                CatalogThumbnail(image: preview.frames.first,name: entry.name).frame(width: embedded ? 128 : 96,height: embedded ? 128 : 96).padding(4).background(Appearance.highlight)
-                if !embedded { VStack(alignment: .leading,spacing: 4) {
+            HStack(alignment: .top,spacing: 12) {
+                CatalogThumbnail(image: preview.frames.first,name: entry.name,smooth: true).frame(width: 96,height: 96)
+                if embedded {
+                    VStack(alignment: .leading,spacing: 6) {
+                        Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        if let entity { ResourceEntityFacts(entity: entity) }
+                    }.frame(maxWidth: .infinity,alignment: .leading)
+                }
+                else if !embedded { VStack(alignment: .leading,spacing: 4) {
                     Text(entry.name).font(Appearance.body)
                     Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 } }
-            }.frame(maxWidth: .infinity,alignment: embedded ? .center : .leading)
-            Group {
+            }.frame(maxWidth: .infinity,alignment: .leading)
+            if !embedded {
                 IconActionButton("square.grid.2x2",title: "Textures",detail: "Show the source textures used by this resource. Inspecting them does not change the object or resource pack.",selected: gallery,
                     disabledReason: materials == nil ? "Load a client resource library to inspect its textures." : nil) { gallery.toggle() }
                 if gallery {
                     ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
                 }
             }
-            if let entity { ResourceEntityFacts(entity: entity) }
-            ResourceGuideCard(entry: entry,recipes: recipes,drops: drops,materials: materials)
+            if !embedded,let entity { ResourceEntityFacts(entity: entity) }
+            ResourceGuideCard(entry: entry,showsSummary: !embedded,recipes: recipes,drops: drops,materials: materials)
             if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
             if !embedded { Text(entry.id).font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.secondaryInk).textSelection(.enabled)
                 .hoverHint("Resource ID\nUse this exact identifier in commands, resource packs and saved data.")
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
             .task(id: Request(id: entry.id,entity: entity,materials: materials?.fingerprint)) {
-                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: 1,entity: entity)
+                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: 1,entity: entity,side: 192)
             }
             .task(id: DetailsRequest(id: entry.id,materials: materials?.fingerprint)) {
                 if detailsFor != entry.id { recipes = []; drops = []; recipeError = ""; detailsFor = entry.id }

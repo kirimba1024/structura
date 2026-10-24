@@ -102,7 +102,7 @@ import AppKit
 
     private func file(_ menu: NSMenu) {
         add("Open…",to: menu,key: "o") { self.session.chooseWorld() }
-        add("New structure…",to: menu) { self.rootSession.workshop.createEmpty() }
+        add("New structure…",to: menu,key: "n") { self.rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save,to: menu,key: "s")

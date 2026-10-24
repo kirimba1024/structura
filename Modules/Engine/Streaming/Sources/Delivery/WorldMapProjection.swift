@@ -16,6 +16,16 @@ extension WorldMap {
             metrics.active -= 1
             if metrics.published == published { metrics.discarded += 1 }
         }
+        let points = geometry.columns
+        let prefetched: [ColumnAddress: ChunkColumn]
+        do {
+            let pending = localPresentation && geometry.mode != .surface ? await store.pendingCartographyColumns(points) : []
+            prefetched = pending.isEmpty ? [:] : try await store.cartographyColumns(pending)
+        } catch {
+            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+            return
+        }
+        guard !Task.isCancelled,ticket == self.ticket else { return }
         let records = await store.recordsCartography
         let visitedOnly = localPresentation || records
         let storeRevision = visitedOnly
@@ -68,7 +78,6 @@ extension WorldMap {
             }
             return
         }
-        let points = geometry.columns
         let addresses = Set(points)
         let created = view.created.filter { addresses.contains($0.key) }
         let fingerprints = localPresentation ? await store.cartographyFingerprints(points).merging(created.mapValues(\.fingerprint)) { _,new in new } : nil
@@ -85,7 +94,10 @@ extension WorldMap {
                 needed = plan!.neededColumns
             } else { needed = points }
             let ready = fingerprints.map { fingerprints in needed.filter { fingerprints[$0] != nil } } ?? needed
-            prepared = try await store.cartographyColumns(ready).merging(created.filter { needed.contains($0.key) }) { _,new in new }
+            let remaining = ready.filter { prefetched[$0] == nil }
+            prepared = try await store.cartographyColumns(remaining)
+                .merging(prefetched.filter { needed.contains($0.key) }) { _,new in new }
+                .merging(created.filter { needed.contains($0.key) }) { _,new in new }
         }
         catch {
             if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }

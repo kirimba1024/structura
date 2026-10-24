@@ -1,4 +1,5 @@
 import DataEditing
+import Analysis
 import Document
 import Editing
 import Maps
@@ -67,6 +68,8 @@ struct DocumentOpenFailure {
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
     private(set) var destination = WorkspaceDestination.scene(.select)
+    var modelStudyShown = false
+    let modelPlayback = ModelPlayback()
     private(set) var lastSceneTool = PointerTool.select
     private(set) var workspaceRevision: UInt64 = 0
     var details = ""
@@ -153,6 +156,7 @@ struct DocumentOpenFailure {
     var workshop: StructureWorkshop { application.workshop }
     var individual: IndividualSession { application.individual }
     var workshopDocument: DocumentSession?
+    var retainedWorkshopDocuments: [DocumentSession] = []
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private let diagnostics: PerformanceDiagnostics
@@ -161,6 +165,7 @@ struct DocumentOpenFailure {
     @ObservationIgnored private var opening: Task<Void,Never>?
     @ObservationIgnored private var retryingOpening: Task<Void,Never>?
     @ObservationIgnored private var retirement: Task<Void,Never>?
+    @ObservationIgnored var automaticSave: Task<Void,Never>?
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
@@ -269,6 +274,7 @@ struct DocumentOpenFailure {
                     },changed: { [weak self] in
                         guard let self,self.documentGeneration == ticket,!self.closing else { return }
                         self.updateMap(force: true)
+                        self.scheduleAutomaticSave()
                     })
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
                 prepared = workspace
@@ -743,6 +749,9 @@ struct DocumentOpenFailure {
         maps.shown = false
         maps.returnToScene()
         self.destination = destination
+        if case .scene(let tool) = destination,tool != .select { modelStudyShown = false }
+        if case .map = destination { modelStudyShown = false }
+        if case .tools = destination { modelStudyShown = false }
         switch destination {
         case .scene(let tool):
             lastSceneTool = tool
@@ -779,6 +788,7 @@ struct DocumentOpenFailure {
 
     func frameSelection() {
         guard let editing else { return }
+        if modelStudyShown { editing.projections.orbit = ModelOrbit(azimuth: editing.projections.isEntity ? 215 : 35); return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
         frame(box)
@@ -1011,6 +1021,7 @@ struct DocumentOpenFailure {
         if ownsSharedContext { individual.cancel(); catalog.stop() }
         if !isWorkshop { workshop.opening?.cancelOpening() }
         dialogs.cancel()
+        automaticSave?.cancel()
         releaseInput()
         opening?.cancel()
         terrainLoading?.finish(.cancelled)
@@ -1079,7 +1090,7 @@ struct DocumentOpenFailure {
         destination = .scene(.select); lastSceneTool = .select
         maps.shown = false
         stop()
-        if !isWorkshop { await workshop.editor?.shutdown(drainRendering: drainRendering) }
+        if !isWorkshop { for child in workshop.documents { await child.shutdown(drainRendering: drainRendering) } }
         await coordinator?.stop()
         await maps.stop()
         if !drainRendering { await cache?.stop() }

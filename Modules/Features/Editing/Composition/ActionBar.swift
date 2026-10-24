@@ -25,9 +25,10 @@ struct ActionBar: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                commandButton(primary)
+                let dataForm = session?.activeDataContext != nil
+                commandButton(dataForm ? .undo : primary)
                 commandButton(.redo)
-                commandButton(.apply)
+                if !dataForm { commandButton(.apply) }
                 commandButton(.save)
                 if !compact { Spacer(minLength: 0) }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
