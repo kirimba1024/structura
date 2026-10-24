@@ -224,7 +224,7 @@ import XCTest
     private func layout<V: View>(_ view: V,size: CGSize,name: String) async throws -> NSView {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
-            .buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle()).hoverHints())
+            .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle()).hoverHints())
         host.appearance = NSAppearance(named: .aqua); host.frame = NSRect(origin: .zero,size: size)
         host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(400)); host.layoutSubtreeIfNeeded()
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {

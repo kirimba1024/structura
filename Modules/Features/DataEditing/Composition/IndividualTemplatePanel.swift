@@ -59,7 +59,7 @@ struct IndividualTemplatePanel: View {
                             properties: draft.properties)
                     }
                 } else {
-                    TextEditor(text: $draft.value.text).font(.system(size: 14, design: .monospaced))
+                    TextEditor(text: $draft.value.text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance())
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(individual.busy || editing.preview != nil)

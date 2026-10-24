@@ -36,7 +36,7 @@ struct EntityCreationPanel: View {
                     IconActionButton("camera",title: "Use camera",detail: "Fill the position from the current camera. This does not add or move an object.") { position = session.camera.position }.frame(width: Appearance.controlHeight)
                 }
                 DisclosureGroup("Custom NBT…") {
-                    TextEditor(text: $creation.nbt).font(.system(size: 12,design: .monospaced)).frame(height: 160)
+                    TextEditor(text: $creation.nbt).font(.system(size: 12,design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: 160)
                         .hoverHint("Custom NBT\nOptional compound, for example {Health:20f}. Preserve custom fields and passengers with fresh entity IDs. ID and position use the fields above.")
                 }
                 IconActionButton("plus",title: editing.brushModel.applyImmediately ? "Add entity" : "Preview addition",detail: "Add this object at the specified position. Use Custom NBT for fields required by a mod. Esc or Cancel discards a preview; Undo reverses an accepted addition.") { editing.createEntity(creation,at: position) }.frame(width: Appearance.controlHeight)

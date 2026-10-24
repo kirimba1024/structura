@@ -23,8 +23,8 @@ import Observation
         clipped.maximumDistance = 4096
         clipped.entityShape = { try await shapes?.shape($0) }
         clipped.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
-        let family = maps.creatureFamily,identifier = maps.creatureIdentifier
-        clipped.entityVisible = { family.matches($0.id,value: identifier) }
+        let filter = maps.entityFilter
+        clipped.entityVisible = { filter.matches($0.id) }
         let pickingRay = clipped
         hovering.start { [weak session] ticket in
             let view = await document.snapshot()
@@ -47,7 +47,7 @@ import Observation
                 label = ObjectNames.label(entity)
             case nil: break
             }
-            guard let session,self.hovering.accepts(ticket),session.editing === editing,session.maps.shown,session.maps.mode == .isometric,
+            guard let session,self.hovering.accepts(ticket),session.editing === editing,session.maps.shown,session.maps.mode == .isometric,session.maps.entityFilter == filter,
                   await document.revision == view.revision else { return }
             if self.hoverBox != box { self.hoverBox = box }
             if self.hoverLabel != label { self.hoverLabel = label }
@@ -65,8 +65,8 @@ import Observation
         clipped.bounds = bounds; clipped.maximumDistance = 4096
         clipped.entityShape = { try await shapes.shape($0) }
         clipped.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
-        let family = maps.creatureFamily,identifier = maps.creatureIdentifier
-        clipped.entityVisible = { family.matches($0.id,value: identifier) }
+        let filter = maps.entityFilter
+        clipped.entityVisible = { filter.matches($0.id) }
         let pickingRay = clipped
         work.start { [weak session] ticket in
             let view = await document.snapshot()
@@ -86,7 +86,7 @@ import Observation
             let column = await maps.cachedColumn(point.column).map { view.column($0) } ?? view.created[point.column].map { view.column($0) }
             let revision = await document.revision
             guard let session,self.work.accepts(ticket),session.editing === editing,session.canNavigateWorkspace,
-                  session.maps.shown,session.maps.mode == .isometric,revision == view.revision,
+                  session.maps.shown,session.maps.mode == .isometric,session.maps.entityFilter == filter,revision == view.revision,
                   !editing.busy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
             if teleport {
                 if case .entity(let entity) = target { session.teleportMapEntity(MapEntity(name: "",position: point,entity: entity)) }

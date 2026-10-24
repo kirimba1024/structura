@@ -33,12 +33,16 @@ package struct InventoryGridPanel: View {
     @State private var equipmentIsSeparate = false
     @State private var itemPaths: [Int: [NBTPath.Component]] = [:]
     @State private var slotNumber = "0"
-    @State private var choosingItem: ObjectIdentifier?
-    @State private var browseAfterSelection: BrowseRequest?
-    private struct BrowseRequest {
+    private enum SlotAction { case item,quantity,details }
+    private struct SlotRequest {
         let owner: ObjectIdentifier
         let slot: Int
+        let action: SlotAction
     }
+    @State private var overlay: SlotRequest?
+    @State private var pendingOverlay: SlotRequest?
+    @State private var browser: ResourceBrowserSession?
+    @State private var quantityBaseline = "1"
     @State private var pendingIcon: CGImage?
     @State private var pendingIconID = ""
     private struct ItemIconRequest: Equatable {
@@ -59,22 +63,18 @@ package struct InventoryGridPanel: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
-            InventoryColumns {
-                slotPanel
-                itemPanel
-            }
+            slotPanel
+            if !problem.isEmpty { PanelNote(problem) }
         }.task(id: Request(text: text, editor: ObjectIdentifier(editor), key: key, path: path,
                           player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
             .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
             .onAppear { slotNumber = String(editor.selected) }
             .onChange(of: editor.selected) { _, slot in
                 slotNumber = String(slot)
-                if let request = browseAfterSelection, request.owner == ObjectIdentifier(editor), request.slot == slot { choosingItem = request.owner }
-                browseAfterSelection = nil
+                if let request = pendingOverlay,request.slot == slot { present(request) }
             }
             .onChange(of: ObjectIdentifier(editor)) { _, _ in
-                choosingItem = nil
-                browseAfterSelection = nil
+                overlay = nil; pendingOverlay = nil; browser = nil
             }
             .onDisappear { editor.cancel() }
             .onChange(of: key) { _, _ in
@@ -88,74 +88,43 @@ package struct InventoryGridPanel: View {
     }
 
     private var slotPanel: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading,spacing: 4) {
             if !playerEquipment.isEmpty {
-                Text("Equipment · Inventory slots").font(Appearance.note)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 5), spacing: 4) {
-                    ForEach(playerEquipment, id: \.rawValue) { slot in
-                        VStack(spacing: 4) {
-                            Text(slot.label).font(.system(size: 11)).lineLimit(1)
-                            slotButton(slot.rawValue)
-                        }
-                    }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 5),spacing: 4) {
+                    ForEach(playerEquipment,id: \.rawValue) { slot in slotButton(slot.rawValue) }
                 }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: entityEquipment ? 4 : 2), count: entityEquipment ? 6 : 9), spacing: 2) {
-                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } }, id: \.self) { slot in
-                    if entityEquipment {
-                        VStack(spacing: 4) {
-                            Text(EntityEquipmentSlot(rawValue: slot)?.shortLabel ?? "").font(.system(size: 11)).lineLimit(1)
-                            slotButton(slot)
-                        }
-                    } else {
-                        slotButton(slot)
-                    }
-                }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: entityEquipment ? 4 : 2),count: entityEquipment ? 6 : 9),spacing: 2) {
+                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } },id: \.self) { slot in slotButton(slot) }
             }
         }
     }
 
-    private var itemPanel: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ResourcePicker(
-                identifier: Binding(get: { editor.item }, set: { editor.item = $0 }), materials: materials, catalogFirst: true, browsing: browsingItem,
-                labelPrefix: slotName(editor.selected)
-            ).id(ObjectIdentifier(editor)).disabled(!ready)
+    private var slotDetails: some View {
+        VStack(alignment: .leading,spacing: 8) {
             HStack(spacing: 4) {
-                Text("Quantity (0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount))").font(Appearance.note)
-                TextField("", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
-                    width: 60
-                ).onSubmit { acceptInput() }.accessibilityLabel("Quantity").hoverHint("Quantity\nSet the number of items in this slot. Add or Update validates the stack in the current inventory draft.")
-
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(!ready)
-            HStack(spacing: 4) {
-                IconActionButton("checkmark",title:entries[editor.selected] == nil ? "Add item" : "Update item",detail:"Validate this stack and update the current inventory draft. The owning document or profile is written by its Save action.") { acceptInput() }
-                    .disabled(editor.busy || !ready || editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                IconActionButton("trash",title:"Remove",detail:"Remove the selected inventory stack in the current draft. Apply accepts object fields; Save writes the owning document or profile.") { update(0) }.disabled(editor.busy || !ready || entries[editor.selected] == nil && !editor.hasInputChanges)
-                PanelHelp(
-                    acceptance + " Switching sections keeps your input." + (copyItem == nil ? "" : " Edit item copy opens a separate copy in Individual."))
-            }.buttonStyle(PixelButtonStyle(expands: true))
-            if !note.isEmpty { PanelNote(note).frame(maxWidth: .infinity, alignment: .leading) }
-            if let properties, let path = itemPaths[editor.selected] {
-                DisclosureGroup("Item properties") {
-                    NBTPropertiesPanel(text: $text, input: properties, dataVersion: dataVersion, focusPath: path).frame(minHeight: 180, maxHeight: 360)
-                }
-            }
-            DisclosureGroup("More item options") {
+                ResourcePicker(identifier: Binding(get: { editor.item },set: { editor.item = $0 }),materials: materials)
+                IconActionButton("checkmark",title: "Update item",detail: "Validate the item ID and quantity in this inventory draft.") { acceptInput() }.disabled(editor.busy || editor.item.isEmpty)
+                IconActionButton("trash",title: "Remove item",detail: "Remove this stack from the inventory draft. Apply accepts the object changes.") { update(0); overlay = nil }.disabled(editor.busy || entries[editor.selected] == nil && !editor.hasInputChanges)
                 if copyItem != nil {
-                    IconActionButton("square.and.pencil",title:"Edit item copy",detail:"Open an independent copy of this inventory stack in Individual. The original slot stays unchanged.") { copySelectedItem() }.disabled(editor.busy || !ready || entries[editor.selected] == nil)
-                }
-                if !entityEquipment { otherSlot }
-                if let path = itemPaths[editor.selected] {
-                    NBTTreePanel(text: $text, expanded: true, paths: [path], worker: Self.worker).id(path)
+                    IconActionButton("square.and.pencil",title: "Edit item copy",detail: "Open an independent copy in Individual. The original slot stays unchanged.") { copySelectedItem(); overlay = nil }.disabled(editor.busy || entries[editor.selected] == nil)
                 }
             }
-        }
+            if !entityEquipment { otherSlot }
+            if let properties,let path = itemPaths[editor.selected] {
+                NBTPropertiesPanel(text: $text,input: properties,dataVersion: dataVersion,focusPath: path).frame(minHeight: 120,maxHeight: 280)
+            }
+            if let path = itemPaths[editor.selected] {
+                DisclosureGroup("NBT") {
+                    NBTTreePanel(text: $text,expanded: true,paths: [path],worker: Self.worker).id(path)
+                }
+            }
+            if !note.isEmpty { PanelNote(note) }
+        }.padding(8).frame(width: 320).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
 
     private var otherSlot: some View {
             HStack(spacing: 4) {
-            Text("Other slot").font(Appearance.note)
                 TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
                 IconActionButton("scope",title:"Select slot",detail:"Select the entered slot number. Pending input remains with its current slot until validated.") { selectSlotNumber() }.disabled(editor.busy || !ready)
             }
@@ -173,51 +142,90 @@ package struct InventoryGridPanel: View {
     private func slotHelp(_ slot: Int) -> String {
         let id = shownItem(slot)
         let name = id.map { $0.hasPrefix("minecraft:") ? ObjectNames.display($0) : $0 } ?? "Empty"
-        return slotName(slot) + ": " + name + (slot == editor.selected && editor.hasInputChanges ? " · Pending changes" : "")
+        let title = slotName(slot)+": "+name+(slot == editor.selected && editor.hasInputChanges ? " · Pending changes" : "")
+        return [title,"Click to choose an item. Click its number to change quantity; right-click for item data and removal.",slot == editor.selected ? note : ""].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     private var pendingAmount: Int? { Int(editor.countText.trimmingCharacters(in: .whitespacesAndNewlines)) }
-    private var browsingItem: Binding<Bool> {
-        let owner = ObjectIdentifier(editor)
-        return Binding(get: { choosingItem == owner }, set: { choosingItem = $0 ? owner : nil })
-    }
-
     private func shownItem(_ slot: Int) -> String? {
         if slot == editor.selected, editor.hasInputChanges {
-            guard !editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, pendingAmount != 0 else { return nil }
+            guard !editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, pendingAmount != 0 || overlay?.action == .quantity && overlay?.slot == slot else { return nil }
             return ResourceIdentifier(editor.item).identifier
         }
         return entries[slot]?["id"]?.text
     }
 
     private func slotButton(_ slot: Int) -> some View {
-        Button {
-            guard ready else { return }
-            select(slot, browse: entries[slot] == nil)
-        } label: {
-            ZStack(alignment: .bottomTrailing) {
-                if let name = shownItem(slot) {
-                    if let icon = icons[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
-                        Image(decorative: icon, scale: 1).resizable().interpolation(.none).scaledToFit().padding(2)
+        ZStack(alignment: .bottomTrailing) {
+            Button { select(slot,action: .item) } label: {
+                Group {
+                    if let name = shownItem(slot) {
+                        if let icon = icons[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
+                            Image(decorative: icon,scale: 1).resizable().interpolation(.none).scaledToFit().padding(2)
+                        } else {
+                            Image(systemName: "shippingbox").font(.system(size: 16)).foregroundStyle(Appearance.secondaryInk)
+                        }
                     } else {
-                        Text(String(ObjectNames.display(name).prefix(2))).font(Appearance.note).frame(
-                            maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                        Text("+").font(.system(size: 11)).foregroundStyle(Appearance.secondaryInk)
                     }
-                    let amount = slot == editor.selected && editor.hasInputChanges ? pendingAmount : ItemStackSchema.countTag(in: entries[slot])?.integer
-                    Text(amount.map(String.init) ?? "?").font(.system(size: 10, weight: .bold, design: .monospaced)).padding(1).background(
-                        Appearance.paper.opacity(0.85))
-                } else {
-                    Text(entityEquipment || playerEquipment.contains { $0.rawValue == slot } ? "Empty" : "+").font(.system(size: 11)).foregroundStyle(
-                        Appearance.secondaryInk
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                }.frame(height: 30).frame(maxWidth: .infinity).background(Appearance.input)
+                    .border(editor.selected == slot ? Appearance.accent : Appearance.muted,width: editor.selected == slot ? 2 : 1).contentShape(Rectangle())
+            }.buttonStyle(.plain).hoverHint(slotHelp(slot)).accessibilityLabel(slotHelp(slot))
+            if shownItem(slot) != nil {
+                let amount = slot == editor.selected && editor.hasInputChanges ? pendingAmount : ItemStackSchema.countTag(in: entries[slot])?.integer
+                InventoryStackCount(value: Binding(get: { slot == editor.selected ? editor.countText : amount.map(String.init) ?? "?" },set: { value in
+                    guard overlay?.owner == ObjectIdentifier(editor),overlay?.slot == slot,editor.selected == slot else { return }
+                    editor.countText = value
+                }),editing: overlay?.owner == ObjectIdentifier(editor) && overlay?.slot == slot && overlay?.action == .quantity,
+                    begin: { select(slot,action: .quantity) },accept: { dismissOverlay(acceptQuantity: true) },cancel: {
+                        if overlay?.owner == ObjectIdentifier(editor),editor.selected == slot { editor.countText = quantityBaseline }
+                        dismissOverlay(acceptQuantity: false)
+                    }).padding(1)
+                    .hoverHint("Change quantity · "+slotName(slot)+"\n0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount). Enter or click outside to accept; Esc cancels.")
+                    .accessibilityLabel("Change quantity · "+slotName(slot))
+            }
+        }.overlay(alignment: .topLeading) {
+            if slot == editor.selected,editor.hasInputChanges {
+                Image(systemName: editor.message.isEmpty ? "circle.fill" : "exclamationmark.triangle.fill").font(.system(size: 7)).foregroundStyle(Appearance.accent).padding(2).allowsHitTesting(false)
+            }
+        }.contextMenu {
+            Button("Choose item…") { select(slot,action: .item) }
+            if shownItem(slot) != nil { Button("Change quantity…") { select(slot,action: .quantity) } }
+            Button("Item data…") { select(slot,action: .details) }
+        }.hintPopover(isPresented: overlayShown(for: slot),arrowEdge: .leading) {
+            if let request = overlay {
+                switch request.action {
+                case .item:
+                    if let browser {
+                        ResourceBrowser(browser: browser,selected: ResourceIdentifier(editor.item).identifier) { entry in
+                            guard request.owner == ObjectIdentifier(editor),editor.selected == slot else { return }
+                            editor.item = entry.id
+                            if pendingAmount == 0 { editor.countText = "1" }
+                            acceptInput(); dismissOverlay(acceptQuantity: false)
+                        }
+                    }
+                case .quantity: EmptyView()
+                case .details: slotDetails
                 }
-            }.frame(height: 30).frame(maxWidth: .infinity).background(Appearance.input)
-                .border(editor.selected == slot ? Appearance.accent : Appearance.muted, width: editor.selected == slot ? 2 : 1).contentShape(Rectangle())
-                .overlay(alignment: .topLeading) {
-                    if slot == editor.selected, editor.hasInputChanges { Text("•").foregroundStyle(Appearance.accent).font(.system(size: 10)).padding(1) }
-                }
-        }.buttonStyle(.plain).hoverHint(slotHelp(slot)).accessibilityLabel(slotHelp(slot)).disabled(editor.busy || !ready)
+            }
+        }.disabled(editor.busy || !ready)
+    }
+
+    private func overlayShown(for slot: Int) -> Binding<Bool> {
+        Binding(get: { overlay?.owner == ObjectIdentifier(editor) && overlay?.slot == slot && overlay?.action != .quantity },set: { if !$0 { dismissOverlay(acceptQuantity: true) } })
+    }
+
+    private func present(_ request: SlotRequest) {
+        guard request.owner == ObjectIdentifier(editor),editor.selected == request.slot,!editor.busy else { pendingOverlay = nil; return }
+        if request.action == .item { browser = ResourceBrowserSession(materials: materials,kind: "item") }
+        if request.action == .quantity { quantityBaseline = editor.countText }
+        overlay = request; pendingOverlay = nil
+    }
+
+    private func dismissOverlay(acceptQuantity: Bool) {
+        let request = overlay
+        overlay = nil; browser = nil
+        if acceptQuantity,request?.action == .quantity,request?.owner == ObjectIdentifier(editor),request?.slot == editor.selected { acceptInput() }
     }
 
     private func update(_ amount: Int) {
@@ -233,17 +241,13 @@ package struct InventoryGridPanel: View {
         select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
-    private func select(_ slot: Int?, browse: Bool = false) {
-        let owner = ObjectIdentifier(editor)
-        browseAfterSelection = browse ? slot.map { BrowseRequest(owner: owner, slot: $0) } : nil
+    private func select(_ slot: Int?,action: SlotAction? = nil) {
+        if overlay?.action == .quantity { overlay = nil }
+        let request = slot.flatMap { slot in action.map { SlotRequest(owner: ObjectIdentifier(editor),slot: slot,action: $0) } }
+        pendingOverlay = request
         acceptingProperties {
-            editor.select(
-                slot, entries: entries, source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, current: { text },
-                accept: { text = $0 })
-            if editor.selected == slot {
-                if browse { choosingItem = owner }
-                browseAfterSelection = nil
-            }
+            editor.select(slot,entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+            if let request,editor.selected == slot { present(request) }
         }
     }
 
@@ -270,7 +274,7 @@ package struct InventoryGridPanel: View {
                 try await properties.acceptAll(current: { text }, accept: { text = $0 })
                 action()
             } catch {
-                browseAfterSelection = nil
+                pendingOverlay = nil
                 problem = error.localizedDescription
             }
         }
@@ -353,29 +357,29 @@ package struct InventoryGridPanel: View {
     }
 }
 
-private struct InventoryColumns: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let proposed = proposal.width ?? Appearance.panelWidth - 16
-        let width = proposed.isFinite ? max(0, proposed) : Appearance.panelWidth - 16
-        return CGSize(width: width, height: frames(width: width, subviews: subviews).map(\.maxY).max() ?? 0)
+package struct InventoryStackCount: View {
+    @Binding package var value: String
+    package let editing: Bool
+    package let begin: () -> Void
+    package let accept: () -> Void
+    package let cancel: () -> Void
+    @FocusState private var focused: Bool
+
+    package var body: some View {
+        Group {
+            if editing {
+                TextField("",text: $value).textFieldStyle(.plain).lineLimit(1).fixedSize(horizontal: false,vertical: true)
+                    .frame(width: 28,height: 16).focused($focused).onSubmit(accept)
+                    .onAppear { focused = true }.onChange(of: focused) { _,value in if !value && editing { accept() } }
+                    .onExitCommand(perform: cancel)
+            } else {
+                Button(action: begin) { Text(Int(value).map(String.init) ?? "?").frame(minWidth: 16,minHeight: 16).contentShape(Rectangle()) }.buttonStyle(.plain)
+            }
+        }.font(.system(size: 10,weight: .bold,design: .monospaced)).foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.9),radius: 0,x: 1,y: 1)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, frame) in zip(subviews, frames(width: bounds.width, subviews: subviews)) {
-            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
-        guard subviews.count == 2 else { return [] }
-        let wide = width >= Appearance.panelWidth - 16 + 12 + 280
-        let gridWidth = wide ? Appearance.panelWidth - 16 : width
-        let itemWidth = wide ? width - gridWidth - 12 : width
-        let gridSize = subviews[0].sizeThatFits(ProposedViewSize(width: gridWidth, height: nil))
-        let itemSize = subviews[1].sizeThatFits(ProposedViewSize(width: itemWidth, height: nil))
-        return [
-            CGRect(origin: .zero, size: CGSize(width: gridWidth, height: gridSize.height)),
-            CGRect(origin: CGPoint(x: wide ? gridWidth + 12 : 0, y: wide ? 0 : gridSize.height + 8), size: CGSize(width: itemWidth, height: itemSize.height)),
-        ]
+    package init(value: Binding<String>,editing: Bool,begin: @escaping () -> Void,accept: @escaping () -> Void,cancel: @escaping () -> Void) {
+        self._value = value; self.editing = editing; self.begin = begin; self.accept = accept; self.cancel = cancel
     }
 }

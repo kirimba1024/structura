@@ -40,7 +40,7 @@ package struct ResourceBrowser: View {
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
+                Toggle("3D previews",isOn: $models).toggleStyle(PixelToggleStyle()).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
             }.font(Appearance.note).frame(height: 20)
             ScrollView(.horizontal) {

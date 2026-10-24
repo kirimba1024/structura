@@ -63,7 +63,7 @@ struct EntityTransformPanel: View {
                     }.buttonStyle(PixelButtonStyle())
                 }
                 if !compact,transform.attachment(in: session) == nil { HStack {
-                    Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
+                    Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(PixelToggleStyle())
                         .hoverHint("Place the object's feet at the center of a block in X/Z, keeping its height. Rotate in 15° steps; hold Shift for 5°.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)

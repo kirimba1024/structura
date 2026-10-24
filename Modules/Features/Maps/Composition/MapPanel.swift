@@ -32,13 +32,12 @@ struct MapWorkspace: View {
     var body: some View {
         VStack(spacing: 0) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { modes; Spacer(minLength: 4); navigation }
+                HStack(spacing: 8) { modes; MapEntityFilterPanel(session: session); Spacer(minLength: 4); navigation }
                 VStack(spacing: 4) {
                     HStack { modes; Spacer(minLength: 0) }
-                    HStack { Spacer(minLength: 0); navigation }
+                    HStack { MapEntityFilterPanel(session: session); Spacer(minLength: 0); navigation }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8)
-            MapEntityFilterPanel(session: session)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { planeControls; Spacer(minLength: 0); displayControls }
                     .fixedSize(horizontal: true,vertical: false)
@@ -46,7 +45,7 @@ struct MapWorkspace: View {
                     HStack(spacing: 8) { planeControls; Spacer(minLength: 0) }
                     HStack(spacing: 8) { Spacer(minLength: 0); displayControls }
                 }
-            }.padding(.horizontal,8).padding(.bottom,8)
+            }.frame(maxWidth: .infinity,alignment: .leading).padding(.horizontal,8).padding(.bottom,8)
             map
                 .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
                 .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
@@ -74,14 +73,14 @@ struct MapWorkspace: View {
                 .frame(width: 200)
         }
         if session.maps.mode == .surface {
-            Toggle("Contours",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 })).toggleStyle(.checkbox).font(Appearance.note)
+            Toggle("Contours",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
                 .disabled(session.maps.projection.depthAxis != 1).hoverHint("Height contours every 8 blocks")
         }
         if session.maps.mode == .isometric {
             IconActionButton("rotate.left",title: "Rotate map left",detail: "Turn the isometric map 90 degrees left. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+3)%4 }
             IconActionButton("rotate.right",title: "Rotate map right",detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+1)%4 }
         }
-        Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(.checkbox).font(Appearance.note)
+        Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
         if session.maps.mode != .isometric {
                     PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 180)
         }

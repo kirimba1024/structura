@@ -8,9 +8,9 @@ struct StructureHome: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             HStack {
-                IconActionButton("arrow.left",title: "Back to scene",detail: "Close the structure catalog and return to the active document.") { session.closeTools() }
-                Text("Structure").font(Appearance.title).lineLimit(1)
-                Spacer(minLength: 0)
+                Text("Structure").font(Appearance.body).lineLimit(1)
+                Spacer(minLength: 4)
+                IconActionButton("xmark",title: "Close structures · Esc",detail: "Return to the active document. Drafts are kept.") { session.closeTools() }
             }
             HStack(spacing: Appearance.grid) {
                 IconActionButton("plus",title: "New structure",detail: "Create an empty structure draft. The current world stays unchanged.") { session.applicationRoot.workshop.createEmpty() }
@@ -20,8 +20,7 @@ struct StructureHome: View {
                 IconActionButton("cube",hint: WorkspaceCommand.individual.hint) { session.openIndividual(useSelection: false) }
             }
             if let draft = session.individual.draft { PanelNote("Individual ready: \(draft.name)").hoverHint("Open or create a structure, then use Individual · I to place this prepared object.") }
-            Spacer(minLength: 0)
-        }.padding(16).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading).background(Appearance.paper)
+        }.padding(8).frame(width: Appearance.panelWidth).background(Appearance.paper).border(Appearance.muted,width: 1)
             .disabled(session.applicationRoot.workshop.busy)
     }
 }

@@ -4,6 +4,7 @@ import Assets
 import Concurrency
 import WorldModel
 import SwiftUI
+import AppKit
 
 package struct ResourceInfoButton: View {
     package let entry: ResourceGuide.Entry
@@ -58,24 +59,21 @@ package struct ResourceReference: View {
                         if let entity { ResourceEntityFacts(entity: entity) }
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 }
-                else if !embedded { VStack(alignment: .leading,spacing: 4) {
-                    Text(entry.name).font(Appearance.body)
-                    Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-                } }
-            }.frame(maxWidth: .infinity,alignment: .leading)
-            if !embedded {
-                IconActionButton("square.grid.2x2",title: "Textures",detail: "Show the source textures used by this resource. Inspecting them does not change the object or resource pack.",selected: gallery,
-                    disabledReason: materials == nil ? "Load a client resource library to inspect its textures." : nil) { gallery.toggle() }
-                if gallery {
-                    ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
+                else {
+                    VStack(alignment: .leading,spacing: 6) {
+                        Text(entry.name).font(Appearance.body).hoverHint(entry.id)
+                        Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        referenceActions
+                    }.frame(maxWidth: .infinity,alignment: .leading)
                 }
+            }.frame(maxWidth: .infinity,alignment: .leading)
+            if gallery {
+                ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
             }
             if !embedded,let entity { ResourceEntityFacts(entity: entity) }
-            ResourceGuideCard(entry: entry,showsSummary: !embedded,recipes: recipes,drops: drops,materials: materials)
+            ResourceGuideCard(entry: entry,showsSummary: false,recipes: recipes,drops: drops,materials: materials,showsLinks: embedded)
             if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
-            if !embedded { Text(entry.id).font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.secondaryInk).textSelection(.enabled)
-                .hoverHint("Resource ID\nUse this exact identifier in commands, resource packs and saved data.")
-            }
+
         }.frame(maxWidth: .infinity,alignment: .leading)
             .task(id: Request(id: entry.id,entity: entity,materials: materials?.fingerprint)) {
                 await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: 1,entity: entity,side: 192)
@@ -99,11 +97,22 @@ package struct ResourceReference: View {
                 } catch is CancellationError {} catch { recipeError = "Resource details unavailable: "+error.localizedDescription; failed?(error) }
             }
     }
+    private var referenceActions: some View {
+        HStack(spacing: 4) {
+            IconActionButton("square.grid.2x2",title: "Textures",detail: "Inspect the original resource images.",selected: gallery,disabledReason: materials == nil ? "Load Minecraft resources first." : nil) { gallery.toggle() }
+            ResourceReferenceLinks(entry: entry)
+            IconActionButton("doc.on.doc",title: "Copy resource ID",detail: entry.id) {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(entry.id,forType: .string)
+            }
+        }
+    }
+
 }
 
 package struct ResourceGuideCard: View {
     package let entry: ResourceGuide.Entry
     package let showsSummary: Bool
+    package let showsLinks: Bool
     package let recipes: [ResourceRecipes.Recipe]
     package let drops: [String]
     package let materials: MaterialLibrary?
@@ -137,24 +146,33 @@ package struct ResourceGuideCard: View {
                 }.font(Appearance.note)
             }
             if !drops.isEmpty { ResourceDropsCard(identifiers: drops,materials: materials) }
-            HStack(spacing: Appearance.grid) {
-                if let source = entry.source {
-                    Link(destination: source) { Image(systemName: "link").frame(width: Appearance.controlHeight,height: Appearance.controlHeight) }
-                        .accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource in your browser. The document stays unchanged.")
-                }
-                if let url = entry.wiki {
-                    Link(destination: url) { Image(systemName: "book").frame(width: Appearance.controlHeight,height: Appearance.controlHeight) }
-                        .accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference in your browser. The document stays unchanged.")
-                }
-            }
+            if showsLinks { ResourceReferenceLinks(entry: entry) }
+
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
-    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil) {
+    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil,showsLinks: Bool = true) {
+        self.showsLinks = showsLinks
         self.entry = entry; self.showsSummary = showsSummary; self.recipes = recipes; self.drops = drops; self.materials = materials
     }
     private func propertyTitle(_ key: String) -> String {
         ["snowy":"Snow-covered sides","waterlogged":"Contains water","facing":"Facing direction","axis":"Grain direction","half":"Upper or lower part","age":"Growth stage","type":"Shape variant"][key]
             ?? key.replacingOccurrences(of: "_",with: " ").capitalized
+    }
+}
+
+private struct ResourceReferenceLinks: View {
+    let entry: ResourceGuide.Entry
+    var body: some View {
+            HStack(spacing: Appearance.grid) {
+                if let source = entry.source {
+                    Link(destination: source) { Image(systemName: "link").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
+                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource in your browser. The document stays unchanged.")
+                }
+                if let url = entry.wiki {
+                    Link(destination: url) { Image(systemName: "book").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
+                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference in your browser. The document stays unchanged.")
+                }
+            }
     }
 }
 
@@ -186,12 +204,12 @@ package struct ResourceGuidePanel: View {
                         LazyVStack(alignment: .leading,spacing: 2) {
                             ForEach(matches) { entry in
                                 Button { selected = entry.id } label: {
-                                    VStack(alignment: .leading,spacing: 2) {
-                                        Text(entry.name).font(Appearance.note)
-                                        Text(entry.kinds.sorted().joined(separator: " · ")).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
-                                    }.frame(maxWidth: .infinity,alignment: .leading).padding(6)
+                                    HStack(spacing: 6) {
+                                        ResourceIcon(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials)
+                                        Text(entry.name).font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading)
+                                    }.padding(4)
                                         .background(selected == entry.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
-                                }.buttonStyle(.plain).id(entry.id)
+                                }.buttonStyle(.plain).hoverHint(entry.name+"\n"+entry.id+" · "+entry.kinds.sorted().joined(separator: " · ")).id(entry.id)
                             }
                         }
                     }.onAppear { if let selected { proxy.scrollTo(selected,anchor: .center) } }
@@ -202,7 +220,7 @@ package struct ResourceGuidePanel: View {
                     } else { Text("No matching resources").font(Appearance.note) }
                 }.frame(maxWidth: .infinity)
             }
-            Text("\(guide.entries.count.formatted()) resources · states, groups and available descriptions work offline").font(Appearance.note)
+            Text("\(guide.entries.count.formatted()) resources").font(Appearance.note)
         }.padding(16).frame(width: 650,height: 520).foregroundStyle(Appearance.ink).background(Appearance.paper).disclosureGroupStyle(PixelDisclosureStyle())
     }
 }

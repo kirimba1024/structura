@@ -40,7 +40,7 @@ struct WorkspaceView: View {
                 }
 
             }
-        }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
+        }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
             .overlay(alignment: .top) {
                 if session.editing != nil,let failure = session.openingFailure {
                     OpeningFailureNotice(session: session,failure: failure).frame(maxWidth: 480).padding(.horizontal,12).padding(.top,56)
@@ -70,7 +70,7 @@ struct WorkspaceView: View {
                     if let guide = session.editing?.exportMaterials?.guide {
                         ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials)
                     }
-                } }.hoverHints()
+                } }.toggleStyle(PixelToggleStyle()).hoverHints()
             }
     }
 

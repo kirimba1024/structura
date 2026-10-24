@@ -18,11 +18,15 @@ struct PlayersPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            Text("Players").font(Appearance.title)
+            HStack {
+                Text("Players").font(Appearance.title)
+                Spacer(minLength: 4)
+                IconActionButton("xmark",title: "Close players · Esc",detail: "Close this profile list. All unsaved profile drafts and pending input are kept.") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
             TextField("Find a player by name or UUID",text: $search).modifier(PixelTextFieldAppearance())
                 .hoverHint("Find a saved player\nFilter this world's profile list by name or UUID. Searching does not change profile data.")
             HStack(alignment: .top,spacing: 12) {
-                ScrollView {
+                ContentSizedScrollView(maximumHeight: 320) {
                     LazyVStack(spacing: 4) {
                         ForEach(matchingPlayers) { player in
                             Button { Task { await players.choose(player.id) } } label: {
@@ -42,7 +46,7 @@ struct PlayersPanel: View {
                         Spacer(minLength: 0)
                         IconActionButton("square.and.arrow.down",title: "Save player",detail: "Validate and write only the selected profile and its pending inventory. Document edits and other profiles stay separate.",enabled: players.selected?.canSave == true,disabledReason: playerSaveRestriction(for: players.selected)) { session.requestPlayerSaveData() }.frame(width: Appearance.controlHeight)
                     }
-                    ScrollView {
+                    ContentSizedScrollView(maximumHeight: 320) {
                         VStack(alignment: .leading,spacing: 8) {
                             if let player = players.selected {
                                 Text(player.name).font(Appearance.body).textSelection(.enabled)
@@ -54,13 +58,12 @@ struct PlayersPanel: View {
                         }.frame(maxWidth: .infinity,alignment: .leading)
                     }
                 }.frame(maxWidth: .infinity)
-            }.frame(height: 320).disabled(players.busy || session.editing?.busy == true)
+            }.disabled(players.busy || session.editing?.busy == true)
             HStack {
                 Text(players.status).font(Appearance.note).lineLimit(1).hoverHint(players.status)
                 Spacer()
                 IconActionButton("arrow.clockwise",title: "Reload players",detail: "Read this world's saved profile list again. Unsaved profile drafts and pending fields are kept.",enabled: !players.busy && session.editing?.busy != true) { Task { await players.reload() } }.frame(width: Appearance.controlHeight)
                 IconActionButton("arrow.counterclockwise",title: "Discard drafts and reload",detail: "Confirm discarding profile drafts, then read their saved values again. Document edits stay unchanged.",enabled: !players.busy && session.editing?.busy != true) { Task { await session.reloadPlayersDiscardingDrafts() } }.frame(width: Appearance.controlHeight)
-                IconActionButton("xmark",title: "Close players · Esc",detail: "Close this profile list. All unsaved profile drafts and pending input are kept.") { dismiss() }.frame(width: Appearance.controlHeight).keyboardShortcut(.cancelAction)
             }.frame(height: Appearance.controlHeight)
         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .disclosureGroupStyle(PixelDisclosureStyle()).task { await players.loadIfNeeded() }

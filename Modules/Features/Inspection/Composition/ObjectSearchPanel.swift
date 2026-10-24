@@ -30,7 +30,15 @@ struct ObjectSearchPanel: View {
     var body: some View {
         Group {
             if standalone { content }
-            else { DisclosureGroup("Search",isExpanded: $expanded) { content } }
+            else {
+                DisclosureGroup(isExpanded: $expanded) { content } label: {
+                    HStack {
+                        Text("Search")
+                        Spacer(minLength: 4)
+                        SearchScopeActions(search: search,editing: editing,hasPlayers: session.players.world != nil)
+                    }
+                }
+            }
         }
     }
 
@@ -54,9 +62,7 @@ struct ObjectSearchPanel: View {
                             else { search.kinds.insert(kind) }
                         }
                     }
-                }
-                if editing.structure == nil {
-                    HStack(spacing: 4) {
+                    if editing.structure == nil {
                         ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
                             IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,
                                 detail: scope == .nearby ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
@@ -64,12 +70,7 @@ struct ObjectSearchPanel: View {
                         }
                     }
                 }
-                Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil && !search.inSelection)
                 PanelNote(search.resultQuery.isEmpty ? (search.inSelection ? "Search in selection" : editing.structure == nil ? "Search "+search.scope.rawValue.lowercased() : "Search this structure") : search.status)
-                if search.kinds.contains(.inventory) {
-                    Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil && !search.includesPlayers)
-                        .hoverHint("Inventory search\nSearch stored item stacks, nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
-                }
                 if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
                 if let result = search.result,!result.matches.isEmpty {
                     results(result)
@@ -91,16 +92,18 @@ struct ObjectSearchPanel: View {
 
     private func results(_ result: ObjectSearchResult) -> some View {
         VStack(alignment: .leading,spacing: 6) {
-            ScrollView {
-                LazyVStack(alignment: .leading,spacing: 0) {
+            ContentSizedScrollView(maximumHeight: resultHeight ?? (fillsSpace ? 420 : 160)) {
+                VStack(alignment: .leading,spacing: 0) {
                     ForEach(search.rows) { match in row(match) }
                 }
-            }.frame(height: resultHeight ?? (fillsSpace ? 420 : 160))
-            HStack {
-                IconActionButton("chevron.left",title: "Previous results",detail: "Show the previous page of up to 64 matches.",disabledReason: search.page == 0 ? "This is the first page." : nil) { search.turnPage(-1) }
-                let first = search.page*ObjectSearchSession.pageSize
-                Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
-                IconActionButton("chevron.right",title: "Next results",detail: "Show the next page of up to 64 matches.",disabledReason: search.page+1 >= search.pageCount ? "This is the last page." : nil) { search.turnPage(1) }
+            }
+            if search.pageCount > 1 {
+                HStack {
+                    IconActionButton("chevron.left",title: "Previous results",detail: "Show the previous page of up to 64 matches.",disabledReason: search.page == 0 ? "This is the first page." : nil) { search.turnPage(-1) }
+                    let first = search.page*ObjectSearchSession.pageSize
+                    Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
+                    IconActionButton("chevron.right",title: "Next results",detail: "Show the next page of up to 64 matches.",disabledReason: search.page+1 >= search.pageCount ? "This is the last page." : nil) { search.turnPage(1) }
+                }
             }
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
@@ -123,6 +126,8 @@ struct ObjectSearchPanel: View {
     private func row(_ match: ObjectMatch) -> some View {
         Button { search.chosen = match } label: {
             HStack(spacing: 4) {
+                if match.playerID != nil { Image(systemName: "person.crop.square").frame(width: 24,height: 24) }
+                else { ResourceIcon(match.item?.identity ?? match.identity,kind: match.item != nil ? "item" : match.isCreature ? "entity" : "block",materials: editing.exportMaterials,entity: match.item == nil ? match.entity : nil) }
                 Text(match.name).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
                 PositionCoordinates(position: SIMD3<Double>(Double(match.block.x),Double(match.block.y),Double(match.block.z)),integral: true)
@@ -192,5 +197,22 @@ extension DocumentSession {
         let chosen = await players.choose(playerID)
         guard chosen,await search.validate(generation: request),self.editing === editing,let player = players.selected else { return }
         closeTools(); await goToPlayer(player)?.value
+    }
+}
+
+struct SearchScopeActions: View {
+    @ObservedObject var search: ObjectSearchSession
+    @Bindable var editing: EditingSession
+    let hasPlayers: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            IconActionButton("selection.pin.in.out",title: "In selection",detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.",selected: search.inSelection,
+                disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil) { search.inSelection.toggle() }
+            if search.kinds.contains(.inventory) {
+                IconActionButton("person.crop.square.badge.checkmark",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
+                    disabledReason: !hasPlayers && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
+            }
+        }
     }
 }

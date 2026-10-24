@@ -40,8 +40,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package var miniCenters: [MapProjection: SIMD3<Double>] = [:]
     package var miniSpans: [MapProjection: Double] = [:]
     package var isometricTurn = 0
-    package var creatureFamily = CreatureFamily.all
-    package var creatureIdentifier = ""
+    package var entityFilter = MapEntityFilter()
     package var colorStyle = MapColorStyle() {
         didSet {
             guard oldValue != colorStyle else { return }
@@ -101,7 +100,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
-        creatureFamily = .all; creatureIdentifier = ""
+        entityFilter = MapEntityFilter()
         worldHeight = height
         structureBounds = bounds
         pinnedCenter = bounds.map { ($0.lower.vector+$0.upper.vector)/2 }
@@ -470,13 +469,12 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
 
     package func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
-        guard shown,creatureFamily != .all else { return frame.entities }
-        return frame.entities.filter { creatureFamily.matches($0.entity?.id,value: creatureIdentifier) }
+        guard shown,!entityFilter.isAll else { return frame.entities }
+        return frame.entities.filter { entityFilter.matches($0.entity?.id) }
     }
 
     package func clearEntityFilter() {
-        creatureFamily = .all
-        creatureIdentifier = ""
+        entityFilter = MapEntityFilter()
     }
 
     package func setDetailResolution(_ value: Int) {

@@ -22,7 +22,8 @@ struct SelectionCompositionPanel: View {
                 if expanded { Text("\(value.air.formatted()) air cells") }
                 if value.excluded > 0 { Text("\(value.excluded.formatted()) cells excluded by shape") }
                 ForEach(value.materials.prefix(expanded ? 16 : 3)) { part in
-                    HStack {
+                    HStack(spacing: 4) {
+                        ResourceIcon(part.id,kind: "block",materials: materials)
                         Text(ObjectNames.display(part.id)).lineLimit(1)
                         Spacer(minLength: 4)
                         Text(part.count.formatted()).monospacedDigit()
@@ -43,10 +44,10 @@ struct SelectionCompositionButton: View {
     var body: some View {
         IconActionButton("info.circle",title: "About this selection",detail: "Show the selection's contents, counts and data version. Viewing this summary does not change the selected objects.") { shown.toggle() }
             .hintPopover(isPresented: $shown) {
-                ScrollView { VStack(alignment: .leading,spacing: 8) {
+                ContentSizedScrollView(maximumHeight: 360) { VStack(alignment: .leading,spacing: 8) {
                     Text(editing.selectionSummary).font(Appearance.body)
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials,expanded: true)
-                }.padding(12) }.frame(width: 320,height: 360).background(Appearance.paper)
+                }.padding(12) }.frame(width: 320).background(Appearance.paper)
             }
     }
 }

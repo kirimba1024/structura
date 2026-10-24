@@ -19,7 +19,8 @@ package struct MaterialChoices: View {
         VStack(alignment: .leading,spacing: 4) {
             Text(title)
             ForEach(selected,id: \.self) { identifier in
-                HStack {
+                HStack(spacing: 4) {
+                    ResourceIcon(identifier,kind: "block",materials: materials)
                     Text(ResourceIdentifier(identifier).path.replacingOccurrences(of: "_",with: " ").capitalized)
                     Spacer()
                     IconActionButton("minus",title:"Remove",detail:"Remove this material from the condition. Existing blocks stay unchanged until an edit is accepted.") { expression = selected.filter { $0 != identifier }.joined(separator: " | ") }

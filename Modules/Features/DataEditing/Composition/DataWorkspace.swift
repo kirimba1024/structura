@@ -229,7 +229,7 @@ struct DataWorkspace: View {
                         inventoryContent
                     }
                 case .nbt:
-                    TextEditor(text: text).font(.system(size: 14, design: .monospaced)).frame(height: maximumHeight)
+                    TextEditor(text: text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: maximumHeight)
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil, alignment: .topLeading)
                 .disabled(busy)

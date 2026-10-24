@@ -99,7 +99,7 @@ package struct NBTPropertiesPanel: View {
                     property.title,
                     isOn: Binding(
                         get: { ["1", "true"].contains(input.text(for: property)) }, set: { input.edit($0 ? "1" : "0", property: property) })
-                ).toggleStyle(.checkbox)
+                ).toggleStyle(PixelToggleStyle())
             } else {
                 Text(title(property)).font(Appearance.note).frame(width: 104, alignment: .leading)
                 if case .choice(let choices) = property.control {

@@ -1,5 +1,10 @@
 [
   {
+    "number": 0,
+    "file": "00-start-screen.png",
+    "original": "codex-clipboard-local-id-f19c909f9362.png"
+  },
+  {
     "number": 1,
     "file": "01-local-id-63cf793bf8df.png",
     "original": "codex-clipboard-local-id-63cf793bf8df.png"
@@ -208,5 +213,101 @@
     "number": 42,
     "file": "42-local-id-12b6d02f5b66.png",
     "original": "codex-clipboard-local-id-12b6d02f5b66.png"
+  },
+  {
+    "number": 43,
+    "file": "43-files-full-empty.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-2ae4fa5b9b1f/1-Photo-1.jpg",
+    "description": "Пустота в Files занимает весь экран"
+  },
+  {
+    "number": 44,
+    "file": "44-map-number-baseline.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-b8f24e0dc5f4/1-Photo-1.jpg",
+    "description": "Число Z смещено вниз относительно строки"
+  },
+  {
+    "number": 45,
+    "file": "45-inventory-direct-cells.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-c4d9ac34cdfb/1-Pasted-Image-1.jpg",
+    "description": "Выбор предмета и редактирование количества в ячейке"
+  },
+  {
+    "number": 46,
+    "file": "46-files-repeated-empty.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-ec5355f28c9b/1-Pasted-Image-1.jpg",
+    "description": "Счётчик 0 продублирован надписью No saved files"
+  },
+  {
+    "number": 47,
+    "file": "47-resource-list-icons.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-998a8dd037ed/1-Pasted-Image-1.jpg",
+    "description": "Ресурсам в списке нужны узнаваемые картинки"
+  },
+  {
+    "number": 48,
+    "file": "48-resource-visual-recognition.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-84ff6a2a91bc/1-Pasted-Image-1.jpg",
+    "description": "Визуальное узнавание важнее голого списка имён"
+  },
+  {
+    "number": 49,
+    "file": "49-diagnostics-vertical-actions.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-1ce87f756cbb/1-Pasted-Image-1.jpg",
+    "description": "Две короткие команды заняли отдельные ряды"
+  },
+  {
+    "number": 50,
+    "file": "50-mixed-control-type.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-1261a8c5e711/1-Photo-1.jpg",
+    "description": "Grid и Creatures имеют разную типографику и выравнивание"
+  },
+  {
+    "number": 51,
+    "file": "51-search-selection-icon.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-e2627e68e388/1-Pasted-Image-1.jpg",
+    "description": "In selection как вжимаемая иконка в строке Search"
+  },
+  {
+    "number": 52,
+    "file": "52-entity-independent-groups.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-962496c48978/1-Pasted-Image-1.jpg",
+    "description": "Вместо Entities/All entities независимые вжимаемые иконки групп"
+  },
+  {
+    "number": 53,
+    "file": "53-quantity-transparent.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-09e8f79e3e35/1-Pasted-Image-1.jpg",
+    "description": "Прозрачный фон количества поверх предмета"
+  },
+  {
+    "number": 54,
+    "file": "54-quantity-no-stepper.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-b0a418f2e0cb/1-Pasted-Image-1.jpg",
+    "description": "Только редактирование числа, без плюс/минус и отдельного окна"
+  },
+  {
+    "number": 55,
+    "file": "55-reference-actions-row.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-95ce65dae869/1-Pasted-Image-1.jpg",
+    "description": "Описание рядом с портретом; связанные кнопки в одном горизонтальном ряду"
+  },
+  {
+    "number": 56,
+    "file": "56-flat-drop-useful-description.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-cfd604314807/1-Pasted-Image-1.jpg",
+    "description": "Проверить пропорции дропа; убрать служебную воду из описания"
+  },
+  {
+    "number": 57,
+    "file": "57-history-one-open-header.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-43f23de717f3/1-Pasted-Image-1.jpg",
+    "description": "Один History, счётчик справа, сразу открытый список без раскрывашки"
+  },
+  {
+    "number": 58,
+    "file": "58-history-aligned-cells.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-1e04414feace/1-Pasted-Image-1.jpg",
+    "description": "Каждое событие в рамке, постоянные колонки номера, текста, количества и состояния"
   }
 ]
