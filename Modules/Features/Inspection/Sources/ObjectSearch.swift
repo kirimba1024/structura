@@ -48,7 +48,8 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
 }
 
 package struct ObjectSearchResult: Sendable {
-    package var matches: [ObjectMatch] = []
+    package var matches: [ObjectMatch] = [] { didSet { sortedCenter = nil } }
+    private var sortedCenter: SIMD3<Double>?
     package var total = 0
     package var searchedColumns = 0
     package var unavailableColumns = 0
@@ -61,19 +62,41 @@ package struct ObjectSearchResult: Sendable {
         self.unavailableColumns = unavailableColumns
     }
 
-    package mutating func append(_ other: ObjectSearchResult,center: SIMD3<Double>?) {
-        matches += other.matches.map {
-            ObjectMatch(id: total+$0.id,isCreature: $0.isCreature,identity: $0.identity,block: $0.block,position: $0.position,
-                label: $0.label,entity: $0.entity,item: $0.item,playerID: $0.playerID,dimension: $0.dimension)
-        }
+    package mutating func append(_ other: ObjectSearchResult,center: SIMD3<Double>?,limit: Int = ObjectSearch.limit) {
+        let offset = total,limit = max(0,min(ObjectSearch.limit,limit))
         total += other.total
         searchedColumns += other.searchedColumns
         unavailableColumns += other.unavailableColumns
         unfinishedColumns += other.unfinishedColumns
-        if !other.matches.isEmpty {
-            if let center { matches.sort { ObjectSearch.nearer($0,$1,center: center) } }
-            matches = Array(matches.prefix(ObjectSearch.limit))
+        guard limit > 0 else { matches.removeAll(); return }
+        func shifted(_ row: ObjectMatch) -> ObjectMatch {
+            ObjectMatch(id: offset+row.id,isCreature: row.isCreature,identity: row.identity,block: row.block,position: row.position,
+                label: row.label,entity: row.entity,item: row.item,playerID: row.playerID,dimension: row.dimension)
         }
+        guard let center else {
+            if matches.count > limit { matches = Array(matches.prefix(limit)) }
+            if matches.count < limit { matches += other.matches.prefix(limit-matches.count).map(shifted) }
+            return
+        }
+        let nearer: (ObjectMatch,ObjectMatch) -> Bool = { ObjectSearch.nearer($0,$1,center: center) }
+        if sortedCenter != center { matches.sort(by: nearer) }
+        if matches.count > limit { matches = Array(matches.prefix(limit)) }
+        guard !other.matches.isEmpty else { sortedCenter = center; return }
+        if matches.count >= limit,let closest = other.matches.min(by: nearer),!nearer(shifted(closest),matches[limit-1]) {
+            sortedCenter = center
+            return
+        }
+        let incoming = other.matches.map(shifted).sorted(by: nearer)
+        var merged: [ObjectMatch] = [],first = 0,second = 0
+        merged.reserveCapacity(min(limit,matches.count+incoming.count))
+        while merged.count < limit && (first < matches.count || second < incoming.count) {
+            if first < matches.count && (second == incoming.count || nearer(matches[first],incoming[second])) {
+                merged.append(matches[first]); first += 1
+            } else {
+                merged.append(incoming[second]); second += 1
+            }
+        }
+        matches = merged; sortedCenter = center
     }
 }
 
@@ -108,6 +131,7 @@ package enum ObjectSearch {
         try check()
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
         let kinds = kinds.contains(.all) ? Set(ObjectSearchKind.selectable) : kinds
+        let limit = max(0,min(Self.limit,limit))
         let words = words(text), ordered = columns.sorted { ($0.address.z,$0.address.x) < ($1.address.z,$1.address.x) }
         var result = ObjectSearchResult(searchedColumns: columns.count)
         func nearer(_ a: ObjectMatch,_ b: ObjectMatch) -> Bool {
@@ -116,7 +140,7 @@ package enum ObjectSearch {
         }
         func included(_ p: BlockPosition) -> Bool { (region?.contains(p) ?? true) && (cells?.contains(p) ?? true) }
         func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>,label: String? = nil,entity: WorldEntity? = nil) {
-            if center != nil || result.matches.count < limit {
+            if limit > 0 && (center != nil || result.matches.count < limit) {
                 result.matches.append(ObjectMatch(id: result.total,isCreature: creature,identity: identity,block: block,position: position,label: label,entity: entity))
                 if center != nil,result.matches.count >= max(2,limit*2) {
                     result.matches.sort(by: nearer)
@@ -140,7 +164,8 @@ package enum ObjectSearch {
         if kinds.contains(.blockData) {
             for column in ordered {
                 try check()
-                for object in column.blockEntities.sorted(by: { ($0.position.y,$0.position.z,$0.position.x) < ($1.position.y,$1.position.z,$1.position.x) }) {
+                for (index,object) in column.blockEntities.sorted(by: { ($0.position.y,$0.position.z,$0.position.x) < ($1.position.y,$1.position.z,$1.position.x) }).enumerated() {
+                    if index & 255 == 0 { try check() }
                     let p = object.position
                     guard included(p),let page = column.sections[p.section] else { continue }
                     let state = page.palette[Int(page.indices[p.index])]
@@ -174,7 +199,7 @@ package enum ObjectSearch {
         if center != nil { result.matches.sort(by: nearer); result.matches = Array(result.matches.prefix(limit)) }
         if kinds.contains(.inventory) {
             let inventory = try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center,check: check)
-            result.append(inventory,center: center)
+            result.append(inventory,center: center,limit: limit)
             result.searchedColumns = columns.count
             if result.matches.count > limit { result.matches = Array(result.matches.prefix(limit)) }
         }

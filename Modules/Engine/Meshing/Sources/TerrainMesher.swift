@@ -101,7 +101,7 @@ package enum TerrainMesher {
         var blockStates = [BlockState.air]
         var blocks = [RenderBlock.air], states: [BlockState:UInt32] = [.air: 0]
         var prepared: [ColumnAddress:[Int:[UInt32]]] = [:]
-        let columns = [column]+neighbors.keys.sorted().compactMap { neighbors[$0] }
+        let columns = [column]+column.address.neighbors.sorted().compactMap { neighbors[$0] }
         for input in columns {
             try check()
             var pages: [Int:[UInt32]] = [:]

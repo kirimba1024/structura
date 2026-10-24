@@ -149,6 +149,8 @@ package actor MetalRenderer: TerrainDestination {
     private let waterPipeline: any MTLRenderPipelineState
     private let compactOpaquePipeline: any MTLRenderPipelineState
     private let compactWaterPipeline: any MTLRenderPipelineState
+    private let gridOpaquePipeline: any MTLRenderPipelineState
+    private let gridWaterPipeline: any MTLRenderPipelineState
     private let compactObjectPipeline: any MTLRenderPipelineState
     private let selectionPipeline: any MTLRenderPipelineState
     private let outlinePipeline: any MTLRenderPipelineState
@@ -221,11 +223,13 @@ package actor MetalRenderer: TerrainDestination {
         quadIndices = indices
         atmosphere = try AtmosphereRenderer(device: device,library: library,resources: materials.atmosphere)
         effects = try EffectRenderer(device: device,library: library)
-        func pipeline(blend: Bool,objects: Bool = false,compact: Bool = false) throws -> any MTLRenderPipelineState {
+        func pipeline(blend: Bool,objects: Bool = false,compact: Bool = false,grid: Bool = false) throws -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             let constants = MTLFunctionConstantValues()
             var features = !compact
-            for index in 0..<3 { constants.setConstantValue(&features,type: .bool,index: index) }
+            for index in 0..<2 { constants.setConstantValue(&features,type: .bool,index: index) }
+            var gridEnabled = features || grid
+            constants.setConstantValue(&gridEnabled,type: .bool,index: 2)
             descriptor.vertexFunction = try library.makeFunction(name: objects ? "objectVertex" : "terrainVertex",constantValues: constants)
             descriptor.fragmentFunction = try library.makeFunction(name: objects ? "objectFragment" : "terrainFragment",constantValues: constants)
             descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
@@ -242,6 +246,7 @@ package actor MetalRenderer: TerrainDestination {
         opaquePipeline = try pipeline(blend: false); waterPipeline = try pipeline(blend: true)
         objectPipeline = try pipeline(blend: false,objects: true)
         compactOpaquePipeline = try pipeline(blend: false,compact: true); compactWaterPipeline = try pipeline(blend: true,compact: true)
+        gridOpaquePipeline = try pipeline(blend: false,compact: true,grid: true); gridWaterPipeline = try pipeline(blend: true,compact: true,grid: true)
         compactObjectPipeline = try pipeline(blend: false,objects: true,compact: true)
         let selectionDescriptor = MTLRenderPipelineDescriptor()
         selectionDescriptor.vertexFunction = library.makeFunction(name: "selectionVertex")
@@ -658,8 +663,9 @@ package actor MetalRenderer: TerrainDestination {
         let mask = preview?.mask
         var maskSize = mask?.count ?? 0
         let supportsCompact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && (submission.isolation == nil || submission.isolatedTerrain != nil)
-            && !submission.view.surfaceGrid && submission.view.showsCreatures
-        let compact = supportsCompact && maskSize == 0
+        let compactObjects = supportsCompact && maskSize == 0 && submission.view.showsCreatures
+        let compactOpaque = submission.view.surfaceGrid ? gridOpaquePipeline : compactOpaquePipeline
+        let compactWater = submission.view.surfaceGrid ? gridWaterPipeline : compactWaterPipeline
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
         var emptyMaskOffset = SIMD4<Float>.zero
@@ -686,9 +692,9 @@ package actor MetalRenderer: TerrainDestination {
             for column in transparent ? Array(ordered.reversed()) : ordered {
                 let address = column.address,geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : transparent ? geometry.translucent : geometry.opaque else { continue }
-                let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true
+                let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || submission.view.showsCreatures)
                 if currentCompact != columnCompact {
-                    encoder.setRenderPipelineState(objects ? columnCompact ? compactObjectPipeline : objectPipeline : transparent ? columnCompact ? compactWaterPipeline : waterPipeline : columnCompact ? compactOpaquePipeline : opaquePipeline)
+                    encoder.setRenderPipelineState(objects ? columnCompact ? compactObjectPipeline : objectPipeline : transparent ? columnCompact ? compactWater : waterPipeline : columnCompact ? compactOpaque : opaquePipeline)
                     currentCompact = columnCompact
                 }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
@@ -716,7 +722,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         encoder.popDebugGroup()
         if let objects = sceneObjects,submission.isolation == nil || submission.isolatesSceneObjects {
-            encoder.setRenderPipelineState(compact ? compactObjectPipeline : objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
+            encoder.setRenderPipelineState(compactObjects ? compactObjectPipeline : objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
             encoder.setFragmentTexture(objectTexture,index: 0)
             var origin = SIMD4(SIMD3<Float>(objects.origin.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: 16,index: 2)

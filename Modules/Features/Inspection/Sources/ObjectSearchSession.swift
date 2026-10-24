@@ -223,6 +223,7 @@ import Combine
         if !items,profile.cachedName != nil,
             !ObjectSearch.matches(profile.name+" "+profile.id+" minecraft:player",words: words) { return ObjectSearchResult() }
         let player = try PlayerStorage.load(profile,check: check)
+        if request.region != nil,player.dimension != request.dimension { return ObjectSearchResult() }
         var result = ObjectSearchResult()
         if items {
             result = try InventorySearch.search([],text: request.text,region: request.region,cells: request.region == nil ? nil : request.cells,

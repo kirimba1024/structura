@@ -196,3 +196,6 @@
 | 0187 | [История и инспектор подготовленной правки](0187-readable-history-and-prepared-inspection.md) | — |
 | 0188 | [Обычный запуск Metal и локальная маска preview](0188-release-metal-and-local-preview.md) | — |
 | 0189 | [Пользовательское ревью и компактная мастерская](0189-user-review-and-compact-workspace.md) | — |
+| 0190 | [Цена сетки и скрытия существ в кадре](0190-terrain-feature-pipelines.md) | — |
+| 0191 | [Ограниченное объединение поиска и область профилей](0191-bounded-search-accumulation.md) | — |
+| 0192 | [Непосредственные соседи мешера](0192-immediate-meshing-neighbors.md) | — |

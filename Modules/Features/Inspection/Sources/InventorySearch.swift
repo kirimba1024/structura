@@ -65,12 +65,12 @@ package enum InventorySearch {
         func included(_ point: BlockPosition) -> Bool { (region?.contains(point) ?? true) && (cells?.contains(point) ?? true) }
         func owner(_ root: NBT,identity: String,position: SIMD3<Double>,entity: WorldEntity? = nil,player: PlayerData? = nil) throws {
             let point = BlockPosition(x: Int(floor(position.x)),y: Int(floor(position.y)),z: Int(floor(position.z)))
-            guard player != nil || included(point) else { return }
+            guard included(point) else { return }
             try visit(root,text: text,check: check) { item in
                 if limit > 0 {
                     let label = "\(ObjectNames.display(item.identity)) ×\(item.count) · \(player?.name ?? ObjectNames.display(identity))"
                     result.matches.append(ObjectMatch(id: result.total,isCreature: entity != nil,identity: identity,block: point,
-                        position: position,label: label,entity: entity,item: item,playerID: player?.id))
+                        position: position,label: label,entity: entity,item: item,playerID: player?.id,dimension: player?.dimension))
                     if result.matches.count >= max(2,limit*2) { result.matches.sort(by: nearer); result.matches = Array(result.matches.prefix(limit)) }
                 }
                 result.total += 1
@@ -88,7 +88,8 @@ package enum InventorySearch {
         }
         for player in players {
             try check()
-            try owner(player.player,identity: "minecraft:player",position: player.position ?? .zero,player: player)
+            guard let position = player.position else { throw WorldError.invalid("This player has no valid saved position") }
+            try owner(player.player,identity: "minecraft:player",position: position,player: player)
         }
         result.matches.sort(by: nearer)
         result.matches = Array(result.matches.prefix(limit))
