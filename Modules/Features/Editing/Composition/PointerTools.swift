@@ -23,47 +23,41 @@ struct PointerTools: View {
             if includesApplyMode { ApplyModeToggle(editing: editing,session: session) }
             if settingsTool != .select {
                 if settingsTool == .paint,!editing.usesTerrainBrush {
-                    if session != nil {
-                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: showsToolButtons)
-                    } else {
-                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
-                    }
-                    HStack(spacing: 4) {
+                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: session != nil && showsToolButtons)
+                }
+                HStack(spacing: 4) {
+                    if settingsTool == .paint,!editing.usesTerrainBrush {
                         IconActionButton("plus",title: "Place blocks",detail: "Add blocks against the pointed face. Empty structures start on the build plane. Each completed stroke is one Undo.",selected: editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = true }
                         IconActionButton("arrow.triangle.2.circlepath",title: "Replace pointed blocks",detail: "Paint existing blocks under the pointer. Each completed stroke is one Undo.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
-                        PanelHelp("Place adds blocks against the face under the pointer. Replace paints the pointed blocks. In an empty structure, both start on the build plane. One completed stroke is one Undo.")
-                    }.disabled(editing.brushModel.strokeActive)
-                    if let bounds = editing.editingBounds {
-                        Stepper("Build plane Y: \(editing.buildPlaneY ?? bounds.lower.y)",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
-                            .disabled(editing.brushModel.strokeActive).hoverHint("A one-block grid supports placement in empty space. It is an editor guide and is not saved as blocks.")
-                    }
-                }
-                Stepper("Brush size: \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17)
-                    .hoverHint("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
-            }
-            if settingsTool != .select { VStack(alignment: .leading,spacing: 8) {
-                if settingsTool != .select {
-                    if settingsTool == .paint {
-                        PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases).disabled(editing.brushModel.strokeActive)
-                    }
-                    if settingsTool == .erase {
-                        HStack {
-                            Toggle("Blocks",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
-                            Toggle("Creatures",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
-                            Toggle("Dropped items",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
-                        }.toggleStyle(PixelToggleStyle()).disabled(editing.brushModel.strokeActive)
-                    }
-                    if editing.usesTerrainBrush {
-                        terrainSettings
-                    } else {
-                        PixelPicker(title: "Shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases).disabled(editing.brushModel.strokeActive)
-                        if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
-                            PixelPicker(title: "Axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases).disabled(editing.brushModel.strokeActive)
-                            if editing.brushModel.brushShape == .cylinder { Stepper("Height: \(editing.brushModel.brushHeight)",value: $editing[dynamicMember: \.brushModel.brushHeight],in: 1...33).disabled(editing.brushModel.strokeActive) }
+                        if let bounds = editing.editingBounds {
+                            PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 64)
                         }
                     }
-                }
-            }.disabled(editing.busy || editing.preview != nil) }
+                    PixelIntegerField("Brush size",value: $editing[dynamicMember: \.brushModel.brushSize],range: 1...17,detail: "1 affects one block. Each step adds one layer around the center.").frame(width: 64)
+                    if settingsTool == .erase {
+                        PixelIconToggle("cube",title: "Erase blocks",detail: "Remove blocks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
+                        PixelIconToggle("pawprint",title: "Erase creatures",detail: "Remove creatures touched by the eraser. Players are kept.",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
+                        PixelIconToggle("shippingbox",title: "Erase dropped items",detail: "Remove dropped item stacks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
+                    }
+                }.disabled(editing.brushModel.strokeActive)
+                VStack(alignment: .leading,spacing: 4) {
+                    if settingsTool == .paint {
+                        PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
+                    }
+                    if editing.usesTerrainBrush { terrainSettings }
+                    else {
+                        HStack(spacing: 4) {
+                            PixelPicker(title: "Brush shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases)
+                            if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
+                                PixelPicker(title: "Brush axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases).frame(width: 56)
+                                if editing.brushModel.brushShape == .cylinder {
+                                    PixelIntegerField("Brush height",value: $editing[dynamicMember: \.brushModel.brushHeight],range: 1...33,detail: "Cylinder height in blocks along the selected axis.").frame(width: 56)
+                                }
+                            }
+                        }
+                    }
+                }.disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
+            }
             if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
                 IconActionButton("square.dashed",title: "Select whole structure",detail: "Select all structure contents without changing blocks or entities.",enabled: !editing.busy) { editing.selectDocument() }
             }
@@ -71,23 +65,23 @@ struct PointerTools: View {
     }
 
     var terrainSettings: some View {
-        VStack(alignment: .leading,spacing: 8) {
-            PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
-                .hoverHint("Terrain footprint\nChoose the columns affected by the brush. Smooth uses the middle height of the surrounding 3 × 3 ground columns, limited by Max change.")
-            if editing.brushModel.brushOperation == .level {
-                Stepper("Target Y: \(editing.brushModel.terrainTargetY)",value: $editing[dynamicMember: \.brushModel.terrainTargetY],in: editing.height.minimum...editing.height.maximum-1).disabled(editing.brushModel.strokeActive)
-                PixelPicker(title: "Level",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases).disabled(editing.brushModel.strokeActive)
-            } else {
-                Stepper("\(editing.brushModel.brushOperation == .smooth ? "Max change" : "Amount"): \(editing.brushModel.terrainAmount) \(editing.brushModel.terrainAmount == 1 ? "block" : "blocks")",value: $editing[dynamicMember: \.brushModel.terrainAmount],in: 1...16).disabled(editing.brushModel.strokeActive)
+        VStack(alignment: .leading,spacing: 4) {
+            HStack(spacing: 4) {
+                PixelPicker(title: "Terrain footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square])
+                if editing.brushModel.brushOperation == .level {
+                    PixelIntegerField("Target height",value: $editing[dynamicMember: \.brushModel.terrainTargetY],range: editing.height.minimum...editing.height.maximum-1,detail: "Height to reach with the Level brush.").frame(width: 64)
+                    PixelPicker(title: "Level mode",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases)
+                } else {
+                    PixelIntegerField(editing.brushModel.brushOperation == .smooth ? "Maximum height change" : "Height change",value: $editing[dynamicMember: \.brushModel.terrainAmount],range: 1...16,detail: "Maximum change in blocks for one stroke. Smooth approaches the middle height of the surrounding 3 × 3 columns.").frame(width: 64)
+                }
             }
-            VStack(alignment: .leading,spacing: 4) {
-                Toggle("Automatic subsoil",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
+            HStack(spacing: 4) {
+                PixelIconToggle("sparkles",title: "Automatic subsoil",detail: "Choose fill material from the terrain. Turn off to specify a block.",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
+                PixelIconToggle("move.3d",title: "Move with terrain",detail: "Move supported blocks and creatures together. Connected objects move whole; blocked moves are skipped. When off, occupied columns are skipped.",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain])
                 if !editing.brushModel.terrainFill.isEmpty {
                     ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill],materials: editing.exportMaterials,kind: "block")
                 }
-            }.disabled(editing.brushModel.strokeActive)
-            Toggle("Move with terrain",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain]).disabled(editing.brushModel.strokeActive)
-                .hoverHint("Move with terrain\nMove supported blocks and creatures together. Connected objects move whole; blocked moves are skipped. When off, plants, creatures, water, caves and block data skip the column.")
+            }
         }
     }
 

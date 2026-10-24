@@ -31,11 +31,10 @@ struct SelectionEditor: View {
     }
 
     private var affectedBlocks: some View {
-            VStack(alignment: .leading,spacing: 4) {
+            HStack(spacing: 4) {
                 PixelPicker(title: "Affected blocks",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
                 if editing.selectionModel.shape.usesThickness {
-                    Stepper("Layers: \(editing.selectionModel.thickness)",value: $editing[dynamicMember: \.selectionModel.thickness],in: 1...16).fixedSize()
-                        .hoverHint(editing.selectionModel.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
+                    PixelIntegerField("Selection layers",value: $editing[dynamicMember: \.selectionModel.thickness],range: 1...16,detail: editing.selectionModel.shape == .interior ? "Outer layers left out of the inside." : "Layers counted from the selection’s edge.").frame(width: 56)
                 }
             }.disabled(editing.busy || editing.preview != nil)
                 .hoverHint("Filters blocks inside the A/B bounds for edits and copying. Box uses every block; Floor, Shell and the other options use part of that box. The outer bounds stay rectangular.")
@@ -53,7 +52,7 @@ struct SelectionEditor: View {
             }
             if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
             HStack(spacing: 4) {
-            Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
+            PixelIntegerField("Shape radius",value: $editing[dynamicMember: \.materialModel.morphologyRadius],range: 1...32,detail: "Distance in blocks used by Expand and Shrink.").frame(width: 64)
                 IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }
                 IconActionButton("arrow.down.right.and.arrow.up.left",title:"Shrink…",detail:"Preview shrinking the non-air shape by the chosen radius. Apply accepts the result; Undo restores the contents.") { editing.proposeMorphology(dilate: false) }
             }

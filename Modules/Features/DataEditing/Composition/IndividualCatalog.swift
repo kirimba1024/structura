@@ -75,9 +75,9 @@ struct IndividualCatalog: View {
                     .hoverHint("Recent individuals\nResume a previous template with its own pending fields and quantity. Opening it does not place or save it.")
             }
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(PixelToggleStyle()).hoverHint("Show 3D models; hover over one to rotate it")
+                PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
                 Spacer(minLength: 0)
-            }.font(Appearance.note).frame(height: 20)
+            }.font(Appearance.note).frame(height: Appearance.controlHeight)
             ScrollView {
                 LazyVStack(alignment: .leading,spacing: 4) {
                     if individual.catalogKind == .player { playerRows }

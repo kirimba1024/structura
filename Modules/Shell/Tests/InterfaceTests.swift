@@ -21,6 +21,82 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick() async throws {
+        _ = try await loadedLayout(DisclosureGroup("Outer",isExpanded: .constant(false)) {
+            DisclosureGroup("Inner",isExpanded: .constant(false)) {
+                DisclosureGroup("Deepest",isExpanded: .constant(false)) {
+                    Text("Typed fields").hoverHint("Deep fields are visible")
+                }
+            }
+        }.disclosureGroupStyle(PixelDisclosureStyle()).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 140),name: "audit-nested-sections",inspect: { host in
+            let target = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == "Deep fields are visible" })
+            XCTAssertGreaterThan(target.visibleRect.height,10)
+        })
+    }
+
+    func testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        var metrics: [String: Double] = [:]
+        editing.select(BlockSelection(.zero,.init(x: 7,y: 3,z: 7)))
+        editing.groundModel.groundKeep = "minecraft:stone | minecraft:oak_planks"
+        metrics["cleanup_height"] = try layout(GroundSeparationPanel(editing: editing).frame(width: 304).padding(8).background(Appearance.paper),name: "audit-cleanup").height
+        metrics["creation_height"] = try layout(EntityCreationPanel(editing: editing,session: session,creation: EntityCreation(kind: .item,identifier: "minecraft:diamond",count: 64)).frame(width: 304).padding(8).background(Appearance.paper),name: "audit-create-item").height
+        let column = try await editing.document.column(.init(x: 0,z: 0)),cow = try XCTUnwrap(column?.entities.first)
+        editing.select(cow); session.entityTransform.reset()
+        metrics["pose_height"] = try layout(EntityTransformPanel(session: session).frame(width: 304).background(Appearance.paper),name: "audit-entity-pose").height
+        let frame: NBT = .compound(["id":.string("minecraft:item_frame"),"UUID":.ints([1,2,3,4]),"Facing":.byte(5),"ItemRotation":.byte(2),"TileX":.int(2),"TileY":.int(3),"TileZ":.int(2),"Pos":.list(type: 6,[.double(2.03125),.double(3.5),.double(2.5)])])
+        editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10,[frame])).first)); session.entityTransform.reset()
+        metrics["attachment_height"] = try layout(EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),name: "audit-attached-pose").height
+        _ = try await loadedLayout(EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),size: CGSize(width: 248,height: 76),name: "audit-attached-pose",inspect: { host in
+            let targets = self.reviewHintTargets(host)
+            for axis in AxisPresentation.names {
+                @MainActor func rect(_ prefix: String) throws -> CGRect {
+                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true })
+                    return target.convert(target.bounds,to: host)
+                }
+                let field = try rect("Position · "+axis),minus = try rect("Rotate −90° around "+axis+"\n"),plus = try rect("Rotate +90° around "+axis+"\n")
+                XCTAssertEqual((minus.midX+plus.midX)/2,field.midX,accuracy: 1,axis)
+                XCTAssertEqual(minus.minY,plus.minY,accuracy: 1,axis)
+            }
+        })
+        editing.clear()
+        for (index,id) in ["stone","dirt","oak_planks","glass","cobblestone","sand"].enumerated() {
+            _ = try await editing.document.fill(BlockSelection(.init(x: index,y: 0,z: 0),.init(x: index,y: 0,z: 0)),with: BlockState(name: "minecraft:"+id,properties: [:]),id: UUID())
+        }
+        editing.select(BlockSelection(.zero,.init(x: 7,y: 3,z: 7))); await editing.waitForSelection()
+        editing.projections.mode = .model; editing.projections.shown = true; await editing.projections.waitUntilIdle()
+        metrics["material_count"] = Double(try XCTUnwrap(editing.projections.composition).materials.count)
+        _ = try await loadedLayout(SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 320),name: "audit-selection-materials",inspect: { host in
+            for part in editing.projections.composition?.materials ?? [] {
+                XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix(part.id+" · ") == true },part.id)
+            }
+        })
+        let palette = (0..<24).map { BlockState(name: "mod:material_\($0)",properties: [:]) }
+        editing.projections.showVirtual(BlockClipboard(dataVersion: 3955,size: SIMD3(24,1,1),palette: palette,indices: (0..<24).map(UInt32.init),objects: []))
+        _ = try await loadedLayout(SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 320),name: "audit-selection-materials-many",inspect: { host in
+            let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
+            for state in palette { XCTAssertTrue(hints.contains { $0.hasPrefix(state.name+" · ") },state.name) }
+        })
+        _ = try await loadedLayout(EntityCreationPanel(editing: editing,session: session,creation: EntityCreation(kind: .item,identifier: "minecraft:diamond",count: 100)).frame(width: 304),size: CGSize(width: 304,height: 260),name: "audit-create-invalid-count",inspect: { host in
+            let add = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Preview addition\n") == true || $0.accessibilityHelp()?.hasPrefix("Add object\n") == true })
+            XCTAssertTrue(add.accessibilityHelp()?.contains("Unavailable: Enter a whole number from 1 to 99.") == true)
+        })
+        editing.brushModel.pointerTool = .erase
+        _ = try await loadedLayout(PointerTools(editing: editing).frame(width: 304).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 240),name: "audit-erase-options")
+        _ = try await loadedLayout(PasteOptionsEditor(editing: editing,dismiss: {}).background(Appearance.paper),size: CGSize(width: 336,height: 260),name: "audit-paste-options")
+        let scenario = try PlayerSaveScenario(nested: false,rich: true); defer { scenario.remove() }
+        session.players.world = scenario.world; await session.players.loadIfNeeded()
+        let chosen = await session.players.choose(scenario.player.id); XCTAssertTrue(chosen)
+        _ = try await loadedLayout(PlayerSupportPanel(session: session,players: session.players,id: scenario.player.id).controls.padding(8).frame(width: 304,height: 112,alignment: .topLeading).background(Appearance.paper),size: CGSize(width: 304,height: 112),name: "audit-player-move")
+        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            try JSONSerialization.data(withJSONObject: metrics,options: [.prettyPrinted,.sortedKeys]).write(to: URL(fileURLWithPath: directory).appendingPathComponent("neighbour-metrics.json"))
+        }
+        XCTAssertGreaterThan(metrics["material_count"] ?? 0,3)
+        await session.shutdown()
+    }
+
     func testSpecificButtonHintWinsOverTheContainerInEitherEventOrder() async throws {
         let presenter = HoverHintPresenter()
         let host = NSHostingView(rootView: VStack {
@@ -168,7 +244,7 @@ import CoreText
     }
 
     func testCommandIconRenderingAtBothDisplayScales() throws {
-        let symbols = ["move.3d","doc.on.doc","shippingbox","slider.horizontal.3","paintbrush.pointed","plus.square.on.square","doc.on.clipboard","viewfinder","cube.transparent","square.and.pencil","curlybraces","square.and.arrow.up","shippingbox.and.arrow.backward","trash","sun.max","bolt.fill","eye"]
+        let symbols = ["move.3d","doc.on.doc","shippingbox","slider.horizontal.3","paintbrush.pointed","plus.square.on.square","doc.on.clipboard","viewfinder","cube.transparent","square.and.pencil","curlybraces","square.and.arrow.up","shippingbox.and.arrow.backward","trash","sun.max","bolt.fill","eye","carrot","shield","minus","plus","pawprint","sparkles","cursorarrow.motionlines","square.dashed","repeat"]
         for symbol in symbols { XCTAssertNotNil(NSImage(systemSymbolName: symbol,accessibilityDescription: nil),symbol) }
         let sheet = VStack(alignment: .leading,spacing: 4) {
             ForEach(["Normal","Selected","Disabled"],id: \.self) { state in
@@ -659,10 +735,11 @@ import CoreText
             _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),size: size,name: "selection-shape-"+shape.rawValue.lowercased(),inspect: { host in
                 var coordinates = 0,menus = 0,actions = 0
                 @MainActor func inspect(_ view: NSView) {
-                    let coordinate = (view as? NSTextField)?.isEditable == true
+                    let editable = (view as? NSTextField)?.isEditable == true
+                    let coordinate = (view as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Corner ") == true
                     let menu = (view as? NSPopUpButton)?.titleOfSelectedItem == shape.rawValue
                     let action = (view as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Copy trimmed\n") == true
-                    if coordinate || menu || action {
+                    if editable || coordinate || menu || action {
                         let rect = view.convert(view.bounds,to: host)
                         XCTAssertGreaterThanOrEqual(rect.minX,7.5,shape.rawValue)
                         XCTAssertLessThanOrEqual(rect.maxX,size.width-7.5,shape.rawValue)
@@ -1331,15 +1408,17 @@ import CoreText
 
     func testSharedNumericCellsKeepDigitsOnOneCenteredLine() async throws {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
-        let values = ["0","-30000000","2047","-123.75"]
-        for (name,font) in [("body",Appearance.body),("note",Appearance.note)] {
+        let values = ["0","-30000000","2047","-123.75","2.031","3.5","2.5"]
+        for (name,font,formatted) in [("body",Appearance.body,false),("note",Appearance.note,false),("formatted",Appearance.body,true)] {
             let view = HStack(spacing: 4) {
                 ForEach(Array(values.enumerated()),id: \.offset) { index,value in
-                    TextField("",text: .constant(value)).font(font).foregroundStyle(Appearance.ink)
-                        .modifier(PixelTextFieldAppearance(axis: index < 3 ? index : nil)).frame(width: 104)
+                    Group {
+                        if formatted { TextField("",value: .constant(Double(value)!),format: .number.grouping(.never).precision(.fractionLength(0...3))) }
+                        else { TextField("",text: .constant(value)) }
+                    }.foregroundStyle(Appearance.ink).modifier(PixelTextFieldAppearance(axis: index < 3 ? index : nil)).frame(width: 104)
                 }
-            }.preferredColorScheme(.light)
-            let size = CGSize(width: 428,height: Appearance.controlHeight)
+            }.font(font).preferredColorScheme(.light)
+            let size = CGSize(width: 752,height: Appearance.controlHeight)
             _ = try await loadedLayout(view,size: size,name: "numeric-cells-"+name,inspect: { host in
                 let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds,to: bitmap)
@@ -1357,7 +1436,8 @@ import CoreText
                     }
                     let first = try XCTUnwrap(rows.min(),values[index]),last = try XCTUnwrap(rows.max(),values[index])
                     let center = CGFloat(first+last+1)/(2*scale)
-                    XCTAssertEqual(center,size.height/2,accuracy: 2.5,name+" · "+values[index])
+                    print("Numeric optical center: \(name) \(values[index]) = \(center)")
+                    XCTAssertEqual(center,size.height/2,accuracy: 0.75,name+" · "+values[index])
                     XCTAssertLessThan(CGFloat(last-first+1)/scale,20,name+" · "+values[index])
                 }
             })

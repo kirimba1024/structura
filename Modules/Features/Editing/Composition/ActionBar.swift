@@ -78,10 +78,9 @@ struct ActionBar: View {
             }
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
-                    Text("Place")
-                    Toggle("Blocks",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
+                    PixelIconToggle("cube",title: "Place blocks",detail: "Include blocks and their saved data in this copy.",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
                         .disabled(editing.busy || !editing.placement.creatures).hoverHint("Blocks, including chests and other block data")
-                    Toggle("Entities",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
+                    PixelIconToggle("pawprint",title: "Place entities",detail: "Include creatures, vehicles, dropped items and passengers in this copy.",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
                         .disabled(editing.busy || !editing.placement.blocks).hoverHint("Place entities\nInclude mobs, vehicles, dropped items, effects and their passengers in this copy.")
                 }
             }
@@ -94,14 +93,12 @@ struct ActionBar: View {
                     Spacer()
                     IconActionButton("checkmark",title:"Done",detail:"Stop repeated placement. Previously accepted copies stay in the document and can be undone.") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
                 }
-                Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
+                PixelIntegerField("Copy spacing",value: $placing.spacing,range: 1...512,detail: "Distance in blocks between repeated copies while dragging.").frame(width: 64)
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
                 Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
             } else {
-                Toggle("Follow cursor",isOn: $placing.followsCursor)
-                    .hoverHint("Follow cursor\nMove the placement preview with the pointed surface. Turn off to keep a fixed destination while inspecting it.")
+                PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move the placement preview with the pointed surface. Turn off to keep a fixed destination.",isOn: $placing.followsCursor)
                 HStack {
-                    Text("To")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         if editing.preview?.placement?.clipboard.isEntityOnly == true {
                             TextField("",value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
@@ -167,7 +164,7 @@ private struct PastePlacementOptions: View {
             Text(editing.pasteOptions.summary).font(Appearance.note).lineLimit(2)
                 .frame(height: 28,alignment: .topLeading).hoverHint("Current paste options\n"+editing.pasteOptions.summary)
             HStack(spacing: 4) {
-                Toggle("Include air",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
+                PixelIconToggle("square.dashed",title: "Include air",detail: "Clear destination blocks where the copied area contains air.",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
                     var options = editing.pasteOptions; options.includeAir = value
                     do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
                 })).disabled(editing.preview?.placement?.blocks != true)

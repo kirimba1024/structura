@@ -100,9 +100,7 @@ struct EditingPanel: View {
                 HStack {
                     IconActionButton("link",title:"Connected",detail:"Select connected blocks from the current selection. This changes only the selection.") { editing.selectConnected(planar: false) }
                     IconActionButton("square",title:"Plane",detail:"Select connected blocks in the chosen axis plane. This changes only the selection.") { editing.selectConnected(planar: true) }
-                    Picker("Axis",selection: $editing.transformAxis) {
-                        ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.labelsHidden().frame(width: 64)
+                    PixelPicker(title: "Plane axis",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 64)
                 }
                 HStack {
                     IconActionButton("square.3.layers.3d",title:"Surface",detail:"Select the highest block in each column. This changes only the selection.") { editing.selectSurface() }
@@ -111,7 +109,7 @@ struct EditingPanel: View {
                 }
                 if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells") }
                 HStack {
-                    Stepper("Extrude: \(editing.brushModel.extrudeDistance)",value: $editing[dynamicMember: \.brushModel.extrudeDistance],in: -128...128)
+                    PixelIntegerField("Extrusion distance",value: $editing[dynamicMember: \.brushModel.extrudeDistance],range: -128...128,detail: "Repeat a one-block-thick selection along the chosen axis.").frame(width: 64)
                     IconActionButton("eye",title:"Preview",detail:"Preview repeating a one-block-thick selection along the chosen axis. Apply accepts the extrusion; Undo restores the document.") { editing.proposeExtrude() }
                 }
                 .hoverHint("Extrude\nRepeat a one-block-thick selection along the chosen axis.")
@@ -119,14 +117,10 @@ struct EditingPanel: View {
                     .hoverHint("Conditions\nair, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
                 TextField("Mix: 3*stone; 1*dirt",text: $editing[dynamicMember: \.materialModel.mixture]).modifier(PixelTextFieldAppearance())
                 HStack {
-                    Picker("Mix",selection: $editing[dynamicMember: \.materialModel.gradient]) {
-                        ForEach(["Random","X","Y","Z"],id: \.self) { Text($0).tag($0) }
-                    }
-                    Text("Seed")
-                    TextField("Seed",value: $editing[dynamicMember: \.materialModel.mixtureSeed],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).frame(width: 72)
+                    PixelPicker(title: "Material distribution",selection: $editing[dynamicMember: \.materialModel.gradient],values: ["Random","X","Y","Z"],label: { $0 })
+                    TextField("",value: $editing[dynamicMember: \.materialModel.mixtureSeed],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).frame(width: 72).hoverHint("Mixture seed\nUse the same number to repeat a random material distribution.")
                 }
                 HStack {
-                    Text("Nudge")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         IconActionButton("minus",title: "Nudge −1 on "+axis.rawValue,detail: "Move the selected contents one block backwards along "+axis.rawValue+". Undo restores the previous position.") { editing.nudge(axis,amount: -1) }
                         IconActionButton("plus",title: "Nudge +1 on "+axis.rawValue,detail: "Move the selected contents one block forwards along "+axis.rawValue+". Undo restores the previous position.") { editing.nudge(axis,amount: 1) }

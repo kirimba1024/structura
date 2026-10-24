@@ -1,6 +1,6 @@
 import SwiftUI
 
-package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {
+package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     @Binding  package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
@@ -36,10 +36,16 @@ package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepres
             selection.wrappedValue = values[sender.indexOfSelectedItem]
         }
     }
-    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String = { $0.rawValue }) {
+    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
         self._selection = selection
         self.values = values
         self.label = label
+    }
+}
+
+extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String {
+    package init(selection: Binding<Value>,values: [Value]) {
+        self.init(selection: selection,values: values,label: { $0.rawValue })
     }
 }
 

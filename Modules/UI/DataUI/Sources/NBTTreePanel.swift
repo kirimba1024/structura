@@ -126,9 +126,7 @@ package struct NBTTreePanel: View {
 
     @ViewBuilder private func valueEditor(_ row: NBTRow) -> some View {
         if let rule = player ? NBTFieldRule.player(row.path) : nil,!rule.choices.isEmpty {
-            Picker("Value",selection: Binding(get: { draft },set: { draft = $0; set() })) {
-                ForEach(rule.choices,id: \.value) { choice in Text(choice.label).tag(choice.value) }
-            }
+            PixelPicker(title: "Value",selection: Binding(get: { draft },set: { draft = $0; set() }),values: rule.choices.map(\.value),label: { value in rule.choices.first { $0.value == value }?.label ?? value })
         } else {
             TextField("Value",text: $draft).modifier(PixelTextFieldAppearance()).focused($valueFocused).onSubmit(set)
         }

@@ -36,9 +36,7 @@ struct IndividualBlockStateForm: View {
                 HStack {
                     Text(ObjectNames.display(key)).font(Appearance.note)
                     Spacer(minLength: 8)
-                    Picker(key,selection: property(key)) {
-                        ForEach(guide?.entry(state.name)?.properties[key] ?? [state.properties[key] ?? ""],id: \.self) { Text(ObjectNames.display($0)).tag($0) }
-                    }.labelsHidden().frame(width: 120).hoverHint("Block state · "+key+"\nChoose this block's "+ObjectNames.display(key).lowercased()+" value. "+acceptance)
+                    PixelPicker(title: "Block state · "+key,selection: property(key),values: guide?.entry(state.name)?.properties[key] ?? [state.properties[key] ?? ""],label: { ObjectNames.display($0) }).frame(width: 120).hoverHint("Block state · "+key+"\nChoose this block's "+ObjectNames.display(key).lowercased()+" value. "+acceptance)
                 }.frame(height: Appearance.controlHeight)
             }
             if !message.isEmpty { PanelNote(message) }

@@ -25,8 +25,7 @@ struct IndividualTemplatePanel: View {
                     VStack(spacing: 8) {
                         if draft.value.kind == .item {
                             HStack(spacing: 8) {
-                                Text("Quantity (1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount))").hoverHint("NBT › Item › count / Count")
-                                TextField("", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).accessibilityLabel("Quantity").hoverHint("Quantity\nSet the number of items in this template. Update preview validates it; Place adds the stack to the destination document.").onSubmit {
+                                TextField("", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).accessibilityLabel("Quantity").hoverHint("Quantity · 1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount)\nSet the number of items in this template. Update preview validates it; Place adds the stack to the destination document.").onSubmit {
                                     individual.refresh(in: session)
                                 }
                                 IconActionButton("checkmark",title: "Update quantity",detail: "Validate this amount and refresh the template preview. Place adds the stack to the destination document.") { individual.refresh(in: session) }.frame(width: Appearance.controlHeight)

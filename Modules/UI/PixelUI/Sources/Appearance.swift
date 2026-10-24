@@ -104,19 +104,18 @@ package struct PixelTextFieldAppearance: ViewModifier {
     private let axis: Int?
     private let title: String
     private let detail: String
+    private let color: Color?
 
-    package init(axis: Int? = nil,title: String = "Coordinate",detail: String = "") {
-        self.axis = axis; self.title = title; self.detail = detail
+    package init(axis: Int? = nil,title: String = "Coordinate",detail: String = "",color: Color? = nil) {
+        self.axis = axis; self.title = title; self.detail = detail; self.color = color
     }
 
     package func body(content: Content) -> some View {
-        let field = content.textFieldStyle(.plain).lineLimit(1).fixedSize(horizontal: false,vertical: true)
-            .padding(.leading,axis == nil ? 4 : 12).padding(.trailing,4)
+        let field = content.textFieldStyle(.plain).font(Appearance.body).lineLimit(1).fixedSize(horizontal: false,vertical: true)
+            .offset(y: 2.5).padding(.horizontal,6)
             .frame(height: Appearance.controlHeight)
-            .background(Appearance.input).border(Appearance.muted,width: 1)
-            .overlay(alignment: .leading) {
-                if let axis { Rectangle().fill(Appearance.axes[axis]).frame(width: Appearance.grid).padding(.vertical,Appearance.grid).padding(.leading,Appearance.grid).allowsHitTesting(false) }
-            }
+            .background(Appearance.input)
+            .border(color ?? axis.map { Appearance.axes[$0] } ?? Appearance.muted,width: color != nil || axis != nil ? 2 : 1)
         if let axis {
             field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
                 .hoverHint(title+" · "+AxisPresentation.names[axis]+"\n"+AxisPresentation.directions[axis]+(detail.isEmpty ? "" : "\n"+detail))
@@ -135,11 +134,8 @@ package struct PixelAngleFieldAppearance: ViewModifier {
     let detail: String
     package init(pitch: Bool = false,title: String,detail: String) { self.pitch = pitch; self.title = title; self.detail = detail }
     package func body(content: Content) -> some View {
-        content.padding(.leading,8).modifier(PixelTextFieldAppearance())
-            .overlay(alignment: .leading) {
-                Rectangle().fill(pitch ? AnglePresentation.pitch : AnglePresentation.yaw).frame(width: Appearance.grid)
-                    .padding(.vertical,Appearance.grid).padding(.leading,Appearance.grid).allowsHitTesting(false)
-            }.accessibilityLabel(title).hoverHint(title+" · degrees\n"+detail)
+        content.modifier(PixelTextFieldAppearance(color: pitch ? AnglePresentation.pitch : AnglePresentation.yaw))
+            .accessibilityLabel(title).hoverHint(title+" · degrees\n"+detail)
     }
 }
 
@@ -173,23 +169,28 @@ package struct AxisValue: View {
     }
 }
 
-package struct PixelPicker<Value: Hashable & RawRepresentable>: View where Value.RawValue == String {
+package struct PixelPicker<Value: Hashable>: View {
     package let title: String
     @Binding  package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
 
     package var body: some View {
-        HStack(spacing: 4) {
-            if !title.isEmpty { Text(title).font(Appearance.body).fixedSize() }
-            PixelChoiceMenu(selection: $selection,values: values,label: label).frame(height: Appearance.controlHeight)
-        }.frame(height: Appearance.controlHeight)
+        PixelChoiceMenu(selection: $selection,values: values,label: label).frame(height: Appearance.controlHeight)
+            .accessibilityLabel(title.isEmpty ? label(selection) : title)
+            .hoverHint((title.isEmpty ? "" : title+" · ")+label(selection))
     }
-    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String = { $0.rawValue }) {
+    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
         self.title = title
         self._selection = selection
         self.values = values
         self.label = label
+    }
+}
+
+extension PixelPicker where Value: RawRepresentable,Value.RawValue == String {
+    package init(title: String,selection: Binding<Value>,values: [Value]) {
+        self.init(title: title,selection: selection,values: values,label: { $0.rawValue })
     }
 }
 
@@ -198,7 +199,7 @@ package struct PixelDisclosureStyle: DisclosureGroupStyle {
     package func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading,spacing: 4) {
             configuration.label.accessibilityAddTraits(.isHeader)
-            configuration.content
+            configuration.content.disclosureGroupStyle(PixelDisclosureStyle())
         }
     }
 }

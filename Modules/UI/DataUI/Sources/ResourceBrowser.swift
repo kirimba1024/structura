@@ -40,9 +40,9 @@ package struct ResourceBrowser: View {
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(PixelToggleStyle()).hoverHint("Show 3D models; hover over one to rotate it")
+                PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
                 Spacer(minLength: 0)
-            }.font(Appearance.note).frame(height: 20)
+            }.font(Appearance.note).frame(height: Appearance.controlHeight)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     IconActionButton("square.grid.2x2",title: "All categories",detail: "Show every category in the current catalog. The selected material and document stay unchanged.",selected: browser.category == nil) { browser.category = nil }

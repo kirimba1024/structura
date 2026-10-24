@@ -439,5 +439,45 @@
     "number": 84,
     "file": "84-local-id-87c924a7fb80.png",
     "original": "codex-clipboard-local-id-87c924a7fb80.png"
+  },
+  {
+    "number": 85,
+    "file": "85-attached-rotation-rows.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-1ede50744401/1-Photo-1.jpg"
+  },
+  {
+    "number": 86,
+    "file": "86-pose-captions.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-d69d922c5064/1-Pasted-Image-1.jpg"
+  },
+  {
+    "number": 87,
+    "file": "87-numeric-centering.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-498008d60431/1-Pasted-Image-1.jpg"
+  },
+  {
+    "number": 88,
+    "file": "88-count-caption.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-d4daf3a173ee/1-Photo-1.jpg"
+  },
+  {
+    "number": 89,
+    "file": "89-dimension-picker.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-3a2c586f16d5/1-Pasted-Image-1.jpg"
+  },
+  {
+    "number": 90,
+    "file": "90-keep-crops.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-339a4a1baab5/1-Photo-1.jpg"
+  },
+  {
+    "number": 91,
+    "file": "91-custom-nbt-collapsed.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-d8ac80762fb8/1-Photo-1.jpg"
+  },
+  {
+    "number": 92,
+    "file": "92-attached-minus-plus.jpg",
+    "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-2c901f2c7e2f/1-Pasted-Image-1.jpg"
   }
 ]

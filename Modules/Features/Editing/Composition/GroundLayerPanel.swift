@@ -8,7 +8,7 @@ struct GroundLayerPanel: View {
 
     var body: some View {
         DisclosureGroup("Material layers") {
-            VStack(alignment: .leading,spacing: 6) {
+            VStack(alignment: .leading,spacing: 4) {
                 HStack {
                     TextField("",value: $editing[dynamicMember: \.groundModel.layerMinimum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: 1,title: "Minimum height",detail: "Lower end of the material layer in source coordinates; a virtual copy without an origin uses local height."))
                     Image(systemName: "arrow.right").accessibilityHidden(true)
@@ -16,7 +16,7 @@ struct GroundLayerPanel: View {
                 }
                 MaterialChoices(title: "Materials to change",expression: $editing[dynamicMember: \.groundModel.layerFilter],materials: editing.exportMaterials)
                 HStack {
-                    Text("Replace with")
+                    Image(systemName: "arrow.right").frame(width: 28,height: 28).hoverHint("Replacement material\nUse this block for matching cells inside the height range.")
                     ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement],materials: editing.exportMaterials,kind: "block")
                 }
                 HStack {

@@ -103,9 +103,7 @@ package struct NBTPropertiesPanel: View {
             } else {
                 Text(title(property)).font(Appearance.note).frame(width: 104, alignment: .leading)
                 if case .choice(let choices) = property.control {
-                    Picker(property.title, selection: binding(property)) {
-                        ForEach(choices, id: \.value) { choice in Text(choice.title).tag(choice.value) }
-                    }.labelsHidden().frame(maxWidth: .infinity)
+                    PixelPicker(title: property.title,selection: binding(property),values: choices.map(\.value),label: { value in choices.first { $0.value == value }?.title ?? value }).frame(maxWidth: .infinity)
                 } else {
                     TextField("", text: binding(property)).modifier(PixelTextFieldAppearance()).accessibilityLabel(title(property))
                 }

@@ -61,20 +61,19 @@ struct PasteOptionsEditor: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text("Paste options").font(Appearance.body)
-            Toggle("Include air",isOn: $options.includeAir)
-                .hoverHint("Include air\nClear destination blocks where the copied area contains air. Ignore air keeps those destination blocks.")
-            Stepper("Copies: \(options.copies)",value: $options.copies,in: 1...EditLimits.copies)
             HStack(spacing: 4) {
-                Text("Step")
+                PixelIconToggle("square.dashed",title: "Include air",detail: "Clear destination blocks where the copy contains air.",isOn: $options.includeAir)
+                PixelIconToggle("repeat",title: "Keep placing after Apply",detail: "Keep the clipboard ready for another placement after accepting a copy.",isOn: $options.keepPlacing)
+                PixelIntegerField("Copies",value: $options.copies,range: 1...EditLimits.copies,detail: "Number of repeated copies. Step sets the offset between copies.").frame(width: 64)
+            }
+            HStack(spacing: 4) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
                     TextField("",value: step(axis),formatter: Formatter.blockCoordinate)
                         .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Copy step",detail: "Offset between repeated copies in whole blocks. The current preview changes only when you accept these options."))
                 }
             }
-            Text("Destination filter").font(Appearance.note)
             TextField("All destination blocks",text: $options.filter).modifier(PixelTextFieldAppearance())
                 .hoverHint("Destination filter\nLimit which existing destination blocks can change. This does not choose materials from the copy. Copies and Step do not affect Duplicate.")
-            Toggle("Keep placing after Apply",isOn: $options.keepPlacing)
             if let error { PanelNote(error) }
             HStack(spacing: 4) {
                 IconActionButton("checkmark",title:editing.preview == nil ? "Use options" : "Update preview",detail:"Validate these clipboard placement options and update the preview. The document changes only when placement is accepted.") {

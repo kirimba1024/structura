@@ -28,9 +28,7 @@ package struct InventoryWorkspace: View {
             if !targets.isEmpty {
                 if let target = targets.first(where: { $0.id == chosen }) {
                     if targets.count > 1 {
-                        Picker("Inventory",selection: $chosen) {
-                            ForEach(targets) { target in Text(targetName(target)).tag(target.id) }
-                        }.labelsHidden().pickerStyle(.menu).hoverHint(target.label)
+                        PixelPicker(title: "Inventory",selection: $chosen,values: targets.map(\.id),label: { id in targets.first { $0.id == id }.map(targetName) ?? id }).hoverHint(target.label)
                     }
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
