@@ -120,6 +120,13 @@ import XCTest
         await session.shutdown()
     }
 
+    func testCameraAnglesUseTwoDegreesWithoutMovingOrClampingAnInvalidPitch() {
+        XCTAssertEqual(CameraCoordinates.rotation("541",axis: 0,yaw: 0,pitch: 12),SIMD2(-179,12))
+        XCTAssertEqual(CameraCoordinates.rotation("−24,5",axis: 1,yaw: 73,pitch: 0),SIMD2(73,-24.5))
+        for text in ["NaN","inf","91","-90.1",""] { XCTAssertNil(CameraCoordinates.rotation(text,axis: 1,yaw: 0,pitch: 0)) }
+        XCTAssertNil(CameraCoordinates.rotation("10",axis: 2,yaw: 0,pitch: 0))
+    }
+
     func testCameraDestinationChangesOnlyOneAxisAndRejectsInvalidNumbers() {
         let position = SIMD3<Double>(-184.25,104.125,145.5)
         XCTAssertEqual(CameraCoordinates.destination("−642,75",axis: 0,position: position),SIMD3(-642.75,104.125,145.5))

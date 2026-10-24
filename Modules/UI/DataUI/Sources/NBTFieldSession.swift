@@ -17,13 +17,13 @@ import Observation
 
     package init(worker: WorkPool) { self.worker = worker }
 
-    package func refresh(_ text: String,expanded: Set<[NBTPath.Component]>,search: String,paths: [[NBTPath.Component]]? = nil) async {
+    package func refresh(_ text: String,expanded: Set<[NBTPath.Component]>,search: String,paths: [[NBTPath.Component]]? = nil,allExpanded: Bool = false) async {
         generation &+= 1
         let ticket = generation,cached = source == text ? root : nil
         do {
             let result = try await worker.runCancellable { check in
                 let root = try cached ?? SNBT.decode(text,check: check)
-                let rows = try search.isEmpty ? NBTOutline.rows(root,expanded: expanded,paths: paths,check: check) : NBTOutline.matches(root,text: search,paths: paths,check: check)
+                let rows = try search.isEmpty ? NBTOutline.rows(root,expanded: expanded,paths: paths,allExpanded: allExpanded,check: check) : NBTOutline.matches(root,text: search,paths: paths,check: check)
                 return (root,rows)
             }
             guard generation == ticket,!Task.isCancelled else { return }

@@ -11,6 +11,26 @@ import WorldModel
 import XCTest
 
 @MainActor final class MapIssueTests: XCTestCase {
+    func testStructureSurfaceUsesItsDecodedColumnInsteadOfAnvilCompression() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: [0],objects: [])
+        let source = try StructureSource(value: value,file: root.appendingPathComponent("buffer.nbt")),address = ColumnAddress(x: 0,z: 0)
+        let store = WorldStore(world: root,structure: source),materials = MaterialLibrary(textures: [],layers: [:]),received = MapIssueResults()
+        let overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView()) { received.issues.append($0) }
+        _ = try await store.source(address)
+        await store.prepareCartographySurface([address])
+        await overview.waitUntilIdle()
+        XCTAssertTrue(received.issues.isEmpty,received.issues.map(\.message).joined(separator: "; "))
+        let statistics = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(statistics.failed,0); XCTAssertEqual(statistics.prepared,1)
+        let surface = await overview.historyTiles[address]
+        XCTAssertNotNil(surface)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: source.file.path))
+        await overview.stop()
+    }
+
     func testCorruptColumnReportsItsCauseWhileNeighborAndUnknownCoverageSurvive() async throws {
         let fixture = try SaveWorldFixture(); defer { fixture.remove() }
         let damaged = try damage(fixture)

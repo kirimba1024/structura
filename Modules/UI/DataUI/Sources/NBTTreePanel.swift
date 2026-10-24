@@ -47,11 +47,11 @@ package struct NBTTreePanel: View {
     package var body: some View {
         Group {
             if showsHeader {
-                DisclosureGroup(paths == nil ? "All fields…" : "Section fields…",isExpanded: $expandedPanel) { content }
+                DisclosureGroup(paths == nil ? "All fields" : "Section fields",isExpanded: $expandedPanel) { content }
             } else { content }
         }
         .task(id: Request(text: text,expanded: expanded,search: search,paths: paths)) {
-            await fields.refresh(text,expanded: expanded,search: search,paths: paths)
+            await fields.refresh(text,expanded: expanded,search: search,paths: paths,allExpanded: true)
             guard !Task.isCancelled else { return }
             updateSelection()
         }
@@ -93,15 +93,9 @@ package struct NBTTreePanel: View {
                 .onAppear { valueFocused = true }
                 .onExitCommand { valueFocused = false; inlinePath = nil; chosen = nil; feedback = "" }
         } else { Button {
-            if row.childCount != nil && !flat {
-                if expanded.contains(row.path) { expanded.remove(row.path) } else { expanded.insert(row.path) }
-            } else {
-                choose(row)
-            }
+            choose(row)
         } label: {
             HStack(spacing: 4) {
-                if row.childCount != nil { Text(expanded.contains(row.path) && !flat ? "▾" : "▸").frame(width: 12) }
-                else { Spacer().frame(width: 12) }
                 Text(flat ? row.pathText : row.label).lineLimit(1)
                 Spacer(minLength: 4)
                 Text(row.summary).font(Appearance.note).lineLimit(1).truncationMode(.tail)
@@ -122,7 +116,7 @@ package struct NBTTreePanel: View {
         if row.editable {
             HStack {
                 valueEditor(row)
-                IconActionButton("checkmark",title:"Set",detail:"Validate and update this typed NBT field in the current draft. Unrelated fields and types stay unchanged.") { set() }.disabled(writing != nil)
+                IconActionButton("checkmark",title:"Set field",detail:"Validate this value and update the current draft.") { set() }.disabled(writing != nil)
             }
             PanelNote(feedback.isEmpty ? hint(row) : feedback)
         } else {

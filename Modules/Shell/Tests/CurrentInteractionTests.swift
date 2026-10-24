@@ -49,6 +49,32 @@ import XCTest
         }
     }
 
+    func testLookAtCameraSeparatesImmediateInputFromAcceptanceAndSaving() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.application.automaticallySavesEdits = true
+        let column = try await editing.document.column(.init(x: 0,z: 0)),cow = try XCTUnwrap(column?.entities.first)
+        editing.select(cow); await editing.waitForSelection()
+        editing.setApplyImmediately(false)
+        let started = Date()
+        session.entityTransform.look(at: cow.position+SIMD3(4,3,-7),in: session)
+        let inputMilliseconds = Date().timeIntervalSince(started)*1000
+        XCTAssertNotNil(editing.preview)
+        let before = await editing.document.history(); XCTAssertEqual(before.entries.count,0)
+        let accepting = Date()
+        editing.apply(); await editing.waitForAction(); await session.waitForAutomaticSaving()
+        let acceptedMilliseconds = Date().timeIntervalSince(accepting)*1000
+        XCTAssertFalse(editing.statusModel.isDirty)
+        let after = await editing.document.history(); XCTAssertEqual(after.entries.count,1)
+        XCTAssertNotEqual(editing.selectedEntity?.data["Rotation"],cow.data["Rotation"])
+        editing.undo(); await editing.waitForAction(); await session.waitForAutomaticSaving()
+        XCTAssertEqual(editing.selectedEntity,cow)
+        let timing = XCTAttachment(string: "LOOK_AT_CAMERA input_ms=\(inputMilliseconds) accept_and_save_ms=\(acceptedMilliseconds)")
+        timing.name = "Look at camera phases"; timing.lifetime = .keepAlways; add(timing)
+        await session.shutdown()
+    }
+
     func testSelectedAnimalHasTransformWithoutModeButtonAndCommitsOneGesture() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

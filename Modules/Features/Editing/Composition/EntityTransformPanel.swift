@@ -23,11 +23,11 @@ struct EntityTransformPanel: View {
                 if compact,transform.attachment(in: session) == nil {
                     HStack(spacing: 4) {
                         TextField("",value: angle(1),format: .number.precision(.fractionLength(0...2)))
-                            .modifier(PixelTextFieldAppearance(axis: 1,title: "Body facing · yaw",detail: "Set horizontal facing in degrees. Return finishes one undoable turn."))
+                            .modifier(PixelAngleFieldAppearance(title: "Body facing · yaw",detail: "Set horizontal facing in degrees. Return finishes one undoable turn."))
                             .onSubmit { transform.finishGesture(in: session) }
                         if transform.supportsPitch(in: session) {
                             TextField("",value: angle(0),format: .number.precision(.fractionLength(0...2)))
-                                .modifier(PixelTextFieldAppearance(axis: 0,title: "Head tilt · pitch",detail: "Set up/down head tilt in degrees. Return finishes one undoable turn."))
+                                .modifier(PixelAngleFieldAppearance(pitch: true,title: "Head tilt · pitch",detail: "Set up/down head tilt in degrees. Return finishes one undoable turn."))
                                 .onSubmit { transform.finishGesture(in: session) }
                         }
                         IconActionButton("camera",title: "Look at camera",detail: "Turn this creature toward the camera.") { transform.look(at: session.camera.position,in: session) }

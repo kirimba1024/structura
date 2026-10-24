@@ -30,9 +30,9 @@ struct WorkspaceOverlays: View {
                     WorkspaceMaps(session: session,height: geometry.size.height)
                 }.opacity(session.sidePanelsShown ? 1 : 0)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
-                VStack(spacing: 4) {
+                VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
-                    CameraCoordinates(session: session).frame(width: compassSize)
+                    CameraCoordinates(session: session).frame(width: min(240,max(compassSize,geometry.size.width-session.scenePanelWidth*2-16)))
                 }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)

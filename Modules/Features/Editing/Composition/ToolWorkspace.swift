@@ -46,7 +46,7 @@ struct ToolWorkspace: View {
                 Spacer(minLength: 4)
                 if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }
                 if section == .search { SearchScopeActions(search: editing.search,editing: editing,hasPlayers: session.players.world != nil) }
-                if section == .blocks || section == .objects { ApplyModeToggle(editing: editing) }
+                if section == .blocks || section == .objects { ApplyModeToggle(editing: editing,session: session) }
                 IconActionButton("xmark",title: "Close "+section.rawValue.lowercased()+" · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }
             }.padding(8)
             Rectangle().fill(Appearance.muted).frame(height: 1)

@@ -21,12 +21,13 @@ package final class MapSurfaceSource: Sendable {
     package let entities: ChunkSource?
     package let view: DocumentView
     package let volume: MapColumnVolume?
-    package init(address: ColumnAddress,source: ChunkSource,entities: ChunkSource? = nil,view: DocumentView,volume: MapColumnVolume? = nil) {
+    package let column: ChunkColumn?
+    package init(address: ColumnAddress,source: ChunkSource,entities: ChunkSource? = nil,view: DocumentView,volume: MapColumnVolume? = nil,column: ChunkColumn? = nil) {
         self.address = address; self.source = source; self.entities = entities
-        self.view = view; self.volume = volume
+        self.view = view; self.volume = volume; self.column = column
     }
     package var signature: Signature { Signature(digest: source.digest,entities: entities?.digest,version: view.version(at: address,entities: false)) }
-    package var byteCount: Int { source.payload.count+(entities?.payload.count ?? 0)+(volume?.byteCount ?? 0)+128 }
+    package var byteCount: Int { source.payload.count+(entities?.payload.count ?? 0)+(volume?.byteCount ?? 0)+(column?.byteCount ?? 0)+128 }
 }
 
 package struct MapSurfaceSourceMetrics: Codable,Sendable {
@@ -166,7 +167,7 @@ extension MapOverview {
         do {
             let result = try await compute.runCancellable { check in
                 let started = ProcessInfo.processInfo.systemUptime
-                var column = try request.volume?.column() ?? AnvilReader.decode(request.source,address: request.address)
+                var column = try request.volume?.column() ?? request.column ?? AnvilReader.decode(request.source,address: request.address)
                 let volume = request.volume ?? MapColumnVolume(column)
                 let entities = try request.entities.map { try AnvilReader.entityRecords($0,address: request.address) }
                 if let entities { column = entities.applying(to: column) }

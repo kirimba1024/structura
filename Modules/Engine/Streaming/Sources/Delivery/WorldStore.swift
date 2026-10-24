@@ -256,7 +256,7 @@ package actor WorldStore {
     package func prepareCachedCartography(_ inputs: TerrainInputs) async {
         guard let cartography else { return }
         let request = MapSurfaceSource(address: inputs.address,source: inputs.source,entities: inputs.entities,view: mapView,
-            volume: mapVolumes.volume(at: inputs.address,digest: inputs.source.digest))
+            volume: mapVolumes.volume(at: inputs.address,digest: inputs.source.digest),column: structure?.columns[inputs.address])
         await cartography.offerCachedSource(request)
     }
 
@@ -328,7 +328,7 @@ package actor WorldStore {
             guard !Task.isCancelled,generation == epoch,view.revision == mapView.revision else { return }
             guard let source = cartographySources[address],!source.unavailable else { continue }
             let volume = mapVolumes.volume(at: address,digest: source.terrain.digest) ?? entries[address]?.terrain.map(MapColumnVolume.init)
-            let request = MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view,volume: volume)
+            let request = MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view,volume: volume,column: structure?.columns[address])
             await cartography.offerCachedSource(request,onlyMissing: true)
         }
     }
@@ -366,7 +366,7 @@ package actor WorldStore {
         let ready = Set(columns.map(\.address))
         for address in affected.subtracting(ready) {
             if let source = cartographySources[address],!source.unavailable {
-                await cartography.offerCachedSource(MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view))
+                await cartography.offerCachedSource(MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view,column: structure?.columns[address]))
             }
         }
         let generation = epoch

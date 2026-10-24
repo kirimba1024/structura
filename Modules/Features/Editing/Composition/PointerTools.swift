@@ -20,7 +20,7 @@ struct PointerTools: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             if showsToolButtons { buttons }
-            if includesApplyMode { ApplyModeToggle(editing: editing) }
+            if includesApplyMode { ApplyModeToggle(editing: editing,session: session) }
             if settingsTool != .select {
                 if settingsTool == .paint,!editing.usesTerrainBrush {
                     if session != nil {

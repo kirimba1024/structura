@@ -11,9 +11,23 @@ import SwiftUI
     private weak var target: HoverHintTarget?
     fileprivate weak var host: NSView?
     private var pending: Task<Void,Never>?
+    private let targets = NSHashTable<HoverHintTarget>.weakObjects()
 
-    fileprivate func enter(_ view: HoverHintTarget) {
-        guard let host,view.window === host.window else { return }
+    fileprivate func register(_ view: HoverHintTarget) { targets.add(view) }
+    fileprivate func unregister(_ view: HoverHintTarget) { targets.remove(view); leave(view) }
+
+    fileprivate func enter(_ entered: HoverHintTarget,at point: NSPoint) {
+        guard let host,entered.window === host.window else { return }
+        let visible = targets.allObjects.filter { view in
+            view.window === host.window && !view.isHiddenOrHasHiddenAncestor && !view.text.isEmpty && view.visibleRect.contains(view.convert(point,from: nil))
+        }
+        guard let view = visible.min(by: { a,b in
+            if a.priority != b.priority { return a.priority > b.priority }
+            let areaA = a.visibleRect.width*a.visibleRect.height,areaB = b.visibleRect.width*b.visibleRect.height
+            if areaA != areaB { return areaA < areaB }
+            if a === entered || b === entered { return a === entered }
+            return a === target
+        }) else { dismiss(); return }
         guard target !== view else { return }
         pending?.cancel(); hint = nil; target = view
         let deadline = ContinuousClock.now+Duration.milliseconds(300)
@@ -52,6 +66,7 @@ extension EnvironmentValues {
 
 @MainActor package final class HoverHintTarget: NSView {
     fileprivate var text = ""
+    fileprivate var priority = 0
     fileprivate weak var presenter: HoverHintPresenter?
     private var tracking: NSTrackingArea?
     package override var isFlipped: Bool { true }
@@ -67,18 +82,22 @@ extension EnvironmentValues {
         if toolTip != fallback { toolTip = fallback }
     }
     package override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateFallback() }
-    package override func mouseEntered(with event: NSEvent) { updateFallback(); presenter?.enter(self) }
-    package override func mouseMoved(with event: NSEvent) { updateFallback(); presenter?.enter(self) }
+    package override func mouseEntered(with event: NSEvent) { updateFallback(); presenter?.enter(self,at: event.locationInWindow) }
+    package override func mouseMoved(with event: NSEvent) { updateFallback(); presenter?.enter(self,at: event.locationInWindow) }
     package override func mouseExited(with event: NSEvent) { presenter?.leave(self) }
     package override func mouseDown(with event: NSEvent) { presenter?.leave(self); super.mouseDown(with: event) }
 }
 
 private struct HoverHintArea: NSViewRepresentable {
     let text: String
+    let priority: Int
     @Environment(\.hoverHintPresenter) private var presenter
     func makeNSView(context: Context) -> HoverHintTarget { HoverHintTarget() }
     func updateNSView(_ view: HoverHintTarget,context: Context) {
+        if view.presenter !== presenter { view.presenter?.unregister(view) }
         view.presenter = presenter
+        view.priority = priority
+        presenter?.register(view)
         if view.text != text {
             view.text = text
             view.setAccessibilityHelp(text)
@@ -86,7 +105,7 @@ private struct HoverHintArea: NSViewRepresentable {
         }
         view.updateFallback()
     }
-    static func dismantleNSView(_ view: HoverHintTarget,coordinator: ()) { view.presenter?.leave(view) }
+    static func dismantleNSView(_ view: HoverHintTarget,coordinator: ()) { view.presenter?.unregister(view) }
 }
 
 private struct HoverHintHost: NSViewRepresentable {
@@ -155,7 +174,7 @@ private struct HintPopoverModifier<PopoverContent: View>: ViewModifier {
 }
 
 extension View {
-    package func hoverHint(_ text: String) -> some View { background(HoverHintArea(text: text)).accessibilityHint(text) }
+    package func hoverHint(_ text: String,priority: Int = 0) -> some View { background(HoverHintArea(text: text,priority: priority)).accessibilityHint(text) }
     package func hoverHints() -> some View { modifier(HoverHintScope()) }
     package func hoverHints(using presenter: HoverHintPresenter) -> some View { modifier(HoverHintScope(presenter: presenter)) }
     package func hintPopover<Content: View>(isPresented: Binding<Bool>,attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),arrowEdge: Edge = .top,@ViewBuilder content: @escaping () -> Content) -> some View {

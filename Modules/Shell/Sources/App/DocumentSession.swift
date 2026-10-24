@@ -1008,6 +1008,15 @@ struct DocumentOpenFailure {
         }
     }
 
+    func rotateCamera(to angles: SIMD2<Double>) {
+        guard angles.x.isFinite,angles.y.isFinite,(-90...90).contains(angles.y) else { return }
+        maps.cancelPicking()
+        var updated = camera
+        updated.yaw = angles.x; updated.pitch = angles.y
+        updated.inputAt = ProcessInfo.processInfo.systemUptime
+        camera = updated
+    }
+
     func moveCamera(to position: SIMD3<Double>) {
         maps.cancelPicking()
         camera.position = position

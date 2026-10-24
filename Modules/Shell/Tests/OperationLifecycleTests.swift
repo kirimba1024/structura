@@ -13,6 +13,27 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class OperationLifecycleTests: XCTestCase {
+    func testNextAcceptedChangeWaitsForTheExistingWriteCheckpoint() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let operations = EditingOperations(document: WorldDocument(world: root) { _ in nil }),gate = ExecutionGate()
+        let trace = Mutex<[String]>([]),saving = expectation(description: "Previous save is held")
+        let premature = expectation(description: "Change waits for the previous save"); premature.isInverted = true
+        operations.startFile(work: {
+            trace.withLock { $0.append("write started") }; saving.fulfill()
+            await gate.wait()
+            trace.withLock { $0.append("write finished") }
+        },completed: { XCTAssertNil($0) })
+        await fulfillment(of: [saving],timeout: 2)
+        operations.start(kind: .change,work: { _,_ in
+            if !trace.withLock({ $0.contains("write finished") }) { premature.fulfill() }
+            trace.withLock { $0.append("change started") }
+            return 1
+        },completed: { XCTAssertEqual(try? $0.get(),1) })
+        await fulfillment(of: [premature],timeout: 0.05)
+        await gate.release(); await operations.waitForAction(); await operations.waitForAcceptedWrites()
+        XCTAssertEqual(trace.withLock { $0 },["write started","write finished","change started"])
+    }
+
     func testFilePreparationIsCancelledButAcceptedWritesFinishOnCancelOrRetire() async throws {
         for retire in [false,true] {
             for kind in [EditingOperations.FileKind.preparation,.write] {

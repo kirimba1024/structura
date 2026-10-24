@@ -47,16 +47,16 @@ struct MapWorkspace: View {
                 }
             }.frame(maxWidth: .infinity,alignment: .leading).padding(.horizontal,8).padding(.bottom,8)
             map
+                .hoverHint("Map navigation\nDrag to pan. Scroll or pinch to zoom. Double-click to move the camera here. M or Esc returns to 3D.")
                 .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
                 .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
             if let editing = session.editing { WorkspaceDocumentContext(session: session,editing: editing) }
         }.font(Appearance.body).background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
-            .hoverHint("Map controls\nDrag or trackpad to pan. Wheel or pinch to zoom. Double-click to go. M or Esc returns to this document's scene.")
     }
 
     @ViewBuilder private var planeControls: some View {
         if session.maps.mode == .slice || session.maps.mode == .projection {
-            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: [MapProjection.top,.north,.south,.east,.west],label: { $0.title }).frame(width: 156)
+            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: MapProjection.allCases,label: { $0.viewLabel }).frame(width: 156)
             IconActionButton("minus",title: "Previous plane",detail: "Decrease the coordinate by one block in the current projection.") { session.maps.setPlane(session.maps.effectivePlane-1) }
             TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never))
                 .modifier(PixelTextFieldAppearance(axis: session.maps.projection.depthAxis,title: "Map plane",detail: "Set the block coordinate of this projection. Follow camera returns to the camera's coordinate.")).frame(width: 80)
@@ -121,8 +121,8 @@ struct MapWorkspace: View {
             IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
                 IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
-                    title: mode == .surface ? "Top view" : mode.title,
-                    detail: mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it.",
+                    title: mode.title,
+                    detail: mode == .surface ? "Show the top surface of the terrain." : mode == .slice ? "Show exactly one block layer. Choose its plane and coordinate below." : mode == .projection ? "Show the first visible block surface from the chosen plane. Change its coordinate to cut into the terrain." : "Show an angled 3D map. Hover to identify an object; click to select it.",
                     selected: session.maps.mode == mode) { session.maps.chooseMode(mode) }
             }
         }.fixedSize()

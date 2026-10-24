@@ -48,12 +48,6 @@ struct QuarantineRecordsPanel: View {
                             LazyVStack(alignment: .leading,spacing: 2) {
                                 ForEach(review.rows) { row in
                                     HStack {
-                                        if row.childCount != nil {
-                                            IconActionButton(review.expanded.contains(row.path) ? "chevron.down" : "chevron.right",title: review.expanded.contains(row.path) ? "Collapse NBT value" : "Expand NBT value",detail: "Show or hide this value's children inside the preserved raw record. The record stays unchanged.") {
-                                                if review.expanded.contains(row.path) { review.expanded.remove(row.path) }
-                                                else { review.expanded.insert(row.path) }
-                                            }
-                                        }
                                         Text(row.label).lineLimit(1)
                                         Spacer(minLength: 4)
                                         Text(row.summary).lineLimit(1).hoverHint(row.summary)
@@ -77,7 +71,7 @@ struct QuarantineRecordsPanel: View {
                             }.disabled(copying)
                         }
                         Text(entry.record.removalDescription).font(Appearance.note)
-                        IconActionButton("trash",title:"Preview removal",detail:"Preview removing this unreadable record. Apply accepts the removal; Save writes it. The raw bytes remain available for review before acceptance.") {
+                        IconActionButton("trash",title:"Preview removal",detail:"Preview removing this unreadable record. Apply accepts and saves the removal. Copy the raw NBT before accepting if you need it separately.") {
                             editing.acceptProposal(.quarantineRemoval(entry)); preview()
                         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.playerPreview || editing.brushModel.strokeActive)
                     }.frame(maxWidth: .infinity,alignment: .leading)

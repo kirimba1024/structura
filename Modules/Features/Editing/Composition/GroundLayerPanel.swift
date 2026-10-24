@@ -7,7 +7,7 @@ struct GroundLayerPanel: View {
     @Bindable var editing: EditingSession
 
     var body: some View {
-        DisclosureGroup("Material layers…") {
+        DisclosureGroup("Material layers") {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
                     TextField("",value: $editing[dynamicMember: \.groundModel.layerMinimum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: 1,title: "Minimum height",detail: "Lower end of the material layer in source coordinates; a virtual copy without an origin uses local height."))

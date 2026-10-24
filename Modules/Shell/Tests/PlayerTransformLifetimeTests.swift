@@ -13,6 +13,33 @@ import AppKit
 @testable import Shell
 
 @MainActor final class PlayerTransformLifetimeTests: XCTestCase {
+    func testSelectingTheDisplayedPlayerAfterACreatureImmediatelyRebindsEveryPoseControl() async throws {
+        for fromMap in [false,true] {
+            let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+            try await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing)
+            _ = session.cancelGhost(); await session.waitForPlayerGeometry()
+            let player = try XCTUnwrap(session.scenePlayer.entity)
+            session.scenePlayer.clear()
+            let cowData: NBT = .compound(["id":.string("minecraft:cow"),"Pos":.list(type: 6,[.double(1),.double(70),.double(1)])])
+            let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10,[cowData])).first)
+            editing.select(cow); session.entityTransform.activate(.move,in: session)
+            if fromMap {
+                session.selectMapEntity(MapEntity(name: "Player",position: try EntityTree.block(player.data),entity: player))
+            } else { session.scenePlayer.selectDisplayed(editing: editing) }
+            var pose = try XCTUnwrap(session.entityTransform.pose(in: session),"The player has visible controls without another click")
+            pose.position.x += 2.25; pose.yaw = 73; pose.pitch = -24
+            session.entityTransform.update(pose,in: session); await session.entityTransform.waitUntilIdle()
+            XCTAssertTrue(session.entityTransform.hasPlayerPreview)
+            XCTAssertEqual(session.scenePlayer.entity?.position,pose.position)
+            XCTAssertEqual(session.scenePlayer.entity?.yaw,Float(pose.yaw))
+            XCTAssertEqual(session.scenePlayer.entity.map(EntityPose.init)?.pitch,pose.pitch)
+            XCTAssertNil(editing.preview)
+            XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
+            await session.shutdown()
+        }
+    }
+
     func testRapidPlayerMovesFinishAtTheLatestPoseAndCancelRestoresTheSavedProfile() async throws {
         let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
         try await fixture.open()

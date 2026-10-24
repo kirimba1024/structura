@@ -9,7 +9,7 @@ package struct InventoryPanel: View {
     package var input: InventoryInputSession? = nil
 
     package var body: some View {
-        DisclosureGroup("Inventory…") {
+        DisclosureGroup("Inventory") {
             InventoryGridPanel(text: $text,dataVersion: dataVersion,materials: materials,input: input)
         }
     }

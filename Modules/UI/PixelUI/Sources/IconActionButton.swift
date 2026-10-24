@@ -20,14 +20,34 @@ package struct IconActionButton: View {
 
     package var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16,weight: .medium)).symbolRenderingMode(.monochrome).frame(width: 20,height: 20).frame(maxWidth: .infinity)
+            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).symbolRenderingMode(.monochrome).frame(width: 20,height: 20).frame(maxWidth: .infinity)
         }
             .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: Appearance.grid)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-            .disabled(!enabled || disabledReason != nil).hoverHint(title+"\n"+explanation).accessibilityLabel(title).accessibilityHint(explanation)
+            .disabled(!enabled || disabledReason != nil).hoverHint(title+"\n"+explanation,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var explanation: String {
         detail+(disabledReason.map { "\nUnavailable: "+$0 } ?? "")
+    }
+}
+
+package struct ActionIcon: View {
+    private let symbol: String
+    package init(_ symbol: String) { self.symbol = symbol }
+    package var body: some View {
+        if symbol == "structura.save" { DisketteIcon().stroke(style: StrokeStyle(lineWidth: 1.5,lineCap: .round,lineJoin: .round)).frame(width: 16,height: 16) }
+        else { Image(systemName: symbol) }
+    }
+}
+
+private struct DisketteIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.addLines([CGPoint(x: 1.5,y: 1.5),CGPoint(x: 11.5,y: 1.5),CGPoint(x: 14.5,y: 4.5),CGPoint(x: 14.5,y: 14.5),CGPoint(x: 1.5,y: 14.5)]); p.closeSubpath()
+        p.addRect(CGRect(x: 4,y: 1.5,width: 7,height: 4.5))
+        p.addLines([CGPoint(x: 4,y: 14.5),CGPoint(x: 4,y: 9),CGPoint(x: 12,y: 9),CGPoint(x: 12,y: 14.5)])
+        p.move(to: CGPoint(x: 9,y: 3)); p.addLine(to: CGPoint(x: 9,y: 4.5))
+        return p.applying(CGAffineTransform(scaleX: rect.width/16,y: rect.height/16).translatedBy(x: rect.minX,y: rect.minY))
     }
 }

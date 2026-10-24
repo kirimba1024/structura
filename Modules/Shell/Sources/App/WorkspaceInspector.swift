@@ -31,15 +31,15 @@ struct WorkspaceInspector: View {
             PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
                 .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
             HStack(spacing: 4) {
-                ApplyModeToggle(editing: editing)
+                ApplyModeToggle(editing: editing,session: session)
                 if let region = editing.selectionModel.region,let a = region.selected.a {
                     IconActionButton("arrow.uturn.backward",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
                 }
                 Spacer(minLength: 0)
                 if session.canOrbitScene,!externalModel {
-                    IconActionButton("viewfinder",title:"Fit",detail:"Frame the selected object without changing its position or contents. Shortcut: F.") { session.frameSelection() }
-                    IconActionButton("minus.magnifyingglass",title:"−",detail:"Move the camera farther from the structure. Data stays unchanged.") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
-                    IconActionButton("plus.magnifyingglass",title:"+",detail:"Move the camera closer to the structure. Data stays unchanged.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
+                    IconActionButton("viewfinder",title:"Frame selection · F",detail:"Fit the selected object in the scene.") { session.frameSelection() }
+                    IconActionButton("minus.magnifyingglass",title:"Zoom out",detail:"Move the camera farther from the structure.") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
+                    IconActionButton("plus.magnifyingglass",title:"Zoom in",detail:"Move the camera closer to the structure.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
                 }
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
                     Button { session.openDataEditor(entities: true,tab: .inventory) } label: { Image(systemName: "tshirt") }
@@ -122,10 +122,12 @@ struct WorkspaceInspector: View {
             case .info:
                 if editing.selectedEntity == nil,session.scenePlayer.selected == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
+                    SelectionInformationPanel(editing: editing,session: session)
                 } else if let entry = editing.exportMaterials?.guide?.entry(inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name ?? "") {
-                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: inspectedEntity,failed: { editing.fail($0) })
-                }
-                SelectionInformationPanel(editing: editing,session: session)
+                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: inspectedEntity,failed: { editing.fail($0) },
+                        selectedDetails: AnyView(SelectionInformationPanel(editing: editing,session: session,showsIdentifier: false,showsKnownFacts: false,showsActions: false)),
+                        selectedActions: AnyView(SelectionInformationPanel(editing: editing,session: session).actions))
+                } else { SelectionInformationPanel(editing: editing,session: session) }
             case .position:
                 if editing.selectedEntity != nil || session.scenePlayer.selected != nil { EntityTransformPanel(session: session) }
                 else { BlockRotationPanel(editing: editing) }

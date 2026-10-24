@@ -22,8 +22,8 @@ struct SelectionEditor: View {
             HStack {
                 Text("Bounds").font(Appearance.note)
                 Spacer()
-                if editing.structure != nil { IconActionButton("square.dashed",title:"All",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(editing.busy) }
-                IconActionButton("xmark",title:"Clear",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(editing.busy)
+                if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(editing.busy) }
+                IconActionButton("xmark",title:"Clear selection",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(editing.busy)
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             affectedBlocks
@@ -43,7 +43,7 @@ struct SelectionEditor: View {
 
     private var analysisSection: some View {
         VStack(alignment: .leading,spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 6),spacing: 4) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(Appearance.controlHeight),spacing: 4),count: 6),alignment: .leading,spacing: 4) {
                 IconActionButton("chart.bar",title: "Analyze selection",detail: "Count the selected materials and connected parts. This does not change any blocks.") { editing.analyzeSelection() }
                 IconActionButton("square.3.layers.3d",title: "Keep largest part",detail: "Preview keeping only the largest connected block part in this region. Entities stay unchanged. Review the result before Apply.") { editing.proposePreparation(largest: true) }
                 IconActionButton("line.3.horizontal.decrease",title: "Remove small parts",detail: "Preview removing connected parts smaller than 8 blocks. Diagonal neighbours connect. Apply accepts the cleanup; Undo restores it.") { editing.filterSmallParts() }
@@ -52,8 +52,8 @@ struct SelectionEditor: View {
                 IconActionButton("crop",title: "Copy trimmed",detail: "Copy the selection without empty margins. The original stays unchanged. Paste places the trimmed copy.") { editing.preparePlacementClipboard(trimOnly: true) }
             }
             if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
+            HStack(spacing: 4) {
             Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
-            HStack {
                 IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }
                 IconActionButton("arrow.down.right.and.arrow.up.left",title:"Shrink…",detail:"Preview shrinking the non-air shape by the chosen radius. Apply accepts the result; Undo restores the contents.") { editing.proposeMorphology(dilate: false) }
             }

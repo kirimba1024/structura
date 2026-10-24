@@ -23,23 +23,23 @@ struct ClipboardPanel: View {
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
+                    HStack(spacing: 4) {
                     IconActionButton("selection.pin.in.out",title:"Restore selection",detail:"Select the original copied area again. This does not paste or change blocks.") { session.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
                     IconActionButton("arrow.uturn.backward",title:"Paste at original position",detail:"Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",disabledReason: editing.originalPasteUnavailable) { session.pasteClipboard(atOriginalPosition: true) }
                     if clipboard.dataVersion < MinecraftTarget.dataVersion {
                         let restriction = JavaTranslation.upgradeRestriction(clipboard)
-                        IconActionButton("arrow.up.circle",title:"Upgrade to Java \(MinecraftTarget.name)",detail:"Translate the clipboard to the supported Java data version. The source file and placed copies stay unchanged.") { editing.upgradeClipboard() }
-                            .disabled(editing.fileBusy || restriction != nil)
-                        if let restriction { PanelNote(restriction) }
+                        IconActionButton("arrow.up.circle",title:"Upgrade to Java \(MinecraftTarget.name)",detail:"Translate the clipboard to this Java version.",disabledReason: restriction ?? (editing.fileBusy ? "Wait for the current file operation." : nil)) { editing.upgradeClipboard() }
+                    }
                     }
                     ActionBar(editing: editing).placementTransforms
                     Text(editing.pasteOptions.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                     HStack(spacing: 4) {
                         IconActionButton("doc.on.clipboard",title:"Paste with options",detail:"Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options.") { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)
-                        IconActionButton("slider.horizontal.3",title:"Options…",detail:"Open clipboard copy count, step and destination filter. Opening the form does not change the document.") { optionsShown = true }.disabled(editing.isStamping)
+                        IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open clipboard copy count, step and destination filter. Opening the form does not change the document.") { optionsShown = true }.disabled(editing.isStamping)
                             .hintPopover(isPresented: $optionsShown) { PasteOptionsEditor(editing: editing) { optionsShown = false } }
+                        IconActionButton("square.and.arrow.up",title:"Export clipboard…",detail:"Write the clipboard contents to a separate structure file. The source document stays unchanged.") { editing.exportStructure() }.disabled(editing.fileBusy)
                     }.buttonStyle(PixelButtonStyle(expands: true))
-                    IconActionButton("square.and.arrow.up",title:"Export clipboard…",detail:"Write the clipboard contents to a separate structure file. The source document stays unchanged.") { editing.exportStructure() }.disabled(editing.fileBusy)
                 }.disabled(editing.busy)
             }
         }

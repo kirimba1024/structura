@@ -27,8 +27,9 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     var hasPlayerPreview: Bool { player != nil && candidate != original }
 
     func activate(_ mode: EntityTransformMode,in session: DocumentSession,entity: WorldEntity? = nil) {
+        if enabled,!matchesSelection(in: session) { reset() }
         guard finishing == nil,let editing = session.editing,!editing.busy else { return }
-        if enabled,entity == nil || entity == original,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
+        if enabled,entity == nil || entity == original,pose(in: session) != nil,matchesSelection(in: session) { self.mode = mode; return }
         guard editing.preview == nil else { return }
         let source = entity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
         guard let source else { return }
@@ -49,17 +50,15 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
             guard let editing = session.editing,!editing.busy,editing.preview == nil else { return nil }
             return (session.scenePlayer.selectedEntity ?? editing.selectedEntity).map(EntityPose.init)
         }
-        if player != nil {
-            guard session.scenePlayer.selected?.id == player?.id else { return nil }
-        } else {
-            guard session.editing?.selectedEntity == original else { return session.editing?.selectedEntity.map(EntityPose.init) }
-            if candidate != original,session.editing?.preview == nil { return session.editing?.selectedEntity.map(EntityPose.init) }
+        guard matchesSelection(in: session) else {
+            return (session.scenePlayer.selectedEntity ?? session.editing?.selectedEntity).map(EntityPose.init)
         }
+        if player == nil,candidate != original,session.editing?.preview == nil { return session.editing?.selectedEntity.map(EntityPose.init) }
         return candidate.map(EntityPose.init)
     }
 
     func update(_ pose: EntityPose,in session: DocumentSession) {
-        if !enabled || self.pose(in: session) == nil || (player == nil && session.editing?.selectedEntity != original) { activate(.move,in: session) }
+        if !enabled || !matchesSelection(in: session) || self.pose(in: session) == nil { activate(.move,in: session) }
         guard finishing == nil,enabled,let original,let editing = session.editing,!editing.busy else { return }
         var pose = pose
         if snap,attachment(in: session) == nil,pose.position != self.pose(in: session)?.position { pose = pose.snappingPosition() }
@@ -86,9 +85,17 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         selected(in: session).flatMap { try? EntityAttachment.read($0.data) }
     }
 
+    private func matchesSelection(in session: DocumentSession) -> Bool {
+        guard enabled,session.editing === editing else { return false }
+        if let player {
+            return session.scenePlayer.selected?.id == player.id && session.scenePlayer.selected?.world == player.world
+        }
+        return session.scenePlayer.selected == nil && session.editing?.selectedEntity == original
+    }
+
     private func selected(in session: DocumentSession) -> WorldEntity? {
         let selected = session.scenePlayer.selectedEntity ?? session.editing?.selectedEntity
-        return enabled && selected == original ? candidate ?? selected : selected
+        return matchesSelection(in: session) ? candidate ?? selected : selected
     }
 
     private func paintingPixels(_ entity: WorldEntity,in session: DocumentSession) -> SIMD2<Int>? {
@@ -99,7 +106,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func turn(_ axis: BlockAxis,quarters: Int,in session: DocumentSession) {
-        if !enabled || pose(in: session) == nil || session.editing?.selectedEntity != original { activate(.rotate,in: session) }
+        if !enabled || !matchesSelection(in: session) || pose(in: session) == nil { activate(.rotate,in: session) }
         guard finishing == nil,enabled,let original,let source = candidate,let editing = session.editing,!editing.busy,
               attachment(in: session)?.axes.contains(axis) == true else { return }
         do {

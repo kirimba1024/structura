@@ -29,8 +29,8 @@ struct WorkspaceToolbar: View {
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues) { session.sheet = .issues }
             }
-            if let message = editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage {
-                Text(message).font(Appearance.note).lineLimit(3).padding(6).background(Appearance.paper)
+            if let message = editing.saveNotice ?? editing.statusModel.actionError {
+                Text(message).modifier(SceneReadoutAppearance()).lineLimit(3)
                     .hoverHint(message).accessibilityLabel(message)
             }
         }.font(Appearance.note)

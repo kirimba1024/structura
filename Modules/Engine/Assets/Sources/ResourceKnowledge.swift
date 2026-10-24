@@ -47,17 +47,15 @@ package enum ResourceKnowledge {
     }
 
     static func summary(name: String,kinds: Set<String>,properties: [String:[String]]) -> String {
-        if kinds.contains("entity") {
-            return "\(name) is a world entity. Its saved data describes the individual creature or object, including its position, appearance and any equipment. Inspect its saved values below before changing it."
-        }
+        if kinds.contains("entity") { return "A creature or object placed in the world." }
         if kinds.contains("block") {
             if !properties.isEmpty {
                 let states = properties.keys.sorted().prefix(4).map { $0.replacingOccurrences(of: "_",with: " ") }.joined(separator: ", ")
-                return "\(name) has saved states for \(states). The state list below explains its available forms; recipes come from your installed Minecraft client."
+                return "Block states: \(states)."
             }
-            return "\(name) is a building block with one saved form. Check its harvesting information and crafting route below; the preview uses your active resource packs."
+            return "A building block."
         }
-        return "\(name) is an inventory item. Its crafting route is shown when available in your installed client. A particular stack can also carry its own enchantments, damage and custom data."
+        return "An inventory item."
     }
 
     static func facts(tags: [String],properties: [String:[String]]) -> [Fact] {

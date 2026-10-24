@@ -39,7 +39,7 @@ enum EditorCommand: CaseIterable, Hashable {
         case .redo: "arrow.uturn.forward"
         case .apply: "checkmark"
         case .cancel: "xmark"
-        case .save: "square.and.arrow.down"
+        case .save: "structura.save"
         case .delete: "trash"
         }
     }
@@ -48,7 +48,7 @@ enum EditorCommand: CaseIterable, Hashable {
         switch self {
         case .undo: "Undo · ⌘Z\nReverse the last accepted edit in this document. A completed gesture is one history step."
         case .redo: "Redo · ⇧⌘Z\nRestore the last edit you undid. Creating a new edit starts a new history branch."
-        case .apply: "Apply and save · Return\nAccept the displayed change as one undoable edit and write it to the source. Virtual structures remain in their own buffer until their first Save."
+        case .apply: "Apply and save · Return\nAccept and save this preview as one undoable edit. New structures stay in memory until their first Save."
         case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
         case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
         case .delete: "Delete selection\nRemove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents."
@@ -86,17 +86,17 @@ enum EditorCommand: CaseIterable, Hashable {
             return title(in: editing)+count+(self == .undo ? " · ⌘Z" : " · ⇧⌘Z")+"\n"+detail
         }
         if self == .save,let editing {
-            return title(in: editing)+" · ⌘S\nWrite accepted document edits. Object input must be reviewed and applied first. Saved player profiles are written separately."
+            return title(in: editing)+" · ⌘S\nSave accepted edits to this document. Apply pending object input first."
         }
         return hint
     }
 
     @MainActor func hint(in session: DocumentSession) -> String {
         if self == .save,case .player = session.saveOwner {
-            return "Save player · ⌘S\nValidate this profile's fields and inventory, accept its position preview, then write this profile. Document edits and other profiles stay separate."
+            return "Save player · ⌘S\nValidate and save this player's fields, inventory and position."
         }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
-            return "Apply and save\nReview the automatic preview, accept it as one undoable edit and write the document. Virtual structures stay in their own buffer until their first Save."
+            return "Apply and save\nAccept this preview as one undoable edit and save it. New structures stay in memory until their first Save."
         }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."

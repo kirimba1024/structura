@@ -67,16 +67,18 @@ private struct TextureInspector: View {
     let export: ((ResourceTexture) -> Void)?
     @State private var pixel: TexturePixel?
     @State private var copied = ""
+    @State private var pinned = false
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 IconActionButton("square.and.arrow.down",title: "Save original PNG",detail: "Export the original image, including transparency and animation frames, at its original resolution.",enabled: export != nil) { export?(texture) }
                 IconActionButton("doc.on.doc",title: "Copy image",detail: "Copy the original PNG to the clipboard.") { copy(texture.png,type: .png,message: "Image copied") }
-                IconActionButton("eyedropper",title: "Copy pixel color",detail: "Hover over the image, then copy the last sampled color as hexadecimal RGBA.",enabled: pixel != nil) {
+                IconActionButton("eyedropper",title: "Copy pixel color",detail: "Click the image to pin a pixel, then copy its hexadecimal RGBA color.",enabled: pixel != nil) {
                     if let pixel { copy(Data(pixel.hex.utf8),type: .string,message: "Color copied") }
                 }
                 IconActionButton("link",title: "Copy resource path",detail: texture.id) { copy(Data(texture.id.utf8),type: .string,message: "Path copied") }
+                IconActionButton(pinned ? "pin.fill" : "pin",title: pinned ? "Unpin pixel" : "Pin sampled pixel",detail: pinned ? "Let the pointer sample colors again." : "Keep this pixel selected while the pointer moves.",enabled: pixel != nil,selected: pinned) { pinned.toggle() }
                 Spacer(minLength: 0)
                 Text("\(texture.image.width) × \(texture.image.height)").font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.secondaryInk)
                     .hoverHint("Original size · pixels")
@@ -88,19 +90,32 @@ private struct TextureInspector: View {
                         Color.clear.contentShape(Rectangle()).onContinuousHover { phase in
                             switch phase {
                             case .active(let point):
+                                guard !pinned else { return }
                                 copied = ""
                                 if let sample = TexturePixel.read(texture,at: point,in: geometry.size) { pixel = sample }
                             case .ended: break
                             }
+                        }.gesture(SpatialTapGesture().onEnded { event in
+                            if let sample = TexturePixel.read(texture,at: event.location,in: geometry.size) { pixel = sample; pinned = true; copied = "" }
+                        })
+                        if pinned,let pixel {
+                            let scale = min(geometry.size.width/CGFloat(texture.image.width),geometry.size.height/CGFloat(texture.image.height))
+                            Rectangle().stroke(.black,lineWidth: 3).overlay { Rectangle().stroke(.white,lineWidth: 1) }
+                                .frame(width: max(4,scale),height: max(4,scale))
+                                .position(x: (geometry.size.width-CGFloat(texture.image.width)*scale)/2+(CGFloat(pixel.x)+0.5)*scale,
+                                          y: (geometry.size.height-CGFloat(texture.image.height)*scale)/2+(CGFloat(pixel.y)+0.5)*scale)
+                                .allowsHitTesting(false)
                         }
                     }
-                }
+                }.hoverHint("Texture pixels\nHover to sample. Click to pin a pixel; click another to move the selection. The eyedropper copies the color.")
             HStack(spacing: 6) {
                 if let pixel {
                     Rectangle().fill(Color(.sRGB,red: Double(pixel.rgba.x)/255,green: Double(pixel.rgba.y)/255,blue: Double(pixel.rgba.z)/255,opacity: Double(pixel.rgba.w)/255))
                         .frame(width: 12,height: 12).border(Appearance.muted)
-                    Text(copied.isEmpty ? "\(pixel.x), \(pixel.y) · \(pixel.hex)" : copied)
-                        .hoverHint("Pixel · X, Y from top left · RGBA\n\(pixel.rgba.x), \(pixel.rgba.y), \(pixel.rgba.z), \(pixel.rgba.w)")
+                    Text("\(pixel.x), \(pixel.y) · \(pixel.hex)").textSelection(.enabled)
+                        .hoverHint("Pixel · X, Y from top left · RGBA\n\(pixel.rgba.x), \(pixel.rgba.y), \(pixel.rgba.z), \(pixel.rgba.w)"+(copied.isEmpty ? "" : "\n"+copied))
+                    if pinned { Image(systemName: "pin.fill").accessibilityLabel("Pinned pixel") }
+                    if !copied.isEmpty { Image(systemName: "checkmark").accessibilityLabel(copied).hoverHint(copied) }
                 } else { Text(copied.isEmpty ? "Hover for pixel color" : copied) }
             }.font(.system(size: 10,design: .monospaced)).frame(height: 16).foregroundStyle(Appearance.secondaryInk)
             Text(texture.id).font(.system(size: 10,design: .monospaced)).lineLimit(1).truncationMode(.middle)

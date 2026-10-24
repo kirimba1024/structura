@@ -184,8 +184,8 @@ package struct ResourceGuide: Sendable {
             ("shovels","A digging tool. Its individual item components store damage and enchantments."),
             ("hoes","A farming tool. Its individual item components store damage and enchantments."),
             ("arrows","A projectile for bows and crossbows. Special effects, when present, belong to the item stack."),
-            ("fishes","An aquatic creature. Its saved entity data describes the individual fish and any variant."),
-            ("boats","A rideable water vehicle. Passengers and other instance data are stored with the entity.")
+            ("fishes","An aquatic creature."),
+            ("boats","A rideable water vehicle.")
         ]
         for (tag,description) in families where tags.contains("minecraft:"+tag) { return description }
         return nil

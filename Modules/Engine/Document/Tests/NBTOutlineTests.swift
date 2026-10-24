@@ -25,6 +25,15 @@ final class NBTOutlineTests: XCTestCase {
         XCTAssertEqual(rows[4].depth,3); XCTAssertEqual(rows[4].pathText,"Items[1].Slot")
     }
 
+    func testAlwaysOpenOutlineIncludesNestedLeavesAndKeepsItsBound() throws {
+        let rows = try NBTOutline.rows(chest,expanded: [],allExpanded: true,check: {})
+        XCTAssertTrue(rows.contains { $0.pathText == "Items[1].components.weight" })
+        XCTAssertTrue(rows.contains { $0.pathText == "Items[0].count" })
+        let huge = NBT.compound(["values":.list(type: 10,Array(repeating: .compound(["x":.int(1)]),count: 6000))])
+        XCTAssertEqual(try NBTOutline.rows(huge,expanded: [],allExpanded: true,check: {}).count,NBTOutline.rowLimit)
+        XCTAssertThrowsError(try NBTOutline.rows(chest,expanded: [],allExpanded: true,check: { throw CancellationError() }))
+    }
+
     func testFindReachesCollapsedFieldsAndValues() {
         let names = NBTOutline.matches(chest,text: "custom name").map(\.pathText)
         XCTAssertEqual(names,["CustomName","Items[1].components.minecraft:custom_name"])

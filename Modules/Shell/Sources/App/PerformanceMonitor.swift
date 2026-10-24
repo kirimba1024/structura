@@ -16,7 +16,7 @@ struct PerformanceMonitor: View {
     var body: some View {
         Button { shown.toggle() } label: {
             Text(profiles.first?.fps.map { String(format: "%.0f FPS",$0) } ?? "— FPS").monospacedDigit()
-        }.font(Appearance.note).frame(width: 80).hoverHint("Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report.")
+        }.buttonStyle(.plain).modifier(SceneReadoutAppearance()).frame(width: 80,height: Appearance.controlHeight).hoverHint("Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report.")
             .hintPopover(isPresented: $shown,arrowEdge: .bottom) { details }
             .task {
                 while !Task.isCancelled {

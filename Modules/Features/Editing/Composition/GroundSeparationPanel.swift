@@ -7,7 +7,7 @@ struct GroundSeparationPanel: View {
     @Bindable var editing: EditingSession
 
     var body: some View {
-        DisclosureGroup("Terrain cleanup…") {
+        DisclosureGroup("Terrain cleanup") {
             VStack(alignment: .leading,spacing: 6) {
                 IconActionButton("mountain.2",title:"Remove ground",detail:"Create a virtual copy that keeps building materials, enclosed rooms and walls while removing connected landscape at the edge. Always keep takes priority; blocks with data are protected.") { editing.removeGround() }
                 Stepper("Keep wall thickness: \(editing.groundModel.groundWallThickness)",value: $editing[dynamicMember: \.groundModel.groundWallThickness],in: 1...4)

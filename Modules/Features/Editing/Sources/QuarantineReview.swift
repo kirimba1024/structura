@@ -48,7 +48,7 @@ import Observation
         do {
             let result = try await worker.runCancellable { check in
                 let node = try QuarantinedNBT.read(record)
-                let rows = try NBTOutline.rows(node,expanded: expanded,check: check)
+                let rows = try NBTOutline.rows(node,expanded: expanded,allExpanded: true,check: check)
                 let raw = record.payload.prefix(65536).enumerated().map { index,byte in
                     String(format: "%02x",byte)+((index+1)%16 == 0 ? "\n" : " ")
                 }.joined()

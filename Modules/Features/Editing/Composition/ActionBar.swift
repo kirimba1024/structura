@@ -8,7 +8,7 @@ import WorldModel
 import SwiftUI
 
 struct ActionBar: View {
-    static let compactWidth = Appearance.controlHeight*4+Appearance.grid*3
+    static let compactWidth = Appearance.controlHeight*3+Appearance.grid*2
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var session: DocumentSession?
@@ -28,7 +28,6 @@ struct ActionBar: View {
                 let dataForm = session?.activeDataContext != nil
                 commandButton(dataForm ? .undo : primary)
                 commandButton(.redo)
-                if !dataForm { commandButton(.apply) }
                 commandButton(.save)
                 if !compact { Spacer(minLength: 0) }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
@@ -117,21 +116,13 @@ struct ActionBar: View {
 
     var placementTransforms: some View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
-        return VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                Picker("Rotation axis",selection: $editing.transformAxis) {
-                    ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                }.labelsHidden().frame(width: 64).accessibilityLabel("Placement rotation axis")
-                IconActionButton("rotate.right",title:"Rotate 90°",detail:"Rotate the placement preview by 90 degrees around the chosen axis. R turns around Y; Shift-R turns back. Apply or a placement click accepts it.",disabledReason: unavailable ? editing.rotationWork.running ? "Checking this copy's supported axes" : "This copy cannot rotate around "+editing.transformAxis.rawValue+"; choose another axis" : nil) { editing.transform(mirror: false) }
-            }
-            HStack(spacing: 4) {
-                Picker("Mirror axis",selection: $editing.mirrorAxis) {
-                    Text("X (horizontal)").tag(BlockAxis.x)
-                    Text("Z (horizontal)").tag(BlockAxis.z)
-                    Text("Y (vertical)").tag(BlockAxis.y)
-                }.labelsHidden().frame(width: 144).accessibilityLabel("Placement mirror axis")
-                IconActionButton("arrow.left.and.right",title:"Mirror",detail:"Mirror the preview around the chosen axis. X/Z reflect horizontally; Y flips top and bottom. The source stays unchanged until placement.") { editing.transform(mirror: true) }
-            }
+        return HStack(spacing: 4) {
+            PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 60)
+                .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
+            IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) }
+            PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases).frame(width: 60)
+                .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
+            IconActionButton("arrow.left.and.right",title: "Mirror copy",detail: "Reflect the clipboard copy around the chosen axis.") { editing.transform(mirror: true) }
         }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
     }
 
@@ -181,7 +172,7 @@ private struct PastePlacementOptions: View {
                     do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
                 })).disabled(editing.preview?.placement?.blocks != true)
                 Spacer(minLength: 0)
-                IconActionButton("slider.horizontal.3",title:"Options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
+                IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
                     .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
                 Button { editing.resetPasteOptions() } label: { Image(systemName: "arrow.counterclockwise") }
                     .frame(width: 28).accessibilityLabel("Reset paste options")

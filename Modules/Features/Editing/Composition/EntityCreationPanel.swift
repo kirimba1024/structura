@@ -20,7 +20,7 @@ struct EntityCreationPanel: View {
     }
 
     var body: some View {
-        DisclosureGroup("Add entity or dropped item…",isExpanded: $expanded) {
+        DisclosureGroup("Add entity or dropped item",isExpanded: $expanded) {
             VStack(alignment: .leading,spacing: 6) {
                 PixelPicker(title: "Kind",selection: $creation.kind,values: EntityCreationKind.allCases)
                 ResourcePicker(identifier: $creation.identifier,materials: editing.exportMaterials,kind: creation.kind == .item ? "item" : "entity")
@@ -35,7 +35,7 @@ struct EntityCreationPanel: View {
                     IconActionButton("selection.pin.in.out",title: "Use selection",detail: "Fill the position from the selected region. This does not add or move an object.",disabledReason: editing.selection == nil ? "Select a block or region first" : nil) { useSelection() }.frame(width: Appearance.controlHeight)
                     IconActionButton("camera",title: "Use camera",detail: "Fill the position from the current camera. This does not add or move an object.") { position = session.camera.position }.frame(width: Appearance.controlHeight)
                 }
-                DisclosureGroup("Custom NBT…") {
+                DisclosureGroup("Custom NBT") {
                     TextEditor(text: $creation.nbt).font(.system(size: 12,design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: 160)
                         .hoverHint("Custom NBT\nOptional compound, for example {Health:20f}. Preserve custom fields and passengers with fresh entity IDs. ID and position use the fields above.")
                 }

@@ -73,6 +73,7 @@ import Observation
     package func start<Value: Sendable>(kind: Kind,command: String = "Edit",screen: String = "World",revision: UInt64? = nil,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
                                completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {
         guard !busy else { return }
+        let precedingWrite = kind == .change && fileKind == .write ? file : nil
         let id = UUID()
         active = Active(id: id,kind: kind)
         actionID = id
@@ -88,6 +89,7 @@ import Observation
             }
             let result: Result<Value,Error>
             do {
+                await precedingWrite?.value
                 try Task.checkCancellation()
                 let value = try await work(document,id)
                 if kind == .preparation { try Task.checkCancellation() }

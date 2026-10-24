@@ -31,6 +31,8 @@ package struct ResourceReference: View {
     package let embedded: Bool
     package let entity: WorldEntity?
     package let failed: ((Error) -> Void)?
+    private let selectedDetails: AnyView?
+    private let selectedActions: AnyView?
     @State private var preview = CatalogPreview()
     @State private var gallery = false
     @State private var recipes: [ResourceRecipes.Recipe] = []
@@ -46,8 +48,8 @@ package struct ResourceReference: View {
         let id: String
         let materials: Data?
     }
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil) {
-        self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed
+    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil,selectedDetails: AnyView? = nil,selectedActions: AnyView? = nil) {
+        self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed; self.selectedDetails = selectedDetails; self.selectedActions = selectedActions
     }
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
@@ -57,6 +59,9 @@ package struct ResourceReference: View {
                     VStack(alignment: .leading,spacing: 6) {
                         Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         if let entity { ResourceEntityFacts(entity: entity) }
+                        referenceActions
+                        identifier
+                        if let selectedDetails { selectedDetails }
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 }
                 else {
@@ -64,6 +69,7 @@ package struct ResourceReference: View {
                         Text(entry.name).font(Appearance.body).hoverHint(entry.id)
                         Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         referenceActions
+                        identifier
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 }
             }.frame(maxWidth: .infinity,alignment: .leading)
@@ -71,7 +77,7 @@ package struct ResourceReference: View {
                 ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
             }
             if !embedded,let entity { ResourceEntityFacts(entity: entity) }
-            ResourceGuideCard(entry: entry,showsSummary: false,recipes: recipes,drops: drops,materials: materials,showsLinks: embedded)
+            ResourceGuideCard(entry: entry,showsSummary: false,recipes: recipes,drops: drops,materials: materials,showsLinks: false,showsBlockStates: !embedded)
             if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
 
         }.frame(maxWidth: .infinity,alignment: .leading)
@@ -97,13 +103,19 @@ package struct ResourceReference: View {
                 } catch is CancellationError {} catch { recipeError = "Resource details unavailable: "+error.localizedDescription; failed?(error) }
             }
     }
+    private var identifier: some View {
+        Text(entry.id).font(.system(size: 10,design: .monospaced)).lineLimit(1).truncationMode(.middle)
+            .textSelection(.enabled).hoverHint(entry.id)
+    }
+
     private var referenceActions: some View {
         HStack(spacing: 4) {
-            IconActionButton("square.grid.2x2",title: "Textures",detail: "Inspect the original resource images.",selected: gallery,disabledReason: materials == nil ? "Load Minecraft resources first." : nil) { gallery.toggle() }
+            if !embedded { IconActionButton("square.grid.2x2",title: "Textures",detail: "Inspect the original resource images.",selected: gallery,disabledReason: materials == nil ? "Load Minecraft resources first." : nil) { gallery.toggle() } }
             ResourceReferenceLinks(entry: entry)
             IconActionButton("doc.on.doc",title: "Copy resource ID",detail: entry.id) {
                 NSPasteboard.general.clearContents(); NSPasteboard.general.setString(entry.id,forType: .string)
             }
+            if let selectedActions { selectedActions }
         }
     }
 
@@ -113,6 +125,7 @@ package struct ResourceGuideCard: View {
     package let entry: ResourceGuide.Entry
     package let showsSummary: Bool
     package let showsLinks: Bool
+    package let showsBlockStates: Bool
     package let recipes: [ResourceRecipes.Recipe]
     package let drops: [String]
     package let materials: MaterialLibrary?
@@ -134,14 +147,14 @@ package struct ResourceGuideCard: View {
                     ForEach(recipes.dropFirst()) { ResourceRecipeCard(recipe: $0,materials: materials) }
                 }.font(Appearance.note) }
             }
-            if !entry.properties.isEmpty {
-                DisclosureGroup("Block states") {
+            if showsBlockStates,!entry.properties.isEmpty {
+                DisclosureGroup("Possible block states") {
                 ForEach(entry.properties.keys.sorted(),id: \.self) { key in
                     HStack(alignment: .top,spacing: 8) {
                         Text(propertyTitle(key)).frame(maxWidth: .infinity,alignment: .leading)
                         Text(entry.properties[key]!.map { $0 == "true" ? "Yes" : $0 == "false" ? "No" : $0 }.joined(separator: " · ")).foregroundStyle(Appearance.secondaryInk).frame(maxWidth: .infinity,alignment: .trailing)
                     }.font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                        .hoverHint("Saved appearance · "+key+"\nThese are the values supported by the Minecraft "+(entry.stateCatalogVersion ?? "block-state")+" catalog. Properties changes the selected block; this reference does not edit it.")
+                        .hoverHint("Possible values · "+key+"\nUse Properties to change the selected block.")
                 }
                 }.font(Appearance.note)
             }
@@ -150,8 +163,8 @@ package struct ResourceGuideCard: View {
 
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
-    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil,showsLinks: Bool = true) {
-        self.showsLinks = showsLinks
+    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil,showsLinks: Bool = true,showsBlockStates: Bool = true) {
+        self.showsLinks = showsLinks; self.showsBlockStates = showsBlockStates
         self.entry = entry; self.showsSummary = showsSummary; self.recipes = recipes; self.drops = drops; self.materials = materials
     }
     private func propertyTitle(_ key: String) -> String {
@@ -166,11 +179,11 @@ private struct ResourceReferenceLinks: View {
             HStack(spacing: Appearance.grid) {
                 if let source = entry.source {
                     Link(destination: source) { Image(systemName: "link").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
-                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource in your browser. The document stays unchanged.")
+                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource.")
                 }
                 if let url = entry.wiki {
                     Link(destination: url) { Image(systemName: "book").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
-                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference in your browser. The document stays unchanged.")
+                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference.")
                 }
             }
     }

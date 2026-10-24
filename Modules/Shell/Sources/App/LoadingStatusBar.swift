@@ -29,17 +29,17 @@ struct LoadingStatusBar: View {
                                 Spacer(minLength: 0)
                                 if let fraction = progress?.step.fraction { Text("\(Int(min(1,max(0,fraction))*100))%").monospacedDigit() }
                                 else { ProgressView().controlSize(.mini).frame(width: 12,height: 12) }
-                            }.font(.system(size: 10))
-                            PixelProgressBar(value: progress?.step.fraction,height: 5)
+                            }.font(.system(size: 11,weight: .bold,design: .monospaced))
+                            SceneProgressBar(value: progress?.step.fraction)
                         }.frame(width: 152,height: 28)
                     } else if terrainFailed {
-                        Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 10)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
+                        Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 11,weight: .bold,design: .monospaced)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
                     } else {
                         HStack(spacing: 6) {
                             Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
-                            Text(failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved").font(Appearance.note)
+                            Text(failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved").lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
-                        }.foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 152,height: 28)
+                        }.foregroundStyle(.white).frame(width: 152,height: 28)
                     }
                 }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                     .accessibilityLabel("Document and loading details")
@@ -70,10 +70,23 @@ struct LoadingStatusBar: View {
                     IconActionButton("arrow.clockwise",title:"Retry unavailable terrain",detail:"Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read.") { Task { await session.coordinator?.retry() } }
                 }
             }.frame(width: 152,alignment: .trailing)
-        }.frame(width: 152,height: Appearance.controlHeight).background(Appearance.paper)
+        }.frame(width: 152,height: Appearance.controlHeight).modifier(SceneReadoutAppearance())
 
     }
 
+}
+
+struct SceneProgressBar: View {
+    let value: Double?
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.white.opacity(0.25))
+                if let value { Rectangle().fill(.white).frame(width: geometry.size.width*min(1,max(0,value))) }
+            }
+        }.frame(height: 7).accessibilityLabel("Loading progress")
+            .accessibilityValue(value.map { "\(Int(min(1,max(0,$0))*100)) percent" } ?? "In progress")
+    }
 }
 
 struct LoadingProgressCell: View {
@@ -95,7 +108,7 @@ struct LoadingProgressCell: View {
                 VStack(alignment: .leading,spacing: 0) {
                     Text("Elapsed \(elapsed.isEmpty ? "—" : elapsed)")
                     Text("Left \(remaining.map { "~"+$0 } ?? "—")")
-                }.font(.system(size: 10)).monospacedDigit().lineLimit(1).frame(width: 104,alignment: .leading)
+                }.font(.system(size: 11,weight: .bold,design: .monospaced)).monospacedDigit().lineLimit(1).frame(width: 104,alignment: .leading)
             }
         }.padding(.horizontal,8).frame(maxWidth: .infinity).frame(height: Appearance.controlHeight)
             .background { PixelProgressBar(value: value).opacity(visible ? 1 : 0) }

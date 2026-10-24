@@ -21,6 +21,84 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testSpecificButtonHintWinsOverTheContainerInEitherEventOrder() async throws {
+        let presenter = HoverHintPresenter()
+        let host = NSHostingView(rootView: VStack {
+            IconActionButton("square.3.layers.3d",title: "Slice",detail: "Show one layer.") {}
+        }.padding(20).hoverHint("World · A\nDocument details").frame(width: 320,height: 200).hoverHints(using: presenter))
+        host.frame.size = CGSize(width: 320,height: 200); host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+        let targets = reviewHintTargets(host)
+        let icon = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Slice\n") == true })
+        let container = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("World · A\n") == true })
+        let point = icon.convert(NSPoint(x: icon.bounds.midX,y: icon.bounds.midY),to: nil)
+        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved,location: point,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 0,pressure: 0))
+        for order in [[icon,container],[container,icon]] {
+            for target in order { target.mouseEntered(with: event) }
+            try await Task.sleep(for: .milliseconds(380))
+            XCTAssertEqual(presenter.hint?.text,"Slice\nShow one layer.")
+            icon.mouseExited(with: event); container.mouseExited(with: event)
+        }
+    }
+
+    func testApplyLivesBesideItsModeForSelectPaintAndEraseAndNeverInTheSaveToolbar() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        for tool in [PointerTool.select,.paint,.erase] {
+            session.choosePointerTool(tool)
+            for immediate in [true,false] {
+                editing.setApplyImmediately(immediate)
+                _ = try await loadedLayout(ApplyModeToggle(editing: editing,session: session),size: CGSize(width: 60,height: 28),name: "apply-mode-\(tool.rawValue)-\(immediate)",inspect: { host in
+                    let targets = self.reviewHintTargets(host)
+                    let mode = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply immediately ·") == true })
+                    let apply = targets.first { $0.accessibilityHelp()?.hasPrefix("Apply and save") == true }
+                    if immediate { XCTAssertNil(apply) }
+                    else {
+                        let apply = try XCTUnwrap(apply)
+                        XCTAssertTrue(apply.accessibilityHelp()?.contains("Unavailable:") == true)
+                        let a = mode.convert(mode.bounds,to: host),b = apply.convert(apply.bounds,to: host)
+                        XCTAssertEqual(a.minY,b.minY,accuracy: 1); XCTAssertEqual(b.minX-a.maxX,4,accuracy: 1)
+                    }
+                })
+            }
+        }
+        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing),size: CGSize(width: 1000,height: 28),name: "save-toolbar-without-apply",inspect: { host in
+            XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply and save") == true })
+            XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
+        })
+        await session.shutdown()
+    }
+
+    func testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        _ = try await loadedLayout(CameraCoordinates(session: fixture.session).frame(width: 240).padding(8).background(Color(red: 0.25,green: 0.45,blue: 0.7)),size: CGSize(width: 256,height: 70),name: "camera-compact-two-rows",inspect: { host in
+            let targets = self.reviewHintTargets(host)
+            @MainActor func rect(_ name: String) throws -> CGRect {
+                let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Camera "+name+" ·") == true })
+                return target.convert(target.bounds,to: host)
+            }
+            let x = try rect("X"),y = try rect("Y"),z = try rect("Z"),yaw = try rect("Yaw"),pitch = try rect("Pitch")
+            XCTAssertEqual(x.minY,y.minY,accuracy: 1); XCTAssertEqual(y.minY,z.minY,accuracy: 1)
+            XCTAssertGreaterThan(y.minX,x.minX); XCTAssertGreaterThan(z.minX,y.minX)
+            XCTAssertEqual(yaw.minY,pitch.minY,accuracy: 1)
+            XCTAssertGreaterThan(abs(yaw.minY-x.minY),10)
+        })
+        _ = try await loadedLayout(DisclosureGroup("Always open",isExpanded: .constant(false)) {
+            Text("Nested content").hoverHint("Always visible content")
+        }.disclosureGroupStyle(PixelDisclosureStyle()).padding(8),size: CGSize(width: 320,height: 80),name: "always-open-section",inspect: { host in
+            let content = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == "Always visible content" })
+            XCTAssertGreaterThan(content.visibleRect.height,10)
+        })
+        await fixture.session.shutdown()
+    }
+
+    private func reviewHintTargets(_ view: NSView) -> [HoverHintTarget] {
+        if let target = view as? HoverHintTarget { return [target] }
+        return view.subviews.flatMap { reviewHintTargets($0) }
+    }
+
     func testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -685,7 +763,7 @@ import CoreText
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
         }
         let inventory = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Inventory\n") == true })
-        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved,location: .zero,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 0,pressure: 0))
+        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved,location: inventory.convert(NSPoint(x: inventory.bounds.midX,y: inventory.bounds.midY),to: nil),modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 0,pressure: 0))
         XCTAssertNil(inventory.hitTest(.zero))
         XCTAssertGreaterThan(inventory.bounds.width,20)
         inventory.mouseEntered(with: event)
@@ -1240,7 +1318,7 @@ import CoreText
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         session.openTools(.files)
         let empty = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-empty")
-        XCTAssertEqual(empty.width,320); XCTAssertLessThan(empty.height,220)
+        XCTAssertEqual(empty.width,320); XCTAssertLessThan(empty.height,240,"All fragment fields remain visible")
         _ = try await loadedLayout(WorkspaceOverlays(session: session,editing: editing),size: CGSize(width: 1040,height: 480),name: "files-compact-over-scene")
         editing.statusModel.savedFiles = (0..<80).map { SavedFileChange(file: fixture.root.appendingPathComponent("region/r.\($0).0.mca")) }
         let populated = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-many")

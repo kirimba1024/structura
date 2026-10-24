@@ -74,14 +74,9 @@ struct EditingPanel: View {
             PixelPicker(title: "Replace mode",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
                 .disabled(editing.busy || editing.preview != nil)
                 .hoverHint("Replacement mode\nExact state matches one saved state. All states matches every state of the source block. Material also preserves compatible properties and supported block data; explicit target properties take priority.")
-            HStack(spacing: 4) {
-                ForEach([EditorCommand.apply,.cancel],id: \.self) { command in
-                    IconActionButton(command.symbol,hint: command.hint(in: session),enabled: editing.preview != nil,disabledReason: command.disabledReason(in: session)) { command.perform(in: session) }
-                }
-            }.buttonStyle(PixelButtonStyle(expands: true))
             Text(editing.previewDetail).font(Appearance.note).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
                 .frame(maxWidth: .infinity,minHeight: 36,alignment: .topLeading).fixedSize(horizontal: false,vertical: true)
-            DisclosureGroup("Block state…") {
+            DisclosureGroup("Block state") {
                 IconActionButton("eyedropper",title:"Pick selected block",detail:"Use the block at corner A as the brush material. The middle mouse button samples the block under the pointer. No blocks change.") { editing.sampleBlock() }
                 HStack {
                     if !editing.materialModel.recentMaterials.isEmpty {
@@ -96,7 +91,7 @@ struct EditingPanel: View {
                     }
                 }
             }.disabled(editing.busy || editing.preview != nil)
-            DisclosureGroup("Selection and fill options…") {
+            DisclosureGroup("Selection and fill options") {
                 if editing.structure != nil {
                     IconActionButton("arrow.up.left.and.arrow.down.right",title:"Grow structure to selection…",detail:"Expand the structure bounds to include the selected region. Review the result before Save.") { editing.growStructure() }.disabled(editing.busy)
                 } else {
@@ -143,7 +138,7 @@ struct EditingPanel: View {
 
     private var objectSection: some View {
         VStack(alignment: .leading,spacing: 4) {
-            DisclosureGroup("Change NBT values…") {
+            DisclosureGroup("Change NBT values") {
                 TextField("Path, e.g. Items[0].Count",text: $editing[dynamicMember: \.objectModel.nbtPath])
                 TextField("Typed value, e.g. 64b",text: $editing[dynamicMember: \.objectModel.nbtValue])
                     .hoverHint("NBT changes\nUpdate existing paths in selected block objects and creatures, preserving each NBT type.")
@@ -153,20 +148,23 @@ struct EditingPanel: View {
     }
 
     private var fragments: some View {
-        DisclosureGroup("Fragments…") {
-            HStack {
-                TextField("Name",text: $editing.fragmentName)
-                IconActionButton("square.and.arrow.down",title:"Save clipboard",detail:"Save the current clipboard as a named fragment with these tags and anchor. The original selection stays unchanged.") { editing.saveFragment() }.disabled(editing.clipboard == nil || editing.fileBusy)
+        VStack(alignment: .leading,spacing: 4) {
+            HStack(spacing: 4) {
+                Text("Fragments")
+                IconActionButton("arrow.clockwise",title:"Refresh fragment library",detail:"Reload saved fragments.") { editing.refreshFragments() }
             }
-            TextField("Tags, separated by commas",text: $editing.fragmentTags)
-            HStack {
-                Text("Anchor")
+            HStack(spacing: 4) {
+                TextField("Name",text: $editing.fragmentName).modifier(PixelTextFieldAppearance())
+                TextField("Tags",text: $editing.fragmentTags).modifier(PixelTextFieldAppearance()).hoverHint("Fragment tags\nSeparate tags with commas.")
+                IconActionButton("structura.save",title:"Save clipboard as fragment",detail:"Save a named clipboard copy with these tags and anchor.",disabledReason: editing.clipboard == nil ? "Copy a selection first." : editing.fileBusy ? "Wait for the current file operation." : nil) { editing.saveFragment() }
+            }
+            HStack(spacing: 4) {
+                Text("Anchor").font(Appearance.note)
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
                     TextField("",value: anchor(axis),format: .number)
                         .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Clipboard anchor",detail: "Set the reference point used to align this fragment when placing a copy."))
                 }
             }
-            IconActionButton("arrow.clockwise",title:"Refresh library",detail:"Reload the saved fragment list. This does not change the current document or clipboard.") { editing.refreshFragments() }
             ForEach(editing.fragments) { item in
                 HStack(spacing: Appearance.grid) {
                     Text(item.name+(item.legacy ? " (legacy)" : "")).lineLimit(1)

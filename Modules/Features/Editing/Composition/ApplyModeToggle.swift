@@ -4,13 +4,26 @@ import SwiftUI
 
 struct ApplyModeToggle: View {
     @Bindable var editing: EditingSession
+    var session: DocumentSession?
+
     var body: some View {
-        Button { editing.setApplyImmediately(!editing.brushModel.applyImmediately) } label: {
-            Image(systemName: editing.brushModel.applyImmediately ? "bolt.fill" : "bolt.slash")
-                .frame(maxWidth: .infinity)
-        }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.applyImmediately)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-            .disabled(!editing.canChangeApplyMode)
-            .hoverHint(editing.brushModel.applyImmediately ? "Apply immediately · On\nFinish a stroke, move or rotation to apply and save it. Click to review a preview before applying. Undo is available. Virtual structures keep their own buffer until their first Save." : "Apply immediately · Off\nInspect the preview, then Apply to accept and save it. Click to apply and save when each gesture finishes. Undo is available. Virtual structures keep their own buffer until their first Save.")
-            .accessibilityLabel("Apply immediately").accessibilityValue(editing.brushModel.applyImmediately ? "On" : "Off")
+        HStack(spacing: Appearance.grid) {
+            mode
+            if !editing.brushModel.applyImmediately {
+                IconActionButton(EditorCommand.apply.symbol,hint: session.map { EditorCommand.apply.hint(in: $0) } ?? EditorCommand.apply.hint(in: editing),
+                    disabledReason: session.map { EditorCommand.apply.disabledReason(in: $0) } ?? EditorCommand.apply.disabledReason(in: editing)) {
+                    if let session { EditorCommand.apply.perform(in: session) }
+                    else { EditorCommand.apply.perform(in: editing) }
+                }
+            }
+        }.fixedSize()
+    }
+
+    private var mode: some View {
+        IconActionButton(editing.brushModel.applyImmediately ? "bolt.fill" : "bolt.slash",
+            hint: editing.brushModel.applyImmediately ? "Apply immediately · On\nAccept and save each completed gesture. Turn off to review a preview first." : "Apply immediately · Off\nReview the ghost, then use the adjacent checkmark to accept and save it.",
+            selected: editing.brushModel.applyImmediately,disabledReason: editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first") {
+                editing.setApplyImmediately(!editing.brushModel.applyImmediately)
+            }.accessibilityLabel("Apply immediately").accessibilityValue(editing.brushModel.applyImmediately ? "On" : "Off")
     }
 }

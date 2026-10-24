@@ -28,7 +28,7 @@
   "minecraft:grass_block": "A soil block with a grassy top. The snowy state changes its appearance when covered by snow.",
   "minecraft:short_grass": "A small, non-solid plant above the ground. Another block can replace it in the same cell, making it useful for adding vegetation around a build.",
   "minecraft:fern": "A small decorative plant with a fern-shaped model. It occupies the cell above the soil and can be replaced when building there.",
-  "minecraft:horse": "A rideable animal that can be tamed. Its saved data can include coat, markings and owner.",
+  "minecraft:horse": "A rideable animal that can be tamed.",
   "minecraft:stone": "A common solid building material found underground.",
   "minecraft:deepslate": "A dense stone found in the lower part of the Overworld. Its axis state selects the orientation of its texture.",
   "minecraft:bedrock": "A solid block forming world boundaries in normal survival play.",

@@ -35,14 +35,14 @@ package enum NBTOutline {
         (try? rows(root,expanded: expanded,check: {})) ?? []
     }
 
-    package static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>,paths: [[NBTPath.Component]]? = nil,check: () throws -> Void) throws -> [NBTRow] {
+    package static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>,paths: [[NBTPath.Component]]? = nil,allExpanded: Bool = false,check: () throws -> Void) throws -> [NBTRow] {
         var result: [NBTRow] = []
         func visit(_ node: NBT,path: [NBTPath.Component]) throws {
             try eachChild(node,check: check) { component,child in
                 guard result.count < rowLimit else { return false }
                 let childPath = path+[component]
                 result.append(row(child,path: childPath))
-                if expanded.contains(childPath) { try visit(child,path: childPath) }
+                if allExpanded || expanded.contains(childPath) { try visit(child,path: childPath) }
                 return result.count < rowLimit
             }
         }
@@ -51,7 +51,7 @@ package enum NBTOutline {
                 try check()
                 guard let node = NBTPath(components: path).value(in: root),result.count < rowLimit else { continue }
                 result.append(row(node,path: path))
-                if expanded.contains(path) { try visit(node,path: path) }
+                if allExpanded || expanded.contains(path) { try visit(node,path: path) }
             }
         } else { try visit(root,path: []) }
         return result

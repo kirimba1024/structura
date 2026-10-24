@@ -75,6 +75,14 @@ package struct PixelButtonStyle: ButtonStyle {
     }
 }
 
+package struct SceneReadoutAppearance: ViewModifier {
+    package init() {}
+    package func body(content: Content) -> some View {
+        content.font(.system(size: 13,weight: .bold,design: .monospaced)).foregroundStyle(.white)
+            .shadow(color: .black,radius: 1).shadow(color: .black,radius: 0,x: 1,y: 1)
+    }
+}
+
 package struct PixelToggleStyle: ToggleStyle {
     @Environment(\.isEnabled) private var enabled
     package init() {}
@@ -113,6 +121,25 @@ package struct PixelTextFieldAppearance: ViewModifier {
             field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
                 .hoverHint(title+" · "+AxisPresentation.names[axis]+"\n"+AxisPresentation.directions[axis]+(detail.isEmpty ? "" : "\n"+detail))
         } else { field }
+    }
+}
+
+package enum AnglePresentation {
+    package static let yaw = Color(red: 0.62,green: 0.38,blue: 0.82)
+    package static let pitch = Color(red: 0.88,green: 0.54,blue: 0.14)
+}
+
+package struct PixelAngleFieldAppearance: ViewModifier {
+    let pitch: Bool
+    let title: String
+    let detail: String
+    package init(pitch: Bool = false,title: String,detail: String) { self.pitch = pitch; self.title = title; self.detail = detail }
+    package func body(content: Content) -> some View {
+        content.padding(.leading,8).modifier(PixelTextFieldAppearance())
+            .overlay(alignment: .leading) {
+                Rectangle().fill(pitch ? AnglePresentation.pitch : AnglePresentation.yaw).frame(width: Appearance.grid)
+                    .padding(.vertical,Appearance.grid).padding(.leading,Appearance.grid).allowsHitTesting(false)
+            }.accessibilityLabel(title).hoverHint(title+" · degrees\n"+detail)
     }
 }
 
@@ -168,17 +195,10 @@ package struct PixelPicker<Value: Hashable & RawRepresentable>: View where Value
 
 package struct PixelDisclosureStyle: DisclosureGroupStyle {
     package init() {}
-
     package func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading,spacing: 4) {
-            Button { configuration.isExpanded.toggle() } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: configuration.isExpanded ? "chevron.down" : "chevron.right").font(.system(size: 10,weight: .bold)).frame(width: 12)
-                    configuration.label
-                    Spacer(minLength: 0)
-                }.frame(maxWidth: .infinity,minHeight: Appearance.controlHeight,alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
-            if configuration.isExpanded { configuration.content.frame(maxWidth: .infinity,alignment: .leading) }
+            configuration.label.accessibilityAddTraits(.isHeader)
+            configuration.content
         }
     }
 }
