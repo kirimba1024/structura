@@ -168,7 +168,8 @@ extension DocumentSession {
             if editing?.focusRegion() == true { return }
             if hasSelection { clearSelection(); return }
             entityDrag.cancel()
-            startLooking()
+            if input.prefersLook { exit.request() }
+            else { startLooking() }
         }
     }
 

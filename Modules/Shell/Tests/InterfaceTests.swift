@@ -21,6 +21,30 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(5,1,2),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: Array(repeating: 0,count: 10),objects: []))
+        editing.paste(followCursor: false); editing.movePreview(to: .init(x: 3,y: 1,z: 3))
+        await editing.previewWork.wait()
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: 360).background(Appearance.paper),size: CGSize(width: 320,height: 360),name: "placement-axis-safe-inset",inspect: { host in
+            var menus = 0
+            @MainActor func inspect(_ view: NSView) {
+                if let menu = view as? NSPopUpButton,["X","Y","Z"].contains(menu.titleOfSelectedItem ?? "") {
+                    menus += 1
+                    let rect = menu.convert(menu.bounds,to: host)
+                    XCTAssertGreaterThanOrEqual(rect.minX,Appearance.panelPadding-0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX,Appearance.panelWidth-Appearance.panelPadding+0.5)
+                    XCTAssertEqual(rect.width,60,accuracy: 0.5)
+                }
+                for child in view.subviews { inspect(child) }
+            }
+            inspect(host); XCTAssertEqual(menus,2)
+        })
+        await session.shutdown()
+    }
+
     func testNestedSectionsAlwaysExposeEveryLevelWithoutASecondClick() async throws {
         _ = try await loadedLayout(DisclosureGroup("Outer",isExpanded: .constant(false)) {
             DisclosureGroup("Inner",isExpanded: .constant(false)) {

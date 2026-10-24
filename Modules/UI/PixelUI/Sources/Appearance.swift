@@ -54,6 +54,7 @@ package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
     private let horizontalPadding: CGFloat
+    private let borderColor: Color?
     @Environment(\.isEnabled) private var enabled
     @State private var hovered = false
 
@@ -63,15 +64,15 @@ package struct PixelButtonStyle: ButtonStyle {
             .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,horizontalPadding)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
             .background(enabled && configuration.isPressed ? Appearance.pressed : selected ? Appearance.highlight : enabled && hovered ? Appearance.hover : Appearance.paper)
-            .overlay(alignment: .top) { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(enabled ? Appearance.muted : Appearance.paper).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) }
-            .border(selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed,width: 1)
+            .overlay(alignment: .top) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) } }
+            .overlay(alignment: .bottom) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.muted : Appearance.paper).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) } }
+            .border(borderColor.map { $0.opacity(enabled ? 1 : 0.45) } ?? (selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed),width: borderColor == nil ? 1 : 2)
             .onHover { hovered = $0 }
     }
-    package init(expands: Bool = false, selected: Bool = false,horizontalPadding: CGFloat = 8) {
+    package init(expands: Bool = false, selected: Bool = false,horizontalPadding: CGFloat = 8,borderColor: Color? = nil) {
         self.expands = expands
         self.selected = selected
-        self.horizontalPadding = horizontalPadding
+        self.horizontalPadding = horizontalPadding; self.borderColor = borderColor
     }
 }
 

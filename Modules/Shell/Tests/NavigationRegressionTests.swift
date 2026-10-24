@@ -77,10 +77,9 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.4,repeated: true)))
         XCTAssertTrue(session.input.prefersLook)
         viewport.keyDown(with: try event(ViewportKey.escape,1.5))
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.sheet,.exit)
         viewport.keyDown(with: try event(ViewportKey.escape,1.6))
-        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.sheet,.exit)
         XCTAssertFalse(session.exit.closed)
         XCTAssertFalse(session.closing)
         await session.shutdown()
@@ -165,32 +164,26 @@ final class NavigationRegressionTests: XCTestCase {
         await session.shutdown()
     }
 
-    @MainActor func testRepeatedViewportEscapeKeepsTheDocumentOpen() async throws {
+    @MainActor func testRepeatedViewportEscapeOffersExitAfterCancellingWithoutClosingTheDocument() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
         let session = fixture.session
-        session.open(fixture.file,preparedMaterials: MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]))
-        await session.waitForOpening()
-        XCTAssertNotNil(session.editing,session.details)
-        session.editing?.clear()
-        session.exit.terminate = {}
+        session.editing?.clear(); session.exit.terminate = { XCTFail("Escape must only offer exit") }
         let viewport = MetalViewport(session: session)
         session.input.prefersLook = false
         func escape(_ time: TimeInterval,repeat repeated: Bool = false) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: repeated,keyCode: 53))
         }
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try escape(99),editingText: true))
+        XCTAssertNil(session.sheet)
         viewport.keyDown(with: try escape(100))
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertNil(session.sheet)
-        viewport.keyDown(with: try escape(100.1,repeat: true))
-        XCTAssertNil(session.sheet)
-        viewport.keyDown(with: try escape(100.2))
-        XCTAssertNil(session.sheet)
-        for time in [101.0,102.0,103.0] { viewport.keyDown(with: try escape(time)); XCTAssertNil(session.sheet) }
-        XCTAssertFalse(session.exit.closed)
-        XCTAssertFalse(session.closing)
-        XCTAssertTrue(session.input.prefersLook)
-        viewport.keyDown(with: try escape(103.2))
-        XCTAssertNil(session.sheet)
+        XCTAssertTrue(session.input.prefersLook); XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(100.1,repeat: true)); XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(100.2)); XCTAssertEqual(session.sheet,.exit)
+        for time in [101.0,102.0,103.0] { viewport.keyDown(with: try escape(time)); XCTAssertEqual(session.sheet,.exit) }
+        XCTAssertFalse(session.exit.closed); XCTAssertFalse(session.closing)
+        session.exit.continueEditing(); XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(104)); XCTAssertEqual(session.sheet,.exit)
         await session.shutdown()
     }
 
@@ -243,12 +236,13 @@ final class NavigationRegressionTests: XCTestCase {
         viewport.keyDown(with: try event(ViewportKey.escape,at: 10.1))
         XCTAssertNil(session.dataEditor)
         XCTAssertNil(session.sheet)
+        session.startSelecting()
         viewport.keyDown(with: try event(ViewportKey.escape,at: 10.2))
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.3,repeated: true)))
         XCTAssertNil(session.sheet)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.4)))
-        XCTAssertNil(session.sheet)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
         XCTAssertFalse(session.exit.closed)
         XCTAssertEqual(terminations,0)
         XCTAssertTrue(session.exit.hasUnsavedChanges)

@@ -37,9 +37,9 @@ struct EntityTransformPanel: View {
                     HStack(spacing: 4) {
                         ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) },id: \.self) { axis in
                             HStack(spacing: 4) {
-                                IconActionButton("minus",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.") { transform.turn(axis,quarters: -1,in: session) }
-                                IconActionButton("plus",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.") { transform.turn(axis,quarters: 1,in: session) }
-                            }.frame(maxWidth: .infinity).overlay { Rectangle().strokeBorder(Appearance.axes[axis.index],lineWidth: 2).allowsHitTesting(false) }
+                                IconActionButton("minus",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: -1,in: session) }
+                                IconActionButton("plus",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: 1,in: session) }
+                            }.frame(maxWidth: .infinity)
                         }
                     }.buttonStyle(PixelButtonStyle(expands: true))
                     .hoverHint("Attached object rotation\nTurn around a world axis. Attached objects move in whole blocks.")

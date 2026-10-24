@@ -83,7 +83,7 @@ struct ControlsSheet: View {
         ("Page Up / Page Down with a handle","Adjust the selected boundary vertically"),
         ("⌘\\","Hide or show the inspector and maps"),
         ("Return","Apply the ready preview"),
-        ("Escape","Cancel the current gesture or preview, close a panel, then return to look"),
+        ("Escape","Cancel or return to look; press again to review quitting"),
         ("⌘Q / close window","Review unsaved changes and quit"),
         ("⌘Z / ⇧⌘Z","Undo / Redo; Cancel while a preview is open"),
         ("⌘S","Save the world or structure; in a player editor, save that profile"),

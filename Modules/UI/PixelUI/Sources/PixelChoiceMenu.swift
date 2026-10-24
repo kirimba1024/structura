@@ -12,8 +12,14 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         let button = PixelPopUpButton(frame: .zero,pullsDown: false)
         button.target = context.coordinator; button.action = #selector(Coordinator.choose(_:))
         button.setContentHuggingPriority(.defaultLow,for: .horizontal)
+        button.setContentCompressionResistancePriority(.defaultLow,for: .horizontal)
         updateNSView(button,context: context)
         return button
+    }
+
+    package func sizeThatFits(_ proposal: ProposedViewSize,nsView: PixelPopUpButton,context: Context) -> CGSize? {
+        let width = proposal.width.flatMap { $0.isFinite ? max(0,$0) : nil } ?? nsView.intrinsicContentSize.width
+        return CGSize(width: width,height: Appearance.controlHeight)
     }
 
     package func updateNSView(_ button: PixelPopUpButton,context: Context) {

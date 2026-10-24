@@ -479,5 +479,50 @@
     "number": 92,
     "file": "92-attached-minus-plus.jpg",
     "original": "/tmp/codex-remote-attachments/local-id-295408d30216/local-id-2c901f2c7e2f/1-Pasted-Image-1.jpg"
+  },
+  {
+    "number": 93,
+    "file": "93-separate-quarter-turn-outlines.png",
+    "original": "codex-clipboard-local-id-7587896b5a9d.png"
+  },
+  {
+    "number": 94,
+    "file": "94-placement-left-clipping.png",
+    "original": "codex-clipboard-local-id-6b5b5bb15799.png"
+  },
+  {
+    "number": 95,
+    "file": "95-painted-glass-lag.png",
+    "original": "codex-clipboard-local-id-6ebfe3de6b18.png"
+  },
+  {
+    "number": 96,
+    "file": "96-camera-motion-lag.png",
+    "original": "codex-clipboard-local-id-dd43208f7bab.png"
+  },
+  {
+    "number": 97,
+    "file": "97-cave-lighting.png",
+    "original": "codex-clipboard-local-id-a2459bbec15c.png"
+  },
+  {
+    "number": 98,
+    "file": "98-cave-black-stripe.png",
+    "original": "codex-clipboard-local-id-35d9db05ee06.png"
+  },
+  {
+    "number": 99,
+    "file": "99-camera-motion-fps.png",
+    "original": "codex-clipboard-local-id-d185e5a16e2d.png"
+  },
+  {
+    "number": 100,
+    "file": "100-leaves-glass-depth.png",
+    "original": "codex-clipboard-local-id-fe5a887c9010.png"
+  },
+  {
+    "number": 101,
+    "file": "101-leaves-glass-depth-close.png",
+    "original": "codex-clipboard-local-id-a6a3ec237722.png"
   }
 ]
