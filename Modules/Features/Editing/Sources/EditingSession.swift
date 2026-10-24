@@ -27,6 +27,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let statusModel = EditingStatusModel()
     package let editHistory = EditingHistory()
     @ObservationIgnored private var historyTask: Task<Void,Never>?
+    @ObservationIgnored private var previewCleanup: Task<Void,Never>?
     private var historyOperation: UUID?
     package var cornerA: BlockPosition? { selectionModel.selected.a }
     package var cornerB: BlockPosition? { selectionModel.selected.b }
@@ -831,21 +832,15 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func finish(drainRendering: Bool = true) async {
-        isolationWork.cancel(); isolatedTerrain = nil; brushHoverWork.cancel()
-        placement.stop()
-        cancelStroke()
-        selectionModel.picking.cancel()
+        retire()
+        isolatedTerrain = nil
+        await settleAcceptedChanges()
         if drainRendering { await settleCurrentAction() }
-        else { await settleAcceptedChanges() }
-        search.cancel()
-        projections.cancel()
-        previewWork.cancel()
-        rotationWork.cancel()
-        if drainRendering { _ = try? await showPreview(nil) }
-        else {
+        if previewCleanup == nil {
             let showPreview = showPreview
-            Task { _ = try? await showPreview(nil) }
+            previewCleanup = Task { _ = try? await showPreview(nil) }
         }
+        if drainRendering { await previewCleanup?.value }
     }
 
     package func waitForAction() async { await operations.waitForAction(); await historyTask?.value }
@@ -865,12 +860,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package func cancelBackgroundWork() {
         blockTransform.cancel(); placement.stop()
+        cancelStroke()
         pauseBackgroundWork()
     }
 
     package func settleAcceptedChanges() async {
         await historyTask?.value
-        await operations.settleAcceptedChanges(waitForSave: statusModel.saveProgress != nil && statusModel.saveProgress?.snapshot.outcome == nil)
+        await operations.settleAcceptedChanges()
     }
 
     package func settleCurrentAction() async {
@@ -878,7 +874,15 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         await operations.settle()
     }
 
-    package func retire() { brushHoverWork.cancel(); objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); fileSelection.cancel(); cancelFileChoice(); cancelBackgroundWork() }
+    package func retire() {
+        guard !retired else { return }
+        operations.retire()
+        objectModel.drafts.cancelInput()
+        historyTask?.cancel()
+        fileSelection.cancel()
+        cancelFileChoice()
+        cancelBackgroundWork()
+    }
 
     package func acceptProposal(_ proposal: EditProposal) {
         if submit(proposal,immediately: false) { placement.stopStamping() }

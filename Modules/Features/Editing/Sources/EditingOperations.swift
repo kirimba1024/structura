@@ -151,10 +151,10 @@ import Observation
         await file?.value
     }
 
-    package func settleAcceptedChanges(waitForSave: Bool) async {
+    package func settleAcceptedChanges() async {
         if let active { _ = await cancel(active.id) }
         await document.waitForOperation()
-        if waitForSave { await file?.value }
+        await waitForAcceptedWrites()
     }
 
     package func retire() {

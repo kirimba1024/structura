@@ -68,8 +68,8 @@ import XCTest
         }
     }
 
-    func testAPathReturnedAfterRetirementOrCancellationCannotStartAWrite() async throws {
-        for retired in [false,true] {
+    func testAPathReturnedAfterRetirementCancellationOrFinishingCannotStartAWrite() async throws {
+        for action in ["cancel","retire","finish"] {
             let fixture = try FirstSaveFixture(); defer { fixture.remove() }
             let shown = expectation(description: "Waiting for destination"),choice = FirstSaveChoice(shown: shown)
             let editing = fixture.editor { await choice.file() }
@@ -77,7 +77,11 @@ import XCTest
             defer { choice.finish(fixture.destination) }
             await fulfillment(of: [shown],timeout: 5)
             XCTAssertFalse(editing.hasAcceptedWrites)
-            if retired { editing.retire() } else { saving.cancel() }
+            switch action {
+            case "cancel": saving.cancel()
+            case "retire": editing.retire()
+            default: await editing.finish()
+            }
             choice.finish(fixture.destination)
             do { try await saving.value; XCTFail("Accepted a late destination") }
             catch { XCTAssertTrue(error is CancellationError) }

@@ -231,4 +231,32 @@ import Synchronization
         XCTAssertEqual(undone.history.cursor,0)
         XCTAssertEqual(undone.history.entries.count,1)
     }
+
+    func testRepeatedFinishingDrainsTheSamePreviewCleanup() async throws {
+        let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let gate = ExecutionGate(),clearing = expectation(description: "Preview cleanup held")
+        defer { Task { await gate.release() } }
+        let calls = Mutex(0)
+        let editing = EditingSession(document: WorldDocument(world: world) { _ in nil },showPreview: { geometry in
+            XCTAssertNil(geometry)
+            let count = calls.withLock { $0 += 1; return $0 }
+            if count == 1 { clearing.fulfill() }
+            await gate.wait()
+            return nil
+        }) { _ in }
+        await editing.finish(drainRendering: false)
+        await fulfillment(of: [clearing],timeout: 5)
+        let held = Mutex(true),premature = expectation(description: "Draining waits for the existing preview cleanup")
+        premature.isInverted = true
+        let draining = Task {
+            await editing.finish()
+            if held.withLock({ $0 }) { premature.fulfill() }
+        }
+        await fulfillment(of: [premature],timeout: 0.05)
+        held.withLock { $0 = false }
+        await gate.release()
+        await draining.value
+        await editing.finish()
+        XCTAssertEqual(calls.withLock { $0 },1)
+    }
 }

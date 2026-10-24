@@ -25,7 +25,7 @@ import AppKit
         XCTAssertEqual(try Data(contentsOf: fixture.file),original)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         XCTAssertTrue(EditorCommand.apply.enabled(in: session))
-        XCTAssertEqual(EditorCommand.apply.title(in: session),"Apply changes")
+        XCTAssertEqual(EditorCommand.apply.title(in: session),"Apply and save")
         EditorCommand.apply.perform(in: session); await session.waitForDataAcceptance(); await editing.waitForDataChange()
         XCTAssertEqual(try Data(contentsOf: fixture.file),original)
         XCTAssertEqual(editing.statusModel.history.entries.count,1)

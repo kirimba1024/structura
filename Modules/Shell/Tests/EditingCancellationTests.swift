@@ -22,7 +22,7 @@ final class EditingCancellationTests: XCTestCase {
         }
         await editing.waitForAction()
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(editing.statusModel.message.contains("No unsaved changes"),editing.statusModel.message)
+        XCTAssertEqual(editing.statusModel.message,"No change")
         editing.perform { document,id in
             try await document.fill(selection,with: BlockState(name: "minecraft:glass",properties: [:]),id: id)
         }
@@ -31,7 +31,7 @@ final class EditingCancellationTests: XCTestCase {
         editing.undo()
         await editing.waitForAction()
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(editing.statusModel.message.contains("No unsaved changes"),editing.statusModel.message)
+        XCTAssertEqual(editing.statusModel.message,"Undo Fill · 1 block")
         await editing.finish()
     }
 
