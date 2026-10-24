@@ -9,6 +9,17 @@ import WorldModel
 import XCTest
 
 @MainActor final class CatalogPreviewTests: XCTestCase {
+    func testFlatDropIconKeepsTheOriginalTexturePixelsAndAspectRatio() throws {
+        let materials = try TestResources.java1211Materials(),atlas = try XCTUnwrap(materials.objects?.atlas)
+        let tile = try XCTUnwrap(atlas.tiles["item/porkchop"])
+        let image = try XCTUnwrap(InventoryItemIcon.image("minecraft:porkchop",materials: materials))
+        XCTAssertEqual(image.width,Int(tile.size.x)); XCTAssertEqual(image.height,Int(tile.size.y))
+        for y in 0..<image.height {
+            let offset = (Int(tile.origin.x)+(Int(tile.origin.y)+y)*atlas.width)*4
+            XCTAssertEqual(Array(image.pixels[y*image.width*4..<(y+1)*image.width*4]),Array(atlas.pixels[offset..<offset+image.width*4]))
+        }
+    }
+
     func testChangingOtherSidesRetainsTheReadyFrameUntilItsReplacementIsComplete() async throws {
         let materials = try TestResources.materials(),preview = CatalogPreview()
         await preview.load("minecraft:pig",kind: "entity",materials: materials,motion: false)

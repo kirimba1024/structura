@@ -10,12 +10,18 @@ extension DocumentSession {
         guard canNavigateWorkspace,let editing else { return }
         showScene()
         releaseInput()
+        editing.projections.preservesEntityPose = true
         editing.projections.shown = true
         editing.projections.mode = .model
         editing.projections.rotationPaused = true
-        editing.projections.orbit = ModelOrbit(azimuth: editing.projections.isEntity ? 215 : 35)
+        resetModelStudyView()
         modelPlayback.select(.still)
         modelStudyShown = true
+    }
+    func resetModelStudyView() {
+        guard let projections = editing?.projections else { return }
+        let yaw = Double(editing?.sceneEntity?.yaw ?? 0)
+        projections.orbit = ModelOrbit(azimuth: projections.isEntity ? 215+yaw : 35)
     }
     func closeModelStudy() {
         modelStudyShown = false
@@ -62,7 +68,7 @@ struct ModelStudyWorkspace: View {
                             }
                         }
                         Spacer(minLength: 4)
-                        IconActionButton("arrow.counterclockwise",title: "Reset view",detail: "Restore a front three-quarter view and fit the object.") { projections.orbit = ModelOrbit(azimuth: projections.isEntity ? 215 : 35) }
+                        IconActionButton("arrow.counterclockwise",title: "Reset view",detail: "Restore a front three-quarter view and fit the object.") { session.resetModelStudyView() }
                         IconActionButton("cube",title: "Edit in scene",detail: "Use the full structure scene with placement and transform handles.") { session.closeModelStudy() }
                         IconActionButton("xmark",title: "Return to source · Esc",detail: "Return to the source document. This independent structure stays available in drafts.") { session.modelStudyShown = false; session.showWorld() }
                     }.padding(8).frame(height: 44).background(Appearance.paper)

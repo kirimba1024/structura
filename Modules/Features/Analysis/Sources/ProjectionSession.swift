@@ -80,6 +80,13 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
 
     @Published  package private(set) var running = false
     package var materials: MaterialLibrary? { didSet { refresh() } }
+    package var preservesEntityPose = false {
+        didSet {
+            guard preservesEntityPose != oldValue else { return }
+            modelKey = nil; modelEntityContent = nil
+            refresh()
+        }
+    }
     package var orbit = ModelOrbit()
     @Published  package var rotationPaused = false
     private let document: WorldDocument
@@ -209,7 +216,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             running = false
             return
         }
-        let entityContent = (standaloneEntity ?? request.entity).flatMap(Self.previewContent)
+        let entityContent = (standaloneEntity ?? request.entity).flatMap { preservesEntityPose ? $0.data : Self.previewContent($0) }
         if mode == .model,let entityContent,model != nil,modelEntityContent == entityContent,modelEntityMaterials == materials?.fingerprint {
             running = false
             return
@@ -255,6 +262,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let virtualContent = virtualValue.map { CapturedSelection(revision: 0,value: $0,dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
+        let preservesPose = preservesEntityPose
         if mode == .model ? model == nil : sheet == nil { status = "Updating selection…" }
         running = true
         work.start { [self] ticket in
@@ -263,7 +271,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 try Task.checkCancellation()
                 if let standaloneEntity {
                     guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
-                    let mesh = try await pool.runCancellable { check in try SurfaceMesh.build(entity: EntityTransform.aligned(standaloneEntity),materials: materials,check: check) }
+                    let mesh = try await pool.runCancellable { check in try SurfaceMesh.build(entity: preservesPose ? standaloneEntity : EntityTransform.aligned(standaloneEntity),materials: materials,check: check) }
                     guard work.accepts(ticket) else { return }
                     if mode != .sides {
                         let built = try await pool.runCancellable { check in try SelectionModel.build(mesh,materials: materials,check: check) }
@@ -307,7 +315,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                         return
                     }
                     let built = try await pool.runCancellable { check in
-                        try SelectionModel.build(entityOnly ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
+                        try SelectionModel.build(entityOnly && !preservesPose ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
                     }
                     let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                     guard current, work.accepts(ticket)

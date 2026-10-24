@@ -10,10 +10,14 @@ struct HistoryPanel: View {
     @State private var expanded: Bool
     @State private var clearing: DocumentHistory?
     let fillsSpace: Bool
+    let maximumRowsHeight: CGFloat
+    let showsHeader: Bool
 
-    init(editing: EditingSession,expanded: Bool = false,fillsSpace: Bool = false) {
+    init(editing: EditingSession,expanded: Bool = false,fillsSpace: Bool = false,maximumRowsHeight: CGFloat = 144,showsHeader: Bool = true) {
         self.editing = editing
         self.fillsSpace = fillsSpace
+        self.maximumRowsHeight = maximumRowsHeight
+        self.showsHeader = showsHeader
         _expanded = State(initialValue: expanded)
     }
 
@@ -21,7 +25,8 @@ struct HistoryPanel: View {
         let history = editing.statusModel.history
         VStack(alignment: .leading,spacing: 4) {
             if let warning = history.capacityWarning { PanelNote(warning) }
-            if fillsSpace { Text(historyTitle(history)).font(Appearance.body); contents(history) }
+            if !showsHeader { contents(history) }
+            else if fillsSpace { Text(historyTitle(history)).font(Appearance.body); contents(history) }
             else { DisclosureGroup(historyTitle(history),isExpanded: $expanded) { contents(history) } }
         }.confirmationDialog("Clear undo and redo history?",isPresented: Binding(get: { clearing != nil },set: { if !$0 { clearing = nil } }),titleVisibility: .visible) {
             Button("Clear history",role: .destructive) {
@@ -43,7 +48,7 @@ struct HistoryPanel: View {
                 row(index,text: index == 0 ? "History start" : history.entries[index-1].summary,history: history)
                     .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
             }
-            .frame(height: fillsSpace ? nil : 144)
+            .frame(height: fillsSpace ? nil : min(maximumRowsHeight,CGFloat(history.entries.count+1)*44))
             .frame(maxHeight: fillsSpace ? .infinity : nil)
             .onChange(of: history.cursor) { _,_ in chosen = nil }
             .onChange(of: history.entries) { _,_ in chosen = nil }
@@ -59,20 +64,26 @@ struct HistoryPanel: View {
     }
 
     private func row(_ index: Int,text: String,history: DocumentHistory) -> some View {
-        Button { chosen = index } label: {
+        let entry = index > 0 ? history.entries[index-1] : nil
+        return Button { chosen = index } label: {
             HStack(spacing: 4) {
-                Text("\(index)").frame(width: 36,alignment: .trailing)
-                Text(text).lineLimit(2).fixedSize(horizontal: false,vertical: true)
-                Spacer(minLength: 4)
-                if history.savedCursor == index { Text("Saved").font(Appearance.note) }
-                if history.cursor == index { Text("Now").font(Appearance.note) }
-            }
-            .padding(.vertical,2).padding(.trailing,4)
-            .foregroundStyle(index > history.cursor ? Appearance.secondaryInk : Appearance.ink)
-            .background(chosen == index || history.cursor == index ? Appearance.highlight : .clear)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).hoverHint("History state \(index) · "+text+"\nChoose this row, then confirm to return to this state. Later rows stay available until the next edit.").id(index)
+                Text("\(index)").monospacedDigit().frame(width: 36,alignment: .trailing)
+                Text(entry?.label ?? "History start").lineLimit(2).frame(maxWidth: .infinity,alignment: .leading)
+                Text(entry?.countsBlocks == true && entry!.changedBlocks > 0 ? entry!.changedBlocks.formatted() : "")
+                    .font(Appearance.note).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 40,alignment: .trailing)
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark.circle").opacity(history.savedCursor == index ? 1 : 0).frame(width: 12)
+                    Image(systemName: "arrowtriangle.right.fill").opacity(history.cursor == index ? 1 : 0).frame(width: 12)
+                }.font(.system(size: 10)).frame(width: 28)
+            }.padding(.horizontal,4).frame(height: 40)
+                .foregroundStyle(index > history.cursor ? Appearance.secondaryInk : Appearance.ink)
+                .background(chosen == index || history.cursor == index ? Appearance.highlight : Appearance.input)
+                .border(chosen == index || history.cursor == index ? Appearance.accent : Appearance.muted.opacity(0.6),width: 1)
+                .padding(.vertical,2).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+            .hoverHint("History state \(index) · "+text+"\nChoose this row, then confirm to return to this state. Later rows stay available until the next edit."
+                + (history.savedCursor == index ? "\nSaved state." : "") + (history.cursor == index ? "\nCurrent state." : ""))
+            .accessibilityLabel("History state \(index) · "+text+(history.savedCursor == index ? " · Saved" : "")+(history.cursor == index ? " · Now" : "")).id(index)
     }
 
     private func title(target: Int,cursor: Int) -> String {

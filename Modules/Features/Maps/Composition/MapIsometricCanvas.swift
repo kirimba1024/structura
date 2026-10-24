@@ -66,7 +66,7 @@ struct MapIsometricCanvas: View {
     }
 
     private var visibleEntityKeys: Set<Data>? {
-        guard session.maps.creatureFamily != .all,let frame = session.maps.contents[.top]?.frame else { return nil }
+        guard !session.maps.entityFilter.isAll,let frame = session.maps.contents[.top]?.frame else { return nil }
         return Set(session.maps.visibleEntities(frame).compactMap { $0.entity }.compactMap { try? EntityTree.digest(EntityTree.renderNode($0.data)) })
     }
 

@@ -47,20 +47,20 @@ struct ChangedFilesPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             HStack(spacing: 4) {
-                Text("Changed files · \(list.count)").lineLimit(1)
+                Text("Changed files · \(list.count)").lineLimit(1).hoverHint("Files written or removed by accepted edits in this session. Paths are relative to the displayed folder.")
                 Spacer(minLength: 4)
                 IconActionButton("doc.on.doc",title:"Copy list",detail:"Copy the saved file list, including its folder and written or removed paths. Files stay unchanged.") { copy(list.text) }.disabled(list.count == 0)
             }
             if let root = list.root {
                 Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(root.path+"\nFiles saved in this document session. Paths are relative to this folder.")
-                ScrollView {
+                ContentSizedScrollView(maximumHeight: 240) {
                     VStack(alignment: .leading,spacing: 8) {
                         if !list.written.isEmpty { group("Written",paths: list.written) }
                         if !list.removed.isEmpty { group("Deleted",paths: list.removed) }
                     }.frame(maxWidth: .infinity,alignment: .leading)
-                }.frame(height: 240)
+                }
                 if !list.removed.isEmpty { PanelNote("Remove deleted files from the server separately when transferring this world.") }
-            } else { PanelNote("No saved files").hoverHint("Save accepted edits to see the files to transfer. Player saves are included.") }
+            }
         }.font(Appearance.body).buttonStyle(PixelButtonStyle()).padding(8).background(Appearance.paper).border(Appearance.muted,width: 1)
     }
 

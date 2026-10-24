@@ -51,7 +51,7 @@ struct PointerTools: View {
                             Toggle("Blocks",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
                             Toggle("Creatures",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
                             Toggle("Dropped items",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
-                        }.toggleStyle(.checkbox).disabled(editing.brushModel.strokeActive)
+                        }.toggleStyle(PixelToggleStyle()).disabled(editing.brushModel.strokeActive)
                     }
                     if editing.usesTerrainBrush {
                         terrainSettings

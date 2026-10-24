@@ -121,6 +121,31 @@ import ImageIO
         await fixture.session.shutdown()
     }
 
+    func testExpandedModelShowsYawAndHeadTiltWhileReferencePreviewRemainsCanonical() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),projections = editing.projections
+        let data = try SNBT.decode("{id:'minecraft:skeleton',UUID:[I;1,2,3,4],Pos:[0.5d,0d,0.5d],Rotation:[0f,0f],Custom:42L}")
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+        let turnedData = EntityTransform.rotation(data,yaw: 60,pitch: -25)
+        let turned = try XCTUnwrap(WorldEntity.read(.list(type: 10,[turnedData])).first)
+        projections.shown = true; projections.mode = .model
+        projections.showEntity(entity); await projections.waitUntilIdle()
+        let canonical = try XCTUnwrap(projections.model).opaque.map(\.position)
+        projections.showEntity(turned); await projections.waitUntilIdle()
+        XCTAssertEqual(try XCTUnwrap(projections.model).opaque.map(\.position),canonical)
+        projections.preservesEntityPose = true; await projections.waitUntilIdle()
+        let tilted = try XCTUnwrap(projections.model).opaque.map(\.position)
+        XCTAssertNotEqual(tilted,canonical)
+        let straight = try XCTUnwrap(WorldEntity.read(.list(type: 10,[EntityTransform.rotation(data,yaw: 60,pitch: 0)])).first)
+        projections.showEntity(straight); await projections.waitUntilIdle()
+        XCTAssertNotEqual(try XCTUnwrap(projections.model).opaque.map(\.position),tilted)
+        projections.preservesEntityPose = false; await projections.waitUntilIdle()
+        XCTAssertEqual(try XCTUnwrap(projections.model).opaque.map(\.position),canonical)
+        XCTAssertEqual(entity.data,data); XCTAssertEqual(turned.data,turnedData)
+        await fixture.session.shutdown()
+    }
+
     func testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose() {
         let playback = ModelPlayback()
         playback.select(.hurt,at: 10)

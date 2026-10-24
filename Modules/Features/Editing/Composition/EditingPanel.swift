@@ -24,13 +24,15 @@ struct EditingPanel: View {
                 else { IconActionButton("cursorarrow",title:"Select blocks",detail:"Choose a block or region in the scene to fill, replace or erase. Opening selection does not change blocks.") { session.choosePointerTool(.select) } }
             } else if section == .objects {
                 VStack(alignment: .leading,spacing: 8) {
-                    ForEach([WorkspaceCommand.players,.editData,.editEntities],id: \.self) { command in
-                        IconActionButton(command == .players ? "person" : command == .editData ? "slider.horizontal.3" : "curlybraces",hint: command.hint,disabledReason: command.disabledReason(in: session)) { command.perform(in: session) }
-                    }
-                    if editing.selectionHasInventory {
-                        IconActionButton("shippingbox",title: "Inventory",detail: "Open the selected object's inventory in the shared data editor.",disabledReason: WorkspaceCommand.editData.disabledReason(in: session)) {
-                            session.openDataEditor(tab: .inventory)
-                        }.frame(width: Appearance.controlHeight)
+                    HStack(spacing: 4) {
+                        ForEach(editing.selectedEntity == nil ? [WorkspaceCommand.players,.editData,.editEntities] : [.players,.editData],id: \.self) { command in
+                            IconActionButton(command == .players ? "person" : "curlybraces",hint: command.hint,disabledReason: command.disabledReason(in: session)) { command.perform(in: session) }
+                        }
+                        if editing.selectionHasInventory {
+                            IconActionButton("shippingbox",title: "Inventory",detail: "Open the selected object's inventory in the shared data editor.",disabledReason: WorkspaceCommand.editData.disabledReason(in: session)) {
+                                session.openDataEditor(tab: .inventory)
+                            }.frame(width: Appearance.controlHeight)
+                        }
                     }
                     EntityCreationPanel(editing: editing,session: session)
                     if editing.selection != nil { objectSection }
@@ -39,12 +41,12 @@ struct EditingPanel: View {
             else {
                 VStack(alignment: .leading,spacing: 4) {
                     DocumentChangedFilesPanel(editing: editing,players: session.players)
-                    VStack(alignment: .leading,spacing: 4) {
+                    HStack(spacing: 4) {
                         IconActionButton("square.and.arrow.down",title:"Import…",detail:"Choose a structure file, then place its copy in Paint. The source file stays unchanged.") { session.importClipboard() }
                         IconActionButton("square.and.arrow.up",title:"Export structure…",detail:"Export the selected contents to a separate Minecraft structure file. The source document stays unchanged.") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                         IconActionButton("shippingbox.and.arrow.backward",title:"Export 3D model…",detail:"Export this selection's geometry and textures for another 3D application. The source document stays unchanged.") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                        fragments
-                    }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+                    }.disabled(editing.busy || editing.fileBusy)
+                    fragments.disabled(editing.busy || editing.fileBusy)
                     if !editing.statusModel.fileMessage.isEmpty {
                         PanelNote(editing.statusModel.fileMessage).textSelection(.enabled)
                     }

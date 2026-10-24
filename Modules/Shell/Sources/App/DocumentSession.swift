@@ -68,7 +68,9 @@ struct DocumentOpenFailure {
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
     private(set) var destination = WorkspaceDestination.scene(.select)
-    var modelStudyShown = false
+    var modelStudyShown = false {
+        didSet { if !modelStudyShown { editing?.projections.preservesEntityPose = false } }
+    }
     let modelPlayback = ModelPlayback()
     private(set) var lastSceneTool = PointerTool.select
     private(set) var workspaceRevision: UInt64 = 0
@@ -788,7 +790,7 @@ struct DocumentOpenFailure {
 
     func frameSelection() {
         guard let editing else { return }
-        if modelStudyShown { editing.projections.orbit = ModelOrbit(azimuth: editing.projections.isEntity ? 215 : 35); return }
+        if modelStudyShown { resetModelStudyView(); return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
         frame(box)

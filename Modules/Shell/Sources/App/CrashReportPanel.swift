@@ -24,13 +24,13 @@ struct CrashReportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            VStack(spacing: 4) {
+            HStack(spacing: 4) {
                 IconActionButton("folder",title:"Open report…",detail:"Choose a Minecraft crash report to inspect. Reading it does not change world files.") { open() }
                 IconActionButton(running ? "stop.fill" : "magnifyingglass",title: running ? "Stop report search" : "Find report locations",detail: "Read coordinate clues from the crash report. This does not change the current world.") { running ? stop() : parse() }
-            }.buttonStyle(PixelButtonStyle(expands: true))
-            Toggle("Use current dimension when unspecified",isOn: $useCurrentDimension)
-                .fixedSize(horizontal: false,vertical: true)
-            TextEditor(text: $text).font(.system(size: 12,design: .monospaced)).frame(height: 220)
+                Toggle("Use current dimension",isOn: $useCurrentDimension).font(Appearance.note)
+                    .hoverHint("Use current dimension\nWhen a report omits its dimension, interpret its coordinates in the current dimension. The report and world stay unchanged.")
+            }
+            TextEditor(text: $text).font(.system(size: 12,design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: 160)
             PanelNote(status)
             ForEach(hints) { hint in
                 VStack(alignment: .leading,spacing: 4) {
@@ -47,7 +47,7 @@ struct CrashReportPanel: View {
                     }
                 }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.input)
             }
-            PanelNote("Export the selected object or structure before a repair. Preview changes, Apply, then Save. A report may refer to an older world state; the listed object is not a proven cause.")
+            PanelNote("Export the selected object or structure before a repair. Preview changes, then Apply and save. A report may refer to an older world state; the listed object is not a proven cause.")
         }.padding(12).onDisappear { stop() }
     }
 

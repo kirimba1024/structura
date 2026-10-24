@@ -6,6 +6,7 @@ import PixelUI
 import Voxel
 import Meshing
 import MapsCore
+import Maps
 import WorldModel
 import Concurrency
 import Formats
@@ -42,7 +43,8 @@ import CoreText
                         let scroll = try XCTUnwrap(ancestor as? NSScrollView)
                         let visible = scroll.contentView.convert(scroll.contentView.bounds,to: host)
                         let row = current.convert(current.bounds,to: host)
-                        XCTAssertGreaterThan(visible.height,144)
+                        if cursor == 0 { XCTAssertLessThanOrEqual(visible.height,48) }
+                        else { XCTAssertGreaterThan(visible.height,144) }
                         XCTAssertTrue(visible.insetBy(dx: -1,dy: -1).contains(row),"\(row) outside \(visible)")
                         let clear = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Clear history…\n") == true })
                         XCTAssertTrue(host.bounds.contains(clear.convert(clear.bounds,to: host)))
@@ -1122,8 +1124,8 @@ import CoreText
                 for title in ["New structure\n","Open structure\n","Edit selection as a structure\n","Individual · I\n"] {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true },title)
                     let frame = target.convert(target.bounds,to: host)
-                    XCTAssertGreaterThanOrEqual(frame.minX,16)
-                    XCTAssertLessThanOrEqual(frame.maxX,Appearance.panelWidth-16)
+                    XCTAssertGreaterThanOrEqual(frame.minX,8)
+                    XCTAssertLessThanOrEqual(frame.maxX,Appearance.panelWidth-8)
                     XCTAssertTrue(host.bounds.contains(frame))
                 }
             })
@@ -1216,6 +1218,72 @@ import CoreText
         let actual = try await loadedLayout(HistoryPanel(editing: editing,expanded: true).frame(width: size.width),size: size,name: "history-capacity-warning")
         XCTAssertEqual(actual.width,size.width); XCTAssertLessThanOrEqual(actual.height,size.height)
         await editing.finish()
+    }
+
+    func testInventoryCellsAndResourceListsUseCompactVisualEntries() async throws {
+        let materials = try TestResources.java1211Materials()
+        let root = try InventoryEditing.update(.compound(["id":.string("minecraft:chest")]),slot: 0,item: "minecraft:diamond",count: 64,dataVersion: 3955)
+        let grid = try await loadedLayout(InventoryGridPanel(text: .constant(try SNBT.encode(root)),dataVersion: 3955,materials: materials).frame(width: 304),size: CGSize(width: 304,height: 180),name: "inventory-direct-cells")
+        XCTAssertEqual(grid.width,304); XCTAssertLessThanOrEqual(grid.height,100)
+        _ = try await loadedLayout(InventoryStackCount(value: .constant("64"),editing: true,begin: {},accept: {},cancel: {}),size: CGSize(width: 30,height: 18),name: "inventory-direct-quantity")
+        let guide = try XCTUnwrap(materials.guide)
+        _ = try await loadedLayout(ResourceGuidePanel(guide: guide,selected: "minecraft:pig",materials: materials),size: CGSize(width: 650,height: 520),name: "reference-real-resource-icons")
+        _ = try await loadedLayout(HStack(spacing: 8) {
+            Toggle("Grid",isOn: .constant(true)).fixedSize()
+            PixelPicker(title: "Creatures",selection: .constant(CreatureMarkers.auto),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 200)
+        }.toggleStyle(PixelToggleStyle()).background(Appearance.paper),size: CGSize(width: 304,height: 28),name: "map-controls-one-type-style")
+    }
+
+    func testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.openTools(.files)
+        let empty = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-empty")
+        XCTAssertEqual(empty.width,320); XCTAssertLessThan(empty.height,220)
+        _ = try await loadedLayout(WorkspaceOverlays(session: session,editing: editing),size: CGSize(width: 1040,height: 480),name: "files-compact-over-scene")
+        editing.statusModel.savedFiles = (0..<80).map { SavedFileChange(file: fixture.root.appendingPathComponent("region/r.\($0).0.mca")) }
+        let populated = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-many")
+        XCTAssertGreaterThan(populated.height,empty.height+80); XCTAssertLessThanOrEqual(populated.height,385)
+        session.escapeWorkspace()
+        XCTAssertTrue(session.showsScene); XCTAssertTrue(session.editing === editing)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testSharedNumericCellsKeepDigitsOnOneCenteredLine() async throws {
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let values = ["0","-30000000","2047","-123.75"]
+        for (name,font) in [("body",Appearance.body),("note",Appearance.note)] {
+            let view = HStack(spacing: 4) {
+                ForEach(Array(values.enumerated()),id: \.offset) { index,value in
+                    TextField("",text: .constant(value)).font(font).foregroundStyle(Appearance.ink)
+                        .modifier(PixelTextFieldAppearance(axis: index < 3 ? index : nil)).frame(width: 104)
+                }
+            }.preferredColorScheme(.light)
+            let size = CGSize(width: 428,height: Appearance.controlHeight)
+            _ = try await loadedLayout(view,size: size,name: "numeric-cells-"+name,inspect: { host in
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds,to: bitmap)
+                let scale = CGFloat(bitmap.pixelsHigh)/size.height
+                for index in values.indices {
+                    var rows: [Int] = []
+                    let start = Int(CGFloat(index*108+12)*scale),end = Int(CGFloat(index*108+102)*scale)
+                    for y in 0..<bitmap.pixelsHigh {
+                        for x in start..<end {
+                            guard let color = bitmap.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                            if abs(color.redComponent-38/255)<0.025,abs(color.greenComponent-59/255)<0.025,abs(color.blueComponent-48/255)<0.025,color.alphaComponent>0.9 {
+                                rows.append(y); break
+                            }
+                        }
+                    }
+                    let first = try XCTUnwrap(rows.min(),values[index]),last = try XCTUnwrap(rows.max(),values[index])
+                    let center = CGFloat(first+last+1)/(2*scale)
+                    XCTAssertEqual(center,size.height/2,accuracy: 2.5,name+" · "+values[index])
+                    XCTAssertLessThan(CGFloat(last-first+1)/scale,20,name+" · "+values[index])
+                }
+            })
+        }
     }
 
     func testChangedFilesAndTransferActionsFitTheNarrowPanel() async throws {
@@ -1379,7 +1447,7 @@ import CoreText
         session.maps.setPlane(path == nil ? 4 : 80)
         await session.maps.waitUntilIdle()
         _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-cutaway")
-        session.maps.creatureFamily = .hostile
+        session.maps.entityFilter = MapEntityFilter(families: [.hostile],others: false)
         await session.maps.waitUntilIdle()
         XCTAssertEqual(try layout(MapWorkspace(session: session,usesMetal: false).frame(width: 680,height: 452),name: "world-map-find-ores"),CGSize(width: 680,height: 452))
         session.maps.selectProjection(.east)
@@ -1416,7 +1484,7 @@ import CoreText
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(
-            rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())
+            rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())
                 .disclosureGroupStyle(PixelDisclosureStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: host.fittingSize)
@@ -1509,7 +1577,7 @@ import CoreText
     ) async throws -> CGSize {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(
-            rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())
+            rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())
                 .disclosureGroupStyle(PixelDisclosureStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: size); host.layoutSubtreeIfNeeded()
@@ -1534,7 +1602,7 @@ import CoreText
         let nbt = #"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64},{Slot:8b,id:"minecraft:diamond_sword",count:1,components:{"minecraft:damage":3}}]}"#
         let grid = try layout(InventoryGridPanel(text: .constant(nbt),dataVersion: 3955,materials: materials).frame(width: Appearance.panelWidth-16),name: "inventory-chest")
         XCTAssertEqual(grid.width,Appearance.panelWidth-16)
-        XCTAssertGreaterThan(grid.height,170)
+        XCTAssertLessThanOrEqual(grid.height,100)
         let entry = try XCTUnwrap(guide.entry("minecraft:sculk_sensor"))
         let card = try layout(ResourceGuideCard(entry: entry).frame(width: Appearance.panelWidth-16),name: "reference-card")
         XCTAssertEqual(card.width,Appearance.panelWidth-16)

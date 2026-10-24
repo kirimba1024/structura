@@ -46,7 +46,7 @@ import SwiftUI
                     try check()
                     let yaw = (kind == "entity" ? Float.pi : 0)+Float(0.64)+Float(frame)*2*Float.pi/Float(count)
                     if let effect { return EffectThumbnail.image(effect,yaw: yaw) }
-                    return try OrthographicRaster.thumbnail(mesh!,materials: materials,side: min(256,max(32,side)),yaw: yaw,fit: !motion && count == 1)
+                    return try OrthographicRaster.thumbnail(mesh!,materials: materials,side: min(256,max(32,side)),yaw: yaw,fit: kind == "entity" && !motion && count == 1)
                 }
             }
             guard request == ticket,!Task.isCancelled,self.identifier == identifier else { return }

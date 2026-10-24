@@ -137,7 +137,7 @@ package struct ResourceGuide: Sendable {
                     if kinds[creature]?.contains("entity") == true {
                         let ingredients = values.sorted().map { names[$0] ?? ResourceIdentifier($0).path.replacingOccurrences(of: "_",with: " ").capitalized }
                         let text = ingredients.prefix(8).joined(separator: ", ")+(ingredients.count > 8 ? " and \(ingredients.count-8) more" : "")
-                        if !text.isEmpty { food[creature] = [.init(title: "Food",text: text+". From this Minecraft version's food tag.")] }
+                        if !text.isEmpty { food[creature] = [.init(title: "Food",text: text)] }
                     }
                 }
             }

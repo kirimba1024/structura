@@ -27,17 +27,11 @@ package struct InventoryWorkspace: View {
         VStack(alignment: .leading,spacing: 8) {
             if !targets.isEmpty {
                 if let target = targets.first(where: { $0.id == chosen }) {
-                    HStack(spacing: 4) {
-                        if targets.count > 1 {
-                            Picker("Inventory", selection: $chosen) {
-                                ForEach(targets) { target in Text(targetName(target)).tag(target.id) }
-                            }.labelsHidden().pickerStyle(.menu)
-                        } else {
-                            Text(targetName(target)).font(Appearance.note)
-                        }
-                        PanelHelp(target.label)
-                        Spacer(minLength: 0)
-                    }.frame(height: 28)
+                    if targets.count > 1 {
+                        Picker("Inventory",selection: $chosen) {
+                            ForEach(targets) { target in Text(targetName(target)).tag(target.id) }
+                        }.labelsHidden().pickerStyle(.menu).hoverHint(target.label)
+                    }
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,

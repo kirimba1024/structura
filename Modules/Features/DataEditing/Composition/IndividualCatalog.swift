@@ -75,7 +75,7 @@ struct IndividualCatalog: View {
                     .hoverHint("Recent individuals\nResume a previous template with its own pending fields and quantity. Opening it does not place or save it.")
             }
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
+                Toggle("3D previews",isOn: $models).toggleStyle(PixelToggleStyle()).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
             }.font(Appearance.note).frame(height: 20)
             ScrollView {

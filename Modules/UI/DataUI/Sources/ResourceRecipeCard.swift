@@ -9,7 +9,7 @@ struct ResourceRecipeCard: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            Text(recipe.method+" recipe").font(Appearance.note)
+            Text(recipe.method+" recipe").font(Appearance.note).hoverHint("Recipe from installed Minecraft resources")
             HStack(spacing: 10) {
                 VStack(spacing: 3) {
                     ForEach(0..<3) { row in HStack(spacing: 3) {
@@ -28,7 +28,6 @@ struct ResourceRecipeCard: View {
                 }
             }
             if let ticks = recipe.ticks { Text("Cooking time: \(ticks) game ticks").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
-            Text("Recipe from installed Minecraft resources").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
         }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.35))
     }
 }
@@ -38,14 +37,13 @@ struct ResourceDropsCard: View {
     let materials: MaterialLibrary?
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            Text("Possible drops").font(Appearance.note)
+            Text("Possible drops").font(Appearance.note).hoverHint("Tools, enchantments and conditions affect drops. Loaded world data packs may change them.")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))],alignment: .leading,spacing: 6) {
                 ForEach(identifiers.prefix(24),id: \.self) { id in
                     ResourceRecipeIngredient(identifier: id,materials: materials)
                         .hoverHint(materials?.guide?.entry(id)?.name ?? id)
                 }
             }
-            Text("From installed Minecraft loot tables. Tools, enchantments and conditions affect drops; world data packs may change them.").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
         }.padding(8).background(Appearance.highlight.opacity(0.35))
     }
 }
@@ -53,18 +51,13 @@ struct ResourceDropsCard: View {
 private struct ResourceRecipeIngredient: View {
     let identifier: String
     let materials: MaterialLibrary?
-    @State private var preview = CatalogPreview()
 
     var body: some View {
         Group {
             if identifier.hasPrefix("#") { Image(systemName: "square.stack.3d.up").foregroundStyle(Appearance.ink) }
-            else { CatalogThumbnail(image: preview.frames.first,name: identifier.minecraftPath.replacingOccurrences(of: "_",with: " ")) }
+            else { ResourceIcon(identifier,kind: materials?.guide?.entry(identifier)?.kinds.contains("block") == true ? "block" : "item",materials: materials) }
         }.frame(width: 32,height: 32).background(Appearance.paper)
-            .accessibilityLabel(identifier).task(id: identifier) {
-                guard !identifier.hasPrefix("#") else { return }
-                let kind = materials?.guide?.entry(identifier)?.kinds.contains("block") == true ? "block" : "item"
-                await preview.load(identifier,kind: kind,materials: materials,motion: false)
-            }
+            .accessibilityLabel(identifier)
     }
 }
 

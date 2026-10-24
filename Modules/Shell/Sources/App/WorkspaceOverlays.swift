@@ -19,9 +19,13 @@ struct WorkspaceOverlays: View {
                 ViewportHost(session: session)
                 if session.lookMode { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session,editing: editing)
-                HStack(spacing: 0) {
-                    leftPanel(height: geometry.size.height)
-                        .frame(width: Appearance.panelWidth,height: geometry.size.height).clipped().background(Appearance.paper)
+                HStack(alignment: .top,spacing: 0) {
+                    if session.toolWorkspace?.usesCompactPanel == true {
+                        leftPanel(height: geometry.size.height).frame(width: Appearance.panelWidth).background(Appearance.paper).clipped()
+                    } else {
+                        leftPanel(height: geometry.size.height)
+                            .frame(width: Appearance.panelWidth,height: geometry.size.height).clipped().background(Appearance.paper)
+                    }
                     Spacer(minLength: 0)
                     WorkspaceMaps(session: session,height: geometry.size.height)
                 }.opacity(session.sidePanelsShown ? 1 : 0)
@@ -72,7 +76,7 @@ struct WorkspaceOverlays: View {
                 DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
             }
         } else if let section = session.toolWorkspace {
-            ToolWorkspace(session: session,editing: editing,section: section)
+            ToolWorkspace(session: session,editing: editing,section: section,maximumHeight: max(1,height-45))
         } else {
             WorkspaceInspector(session: session,editing: editing,height: height,showsDocumentContext: false)
         }
@@ -110,7 +114,7 @@ struct MapCrossSection: View {
                 let coordinate = plane.frame?.geometry?.plane ?? current
                 Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)").monospacedDigit()
                 Toggle("Projection",isOn: Binding(get: { plane.projects },set: { session.maps.projectCrossSection(direction,enabled: $0) }))
-                    .toggleStyle(.checkbox).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
+                    .toggleStyle(PixelToggleStyle()).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
                 Spacer(minLength: 0)
                 Text("Zoom").foregroundStyle(Appearance.secondaryInk)
                 IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.") { session.maps.zoomCrossSection(direction,factor: 0.5) }

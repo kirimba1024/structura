@@ -75,6 +75,23 @@ package struct PixelButtonStyle: ButtonStyle {
     }
 }
 
+package struct PixelToggleStyle: ToggleStyle {
+    @Environment(\.isEnabled) private var enabled
+    package init() {}
+
+    package func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: 4) {
+                Image(systemName: configuration.isOn ? "checkmark" : "").font(.system(size: 12,weight: .semibold))
+                    .foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
+                    .frame(width: 16,height: 16).background(configuration.isOn ? Appearance.highlight : Appearance.input)
+                    .border(configuration.isOn ? Appearance.accent : Appearance.muted,width: 1)
+                configuration.label.font(Appearance.body).foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
+            }.frame(height: Appearance.controlHeight).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityAddTraits(.isToggle).accessibilityValue(configuration.isOn ? "On" : "Off")
+    }
+}
+
 package struct PixelTextFieldAppearance: ViewModifier {
     private let axis: Int?
     private let title: String
@@ -85,7 +102,8 @@ package struct PixelTextFieldAppearance: ViewModifier {
     }
 
     package func body(content: Content) -> some View {
-        let field = content.textFieldStyle(.plain).padding(.leading,axis == nil ? 4 : 12).padding(.trailing,4)
+        let field = content.textFieldStyle(.plain).lineLimit(1).fixedSize(horizontal: false,vertical: true)
+            .padding(.leading,axis == nil ? 4 : 12).padding(.trailing,4)
             .frame(height: Appearance.controlHeight)
             .background(Appearance.input).border(Appearance.muted,width: 1)
             .overlay(alignment: .leading) {
@@ -95,6 +113,15 @@ package struct PixelTextFieldAppearance: ViewModifier {
             field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
                 .hoverHint(title+" · "+AxisPresentation.names[axis]+"\n"+AxisPresentation.directions[axis]+(detail.isEmpty ? "" : "\n"+detail))
         } else { field }
+    }
+}
+
+package struct PixelTextEditorAppearance: ViewModifier {
+    package init() {}
+
+    package func body(content: Content) -> some View {
+        content.scrollContentBackground(.hidden).foregroundStyle(Appearance.ink)
+            .background(Appearance.input).border(Appearance.muted,width: 1)
     }
 }
 
@@ -127,7 +154,7 @@ package struct PixelPicker<Value: Hashable & RawRepresentable>: View where Value
 
     package var body: some View {
         HStack(spacing: 4) {
-            if !title.isEmpty { Text(title).fixedSize() }
+            if !title.isEmpty { Text(title).font(Appearance.body).fixedSize() }
             PixelChoiceMenu(selection: $selection,values: values,label: label).frame(height: Appearance.controlHeight)
         }.frame(height: Appearance.controlHeight)
     }

@@ -13,13 +13,6 @@ struct ObjectIdentityHeader: View {
     var identifier: String? = nil
     var materials: MaterialLibrary? = nil
     var entity: WorldEntity? = nil
-    @State private var preview = CatalogPreview()
-
-    private var previewKey: String {
-        let appearance = entity.flatMap { value in materials?.objects.flatMap { EntityIcons.key(value,models: $0) } } ?? ""
-        return (identifier ?? "")+appearance+(materials?.fingerprint.base64EncodedString() ?? "")
-    }
-
     private var symbol: String {
         switch identity.kind {
         case "Entity", "Creature": "pawprint"
@@ -35,16 +28,14 @@ struct ObjectIdentityHeader: View {
         if compact {
             HStack(spacing: Appearance.grid*2) {
                 Group {
-                    if let image = preview.frames.first { CatalogThumbnail(image: image,name: identity.title) }
+                    if let identifier { ResourceIcon(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,entity: entity) }
                     else { Image(systemName: symbol) }
                 }.frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
                 Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity,alignment: .leading)
             }.frame(height: Appearance.controlHeight).hoverHint(identity.help+(source.map { "\n"+$0 } ?? ""))
                 .accessibilityElement(children: .combine)
-                .task(id: previewKey) {
-                    await preview.load(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,motion: false,entity: entity,iconOnly: true)
-                }
+
         } else {
         VStack(alignment: .leading,spacing: 2) {
             HStack(alignment: .firstTextBaseline,spacing: 4) {

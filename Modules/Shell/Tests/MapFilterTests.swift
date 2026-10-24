@@ -53,7 +53,7 @@ final class MapFilterTests: XCTestCase {
         await maps.waitUntilIdle()
         let mini = try XCTUnwrap(maps.frame),reads = await store.statistics().reads
         maps.shown = true
-        maps.creatureFamily = .hostile
+        maps.entityFilter = MapEntityFilter(families: [.hostile],others: false)
         let revision = maps.frame?.renderID
         await maps.waitUntilIdle()
         XCTAssertEqual(maps.frame?.renderID,revision)
@@ -62,6 +62,24 @@ final class MapFilterTests: XCTestCase {
         maps.shown = false; maps.returnToScene()
         XCTAssertEqual(maps.frame?.renderID,mini.renderID)
         await maps.retire().value
+    }
+
+    func testIndependentEntityGroupsCombineWithoutLosingUnknownEntities() {
+        var filter = MapEntityFilter(families: [.hostile,.passive],others: false)
+        XCTAssertTrue(filter.matches("minecraft:zombie")); XCTAssertTrue(filter.matches("minecraft:pig"))
+        XCTAssertFalse(filter.matches("minecraft:bee")); XCTAssertFalse(filter.matches("minecraft:item")); XCTAssertFalse(filter.matches("mod:zombie"))
+        filter.toggle(.neutral); filter.toggle(.items)
+        XCTAssertFalse(filter.isAll); XCTAssertFalse(filter.matches("mod:zombie"))
+        filter.others = true
+        XCTAssertTrue(filter.isAll); XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertTrue(filter.matches(nil))
+        filter.toggle(.hostile)
+        XCTAssertFalse(filter.isAll); XCTAssertFalse(filter.matches("minecraft:zombie")); XCTAssertTrue(filter.matches("minecraft:pig")); XCTAssertTrue(filter.matches("mod:zombie"))
+        filter.identifier = "mod:zombie"
+        XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertFalse(filter.matches("minecraft:pig"))
+        filter.identifier = ""
+        XCTAssertTrue(filter.matches("minecraft:pig")); XCTAssertFalse(filter.matches("minecraft:zombie"))
+        filter.families = []; filter.others = false
+        XCTAssertFalse(filter.matches("minecraft:pig")); XCTAssertFalse(filter.matches("mod:zombie"))
     }
 
     func testCreatureFiltersDoNotGuessModdedHostilityAndKeepExactIdentity() throws {
