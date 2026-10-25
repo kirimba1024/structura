@@ -95,7 +95,7 @@ package struct DaylightPreview: Sendable {
     package let time: Int
     package var brightness: Float { Float(0.08+0.92*daylight) }
     private var daylight: Double { min(1,max(0,cos(Double(time-6000)*2*Double.pi/24000)*1.2+0.2)) }
-    package var sky: SIMD3<Double> { SIMD3(0.008,0.015,0.045)*(1-daylight)+SIMD3(0.57,0.77,0.86)*daylight }
+    package var sky: SIMD3<Double> { SIMD3(0.008,0.015,0.045)*(1-daylight)+RenderingResources.editorSky*daylight }
     package var clock: String {
         let minutes = ((time+6000)%24000)*60/1000
         return String(format: "%02d:%02d",minutes/60,minutes%60)

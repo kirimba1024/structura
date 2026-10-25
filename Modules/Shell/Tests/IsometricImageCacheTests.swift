@@ -10,6 +10,156 @@ import WorldModel
 @testable import Shell
 
 @MainActor final class IsometricImageCacheTests: XCTestCase {
+    func testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame() async throws {
+        let fixture = try await scene(),view = IsometricMetalView()
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await view.waitUntilIdle()
+        let original = try await pixels(view,device: fixture.device)
+        let shifted = IsometricMapRegion(center: region.panned(SIMD2(0.05,0)),span: region.span,aspect: region.aspect)
+        view.update(renderer: fixture.renderer,region: shifted,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await view.waitUntilIdle()
+        let returned = try await pixels(view,device: fixture.device)
+        XCTAssertEqual(returned,original)
+        XCTAssertEqual(view.terrainDraws,1)
+        XCTAssertEqual(view.textureAllocations,1)
+        await fixture.renderer.finish()
+    }
+
+    func testUncoveredImageEdgesKeepTheTerrainBackground() async throws {
+        let fixture = try await scene(),view = IsometricMetalView()
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await view.waitUntilIdle()
+        let original = try await pixels(view,device: fixture.device),background = Array(original.prefix(4))
+        view.region = IsometricMapRegion(center: region.panned(SIMD2(2,0)),span: region.span,aspect: region.aspect)
+        let uncovered = try await pixels(view,device: fixture.device)
+        XCTAssertEqual(Array(uncovered.prefix(4)),background)
+        XCTAssertTrue(stride(from: 0,to: uncovered.count,by: 4).allSatisfy { Array(uncovered[$0..<$0+4]) == background })
+        XCTAssertEqual(view.terrainDraws,1)
+        await fixture.renderer.finish()
+    }
+
+    func testReturningDuringRefinementKeepsTheAlreadyExactImage() async throws {
+        for fails in [false,true] {
+            let fixture = try await scene(),gate = IsometricImageRenderGate()
+            var issues: [String] = []
+            let view = IsometricMetalView(reportIssue: { issues.append($0) },renderTerrain: { renderer,frame in
+                if let error = await gate.enter() { return error }
+                return await IsometricMetalView.renderTerrain(renderer,frame)
+            })
+            view.drawableSize = CGSize(width: 128,height: 96)
+            let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+            view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+            await view.waitUntilIdle()
+            let original = try await pixels(view,device: fixture.device)
+            await gate.pause(error: fails ? "obsolete navigation failure" : nil)
+            let shifted = IsometricMapRegion(center: region.panned(SIMD2(0.05,0)),span: region.span,aspect: region.aspect)
+            view.update(renderer: fixture.renderer,region: shifted,entityKeys: nil,grid: false,revision: 0,progress: 1)
+            await gate.waitUntilEntered()
+            view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+            await gate.release()
+            await view.waitUntilIdle()
+            let returned = try await pixels(view,device: fixture.device)
+            XCTAssertEqual(returned,original)
+            XCTAssertTrue(issues.isEmpty)
+            XCTAssertEqual(view.cachedRegion?.center,region.center)
+            XCTAssertEqual(view.terrainDraws,2)
+            await fixture.renderer.finish()
+        }
+    }
+
+    func testClosingCancelsPendingRefinementAndReopeningReusesTheImage() async throws {
+        let fixture = try await scene(),view = IsometricMetalView()
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await view.waitUntilIdle()
+        let shifted = IsometricMapRegion(center: region.panned(SIMD2(0.05,0)),span: region.span,aspect: region.aspect)
+        view.update(renderer: fixture.renderer,region: shifted,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        view.setActive(false)
+        await view.waitUntilIdle()
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        view.setActive(true)
+        await view.waitUntilIdle()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(view.terrainDraws,1)
+        XCTAssertEqual(view.textureAllocations,1)
+        await fixture.renderer.finish()
+    }
+
+    func testClosingRejectsTheInFlightResultAndItsError() async throws {
+        let fixture = try await scene(),gate = IsometricImageRenderGate()
+        var issues: [String] = []
+        await gate.pause(error: "late frame failure")
+        let view = IsometricMetalView(reportIssue: { issues.append($0) },renderTerrain: { _,_ in await gate.enter() })
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await gate.waitUntilEntered()
+        view.setActive(false)
+        await gate.release()
+        await view.waitUntilIdle()
+        XCTAssertNil(view.cachedRegion)
+        XCTAssertTrue(issues.isEmpty)
+        XCTAssertEqual(view.terrainDraws,1)
+        await fixture.renderer.finish()
+    }
+
+    func testClosingRejectsTheInFlightImageAndReopeningBuildsTheCurrentView() async throws {
+        let fixture = try await scene(),gate = IsometricImageRenderGate()
+        await gate.pause()
+        let view = IsometricMetalView(renderTerrain: { renderer,frame in
+            _ = await gate.enter()
+            return await IsometricMetalView.renderTerrain(renderer,frame)
+        })
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await gate.waitUntilEntered()
+        view.setActive(false)
+        await gate.release()
+        await view.waitUntilIdle()
+        XCTAssertNil(view.cachedRegion)
+        view.setActive(true)
+        await view.waitUntilIdle()
+        XCTAssertEqual(view.cachedRegion?.center,region.center)
+        XCTAssertEqual(view.terrainDraws,2)
+        XCTAssertEqual(view.textureAllocations,1)
+        await fixture.renderer.finish()
+    }
+
+    func testLateContentFailureIsIgnoredAndOnlyTheLatestRequestIsRenderedNext() async throws {
+        let fixture = try await scene(),gate = IsometricImageRenderGate()
+        var issues: [String] = []
+        let view = IsometricMetalView(reportIssue: { issues.append($0) },renderTerrain: { renderer,frame in
+            if let error = await gate.enter() { return error }
+            return await IsometricMetalView.renderTerrain(renderer,frame)
+        })
+        view.drawableSize = CGSize(width: 128,height: 96)
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1)
+        await view.waitUntilIdle()
+        await gate.pause(error: "obsolete content failure")
+        view.update(renderer: fixture.renderer,region: region,entityKeys: nil,grid: false,revision: 0,progress: 1,contentRevision: 1)
+        await gate.waitUntilEntered()
+        var latest = region
+        for step in 2...20 {
+            latest = IsometricMapRegion(center: SIMD3(8+Double(step)/20,8,8),span: 40,aspect: 4/3)
+            view.update(renderer: fixture.renderer,region: latest,entityKeys: nil,grid: false,revision: 0,progress: 1,contentRevision: UInt64(step))
+        }
+        await gate.release()
+        await view.waitUntilIdle()
+        XCTAssertTrue(issues.isEmpty)
+        XCTAssertEqual(view.cachedRegion?.center,latest.center)
+        XCTAssertEqual(view.terrainDraws,3)
+        XCTAssertEqual(view.textureAllocations,2)
+        await fixture.renderer.finish()
+    }
+
     func testNavigationReusesTheImageAndLateMeshUpdatesReuseTwoTextures() async throws {
         let fixture = try await scene()
         let view = IsometricMetalView()
@@ -92,6 +242,7 @@ import WorldModel
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = view.clearColor
         XCTAssertTrue(view.encodeImage(descriptor: pass,command: command))
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             command.addCompletedHandler { completed in XCTAssertNil(completed.error); done.resume() }
@@ -105,4 +256,25 @@ import WorldModel
         texture.getBytes(&result,bytesPerRow: texture.width*4,from: MTLRegionMake2D(0,0,texture.width,texture.height),mipmapLevel: 0)
         return result
     }
+}
+
+private actor IsometricImageRenderGate {
+    private var paused = false
+    private var error: String?
+    private var pending: CheckedContinuation<Void,Never>?
+    private var arrival: CheckedContinuation<Void,Never>?
+
+    func pause(error: String? = nil) { paused = true; self.error = error }
+    func enter() async -> String? {
+        guard paused else { return nil }
+        paused = false
+        let error = error
+        await withCheckedContinuation { pending = $0; arrival?.resume(); arrival = nil }
+        return error
+    }
+    func waitUntilEntered() async {
+        guard pending == nil else { return }
+        await withCheckedContinuation { arrival = $0 }
+    }
+    func release() { pending?.resume(); pending = nil }
 }

@@ -482,7 +482,8 @@ package actor MetalRenderer: TerrainDestination {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = frame.texture
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
-        pass.colorAttachments[0].clearColor = MTLClearColorMake(0.57,0.77,0.86,1)
+        let background = RenderingResources.editorSky
+        pass.colorAttachments[0].clearColor = MTLClearColorMake(background.x,background.y,background.z,1)
         pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { onFailure?("Unable to encode the model frame"); completion?(); return }
@@ -703,7 +704,7 @@ package actor MetalRenderer: TerrainDestination {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
-        let sky = daylight?.sky ?? SIMD3(0.57,0.77,0.86)
+        let sky = daylight?.sky ?? RenderingResources.editorSky
         pass.colorAttachments[0].clearColor = frame.fog.w > 0 ? MTLClearColorMake(Double(frame.fog.x),Double(frame.fog.y),Double(frame.fog.z),1) : MTLClearColorMake(sky.x,sky.y,sky.z,1)
         pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0

@@ -369,6 +369,33 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dev_runs.test_summary(["swift", "test"], log)
 
+    def test_swift_summaries_include_singular_and_plural_skipped_cases(self):
+        log = self.root / "tests.log"
+        log.write_text("Test Case 'First.one' passed (0.01 seconds).\n"
+                       "Test Case 'First.two' skipped (0.01 seconds).\n"
+                       "Test Case 'First.three' skipped (0.01 seconds).\n"
+                       "Test Suite 'First.xctest' passed at now.\n"
+                       "Executed 3 tests, with 2 tests skipped and 0 failures in 0.03 seconds.\n"
+                       "Test Case 'Second.one' failed (0.01 seconds).\n"
+                       "Test Case 'Second.two' skipped (0.01 seconds).\n"
+                       "Test Suite 'Second.xctest' failed at now.\n"
+                       "Executed 2 tests, with 1 test skipped and 1 failure in 0.02 seconds.\n")
+        summary = dev_runs.test_summary(["swift", "test"], log)
+        self.assertEqual(summary["totalTestCount"], 5)
+        self.assertEqual(summary["passedTests"], 1)
+        self.assertEqual(summary["skippedTests"], 3)
+        self.assertEqual(summary["failedTests"], 1)
+        self.assertEqual(summary["result"], "Failed")
+
+    def test_swift_skipped_case_count_must_match_the_suite_summary(self):
+        log = self.root / "tests.log"
+        log.write_text("Test Case 'First.one' passed (0.01 seconds).\n"
+                       "Test Case 'First.two' skipped (0.01 seconds).\n"
+                       "Test Suite 'First.xctest' passed at now.\n"
+                       "Executed 2 tests, with 2 tests skipped and 0 failures in 0.02 seconds.\n")
+        with self.assertRaisesRegex(ValueError, "skipped test count differs"):
+            dev_runs.test_summary(["swift", "test"], log)
+
     def test_cancel_stops_the_owned_child_and_records_interruption(self):
         tools = str(Path(dev_runs.__file__).parent)
         code = (f"import sys; sys.path.insert(0, {tools!r}); from pathlib import Path; from dev_runs import run_steps; "

@@ -84,15 +84,18 @@ def interrupt(signum, frame):
 def test_summary(command, log=None):
     if command[:2] == ["swift", "test"]:
         output = Path(log).read_text()
-        matches = re.findall(r"Test Suite '[^'\n]+\.xctest' (?:passed|failed)[^\n]*\n\s*Executed (\d+) tests?, with (\d+) failures?", output)
+        matches = re.findall(r"Test Suite '[^'\n]+\.xctest' (?:passed|failed)[^\n]*\n\s*Executed (\d+) tests?, with (?:(\d+) tests? skipped and )?(\d+) failures?", output)
         cases = re.findall(r"^Test Case '([^'\n]+)' (passed|failed|skipped) \(", output, re.MULTILINE)
         if not matches:
             raise ValueError("Swift XCTest summary is missing.")
-        total = sum(int(count) for count, _ in matches)
-        failures = sum(int(count) for _, count in matches)
+        total = sum(int(count) for count, _, _ in matches)
+        skipped = sum(int(count or 0) for _, count, _ in matches)
+        failures = sum(int(count) for _, _, count in matches)
         if len(cases) != total:
             raise ValueError("Swift XCTest case count differs from its suite summaries.")
         counts = collections.Counter(status for _, status in cases)
+        if counts["skipped"] != skipped:
+            raise ValueError("Swift XCTest skipped test count differs from its suite summaries.")
         return {"result": "Passed" if failures == 0 else "Failed", "totalTestCount": total,
                 "passedTests": counts["passed"], "failedTests": counts["failed"],
                 "skippedTests": counts["skipped"], "assertionFailures": failures,
