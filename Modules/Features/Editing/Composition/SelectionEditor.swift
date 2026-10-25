@@ -22,8 +22,8 @@ struct SelectionEditor: View {
             HStack {
                 Text("Bounds").font(Appearance.note)
                 Spacer()
-                if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(editing.busy) }
-                IconActionButton("xmark",title:"Clear selection",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(editing.busy)
+                if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil) }
+                IconActionButton("xmark",title:"Clear selection",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil)
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             affectedBlocks
@@ -36,7 +36,7 @@ struct SelectionEditor: View {
                 if editing.selectionModel.shape.usesThickness {
                     PixelIntegerField("Selection layers",value: $editing[dynamicMember: \.selectionModel.thickness],range: 1...16,detail: editing.selectionModel.shape == .interior ? "Outer layers left out of the inside." : "Layers counted from the selection’s edge.").frame(width: 56)
                 }
-            }.disabled(editing.busy || editing.preview != nil)
+            }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
                 .hoverHint("Filters blocks inside the A/B bounds for edits and copying. Box uses every block; Floor, Shell and the other options use part of that box. The outer bounds stay rectangular.")
     }
 
@@ -56,7 +56,7 @@ struct SelectionEditor: View {
                 IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }
                 IconActionButton("arrow.down.right.and.arrow.up.left",title:"Shrink…",detail:"Preview shrinking the non-air shape by the chosen radius. Apply accepts the result; Undo restores the contents.") { editing.proposeMorphology(dilate: false) }
             }
-        }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
+        }.disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current edit or file operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
     }
 
 }

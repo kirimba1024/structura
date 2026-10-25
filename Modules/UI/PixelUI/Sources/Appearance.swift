@@ -97,7 +97,19 @@ package struct PixelToggleStyle: ToggleStyle {
                     .border(configuration.isOn ? Appearance.accent : Appearance.muted,width: 1)
                 configuration.label.font(Appearance.body).foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
             }.frame(height: Appearance.controlHeight).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityAddTraits(.isToggle).accessibilityValue(configuration.isOn ? "On" : "Off")
+        }.buttonStyle(PixelToggleButtonStyle()).accessibilityAddTraits(.isToggle).accessibilityValue(configuration.isOn ? "On" : "Off")
+    }
+}
+
+private struct PixelToggleButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .offset(y: enabled && configuration.isPressed ? 1 : 0)
+            .background(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear)
+            .onHover { hovered = $0 }
     }
 }
 

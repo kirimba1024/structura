@@ -17,8 +17,10 @@ struct IndividualWorkspace: View {
             HStack(spacing: 4) {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
                 IconActionButton("square.grid.2x2",title: "Browse individuals",detail: "Choose a block, entity, item or saved player. Pending input stays with its original object.",selected: catalogShown) { catalogShown.toggle() }.frame(width: Appearance.controlHeight)
-                Spacer(minLength: 0)
-                IconActionButton("slider.horizontal.3",title: "Edit properties",detail: "Open this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.",enabled: individual.hasContent,selected: individual.editorShown) { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.frame(width: Appearance.controlHeight)
+                Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight)
+                    .hoverHint(individual.message).textSelection(.enabled)
+                IconActionButton("slider.horizontal.3",title: "Edit properties",detail: "Open this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.",selected: individual.editorShown,disabledReason: individual.hasContent ? nil : "Choose an object from the catalog or select one in the scene") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.frame(width: Appearance.controlHeight)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
                         .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
@@ -48,10 +50,6 @@ struct IndividualWorkspace: View {
                 Rectangle().fill(Appearance.muted).frame(height: 1)
                 IndividualTemplateActions(session: session,editing: editing,individual: individual,draft: draft)
             }
-            Rectangle().fill(Appearance.muted).frame(height: 1)
-            ScrollView {
-                Text(individual.message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
-            }.padding(8).frame(height: 44)
         }.background(Appearance.paper).onAppear { editing.projections.rotationPaused = true }
             .onChange(of: individual.identifier) { _,_ in catalogShown = false }
             .onChange(of: individual.context?.id) { _,_ in catalogShown = false }
@@ -84,7 +82,8 @@ struct IndividualWorkspace: View {
 
     @ViewBuilder private var individualEditor: some View {
         if let context = individual.context,individual.isLive(in: session) {
-            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id)
+                .disabled(reason: individual.busy ? "Wait for this object's operation to finish" : nil)
         } else if let draft = individual.draft {
             IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)
         }
@@ -100,7 +99,7 @@ struct IndividualWorkspace: View {
             if let draft = individual.draft,draft.value.kind == .block {
                 VStack(alignment: .leading,spacing: 8) {
                     IndividualBlockStateForm(state: Binding(get: { draft.value.state },set: { draft.value.state = $0 }),guide: editing.exportMaterials?.guide)
-                }.padding(8).disabled(individual.busy || editing.preview != nil)
+                }.padding(8).disabled(reason: individual.busy ? "Wait for this object's operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
             }
             if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry,showsSummary: false).padding(8) }
         }.frame(maxWidth: .infinity,alignment: .leading)
@@ -114,7 +113,7 @@ struct IndividualWorkspace: View {
                 }
                 Spacer(minLength: 0)
             }.padding(8).frame(height: Appearance.controlHeight+Appearance.panelPadding*2)
-                .disabled(individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
+                .disabled(reason: individual.busy || editing.busy || editing.fileBusy ? "Wait for the current edit or file operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
     }
 
     private var identityDetails: some View {

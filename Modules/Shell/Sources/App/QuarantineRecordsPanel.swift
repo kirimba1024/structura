@@ -22,8 +22,8 @@ struct QuarantineRecordsPanel: View {
         VStack(alignment: .leading,spacing: 8) {
             Text(summary).font(Appearance.note)
             if review.canGoBack || review.canGoForward { HStack {
-                IconActionButton("chevron.left",title:"Previous records",detail:"Show the previous page of unreadable records. World data stays unchanged.") { review.previousPage() }.disabled(!review.canGoBack)
-                IconActionButton("chevron.right",title:"Next records",detail:"Show the next page of unreadable records. World data stays unchanged.") { review.nextPage() }.disabled(!review.canGoForward)
+                IconActionButton("chevron.left",title:"Previous records",detail:"Show the previous page of unreadable records. World data stays unchanged.",disabledReason: review.canGoBack ? nil : "This is the first page") { review.previousPage() }
+                IconActionButton("chevron.right",title:"Next records",detail:"Show the next page of unreadable records. World data stays unchanged.",disabledReason: review.canGoForward ? nil : "This is the last page") { review.nextPage() }
             } }
             HStack(alignment: .top,spacing: 8) {
                 ScrollView {
@@ -68,12 +68,12 @@ struct QuarantineRecordsPanel: View {
                                     defer { copying = false }
                                     if let text = try? await review.rawBase64() { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text,forType: .string) }
                                 }
-                            }.disabled(copying)
+                            }.disabled(reason: copying ? "Wait for the current copy to finish" : nil)
                         }
                         Text(entry.record.removalDescription).font(Appearance.note)
-                        IconActionButton("trash",title:"Preview removal",detail:"Preview removing this unreadable record. Apply accepts and saves the removal. Copy the raw NBT before accepting if you need it separately.") {
+                        IconActionButton("trash",title:"Preview removal",detail:"Preview removing this unreadable record. Apply accepts the removal in memory; Save writes the document. Copy the raw NBT before accepting if you need it separately.") {
                             editing.acceptProposal(.quarantineRemoval(entry)); preview()
-                        }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.playerPreview || editing.brushModel.strokeActive)
+                        }.disabled(reason: removalUnavailable)
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 } else {
                     Text(review.loading ? "Reading nearby records…" : "No unreadable records nearby.").frame(maxWidth: .infinity,alignment: .leading)
@@ -88,6 +88,12 @@ struct QuarantineRecordsPanel: View {
     private var summary: String {
         guard let query = review.query else { return "Reading 9 columns around chunk \(center.x), \(center.z)…" }
         return "Showing \(query.entries.isEmpty ? 0 : review.offset+1)–\(review.offset+query.entries.count) of \(query.total.formatted()) records in \(query.columns) nearby columns. Move to another chunk and reopen Issues to review that area."
+    }
+
+    private var removalUnavailable: String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
+        if editing.preview != nil || editing.playerPreview { return "Apply or cancel the current preview first" }
+        return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
     }
 
     private struct InspectionRequest: Equatable {

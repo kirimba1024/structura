@@ -184,9 +184,20 @@ private struct HintPopoverModifier<PopoverContent: View>: ViewModifier {
     }
 }
 
+private struct HoverHintModifier: ViewModifier {
+    let text: String
+    let priority: Int
+    @Environment(\.controlDisabledReason) private var disabledReason
+
+    func body(content: Content) -> some View {
+        let explanation = text.isEmpty ? "" : text + (disabledReason.map { "\nUnavailable: " + $0 } ?? "")
+        content.background(HoverHintArea(text: explanation,priority: priority)).accessibilityHint(explanation)
+    }
+}
+
 extension View {
     package func hoverHintsEnabled(_ enabled: Bool) -> some View { environment(\.hoverHintsEnabled,enabled) }
-    package func hoverHint(_ text: String,priority: Int = 0) -> some View { background(HoverHintArea(text: text,priority: priority)).accessibilityHint(text) }
+    package func hoverHint(_ text: String,priority: Int = 0) -> some View { modifier(HoverHintModifier(text: text,priority: priority)) }
     package func hoverHints() -> some View { modifier(HoverHintScope()) }
     package func hoverHints(using presenter: HoverHintPresenter) -> some View { modifier(HoverHintScope(presenter: presenter)) }
     package func hintPopover<Content: View>(isPresented: Binding<Bool>,attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),arrowEdge: Edge = .top,@ViewBuilder content: @escaping () -> Content) -> some View {

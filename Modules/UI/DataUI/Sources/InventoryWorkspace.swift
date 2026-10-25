@@ -17,7 +17,7 @@ package struct InventoryWorkspace: View {
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
     package var input: InventoryInputSession? = nil
-    package var acceptance = "Apply changes or Save changes to finish."
+    package var acceptance = InventoryGridPanel.documentAcceptance
     package var properties: NBTPropertiesInputSession? = nil
     @State private var targets: [InventoryTarget] = []
     @State private var chosen = ""
@@ -56,7 +56,7 @@ package struct InventoryWorkspace: View {
     package init(
         text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
-        input: InventoryInputSession? = nil, acceptance: String = "Apply changes or Save changes to finish.", properties: NBTPropertiesInputSession? = nil
+        input: InventoryInputSession? = nil, acceptance: String = InventoryGridPanel.documentAcceptance, properties: NBTPropertiesInputSession? = nil
     ) {
         self._text = text
         self.entities = entities

@@ -232,7 +232,7 @@ struct DataWorkspace: View {
                     TextEditor(text: text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: maximumHeight)
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil, alignment: .topLeading)
-                .disabled(busy)
+                .disabled(reason: busy ? "Wait for the current edit or file operation to finish" : nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             actions.padding(8).frame(height: 44)
             feedbackView.padding(.horizontal,8).frame(height: 20,alignment: .topLeading)
@@ -293,8 +293,7 @@ struct DataWorkspace: View {
             } else {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
-                    worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
-                    acceptance: "Apply accepts and saves these items. A virtual structure keeps its own buffer until its first Save.", properties: propertyInput)
+                    worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput, properties: propertyInput)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -9,12 +9,13 @@ import SwiftUI
 import WorldModel
 
 package struct InventoryGridPanel: View {
+    package static let documentAcceptance = "Apply accepts these items in memory. Save writes the document."
     @Binding package var text: String
     package let dataVersion: Int
     package var key = "Items"
     package var player = false
     package var materials: MaterialLibrary?
-    package var acceptance = "Preview NBT, then Apply to accept."
+    package var acceptance = InventoryGridPanel.documentAcceptance
     package var path: [NBTPath.Component] = []
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
@@ -104,12 +105,12 @@ package struct InventoryGridPanel: View {
         VStack(alignment: .leading,spacing: 8) {
             HStack(spacing: 4) {
                 ResourcePicker(identifier: Binding(get: { editor.item },set: { editor.item = $0 }),materials: materials)
-                IconActionButton("checkmark",title: "Update item",detail: "Validate the item ID and quantity in this inventory draft.") { acceptInput() }.disabled(editor.busy || editor.item.isEmpty)
-                IconActionButton("trash",title: "Remove item",detail: "Remove this stack from the inventory draft. Apply accepts the object changes.") { update(0); overlay = nil }.disabled(editor.busy || entries[editor.selected] == nil && !editor.hasInputChanges)
+                IconActionButton("checkmark",title: "Update item",detail: "Validate the item ID and quantity in this inventory draft.",disabledReason: editor.item.isEmpty ? "Choose an item first" : nil) { acceptInput() }
+                IconActionButton("trash",title: "Remove item",detail: "Remove this stack from the inventory draft. "+acceptance,disabledReason: entries[editor.selected] == nil && !editor.hasInputChanges ? "This slot is empty" : nil) { update(0); overlay = nil }
                 if copyItem != nil {
-                    IconActionButton("square.and.pencil",title: "Edit item copy",detail: "Open an independent copy in Individual. The original slot stays unchanged.") { copySelectedItem(); overlay = nil }.disabled(editor.busy || entries[editor.selected] == nil)
+                    IconActionButton("square.and.pencil",title: "Edit item copy",detail: "Open an independent copy in Individual. The original slot stays unchanged.",disabledReason: entries[editor.selected] == nil ? "Choose a stored item to copy" : nil) { copySelectedItem(); overlay = nil }
                 }
-            }
+            }.disabled(reason: editor.busy ? "Wait for the current inventory update to finish" : nil)
             if !entityEquipment { otherSlot }
             if let properties,let path = itemPaths[editor.selected] {
                 NBTPropertiesPanel(text: $text,input: properties,dataVersion: dataVersion,focusPath: path).frame(minHeight: 120,maxHeight: 280)
@@ -126,7 +127,7 @@ package struct InventoryGridPanel: View {
     private var otherSlot: some View {
             HStack(spacing: 4) {
                 TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
-                IconActionButton("scope",title:"Select slot",detail:"Select the entered slot number. Pending input remains with its current slot until validated.") { selectSlotNumber() }.disabled(editor.busy || !ready)
+                IconActionButton("scope",title:"Select slot",detail:"Select the entered slot number. Pending input remains with its current slot until validated.",disabledReason: slotUnavailable) { selectSlotNumber() }
             }
     }
 
@@ -134,6 +135,10 @@ package struct InventoryGridPanel: View {
     private var note: String {
         if !problem.isEmpty { return problem }
         return editor.message
+    }
+    private var slotUnavailable: String? {
+        if editor.busy { return "Wait for the current inventory update to finish" }
+        return ready ? nil : "Wait for the inventory to load"
     }
     private func slotName(_ slot: Int) -> String {
         entityEquipment ? EntityEquipmentSlot(rawValue: slot)?.label ?? "Slot \(slot)" : playerEquipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
@@ -208,7 +213,7 @@ package struct InventoryGridPanel: View {
                 case .details: slotDetails
                 }
             }
-        }.disabled(editor.busy || !ready)
+        }.disabled(reason: slotUnavailable)
     }
 
     private func overlayShown(for slot: Int) -> Binding<Bool> {
@@ -337,7 +342,7 @@ package struct InventoryGridPanel: View {
     }
     package init(
         text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil,
-        acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [],
+        acceptance: String = InventoryGridPanel.documentAcceptance, path: [NBTPath.Component] = [],
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
         input: InventoryInputSession? = nil, entityEquipment: Bool = false, properties: NBTPropertiesInputSession? = nil
     ) {

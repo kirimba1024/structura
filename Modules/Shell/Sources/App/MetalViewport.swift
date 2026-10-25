@@ -1,4 +1,5 @@
 import Editing
+import Inspection
 import Document
 import Assets
 import Diagnostics
@@ -14,8 +15,8 @@ import QuartzCore
 import SwiftUI
 
 struct HoverKey: Equatable {
-    let camera: CameraPresentation
-    let pointer: CGPoint?
+    var camera: CameraPresentation
+    var pointer: CGPoint?
     let revision: UInt64
     let selecting: Bool
     let option: Bool
@@ -27,6 +28,25 @@ struct HoverKey: Equatable {
     var terrain = false
     var planeY: Int? = nil
     var showsCreatures = true
+    var viewportBounds = CGRect.zero
+}
+
+struct ViewportHoverCadence {
+    private var key: HoverKey?
+    private var nextUpdate: ContinuousClock.Instant?
+
+    mutating func accepts(_ next: HoverKey,at time: ContinuousClock.Instant,continuous: Bool = false) -> Bool {
+        guard next != key else { return false }
+        if !continuous,!next.following,!next.stamping,let key,let nextUpdate,time < nextUpdate {
+            var settings = next
+            settings.camera = key.camera; settings.pointer = key.pointer
+            guard settings != key else { return false }
+        }
+        key = next; nextUpdate = time.advanced(by: SceneInspection.updateInterval)
+        return true
+    }
+
+    mutating func reset() { key = nil; nextUpdate = nil }
 }
 
 private struct SceneBackdropState: Equatable {
@@ -62,7 +82,7 @@ private struct SceneBackdropState: Equatable {
     private var restoreGizmo: (() -> Void)?
     let trackpadRotation = TrackpadRotationSession()
     private var gizmoCamera: CameraSnapshot?
-    private var hoverKey: HoverKey?
+    private var hoverCadence = ViewportHoverCadence()
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
     private var captured = false
@@ -163,6 +183,7 @@ private struct SceneBackdropState: Equatable {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        hoverCadence.reset()
         presentationID = nil; lastFrame = 0
         displayLink?.invalidate(); displayLink = nil
         guard let window else { return }
@@ -184,7 +205,10 @@ private struct SceneBackdropState: Equatable {
         }
         for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification,NSApplication.willTerminateNotification] {
             notifications.append(NotificationCenter.default.addObserver(forName: name,object: nil,queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.session.releaseInput(); self?.trackpadRotation.cancel(); self?.gizmo.cancelGesture(); self?.selectionHandles.cancelGesture(); self?.capturePointer(false) }
+                Task { @MainActor in
+                    self?.clearViewportHover(); self?.session.releaseInput(); self?.trackpadRotation.cancel()
+                    self?.gizmo.cancelGesture(); self?.selectionHandles.cancelGesture(); self?.capturePointer(false)
+                }
             })
         }
         for name in [NSMenu.didBeginTrackingNotification,NSMenu.didEndTrackingNotification] {
@@ -192,6 +216,7 @@ private struct SceneBackdropState: Equatable {
                 let active = note.name == NSMenu.didBeginTrackingNotification
                 Task { @MainActor in
                     self?.menuActive = active
+                    if active { self?.clearViewportHover() }
                     self?.updateInput()
                 }
             })
@@ -336,23 +361,27 @@ private struct SceneBackdropState: Equatable {
     }
 
     private func updateHover() {
-        guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true else { hoverKey = nil; session.clearHover(); return }
-        let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
+        guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true,
+              !menuActive,let window,window.isKeyWindow,window.attachedSheet == nil else { clearViewportHover(); return }
+        let location = window.mouseLocationOutsideOfEventStream,pointer = convert(location,from: nil)
+        guard bounds.contains(pointer) else { clearViewportHover(); return }
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
             selecting: session.canPickScene,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
             brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
-            brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY,showsCreatures: session.viewOptions.showsCreatures)
-        guard key != hoverKey else { return }
-        hoverKey = key
-        guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
+            brush: session.editing?.brushSettings,terrain: session.editing?.usesTerrainBrush == true,planeY: session.editing?.buildPlaneY,
+            showsCreatures: session.viewOptions.showsCreatures,viewportBounds: bounds)
+        guard hoverCadence.accepts(key,at: .now,continuous: session.editing?.brushModel.strokeActive == true) else { return }
+        guard pointsAtScene(location) else {
             session.clearHover(); return
         }
-        let ray = ray(at: window.mouseLocationOutsideOfEventStream)
+        let ray = ray(at: location)
         if transforming { session.clearHover() }
         else { session.hover(ray) }
         if let ray { session.editing?.trackPlacement(ray) }
     }
+
+    private func clearViewportHover() { hoverCadence.reset(); session.clearHover() }
 
     private func pointsAtScene(_ location: NSPoint) -> Bool {
         guard let root = window?.contentView,let hit = root.hitTest(root.convert(location,from: nil)) else { return false }
@@ -402,6 +431,7 @@ private struct SceneBackdropState: Equatable {
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow !== window {
+            clearViewportHover()
             gizmo.cancelGesture()
             selectionHandles.cancelGesture()
             capturePointer(false); session.focusScene = nil; session.cancelSceneGesture = nil
@@ -642,7 +672,7 @@ private struct SceneBackdropState: Equatable {
         }
         return true
     }
-    override func becomeFirstResponder() -> Bool { hoverKey = nil; return super.becomeFirstResponder() }
+    override func becomeFirstResponder() -> Bool { hoverCadence.reset(); return super.becomeFirstResponder() }
     override func resignFirstResponder() -> Bool {
         selectionPress = nil
         capturePointer(false)

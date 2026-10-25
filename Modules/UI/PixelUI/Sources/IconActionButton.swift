@@ -9,6 +9,7 @@ package struct IconActionButton: View {
     private let borderColor: Color?
     private let disabledReason: String?
     private let action: () -> Void
+    @Environment(\.controlDisabledReason) private var inheritedReason
 
     package init(_ symbol: String,title: String,detail: String,enabled: Bool = true,selected: Bool = false,borderColor: Color? = nil,disabledReason: String? = nil,action: @escaping () -> Void) {
         self.symbol = symbol; self.title = title; self.detail = detail; self.enabled = enabled; self.selected = selected; self.borderColor = borderColor; self.disabledReason = disabledReason; self.action = action
@@ -24,12 +25,13 @@ package struct IconActionButton: View {
             ActionIcon(symbol).font(.system(size: 16,weight: .medium)).symbolRenderingMode(.monochrome).frame(width: 20,height: 20).frame(maxWidth: .infinity)
         }
             .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: Appearance.grid,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-            .disabled(!enabled || disabledReason != nil).hoverHint(title+"\n"+explanation,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
+            .hoverHint(title+"\n"+detail,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
             .accessibilityAddTraits(selected ? .isSelected : [])
+            .disabled(!enabled).disabled(reason: disabledReason)
     }
 
     private var explanation: String {
-        detail+(disabledReason.map { "\nUnavailable: "+$0 } ?? "")
+        detail+((inheritedReason ?? disabledReason).map { "\nUnavailable: "+$0 } ?? "")
     }
 }
 

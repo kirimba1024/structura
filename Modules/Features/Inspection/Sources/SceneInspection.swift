@@ -10,7 +10,9 @@ import Foundation
 import Observation
 
 @Observable @MainActor  package final class SceneInspection {
-    package init(waitForUpdate: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(33)) }) {
+    nonisolated package static let updateInterval = Duration.milliseconds(33)
+
+    package init(waitForUpdate: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: SceneInspection.updateInterval) }) {
         self.waitForUpdate = waitForUpdate
     }
 

@@ -5,8 +5,71 @@ import Meshing
 import Voxel
 import WorldModel
 import XCTest
+@testable import Shell
 
 @MainActor final class HoverCadenceTests: XCTestCase {
+    private func hoverKey(pointer: CGPoint = .zero,revision: UInt64 = 1,preview: UInt64 = 1,option: Bool = false,
+                          following: Bool = false,stamping: Bool = false) -> HoverKey {
+        HoverKey(camera: CameraPresentation(FlightCamera()),pointer: pointer,revision: revision,selecting: true,
+            option: option,stamping: stamping,following: following,preview: preview)
+    }
+
+    func testViewportMotionPreparesThirtyHoverRequestsAtThirtySixtyAndOneHundredTwentyFramesPerSecond() {
+        let start = ContinuousClock.now
+        for rate in [30,60,120] {
+            var cadence = ViewportHoverCadence(),accepted: [HoverKey] = []
+            for frame in 0..<rate {
+                var key = hoverKey(pointer: CGPoint(x: CGFloat(frame),y: 0))
+                var camera = FlightCamera(); camera.yaw = Double(frame)
+                key.camera = CameraPresentation(camera)
+                let time = start.advanced(by: .nanoseconds(Int64(frame)*1_000_000_000/Int64(rate)))
+                if cadence.accepts(key,at: time) { accepted.append(key) }
+            }
+            XCTAssertEqual(accepted.count,30,"Display rate: \(rate)")
+            XCTAssertEqual(accepted.first?.pointer,.zero)
+            let latest = hoverKey(pointer: CGPoint(x: CGFloat(rate),y: 0))
+            XCTAssertTrue(cadence.accepts(latest,at: start.advanced(by: .seconds(1))))
+            XCTAssertFalse(cadence.accepts(latest,at: start.advanced(by: .seconds(2))))
+        }
+    }
+
+    func testViewportHoverUsesTheLatestSettledPointerAndResetStartsImmediately() {
+        let start = ContinuousClock.now
+        var cadence = ViewportHoverCadence()
+        XCTAssertTrue(cadence.accepts(hoverKey(),at: start))
+        XCTAssertFalse(cadence.accepts(hoverKey(pointer: CGPoint(x: 1,y: 1)),at: start.advanced(by: .milliseconds(5))))
+        let latest = hoverKey(pointer: CGPoint(x: 2,y: 2))
+        XCTAssertFalse(cadence.accepts(latest,at: start.advanced(by: .milliseconds(10))))
+        XCTAssertTrue(cadence.accepts(latest,at: start.advanced(by: .milliseconds(34))))
+        XCTAssertFalse(cadence.accepts(latest,at: start.advanced(by: .milliseconds(68))))
+        cadence.reset()
+        XCTAssertTrue(cadence.accepts(latest,at: start.advanced(by: .milliseconds(69))))
+    }
+
+    func testViewportToolRevisionVisibilityAndSizeChangesDoNotWaitForMotionCooldown() {
+        let start = ContinuousClock.now
+        var hidden = hoverKey(); hidden.showsCreatures = false
+        var resized = hoverKey(); resized.viewportBounds = CGRect(x: 0,y: 0,width: 100,height: 200)
+        let changes = [hoverKey(option: true),hoverKey(revision: 2),hoverKey(preview: 2),hidden,resized]
+        for changed in changes {
+            var cadence = ViewportHoverCadence()
+            XCTAssertTrue(cadence.accepts(hoverKey(),at: start))
+            XCTAssertTrue(cadence.accepts(changed,at: start.advanced(by: .milliseconds(1))))
+        }
+    }
+
+    func testViewportStampPlacementAndBrushStrokeKeepTheirFrameCadence() {
+        let start = ContinuousClock.now
+        for mode in 0..<3 {
+            var cadence = ViewportHoverCadence()
+            for frame in 0..<120 {
+                let key = hoverKey(pointer: CGPoint(x: CGFloat(frame),y: 0),following: mode == 0,stamping: mode == 1)
+                let time = start.advanced(by: .nanoseconds(Int64(frame)*1_000_000_000/120))
+                XCTAssertTrue(cadence.accepts(key,at: time,continuous: mode == 2))
+            }
+        }
+    }
+
     private func document() -> WorldDocument {
         let address = ColumnAddress(x: 0,z: 0),stone = BlockState(name: "minecraft:stone",properties: [:])
         let source = DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,

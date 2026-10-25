@@ -39,7 +39,7 @@ struct PointerTools: View {
                         PixelIconToggle("pawprint",title: "Erase creatures",detail: "Remove creatures touched by the eraser. Players are kept.",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
                         PixelIconToggle("shippingbox",title: "Erase dropped items",detail: "Remove dropped item stacks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
                     }
-                }.disabled(editing.brushModel.strokeActive)
+                }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                 VStack(alignment: .leading,spacing: 4) {
                     if settingsTool == .paint {
                         PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
@@ -56,10 +56,10 @@ struct PointerTools: View {
                             }
                         }
                     }
-                }.disabled(editing.busy || editing.preview != nil || editing.brushModel.strokeActive)
+                }.disabled(reason: settingsUnavailable)
             }
             if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
-                IconActionButton("square.dashed",title: "Select whole structure",detail: "Select all structure contents without changing blocks or entities.",enabled: !editing.busy) { editing.selectDocument() }
+                IconActionButton("square.dashed",title: "Select whole structure",detail: "Select all structure contents without changing blocks or entities.",disabledReason: editing.busy ? "Wait for the current edit to finish" : nil) { editing.selectDocument() }
             }
         }
     }
@@ -87,6 +87,18 @@ struct PointerTools: View {
 
     private var settingsTool: PointerTool { session?.selectedPointerTool ?? editing.brushModel.pointerTool }
 
+    private var settingsUnavailable: String? {
+        if editing.busy { return "Wait for the current edit to finish" }
+        if editing.preview != nil { return "Apply or cancel the current preview first" }
+        return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
+    }
+
+    private var toolUnavailable: String? {
+        if let session { return WorkspaceCommand.findObjects.disabledReason(in: session) }
+        if editing.busy { return "Wait for the current edit to finish" }
+        return editing.preview != nil ? "Apply or cancel the current preview first" : nil
+    }
+
     var buttons: some View {
         HStack(spacing: 4) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
@@ -101,7 +113,7 @@ struct PointerTools: View {
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
                 }
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(session.map { !$0.canChangeEditorMode } ?? (editing.busy || editing.preview != nil))
+            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable)
     }
 
 }
