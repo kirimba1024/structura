@@ -272,8 +272,10 @@ private struct SceneBackdropState: Equatable {
         }
         guard var submission = presentationFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera) else { submitting.signal(); return }
         submission.requestedAt = CACurrentMediaTime()
+        submission.callbackAt = time
         submission.requestInterval = delta > 0 ? delta*1000 : nil
         submission.displayDeadline = update.targetTimestamp
+        submission.targetPresentationAt = update.targetPresentationTimestamp
         submission.viewportStages = SIMD4((inputEnd-time)*1000,(tickEnd-inputEnd)*1000,(gizmoEnd-tickEnd)*1000,(hoverEnd-gizmoEnd)*1000)
         let submitting = submitting
         submission.encoded = { _ = submitting.signal() }

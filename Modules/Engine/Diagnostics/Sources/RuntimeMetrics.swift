@@ -47,7 +47,28 @@ package struct FrameContext: Equatable,Codable,Sendable {
     }
 }
 
+package struct FrameTiming: Codable,Sendable {
+    package fileprivate(set) var callbackAt: Double?
+    package fileprivate(set) var requestedAt: Double?
+    package fileprivate(set) var encodingStartedAt: Double?
+    package fileprivate(set) var submissionDeadline: Double?
+    package fileprivate(set) var targetPresentationAt: Double?
+    package fileprivate(set) var commitStartedAt: Double?
+    package fileprivate(set) var commitFinishedAt: Double?
+    package fileprivate(set) var gpuStartedAt: Double?
+    package fileprivate(set) var gpuFinishedAt: Double?
+    package fileprivate(set) var completionCallbackAt: Double?
+    package fileprivate(set) var completionRecordedAt: Double?
+    package fileprivate(set) var presentedAt: Double?
+    package init(callbackAt: Double? = nil,requestedAt: Double? = nil,encodingStartedAt: Double? = nil,submissionDeadline: Double? = nil,targetPresentationAt: Double? = nil) {
+        func valid(_ time: Double?) -> Double? { time.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } }
+        self.callbackAt = valid(callbackAt); self.requestedAt = valid(requestedAt); self.encodingStartedAt = valid(encodingStartedAt)
+        self.submissionDeadline = valid(submissionDeadline); self.targetPresentationAt = valid(targetPresentationAt)
+    }
+}
+
 package struct RuntimeFrame: Codable,Sendable {
+    package fileprivate(set) var id: UInt64?
     package var at: Double
     package let context: FrameContext
     package var presentationID: UUID?
@@ -65,6 +86,7 @@ package struct RuntimeFrame: Codable,Sendable {
     package var cameraForward = SIMD3<Float>.zero
     package var requestInterval: Double?
     package var deadlineLateness: Double?
+    package var timing: FrameTiming?
     package init(at: Double,context: FrameContext) { self.at = at; self.context = context }
     package subscript(_ stage: FrameStage) -> Double {
         get { stages[stage.index] }
@@ -77,7 +99,7 @@ package struct FrameHitch: Codable,Sendable {
     package let context: FrameContext
     package let presentationGap: Double?
     package let frame: RuntimeFrame?
-    fileprivate var cost: Double { max(presentationGap ?? 0,frame.map { $0.stages.max() } ?? 0,frame?.gpu ?? 0,frame?.requestInterval ?? 0) }
+    var cost: Double { max(presentationGap ?? 0,frame.map { $0.stages.max() } ?? 0,frame?.gpu ?? 0,frame?.requestInterval ?? 0) }
 }
 
 package struct RuntimeProfile: Codable,Sendable {
@@ -111,7 +133,7 @@ package struct RuntimeMetrics: Sendable {
     package static let window = 5.0
     private var frames: [RuntimeFrame] = []
     private var presentations: [(time: Double,context: FrameContext,segment: Int)] = []
-    private var frameIndex = 0
+    private var nextFrameID: UInt64 = 0
     private var presentationIndex = 0
     private var segment = 0
     private var lastContext: FrameContext?
@@ -129,27 +151,74 @@ package struct RuntimeMetrics: Sendable {
         if gpu { busyGPU += 1 }
     }
 
-    package mutating func record(_ value: RuntimeFrame) {
+    @discardableResult package mutating func record(_ value: RuntimeFrame) -> UInt64? {
         var frame = value
         if let gpu = frame.gpu,!gpu.isFinite || gpu < 0 { frame.gpu = nil }
         if let interval = frame.requestInterval,!interval.isFinite || interval < 0 { frame.requestInterval = nil }
         if let lateness = frame.deadlineLateness,!lateness.isFinite || lateness < 0 { frame.deadlineLateness = nil }
-        guard frame.at.isFinite,frame.at > 0 else { return }
+        guard frame.at.isFinite,frame.at > 0 else { return nil }
+        let id = nextFrameID
+        nextFrameID &+= 1
+        frame.id = id
         if frames.count < Self.capacity { frames.append(frame) }
-        else { frames[frameIndex] = frame }
-        frameIndex = (frameIndex+1)%Self.capacity
+        else { frames[Int(id%UInt64(Self.capacity))] = frame }
+        updateHitch(frame)
+        return id
+    }
+
+    package mutating func committed(frameID: UInt64,startedAt: Double,finishedAt: Double) {
+        guard startedAt.isFinite,startedAt > 0,finishedAt.isFinite,finishedAt >= startedAt,let index = frameIndex(frameID) else { return }
+        frames[index].timing?.commitStartedAt = startedAt
+        frames[index].timing?.commitFinishedAt = finishedAt
+        frames[index][.submit] += (finishedAt-startedAt)*1000
+        if let deadline = frames[index].timing?.submissionDeadline,deadline.isFinite {
+            frames[index].deadlineLateness = max(0,(finishedAt-deadline)*1000)
+        }
+        updateHitch(frames[index])
+    }
+
+    package mutating func completed(frameID: UInt64,gpuStartedAt: Double,gpuFinishedAt: Double,callbackAt: Double,recordedAt: Double) {
+        guard let index = frameIndex(frameID) else { return }
+        if gpuStartedAt.isFinite,gpuStartedAt > 0,gpuFinishedAt.isFinite,gpuFinishedAt >= gpuStartedAt {
+            frames[index].gpu = (gpuFinishedAt-gpuStartedAt)*1000
+            frames[index].timing?.gpuStartedAt = gpuStartedAt
+            frames[index].timing?.gpuFinishedAt = gpuFinishedAt
+        }
+        if callbackAt.isFinite,callbackAt > 0 {
+            frames[index].at = callbackAt
+            frames[index].timing?.completionCallbackAt = callbackAt
+        }
+        if recordedAt.isFinite,recordedAt > 0 { frames[index].timing?.completionRecordedAt = recordedAt }
+        updateHitch(frames[index])
+    }
+
+    private func frameIndex(_ id: UInt64) -> Int? {
+        let index = Int(id%UInt64(Self.capacity))
+        return index < frames.count && frames[index].id == id ? index : nil
+    }
+
+    private mutating func updateHitch(_ frame: RuntimeFrame) {
+        if let index = hitches.firstIndex(where: { $0.frame?.id == frame.id }) {
+            let hitch = hitches[index]
+            hitches[index] = FrameHitch(at: hitch.at,context: hitch.context,presentationGap: hitch.presentationGap,frame: frame)
+            return
+        }
         let cpu = frame.stages.sum()-frame[.queue]
         if cpu >= 16.67 || frame[.queue] >= 16.67 || (frame.gpu ?? 0) >= 16.67 || (frame.requestInterval ?? 0) >= 25 {
             keep(FrameHitch(at: frame.at,context: frame.context,presentationGap: nil,frame: frame))
         }
     }
 
-    package mutating func presented(at time: Double,context: FrameContext,presentationID: UUID? = nil) {
+    package mutating func presented(at time: Double,context: FrameContext,presentationID: UUID? = nil,frameID: UInt64? = nil) {
+        let index = frameID.flatMap(frameIndex).flatMap { frames[$0].context == context && frames[$0].presentationID == presentationID ? $0 : nil }
+        if time.isFinite,time > 0,let index {
+            frames[index].timing?.presentedAt = time
+            updateHitch(frames[index])
+        }
         guard time.isFinite,time > lastPresentation else { return }
         let continuous = lastContext == context && lastPresentationID == presentationID
         if continuous,lastPresentation > 0,time-lastPresentation >= 0.025 {
-            let latest = frames.filter { $0.context == context && $0.presentationID == presentationID && $0.at <= time && $0.at >= time-0.5 }.max { $0.at < $1.at }
-            keep(FrameHitch(at: time,context: context,presentationGap: (time-lastPresentation)*1000,frame: latest))
+            keep(FrameHitch(at: time,context: context,presentationGap: (time-lastPresentation)*1000,frame: index.map { frames[$0] }))
         }
         lastPresentation = time
         if !continuous { segment += 1 }
@@ -161,6 +230,12 @@ package struct RuntimeMetrics: Sendable {
     }
 
     private mutating func keep(_ hitch: FrameHitch) {
+        if let id = hitch.frame?.id,let index = hitches.firstIndex(where: { $0.frame?.id == id }) {
+            let previous = hitches[index]
+            hitches[index] = FrameHitch(at: hitch.presentationGap == nil ? previous.at : hitch.at,context: hitch.context,
+                presentationGap: hitch.presentationGap ?? previous.presentationGap,frame: hitch.frame)
+            return
+        }
         if let index = hitches.lastIndex(where: { $0.context == hitch.context && floor($0.at) == floor(hitch.at) }) {
             if hitch.cost > hitches[index].cost { hitches[index] = hitch }
         } else {

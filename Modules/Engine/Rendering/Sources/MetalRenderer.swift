@@ -45,8 +45,10 @@ package struct DrawableFrame: @unchecked Sendable {
     package var effectTime: Double?
     package var visibleArea: SIMD4<Int>?
     package var requestedAt: Double?
+    package var callbackAt: Double?
     package var requestInterval: Double?
     package var displayDeadline: Double?
+    package var targetPresentationAt: Double?
     package var viewportStages = SIMD4<Double>(repeating: 0)
     package var referenceTerrain = false
     package var presentationState = "Offscreen"
@@ -558,7 +560,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         encoder.endEncoding()
         modelInFlight += 1
-        var profile: RuntimeFrame?
+        var frameID: UInt64?
         if let start {
             let context = FrameContext(lighting: "Editor",savedLight: false,weather: "Clear",clouds: false,width: width,height: height,scene: "Model",presentation: frame.presentationState)
             var sample = RuntimeFrame(at: start,context: context)
@@ -568,34 +570,38 @@ package actor MetalRenderer: TerrainDestination {
             if let requested = frame.requestedAt { sample[.queue] = (start-requested)*1000 }
             sample[.objects] = (CACurrentMediaTime()-start)*1000
             if let cpuStart { sample.encodingCPU = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-cpuStart)/1_000_000 }
-            profile = sample
+            sample.timing = FrameTiming(requestedAt: frame.requestedAt,encodingStartedAt: start)
+            frameID = runtime.record(sample)
+            let recordedID = frameID
             let presentationID = frame.presentationID
             frame.drawable?.addPresentedHandler { [weak self] shown in
                 let time = shown.presentedTime
-                Task { await self?.modelPresented(at: time,context: context,presentationID: presentationID) }
+                Task { await self?.modelPresented(at: time,context: context,presentationID: presentationID,frameID: recordedID) }
             }
         }
-        let recorded = profile
+        let recordedID = frameID
         command.addCompletedHandler { [weak self] completed in
-            let gpu = completed.gpuEndTime-completed.gpuStartTime,error = completed.error?.localizedDescription
+            let callbackAt = recordedID == nil ? 0 : CACurrentMediaTime(),gpuStart = completed.gpuStartTime,gpuEnd = completed.gpuEndTime,error = completed.error?.localizedDescription
             if let error { onFailure?("Unable to display the model: "+error) }
             Task {
-                await self?.modelCompleted(slot: slot,gpu: gpu,error: error,profile: recorded)
+                await self?.modelCompleted(slot: slot,gpuStart: gpuStart,gpuEnd: gpuEnd,callbackAt: callbackAt,error: error,frameID: recordedID)
                 completion?()
             }
         }
         if let drawable = frame.drawable { command.present(drawable) }
+        let commitStart = frameID.map { _ in CACurrentMediaTime() }
         command.commit()
+        if let frameID,let commitStart { runtime.committed(frameID: frameID,startedAt: commitStart,finishedAt: CACurrentMediaTime()) }
     }
 
-    private func modelPresented(at time: Double,context: FrameContext,presentationID: UUID?) {
-        runtime.presented(at: time,context: context,presentationID: presentationID)
+    private func modelPresented(at time: Double,context: FrameContext,presentationID: UUID?,frameID: UInt64?) {
+        runtime.presented(at: time,context: context,presentationID: presentationID,frameID: frameID)
     }
 
-    private func modelCompleted(slot: Int,gpu: Double,error: String?,profile: RuntimeFrame?) {
+    private func modelCompleted(slot: Int,gpuStart: Double,gpuEnd: Double,callbackAt: Double,error: String?,frameID: UInt64?) {
         freeModelSlots.append(slot)
         modelInFlight -= 1
-        if var profile { profile.at = CACurrentMediaTime(); profile.gpu = gpu > 0 ? gpu*1000 : nil; runtime.record(profile) }
+        if let frameID { runtime.completed(frameID: frameID,gpuStartedAt: gpuStart,gpuFinishedAt: gpuEnd,callbackAt: callbackAt,recordedAt: CACurrentMediaTime()) }
         if let error { captureError = error }
         resumeFinishWaiters()
     }
@@ -1008,40 +1014,48 @@ package actor MetalRenderer: TerrainDestination {
         }
         if let cpuStart { sample.encodingCPU = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-cpuStart)/1_000_000 }
         let terrain = !ordered.isEmpty, inputAt = camera.inputAt, captured = capture
+        stage(.submit)
+        var frameID: UInt64?
+        if let start {
+            sample.timing = FrameTiming(callbackAt: submission.callbackAt,requestedAt: submission.requestedAt,encodingStartedAt: start,
+                submissionDeadline: submission.displayDeadline,targetPresentationAt: submission.targetPresentationAt)
+            frameID = runtime.record(sample)
+        }
+        let recordedID = frameID
         if metrics.mode != .off {
             let presentationID = submission.presentationID
             submission.drawable?.addPresentedHandler { [weak self] shown in
                 let time = shown.presentedTime
-                Task { await self?.presented(at: time,terrain: terrain,inputAt: inputAt,context: context,presentationID: presentationID) }
+                Task { await self?.presented(at: time,terrain: terrain,inputAt: inputAt,context: context,presentationID: presentationID,frameID: recordedID) }
             }
         }
-        stage(.submit)
-        if let deadline = submission.displayDeadline { sample.deadlineLateness = max(0,(CACurrentMediaTime()-deadline)*1000) }
-        let recorded = start == nil ? nil : sample
         command.addCompletedHandler { [weak self] completed in
-            let gpu = completed.gpuEndTime-completed.gpuStartTime
+            let callbackAt = recordedID == nil ? 0 : CACurrentMediaTime(),gpuStart = completed.gpuStartTime,gpuEnd = completed.gpuEndTime
             let error = completed.error?.localizedDescription
             Task {
-                await self?.completed(slot: slot,gpu: gpu,capture: captured,error: error,profile: recorded)
-                completion?(gpu*1000,error)
+                await self?.completed(slot: slot,gpuStart: gpuStart,gpuEnd: gpuEnd,callbackAt: callbackAt,capture: captured,error: error,frameID: recordedID)
+                completion?((gpuEnd-gpuStart)*1000,error)
             }
         }
         if let drawable = submission.drawable { command.present(drawable) }
+        let commitStart = frameID.map { _ in CACurrentMediaTime() }
         command.commit()
+        if let frameID,let commitStart { runtime.committed(frameID: frameID,startedAt: commitStart,finishedAt: CACurrentMediaTime()) }
         if let start { metrics.cpu.append((CACurrentMediaTime()-start)*1000) }
     }
 
-    private func presented(at time: Double, terrain: Bool, inputAt: Double?,context: FrameContext,presentationID: UUID?) {
+    private func presented(at time: Double, terrain: Bool, inputAt: Double?,context: FrameContext,presentationID: UUID?,frameID: UInt64?) {
         metrics.presented(at: time,terrain: terrain,inputAt: inputAt)
-        runtime.presented(at: time,context: context,presentationID: presentationID)
+        runtime.presented(at: time,context: context,presentationID: presentationID,frameID: frameID)
     }
     package func missedFrameRequest() { if metrics.mode != .off { runtime.missed() } }
     package func liveMetrics(at time: Double = CACurrentMediaTime()) async -> [RuntimeProfile] {
         let snapshot = runtime,model = primarySceneIsModel
         return (try? await diagnostics.run { snapshot.profiles(at: time).filter { ($0.context.scene == "Model") == model } }) ?? []
     }
-    private func completed(slot: Int, gpu: Double, capture: FrameCapture?, error: String?,profile: RuntimeFrame? = nil) async {
-        if var profile { profile.at = CACurrentMediaTime(); profile.gpu = gpu > 0 ? gpu*1000 : nil; runtime.record(profile) }
+    private func completed(slot: Int,gpuStart: Double,gpuEnd: Double,callbackAt: Double,capture: FrameCapture?,error: String?,frameID: UInt64?) async {
+        let gpu = gpuEnd-gpuStart
+        if let frameID { runtime.completed(frameID: frameID,gpuStartedAt: gpuStart,gpuFinishedAt: gpuEnd,callbackAt: callbackAt,recordedAt: CACurrentMediaTime()) }
         freeSlots.append(slot)
         if metrics.mode != .off,gpu > 0 { metrics.gpu.append(gpu*1000) }
         if let error { captureError = error }

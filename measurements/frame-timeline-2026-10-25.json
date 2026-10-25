@@ -1,0 +1,45 @@
+{
+  "purpose": "Absolute CPU and bounded storage cost of exact per-frame diagnostic attribution; synthetic events, no GPU or live FPS measurement",
+  "pairs_per_scenario": 20,
+  "frames_per_process": 120000,
+  "source_sha256": {
+    "before": "ebdcb78a948ef09dff0652dc736a8e95d74887dadf65c30e9806932aca962ecf",
+    "after": "be61e47ac47f2b5b43d8d8ca89c587924cc6355814ec4b05bc7ca3478a6b8361"
+  },
+  "scenarios": {
+    "smooth": {
+      "before": {
+        "cpu_us_per_frame": 0.1707875,
+        "rss_bytes": 6782976.0,
+        "frame_stride_bytes": 496.0,
+        "retained_frames": 1200.0,
+        "retained_hitches": 0.0
+      },
+      "after": {
+        "cpu_us_per_frame": 0.2511416666666667,
+        "rss_bytes": 7061504.0,
+        "frame_stride_bytes": 704.0,
+        "retained_frames": 1200.0,
+        "retained_hitches": 0.0
+      },
+      "added_cpu_us_per_frame": 0.0803541666666667
+    },
+    "hitches": {
+      "before": {
+        "cpu_us_per_frame": 0.36399583333333335,
+        "rss_bytes": 6979584.0,
+        "frame_stride_bytes": 496.0,
+        "retained_frames": 1200.0,
+        "retained_hitches": 32.0
+      },
+      "after": {
+        "cpu_us_per_frame": 0.5791416666666667,
+        "rss_bytes": 7159808.0,
+        "frame_stride_bytes": 704.0,
+        "retained_frames": 1200.0,
+        "retained_hitches": 32.0
+      },
+      "added_cpu_us_per_frame": 0.21514583333333331
+    }
+  }
+}

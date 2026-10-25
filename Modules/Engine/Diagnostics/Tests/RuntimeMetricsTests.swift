@@ -47,7 +47,7 @@ final class RuntimeMetricsTests: XCTestCase {
         let hitch = try XCTUnwrap(metrics.recentHitches(at: 30).first)
         XCTAssertEqual(hitch.context,isolate)
         XCTAssertEqual(try XCTUnwrap(hitch.presentationGap),80,accuracy: 0.001)
-        XCTAssertEqual(hitch.frame?[.terrain],1)
+        XCTAssertNil(hitch.frame,"A presentation without a frame ID must not borrow a nearby completed frame")
         XCTAssertNoThrow(try JSONEncoder().encode(metrics.recentHitches(at: 30)))
         XCTAssertTrue(metrics.recentHitches(at: 140).isEmpty)
     }
@@ -143,5 +143,103 @@ final class RuntimeMetricsTests: XCTestCase {
         let profile = try XCTUnwrap(metrics.profiles(at: 11.05).first)
         XCTAssertEqual(profile.context,second)
         XCTAssertEqual(try XCTUnwrap(profile.fps),50,accuracy: 0.01)
+    }
+
+    func testPresentationGapUsesItsOwnFrameEvenWhenAnotherFrameCompletedMoreRecently() throws {
+        var metrics = RuntimeMetrics()
+        let context = context("World"),presentation = UUID()
+        var first = RuntimeFrame(at: 10,context: context)
+        first.presentationID = presentation; first[.terrain] = 1; first.timing = FrameTiming()
+        let firstID = try XCTUnwrap(metrics.record(first))
+        var second = RuntimeFrame(at: 10.01,context: context)
+        second.presentationID = presentation; second[.terrain] = 2; second.timing = FrameTiming()
+        let secondID = try XCTUnwrap(metrics.record(second))
+        metrics.completed(frameID: secondID,gpuStartedAt: 10.02,gpuFinishedAt: 10.025,callbackAt: 10.03,recordedAt: 10.031)
+        metrics.completed(frameID: firstID,gpuStartedAt: 10.01,gpuFinishedAt: 10.012,callbackAt: 10.07,recordedAt: 10.071)
+        metrics.presented(at: 10,context: context,presentationID: presentation,frameID: firstID)
+        metrics.presented(at: 10.08,context: context,presentationID: presentation,frameID: secondID)
+        let hitch = try XCTUnwrap(metrics.recentHitches(at: 11).first)
+        XCTAssertEqual(hitch.frame?.id,secondID)
+        XCTAssertEqual(hitch.frame?[.terrain],2)
+        XCTAssertEqual(try XCTUnwrap(hitch.frame?.gpu),5,accuracy: 0.001)
+        XCTAssertEqual(hitch.frame?.timing?.presentedAt,10.08)
+    }
+
+    func testPresentationBeforeCompletionKeepsTheSameFrameAndSeparateCallbackTimes() throws {
+        var metrics = RuntimeMetrics()
+        let context = context("World")
+        var frame = RuntimeFrame(at: 10,context: context)
+        frame.timing = FrameTiming(callbackAt: 9.99,requestedAt: 9.995,encodingStartedAt: 10,submissionDeadline: 10.01,targetPresentationAt: 10.08)
+        let id = try XCTUnwrap(metrics.record(frame))
+        metrics.committed(frameID: id,startedAt: 10.005,finishedAt: 10.02)
+        metrics.presented(at: 10,context: context)
+        metrics.presented(at: 10.08,context: context,frameID: id)
+        metrics.completed(frameID: id,gpuStartedAt: 10.025,gpuFinishedAt: 10.03,callbackAt: 10.04,recordedAt: 11)
+        XCTAssertEqual(metrics.count,1)
+        let hitches = metrics.recentHitches(at: 11)
+        XCTAssertEqual(hitches.count,1)
+        let hitch = try XCTUnwrap(hitches.first),sample = try XCTUnwrap(hitch.frame)
+        XCTAssertEqual(try XCTUnwrap(hitch.presentationGap),80,accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(sample.deadlineLateness),10,accuracy: 0.001)
+        XCTAssertEqual(sample.at,10.04)
+        XCTAssertEqual(sample.timing?.completionCallbackAt,10.04)
+        XCTAssertEqual(sample.timing?.completionRecordedAt,11)
+        XCTAssertEqual(sample.timing?.presentedAt,10.08)
+        XCTAssertEqual(sample.timing?.callbackAt,9.99)
+        XCTAssertEqual(sample.timing?.targetPresentationAt,10.08)
+        XCTAssertNoThrow(try JSONEncoder().encode(hitches))
+    }
+
+    func testSlowCommitIsVisibleEvenWhenEncodingAndGPUAreFast() throws {
+        var metrics = RuntimeMetrics()
+        var frame = RuntimeFrame(at: 10,context: context("World"))
+        frame[.terrain] = 1; frame.timing = FrameTiming(encodingStartedAt: 10,submissionDeadline: 10.01)
+        let id = try XCTUnwrap(metrics.record(frame))
+        metrics.committed(frameID: id,startedAt: 10.001,finishedAt: 10.031)
+        metrics.completed(frameID: id,gpuStartedAt: 10.032,gpuFinishedAt: 10.033,callbackAt: 10.034,recordedAt: 10.035)
+        let hitch = try XCTUnwrap(metrics.recentHitches(at: 11).first)
+        XCTAssertEqual(hitch.frame?.id,id)
+        XCTAssertEqual(try XCTUnwrap(hitch.frame?[.submit]),30,accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(hitch.frame?.gpu),1,accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(hitch.frame?.deadlineLateness),21,accuracy: 0.001)
+    }
+
+    func testInvalidAndMissingTimelineValuesStayAbsentAndDoNotBreakReports() throws {
+        var metrics = RuntimeMetrics()
+        var frame = RuntimeFrame(at: 10,context: context("World"))
+        frame[.terrain] = 40
+        frame.timing = FrameTiming(callbackAt: .nan,requestedAt: -.infinity,encodingStartedAt: 10,submissionDeadline: -1,targetPresentationAt: .infinity)
+        let id = try XCTUnwrap(metrics.record(frame))
+        metrics.committed(frameID: id,startedAt: .nan,finishedAt: .infinity)
+        metrics.completed(frameID: id,gpuStartedAt: .nan,gpuFinishedAt: .infinity,callbackAt: .nan,recordedAt: .infinity)
+        let sample = try XCTUnwrap(metrics.recentHitches(at: 11).first?.frame)
+        XCTAssertNil(sample.gpu); XCTAssertNil(sample.timing?.callbackAt); XCTAssertNil(sample.timing?.requestedAt)
+        XCTAssertNil(sample.timing?.submissionDeadline); XCTAssertNil(sample.timing?.targetPresentationAt)
+        XCTAssertNil(sample.timing?.completionCallbackAt); XCTAssertNil(sample.timing?.completionRecordedAt)
+        XCTAssertNil(sample.timing?.commitFinishedAt)
+        XCTAssertNoThrow(try JSONEncoder().encode(sample))
+    }
+
+    func testEvictedFrameAndWrongPresentationCannotBorrowAnotherFrameInTheRing() throws {
+        var metrics = RuntimeMetrics()
+        let context = context("World"),presentation = UUID()
+        var first = RuntimeFrame(at: 1,context: context)
+        first.presentationID = presentation
+        let evicted = try XCTUnwrap(metrics.record(first))
+        var lastID: UInt64?
+        for index in 1...RuntimeMetrics.capacity {
+            var frame = RuntimeFrame(at: 1+Double(index)/120,context: context)
+            frame.presentationID = presentation; frame.timing = FrameTiming()
+            lastID = metrics.record(frame)
+        }
+        metrics.completed(frameID: evicted,gpuStartedAt: 11,gpuFinishedAt: 12,callbackAt: 12,recordedAt: 12)
+        metrics.presented(at: 11,context: context,presentationID: presentation)
+        metrics.presented(at: 11.08,context: context,presentationID: presentation,frameID: evicted)
+        XCTAssertNil(metrics.recentHitches(at: 12).first?.frame)
+        metrics.presented(at: 12,context: context)
+        metrics.presented(at: 12.08,context: context,frameID: lastID)
+        XCTAssertTrue(metrics.recentHitches(at: 13).allSatisfy { $0.frame == nil })
+        XCTAssertNil(metrics.profiles(at: 12).first?.gpuP95)
+        XCTAssertEqual(metrics.count,RuntimeMetrics.capacity)
     }
 }

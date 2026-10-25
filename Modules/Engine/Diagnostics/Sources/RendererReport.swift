@@ -23,8 +23,10 @@ package struct RendererReport: Sendable {
     package func encode() throws -> Data {
         var report = metrics.report()
         report["recent_frames"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(runtime))
-        report["recent_hitches"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(hitches))
-        report["hitch_scope"] = "up to 32 worst seconds in the last 120 s; CPU/GPU >= 16.67 ms or presentation/request gap >= 25 ms; times use system uptime"
+        let ordered = hitches.sorted { $0.cost == $1.cost ? $0.at > $1.at : $0.cost > $1.cost }
+        report["recent_hitches"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ordered))
+        report["hitch_scope"] = "up to 32 worst seconds in the last 120 s, largest first; CPU/GPU >= 16.67 ms or presentation/request gap >= 25 ms; times use system uptime"
+        report["frame_timing_scope"] = "seconds of system uptime; frame id is local to this renderer; presentation gaps attach only the same frame; missing samples stay absent"
         report["recent_window_seconds"] = RuntimeMetrics.window
         report["cpu_stages_unit"] = "milliseconds; elapsed on submitting thread; queue is wait time"
         report["gpu_scope"] = "whole command buffer; per-stage GPU attribution requires a Metal capture"

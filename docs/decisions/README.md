@@ -217,3 +217,4 @@
 | 0208 | [NBT-черновик остаётся связан с Preview до снятия](0208-nbt-preview-draft-lifetime.md) | — |
 | 0209 | [Общие неизменяемые GPU-материалы](0209-shared-gpu-materials.md) | — |
 | 0210 | [Reject проверяет исходный ввод и экран](0210-safe-data-rejection.md) | — |
+| 0211 | [Сквозная привязка паузы к кадру](0211-exact-frame-timeline.md) | — |

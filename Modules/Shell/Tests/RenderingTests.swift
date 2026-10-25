@@ -11,6 +11,49 @@ import simd
 @testable import Shell
 
 final class RenderingTests: XCTestCase {
+    func testFrameHitchPreservesDisplayRequestAndActualGPUCompletionTimeline() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: CACurrentMediaTime())
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 32,height: 32,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let time = CACurrentMediaTime()
+        var frame = DrawableFrame(texture: target,camera: CameraSnapshot(position: .zero,forward: SIMD3(0,0,1),aspect: 1,inputAt: nil))
+        frame.callbackAt = time-0.01; frame.requestedAt = time; frame.requestInterval = 80
+        frame.displayDeadline = time-0.005; frame.targetPresentationAt = time+0.01
+        let expected = try await image(renderer,frame: frame)
+        let data = await renderer.report()
+        let report = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String:Any])
+        let hitches = try XCTUnwrap(report["recent_hitches"] as? [[String:Any]])
+        let sample = try XCTUnwrap(hitches.last?["frame"] as? [String:Any])
+        let timing = try XCTUnwrap(sample["timing"] as? [String:Double])
+        XCTAssertNotNil(sample["id"])
+        XCTAssertEqual(timing["callbackAt"],frame.callbackAt)
+        XCTAssertEqual(timing["requestedAt"],time)
+        XCTAssertEqual(timing["submissionDeadline"],frame.displayDeadline)
+        XCTAssertEqual(timing["targetPresentationAt"],frame.targetPresentationAt)
+        let encoding = try XCTUnwrap(timing["encodingStartedAt"]),commitStart = try XCTUnwrap(timing["commitStartedAt"])
+        let commitEnd = try XCTUnwrap(timing["commitFinishedAt"]),gpuStart = try XCTUnwrap(timing["gpuStartedAt"])
+        let gpuEnd = try XCTUnwrap(timing["gpuFinishedAt"]),callback = try XCTUnwrap(timing["completionCallbackAt"])
+        let recorded = try XCTUnwrap(timing["completionRecordedAt"])
+        XCTAssertGreaterThanOrEqual(encoding,time); XCTAssertGreaterThanOrEqual(commitStart,encoding)
+        XCTAssertGreaterThanOrEqual(commitEnd,commitStart); XCTAssertGreaterThanOrEqual(gpuEnd,gpuStart)
+        XCTAssertGreaterThanOrEqual(callback,gpuEnd); XCTAssertGreaterThanOrEqual(recorded,callback)
+        XCTAssertEqual(try XCTUnwrap(sample["gpu"] as? Double),(gpuEnd-gpuStart)*1000,accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(sample["deadlineLateness"] as? Double),(commitEnd-(time-0.005))*1000,accuracy: 0.001)
+        XCTAssertNil(timing["presentedAt"],"Offscreen completion must not invent a presentation")
+        await renderer.finish()
+        let off = try MetalRenderer(device: device,materials: materials,openedAt: time,diagnostics: .off)
+        let actual = try await image(off,frame: frame)
+        XCTAssertEqual(actual,expected)
+        let offData = await off.report()
+        let offReport = try XCTUnwrap(JSONSerialization.jsonObject(with: offData) as? [String:Any])
+        XCTAssertTrue((offReport["recent_hitches"] as? [Any])?.isEmpty == true)
+        XCTAssertTrue((offReport["recent_frames"] as? [Any])?.isEmpty == true)
+        await off.finish()
+    }
+
     func testFinishRejectsAnUnsubmittedCaptureAndLateTerrain() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])

@@ -67,7 +67,17 @@ struct SessionReport: Sendable {
         }
         if let opening { report["opening"] = Self.progress(opening,at: uptime) }
         if let saving { report["save"] = Self.progress(saving,at: uptime) }
-        return try JSONSerialization.data(withJSONObject: report,options: [.sortedKeys])
+        var data = try JSONSerialization.data(withJSONObject: report,options: [.sortedKeys])
+        if data.count > ActionJournal.snapshotLimit,var rendering = report["rendering"] as? [String:Any],var hitches = rendering["recent_hitches"] as? [[String:Any]] {
+            let total = hitches.count
+            while data.count > ActionJournal.snapshotLimit,!hitches.isEmpty {
+                hitches.removeLast()
+                rendering["recent_hitches"] = hitches; rendering["recent_hitches_omitted"] = total-hitches.count
+                report["rendering"] = rendering
+                data = try JSONSerialization.data(withJSONObject: report,options: [.sortedKeys])
+            }
+        }
+        return data
     }
 
     private static func progress(_ value: LoadingProgress.Snapshot,at uptime: Double) -> [String: Any] {

@@ -63,7 +63,27 @@ final class DiagnosticsTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let scheduler = WorkScheduler()
         for index in 0..<64 { _ = scheduler.register(name: "\(index)"+String(repeating: "N",count: 128),limit: 1,priority: .foreground) }
-        var report = SessionReport(source: nil,camera: .zero,renderer: nil,terrain: nil,document: nil,opening: nil,saving: nil)
+        var runtime = RuntimeMetrics()
+        let context = FrameContext(lighting: "World",savedLight: true,weather: "Thunder",clouds: true,width: 2960,height: 1622,scene: "World",presentation: "Foreground")
+        for index in 0..<32 {
+            let time = 123456.123456789+Double(index)
+            var frame = RuntimeFrame(at: time,context: context)
+            frame[.terrain] = index == 0 ? 2000 : 40; frame.requestInterval = 80
+            frame.timing = FrameTiming(callbackAt: time-0.01,requestedAt: time-0.005,encodingStartedAt: time,submissionDeadline: time+0.01,targetPresentationAt: time+0.02)
+            let id = try XCTUnwrap(runtime.record(frame))
+            runtime.committed(frameID: id,startedAt: time+0.001,finishedAt: time+0.002)
+            runtime.completed(frameID: id,gpuStartedAt: time+0.003,gpuFinishedAt: time+0.004,callbackAt: time+0.005,recordedAt: time+0.006)
+            runtime.presented(at: time+0.02,context: context,frameID: id)
+        }
+        var renderer = RendererReport(metrics: FrameMetrics(openedAt: 123456),documentRevision: 42,pendingReplacements: 0,objectAtlasBytes: 0,objectQuads: 0,
+            modelBytes: 0,geometryBytes: 0,residentColumns: 0,physicalMemory: 0,workingSet: 0,viewport: [2960,1622],inFlight: 0,capturePending: false,device: "Fixture",error: nil)
+        renderer.hitches = runtime.recentHitches(at: 123488); renderer.runtime = runtime.profiles(at: 123488)
+        XCTAssertEqual(renderer.hitches.count,32)
+        var report = SessionReport(source: nil,camera: .zero,renderer: try renderer.encode(),terrain: nil,document: nil,opening: nil,saving: nil)
+        let small = try XCTUnwrap(JSONSerialization.jsonObject(with: report.encode()) as? [String:Any])
+        let complete = try XCTUnwrap(small["rendering"] as? [String:Any])
+        XCTAssertEqual((complete["recent_hitches"] as? [Any])?.count,32)
+        XCTAssertNil(complete["recent_hitches_omitted"])
         report.execution = scheduler.report()
         let clock = Mutex(UInt64(0)),reply = Mutex<(@Sendable () -> Void)?>(nil)
         let heartbeat = MainThreadHeartbeat(automaticSampling: false,now: { clock.withLock { $0 } },deliver: { action in reply.withLock { $0 = action } })
@@ -75,6 +95,15 @@ final class DiagnosticsTests: XCTestCase {
         heartbeat.end(activity); report.mainThread = heartbeat.statistics
         let data = try report.encode()
         XCTAssertLessThanOrEqual(data.count,ActionJournal.snapshotLimit)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String:Any])
+        let rendering = try XCTUnwrap(json["rendering"] as? [String:Any])
+        let kept = try XCTUnwrap(rendering["recent_hitches"] as? [[String:Any]])
+        let omitted = try XCTUnwrap(rendering["recent_hitches_omitted"] as? Int)
+        XCTAssertGreaterThan(kept.count,0); XCTAssertGreaterThan(omitted,0)
+        XCTAssertEqual(kept.count+omitted,32)
+        let worst = try XCTUnwrap(kept.first?["frame"] as? [String:Any])
+        XCTAssertEqual(worst["id"] as? Int,0,"The worst hitch must survive the snapshot budget even when it is the oldest")
+        XCTAssertNotNil(worst["timing"])
         let journal = ActionJournal(directory: directory)
         journal.writePerformance(data); await journal.waitUntilIdle()
         XCTAssertEqual(journal.statistics.dropped,0); XCTAssertEqual(journal.statistics.failures,0)
