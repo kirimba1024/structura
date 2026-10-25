@@ -40,7 +40,8 @@ import Metal
             cancelFileChoice: { [dialogs] in dialogs.cancel() },
             chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
             showPreview: { geometry in try await renderer.preparePreview(geometry) },
-            showIsolation: { packets in try await renderer.prepareIsolation(packets) }) { [weak self] change in
+            showIsolation: { packets in try await renderer.prepareIsolation(packets) },
+            acceptPreview: { preview,change in await renderer.commitPreview(preview,revision: change.revision,addresses: change.affected) }) { [weak self] change in
                 await self?.deliver(change)
             }
         editing.issues = issues
@@ -102,9 +103,6 @@ import Metal
 
     private func deliver(_ change: DocumentChange) async {
         guard active else { return }
-        if let preview = editingSession?.presentedPreview?.render {
-            await renderer.commitPreview(preview,revision: change.revision,addresses: change.affected)
-        }
         await coordinator.invalidate(change)
         guard active else { return }
         await maps.documentChanged(change)

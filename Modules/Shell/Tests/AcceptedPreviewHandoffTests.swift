@@ -1,0 +1,104 @@
+import Assets
+import Document
+import Editing
+import Meshing
+import Rendering
+import Metal
+import Voxel
+import WorldModel
+import XCTest
+
+@MainActor final class AcceptedPreviewHandoffTests: XCTestCase {
+    private let point = BlockPosition(x: 1, y: 1, z: 1)
+    private let dirt = BlockState(name: "minecraft:dirt", properties: [:])
+    private func fixture() throws -> (EditingSession, AcceptedPreviewProbe) {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let buffer = try XCTUnwrap(device.makeBuffer(length: 16, options: .storageModeShared))
+        let render = RenderPreview(geometry: nil, overlays: nil, origin: point, entities: [], maskedColumns: [], mask: (buffer, 1, point))
+        let source = DocumentSource(
+            column: ChunkColumn(
+                address: point.column, dataVersion: 3955,
+                sections: [0: SectionPage(y: 0, palette: [BlockState(name: "minecraft:stone", properties: [:])], indices: Array(repeating: 0, count: 4096))],
+                sourceBytes: 0, fingerprint: 0), digest: Data([1]))
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/accepted-preview")) { $0 == source.column.address ? source : nil }
+        let probe = AcceptedPreviewProbe()
+        let editing = EditingSession(
+            document: document, showPreview: { $0 == nil ? nil : render },
+            acceptPreview: { _, change in await probe.accept(change) }
+        ) { change in await probe.changed(change) }
+        probe.editing = editing
+        editing.exportMaterials = MaterialLibrary(
+            textures: ["stone", "dirt"].map { TexturePixels(name: $0, rgba: Array(repeating: 255, count: 1024)) },
+            layers: ["stone": 0, "dirt": 1])
+        return (editing, probe)
+    }
+    func testOnlyTheActualAcceptedCommandIsPublishedBeforeStatusRefresh() async throws {
+        let (editing, probe) = try fixture()
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: dirt))
+        await editing.previewWork.wait()
+        let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertEqual(probe.events, ["accepted", "changed"])
+        XCTAssertEqual(probe.commands, [try XCTUnwrap(prepared.identifier)])
+        XCTAssertEqual(probe.visibleRevisions, [0])
+        XCTAssertEqual(editing.documentRevision, 1)
+        XCTAssertEqual(probe.changes.map(\.commandID), [prepared.identifier])
+        await editing.finish()
+    }
+    func testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws {
+        let (editing, probe) = try fixture()
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: dirt))
+        await editing.previewWork.wait()
+        let other = point + SIMD3(2, 0, 0)
+        XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(other, other), state: dirt)), immediately: true))
+        await editing.waitForAction()
+        XCTAssertEqual(probe.events, ["changed"])
+        XCTAssertTrue(probe.commands.isEmpty)
+        let value = try await editing.document.readSelection(BlockSelection(point, other))
+        XCTAssertEqual(value.state(.zero)?.name, "minecraft:stone")
+        XCTAssertEqual(value.state(.init(x: 2, y: 0, z: 0)), dirt)
+        await editing.finish()
+    }
+    func testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame() async throws {
+        for stale in [false, true] {
+            let (editing, probe) = try fixture()
+            let state = stale ? dirt : BlockState(name: "minecraft:stone", properties: [:])
+            editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: state))
+            await editing.previewWork.wait()
+            let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
+            if stale {
+                let other = point + SIMD3(2, 0, 0)
+                _ = try await editing.document.fill(BlockSelection(other, other), with: dirt, id: UUID())
+            }
+            editing.apply()
+            await editing.waitForAction()
+            XCTAssertEqual(probe.events, ["changed"])
+            XCTAssertTrue(probe.commands.isEmpty)
+            let change = try XCTUnwrap(probe.changes.first)
+            XCTAssertNotEqual(change.commandID, prepared.identifier)
+            if !stale {
+                XCTAssertNil(change.commandID)
+                XCTAssertTrue(change.affected.isEmpty)
+            }
+            await editing.finish()
+        }
+    }
+}
+
+@MainActor private final class AcceptedPreviewProbe {
+    weak var editing: EditingSession?
+    var events: [String] = []
+    var commands: [UUID] = []
+    var visibleRevisions: [UInt64] = []
+    var changes: [DocumentChange] = []
+    func accept(_ change: DocumentChange) {
+        events.append("accepted")
+        if let command = change.commandID { commands.append(command) }
+        if let editing { visibleRevisions.append(editing.documentRevision) }
+    }
+    func changed(_ change: DocumentChange) {
+        events.append("changed")
+        changes.append(change)
+    }
+}

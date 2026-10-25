@@ -10,7 +10,7 @@ import Observation
     package var followsCursor = false
     package var hintChanged: (() -> Void)?
     package var hint: EditProposal? { didSet { hintChanged?() } }
-    package var stamp: StampPlacement? { didSet { if stamp == nil { hint = nil } } }
+    package var stamp: StampPlacement? { didSet { hintPoint = nil; hint = nil } }
     package var spacing = 1
     package var planeY: Int?
     package private(set) var reading = false
@@ -35,7 +35,9 @@ import Observation
     package func setContents(blocks: Bool? = nil,creatures: Bool? = nil) -> Bool {
         let blocks = blocks ?? self.blocks,creatures = creatures ?? self.creatures
         guard blocks || creatures,!operations.busy else { return false }
+        let changed = blocks != self.blocks || creatures != self.creatures
         self.blocks = blocks; self.creatures = creatures
+        if changed { hintPoint = nil; hint = nil }
         return true
     }
 
@@ -86,7 +88,7 @@ import Observation
         }
     }
 
-    package func sampleStamp(_ ray: BlockRay,spaced: Bool,apply: @escaping @MainActor (RegionEdit) async -> Void,failed: @escaping @MainActor (Error) -> Void) {
+    package func sampleStamp(_ ray: BlockRay,spaced: Bool,apply: @escaping @MainActor (RegionEdit,SIMD3<Double>) async -> Void,failed: @escaping @MainActor (Error) -> Void) {
         guard isStamping,!operations.busy || stamping.running else { return }
         let accepted = stamping.send(ray,ordered: !spaced) { [self] ray,ordered,ticket in
             do {
@@ -102,7 +104,7 @@ import Observation
                 let hit = try await hit(ray,view: view)
                 guard stamping.accepts(ticket),let hit else { return }
                 let target = try stamp.target(on: ray,hit: hit)
-                if let edit = try stampEdit(at: target,spaced: !ordered) { await apply(edit) }
+                if let edit = try stampEdit(at: target,spaced: !ordered) { await apply(edit,target) }
             } catch {
                 guard stamping.accepts(ticket) else { return }
                 freezeStamping()
@@ -128,6 +130,10 @@ import Observation
         let edit = try stamp.edit(at: point,blocks: blocks,creatures: creatures)
         lastOrigin = point
         return edit
+    }
+
+    package func hint(at point: SIMD3<Double>) -> EditProposal? {
+        isStamping && hintPoint == point ? hint : nil
     }
 
     package func waitForStamping() async { await stamping.waitUntilIdle() }

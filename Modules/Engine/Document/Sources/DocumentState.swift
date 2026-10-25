@@ -297,6 +297,7 @@ package struct DocumentView: Sendable {
 package struct DocumentChange: Sendable {
     package let view: DocumentView
     package var placedEntityID: EntityIdentity? = nil
+    package var commandID: UUID? = nil
     package var revision: UInt64 { view.revision }
     package let affected: Set<ColumnAddress>
     package let changedBlocks: Int

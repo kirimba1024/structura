@@ -119,19 +119,20 @@ extension EditingSession {
     package func stamp(_ ray: BlockRay,spaced: Bool = false) {
         placement.planeY = brushModel.planeY
         let immediate = brushModel.applyImmediately
-        placement.sampleStamp(ray,spaced: spaced) { [self] edit in
-            do { try acceptStamp(edit,immediately: immediate) } catch { fail(error) }
+        placement.sampleStamp(ray,spaced: spaced) { [self] edit,point in
+            do { try acceptStamp(edit,at: point,immediately: immediate) } catch { fail(error) }
             if immediate { await waitForAction() }
         } failed: { [self] error in fail(error) }
     }
 
     package func stamp(at point: BlockPosition,spaced: Bool = false) throws {
         guard let edit = try placement.stampEdit(at: point,spaced: spaced) else { return }
-        try acceptStamp(edit,immediately: brushModel.applyImmediately)
+        try acceptStamp(edit,at: point.vector,immediately: brushModel.applyImmediately)
     }
 
-    private func acceptStamp(_ edit: RegionEdit,immediately: Bool) throws {
+    private func acceptStamp(_ edit: RegionEdit,at point: SIMD3<Double>,immediately: Bool) throws {
         guard preview == nil else { return }
+        if immediately,submitStampHint(at: point) { return }
         if !immediately {
             placement.freezeStamping()
         }

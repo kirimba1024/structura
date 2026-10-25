@@ -191,6 +191,7 @@ extension WorldDocument {
         next.sources = sources.filter { used.contains($0.key) }
         var change = try await commit(next,command: command,id: id)
         change.placedEntityID = prepared.placedEntityID
+        change.commandID = command.identifier
         return change
     }
 }

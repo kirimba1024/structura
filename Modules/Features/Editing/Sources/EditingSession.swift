@@ -69,6 +69,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
+    package let acceptPreview: @Sendable (RenderPreview,DocumentChange) async -> Void
     package var busy: Bool { operations.busy || historyOperation != nil }
     package var fileBusy: Bool { operations.fileBusy }
     package var preparingFile: Bool { operations.preparingFile }
@@ -206,11 +207,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },
         showPreview: @escaping @Sendable (PreviewGeometry?) async throws -> RenderPreview? = { _ in nil },
         showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },
+        acceptPreview: @escaping @Sendable (RenderPreview,DocumentChange) async -> Void = { _,_ in },
         changed: @escaping @Sendable (DocumentChange) async -> Void
     ) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = structure == nil ? height : WorldHeight(minimum: -2048,height: 4096)
         self.showIsolation = showIsolation
+        self.acceptPreview = acceptPreview
         self.worldDataVersion = worldDataVersion
         self.chooseFile = chooseFile
         self.cancelFileChoice = cancelFileChoice
@@ -363,6 +366,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     @discardableResult package func submit(_ proposal: EditProposal,immediately: Bool) -> Bool {
         submit(proposal,immediately: immediately,preparation: nil)
+    }
+
+    package func submitStampHint(at point: SIMD3<Double>) -> Bool {
+        guard preview == nil,let hint = placement.hint(at: point),presentedPreview?.generation == previewGeneration,
+              presentedPreview?.edit != nil else { return false }
+        return submit(hint,immediately: true,preparation: previewGeneration)
     }
 
     private func submit(_ proposal: EditProposal,immediately: Bool,preparation: UInt64?) -> Bool {
@@ -791,6 +800,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         }) { [self] result in
             switch result {
             case .success(let change):
+                if let command = change.commandID,let presentation = presentedPreview,
+                   presentation.edit?.identifier == command,let render = presentation.render {
+                    await acceptPreview(render,change)
+                }
                 if let draft {
                     objectModel.drafts.accept(draft)
                     statusModel.clearDataError()
