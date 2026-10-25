@@ -101,15 +101,27 @@ extension DocumentSession {
 
     func rejectDataEditorChanges(_ context: DataEditorContext) {
         guard dataAcceptanceID == nil,activeDataContext?.id == context.id,context.target != .player,let editing,!editing.retired else { return }
-        let ticket = UUID()
+        let ticket = UUID(),navigation = workspaceRevision,draft = context.draft(in: editing)
         dataAcceptanceID = ticket
         dataAcceptanceTask = Task { [weak self] in
             guard let self else { return }
             defer { if dataAcceptanceID == ticket { dataAcceptanceID = nil; dataAcceptanceTask = nil } }
+            guard dataAcceptanceID == ticket,!Task.isCancelled,self.editing === editing,!editing.retired,!closing,
+                  workspaceRevision == navigation,activeDataContext?.id == context.id else { return }
             editing.cancel()
             await editing.waitForDataChange()
-            guard !Task.isCancelled,self.editing === editing,activeDataContext?.id == context.id,!closing,!editing.busy else { return }
-            if let draft = context.draft(in: editing) { _ = editing.objectModel.drafts.discard(draft) }
+            guard dataAcceptanceID == ticket,!Task.isCancelled,self.editing === editing,!closing,!editing.busy,
+                  workspaceRevision == navigation,activeDataContext?.id == context.id else { return }
+            if let draft {
+                guard let current = context.draft(in: editing),current.id == draft.id else { return }
+                if current.isDirty,!editing.objectModel.drafts.discard(draft) {
+                    let message = "New input arrived. Review it and choose Reject again."
+                    editing.statusModel.showDataError(message); issues.report(message)
+                    return
+                }
+            } else if context.draft(in: editing) != nil { return }
+            if editing.preview != nil { editing.cancel() }
+            editing.statusModel.clearDataError()
             if context.target == .entities { editing.inspectEntities(reload: true) }
             else { editing.inspectBlock(reload: true) }
             await editing.waitForDataChange()

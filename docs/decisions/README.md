@@ -215,3 +215,4 @@
 | 0206 | [Приостановка terrain скрытого документа](0206-inactive-workshop-terrain.md) | — |
 | 0207 | [Отмена Apply до готовности Preview](0207-cancellable-preview-acceptance.md) | — |
 | 0208 | [NBT-черновик остаётся связан с Preview до снятия](0208-nbt-preview-draft-lifetime.md) | — |
+| 0210 | [Reject проверяет исходный ввод и экран](0210-safe-data-rejection.md) | — |

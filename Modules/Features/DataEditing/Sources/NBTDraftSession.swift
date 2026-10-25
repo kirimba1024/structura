@@ -83,7 +83,7 @@ import Observation
     }
 
     package func accept(_ draft: Draft) {
-        guard let index = drafts.firstIndex(where: { $0.target == draft.target }) else { return }
+        guard let index = drafts.firstIndex(where: { $0.id == draft.id }) else { return }
         drafts[index].baseline = draft.text
         revision &+= 1
     }
