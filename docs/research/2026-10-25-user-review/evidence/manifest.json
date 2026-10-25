@@ -1,0 +1,104 @@
+[
+  {
+    "file": "fps-unavailable.png",
+    "original": "codex-clipboard-local-id-157f2477255e.png",
+    "sha256": "143dbb9d830e6ffba7e2b3192c48436d49ccc0aa82af4aaf2f72e7daab29f602",
+    "bytes": 107200
+  },
+  {
+    "file": "escape-isolated.png",
+    "original": "codex-clipboard-local-id-3d9cf7729b85.png",
+    "sha256": "076fd570303d647a5cfc0398dcf5a4a5e1f9ffde5a0d073720c1285571cbe17f",
+    "bytes": 1304059
+  },
+  {
+    "file": "large-move.png",
+    "original": "codex-clipboard-local-id-cb9656bbf292.png",
+    "sha256": "4470455e2d54c3d9bd7cf32adc2774d55f9f19b0b5d65b839c87ce7ab6bb5122",
+    "bytes": 5336106
+  },
+  {
+    "file": "large-follow-cursor.png",
+    "original": "codex-clipboard-local-id-4842321bd0c0.png",
+    "sha256": "21bdb35b55f94743d0518bcabbea2c67cdcb9d4a046ce546b0df9203825d477d",
+    "bytes": 239152
+  },
+  {
+    "file": "hint-overlap.png",
+    "original": "codex-clipboard-local-id-b89a29bfb540.png",
+    "sha256": "bcf6b8e23a40ef50e0d295e2e755b0ccd55d2f63e133bbc44d1a36b37e5c5d3a",
+    "bytes": 177271
+  },
+  {
+    "file": "hint-below-controls.png",
+    "original": "codex-clipboard-local-id-02e031f071a7.png",
+    "sha256": "f4e9ddcae5c390092b54d211a083932b2b6331c39bbef0bbd603018c2e8884c8",
+    "bytes": 35122
+  },
+  {
+    "file": "hint-position.png",
+    "original": "codex-clipboard-local-id-6abf028a8fd9.png",
+    "sha256": "9e299206bf49096f459eeb218866cdcd01a419a7340ed45223e5af19c73f1f4b",
+    "bytes": 361578
+  },
+  {
+    "file": "no-draft.png",
+    "original": "codex-clipboard-local-id-4433460fd29e.png",
+    "sha256": "af85a1aa61ef59ce11c277c96a8e27aec64c467f25b6745bcdad011025cb2fed",
+    "bytes": 288543
+  },
+  {
+    "file": "map-mode-mismatch.png",
+    "original": "codex-clipboard-local-id-5eb0a493f7e3.png",
+    "sha256": "f7e9976f20f068e7a9d26a1aa939f7081841e869e0c834cd827956d27801fde7",
+    "bytes": 345875
+  },
+  {
+    "file": "chest-minecart-marker.png",
+    "original": "codex-clipboard-local-id-1100b67c4076.png",
+    "sha256": "e124195fce779957886de7e334f38258a318da58ec90b774cfd9f2a40349acc2",
+    "bytes": 30746
+  },
+  {
+    "file": "stale-hint.png",
+    "original": "codex-clipboard-local-id-852123d6487e.png",
+    "sha256": "b21654ea9f6a206a933e2c934a9178dba534fbace93965c2cf37f1616ba7cffd",
+    "bytes": 124528
+  },
+  {
+    "file": "pig-rotation.png",
+    "original": "codex-clipboard-local-id-b9b83311ec5c.png",
+    "sha256": "533a965883de62559d1ca6ce30e1700b0f2293a14e9ea12bed53bd75e8d8f8dc",
+    "bytes": 1003732
+  },
+  {
+    "file": "nbt-header-inset.png",
+    "original": "codex-clipboard-local-id-c3493fade794.png",
+    "sha256": "ebdd71e53396358973762395318e7bf0640d5c3477049f0c268aea4a6da49746",
+    "bytes": 338525
+  },
+  {
+    "file": "isolate-selection-contract.png",
+    "original": "codex-clipboard-local-id-3e0ecde11788.png",
+    "sha256": "a8c2e9222ddc5ecaf083d22a32daa9e5548b97993463e3d5c09c0c902ea3afee",
+    "bytes": 144273
+  },
+  {
+    "file": "wrong-hint.png",
+    "original": "codex-clipboard-local-id-f78a0dd9de3e.png",
+    "sha256": "bfe7e148b78d8d830d9deba713ffe27c70e7fc23fc74eba119445f81cb149c96",
+    "bytes": 120674
+  },
+  {
+    "file": "shirt-target.png",
+    "original": "codex-clipboard-local-id-155dd65dfbb7.png",
+    "sha256": "b9456974130776272625a996272117b1a12e775af03e81dfc5d375230c164e65",
+    "bytes": 7806
+  },
+  {
+    "file": "camera-hud-controls.png",
+    "original": "codex-clipboard-local-id-3bc1de2f9c5f.png",
+    "sha256": "e78dcfe64394dc709c50e3a78f605d32a6aeca3c27a932158d3c9823355b0a9e",
+    "bytes": 318710
+  }
+]

@@ -218,3 +218,4 @@
 | 0209 | [Общие неизменяемые GPU-материалы](0209-shared-gpu-materials.md) | — |
 | 0210 | [Reject проверяет исходный ввод и экран](0210-safe-data-rejection.md) | — |
 | 0211 | [Сквозная привязка паузы к кадру](0211-exact-frame-timeline.md) | — |
+| 0212 | [No-draft как принятый продуктовый канон](0212-no-draft-product-contract.md) | — |
