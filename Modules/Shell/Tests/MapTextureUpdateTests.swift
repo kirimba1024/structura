@@ -11,6 +11,33 @@ import Synchronization
 @testable import Shell
 
 final class MapTextureUpdateTests: XCTestCase {
+    @MainActor func testChangingProjectionOrModeHidesThePreviousImageUntilTheNewOneIsReady() async throws {
+        let view = MapMetalView()
+        let first = frame(width: 32,height: 16)
+        view.update(first,region: first.region) { _ in }
+        await view.waitUntilIdle()
+        XCTAssertEqual(view.displayedFrame?.renderID,first.renderID)
+        for direction in MapProjection.allCases {
+            var next = frame(width: 32,height: 16,projection: direction)
+            for mode in [MapMode.projection,.slice] {
+                let geometry = try XCTUnwrap(next.geometry)
+                next.renderID = UUID()
+                next.geometry = MapGeometry(bounds: geometry.bounds,projection: direction,mode: mode,plane: geometry.plane)
+                view.update(next,region: next.region) { _ in }
+                XCTAssertNil(view.displayedFrame)
+                await view.waitUntilIdle()
+                XCTAssertEqual(view.displayedFrame?.renderID,next.renderID)
+                let sameKind = frame(width: 19,height: 21,projection: direction)
+                if mode == .slice {
+                    view.update(sameKind,region: sameKind.region) { _ in }
+                    XCTAssertEqual(view.displayedFrame?.renderID,next.renderID)
+                    await view.waitUntilIdle()
+                    XCTAssertEqual(view.displayedFrame?.renderID,sameKind.renderID)
+                }
+            }
+        }
+    }
+
     @MainActor func testPipelineFailureIsReportedWithoutPublishingAnImage() async {
         var errors: [String] = []
         let view = MapMetalView(reportIssue: { errors.append($0) }) { _ in

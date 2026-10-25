@@ -219,3 +219,4 @@
 | 0210 | [Reject проверяет исходный ввод и экран](0210-safe-data-rejection.md) | — |
 | 0211 | [Сквозная привязка паузы к кадру](0211-exact-frame-timeline.md) | — |
 | 0212 | [No-draft как принятый продуктовый канон](0212-no-draft-product-contract.md) | — |
+| 0213 | [Карта и подсказка показывают текущий источник](0213-map-and-hint-presentation.md) | — |

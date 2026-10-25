@@ -21,7 +21,10 @@ struct MapCanvas: View {
     @State private var gpuFrame: MapFrame?
     @State private var hovered: WorldEntity?
 
-    private var presentedFrame: MapFrame? { usesMetal && frame.map(compatible) == true ? gpuFrame : frame }
+    private var presentedFrame: MapFrame? {
+        let candidate = usesMetal ? gpuFrame : frame
+        return candidate.flatMap { compatible($0) ? $0 : nil }
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -76,7 +79,8 @@ struct MapCanvas: View {
     }
 
     private func compatible(_ frame: MapFrame) -> Bool {
-        !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode
+        let source = MapPresentation(frame)
+        return source.projection == projection && (!session.maps.shown || source.mode == session.maps.mode)
     }
 
     private func visibleRegion(_ size: CGSize,camera: CameraPresentation) -> MapViewRegion {

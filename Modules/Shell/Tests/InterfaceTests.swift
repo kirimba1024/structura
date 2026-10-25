@@ -235,6 +235,8 @@ import CoreText
     func testCameraReadoutHasOnePositionRowAndOneAngleRowAndSectionsStayOpen() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
+        fixture.session.camera.position = SIMD3(-1612.6,155.4,-407.6)
+        fixture.session.camera.yaw = -86.3; fixture.session.camera.pitch = 69.6
         _ = try await loadedLayout(CameraCoordinates(session: fixture.session).frame(width: 240).padding(8).background(Color(red: 0.25,green: 0.45,blue: 0.7)),size: CGSize(width: 256,height: 70),name: "camera-compact-two-rows",inspect: { host in
             let targets = self.reviewHintTargets(host)
             @MainActor func rect(_ name: String) throws -> CGRect {
@@ -976,7 +978,14 @@ import CoreText
         let context = try XCTUnwrap(session.dataEditor)
         for tab in DataEditorTab.allCases {
             var value = context; value.tab = tab
-            let result = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: value,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-"+tab.rawValue)
+            let result = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: value,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-"+tab.rawValue,inspect: { host in
+                let title = value.identity(in: session).title
+                let identity = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(title+" · ") == true })
+                let rect = identity.convert(identity.bounds,to: host)
+                XCTAssertGreaterThanOrEqual(rect.minX,Appearance.panelPadding)
+                XCTAssertLessThanOrEqual(rect.maxX,size.width-Appearance.panelPadding)
+                XCTAssertEqual(rect.height,Appearance.controlHeight)
+            })
             XCTAssertEqual(result,size)
         }
         let original = try SNBT.decode(editing.objectModel.objectNBT)

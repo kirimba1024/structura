@@ -9,6 +9,8 @@ import SwiftUI
     }
     package private(set) var hint: Hint?
     private weak var target: HoverHintTarget?
+    private var pointer: NSPoint?
+    private var targetRect: CGRect?
     fileprivate weak var host: NSView?
     private var pending: Task<Void,Never>?
     private let targets = NSHashTable<HoverHintTarget>.weakObjects()
@@ -18,6 +20,7 @@ import SwiftUI
 
     fileprivate func enter(_ entered: HoverHintTarget,at point: NSPoint) {
         guard let host,entered.window === host.window else { return }
+        pointer = point
         let visible = targets.allObjects.filter { view in
             view.enabled && view.window === host.window && !view.isHiddenOrHasHiddenAncestor && !view.text.isEmpty && view.visibleRect.contains(view.convert(point,from: nil))
         }
@@ -28,8 +31,9 @@ import SwiftUI
             if a === entered || b === entered { return a === entered }
             return a === target
         }) else { dismiss(); return }
-        guard target !== view else { return }
+        guard target !== view else { validate(view); return }
         pending?.cancel(); hint = nil; target = view
+        targetRect = view.convert(view.visibleRect,to: nil)
         let deadline = ContinuousClock.now+Duration.milliseconds(300)
         pending = Task { [weak self,weak view] in
             do { try await Task.sleep(until: deadline,clock: .continuous) } catch { return }
@@ -39,8 +43,28 @@ import SwiftUI
     }
 
     fileprivate func refresh(_ view: HoverHintTarget) {
-        guard view.enabled,target === view,let host,view.window === host.window else { return }
-        hint = Hint(text: view.text,rect: view.convert(view.bounds,to: host))
+        guard target === view else { return }
+        guard valid(view),let host else { dismiss(); return }
+        hint = Hint(text: view.text,rect: view.convert(view.visibleRect,to: host))
+    }
+
+    fileprivate func validate(_ view: HoverHintTarget) {
+        guard target === view else { return }
+        if !valid(view) { dismiss() }
+    }
+
+    private func valid(_ view: HoverHintTarget) -> Bool {
+        guard view.enabled,let host,view.window === host.window,!view.isHiddenOrHasHiddenAncestor,
+              !view.text.isEmpty,let pointer,let targetRect,
+              targetRect == view.convert(view.visibleRect,to: nil) else { return false }
+        return view.visibleRect.contains(view.convert(pointer,from: nil))
+    }
+
+    fileprivate func move(at point: NSPoint,in window: NSWindow?) {
+        guard let target else { return }
+        pointer = point
+        guard window === host?.window else { dismiss(); return }
+        validate(target)
     }
 
     fileprivate func leave(_ view: HoverHintTarget) {
@@ -49,7 +73,7 @@ import SwiftUI
     }
 
     fileprivate func dismiss() {
-        pending?.cancel(); pending = nil; target = nil; hint = nil
+        pending?.cancel(); pending = nil; target = nil; pointer = nil; targetRect = nil; hint = nil
     }
 }
 
@@ -79,18 +103,22 @@ extension EnvironmentValues {
     fileprivate weak var presenter: HoverHintPresenter?
     private var tracking: NSTrackingArea?
     package override var isFlipped: Bool { true }
+    package override var visibleRect: NSRect { super.visibleRect.intersection(bounds) }
+    package override var frame: NSRect { didSet { presenter?.validate(self) } }
+    package override var bounds: NSRect { didSet { presenter?.validate(self) } }
     package override func hitTest(_ point: NSPoint) -> NSView? { nil }
     package override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
         let area = NSTrackingArea(rect: .zero,options: [.mouseMoved,.mouseEnteredAndExited,.activeInActiveApp,.inVisibleRect],owner: self)
         addTrackingArea(area); tracking = area
+        presenter?.validate(self)
     }
     fileprivate func updateFallback() {
         let fallback = !enabled || presenter?.host.map { $0.window === window } == true ? nil : text
         if toolTip != fallback { toolTip = fallback }
     }
-    package override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateFallback() }
+    package override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateFallback(); presenter?.validate(self) }
     package override func mouseEntered(with event: NSEvent) { updateFallback(); presenter?.enter(self,at: event.locationInWindow) }
     package override func mouseMoved(with event: NSEvent) { updateFallback(); presenter?.enter(self,at: event.locationInWindow) }
     package override func mouseExited(with event: NSEvent) { presenter?.leave(self) }
@@ -110,10 +138,11 @@ private struct HoverHintArea: NSViewRepresentable {
         view.priority = priority
         if enabled { presenter?.register(view) } else { presenter?.unregister(view) }
         if view.text != text {
+            presenter?.leave(view)
             view.text = text
             view.setAccessibilityHelp(text)
-            if presenter?.hint != nil { presenter?.refresh(view) }
         }
+        presenter?.validate(view)
         view.updateFallback()
     }
     static func dismantleNSView(_ view: HoverHintTarget,coordinator: ()) { view.presenter?.unregister(view) }
@@ -125,8 +154,9 @@ private struct HoverHintHost: NSViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeNSView(context: Context) -> NSView {
         let view = HoverHintTarget(); presenter.host = view
-        context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown,.rightMouseDown,.keyDown,.scrollWheel]) { [weak presenter,weak view] event in
-            if event.window === view?.window { presenter?.dismiss() }
+        context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved,.mouseExited,.leftMouseDragged,.rightMouseDragged,.leftMouseDown,.rightMouseDown,.keyDown,.scrollWheel]) { [weak presenter] event in
+            if event.type == .mouseMoved { presenter?.move(at: event.locationInWindow,in: event.window) }
+            else { presenter?.dismiss() }
             return event
         }
         for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification] {

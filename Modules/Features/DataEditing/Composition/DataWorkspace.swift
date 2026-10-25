@@ -256,6 +256,7 @@ struct DataWorkspace: View {
             HStack(alignment: .top,spacing: 0) {
                 if !embedded || session.toolWorkspace != .individual {
                     ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: context.target == .entities ? editing.selectedEntity?.referenceIdentifier : editing.selectionModel.selectionState?.name,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
+                        .padding(Appearance.panelPadding)
                 }
                 if !embedded {
                     VStack(spacing: 4) {

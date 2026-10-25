@@ -52,7 +52,7 @@ import XCTest
         XCTAssertEqual(maps.region(.north).span,maps.crossSections[0].span)
         maps.setPlane(90)
         let span = maps.region(.north).span
-        for direction in [MapProjection.south,.west,.east,.top,.north] {
+        for direction in [MapProjection.south,.west,.east,.top,.bottom,.north] {
             maps.selectProjection(direction)
             XCTAssertEqual(maps.mode,.slice)
             XCTAssertEqual(maps.projection,direction)

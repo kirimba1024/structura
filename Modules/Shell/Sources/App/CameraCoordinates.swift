@@ -71,18 +71,20 @@ struct CameraValueField: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            if target.isPosition { Rectangle().fill(target.color).frame(width: 3,height: 12) }
-            else { Image(systemName: target == .yaw ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle(target.color) }
+            if !target.isPosition { Image(systemName: target == .yaw ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle(target.color) }
             if editing {
                 TextField("",text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing)
                     .focused($focused).onSubmit { accept() }.onExitCommand { active = nil }
                     .accessibilityLabel("Camera "+target.name)
                     .onAppear { if text.isEmpty { text = String(target.value(session.cameraPresentation)) }; focused = true }
             } else {
-                Text(value).lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth: .infinity,alignment: .trailing)
+                Text(value).lineLimit(1).minimumScaleFactor(0.65)
             }
-        }.frame(width: target.isPosition ? 68 : 84,height: 24).contentShape(Rectangle())
-            .overlay(alignment: .bottom) { if editing { Rectangle().fill(problem.isEmpty ? target.color : .red).frame(height: 1) } }
+        }.padding(.horizontal,4).frame(width: target.isPosition ? 68 : 84,height: 24,alignment: .trailing).contentShape(Rectangle())
+            .overlay {
+                if target.isPosition { Rectangle().strokeBorder(problem.isEmpty ? target.color : .red,lineWidth: 1) }
+            }
+            .overlay(alignment: .bottom) { if editing,!target.isPosition { Rectangle().fill(problem.isEmpty ? target.color : .red).frame(height: 1) } }
             .onTapGesture { if !editing { begin() } }
             .gesture(DragGesture(minimumDistance: 3).onChanged { gesture in
                 guard !target.isPosition,!editing else { return }

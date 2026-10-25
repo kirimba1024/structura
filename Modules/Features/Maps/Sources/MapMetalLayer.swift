@@ -34,6 +34,12 @@ package class MapMetalView: MTKView,MTKViewDelegate {
     private var latestFrame: MapFrame?
     private var frameData: MapFrame?
     private var region: MapViewRegion?
+    package var displayedFrame: MapFrame? {
+        guard let frameData,let latestFrame,let region else { return nil }
+        let presentation = MapPresentation(frameData)
+        guard presentation == MapPresentation(latestFrame),presentation.projection == region.projection else { return nil }
+        return frameData
+    }
     private var publish: @MainActor (MapFrame) -> Void = { _ in }
     package var reportIssue: @MainActor (String) -> Void
     private var lastFailure: String?
@@ -107,13 +113,23 @@ package class MapMetalView: MTKView,MTKViewDelegate {
     package func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) {}
 
     package func draw(in view: MTKView) {
-        guard let frameData,let region,let mapRenderer,
+        guard let region,let mapRenderer,
               let drawable = currentDrawable,let descriptor = currentRenderPassDescriptor else { return }
-        guard let command = mapRenderer.queue.makeCommandBuffer(),
-              mapRenderer.encode(frame: frameData,region: region,size: drawableSize,descriptor: descriptor,command: command) else {
+        guard let command = mapRenderer.queue.makeCommandBuffer() else {
             fail("Unable to encode the map image"); return
         }
-        let renderID = frameData.renderID
+        let frame = displayedFrame
+        if let frame {
+            guard mapRenderer.encode(frame: frame,region: region,size: drawableSize,descriptor: descriptor,command: command) else {
+                fail("Unable to encode the map image"); return
+            }
+        } else {
+            guard let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else {
+                fail("Unable to clear the map image"); return
+            }
+            encoder.endEncoding()
+        }
+        let renderID = frame?.renderID
         command.addCompletedHandler { [weak self] completed in
             guard let error = completed.error?.localizedDescription else { return }
             Task { @MainActor [weak self] in self?.fail("Unable to display the map: "+error,renderID: renderID) }

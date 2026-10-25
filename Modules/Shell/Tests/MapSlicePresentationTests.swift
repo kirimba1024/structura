@@ -12,6 +12,34 @@ import SwiftUI
 @testable import Shell
 
 @MainActor final class MapSlicePresentationTests: XCTestCase {
+    func testExpandedSliceAndProjectionDeliverAllSixDirectionsAfterSurface() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        await session.maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
+        _ = try await store.read(.init(x: 0,z: 0))
+        session.maps.update(position: SIMD3(8,8,8),sideVisible: false)
+        session.maps.shown = true
+        for mode in [MapMode.surface,.projection,.slice,.surface] {
+            session.maps.chooseMode(mode)
+            for direction in mode == .surface ? [.top] : MapProjection.allCases {
+                session.maps.selectProjection(direction)
+                if mode != .surface { session.maps.setPlane(1) }
+                await session.maps.waitUntilIdle()
+                XCTAssertEqual(session.maps.mode,mode)
+                XCTAssertEqual(session.maps.projection,direction)
+                let frame = try XCTUnwrap(session.maps.contents[direction]?.frame)
+                XCTAssertEqual(frame.geometry?.projection,direction)
+                XCTAssertEqual(frame.geometry?.mode,mode)
+                XCTAssertTrue(frame.depths?.contains { $0 >= 0 } == true)
+                XCTAssertFalse(session.maps.isUpdating(direction))
+            }
+        }
+        await session.maps.retire().value
+    }
+
     func testSlicesShowTerrainBelowTheCameraInSidebarAndFullMapWithoutNewReads() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)

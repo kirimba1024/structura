@@ -433,7 +433,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
 
     package func selectProjection(_ direction: MapProjection) {
-        guard direction != .bottom,direction != projection,mode == .slice || mode == .projection else { return }
+        guard direction != projection,mode == .slice || mode == .projection else { return }
         if direction.depthAxis != projection.depthAxis { slice = nil }
         projection = direction
         focused = direction
