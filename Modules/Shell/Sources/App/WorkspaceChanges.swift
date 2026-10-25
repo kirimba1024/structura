@@ -83,7 +83,7 @@ struct WorkspaceDraftMenu: View {
                 Button(change.title+" · "+change.detail) { change.review(in: session) }
                     .disabled(!(workshop.activeEditor ?? session).canReviewNBTDrafts || (workshop.activeEditor ?? session).dataAcceptanceID != nil)
             }
-            ForEach(Array(workshop.retainedEditors.enumerated()),id: \.offset) { _,draft in
+            ForEach(Array(workshop.retainedEditors.filter { $0.editing?.hasUnsavedChanges != true }.enumerated()),id: \.offset) { _,draft in
                 Button("Edit "+draft.documentContextTitle+" · "+(draft.structureProvenance?.target ?? "Draft")) { workshop.resume(draft) }
             }
             if let editor = workshop.editor {
