@@ -1,0 +1,267 @@
+{
+  "pairs": 20,
+  "pixels_identical": true,
+  "metrics": {
+    "first_ready_ms": {
+      "before_median": 28.22227089200169,
+      "after_median": 28.301729122176766,
+      "change_interval_95": [
+        -0.004254503861781278,
+        0.01082183351974364
+      ],
+      "status": "inconclusive"
+    },
+    "first_exact_ms": {
+      "before_median": 349.3837915593758,
+      "after_median": 350.8770416956395,
+      "change_interval_95": [
+        -0.006465949937095483,
+        0.01860812595012895
+      ],
+      "status": "inconclusive"
+    },
+    "ten_copies_ms": {
+      "before_median": 4357.617687317543,
+      "after_median": 4196.561562363058,
+      "change_interval_95": [
+        -0.04761164284392594,
+        -0.019997932743222258
+      ],
+      "status": "passed"
+    },
+    "ten_returns_ms": {
+      "before_median": 11.108416831120849,
+      "after_median": 10.950645664706826,
+      "change_interval_95": [
+        -0.019416567987541433,
+        -0.003998037475524185
+      ],
+      "status": "passed"
+    },
+    "open_and_copies_cpu_ms": {
+      "before_median": 7898.7919999999995,
+      "after_median": 7712.628500000001,
+      "change_interval_95": [
+        -0.02815681309691176,
+        -0.011647662741826603
+      ],
+      "status": "passed"
+    },
+    "frame_wall_p95_ms": {
+      "before_median": 0.22666656877845526,
+      "after_median": 0.22600009106099606,
+      "change_interval_95": [
+        -0.014756259575789299,
+        0.007727617791561503
+      ],
+      "status": "inconclusive"
+    },
+    "frame_wall_p99_ms": {
+      "before_median": 0.26206241454929113,
+      "after_median": 0.256958301179111,
+      "change_interval_95": [
+        -0.07056516328010087,
+        0.03702519789828029
+      ],
+      "status": "inconclusive"
+    },
+    "frame_gpu_p95_ms": {
+      "before_median": 0.0781667185947299,
+      "after_median": 0.07818755693733692,
+      "change_interval_95": [
+        -0.017075425282900736,
+        0.008559785452251445
+      ],
+      "status": "inconclusive"
+    },
+    "frame_gpu_p99_ms": {
+      "before_median": 0.07906241808086634,
+      "after_median": 0.07910409476608038,
+      "change_interval_95": [
+        -0.0057727338059856415,
+        0.004756984930556651
+      ],
+      "status": "inconclusive"
+    },
+    "frames_cpu_ms": {
+      "before_median": 24.889999999999418,
+      "after_median": 24.814500000000407,
+      "change_interval_95": [
+        -0.0134221534924025,
+        0.0019928338499972664
+      ],
+      "status": "inconclusive"
+    },
+    "gpu_bytes_after": {
+      "before_median": 474300416.0,
+      "after_median": 102547456.0,
+      "change_interval_95": [
+        -0.7837921862585927,
+        -0.7837921862585927
+      ],
+      "status": "passed"
+    },
+    "rss_bytes_after": {
+      "before_median": 850485248.0,
+      "after_median": 464863232.0,
+      "change_interval_95": [
+        -0.4548974767953572,
+        -0.4510521148181661
+      ],
+      "status": "passed"
+    },
+    "peak_rss_bytes": {
+      "before_median": 850485248.0,
+      "after_median": 464863232.0,
+      "change_interval_95": [
+        -0.4548974767953572,
+        -0.4510521148181661
+      ],
+      "status": "passed"
+    },
+    "footprint_bytes_after": {
+      "before_median": 829064680.0,
+      "after_median": 463734008.0,
+      "change_interval_95": [
+        -0.44607684011056425,
+        -0.4371663015982131
+      ],
+      "status": "passed"
+    },
+    "resource-open-first_ms": {
+      "before_median": 751.2511875247583,
+      "after_median": 752.105270861648,
+      "change_interval_95": [
+        -0.0038417055424657676,
+        0.005087037175785403
+      ],
+      "status": "inconclusive"
+    },
+    "resource-open-warm_ms": {
+      "before_median": 27.563625015318394,
+      "after_median": 6.464895908720791,
+      "change_interval_95": [
+        -0.7711502374549984,
+        -0.760066388668693
+      ],
+      "status": "passed"
+    }
+  },
+  "scope": "Independent Release XCTest processes; same prepared-material workshop and full opening fixtures; offscreen, no live FPS or input-to-present claim",
+  "status": "inconclusive",
+  "working_tree_changed_during_measurement": [
+    "Modules/Shell/Tests/DataRejectionTests.swift"
+  ],
+  "binaries": {
+    "baseline": {
+      "binary_sha256": "6c3ce67d1ecda8543415f93e6b2cc311cd983cbd5c78d8b0acb844cc79154519",
+      "source_manifest": "baseline-sources.json"
+    },
+    "candidate": {
+      "binary_sha256": "b9c909d0c710019b01dcaf797b81fa70a84166a995c05c9340c0d941f923d74e",
+      "source_manifest": "candidate-sources.json"
+    }
+  },
+  "gpu_change_sources_unchanged": true,
+  "opening_metric_scope": "resource-open-* ends at DocumentSession.waitForOpening; terrain completion and display presentation are excluded",
+  "workshop_metric_scope": "ten_copies and first_exact include settled terrain and a completed offscreen frame; CPU materials are prepared",
+  "verification": {
+    "source_sha256": "546d5dc827240832f0a34f7053758f8adb0acefbadae7c57d3cfe62b7f35069c",
+    "sources_unchanged": true,
+    "production_changes_after_benchmark": [],
+    "run": "verification/final-run.json",
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "status": "passed",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 31,
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "seconds": 82.6
+      },
+      {
+        "name": "debug-tests",
+        "status": "passed",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 96,
+          "passedTests": 90,
+          "failedTests": 0,
+          "skippedTests": 6,
+          "testFailures": []
+        },
+        "seconds": 36.876
+      },
+      {
+        "name": "release-package-tests",
+        "status": "passed",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 31,
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "seconds": 15.802
+      },
+      {
+        "name": "release-tests",
+        "status": "passed",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 96,
+          "passedTests": 90,
+          "failedTests": 0,
+          "skippedTests": 6,
+          "testFailures": []
+        },
+        "seconds": 77.843
+      },
+      {
+        "name": "asan-tests",
+        "status": "passed",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 36,
+          "passedTests": 35,
+          "failedTests": 0,
+          "skippedTests": 1,
+          "testFailures": []
+        },
+        "seconds": 37.93
+      },
+      {
+        "name": "quick-architecture",
+        "status": "passed",
+        "tests": null,
+        "seconds": 4.221
+      },
+      {
+        "name": "quick-module-map",
+        "status": "passed",
+        "tests": null,
+        "seconds": 0.106
+      },
+      {
+        "name": "quick-tool-tests",
+        "status": "passed",
+        "tests": null,
+        "seconds": 3.069
+      },
+      {
+        "name": "release-build",
+        "status": "passed",
+        "tests": null,
+        "seconds": 192.041
+      }
+    ]
+  }
+}

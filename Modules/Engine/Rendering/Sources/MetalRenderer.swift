@@ -153,6 +153,7 @@ package actor MetalRenderer: TerrainDestination {
         let effects: [EntityEffect]
     }
     package nonisolated let device: any MTLDevice
+    package nonisolated let materialResources: RenderMaterials
     private let queue: any MTLCommandQueue
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
@@ -224,7 +225,7 @@ package actor MetalRenderer: TerrainDestination {
     package private(set) var bytes = 0
     private let byteLimit: Int
 
-    package init(device: any MTLDevice, materials: MaterialLibrary, openedAt: Double,byteLimit: Int = 768 << 20,diagnostics: DiagnosticMode = .normal,
+    package init(device: any MTLDevice, materials: MaterialLibrary, openedAt: Double,byteLimit: Int = 768 << 20,diagnostics: DiagnosticMode = .normal,materialStore: RenderMaterialStore? = nil,
                  modelAllocator: (@Sendable ([PreviewVertex]) -> (any MTLBuffer)?)? = nil,
                  geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil) throws {
         self.device = device
@@ -329,37 +330,11 @@ package actor MetalRenderer: TerrainDestination {
         modelAnimationBuffers = try (0..<RenderingResources.modelFrameSlots).map { _ in
             try animationBuffer()
         }
-        let td = MTLTextureDescriptor()
-        td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm_srgb
-        td.width = TexturePixels.side; td.height = TexturePixels.side; td.mipmapLevelCount = TexturePixels.mipLevels; td.arrayLength = materials.textures.count
-        td.storageMode = .shared; td.usage = .shaderRead
-        guard let texture = device.makeTexture(descriptor: td) else { throw WorldError.invalid("Metal texture allocation failed") }
-        for (layer,tile) in materials.textures.enumerated() {
-            for (level,pixels) in TextureMipmaps.build(tile.rgba).enumerated() {
-                let width = TexturePixels.side >> level
-                pixels.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,width,width),mipmapLevel: level,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: width*4,bytesPerImage: width*width*4) }
-            }
-        }
-        let atlas = materials.objects?.atlas
-        let objectDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,
-            width: atlas?.width ?? 1,height: atlas?.height ?? 1,mipmapped: false)
-        objectDescriptor.storageMode = .shared; objectDescriptor.usage = .shaderRead
-        guard let objectTexture = device.makeTexture(descriptor: objectDescriptor) else { throw WorldError.invalid("Metal object atlas allocation failed") }
-        if let atlas {
-            atlas.pixels.withUnsafeBytes { objectTexture.replace(region: MTLRegionMake2D(0,0,atlas.width,atlas.height),mipmapLevel: 0,
-                withBytes: $0.baseAddress!,bytesPerRow: atlas.width*4) }
-        }
-        self.objectTexture = objectTexture
-        let shapes = materials.models?.quads ?? []
-        guard let models = device.makeBuffer(length: max(1,shapes.count)*MemoryLayout<ModelQuad>.stride,options: .storageModeShared) else {
-            throw WorldError.invalid("Metal model allocation failed")
-        }
-        if !shapes.isEmpty { shapes.withUnsafeBytes { models.contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) } }
-        modelMargin = shapes.reduce(Float(0)) { margin,quad in
-            [quad.p0,quad.p1,quad.p2,quad.p3].reduce(margin) { value,p in max(value,-p.x,-p.y,-p.z,p.x-1,p.y-1,p.z-1) }
-        }
-        self.models = models
-        self.texture = texture; metrics = FrameMetrics(openedAt: openedAt,mode: diagnostics)
+        let resources = try materialStore?.resources(device: device,materials: materials) ?? RenderMaterials(device: device,materials: materials)
+        materialResources = resources
+        texture = resources.texture; objectTexture = resources.objectTexture
+        models = resources.models; modelMargin = resources.modelMargin
+        metrics = FrameMetrics(openedAt: openedAt,mode: diagnostics)
     }
 
     package func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) {

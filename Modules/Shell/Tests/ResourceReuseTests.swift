@@ -3,6 +3,7 @@ import Assets
 import Concurrency
 import Document
 import Formats
+import Rendering
 import Synchronization
 import TestSupport
 import WorldModel
@@ -76,6 +77,7 @@ import XCTest
         let materials = try XCTUnwrap(original.exportMaterials)
         let shared = try XCTUnwrap(other.exportMaterials)
         XCTAssertEqual(materials.textures.withUnsafeBufferPointer { $0.baseAddress }, shared.textures.withUnsafeBufferPointer { $0.baseAddress })
+        XCTAssertTrue(try XCTUnwrap(first.renderer).materialResources === XCTUnwrap(second.renderer).materialResources)
         let point = BlockPosition(x: 1, y: 1, z: 1)
         _ = try await original.document.fill(BlockSelection(point, point), with: .air, id: UUID())
         let unchanged = try await other.document.column(point.column)
@@ -90,6 +92,14 @@ import XCTest
         XCTAssertTrue(second.editing === other)
         XCTAssertTrue(second.renderer === renderer)
         XCTAssertEqual(second.status, "Unable to open world")
+        XCTAssertTrue(first.editing === original)
+        try fixture.blueData.write(to: fixture.red)
+        second.open(world)
+        await second.waitForOpening()
+        let replacement = try XCTUnwrap(second.editing,second.details)
+        XCTAssertEqual(try color(XCTUnwrap(replacement.exportMaterials)),[40,60,210])
+        XCTAssertFalse(try XCTUnwrap(first.renderer).materialResources === XCTUnwrap(second.renderer).materialResources)
+        XCTAssertEqual(try color(materials),[100,100,100])
         XCTAssertTrue(first.editing === original)
         await second.shutdown()
         await first.shutdown()

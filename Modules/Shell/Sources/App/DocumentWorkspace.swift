@@ -52,7 +52,7 @@ import Metal
     }
 
     static func open(source: DocumentOpening,content: DocumentContent,prepareMaterials: @MainActor () async throws -> MaterialLibrary,
-                     device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
+                     device: any MTLDevice,openedAt: Double,materialStore: RenderMaterialStore? = nil,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
                      progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
         try Task.checkCancellation()
@@ -62,7 +62,7 @@ import Metal
         guard !materials.textures.isEmpty else { throw WorldError.invalid("No textures are available for the scene. Choose a valid Minecraft client in Resources.") }
         progress(LoadingStep(title: "Preparing the view"))
         let mode = issues.mode
-        let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt,diagnostics: mode) }
+        let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt,diagnostics: mode,materialStore: materialStore) }
         do {
             try Task.checkCancellation()
             let coordinator = TerrainCoordinator(world: source.world,materials: materials,renderer: renderer,cache: cache,

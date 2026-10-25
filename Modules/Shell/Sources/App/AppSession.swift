@@ -1,4 +1,5 @@
 import Assets
+import Rendering
 import Foundation
 import Observation
 
@@ -14,6 +15,7 @@ import Observation
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
     @ObservationIgnored weak var document: DocumentSession?
     @ObservationIgnored let resources = ResourceMaterials()
+    @ObservationIgnored let renderMaterials = RenderMaterialStore()
     @ObservationIgnored lazy var exit = ApplicationExit(application: self)
     @ObservationIgnored lazy var workshop = StructureWorkshop(application: self)
     @ObservationIgnored lazy var individual = IndividualSession()

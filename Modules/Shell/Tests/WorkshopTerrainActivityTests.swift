@@ -123,7 +123,7 @@ import XCTest
         let rootBefore = try await waitForTerrain(XCTUnwrap(root.coordinator))
         let firstBefore = try await waitForTerrain(XCTUnwrap(first.coordinator))
         let secondBefore = try await waitForTerrain(XCTUnwrap(second.coordinator))
-        let firstCamera = first.cameraPresentation
+        let firstPosition = AsyncTestCheckpoint(first.camera.position)
         first.moveCamera(to: SIMD3(10000,30,10000))
         try await erase(root,at: .init(x: 2,y: 0,z: 1))
         try await erase(first,at: .init(x: 2,y: 0,z: 1))
@@ -136,7 +136,7 @@ import XCTest
         XCTAssertEqual(firstHidden.products.meshBuilds,firstBefore.products.meshBuilds)
         XCTAssertEqual(firstHidden.readCount,firstBefore.readCount)
         XCTAssertGreaterThan(secondVisible.products.meshBuilds,secondBefore.products.meshBuilds)
-        first.moveCamera(to: firstCamera.position)
+        first.moveCamera(to: firstPosition.value)
         return firstHidden.products.meshBuilds
     }
 

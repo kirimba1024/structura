@@ -41,6 +41,7 @@ package struct MaterialLibrary: Sendable {
     }
     private let materialCache = MaterialCache()
     private let textureAverages: [SIMD3<Double>]
+    package let identity = UUID()
     package static let textureLayerLimit = 2048
     package static let grassTint = linearTint(0xff43956a)
     package let textures: [TexturePixels]

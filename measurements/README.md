@@ -1,5 +1,20 @@
 # Замеры и доказательства
 
+## Общие GPU-материалы документов — 25.10
+
+[Данные](shared-gpu-materials-2026-10-25.json), [команды, PID, снимки, логи и driver](shared-gpu-materials-2026-10-25-raw.zip),
+[решение](../docs/decisions/0209-shared-gpu-materials.md). 20 независимых Release-пар,
+порядок чередуется, thermal nominal. Родитель и десять копий: GPU 452,3 → 97,8 MiB,
+RSS 811,1 → 443,3 MiB; десять готовых копий 4357,6 → 4196,6 ms, повторное Open
+до готовности документа 27,56 → 6,46 ms. Все пиксели совпали. Первое Open и CPU/GPU кадра inconclusive;
+общий строгий результат inconclusive, подтверждённых регрессий в серии нет.
+Это offscreen на маленькой структуре, без живого FPS и input-to-present.
+Бинарники неизменны; manifests и изменение соседнего неисполняемого теста сохранены.
+Финальный неизменный снимок: Debug/Release — по 31+90 passed, шесть opt-in skipped;
+ASan — 35 passed / один opt-in skipped, quick и обычный Release build прошли.
+Исходное и отдельно воспроизведённое падения async-контекста теста сохранены;
+позиция камеры удерживается через существующий AsyncTestCheckpoint, assertions прежние.
+
 ## Подготовка GPU-геометрии вне кадра — 25.10
 
 [Данные](geometry-preparation-2026-10-25.json), [команды, PID, исходники и логи](geometry-preparation-2026-10-25-raw.zip),

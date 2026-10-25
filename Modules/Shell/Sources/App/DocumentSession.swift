@@ -267,7 +267,7 @@ struct DocumentOpenFailure {
                         if let preparedMaterials { return preparedMaterials }
                         guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
                         return try await application.resources.load(from: assets,packs: packs,using: setup) { loading.update($0) }
-                    },device: device,openedAt: timestamp,
+                    },device: device,openedAt: timestamp,materialStore: application.renderMaterials,
                     setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { step in
                         guard self.generation == ticket,!self.closing else { return }
                         self.openingStage = step.title+"…"
