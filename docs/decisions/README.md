@@ -212,3 +212,4 @@
 | 0203 | [Луч размещения только для принятого запроса](0203-lazy-placement-ray.md) | — |
 | 0204 | [Готовый отпечаток принимает подготовленную команду](0204-prepared-stamp-acceptance.md) | — |
 | 0205 | [Подготовка геометрии вне actor кадра](0205-off-frame-geometry-preparation.md) | — |
+| 0206 | [Приостановка terrain скрытого документа](0206-inactive-workshop-terrain.md) | — |

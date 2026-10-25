@@ -15,10 +15,10 @@ import Observation
     var editor: DocumentSession? { application?.document?.workshopDocument }
     private(set) var retainedEditors: [DocumentSession] {
         get { parent?.retainedWorkshopDocuments ?? [] }
-        set { parent?.retainedWorkshopDocuments = newValue }
+        set { parent?.retainedWorkshopDocuments = newValue; updateTerrainActivity() }
     }
     var documents: [DocumentSession] { [editor].compactMap { $0 }+retainedEditors }
-    var active = false
+    var active = false { didSet { updateTerrainActivity() } }
     private(set) var busy = false
     private(set) var opening: DocumentSession?
     private weak var application: AppSession?
@@ -29,6 +29,12 @@ import Observation
 
     init(application: AppSession) { self.application = application }
     var activeEditor: DocumentSession? { active ? editor : nil }
+
+    private func updateTerrainActivity() {
+        guard let parent else { return }
+        let current = activeEditor ?? parent
+        for document in [parent]+documents { document.setTerrainActive(document === current) }
+    }
 
     func createEmpty() {
         guard let parent,!busy,!choosing else { return }

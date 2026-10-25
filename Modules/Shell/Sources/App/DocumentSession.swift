@@ -49,7 +49,7 @@ struct DocumentOpenFailure {
     private(set) var editing: EditingSession? {
         didSet {
             oldValue?.isolationChanged = nil
-            editing?.isolationChanged = { [weak self] in self?.updateIsolationDemand() }
+            editing?.isolationChanged = { [weak self] in self?.updateTerrainDemand() }
         }
     }
     let application: AppSession
@@ -172,7 +172,8 @@ struct DocumentOpenFailure {
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
-    @ObservationIgnored let isolationDemand = LatestTask()
+    @ObservationIgnored private var terrainActive = true
+    @ObservationIgnored let terrainDemand = LatestTask()
     @ObservationIgnored private var clipboard: BlockClipboard?
 
     init(options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
@@ -300,7 +301,7 @@ struct DocumentOpenFailure {
                 players.world = source.profileWorld
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
-                let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
+                let editing = workspace.editing,document = workspace.document
                 self.editing = editing
                 if let structure {
                     editing.setApplyImmediately(true)
@@ -363,7 +364,8 @@ struct DocumentOpenFailure {
                 updateMap(force: true)
                 status = "Loading nearby terrain…"
                 loading.update(LoadingStep(title: "Nearby terrain"))
-                await coordinator.update(position: camera.position)
+                updateTerrainDemand()
+                await terrainDemand.wait()
                 guard ticket == generation,!Task.isCancelled else { return }
 
             } catch {
@@ -394,7 +396,7 @@ struct DocumentOpenFailure {
     func waitForOpening() async { await retryingOpening?.value; await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
-        isolationDemand.cancel()
+        terrainDemand.cancel()
         palettePlacement.cancel(); lightingShown = false; framingMessage = nil
         destination = .scene(.select); lastSceneTool = .select
         maps.shown = false
@@ -623,7 +625,7 @@ struct DocumentOpenFailure {
         if !lookMode { camera.keys.removeAll(); camera.inputAt = nil }
         let moved = lookMode && camera.advance(seconds: delta,time: time,fast: fast)
         if moved { maps.cancelPicking(); updateMap() }
-        if moved,editing?.isolation == nil,let coordinator {
+        if moved,terrainActive,editing?.isolation == nil,let coordinator {
             let position = camera.position
             if terrainRequests.accept(TerrainCoordinator.center(at: position),generation: generation) {
                 Task { await coordinator.update(position: position) }
@@ -638,14 +640,20 @@ struct DocumentOpenFailure {
         if workspace != nil { recordPerformance(at: time) }
     }
 
-    private func updateIsolationDemand() {
+    func setTerrainActive(_ active: Bool) {
+        guard !closing,terrainActive != active else { return }
+        terrainActive = active
+        updateTerrainDemand()
+    }
+
+    private func updateTerrainDemand() {
         guard !closing,let editing,let coordinator else { return }
-        let paused = editing.isolation != nil,position = camera.position
-        isolationDemand.start { [weak self] ticket in
-            guard let self,isolationDemand.accepts(ticket),self.editing === editing else { return }
+        let paused = !terrainActive || editing.isolation != nil
+        terrainDemand.start { [weak self] ticket in
+            guard let self,terrainDemand.accepts(ticket),self.editing === editing else { return }
             await coordinator.setSuspended(paused)
-            guard isolationDemand.accepts(ticket),self.editing === editing else { return }
-            if !paused { await coordinator.update(position: position) }
+            guard terrainDemand.accepts(ticket),self.editing === editing else { return }
+            if !paused { await coordinator.update(position: camera.position) }
         }
     }
 
@@ -1050,7 +1058,7 @@ struct DocumentOpenFailure {
         maps.cancelPicking()
         camera.position = position
         let coordinator = coordinator
-        if editing?.isolation == nil { Task { await coordinator?.update(position: position) } }
+        if terrainActive,editing?.isolation == nil { Task { await coordinator?.update(position: position) } }
         updateMap(force: true)
     }
 
@@ -1124,7 +1132,7 @@ struct DocumentOpenFailure {
     }
 
     func shutdown(drainRendering: Bool = true) async {
-        isolationDemand.cancel()
+        terrainDemand.cancel()
         if ownsSharedContext { issues.stopObservingWorkspace() }
         destination = .scene(.select); lastSceneTool = .select
         maps.shown = false
