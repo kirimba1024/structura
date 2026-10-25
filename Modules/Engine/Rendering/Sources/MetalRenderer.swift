@@ -688,7 +688,7 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setFragmentTexture(objects ? objectTexture : texture,index: 0)
             var currentCompact: Bool?
             encoder.setDepthStencilState(transparent || overlay ? depthRead : depthWrite)
-            encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
+            encoder.setDepthBias(overlay ? 4 : transparent ? -4 : 0,slopeScale: transparent ? -1 : 0,clamp: transparent ? -0.00001 : 0.000001)
             for column in transparent ? Array(ordered.reversed()) : ordered {
                 let address = column.address,geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : transparent ? geometry.translucent : geometry.opaque else { continue }
@@ -721,6 +721,7 @@ package actor MetalRenderer: TerrainDestination {
             stage(objects ? .objects : .terrain)
         }
         encoder.popDebugGroup()
+        encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         if let objects = sceneObjects,submission.isolation == nil || submission.isolatesSceneObjects {
             encoder.setRenderPipelineState(compactObjects ? compactObjectPipeline : objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
             encoder.setFragmentTexture(objectTexture,index: 0)

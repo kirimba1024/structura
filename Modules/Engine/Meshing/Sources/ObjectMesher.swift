@@ -192,7 +192,8 @@ package struct ObjectMesher {
             if kind != "armor_stand" || entity.data["ShowArms"]?.integer == 1 {
                 for (slot,item) in equipment.hands.prefix(2).enumerated() where item["id"]?.text != nil && item["id"]?.text != "minecraft:air" {
                     let left = slot == 0 ? entity.data["LeftHanded"]?.integer == 1 : entity.data["LeftHanded"]?.integer != 1
-                    let arm = left ? "left_arm" : "right_arm"
+                    let mouth = kind == "fox" && slot == 0
+                    let arm = mouth ? "head" : left ? "left_arm" : "right_arm"
                     guard let root = library.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],let anchor = ArticulatedModel.anchor(root,name: arm,data: entity.data),
                           let parts = EntityItems(library: library,materials: materials).stack(item) else {
                         let id = item["id"]?.text ?? entity.id
@@ -203,7 +204,8 @@ package struct ObjectMesher {
                     let motion = animate ? motionIndex(ArticulatedModel.motion(root,name: arm,data: entity.data)) : 0
                     let held = parts.map { quad in
                         ObjectQuad(points: quad.points.map { vertex in
-                            let p = anchor*SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
+                            let local = mouth ? SIMD4(1+vertex.x*8,4.5-vertex.z*8,-8+(vertex.y-0.5)*8,1) : SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
+                            let p = anchor*local
                             return point(SIMD3(p.x,p.y,p.z))
                         },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x).motion(motion)
                     }

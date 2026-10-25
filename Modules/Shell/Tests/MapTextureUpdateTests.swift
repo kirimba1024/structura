@@ -1,4 +1,4 @@
-import Maps
+@testable import Maps
 import Voxel
 import Meshing
 import MapsCore
@@ -45,6 +45,26 @@ final class MapTextureUpdateTests: XCTestCase {
         view.update(valid,region: valid.region) { published.append($0.renderID) }
         await view.waitUntilIdle()
         XCTAssertEqual(published,[valid.renderID])
+    }
+
+    @MainActor func testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground() async {
+        let view = RecordingMapMetalView(),original = frame(width: 32,height: 16)
+        view.frame = CGRect(x: 0,y: 0,width: 128,height: 128)
+        view.update(original,region: original.region) { _ in }
+        await view.waitUntilIdle()
+        view.invalidations = 0
+        for _ in 0..<240 { view.update(original,region: original.region) { _ in } }
+        XCTAssertEqual(view.invalidations,0)
+        let zoomed = original.region.zoomed(by: 2,at: SIMD2(0.5,0.5))
+        view.update(original,region: zoomed) { _ in }
+        XCTAssertEqual(view.invalidations,1)
+        view.invalidations = 0
+        let changed = frame(width: 32,height: 16)
+        var published: UUID?
+        view.update(changed,region: zoomed) { published = $0.renderID }
+        await view.waitUntilIdle()
+        XCTAssertGreaterThan(view.invalidations,0)
+        XCTAssertEqual(published,changed.renderID)
     }
 
     func testFailedPreparationLeavesAtlasAndRevisionAvailableForRetry() throws {
@@ -353,5 +373,13 @@ final class MapTextureUpdateTests: XCTestCase {
 
     private func tile(_ red: UInt8) -> RasterImage {
         RasterImage(width: 16,height: 16,pixels: Array(repeating: [red,120,150,255],count: 256).flatMap { $0 })
+    }
+}
+
+@MainActor private final class RecordingMapMetalView: MapMetalView {
+    var invalidations = 0
+    override func setNeedsDisplay(_ invalidRect: NSRect) {
+        invalidations += 1
+        super.setNeedsDisplay(invalidRect)
     }
 }

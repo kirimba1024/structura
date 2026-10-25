@@ -1,0 +1,38 @@
+{
+  "columns" : 255,
+  "frames" : [
+    {
+      "black_pixels" : 0,
+      "name" : "cave-0-editor",
+      "render_and_readback_ms" : 22.855043411254883
+    },
+    {
+      "black_pixels" : 18,
+      "name" : "cave-0-world-working-light",
+      "render_and_readback_ms" : 15.777945518493652
+    },
+    {
+      "black_pixels" : 350478,
+      "name" : "cave-0-world-saved-light",
+      "render_and_readback_ms" : 14.186978340148926
+    },
+    {
+      "black_pixels" : 0,
+      "name" : "cave-1-editor",
+      "render_and_readback_ms" : 8.4909200668334961
+    },
+    {
+      "black_pixels" : 0,
+      "name" : "cave-1-world-working-light",
+      "render_and_readback_ms" : 11.470913887023926
+    },
+    {
+      "black_pixels" : 121269,
+      "name" : "cave-1-world-saved-light",
+      "render_and_readback_ms" : 9.4009637832641602
+    }
+  ],
+  "opaque_quads" : 2544448,
+  "scope" : "read-only source columns; offscreen geometry, no input or window scheduling",
+  "translucent_quads" : 8832
+}

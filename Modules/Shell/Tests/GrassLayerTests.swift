@@ -100,6 +100,59 @@ import simd
         await renderer.finish()
     }
 
+    func testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let leaves = TexturePixels(name: "leaves",rgba: (0..<256).flatMap { i -> [UInt8] in
+            [255,0,0,(i%16/4+i/16/4)%2 == 0 ? 255 : 0]
+        })
+        let glass = TexturePixels(name: "glass",rgba: Array(repeating: [UInt8(0),0,255,128],count: 256).flatMap { $0 })
+        let materials = MaterialLibrary(textures: [leaves,glass],layers: ["leaves":0,"glass":1])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 128,height: 128,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        for z in [-1408,-1404] {
+            let leafPoint = BlockPosition(x: 160,y: 136,z: z),glassPoint = leafPoint+BlockPosition(x: 0,y: 0,z: -1)
+            func quad(_ p: BlockPosition,face: UInt32,material: UInt32) -> TerrainQuad {
+                TerrainQuad(position: UInt32(p.x & 15)|UInt32(p.y+2048)<<8|UInt32(p.z & 15)<<24,
+                    surface: material|face<<16|(material == 0 ? 1 : 2)<<19,tint: 0xffffffff,shape: 0)
+            }
+            let leaf = quad(leafPoint,face: 4,material: 0),pane = quad(glassPoint,face: 5,material: 1)
+            let address = leafPoint.column,other = glassPoint.column
+            _ = await renderer.retain([address,other],revision: UInt64(z+2048))
+            for distance in [0.2,0.5,2.0,8.0] { for sideways in [0.0,0.13,0.79,2.35] {
+                let target = leafPoint.vector+SIMD3(0.5,0.5,0),eye = target+SIMD3(sideways,0.23,-distance)
+                let camera = CameraSnapshot(position: eye,forward: simd_normalize(SIMD3<Float>(target-eye)),aspect: 1,inputAt: nil)
+                func packet(_ a: ColumnAddress,_ opaque: [TerrainQuad],_ translucent: [TerrainQuad]) -> TerrainPacket {
+                    TerrainPacket(address: a,opaque: opaque,translucent: translucent,minimumY: 136,maximumY: 137,sourceFingerprint: 0,approximateStates: [])
+                }
+                _ = try await renderer.install(address == other ? [packet(address,[leaf],[])] : [packet(address,[leaf],[]),packet(other,[],[])],documentRevision: 0)
+                let before = await render(DrawableFrame(texture: texture,camera: camera),renderer: renderer)
+                _ = try await renderer.install(address == other ? [packet(address,[leaf],[pane])] : [packet(address,[leaf],[]),packet(other,[],[pane])],documentRevision: 0)
+                let after = await render(DrawableFrame(texture: texture,camera: camera),renderer: renderer)
+                let solid = stride(from: 0,to: before.count,by: 4).filter { before[$0+2] > 180 && before[$0+1] < 50 && before[$0] < 50 }
+                XCTAssertGreaterThan(solid.count,0)
+                let changed = solid.filter { abs(Int(after[$0+2])-Int(before[$0+2])) > 3 || abs(Int(after[$0])-Int(before[$0])) > 3 }.count
+                XCTAssertEqual(changed,0,"Glass/leaf boundary z=\(z), distance=\(distance), sideways=\(sideways)")
+                let holes = stride(from: 0,to: before.count,by: 4).filter { before[$0+1] > 100 && before[$0+2] > 100 }
+                if !holes.isEmpty {
+                    XCTAssertGreaterThan(holes.filter { Int(after[$0]) > Int(after[$0+2])+20 }.count,0,"Glass remains visible through cutout holes: z=\(z), distance=\(distance), sideways=\(sideways)")
+                }
+                if distance >= 2,sideways == 0 {
+                    let front = quad(glassPoint,face: 4,material: 1)
+                    _ = try await renderer.install(address == other ? [packet(address,[leaf],[front])] : [packet(address,[leaf],[]),packet(other,[],[front])],documentRevision: 0)
+                    let foreground = await render(DrawableFrame(texture: texture,camera: camera),renderer: renderer)
+                    XCTAssertGreaterThan(solid.filter { Int(foreground[$0]) > Int(before[$0])+20 && Int(foreground[$0+2])+20 < Int(before[$0+2]) }.count,0,"Glass in front of the leaf remains visible")
+                }
+                if z == -1408,distance == 0.2,sideways == 0,let directory = ProcessInfo.processInfo.environment["STRUCTURA_GLASS_REVIEW"] {
+                    try Data(before).write(to: URL(fileURLWithPath: directory).appendingPathComponent("leaves.bgra"))
+                    try Data(after).write(to: URL(fileURLWithPath: directory).appendingPathComponent("glass-leaves.bgra"))
+                }
+            } }
+        }
+        await renderer.finish()
+    }
+
     private func render(_ frame: DrawableFrame,renderer: MetalRenderer) async -> [UInt8] {
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } }

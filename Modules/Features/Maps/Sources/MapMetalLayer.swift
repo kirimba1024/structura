@@ -22,7 +22,7 @@ package struct MapMetalLayer: NSViewRepresentable {
     }
 }
 
-package final class MapMetalView: MTKView,MTKViewDelegate {
+package class MapMetalView: MTKView,MTKViewDelegate {
     private var mapRenderer: MapMetalRenderer?
     private let compute = WorkPool(name: "Map texture changes",count: 1,priority: .interactive)
     private let preparation = LatestTask()
@@ -54,10 +54,11 @@ package final class MapMetalView: MTKView,MTKViewDelegate {
     package required init(coder: NSCoder) { fatalError("Map views are created programmatically") }
 
     package func update(_ frame: MapFrame,region: MapViewRegion,publish: @escaping @MainActor (MapFrame) -> Void) {
+        let changed = latestFrame?.renderID != frame.renderID || self.region != region
         latestFrame = frame
         self.region = region
         self.publish = publish
-        setNeedsDisplay(bounds)
+        if changed { setNeedsDisplay(bounds) }
         guard requestedID != frame.renderID,let mapRenderer else { return }
         requestedID = frame.renderID
         let previous = mapRenderer.textureState,compute = compute,preparation = preparation
