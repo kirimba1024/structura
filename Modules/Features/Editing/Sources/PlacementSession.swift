@@ -39,8 +39,9 @@ import Observation
         return true
     }
 
-    package func track(_ ray: BlockRay,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) {
-        guard followsCursor,!confirmation.running,!operations.busy else { return }
+    package func track(_ ray: @autoclosure () -> BlockRay?,anchor: BlockPosition,entityOnly: Bool,
+                       move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard followsCursor,!confirmation.running,!operations.busy,let ray = ray() else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
                 let hit = try await hit(ray)
@@ -51,8 +52,8 @@ import Observation
         }
     }
 
-    package func trackStamp(_ ray: BlockRay,failed: @escaping @MainActor (Error) -> Void) {
-        guard isStamping,!operations.busy else { return }
+    package func trackStamp(_ ray: @autoclosure () -> BlockRay?,failed: @escaping @MainActor (Error) -> Void) {
+        guard isStamping,!operations.busy,let ray = ray() else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
                 let hit = try await hit(ray)

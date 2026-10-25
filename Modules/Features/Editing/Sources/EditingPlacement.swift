@@ -89,14 +89,14 @@ extension EditingSession {
         if changed { placement.freezePlacement() }
     }
 
-    package func trackPlacement(_ ray: BlockRay) {
+    package func trackPlacement(_ ray: @autoclosure () -> BlockRay?) {
         placement.planeY = brushModel.planeY
         if isStamping,preview == nil {
-            placement.trackStamp(ray) { [self] error in statusModel.message = error.localizedDescription }
+            placement.trackStamp(ray()) { [self] error in statusModel.message = error.localizedDescription }
             return
         }
         guard let plan = preview?.placement else { return }
-        placement.track(ray,anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [self] target in
+        placement.track(ray(),anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [self] target in
             if plan.clipboard.isEntityOnly {
                 if preview?.placement?.position != target { moveEntityPreview(to: target) }
             } else {

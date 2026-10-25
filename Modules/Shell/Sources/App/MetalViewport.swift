@@ -598,7 +598,9 @@ private struct SceneBackdropState: Equatable {
         if aiming,captured,pointerMotion.accept(event.timestamp,dx: event.deltaX,dy: event.deltaY) {
             session.queueCameraTurn(dx: event.deltaX,dy: event.deltaY,time: event.timestamp)
         }
-        if session.input.canSelect,session.editorMode == .paint || session.canManipulateScene,let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
+        if session.input.canSelect,session.editorMode == .paint || session.canManipulateScene {
+            session.editing?.trackPlacement(ray(at: event.locationInWindow))
+        }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
     override func keyDown(with event: NSEvent) {
