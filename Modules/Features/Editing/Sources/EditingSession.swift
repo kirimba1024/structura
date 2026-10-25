@@ -32,7 +32,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var cornerA: BlockPosition? { selectionModel.selected.a }
     package var cornerB: BlockPosition? { selectionModel.selected.b }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
-    package var preview: EditProposal? { didSet { updatePreviewGeometry() } }
+    package var preview: EditProposal? {
+        didSet {
+            if preview == nil { pendingNBTDraft = nil }
+            updatePreviewGeometry()
+        }
+    }
     package var virtualStructure: VirtualStructure?
     package var entityShapes: EntityShapeCache?
     package let blockTransform = BlockTransformSession()
@@ -389,6 +394,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     private func commit(_ proposal: EditProposal,edits: [RegionEdit],preparation generation: UInt64?) {
+        let draft = pendingNBTDraft
+        if preview == nil { pendingNBTDraft = nil }
         let work: @Sendable (WorldDocument,UUID) async throws -> DocumentChange = { [weak self] document,id in
             let prepared = await self?.preparedEdit(generation: generation)
             if let prepared,let change = try await document.apply(prepared,id: id) { return change }
@@ -408,16 +415,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         case .createColumns(let selection):
             perform(label: proposal.label) { document,id in try await document.createColumns(selection,id: id) }
         case .entity(let plan):
-            let draft = pendingNBTDraft
-            pendingNBTDraft = nil
             perform(label: proposal.label,selecting: plan.after,accepting: draft,work)
         case .placement(let plan):
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
             let entity = proposal.displayedEntity
             perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil,work)
         case .edit(let edit,_,_):
-            let draft = pendingNBTDraft
-            pendingNBTDraft = nil
             let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
             perform(label: proposal.label,selecting: entity,accepting: draft,work)
         }
@@ -524,7 +527,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             statusModel.fileMessage = "File selection cancelled"
             return
         }
-        pendingNBTDraft = nil
         if let historyTask,let historyOperation {
             historyTask.cancel()
             Task { _ = await document.cancel(historyOperation) }

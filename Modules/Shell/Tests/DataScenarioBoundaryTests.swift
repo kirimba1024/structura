@@ -188,7 +188,7 @@ import XCTest
     }
 
     func cancel() async throws {
-        EditorCommand.cancel.perform(in: session); await editing.previewWork.wait()
+        EditorCommand.cancel.perform(in: session); await session.waitForDataAcceptance(); await editing.previewWork.wait()
         var frame = try XCTUnwrap(viewport.presentationFrame(texture: texture,camera: camera))
         XCTAssertNil(frame.preview)
         frame.time = 0; frame.effectTime = 0

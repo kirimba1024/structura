@@ -214,3 +214,4 @@
 | 0205 | [Подготовка геометрии вне actor кадра](0205-off-frame-geometry-preparation.md) | — |
 | 0206 | [Приостановка terrain скрытого документа](0206-inactive-workshop-terrain.md) | — |
 | 0207 | [Отмена Apply до готовности Preview](0207-cancellable-preview-acceptance.md) | — |
+| 0208 | [NBT-черновик остаётся связан с Preview до снятия](0208-nbt-preview-draft-lifetime.md) | — |
