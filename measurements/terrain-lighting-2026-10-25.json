@@ -1,0 +1,3156 @@
+{
+  "date": "2026-10-25",
+  "status": "accepted-with-explicit-balanced-tradeoff",
+  "baseline_commit": "70d6e9a5",
+  "baseline_commit_scope": "The two changed production files. The isolated checkout has older Git metadata; its actual linked sources and object hashes are recorded in the compilation manifests. Baseline and candidate link identical other dependency objects.",
+  "acceptance": {
+    "decision": "0199",
+    "user_clarification": "Нам всегда нужен лучший баланс компромис здравомыслие подхода что в целом прикольней",
+    "tradeoff": "Synthetic whole-mesh-neighbors peak RSS +40960 bytes (+0.10%), with 14–25% lower lit mesh latency and about 80% lower local-preview preparation time. Strict zero-regression comparison remains regression, without relabeling it passed."
+  },
+  "scope": "Synthetic CPU meshing and saved-light lookup. No Open, editing input-to-visible or live FPS improvement is claimed.",
+  "lightweight_fixture": {
+    "sections": 24,
+    "quads": 9216,
+    "main_processes_per_variant": 3,
+    "samples_per_process": 3,
+    "description": "64 isolated stone blocks per section, nonuniform saved sky/block light, eight neighboring columns; dense, sparse and incomplete channels. Before-1 lacks the later point-lookup metric and is excluded."
+  },
+  "lightweight_results": [
+    {
+      "fixture": "dense",
+      "before": {
+        "processes": [
+          "before-2",
+          "before-3",
+          "before-4"
+        ],
+        "halo_24_sections_ms": {
+          "median": 7.23968748934567,
+          "process_medians": [
+            7.45589061989449,
+            7.23968748934567,
+            7.198166684247553
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 0.8713332936167717,
+          "process_medians": [
+            0.8713332936167717,
+            0.882541760802269,
+            0.8325416129082441
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 8.966166758909822,
+          "process_medians": [
+            9.096291614696383,
+            8.786083431914449,
+            8.966166758909822
+          ]
+        },
+        "result": {
+          "halo_checksum": 24208896,
+          "packet_digest": "14592836727724871179",
+          "quads": 9216
+        }
+      },
+      "candidate_3": {
+        "processes": [
+          "final-1",
+          "final-2",
+          "final-3"
+        ],
+        "halo_24_sections_ms": {
+          "median": 0.5389270663727075,
+          "process_medians": [
+            0.5389270663727075,
+            0.5382552044466138,
+            0.5514062358997762
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 0.8927916642278433,
+          "process_medians": [
+            0.864583533257246,
+            0.9285416454076767,
+            0.8927916642278433
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 1.8059166613966227,
+          "process_medians": [
+            1.759958453476429,
+            1.8059166613966227,
+            1.8234583549201488
+          ]
+        },
+        "result": {
+          "halo_checksum": 24208896,
+          "packet_digest": "14592836727724871179",
+          "quads": 9216
+        }
+      }
+    },
+    {
+      "fixture": "sparse",
+      "before": {
+        "processes": [
+          "before-2",
+          "before-3",
+          "before-4"
+        ],
+        "halo_24_sections_ms": {
+          "median": 14.384348964085802,
+          "process_medians": [
+            14.519604155793786,
+            14.384348964085802,
+            14.295989589300007
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 4.289041506126523,
+          "process_medians": [
+            4.289041506126523,
+            4.157999996095896,
+            4.335624864324927
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 15.51058329641819,
+          "process_medians": [
+            15.541291795670986,
+            14.909583376720548,
+            15.51058329641819
+          ]
+        },
+        "result": {
+          "halo_checksum": 27500448,
+          "packet_digest": "11975296327761118836",
+          "quads": 9216
+        }
+      },
+      "candidate_3": {
+        "processes": [
+          "final-1",
+          "final-2",
+          "final-3"
+        ],
+        "halo_24_sections_ms": {
+          "median": 0.48613539547659457,
+          "process_medians": [
+            0.48613539547659457,
+            0.483197916764766,
+            0.4895104211755097
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 1.515041571110487,
+          "process_medians": [
+            1.5675416216254234,
+            1.515041571110487,
+            1.4747914392501116
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 1.5295834746211767,
+          "process_medians": [
+            1.5384166035801172,
+            1.5295834746211767,
+            1.5132916159927845
+          ]
+        },
+        "result": {
+          "halo_checksum": 27500448,
+          "packet_digest": "11975296327761118836",
+          "quads": 9216
+        }
+      }
+    },
+    {
+      "fixture": "incomplete",
+      "before": {
+        "processes": [
+          "before-2",
+          "before-3",
+          "before-4"
+        ],
+        "halo_24_sections_ms": {
+          "median": 6.505828117951751,
+          "process_medians": [
+            6.627348950132728,
+            6.505828117951751,
+            6.381911458447576
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 0.571166630834341,
+          "process_medians": [
+            0.571166630834341,
+            0.5869583692401648,
+            0.5368334241211414
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 7.600333541631699,
+          "process_medians": [
+            7.600333541631699,
+            7.6869584154337645,
+            7.212500087916851
+          ]
+        },
+        "result": {
+          "halo_checksum": 6361728,
+          "packet_digest": "10573421918950801605",
+          "quads": 9216
+        }
+      },
+      "candidate_3": {
+        "processes": [
+          "final-1",
+          "final-2",
+          "final-3"
+        ],
+        "halo_24_sections_ms": {
+          "median": 0.15261457883752882,
+          "process_medians": [
+            0.14940625987946987,
+            0.15322395483963192,
+            0.15261457883752882
+          ]
+        },
+        "point_65536_samples_ms": {
+          "median": 0.5769999697804451,
+          "process_medians": [
+            0.6292916368693113,
+            0.564666697755456,
+            0.5769999697804451
+          ]
+        },
+        "column_mesh_ms": {
+          "median": 1.0820834431797266,
+          "process_medians": [
+            1.0820834431797266,
+            1.0906667448580265,
+            1.0683750733733177
+          ]
+        },
+        "result": {
+          "halo_checksum": 6361728,
+          "packet_digest": "10573421918950801605",
+          "quads": 9216
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "label": "before-1",
+      "command": "test TerrainLightingLookupTests --configuration Release",
+      "pid": 21636,
+      "started_utc": "20261025T100316.145502Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "814516c79046e3ce7ff96807c10d6f44125371ef914445ec5c87185146ef701a",
+      "sources_unchanged": true,
+      "seconds": 118.895,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T100316.145502Z-08b54e/package-tests.log",
+          "pid": 21651,
+          "seconds": 118.619,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "before-2",
+      "command": "test TerrainLightingLookupTests --configuration Release",
+      "pid": 22386,
+      "started_utc": "20261025T100604.579144Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "b3ff06fd940d6616153170ae539b395f323bf1582a16fa599308675318918e86",
+      "sources_unchanged": true,
+      "seconds": 11.57,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T100604.579144Z-c4e32b/package-tests.log",
+          "pid": 22401,
+          "seconds": 11.448,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "before-3",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 22559,
+      "started_utc": "20261025T100656.203591Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "b3ff06fd940d6616153170ae539b395f323bf1582a16fa599308675318918e86",
+      "sources_unchanged": true,
+      "seconds": 5.227,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T100656.203591Z-76c7c2/package-tests.log",
+          "pid": 22565,
+          "seconds": 5.117,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "before-4",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 22666,
+      "started_utc": "20261025T100701.471792Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "b3ff06fd940d6616153170ae539b395f323bf1582a16fa599308675318918e86",
+      "sources_unchanged": true,
+      "seconds": 5.228,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T100701.471792Z-09a25d/package-tests.log",
+          "pid": 22672,
+          "seconds": 5.119,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "after-1",
+      "command": "test TerrainLightingLookupTests --configuration Release",
+      "pid": 22775,
+      "started_utc": "20261025T100827.431122Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "1c19cce7c32af5d189fe522d0ea1adcde5c076d4615011a451a1264d38ed938e",
+      "sources_unchanged": true,
+      "seconds": 148.032,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T100827.431122Z-c23ef5/package-tests.log",
+          "pid": 22791,
+          "seconds": 147.836,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "after-2",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 24969,
+      "started_utc": "20261025T101516.309794Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "1c19cce7c32af5d189fe522d0ea1adcde5c076d4615011a451a1264d38ed938e",
+      "sources_unchanged": true,
+      "seconds": 5.221,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T101516.309794Z-8d9c4e/package-tests.log",
+          "pid": 24990,
+          "seconds": 4.991,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "after-3",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 25094,
+      "started_utc": "20261025T101521.573234Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "1c19cce7c32af5d189fe522d0ea1adcde5c076d4615011a451a1264d38ed938e",
+      "sources_unchanged": true,
+      "seconds": 4.592,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T101521.573234Z-d95dfc/package-tests.log",
+          "pid": 25101,
+          "seconds": 4.483,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "after-4",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 25199,
+      "started_utc": "20261025T101526.206671Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "1c19cce7c32af5d189fe522d0ea1adcde5c076d4615011a451a1264d38ed938e",
+      "sources_unchanged": true,
+      "seconds": 4.791,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T101526.206671Z-ae5d8b/package-tests.log",
+          "pid": 25205,
+          "seconds": 4.681,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-0",
+      "command": "test TerrainLightingLookupTests --configuration Release",
+      "pid": 25338,
+      "started_utc": "20261025T101741.652146Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "6736338900980eb408e7f6d6233b9af3f932f2173716625f6bea36a826d112cc",
+      "sources_unchanged": true,
+      "seconds": 148.564,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T101741.652146Z-3253ae/package-tests.log",
+          "pid": 25353,
+          "seconds": 148.361,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-00",
+      "command": "test TerrainLightingLookupTests --configuration Release",
+      "pid": 25910,
+      "started_utc": "20261025T102158.398050Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "ff3d5122c4d488efc676350b9be3dbf59d66513afbf1535211652f10035cbb25",
+      "sources_unchanged": true,
+      "seconds": 17.409,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T102158.398050Z-865585/package-tests.log",
+          "pid": 25925,
+          "seconds": 17.169,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-1",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 26320,
+      "started_utc": "20261025T102230.007783Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "ff3d5122c4d488efc676350b9be3dbf59d66513afbf1535211652f10035cbb25",
+      "sources_unchanged": true,
+      "seconds": 4.915,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T102230.007783Z-9cdffe/package-tests.log",
+          "pid": 26326,
+          "seconds": 4.791,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-2",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 26426,
+      "started_utc": "20261025T102234.966815Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "ff3d5122c4d488efc676350b9be3dbf59d66513afbf1535211652f10035cbb25",
+      "sources_unchanged": true,
+      "seconds": 5.008,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T102234.966815Z-935955/package-tests.log",
+          "pid": 26432,
+          "seconds": 4.889,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-3",
+      "command": "test TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation --configuration Release",
+      "pid": 26532,
+      "started_utc": "20261025T102240.018188Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "ff3d5122c4d488efc676350b9be3dbf59d66513afbf1535211652f10035cbb25",
+      "sources_unchanged": true,
+      "seconds": 4.873,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testMeasureHaloAndCompleteColumnPreparation"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T102240.018188Z-6926d4/package-tests.log",
+          "pid": 26538,
+          "seconds": 4.754,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-driver-package",
+      "command": "test TerrainLightingLookupTests/testHaloMatchesTheOriginalSamplerAcrossSectionsAndChunkBorders --configuration Release",
+      "pid": 26689,
+      "started_utc": "20261025T102436.187341Z",
+      "head": "fd75b3ad7edb3c87cbd7121e63620118c9ccc0ff",
+      "source_sha256": "b3ff06fd940d6616153170ae539b395f323bf1582a16fa599308675318918e86",
+      "sources_unchanged": true,
+      "seconds": 162.053,
+      "status": "passed",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-map-review-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-map-review-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.TerrainLightingLookupTests/testHaloMatchesTheOriginalSamplerAcrossSectionsAndChunkBorders"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-map-review-20261025/build/dev/runs/20261025T102436.187341Z-0b34c5/package-tests.log",
+          "pid": 26706,
+          "seconds": 161.803,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "whole_mesh_confirmation": [
+    {
+      "scenario": "halo-none",
+      "pairs": 20,
+      "fixtureDigest": "f7b4483aeafd49d60bca25d96f91ff3ec5d19025ec120bc698d16951f011c23a",
+      "resultDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "quads": 0,
+      "milliseconds": {
+        "before": 0.0006609089950870839,
+        "after": 0.0006743366611772217,
+        "change95": [
+          -0.0308772086435799,
+          0.0900535282849535
+        ],
+        "zeroRegressionGate": "inconclusive",
+        "processMediansBefore": [
+          0.0006686198048555525,
+          0.0006317138740996597,
+          0.0006241455139388563,
+          0.0006413167739083292,
+          0.0007440592071361607,
+          0.0006544596544699743,
+          0.0006365560238918988,
+          0.0007142739377741236,
+          0.0007331543656619033,
+          0.0006614989160880214,
+          0.0006608479452552274,
+          0.0006609700449189404,
+          0.0007066648777254159,
+          0.0006168618256197078,
+          0.0006315917744359467,
+          0.0006453044534282526,
+          0.0007033690962998662,
+          0.0006826171556895133,
+          0.0007132566679501906,
+          0.0006369220955093624
+        ],
+        "processMediansAfter": [
+          0.0011597899174375925,
+          0.0007030844244582113,
+          0.0006693521754641552,
+          0.0006536865839734674,
+          0.000661336116536404,
+          0.0007210692274384201,
+          0.0006638590548391221,
+          0.0006994221166678471,
+          0.0007366536465269746,
+          0.0007314858976315008,
+          0.0006615398433496011,
+          0.0007681071565457387,
+          0.0006812742867623456,
+          0.0007399901278404286,
+          0.0006655272954958491,
+          0.0006435548129957169,
+          0.0006793211468902882,
+          0.0006615398433496011,
+          0.0006415202733478509,
+          0.0006671957635262515
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 0.0006621093749999999,
+        "after": 0.0006752929687499996,
+        "change95": [
+          -0.031473533619455485,
+          0.0880597014925375
+        ],
+        "zeroRegressionGate": "inconclusive",
+        "processMediansBefore": [
+          0.0006679687500000002,
+          0.0006318359375000002,
+          0.0006250000000000006,
+          0.0006425781250000004,
+          0.0007451171875000008,
+          0.0006542968749999999,
+          0.0006367187500000001,
+          0.0007148437499999993,
+          0.0007333984374999995,
+          0.0006630859375000003,
+          0.0006621093749999999,
+          0.0006621093749999999,
+          0.0007060546875000007,
+          0.0006171875000000005,
+          0.0006318359375000002,
+          0.0006464843749999999,
+          0.0007041015625000001,
+          0.0006826171874999998,
+          0.0007138671875000007,
+          0.0006376953125000005
+        ],
+        "processMediansAfter": [
+          0.0011611328125,
+          0.0007031249999999998,
+          0.0006708984374999994,
+          0.0006542968749999999,
+          0.0006611328125000005,
+          0.0007207031250000004,
+          0.0006640625000000006,
+          0.0007001953124999996,
+          0.0007373046874999999,
+          0.0007324218749999991,
+          0.0006611328125000005,
+          0.0007675781250000005,
+          0.0006816406249999995,
+          0.0007412109374999995,
+          0.0006660156250000004,
+          0.0006445312500000001,
+          0.0006796874999999997,
+          0.0006611328124999996,
+          0.0006416015625,
+          0.0006669921874999998
+        ]
+      },
+      "peakRSS": {
+        "before": 7503872.0,
+        "after": 7503872.0,
+        "change95": [
+          0.0,
+          0.0
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872
+        ],
+        "processMediansAfter": [
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872,
+          7503872
+        ]
+      }
+    },
+    {
+      "scenario": "halo-one",
+      "pairs": 20,
+      "fixtureDigest": "83114811bcd4e336894ba11ba0180ef67ad8531cd35350e716108edcd696131e",
+      "resultDigest": "fbded6d1e3d5c60beed5cf151c9a95692c178daa54723c3c59e324ebe74e4272",
+      "quads": 0,
+      "milliseconds": {
+        "before": 5.902916673221625,
+        "after": 0.5397760396590456,
+        "change95": [
+          -0.9101247988157709,
+          -0.9062374894158244
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          5.695958330761641,
+          5.9810208331327885,
+          5.8308125007897615,
+          5.80530209117569,
+          5.9136979398317635,
+          5.975223961286247,
+          5.961333343293518,
+          5.964473937638104,
+          5.976739572361112,
+          5.937286448897794,
+          5.795510427560657,
+          5.9826406359206885,
+          5.638416652800515,
+          5.7828072749543935,
+          5.81148435594514,
+          5.803072912385687,
+          5.745572911109775,
+          5.938833317486569,
+          5.947671859757975,
+          5.892135406611487
+        ],
+        "processMediansAfter": [
+          0.5355937464628369,
+          0.5316406313795596,
+          0.4938958154525608,
+          0.5597135459538549,
+          0.5001562531106174,
+          0.49211978330276906,
+          0.5610260413959622,
+          0.5545781459659338,
+          0.5797864578198642,
+          0.5440156382974237,
+          0.5313489527907223,
+          0.5442916590254754,
+          0.5386354168877006,
+          0.5497187667060643,
+          0.5409166624303907,
+          0.5442812398541719,
+          0.5569739732891321,
+          0.5376562476158142,
+          0.4967135319020599,
+          0.5327656399458647
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 5.902312499999997,
+        "after": 0.5398750000000001,
+        "change95": [
+          -0.9101072780816155,
+          -0.9061745949672526
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          5.694874999999996,
+          5.981000000000002,
+          5.829750000000001,
+          5.797874999999998,
+          5.912874999999996,
+          5.975375,
+          5.961375,
+          5.964750000000002,
+          5.964874999999999,
+          5.937249999999999,
+          5.794499999999999,
+          5.982749999999999,
+          5.6385000000000005,
+          5.782875000000001,
+          5.810374999999999,
+          5.801999999999999,
+          5.7456249999999995,
+          5.938374999999997,
+          5.946625000000001,
+          5.891749999999998
+        ],
+        "processMediansAfter": [
+          0.535625,
+          0.5317499999999997,
+          0.4939999999999998,
+          0.55975,
+          0.5001250000000002,
+          0.49224999999999985,
+          0.5611249999999997,
+          0.5546249999999999,
+          0.5798749999999999,
+          0.544125,
+          0.5313749999999997,
+          0.544375,
+          0.5387500000000003,
+          0.54975,
+          0.5409999999999999,
+          0.544375,
+          0.5571250000000001,
+          0.5376249999999998,
+          0.49675,
+          0.5327500000000001
+        ]
+      },
+      "peakRSS": {
+        "before": 8290304.0,
+        "after": 8290304.0,
+        "change95": [
+          0.0,
+          0.0
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          8339456,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8306688,
+          8290304,
+          8290304,
+          8306688,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304
+        ],
+        "processMediansAfter": [
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8290304,
+          8273920,
+          8290304
+        ]
+      }
+    },
+    {
+      "scenario": "halo-neighbors",
+      "pairs": 20,
+      "fixtureDigest": "52b23249ad625cfb6a5d9b767793b52fa5d0ea1665b6cbdd1c950b79ddae5a16",
+      "resultDigest": "073135592dc2da6ccfdcae65b00029ed5dc39765e175d1d296af6cb183e2a2f7",
+      "quads": 0,
+      "milliseconds": {
+        "before": 8.043117180932313,
+        "after": 0.705747414031066,
+        "change95": [
+          -0.9130757508003491,
+          -0.9110001107676198
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          7.986156240804121,
+          8.059494808549061,
+          7.87188540562056,
+          8.04926041746512,
+          8.036973944399506,
+          8.061223983531818,
+          8.013411454157904,
+          8.362249995116144,
+          8.342588524101302,
+          7.962833333294839,
+          8.144567691488191,
+          8.081901032710448,
+          7.827916648238897,
+          7.681848976062611,
+          8.176630217349157,
+          8.065187488682568,
+          7.928421866381541,
+          8.198109368095174,
+          8.00853647524491,
+          7.882098958361894
+        ],
+        "processMediansAfter": [
+          0.6595937302336097,
+          0.6937343860045075,
+          0.7053489680401981,
+          0.6811197963543236,
+          0.7227083260659128,
+          0.7026041566859931,
+          0.6998437456786633,
+          0.6836927204858512,
+          0.6955677235964686,
+          0.8223906042985618,
+          0.7034635345917195,
+          0.7119791698642075,
+          0.7127083372324705,
+          0.7070937426760793,
+          0.7129739387892187,
+          0.7045103993732482,
+          0.7232343778014183,
+          0.710317719494924,
+          0.7061458600219339,
+          0.7123645627871156
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 8.042750000000002,
+        "after": 0.7058749999999998,
+        "change95": [
+          -0.9130691347288652,
+          -0.9109838502867301
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          7.986125000000001,
+          8.058375000000002,
+          7.872124999999997,
+          8.049500000000002,
+          8.036000000000001,
+          8.061250000000001,
+          8.0135,
+          8.361374999999995,
+          8.342375,
+          7.962874999999997,
+          8.144624999999998,
+          8.081875000000002,
+          7.827125000000002,
+          7.671499999999998,
+          8.175624999999997,
+          8.063749999999999,
+          7.927499999999998,
+          8.197000000000003,
+          8.007249999999999,
+          7.882249999999999
+        ],
+        "processMediansAfter": [
+          0.6596250000000001,
+          0.6937500000000005,
+          0.7054999999999998,
+          0.6811249999999998,
+          0.7228749999999993,
+          0.7026249999999994,
+          0.6997499999999999,
+          0.6838750000000005,
+          0.6956249999999997,
+          0.8224999999999989,
+          0.7035,
+          0.7119999999999997,
+          0.7127499999999998,
+          0.7072500000000002,
+          0.7131249999999998,
+          0.7046250000000001,
+          0.7232500000000002,
+          0.7102500000000003,
+          0.7062499999999998,
+          0.7125000000000004
+        ]
+      },
+      "peakRSS": {
+        "before": 9469952.0,
+        "after": 9453568.0,
+        "change95": [
+          -0.0017301038062284002,
+          -0.0017301038062284002
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9486336,
+          9535488,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9469952,
+          9502720,
+          9469952,
+          9469952
+        ],
+        "processMediansAfter": [
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568,
+          9453568
+        ]
+      }
+    },
+    {
+      "scenario": "halo-partial",
+      "pairs": 20,
+      "fixtureDigest": "b5e8b98cfd1428f8bb9232161a4a79173a6bf44abab0fc3c56a5c2ca821fa11a",
+      "resultDigest": "79c12a96f452c0972f6b0267176368be79fb9c911e792f08b4cf2e8bc1f3a3cf",
+      "quads": 0,
+      "milliseconds": {
+        "before": 12.149072921602055,
+        "after": 0.5101041606394574,
+        "change95": [
+          -0.9586016264726394,
+          -0.9572909804560723
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          12.169739609817043,
+          12.014296895358711,
+          12.105984380468726,
+          12.173072929726914,
+          12.114708340959623,
+          12.053916667355224,
+          12.128406233387068,
+          12.668229173868895,
+          12.494994793087244,
+          12.088989577023312,
+          12.063890637364239,
+          12.038213550113142,
+          12.001281254924834,
+          12.183973973151296,
+          12.279223941732198,
+          12.32832291861996,
+          12.20336978440173,
+          12.193838541861624,
+          12.173296883702278,
+          12.011546874418855
+        ],
+        "processMediansAfter": [
+          0.5339218769222498,
+          0.5252239643596113,
+          0.513989565661177,
+          0.5003124824725091,
+          0.5083177238702774,
+          0.5129791679792106,
+          0.49760937690734863,
+          0.5048281163908541,
+          0.4994843911845237,
+          0.49664059770293534,
+          0.5043333512730896,
+          0.49738542293198407,
+          0.5118905974086374,
+          0.5208489601500332,
+          0.5279999750200659,
+          0.5074896034784615,
+          0.5193020915612578,
+          0.5466250004246831,
+          0.5030208558309823,
+          0.5188749928493053
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 12.146062499999996,
+        "after": 0.5101874999999996,
+        "change95": [
+          -0.958593918481777,
+          -0.9572843508013686
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          12.169875,
+          12.011,
+          12.104999999999999,
+          12.172124999999994,
+          12.111374999999999,
+          12.053874999999998,
+          12.122249999999994,
+          12.66425000000001,
+          12.491875,
+          12.087375,
+          12.060499999999998,
+          12.035000000000004,
+          12.001374999999996,
+          12.183625000000006,
+          12.278125000000003,
+          12.325249999999997,
+          12.203500000000005,
+          12.193875000000006,
+          12.172249999999998,
+          12.011750000000003
+        ],
+        "processMediansAfter": [
+          0.5339999999999998,
+          0.5251249999999996,
+          0.5140000000000002,
+          0.5002499999999994,
+          0.5083749999999991,
+          0.5131249999999996,
+          0.49762499999999976,
+          0.5048750000000002,
+          0.4994999999999994,
+          0.49662499999999987,
+          0.5045000000000002,
+          0.4974999999999996,
+          0.512,
+          0.5208750000000002,
+          0.5281249999999993,
+          0.5075000000000003,
+          0.5192500000000004,
+          0.5466249999999997,
+          0.5031250000000007,
+          0.518875
+        ]
+      },
+      "peakRSS": {
+        "before": 8781824.0,
+        "after": 8699904.0,
+        "change95": [
+          -0.009328358208955279,
+          -0.009328358208955279
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824,
+          8781824
+        ],
+        "processMediansAfter": [
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904,
+          8699904
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-none",
+      "pairs": 20,
+      "fixtureDigest": "e97a7b6cc537305a73799d8c0df6f8c0acc6d0c4e5b16339a0c616ec67df5bd8",
+      "resultDigest": "c977042287470b12727de5b8903b22ac3fcc96a9f43ccb44c8219f129b2e050a",
+      "quads": 294912,
+      "milliseconds": {
+        "before": 23.822833434678614,
+        "after": 23.639833321794868,
+        "change95": [
+          -0.01461910366994501,
+          -0.001764676028010559
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          23.662000196054578,
+          24.049583356827497,
+          23.476750124245882,
+          23.695916635915637,
+          23.81304162554443,
+          23.71779177337885,
+          23.638583486899734,
+          24.424541741609573,
+          25.76754172332585,
+          24.073166539892554,
+          24.067499907687306,
+          23.77704158425331,
+          23.82041676901281,
+          23.720124969258904,
+          23.92533328384161,
+          23.692458402365446,
+          23.82525010034442,
+          24.09016666933894,
+          23.97550013847649,
+          23.866374976933002
+        ],
+        "processMediansAfter": [
+          23.324124980717897,
+          23.698000004515052,
+          23.846999974921346,
+          23.543208139017224,
+          23.59354170039296,
+          23.530000122264028,
+          23.53808330371976,
+          24.979083333164454,
+          24.54579179175198,
+          23.5255416482687,
+          23.769750026986003,
+          23.602708242833614,
+          23.987583350390196,
+          23.389083333313465,
+          23.48316670395434,
+          24.120250018313527,
+          23.631458403542638,
+          23.78804166801274,
+          23.65387510508299,
+          23.648208240047097
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 23.829,
+        "after": 23.6375,
+        "change95": [
+          -0.014590954439640536,
+          -0.0017282805715977956
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          23.667,
+          24.055999999999997,
+          23.475,
+          23.701000000000004,
+          23.819999999999993,
+          23.723000000000013,
+          23.644999999999996,
+          24.430999999999997,
+          25.674999999999997,
+          24.078999999999997,
+          24.073,
+          23.782999999999987,
+          23.825999999999993,
+          23.726000000000006,
+          23.930999999999997,
+          23.696999999999974,
+          23.832000000000008,
+          24.09700000000001,
+          23.980999999999995,
+          23.872
+        ],
+        "processMediansAfter": [
+          23.331000000000017,
+          23.705000000000005,
+          23.852999999999994,
+          23.549,
+          23.601999999999997,
+          23.537000000000006,
+          23.545000000000016,
+          24.915999999999997,
+          24.550999999999995,
+          23.531999999999982,
+          23.776,
+          23.607,
+          23.994,
+          23.388000000000005,
+          23.489000000000004,
+          24.126000000000005,
+          23.637,
+          23.796999999999997,
+          23.658999999999992,
+          23.637999999999998
+        ]
+      },
+      "peakRSS": {
+        "before": 38715392.0,
+        "after": 38666240.0,
+        "change95": [
+          -0.0019035532994924331,
+          -0.0012695725772323696
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          38764544,
+          38715392,
+          38715392,
+          38682624,
+          38731776,
+          38699008,
+          38715392,
+          39256064,
+          38715392,
+          38715392,
+          38731776,
+          38731776,
+          38748160,
+          38682624,
+          41844736,
+          38715392,
+          38715392,
+          38699008,
+          38715392,
+          38682624
+        ],
+        "processMediansAfter": [
+          41795584,
+          38666240,
+          38666240,
+          38666240,
+          38633472,
+          38633472,
+          38649856,
+          38649856,
+          38682624,
+          38682624,
+          38666240,
+          38649856,
+          38666240,
+          38633472,
+          39256064,
+          38633472,
+          38666240,
+          38666240,
+          38666240,
+          38649856
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-one",
+      "pairs": 20,
+      "fixtureDigest": "43a9c08696db5da04956765b98b35e10eb64ec9427d403dd66fec5e0fdca7bba",
+      "resultDigest": "7605d6b29009351f9f9d7b868ce6ee7fb1220b9a31eed3e646418b1a265dbaac",
+      "quads": 294912,
+      "milliseconds": {
+        "before": 41.5911041200161,
+        "after": 35.94091662671417,
+        "change95": [
+          -0.14187004088721433,
+          -0.13005212995617066
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          41.21145838871598,
+          41.15083324722946,
+          41.27458343282342,
+          41.135875042527914,
+          41.62000003270805,
+          41.24045837670565,
+          41.954874992370605,
+          42.68983332440257,
+          42.07662492990494,
+          41.56220820732415,
+          41.74212506040931,
+          41.98562493547797,
+          41.328291641548276,
+          41.38900013640523,
+          41.39958322048187,
+          41.84908326715231,
+          41.72266647219658,
+          44.58162491209805,
+          41.444166796281934,
+          41.798083344474435
+        ],
+        "processMediansAfter": [
+          35.75270832516253,
+          35.58258316479623,
+          36.249166587367654,
+          35.83700000308454,
+          36.01104184053838,
+          35.89937509968877,
+          35.61291680671275,
+          37.88974997587502,
+          36.074166651815176,
+          35.903958370909095,
+          36.01991664618254,
+          35.53079185076058,
+          35.977874882519245,
+          36.11187497153878,
+          36.022541811689734,
+          36.1605416983366,
+          35.85929167456925,
+          35.768166882917285,
+          35.80154152587056,
+          36.05566662736237
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 41.596500000000006,
+        "after": 35.946,
+        "change95": [
+          -0.1418711656441718,
+          -0.13007845080807967
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          41.218,
+          41.16,
+          41.28,
+          41.05599999999998,
+          41.626,
+          41.24900000000001,
+          41.962,
+          42.696,
+          42.08600000000001,
+          41.56700000000001,
+          41.75,
+          41.991,
+          41.33000000000001,
+          41.397,
+          41.39700000000002,
+          41.85499999999999,
+          41.727999999999994,
+          44.583999999999975,
+          41.44999999999999,
+          41.804
+        ],
+        "processMediansAfter": [
+          35.757999999999996,
+          35.59,
+          36.25599999999999,
+          35.842999999999996,
+          36.00800000000001,
+          35.90599999999999,
+          35.619,
+          37.74199999999999,
+          36.07899999999998,
+          35.909000000000006,
+          36.014999999999986,
+          35.53899999999999,
+          35.983,
+          36.117999999999995,
+          36.02799999999999,
+          36.167,
+          35.864,
+          35.77499999999999,
+          35.80799999999999,
+          36.05799999999999
+        ]
+      },
+      "peakRSS": {
+        "before": 40189952.0,
+        "after": 40132608.0,
+        "change95": [
+          -0.0018341145302629425,
+          -0.0008156606851549286
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          40189952,
+          40173568,
+          40206336,
+          40206336,
+          40189952,
+          40173568,
+          40189952,
+          40189952,
+          40173568,
+          40189952,
+          40157184,
+          40206336,
+          40173568,
+          40189952,
+          41009152,
+          40173568,
+          40173568,
+          40763392,
+          40189952,
+          40222720
+        ],
+        "processMediansAfter": [
+          40140800,
+          40108032,
+          40124416,
+          43646976,
+          40140800,
+          40108032,
+          43630592,
+          43597824,
+          40157184,
+          40140800,
+          40108032,
+          40124416,
+          40140800,
+          40124416,
+          40697856,
+          40140800,
+          40108032,
+          40124416,
+          40108032,
+          40124416
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-neighbors",
+      "pairs": 20,
+      "fixtureDigest": "dc829536ee4eef70f6f91426f3e9263465d382f8229a9aeedb38226740fd0a32",
+      "resultDigest": "b81585d38d610fb5285cfe7e82e478ff86c4c29c5a99765d74831776b2942ed3",
+      "quads": 294912,
+      "milliseconds": {
+        "before": 47.708104248158634,
+        "after": 39.84572924673557,
+        "change95": [
+          -0.1677815065891649,
+          -0.16057738603420368
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          46.96241673082113,
+          46.955166617408395,
+          47.138124937191606,
+          47.39754181355238,
+          47.82920842990279,
+          47.71087504923344,
+          47.0852917060256,
+          49.596958328038454,
+          47.74362500756979,
+          47.71108343265951,
+          47.93566674925387,
+          47.06616676412523,
+          47.57674993015826,
+          47.89795842953026,
+          47.33958328142762,
+          47.70533344708383,
+          48.65470831282437,
+          47.9334166739136,
+          47.6256248075515,
+          48.4893333632499
+        ],
+        "processMediansAfter": [
+          39.56383327022195,
+          39.43270840682089,
+          39.5412917714566,
+          39.71950011327863,
+          40.28408322483301,
+          39.7080834954977,
+          39.70475005917251,
+          41.811083210632205,
+          40.0631248485297,
+          40.022625122219324,
+          40.21125007420778,
+          39.657416520640254,
+          39.936999790370464,
+          39.71583326347172,
+          39.650750113651156,
+          40.0239999871701,
+          39.99454155564308,
+          39.7944999858737,
+          40.72275012731552,
+          39.896958507597446
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 47.71000000000001,
+        "after": 39.82749999999999,
+        "change95": [
+          -0.16802896942929813,
+          -0.16053715534633506
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          46.97,
+          46.95999999999998,
+          47.11700000000002,
+          47.373999999999995,
+          47.83499999999998,
+          47.716999999999985,
+          47.081999999999994,
+          49.60500000000002,
+          47.748999999999995,
+          47.70599999999999,
+          47.94100000000003,
+          47.071999999999974,
+          47.584,
+          47.903999999999996,
+          47.337999999999994,
+          47.71400000000003,
+          48.668000000000006,
+          47.93800000000002,
+          47.629999999999995,
+          48.49600000000001
+        ],
+        "processMediansAfter": [
+          39.56899999999999,
+          39.43900000000001,
+          39.54900000000001,
+          39.72400000000002,
+          40.29000000000002,
+          39.715,
+          39.711,
+          41.81700000000001,
+          40.072,
+          40.029000000000025,
+          40.184999999999974,
+          39.66299999999998,
+          39.94499999999999,
+          39.72399999999999,
+          39.64699999999999,
+          40.03199999999998,
+          40.00199999999998,
+          39.747,
+          40.72400000000002,
+          39.90799999999999
+        ]
+      },
+      "peakRSS": {
+        "before": 41328640.0,
+        "after": 41369600.0,
+        "change95": [
+          0.0003963535473643365,
+          0.0011895321173671647
+        ],
+        "zeroRegressionGate": "regression",
+        "processMediansBefore": [
+          41336832,
+          41304064,
+          41320448,
+          41943040,
+          41353216,
+          41320448,
+          41320448,
+          41336832,
+          41304064,
+          41320448,
+          41320448,
+          41336832,
+          41320448,
+          41336832,
+          41385984,
+          41353216,
+          41353216,
+          41320448,
+          44810240,
+          41287680
+        ],
+        "processMediansAfter": [
+          41353216,
+          41353216,
+          41385984,
+          41353216,
+          41369600,
+          41353216,
+          41369600,
+          41369600,
+          41369600,
+          41369600,
+          41369600,
+          41320448,
+          41369600,
+          41353216,
+          41385984,
+          41385984,
+          41385984,
+          41336832,
+          41910272,
+          41385984
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-partial",
+      "pairs": 20,
+      "fixtureDigest": "0c85beb5c45743a9fad8d5b099a5a383540dc343aef34091643ddb1809b9cb16",
+      "resultDigest": "608db7dd47507e3e5774e06196bb951d08505c210378c388fa85c79c3f484953",
+      "quads": 294912,
+      "milliseconds": {
+        "before": 47.885395819321275,
+        "after": 36.01706260815263,
+        "change95": [
+          -0.249763990137585,
+          -0.2448927911810841
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          47.337374882772565,
+          47.43670835159719,
+          47.81408351846039,
+          47.429499914869666,
+          48.3513749204576,
+          47.74312488734722,
+          47.93962510302663,
+          50.67812488414347,
+          47.96162503771484,
+          47.62295843102038,
+          47.72058315575123,
+          47.42062510922551,
+          47.66799998469651,
+          47.872791765257716,
+          48.17870841361582,
+          47.89799987338483,
+          48.01220842637122,
+          48.01345826126635,
+          48.02837502211332,
+          48.09462511911988
+        ],
+        "processMediansAfter": [
+          35.62316671013832,
+          35.683250054717064,
+          35.96079163253307,
+          35.951375029981136,
+          36.01641673594713,
+          36.16812499240041,
+          35.72362521663308,
+          36.76149994134903,
+          36.0273749101907,
+          36.06950002722442,
+          35.933583276346326,
+          35.9050000552088,
+          35.80141672864556,
+          35.946124931797385,
+          36.017708480358124,
+          36.673916736617684,
+          36.22279153205454,
+          37.17950009740889,
+          36.03633330203593,
+          36.418375093489885
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 47.89050000000001,
+        "after": 36.01849999999999,
+        "change95": [
+          -0.24973455749172446,
+          -0.24482809009874107
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          47.33200000000002,
+          47.44300000000001,
+          47.821,
+          47.418000000000006,
+          48.358000000000004,
+          47.751000000000005,
+          47.94500000000002,
+          50.462999999999994,
+          47.958,
+          47.628000000000014,
+          47.71100000000001,
+          47.42699999999999,
+          47.67400000000001,
+          47.878000000000014,
+          48.18600000000001,
+          47.903000000000006,
+          48.019000000000005,
+          48.01799999999997,
+          48.033,
+          48.10000000000002
+        ],
+        "processMediansAfter": [
+          35.631,
+          35.678,
+          35.96600000000001,
+          35.95800000000003,
+          36.02199999999999,
+          36.17500000000001,
+          35.729,
+          36.757999999999996,
+          36.033,
+          36.073999999999984,
+          35.93300000000001,
+          35.91,
+          35.81,
+          35.95400000000001,
+          36.014999999999986,
+          36.679,
+          36.227000000000004,
+          37.16300000000001,
+          36.042,
+          36.42500000000001
+        ]
+      },
+      "peakRSS": {
+        "before": 43646976.0,
+        "after": 43548672.0,
+        "change95": [
+          -0.0022522522522522292,
+          -0.0015015015015015232
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          43646976,
+          43630592,
+          43597824,
+          43646976,
+          43646976,
+          43646976,
+          43646976,
+          43614208,
+          43614208,
+          43646976,
+          43646976,
+          43646976,
+          43614208,
+          43614208,
+          43646976,
+          47841280,
+          43630592,
+          47824896,
+          43646976,
+          43646976
+        ],
+        "processMediansAfter": [
+          43548672,
+          43565056,
+          43548672,
+          43581440,
+          43565056,
+          43548672,
+          43532288,
+          43548672,
+          43581440,
+          43548672,
+          43548672,
+          43581440,
+          43597824,
+          43548672,
+          43548672,
+          43581440,
+          43548672,
+          44122112,
+          43548672,
+          47136768
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-solid",
+      "pairs": 20,
+      "fixtureDigest": "db08470c793b5f9aa54f7403b52d168a2dfb131fbd731f4c9d3044ce0be8c271",
+      "resultDigest": "dacb8bcd2859f45a391d5981590af053f414075c5842524891a9a990622c0d02",
+      "quads": 512,
+      "milliseconds": {
+        "before": 1.2412709183990955,
+        "after": 0.6131667178124189,
+        "change95": [
+          -0.5154521686042808,
+          -0.49706463256956024
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          1.2359584216028452,
+          1.2395833618938923,
+          1.201666658744216,
+          1.250291708856821,
+          1.2604999355971813,
+          1.2367083691060543,
+          1.3118749484419823,
+          1.3060416094958782,
+          1.220416510477662,
+          1.213208306580782,
+          1.2300414964556694,
+          1.2429584749042988,
+          1.20449997484684,
+          1.2156667653471231,
+          1.2481249868869781,
+          1.2534165289252996,
+          1.2339584063738585,
+          1.2545001227408648,
+          1.2812083587050438,
+          1.347958343103528
+        ],
+        "processMediansAfter": [
+          0.6229584105312824,
+          0.6009165663272142,
+          0.6043333560228348,
+          0.628291629254818,
+          0.6256250198930502,
+          0.5968750920146704,
+          0.6593333091586828,
+          0.7032083813101053,
+          0.6157499738037586,
+          0.6021666340529919,
+          0.635750126093626,
+          0.6105834618210793,
+          0.6262084934860468,
+          0.6053750403225422,
+          0.6061249878257513,
+          0.6031666416674852,
+          0.6192501168698072,
+          0.6065831985324621,
+          0.6165835075080395,
+          0.6060001906007528
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 1.2445000000000022,
+        "after": 0.6185000000000009,
+        "change95": [
+          -0.5127388535031862,
+          -0.4945188794153469
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          1.2420000000000044,
+          1.2409999999999997,
+          1.2059999999999995,
+          1.2540000000000013,
+          1.2650000000000006,
+          1.2409999999999997,
+          1.3160000000000025,
+          1.3120000000000047,
+          1.2270000000000003,
+          1.2179999999999964,
+          1.2360000000000007,
+          1.2469999999999999,
+          1.2090000000000032,
+          1.2199999999999989,
+          1.2560000000000002,
+          1.2590000000000003,
+          1.2390000000000008,
+          1.259999999999998,
+          1.2880000000000003,
+          1.3539999999999992
+        ],
+        "processMediansAfter": [
+          0.6290000000000013,
+          0.6050000000000004,
+          0.6099999999999994,
+          0.6329999999999991,
+          0.6310000000000002,
+          0.6020000000000003,
+          0.6639999999999944,
+          0.7119999999999997,
+          0.6230000000000011,
+          0.6080000000000005,
+          0.6379999999999981,
+          0.615000000000002,
+          0.6310000000000002,
+          0.6099999999999994,
+          0.6119999999999983,
+          0.6099999999999994,
+          0.6239999999999988,
+          0.6140000000000008,
+          0.6219999999999999,
+          0.6099999999999994
+        ]
+      },
+      "peakRSS": {
+        "before": 10608640.0,
+        "after": 10502144.0,
+        "change95": [
+          -0.013867488443759624,
+          -0.0061823802163832875
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          10600448,
+          10584064,
+          10600448,
+          10633216,
+          10633216,
+          10633216,
+          10649600,
+          10584064,
+          10633216,
+          10584064,
+          10633216,
+          10584064,
+          10633216,
+          10600448,
+          10616832,
+          10633216,
+          10600448,
+          10584064,
+          10600448,
+          10715136
+        ],
+        "processMediansAfter": [
+          10485760,
+          10534912,
+          10485760,
+          10502144,
+          10485760,
+          10485760,
+          10502144,
+          10502144,
+          10534912,
+          10502144,
+          10485760,
+          10534912,
+          10485760,
+          10534912,
+          10485760,
+          10534912,
+          10485760,
+          10534912,
+          10485760,
+          10534912
+        ]
+      }
+    },
+    {
+      "scenario": "mesh-preview",
+      "pairs": 20,
+      "fixtureDigest": "eb8a538df6962508399bb89adfdff23690449bdca28260abbcced58c355a2117",
+      "resultDigest": "53fe5ee3b439ae835b4b70967e5cedff97eb4f8a8305450f32e844672ee43f1b",
+      "quads": 6,
+      "milliseconds": {
+        "before": 0.2794934844132513,
+        "after": 0.056312499509658664,
+        "change95": [
+          -0.8043758771867623,
+          -0.7955883987620104
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          0.28422656760085374,
+          0.28068489336874336,
+          0.2776067703962326,
+          0.27324739494360983,
+          0.2923802094301209,
+          0.2723046927712858,
+          0.30141667230054736,
+          0.2978619741043076,
+          0.28177864442113787,
+          0.2783020754577592,
+          0.27721353399101645,
+          0.27768748987000436,
+          0.26898959185928106,
+          0.27335416234564036,
+          0.2922578132711351,
+          0.2973984373966232,
+          0.2771979197859764,
+          0.28145313262939453,
+          0.27410937764216214,
+          0.3027239581570029
+        ],
+        "processMediansAfter": [
+          0.055601572967134416,
+          0.056007804232649505,
+          0.054372387239709496,
+          0.056166667491197586,
+          0.054291667765937746,
+          0.05668228550348431,
+          0.05975000385660678,
+          0.05910678009968251,
+          0.05823177343700081,
+          0.05551823414862156,
+          0.05490625335369259,
+          0.05472915654536337,
+          0.05645833152811974,
+          0.05666406650561839,
+          0.05775000317953527,
+          0.05557551048696041,
+          0.05666406650561839,
+          0.05766666436102241,
+          0.05486459122039378,
+          0.05841667007189244
+        ]
+      },
+      "cpuMilliseconds": {
+        "before": 0.2796875,
+        "after": 0.056499999999999995,
+        "change95": [
+          -0.8032732864674867,
+          -0.7945945945945947
+        ],
+        "zeroRegressionGate": "passed",
+        "processMediansBefore": [
+          0.2845,
+          0.28074999999999983,
+          0.27793749999999995,
+          0.2735000000000001,
+          0.29275000000000007,
+          0.2725624999999998,
+          0.30174999999999996,
+          0.298125,
+          0.2819999999999998,
+          0.2786250000000001,
+          0.2775000000000001,
+          0.27812499999999996,
+          0.26937500000000014,
+          0.27356249999999993,
+          0.2925000000000002,
+          0.29781250000000004,
+          0.2775000000000001,
+          0.2818124999999998,
+          0.2743749999999998,
+          0.3031250000000001
+        ],
+        "processMediansAfter": [
+          0.05600000000000005,
+          0.05631249999999999,
+          0.054625000000000035,
+          0.05637499999999995,
+          0.054624999999999924,
+          0.056937499999999974,
+          0.060125000000000095,
+          0.05943750000000003,
+          0.05856250000000007,
+          0.055749999999999966,
+          0.05525000000000002,
+          0.055062500000000014,
+          0.056625000000000036,
+          0.057062500000000016,
+          0.05806250000000002,
+          0.05593749999999997,
+          0.05712499999999998,
+          0.05818749999999995,
+          0.05506249999999996,
+          0.05887500000000001
+        ]
+      },
+      "peakRSS": {
+        "before": 8986624.0,
+        "after": 9011200.0,
+        "change95": [
+          0.0,
+          0.0036496350364962904
+        ],
+        "zeroRegressionGate": "inconclusive",
+        "processMediansBefore": [
+          9011200,
+          8994816,
+          8978432,
+          9011200,
+          8978432,
+          9027584,
+          9011200,
+          8978432,
+          8978432,
+          9011200,
+          8962048,
+          9011200,
+          8978432,
+          9011200,
+          8978432,
+          8978432,
+          9011200,
+          9011200,
+          8978432,
+          8978432
+        ],
+        "processMediansAfter": [
+          9043968,
+          8994816,
+          9011200,
+          9011200,
+          9011200,
+          9011200,
+          9043968,
+          9011200,
+          9011200,
+          9043968,
+          9011200,
+          9011200,
+          9011200,
+          8994816,
+          9011200,
+          9011200,
+          9043968,
+          9011200,
+          9011200,
+          9158656
+        ]
+      }
+    }
+  ],
+  "whole_mesh_gate": {
+    "status": "regression",
+    "relativeTolerance": 0,
+    "absoluteAllowanceMilliseconds": 0,
+    "criteria": "95% bootstrap upper bound <= 0 for wall, CPU and peak RSS; isolated halo is descriptive mechanism evidence",
+    "scenarios": 10,
+    "processes": 400,
+    "benefitThreshold": "at least 10% lower whole mesh-one latency for 24 sections"
+  },
+  "notes": [
+    "The original source files used by the baseline are preserved, with the exact driver and candidate source variants.",
+    "candidate-1 was rejected after point lookup regressed; candidate-2 calibration retained; candidate-3 restored original direct-path/index/early-invalid guard.",
+    "baseline-premature-build.json is an excluded link that preceded package completion; the baseline binary was relinked after completion.",
+    "The independent 20-pair complete-mesh comparison reuses the driver from decision 0104, alternates order, verifies all fixture/result digests, and requires nominal thermal state.",
+    "Whole-mesh wall time, CPU and peak RSS use the existing performance.interval bootstrap with zero allowance.",
+    "World A and user sources are untouched; no GUI or downloads.",
+    "Nominal thermal state was checked in every comparison process; the pre-existing user application was not controlled or restarted. Other coordinated builds/tests were finished before the comparison."
+  ],
+  "map_cache_verification": {
+    "commit": "c5bed9dc",
+    "source_sha256": "3f2549d805a00840bcb60b5cf2df847d9e601184f0ee5b3882662145dcd66ba4",
+    "verification": [
+      {
+        "command": "test IsometricImageCacheTests/testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame IsometricImageCacheTests/testUncoveredImageEdgesKeepTheTerrainBackground --configuration Debug",
+        "pid": 21308,
+        "directory": "<PROJECT>/build/dev/runs/20261025T095912.275609Z-a98c98",
+        "status": "failed",
+        "reason": null,
+        "source_sha256": "2b25725732ce74b3a371fc46611090ab7a1cf2f19d2e44a94fd1f0fea0463bab",
+        "sources_unchanged": true,
+        "seconds": 17.487,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261025T095912.275609Z-a98c98/debug.xcresult",
+              "-only-testing:StructuraTests/IsometricImageCacheTests/testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame",
+              "-only-testing:StructuraTests/IsometricImageCacheTests/testUncoveredImageEdgesKeepTheTerrainBackground",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261025T095912.275609Z-a98c98/tests.log",
+            "pid": 21317,
+            "seconds": 17.189,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 0,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"2\") is not equal to (\"1\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "IsometricImageCacheTests/testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsometricImageCacheTests/testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame",
+                  "testName": "testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"[0, 0, 0, 255]\") is not equal to (\"[239, 227, 199, 255]\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "IsometricImageCacheTests/testUncoveredImageEdgesKeepTheTerrainBackground()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsometricImageCacheTests/testUncoveredImageEdgesKeepTheTerrainBackground",
+                  "testName": "testUncoveredImageEdgesKeepTheTerrainBackground()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "check --quick",
+        "pid": 26885,
+        "directory": "<PROJECT>/build/dev/runs/20261025T102636.044382Z-24feb1",
+        "status": "passed",
+        "reason": null,
+        "source_sha256": "3f2549d805a00840bcb60b5cf2df847d9e601184f0ee5b3882662145dcd66ba4",
+        "sources_unchanged": true,
+        "seconds": 7.924,
+        "steps": [
+          {
+            "name": "architecture",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/check-architecture.py"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102636.044382Z-24feb1/architecture.log",
+            "pid": 26895,
+            "seconds": 4.17,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "module-map",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/agent-map.py",
+              "--check"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102636.044382Z-24feb1/module-map.log",
+            "pid": 26898,
+            "seconds": 0.103,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "tool-tests",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "<PROJECT>/tools",
+              "-p",
+              "test_*.py"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102636.044382Z-24feb1/tool-tests.log",
+            "pid": 26899,
+            "seconds": 3.386,
+            "exit_code": 0,
+            "tests": null
+          }
+        ]
+      },
+      {
+        "command": "test IsometricImageLayoutTests WorldLightingStabilityTests ModelInspectionTests EntityPreviewTests IsometricImageCacheTests MapIsometricTests MapNavigationTests CurrentInteractionTests InteractionCorrectionsTests EntityPlacementWorkflowTests LightingRegressionTests MetalResourceRegressionTests --configuration Debug",
+        "pid": 27331,
+        "directory": "<PROJECT>/build/dev/runs/20261025T102701.398848Z-22d191",
+        "status": "passed",
+        "reason": null,
+        "source_sha256": "3f2549d805a00840bcb60b5cf2df847d9e601184f0ee5b3882662145dcd66ba4",
+        "sources_unchanged": true,
+        "seconds": 80.814,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "MapsCoreTests\\.IsometricImageLayoutTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102701.398848Z-22d191/package-tests.log",
+            "pid": 27356,
+            "seconds": 35.18,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261025T102701.398848Z-22d191/debug.xcresult",
+              "-only-testing:StructuraTests/CurrentInteractionTests",
+              "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+              "-only-testing:StructuraTests/EntityPreviewTests",
+              "-only-testing:StructuraTests/InteractionCorrectionsTests",
+              "-only-testing:StructuraTests/IsometricImageCacheTests",
+              "-only-testing:StructuraTests/LightingRegressionTests",
+              "-only-testing:StructuraTests/MapIsometricTests",
+              "-only-testing:StructuraTests/MapNavigationTests",
+              "-only-testing:StructuraTests/MetalResourceRegressionTests",
+              "-only-testing:StructuraTests/ModelInspectionTests",
+              "-only-testing:StructuraTests/WorldLightingStabilityTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102701.398848Z-22d191/tests.log",
+            "pid": 28273,
+            "seconds": 45.208,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 78,
+              "passedTests": 78,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "command": "test IsometricImageLayoutTests WorldLightingStabilityTests ModelInspectionTests EntityPreviewTests IsometricImageCacheTests MapIsometricTests MapNavigationTests CurrentInteractionTests InteractionCorrectionsTests EntityPlacementWorkflowTests LightingRegressionTests MetalResourceRegressionTests --configuration Release",
+        "pid": 28618,
+        "directory": "<PROJECT>/build/dev/runs/20261025T102837.990777Z-d46bd3",
+        "status": "passed",
+        "reason": null,
+        "source_sha256": "3f2549d805a00840bcb60b5cf2df847d9e601184f0ee5b3882662145dcd66ba4",
+        "sources_unchanged": true,
+        "seconds": 320.062,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "MapsCoreTests\\.IsometricImageLayoutTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102837.990777Z-d46bd3/package-tests.log",
+            "pid": 28626,
+            "seconds": 67.45,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261025T102837.990777Z-d46bd3/release.xcresult",
+              "-only-testing:StructuraTests/CurrentInteractionTests",
+              "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+              "-only-testing:StructuraTests/EntityPreviewTests",
+              "-only-testing:StructuraTests/InteractionCorrectionsTests",
+              "-only-testing:StructuraTests/IsometricImageCacheTests",
+              "-only-testing:StructuraTests/LightingRegressionTests",
+              "-only-testing:StructuraTests/MapIsometricTests",
+              "-only-testing:StructuraTests/MapNavigationTests",
+              "-only-testing:StructuraTests/MetalResourceRegressionTests",
+              "-only-testing:StructuraTests/ModelInspectionTests",
+              "-only-testing:StructuraTests/WorldLightingStabilityTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261025T102837.990777Z-d46bd3/tests.log",
+            "pid": 28729,
+            "seconds": 252.316,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 78,
+              "passedTests": 78,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "reproduced_before_fix": {
+      "round_trip_terrain_frames": 2,
+      "expected_terrain_frames": 1,
+      "uncovered_pixel": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "expected_background": [
+        239,
+        227,
+        199,
+        255
+      ]
+    },
+    "scope": [
+      "Exact cached view reuse for round-trip navigation.",
+      "Cancelled queued refresh and rejected stale image/error after closing.",
+      "One editor sky color shared by terrain, models and map background.",
+      "Strict XCTest summary parsing with singular/plural skipped counts."
+    ],
+    "limits": [
+      "Offscreen fixtures; no live FPS measurement on the user world.",
+      "The unaccepted lighting-halo experiment is excluded.",
+      "The running application has not been restarted."
+    ],
+    "application": "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app",
+    "release_build": {
+      "command": "release",
+      "pid": 29349,
+      "directory": "<PROJECT>/build/dev/runs/20261025T103530.145059Z-9d7730",
+      "status": "passed",
+      "source_sha256": "3f2549d805a00840bcb60b5cf2df847d9e601184f0ee5b3882662145dcd66ba4",
+      "sources_unchanged": true,
+      "seconds": 209.112,
+      "steps": [
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T103530.145059Z-9d7730/release.log",
+          "pid": 29357,
+          "seconds": 208.913,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  },
+  "final_verification": [
+    {
+      "command": "test WorldModel Meshing SavedLightingDataTests DocumentLightingCacheTests ModelInspectionTests EntityPreviewTests LightingRegressionTests WorldLightingStabilityTests --configuration Debug",
+      "status": "passed",
+      "pid": 31511,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests|StreamingTests\\.DocumentLightingCacheTests|WorldFilesTests\\.SavedLightingDataTests|WorldModelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T104458.517558Z-7a11a1/package-tests.log",
+          "pid": 31522,
+          "seconds": 42.951,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 85,
+            "passedTests": 84,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261025T104458.517558Z-7a11a1/debug.xcresult",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T104458.517558Z-7a11a1/tests.log",
+          "pid": 32546,
+          "seconds": 31.661,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261025T104458.517558Z",
+      "source_sha256": "1579e7b1b6162ff5e790f25cfaff55d25d4f8c51bf8e9d776fd86d8e3f5858a6",
+      "directory": "<PROJECT>/build/dev/runs/20261025T104458.517558Z-7a11a1",
+      "head": "c5bed9dcd72d608705fc539d2a0e506ed8c780a6",
+      "git_status": " M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/WorldModel/Sources/SavedLight.swift\n M docs/decisions/0019-optimization-complexity.md\n M docs/decisions/README.md\n?? Modules/Engine/Meshing/Tests/TerrainLightingLookupTests.swift\n?? docs/decisions/0199-resolved-saved-light-sampling.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+      "sources_unchanged": true,
+      "seconds": 74.875,
+      "exit_code": 0
+    },
+    {
+      "command": "test WorldModel Meshing SavedLightingDataTests DocumentLightingCacheTests ModelInspectionTests EntityPreviewTests LightingRegressionTests WorldLightingStabilityTests --configuration Release",
+      "status": "passed",
+      "pid": 33282,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests|StreamingTests\\.DocumentLightingCacheTests|WorldFilesTests\\.SavedLightingDataTests|WorldModelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T104658.081610Z-feace6/package-tests.log",
+          "pid": 33290,
+          "seconds": 104.548,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 85,
+            "passedTests": 84,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261025T104658.081610Z-feace6/release.xcresult",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T104658.081610Z-feace6/tests.log",
+          "pid": 33934,
+          "seconds": 266.275,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261025T104658.081610Z",
+      "source_sha256": "1579e7b1b6162ff5e790f25cfaff55d25d4f8c51bf8e9d776fd86d8e3f5858a6",
+      "directory": "<PROJECT>/build/dev/runs/20261025T104658.081610Z-feace6",
+      "head": "c5bed9dcd72d608705fc539d2a0e506ed8c780a6",
+      "git_status": " M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/WorldModel/Sources/SavedLight.swift\n M docs/decisions/0019-optimization-complexity.md\n M docs/decisions/0104-saved-light-halo-candidate.md\n M docs/decisions/README.md\n M docs/research/structura-frame-pacing-review-2026-10-25.md\n?? Modules/Engine/Meshing/Tests/TerrainLightingLookupTests.swift\n?? docs/decisions/0199-resolved-saved-light-sampling.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n",
+      "sources_unchanged": true,
+      "seconds": 371.124,
+      "exit_code": 0
+    },
+    {
+      "command": "release",
+      "status": "passed",
+      "pid": 35239,
+      "steps": [
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T105403.107561Z-2cef92/release.log",
+          "pid": 35249,
+          "seconds": 210.971,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261025T105403.107561Z",
+      "source_sha256": "1579e7b1b6162ff5e790f25cfaff55d25d4f8c51bf8e9d776fd86d8e3f5858a6",
+      "directory": "<PROJECT>/build/dev/runs/20261025T105403.107561Z-2cef92",
+      "head": "c5bed9dcd72d608705fc539d2a0e506ed8c780a6",
+      "git_status": " M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/WorldModel/Sources/SavedLight.swift\n M docs/decisions/0019-optimization-complexity.md\n M docs/decisions/0104-saved-light-halo-candidate.md\n M docs/decisions/README.md\n M docs/dev.md\n M docs/research/structura-frame-pacing-review-2026-10-25.md\n M measurements/README.md\n?? Modules/Engine/Meshing/Tests/TerrainLightingLookupTests.swift\n?? docs/decisions/0199-resolved-saved-light-sampling.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? measurements/terrain-lighting-2026-10-25-raw.zip\n?? measurements/terrain-lighting-2026-10-25.json\n",
+      "sources_unchanged": true,
+      "seconds": 211.124,
+      "exit_code": 0
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 36664,
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T105909.798795Z-f48c8b/architecture.log",
+          "pid": 36678,
+          "seconds": 4.137,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T105909.798795Z-f48c8b/module-map.log",
+          "pid": 36700,
+          "seconds": 0.078,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261025T105909.798795Z-f48c8b/tool-tests.log",
+          "pid": 36704,
+          "seconds": 3.082,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261025T105909.798795Z",
+      "source_sha256": "1579e7b1b6162ff5e790f25cfaff55d25d4f8c51bf8e9d776fd86d8e3f5858a6",
+      "directory": "<PROJECT>/build/dev/runs/20261025T105909.798795Z-f48c8b",
+      "head": "c5bed9dcd72d608705fc539d2a0e506ed8c780a6",
+      "git_status": " M Modules/Engine/Meshing/Sources/TerrainLighting.swift\n M Modules/Engine/WorldModel/Sources/SavedLight.swift\n M docs/decisions/0019-optimization-complexity.md\n M docs/decisions/0104-saved-light-halo-candidate.md\n M docs/decisions/README.md\n M docs/dev.md\n M docs/research/structura-frame-pacing-review-2026-10-25.md\n M measurements/README.md\n?? Modules/Engine/Meshing/Tests/TerrainLightingLookupTests.swift\n?? docs/decisions/0199-resolved-saved-light-sampling.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? measurements/terrain-lighting-2026-10-25-raw.zip\n?? measurements/terrain-lighting-2026-10-25.json\n",
+      "sources_unchanged": true,
+      "seconds": 7.448,
+      "exit_code": 0
+    }
+  ],
+  "production_source_sha256": "1579e7b1b6162ff5e790f25cfaff55d25d4f8c51bf8e9d776fd86d8e3f5858a6",
+  "production_file_sha256": {
+    "Modules/Engine/Meshing/Sources/TerrainLighting.swift": "50d8ada653e705b9a274192228d6c3c3d267faa622e64db0d7715d35d1d63ea7",
+    "Modules/Engine/WorldModel/Sources/SavedLight.swift": "5b3cf074e5d5ce9cfc112a95be248f0dd01d90715ed181c8bcef9167206be6da",
+    "Modules/Engine/Meshing/Tests/TerrainLightingLookupTests.swift": "65d35ed027cfe7fef2554b929e0ddd95f2b4be75415b2ee35b8dc985e053ba3e"
+  }
+}

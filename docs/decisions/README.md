@@ -205,3 +205,4 @@
 | 0196 | [Порядок прозрачности и достоверные метрики кадра](0196-metal-correctness-and-frame-diagnostics.md) | — |
 | 0197 | [Явный Save, отклик камеры и завершённость карты](0197-explicit-save-and-camera-response.md) | — |
 | 0198 | [Изометрическая навигация готовым изображением](0198-isometric-image-navigation.md) | — |
+| 0199 | [Источники сохранённого света выбираются на участок секции](0199-resolved-saved-light-sampling.md) | — |

@@ -18,13 +18,28 @@ package enum TerrainLighting {
     package static func halo(column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn], section: Int) -> [UInt16] {
         guard column.light != nil || neighbors.values.contains(where: { $0.light != nil }) else { return [] }
         var values = [UInt16](repeating: 0, count: SectionHalo.cells)
-        for y in (-SectionHalo.border)...ChunkLayout.side {
-            for z in (-SectionHalo.border)...ChunkLayout.side {
-                for x in (-SectionHalo.border)...ChunkLayout.side {
-                    let address = column.address.offset(x < 0 ? -1 : x > ChunkLayout.localMask ? 1 : 0, z < 0 ? -1 : z > ChunkLayout.localMask ? 1 : 0)
-                    let source = address == column.address ? column : neighbors[address]
-                    if let value = source?.savedLight(x: x, y: section * ChunkLayout.side + y, z: z) {
-                        values[x + SectionHalo.border + (z + SectionHalo.border) * SectionHalo.side + (y + SectionHalo.border) * SectionHalo.layer] = UInt16(value) | 256
+        for dz in -1...1 {
+            let lowZ = dz < 0 ? -SectionHalo.border : dz == 0 ? 0 : ChunkLayout.side
+            let highZ = dz < 0 ? 0 : dz == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+            for dx in -1...1 {
+                let address = column.address.offset(dx,dz)
+                guard let source = address == column.address ? column : neighbors[address] else { continue }
+                let lowX = dx < 0 ? -SectionHalo.border : dx == 0 ? 0 : ChunkLayout.side
+                let highX = dx < 0 ? 0 : dx == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+                for dy in -1...1 {
+                    guard let light = source.savedLight(in: section+dy) else { continue }
+                    let lowY = dy < 0 ? -SectionHalo.border : dy == 0 ? 0 : ChunkLayout.side
+                    let highY = dy < 0 ? 0 : dy == 0 ? ChunkLayout.side : ChunkLayout.side+SectionHalo.border
+                    for y in lowY..<highY {
+                        let layer = (y & ChunkLayout.localMask)*ChunkLayout.layer
+                        let target = (y+SectionHalo.border)*SectionHalo.layer
+                        for z in lowZ..<highZ {
+                            let row = layer+(z & ChunkLayout.localMask)*ChunkLayout.side
+                            let start = target+(z+SectionHalo.border)*SectionHalo.side+SectionHalo.border
+                            for x in lowX..<highX {
+                                values[start+x] = UInt16(light.sample(row+(x & ChunkLayout.localMask)))|256
+                            }
+                        }
                     }
                 }
             }
