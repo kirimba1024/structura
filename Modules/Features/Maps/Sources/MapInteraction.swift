@@ -9,7 +9,7 @@ package enum MapScrollMotion: Sendable {
 package enum MapInteraction {
     package static func scroll(_ delta: SIMD2<Double>,precise: Bool,zoom: Bool) -> MapScrollMotion? {
         guard delta.x.isFinite,delta.y.isFinite,delta != .zero else { return nil }
-        if precise,!zoom { return .pan(SIMD2(delta.x,-delta.y)) }
+        if precise,!zoom { return .pan(delta) }
         guard delta.y != 0 else { return nil }
         let exponent = min(2,max(-2,delta.y*(precise ? 0.01 : 0.12)))
         return .zoom(exp(exponent))

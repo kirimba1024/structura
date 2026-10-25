@@ -2,6 +2,34 @@ import Diagnostics
 import XCTest
 
 final class RuntimeMetricsTests: XCTestCase {
+    func testLateFrameRequestsAreVisibleWithoutBlamingFastCPUOrGPUWork() throws {
+        var metrics = RuntimeMetrics()
+        var frame = RuntimeFrame(at: 10,context: context("World"))
+        frame[.terrain] = 1; frame.gpu = 7; frame.requestInterval = 480; frame.deadlineLateness = 2
+        frame.cameraForward = SIMD3(0,0,-1)
+        metrics.record(frame)
+        let profile = try XCTUnwrap(metrics.profiles(at: 10).first)
+        XCTAssertEqual(profile.cpuP95,1); XCTAssertEqual(profile.gpuP95,7)
+        XCTAssertEqual(profile.requestMax,480); XCTAssertEqual(profile.deadlineMisses,1)
+        XCTAssertEqual(profile.cameraForward,[0,0,-1])
+        XCTAssertEqual(metrics.recentHitches(at: 10).first?.frame?.requestInterval,480)
+    }
+    func testIntentionalPauseStartsANewSegmentWithoutHidingARealHitch() throws {
+        var metrics = RuntimeMetrics()
+        let context = context("World"),first = UUID(),resumed = UUID()
+        for (time,id) in [(10.0,first),(10.01,first),(140.0,resumed),(140.02,resumed),(140.10,resumed)] {
+            var frame = RuntimeFrame(at: time,context: context)
+            frame.presentationID = id
+            metrics.record(frame)
+            metrics.presented(at: time,context: context,presentationID: id)
+        }
+        let hitches = metrics.recentHitches(at: 140.1)
+        XCTAssertEqual(hitches.count,1)
+        XCTAssertEqual(try XCTUnwrap(hitches.first?.presentationGap),80,accuracy: 0.001)
+        let profile = try XCTUnwrap(metrics.profiles(at: 140.1).first)
+        XCTAssertEqual(try XCTUnwrap(profile.fps),20,accuracy: 0.001)
+    }
+
     func testAFlightHitchSurvivesTheFiveSecondWindowWithoutMixingIsolateAndWorld() throws {
         var metrics = RuntimeMetrics()
         var world = context("World"),isolate = world

@@ -31,7 +31,7 @@ import XCTest
             let before = maps.region(projection)
             maps.scroll(motion,size: CGSize(width: 250,height: 250),projection: projection,anchor: SIMD2(repeating: 0.5))
             let after = maps.region(projection)
-            XCTAssertEqual(after.center,before.panned(SIMD2(0.1,0.2)))
+            XCTAssertEqual(after.center,before.panned(SIMD2(0.1,-0.2)))
             XCTAssertEqual(after.center[projection.depthAxis],before.center[projection.depthAxis])
             XCTAssertEqual(after.span,before.span)
         }

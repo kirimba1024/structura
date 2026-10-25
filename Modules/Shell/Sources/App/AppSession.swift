@@ -3,7 +3,6 @@ import Foundation
 import Observation
 
 @Observable @MainActor final class AppSession {
-    var automaticallySavesEdits = false
     let options: LaunchOptions
     let preferences: WorkspacePreferences
     let issues: IssueLog

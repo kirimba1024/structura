@@ -29,6 +29,7 @@ struct WorkspaceOverlays: View {
                     Spacer(minLength: 0)
                     WorkspaceMaps(session: session,height: geometry.size.height)
                 }.opacity(session.sidePanelsShown ? 1 : 0)
+                    .hoverHintsEnabled(session.sidePanelsShown && !session.maps.shown)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)

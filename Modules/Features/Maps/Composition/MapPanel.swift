@@ -122,7 +122,7 @@ struct MapWorkspace: View {
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
                 IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
                     title: mode.title,
-                    detail: mode == .surface ? "Show the top surface of the terrain." : mode == .slice ? "Show exactly one block layer. Choose its plane and coordinate below." : mode == .projection ? "Show the first visible block surface from the chosen plane. Change its coordinate to cut into the terrain." : "Show an angled 3D map. Hover to identify an object; click to select it.",
+                    detail: mode == .surface ? "Show the top surface of the terrain." : mode == .slice ? "Show exactly one block layer. Choose its plane and coordinate below." : mode == .projection ? "Show the first visible block surface from the chosen plane. Change its coordinate to cut into the terrain." : "Show an angled map. Drag to pan, zoom and double-click terrain to teleport.",
                     selected: session.maps.mode == mode) { session.maps.chooseMode(mode) }
             }
         }.fixedSize()

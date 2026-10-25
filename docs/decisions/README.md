@@ -201,3 +201,7 @@
 | 0192 | [Непосредственные соседи мешера](0192-immediate-meshing-neighbors.md) | — |
 | 0193 | [Индексированное сопоставление записей сущностей](0193-indexed-entity-records.md) | — |
 | 0194 | [самостоятельное завершение редактора](0194-self-contained-editor-finishing.md) | — |
+| 0195 | [Изометрическая карта для навигации](0195-navigation-only-isometric-map.md) | — |
+| 0196 | [Порядок прозрачности и достоверные метрики кадра](0196-metal-correctness-and-frame-diagnostics.md) | — |
+| 0197 | [Явный Save, отклик камеры и завершённость карты](0197-explicit-save-and-camera-response.md) | — |
+| 0198 | [Изометрическая навигация готовым изображением](0198-isometric-image-navigation.md) | — |

@@ -24,7 +24,7 @@ package struct RendererReport: Sendable {
         var report = metrics.report()
         report["recent_frames"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(runtime))
         report["recent_hitches"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(hitches))
-        report["hitch_scope"] = "up to 32 worst seconds in the last 120 s; CPU/GPU >= 16.67 ms or presentation gap >= 25 ms; times use system uptime"
+        report["hitch_scope"] = "up to 32 worst seconds in the last 120 s; CPU/GPU >= 16.67 ms or presentation/request gap >= 25 ms; times use system uptime"
         report["recent_window_seconds"] = RuntimeMetrics.window
         report["cpu_stages_unit"] = "milliseconds; elapsed on submitting thread; queue is wait time"
         report["gpu_scope"] = "whole command buffer; per-stage GPU attribution requires a Metal capture"

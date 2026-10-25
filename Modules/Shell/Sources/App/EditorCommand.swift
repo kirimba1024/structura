@@ -48,7 +48,7 @@ enum EditorCommand: CaseIterable, Hashable {
         switch self {
         case .undo: "Undo · ⌘Z\nReverse the last accepted edit in this document. A completed gesture is one history step."
         case .redo: "Redo · ⇧⌘Z\nRestore the last edit you undid. Creating a new edit starts a new history branch."
-        case .apply: "Apply and save · Return\nAccept and save this preview as one undoable edit. New structures stay in memory until their first Save."
+        case .apply: "Apply · Return\nAccept this preview as one undoable edit. Save writes accepted changes to the document."
         case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
         case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
         case .delete: "Delete selection\nRemove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents."
@@ -68,7 +68,7 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func title(in session: DocumentSession) -> String {
         if self == .save,case .player = session.saveOwner { return "Save player" }
-        if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply and save" }
+        if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply" }
         return title(in: session.editing)
     }
 
@@ -96,7 +96,7 @@ enum EditorCommand: CaseIterable, Hashable {
             return "Save player · ⌘S\nValidate and save this player's fields, inventory and position."
         }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
-            return "Apply and save\nAccept this preview as one undoable edit and save it. New structures stay in memory until their first Save."
+            return "Apply\nAccept this data change as one undoable edit. Save writes accepted changes to the document."
         }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."

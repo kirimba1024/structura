@@ -50,6 +50,7 @@ package struct FrameContext: Equatable,Codable,Sendable {
 package struct RuntimeFrame: Codable,Sendable {
     package var at: Double
     package let context: FrameContext
+    package var presentationID: UUID?
     package var stages = SIMD16<Double>(repeating: 0)
     package var gpu: Double?
     package var encodingCPU: Double?
@@ -61,6 +62,9 @@ package struct RuntimeFrame: Codable,Sendable {
     package var missingLightColumns = 0
     package var effectEmitters = 0
     package var camera = SIMD3<Double>.zero
+    package var cameraForward = SIMD3<Float>.zero
+    package var requestInterval: Double?
+    package var deadlineLateness: Double?
     package init(at: Double,context: FrameContext) { self.at = at; self.context = context }
     package subscript(_ stage: FrameStage) -> Double {
         get { stages[stage.index] }
@@ -73,7 +77,7 @@ package struct FrameHitch: Codable,Sendable {
     package let context: FrameContext
     package let presentationGap: Double?
     package let frame: RuntimeFrame?
-    fileprivate var cost: Double { max(presentationGap ?? 0,frame.map { $0.stages.max() } ?? 0,frame?.gpu ?? 0) }
+    fileprivate var cost: Double { max(presentationGap ?? 0,frame.map { $0.stages.max() } ?? 0,frame?.gpu ?? 0,frame?.requestInterval ?? 0) }
 }
 
 package struct RuntimeProfile: Codable,Sendable {
@@ -84,6 +88,9 @@ package struct RuntimeProfile: Codable,Sendable {
     package let gpuP95: Double?
     package let cpuP95: Double?
     package let encodingCPUP95: Double?
+    package let requestP95: Double?
+    package let requestMax: Double?
+    package let deadlineMisses: Int
     package let stages: [String: Double]
     package let visibleColumns: Int
     package let drawCalls: Int
@@ -93,6 +100,7 @@ package struct RuntimeProfile: Codable,Sendable {
     package let missingLightColumns: Int
     package let effectEmitters: Int
     package let camera: [Double]
+    package let cameraForward: [Float]
     package let missedRequests: Int
     package let busyGPU: Int
     package let seconds: Double
@@ -107,6 +115,7 @@ package struct RuntimeMetrics: Sendable {
     private var presentationIndex = 0
     private var segment = 0
     private var lastContext: FrameContext?
+    private var lastPresentationID: UUID?
     private var lastPresentation = 0.0
     private var hitches: [FrameHitch] = []
     package private(set) var missedRequests = 0
@@ -123,24 +132,28 @@ package struct RuntimeMetrics: Sendable {
     package mutating func record(_ value: RuntimeFrame) {
         var frame = value
         if let gpu = frame.gpu,!gpu.isFinite || gpu < 0 { frame.gpu = nil }
+        if let interval = frame.requestInterval,!interval.isFinite || interval < 0 { frame.requestInterval = nil }
+        if let lateness = frame.deadlineLateness,!lateness.isFinite || lateness < 0 { frame.deadlineLateness = nil }
         guard frame.at.isFinite,frame.at > 0 else { return }
         if frames.count < Self.capacity { frames.append(frame) }
         else { frames[frameIndex] = frame }
         frameIndex = (frameIndex+1)%Self.capacity
         let cpu = frame.stages.sum()-frame[.queue]
-        if cpu >= 16.67 || frame[.queue] >= 16.67 || (frame.gpu ?? 0) >= 16.67 {
+        if cpu >= 16.67 || frame[.queue] >= 16.67 || (frame.gpu ?? 0) >= 16.67 || (frame.requestInterval ?? 0) >= 25 {
             keep(FrameHitch(at: frame.at,context: frame.context,presentationGap: nil,frame: frame))
         }
     }
 
-    package mutating func presented(at time: Double,context: FrameContext) {
+    package mutating func presented(at time: Double,context: FrameContext,presentationID: UUID? = nil) {
         guard time.isFinite,time > lastPresentation else { return }
-        if lastContext == context,lastPresentation > 0,time-lastPresentation >= 0.025 {
-            let latest = frames.filter { $0.context == context && $0.at <= time && $0.at >= time-0.5 }.max { $0.at < $1.at }
+        let continuous = lastContext == context && lastPresentationID == presentationID
+        if continuous,lastPresentation > 0,time-lastPresentation >= 0.025 {
+            let latest = frames.filter { $0.context == context && $0.presentationID == presentationID && $0.at <= time && $0.at >= time-0.5 }.max { $0.at < $1.at }
             keep(FrameHitch(at: time,context: context,presentationGap: (time-lastPresentation)*1000,frame: latest))
         }
         lastPresentation = time
-        if context != lastContext { segment += 1; lastContext = context }
+        if !continuous { segment += 1 }
+        lastContext = context; lastPresentationID = presentationID
         let sample = (time,context,segment)
         if presentations.count < Self.capacity { presentations.append(sample) }
         else { presentations[presentationIndex] = sample }
@@ -175,8 +188,11 @@ package struct RuntimeMetrics: Sendable {
                 frameP95: Self.p95(intervals),gpuP95: Self.p95(samples.compactMap(\.gpu)),
                 cpuP95: Self.p95(samples.map { frame in FrameStage.allCases.filter { $0 != .queue }.reduce(0) { $0+frame[$1] } }),
                 encodingCPUP95: Self.p95(samples.compactMap(\.encodingCPU)),
+                requestP95: Self.p95(samples.compactMap(\.requestInterval)),requestMax: samples.compactMap(\.requestInterval).max(),
+                deadlineMisses: samples.filter { ($0.deadlineLateness ?? 0) > 0 }.count,
                 stages: stages,visibleColumns: latest.visibleColumns,drawCalls: latest.drawCalls,quads: latest.quads,cloudCells: latest.cloudCells,
-                weatherColumns: latest.weatherColumns,missingLightColumns: latest.missingLightColumns,effectEmitters: latest.effectEmitters,camera: [latest.camera.x,latest.camera.y,latest.camera.z],missedRequests: missedRequests,busyGPU: busyGPU,
+                weatherColumns: latest.weatherColumns,missingLightColumns: latest.missingLightColumns,effectEmitters: latest.effectEmitters,camera: [latest.camera.x,latest.camera.y,latest.camera.z],
+                cameraForward: [latest.cameraForward.x,latest.cameraForward.y,latest.cameraForward.z],missedRequests: missedRequests,busyGPU: busyGPU,
                 seconds: min(Self.window,max(0,time-(samples.map(\.at).min() ?? time))))
         }
     }

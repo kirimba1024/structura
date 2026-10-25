@@ -14,6 +14,27 @@ import simd
 @testable import Shell
 
 @MainActor final class MapIsometricTests: XCTestCase {
+    func testUnchangedMapDoesNotRequestAnotherDrawButNavigationAndTerrainStillRefresh() {
+        let view = IsometricRedrawProbe(),region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        view.update(renderer: nil,region: region,entityKeys: nil,grid: false,revision: 0,progress: 0)
+        view.requests = 0
+        for _ in 0..<240 { view.update(renderer: nil,region: region,entityKeys: nil,grid: false,revision: 0,progress: 0) }
+        XCTAssertEqual(view.requests,0)
+        let zoomed = region.zoomed(by: 2,at: SIMD2(0.5,0.5))
+        view.update(renderer: nil,region: zoomed,entityKeys: nil,grid: false,revision: 0,progress: 0)
+        XCTAssertEqual(view.requests,1)
+        view.update(renderer: nil,region: zoomed,entityKeys: nil,grid: true,revision: 0,progress: 0)
+        XCTAssertEqual(view.requests,2)
+        view.update(renderer: nil,region: zoomed,entityKeys: [],grid: true,revision: 0,progress: 0)
+        XCTAssertEqual(view.requests,3)
+        view.update(renderer: nil,region: zoomed,entityKeys: [],grid: true,revision: 0,progress: 1)
+        XCTAssertEqual(view.requests,4)
+        view.update(renderer: nil,region: zoomed,entityKeys: [],grid: true,revision: 1,progress: 1)
+        XCTAssertEqual(view.requests,5)
+        view.mtkView(view,drawableSizeWillChange: CGSize(width: 640,height: 480))
+        XCTAssertEqual(view.requests,6)
+    }
+
     func testSurfaceGridStaysOnTheWorldWhenTheEyeMovesAlongTheViewRay() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
@@ -83,7 +104,9 @@ import simd
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
-        let frame = DrawableFrame(texture: texture,camera: IsometricMetalView.camera(region))
+        let view = IsometricMetalView()
+        view.region = region
+        let frame = try XCTUnwrap(view.sceneFrame(texture: texture))
         let rendered = expectation(description: "Isometric terrain rendered")
         await renderer.draw(frame) { _,error in XCTAssertNil(error); rendered.fulfill() }
         await fulfillment(of: [rendered],timeout: 5)
@@ -92,6 +115,14 @@ import simd
         let centerOffset = (160+120*320)*4
         let center = Array(pixels[centerOffset..<centerOffset+4])
         XCTAssertNotEqual(center,Array(pixels[0..<4]))
+        var reference = DrawableFrame(texture: texture,camera: IsometricMetalView.camera(region))
+        reference.view.animatedTextures = false
+        await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
+            Task { await renderer.draw(reference) { _,error in XCTAssertNil(error); done.resume() } }
+        }
+        var expected = [UInt8](repeating: 0,count: pixels.count)
+        texture.getBytes(&expected,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)
+        XCTAssertEqual(pixels,expected)
         if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             var rgba = pixels
             for offset in stride(from: 0,to: pixels.count,by: 4) {
@@ -102,4 +133,9 @@ import simd
         }
         await renderer.finish()
     }
+}
+
+@MainActor private final class IsometricRedrawProbe: IsometricMetalView {
+    var requests = 0
+    override func setNeedsDisplay(_ invalidRect: NSRect) { requests += 1; super.setNeedsDisplay(invalidRect) }
 }

@@ -9,16 +9,19 @@ package struct MapMetalLayer: NSViewRepresentable {
     package let frame: MapFrame
     package let region: MapViewRegion
     package let publish: @MainActor (MapFrame) -> Void
+    package let reportIssue: @MainActor (String) -> Void
 
-    package func makeNSView(context: Context) -> MapMetalView { MapMetalView() }
+    package func makeNSView(context: Context) -> MapMetalView { MapMetalView(reportIssue: reportIssue) }
 
     package func updateNSView(_ view: MapMetalView,context: Context) {
+        view.reportIssue = reportIssue
         view.update(frame,region: region,publish: publish)
     }
-    package init(frame: MapFrame, region: MapViewRegion, publish: @escaping @MainActor (MapFrame) -> Void) {
+    package init(frame: MapFrame, region: MapViewRegion, reportIssue: @escaping @MainActor (String) -> Void = { _ in }, publish: @escaping @MainActor (MapFrame) -> Void) {
         self.frame = frame
         self.region = region
         self.publish = publish
+        self.reportIssue = reportIssue
     }
 }
 
@@ -32,21 +35,30 @@ package class MapMetalView: MTKView,MTKViewDelegate {
     private var frameData: MapFrame?
     private var region: MapViewRegion?
     private var publish: @MainActor (MapFrame) -> Void = { _ in }
+    package var reportIssue: @MainActor (String) -> Void
+    private var lastFailure: String?
 
-    package init(preparePipeline: @escaping @Sendable (any MTLDevice) throws -> MapMetalRenderer.Pipeline = MapMetalRenderer.preparePipeline) {
+    package init(reportIssue: @escaping @MainActor (String) -> Void = { _ in },preparePipeline: @escaping @Sendable (any MTLDevice) throws -> MapMetalRenderer.Pipeline = MapMetalRenderer.preparePipeline) {
         let device = MTLCreateSystemDefaultDevice()
+        self.reportIssue = reportIssue
         super.init(frame: .zero,device: device)
         colorPixelFormat = .bgra8Unorm_srgb
         let color = NSColor(Appearance.highlight).usingColorSpace(.sRGB)!
         clearColor = MTLClearColorMake(color.redComponent,color.greenComponent,color.blueComponent,1)
         isPaused = true; enableSetNeedsDisplay = true; delegate = self
-        guard let device else { return }
+        guard let device else { fail("Map graphics are unavailable"); return }
         let compute = compute
         graphicsSetup = Task { [weak self] in
-            guard let pipeline = try? await compute.run({ try preparePipeline(device) }),let self else { return }
-            self.mapRenderer = try? MapMetalRenderer(device: device,pipeline: pipeline)
-            if let frame = self.latestFrame,let region = self.region {
-                self.update(frame,region: region,publish: self.publish)
+            do {
+                let pipeline = try await compute.run({ try preparePipeline(device) })
+                guard let self else { return }
+                self.mapRenderer = try MapMetalRenderer(device: device,pipeline: pipeline)
+                if let frame = self.latestFrame,let region = self.region {
+                    self.update(frame,region: region,publish: self.publish)
+                }
+            } catch is CancellationError {
+            } catch {
+                self?.fail("Unable to prepare map graphics: "+error.localizedDescription)
             }
         }
     }
@@ -70,13 +82,19 @@ package class MapMetalView: MTKView,MTKViewDelegate {
                     return (state,update)
                 }
                 guard preparation.accepts(ticket),let self else { return }
-                try mapRenderer.prepare(result.1,state: result.0)
+                let renderID = frame.renderID
+                try mapRenderer.prepare(result.1,state: result.0) { [weak self] error in
+                    Task { @MainActor [weak self] in self?.fail(error,renderID: renderID) }
+                }
                 self.frameData = frame
+                self.lastFailure = nil
                 self.publish(frame)
                 self.setNeedsDisplay(self.bounds)
+            } catch is CancellationError {
             } catch {
                 guard preparation.accepts(ticket) else { return }
                 self?.requestedID = nil
+                self?.fail("Unable to prepare the map image: "+error.localizedDescription)
             }
         }
     }
@@ -90,9 +108,23 @@ package class MapMetalView: MTKView,MTKViewDelegate {
 
     package func draw(in view: MTKView) {
         guard let frameData,let region,let mapRenderer,
-              let drawable = currentDrawable,let descriptor = currentRenderPassDescriptor,
-              let command = mapRenderer.queue.makeCommandBuffer() else { return }
-        mapRenderer.encode(frame: frameData,region: region,size: drawableSize,descriptor: descriptor,command: command)
+              let drawable = currentDrawable,let descriptor = currentRenderPassDescriptor else { return }
+        guard let command = mapRenderer.queue.makeCommandBuffer(),
+              mapRenderer.encode(frame: frameData,region: region,size: drawableSize,descriptor: descriptor,command: command) else {
+            fail("Unable to encode the map image"); return
+        }
+        let renderID = frameData.renderID
+        command.addCompletedHandler { [weak self] completed in
+            guard let error = completed.error?.localizedDescription else { return }
+            Task { @MainActor [weak self] in self?.fail("Unable to display the map: "+error,renderID: renderID) }
+        }
         command.present(drawable); command.commit()
+    }
+
+    private func fail(_ message: String,renderID: UUID? = nil) {
+        if let renderID,requestedID != renderID && frameData?.renderID != renderID { return }
+        guard lastFailure != message else { return }
+        lastFailure = message
+        reportIssue(message)
     }
 }

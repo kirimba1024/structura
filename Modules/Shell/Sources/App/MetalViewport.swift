@@ -53,6 +53,7 @@ private struct SceneBackdropState: Equatable {
     private var displayLink: CAMetalDisplayLink?
     private var lastFrame = 0.0
     private var backdropState: SceneBackdropState?
+    private var presentationID: UUID?
     private let submitting = DispatchSemaphore(value: 1)
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
@@ -162,6 +163,7 @@ private struct SceneBackdropState: Equatable {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        presentationID = nil; lastFrame = 0
         displayLink?.invalidate(); displayLink = nil
         guard let window else { return }
         session.focusScene = { [weak self] in
@@ -228,7 +230,7 @@ private struct SceneBackdropState: Equatable {
         let inputEnd = CACurrentMediaTime()
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
         let tickEnd = CACurrentMediaTime()
-        guard !session.maps.shown else { return }
+        guard !session.maps.shown else { presentationID = nil; return }
         guard let renderer = session.renderer else { return }
         guard submitting.wait(timeout: .now()) == .success else { Task { await renderer.missedFrameRequest() }; return }
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
@@ -245,6 +247,8 @@ private struct SceneBackdropState: Equatable {
         }
         guard var submission = presentationFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera) else { submitting.signal(); return }
         submission.requestedAt = CACurrentMediaTime()
+        submission.requestInterval = delta > 0 ? delta*1000 : nil
+        submission.displayDeadline = update.targetTimestamp
         submission.viewportStages = SIMD4((inputEnd-time)*1000,(tickEnd-inputEnd)*1000,(gizmoEnd-tickEnd)*1000,(hoverEnd-gizmoEnd)*1000)
         let submitting = submitting
         submission.encoded = { _ = submitting.signal() }
@@ -252,7 +256,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func presentationFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame? {
-        guard !session.closing,!session.maps.shown,let editing = session.editing else { backdropState = nil; return nil }
+        guard !session.closing,!session.maps.shown,let editing = session.editing else { backdropState = nil; presentationID = nil; return nil }
         if session.showsScene { backdropState = nil }
         else {
             let planes = session.clipPlanes
@@ -261,10 +265,13 @@ private struct SceneBackdropState: Equatable {
                 player: session.scenePlayer.revision,camera: session.cameraPresentation,pixels: SIMD2(texture.width,texture.height),
                 options: session.sceneViewOptions,environment: session.sceneEnvironment,clip: planes.0,clip2: planes.1,
                 panels: session.scenePanelWidth,bounds: session.showsBounds,terrain: session.progress)
-            guard state != backdropState else { return nil }
+            guard state != backdropState else { presentationID = nil; return nil }
             backdropState = state
         }
-        return sceneFrame(texture: texture,drawable: drawable,camera: camera)
+        if presentationID == nil { presentationID = UUID() }
+        var frame = sceneFrame(texture: texture,drawable: drawable,camera: camera)
+        frame.presentationID = presentationID
+        return frame
     }
 
     func updateGizmo(camera: CameraSnapshot) {
@@ -312,6 +319,7 @@ private struct SceneBackdropState: Equatable {
         frame.dimensionID = session.sceneDimension
         frame.isolation = session.editing?.isolationMask?.extent ?? session.editing?.isolation
         frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
+        frame.presentationIsPrimary = session.showsScene
         frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
         frame.isolatedTerrain = session.editing?.isolatedTerrain
         frame.biome = session.environment.biome(at: camera.position)
@@ -554,13 +562,11 @@ private struct SceneBackdropState: Equatable {
         selectionPress = nil
         return trackpad || gizmoCancelled || bounds || look || body
     }
-    override func rightMouseUp(with event: NSEvent) { session.input.rightButtonHeld = false; updateInput() }
+    override func rightMouseUp(with event: NSEvent) { session.flushCameraTurn(); session.input.rightButtonHeld = false; updateInput() }
     override func mouseMoved(with event: NSEvent) {
         guard session.input.active else { return }
         if aiming,captured,pointerMotion.accept(event.timestamp,dx: event.deltaX,dy: event.deltaY) {
-            if session.canOrbitScene,!session.input.prefersLook {
-                session.orbitStructure(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime())
-            } else { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
+            session.queueCameraTurn(dx: event.deltaX,dy: event.deltaY,time: event.timestamp)
         }
         if session.input.canSelect,session.editorMode == .paint || session.canManipulateScene,let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }

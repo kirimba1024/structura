@@ -11,16 +11,30 @@ import Synchronization
 @testable import Shell
 
 final class MapTextureUpdateTests: XCTestCase {
+    @MainActor func testPipelineFailureIsReportedWithoutPublishingAnImage() async {
+        var errors: [String] = []
+        let view = MapMetalView(reportIssue: { errors.append($0) }) { _ in
+            throw WorldError.invalid("Fixture pipeline failure")
+        }
+        let frame = frame(width: 16,height: 16)
+        var published = false
+        view.update(frame,region: frame.region) { _ in published = true }
+        await view.waitUntilIdle()
+        XCTAssertFalse(published)
+        XCTAssertEqual(errors.count,1)
+        XCTAssertTrue(errors.first?.contains("Fixture pipeline failure") == true)
+    }
+
     @MainActor func testGraphicsPreparationLeavesTheMainActorFreeAndPublishesTheLatestFrame() async {
         let gate = DispatchSemaphore(value: 0)
         let entered = expectation(description: "Graphics preparation started")
         let onMain = Mutex(false)
-        let view = MapMetalView { device in
+        let view = MapMetalView(preparePipeline: { device in
             onMain.withLock { $0 = Thread.isMainThread }
             entered.fulfill()
             gate.wait()
             return try MapMetalRenderer.preparePipeline(device: device)
-        }
+        })
         defer { gate.signal() }
         let first = frame(width: 32,height: 16),latest = frame(width: 19,height: 21)
         var published: [UUID] = []
@@ -35,16 +49,20 @@ final class MapTextureUpdateTests: XCTestCase {
     }
 
     @MainActor func testViewCanRetryTheSameFrameAfterPreparationFails() async {
-        let view = MapMetalView()
+        var errors: [String] = []
+        let view = MapMetalView(reportIssue: { errors.append($0) })
         let valid = frame(width: 16,height: 16)
         var malformed = valid; malformed.pixels = Data()
         var published: [UUID] = []
         view.update(malformed,region: malformed.region) { published.append($0.renderID) }
         await view.waitUntilIdle()
         XCTAssertTrue(published.isEmpty)
+        XCTAssertEqual(errors.count,1)
+        XCTAssertTrue(errors.first?.contains("Map image dimensions do not match its data") == true)
         view.update(valid,region: valid.region) { published.append($0.renderID) }
         await view.waitUntilIdle()
         XCTAssertEqual(published,[valid.renderID])
+        XCTAssertEqual(errors.count,1)
     }
 
     @MainActor func testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground() async {

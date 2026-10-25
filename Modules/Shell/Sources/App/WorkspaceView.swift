@@ -23,8 +23,10 @@ struct WorkspaceView: View {
         VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
-                    if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
-                    else { WorkspaceOverlays(session: session,editing: editing) }
+                    Group {
+                        if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
+                        else { WorkspaceOverlays(session: session,editing: editing) }
+                    }.hoverHintsEnabled(!session.maps.shown)
                     switch session.destination {
                     case .scene: EmptyView()
                     case .map: MapWorkspace(session: session)

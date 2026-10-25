@@ -163,8 +163,12 @@ struct IssuesButton: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: 2) { Image(systemName: "exclamationmark.triangle"); if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(Appearance.note) } }
-        }.disabled(log.issues.isEmpty).frame(width: 48)
+            HStack(spacing: 3) {
+                Image(systemName: log.issues.isEmpty ? "exclamationmark.triangle" : "exclamationmark.triangle.fill").font(.system(size: 16,weight: .medium))
+                if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(.system(size: 12,weight: .bold,design: .monospaced)) }
+            }.foregroundStyle(log.issues.isEmpty ? Color.white.opacity(0.65) : Color(red: 1,green: 0.24,blue: 0.18))
+                .shadow(color: .black.opacity(0.8),radius: 1,y: 1).frame(width: 48,height: Appearance.controlHeight).contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(log.issues.isEmpty)
             .hoverHint("Issues · \(log.issues.count)\nRead or copy recent problems, including their affected files and locations.").accessibilityLabel("Issues, \(log.issues.count)")
     }
 }

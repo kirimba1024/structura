@@ -146,7 +146,7 @@ import simd
         await fixture.session.shutdown()
     }
 
-    func testIsometricFrameShowsTheSelectedShapeAndAdditionPreview() async throws {
+    func testIsometricNavigationOmitsEditorOverlaysAndPreservesTheAdditionPreview() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -161,27 +161,21 @@ import simd
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let device = try XCTUnwrap(fixture.session.device)
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        view.entityShapes = [try XCTUnwrap(editing.sceneEntityShape)]
-        view.selection = editing.overlay
         let frame = try XCTUnwrap(view.sceneFrame(texture: texture))
-        XCTAssertEqual(frame.auras.count,1)
-        XCTAssertTrue(frame.auras[0].selected)
-        let renderer = try XCTUnwrap(fixture.session.renderer)
-        var plainFrame = frame
-        plainFrame.auras = []
-        let plain = await pixels(plainFrame,renderer: renderer)
-        let selected = await pixels(frame,renderer: renderer)
-        XCTAssertGreaterThan(zip(plain,selected).filter { $0 != $1 }.count,20)
+        XCTAssertTrue(frame.auras.isEmpty)
+        XCTAssertNil(frame.selection)
+        XCTAssertNil(frame.preview)
+        XCTAssertNil(frame.hover)
+        XCTAssertEqual(editing.selectedEntity,source)
         editing.createEntity(EntityCreation(kind: .item,identifier: "minecraft:diamond",count: 7),at: SIMD3(3.25,1.25,2.5))
         await settle(editing)
-        view.preview = editing.presentedPreview?.render
-        view.entityShapes = [try XCTUnwrap(editing.sceneEntityShape)]
-        view.selection = editing.overlay
+        let pending = try XCTUnwrap(editing.presentedPreview)
         let preview = try XCTUnwrap(view.sceneFrame(texture: texture))
-        XCTAssertNotNil(preview.preview)
-        XCTAssertEqual(preview.auras.first?.shape.origin,editing.sceneEntityShape?.origin)
-        let previewOrigin = try XCTUnwrap(preview.auras.first?.shape.origin)
-        XCTAssertNotEqual(previewOrigin,frame.auras[0].shape.origin)
+        XCTAssertNil(preview.preview)
+        XCTAssertNil(preview.selection)
+        XCTAssertTrue(preview.auras.isEmpty)
+        XCTAssertEqual(editing.presentedPreview?.generation,pending.generation)
+        XCTAssertNotNil(editing.preview)
         await fixture.session.shutdown()
     }
 

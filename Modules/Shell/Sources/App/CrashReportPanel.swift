@@ -47,7 +47,7 @@ struct CrashReportPanel: View {
                     }
                 }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.input)
             }
-            PanelNote("Export the selected object or structure before a repair. Preview changes, then Apply and save. A report may refer to an older world state; the listed object is not a proven cause.")
+            PanelNote("Export the selected object or structure before a repair. Preview changes, then Apply and Save world. A report may refer to an older world state; the listed object is not a proven cause.")
         }.padding(12).onDisappear { stop() }
     }
 

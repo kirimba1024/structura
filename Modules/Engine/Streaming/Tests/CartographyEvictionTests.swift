@@ -9,6 +9,37 @@ import WorldModel
 import XCTest
 
 final class CartographyEvictionTests: XCTestCase {
+    @MainActor func testReusedSurfaceRestoresSideMapReadinessAfterLeavingTheLocalRadius() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world,byteLimit: 0)
+        let materials = MaterialLibrary(textures: [],layers: [:]),overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        let address = ColumnAddress(x: 0,z: 0),inputs = try await store.inputs(address)
+        await store.prepareCachedCartography(try XCTUnwrap(inputs))
+        await overview.waitUntilIdle()
+        let before = await overview.statistics()
+        await store.setCartographyCenter(.init(x: 1000,z: 1000))
+        await store.setCartographyCenter(address)
+        let reloaded = try await store.inputs(address)
+        await store.prepareCachedCartography(try XCTUnwrap(reloaded))
+        await overview.waitUntilIdle()
+        let restored = await overview.statistics(),reads = await store.statistics()
+        XCTAssertEqual(restored.source.prepared,before.source.prepared)
+        let fingerprints = await store.cartographyFingerprints([address])
+        XCTAssertNotNil(fingerprints[address])
+        var frames: [MapFrame] = []
+        let map = WorldMap(store: store,materials: materials,localPresentation: true) { frames.append($0) }
+        let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 0,y: 15,z: 15)),projection: .east,mode: .slice,plane: 0)
+        await map.update(geometry: geometry,view: DocumentView(),revision: 1,includeMarkers: false)
+        await map.waitUntilIdle()
+        let frame = try XCTUnwrap(frames.last)
+        XCTAssertTrue(frame.known?.allSatisfy { $0 == 255 } == true)
+        XCTAssertTrue(frame.depths?.contains { $0 >= 0 } == true)
+        let after = await store.statistics()
+        XCTAssertEqual(after.reads,reads.reads)
+        await map.finish(); await overview.stop()
+    }
     @MainActor func testRevisitedRawSourceRestoresSliceAfterItsDecodedCachesWereEvicted() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

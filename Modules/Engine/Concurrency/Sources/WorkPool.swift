@@ -3,6 +3,7 @@ import Synchronization
 
 package final class WorkPool: Sendable {
     package static let inventory = WorkPool(name: "Inventory",count: 1,priority: .interactive)
+    package static let graphics = WorkPool(name: "Graphics setup",count: 1,priority: .interactive)
     private let scheduler: WorkScheduler
     private let client: UUID
     package var outstanding: Int { scheduler.outstanding(client) }

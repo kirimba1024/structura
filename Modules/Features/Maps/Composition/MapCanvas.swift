@@ -39,7 +39,10 @@ struct MapCanvas: View {
                 if session.maps.chunkGrid { drawGrid(region,size: size,context: &context) }
                 drawMarkers(region,size: size,camera: camera,frame: presentedFrame,excluding: exclusions,context: &context)
             }.background {
-                if gpu,let frame { MapMetalLayer(frame: frame,region: region) { gpuFrame = $0 }.allowsHitTesting(false) }
+                if gpu,let frame {
+                    MapMetalLayer(frame: frame,region: region,reportIssue: { session.issues.report($0,code: "map.graphics") }) { gpuFrame = $0 }
+                        .allowsHitTesting(false)
+                }
                 else { Appearance.highlight }
             }.frame(width: size.width,height: size.height).contentShape(Rectangle())
                 .onChange(of: session.maps.shown ? Int(min(1536,max(512,size.width*displayScale))) : 0,initial: true) { _,value in

@@ -1,0 +1,62 @@
+import PixelUI
+import Rendering
+import Meshing
+import WorldModel
+import Observation
+import Synchronization
+import XCTest
+@testable import Shell
+@testable import Rendering
+
+@MainActor final class CameraInteractionTests: XCTestCase {
+    func testMouseBurstPublishesOncePerFrameAndPreservesClampedMotionAndCurrentKeys() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        session.input.active = true
+        session.camera.pitch = 88
+        var expected = session.camera
+        let changes = Mutex(0)
+        withObservationTracking { _ = session.cameraPresentation } onChange: { changes.withLock { $0 += 1 } }
+        for index in 0..<1000 {
+            let dy = index.isMultiple(of: 2) ? 12.0 : -9.0
+            expected.turn(dx: 0.125,dy: dy,time: Double(index))
+            session.queueCameraTurn(dx: 0.125,dy: dy,time: Double(index))
+        }
+        XCTAssertEqual(changes.withLock { $0 },0)
+        session.camera.speed = 256; session.camera.keys = [ViewportKey.w]
+        session.tick(at: 1001,delta: 0,fast: false)
+        XCTAssertEqual(changes.withLock { $0 },1)
+        XCTAssertEqual(session.camera.yaw,expected.yaw)
+        XCTAssertEqual(session.camera.pitch,expected.pitch)
+        XCTAssertEqual(session.camera.keys,[ViewportKey.w]); XCTAssertEqual(session.camera.speed,256)
+        await session.shutdown()
+    }
+
+    func testFocusLossAndExplicitAngleRejectPendingMouseMovement() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        let original = session.cameraPresentation
+        session.queueCameraTurn(dx: 100,dy: 50,time: 1)
+        session.releaseInput(); session.flushCameraTurn()
+        XCTAssertEqual(session.cameraPresentation,original)
+        session.queueCameraTurn(dx: 100,dy: 50,time: 2)
+        session.rotateCamera(to: SIMD2(17.5,-30)); session.flushCameraTurn()
+        XCTAssertEqual(session.camera.yaw,17.5); XCTAssertEqual(session.camera.pitch,-30)
+        let position = session.camera.position
+        CameraValue.yaw.rotate(541,in: session)
+        XCTAssertEqual(session.camera.yaw,-179); XCTAssertEqual(session.camera.pitch,-30)
+        CameraValue.pitch.rotate(150,in: session)
+        XCTAssertEqual(session.camera.pitch,90); XCTAssertEqual(session.camera.yaw,-179)
+        XCTAssertEqual(session.camera.position,position)
+        await session.shutdown()
+    }
+
+    func testTerrainOrderTracksMovementReplacementsAndRemovalsWhileReusingTurns() {
+        var order = TerrainDrawOrder()
+        let columns = [ColumnAddress(x: -1,z: 0),.init(x: 0,z: 0),.init(x: 1,z: 0)]
+        let first = order.ordered(columns,at: SIMD3(7,100,8),revision: 1)
+        XCTAssertEqual(first,[columns[1],columns[0],columns[2]])
+        XCTAssertEqual(order.ordered(columns,at: SIMD3(7,200,8),revision: 1),first)
+        XCTAssertEqual(order.ordered(columns,at: SIMD3(24,100,8),revision: 1),[columns[2],columns[1],columns[0]])
+        XCTAssertEqual(order.ordered([columns[0]],at: SIMD3(24,100,8),revision: 2),[columns[0]])
+        XCTAssertTrue(order.ordered([ColumnAddress](),at: .zero,revision: 3).isEmpty)
+    }
+}

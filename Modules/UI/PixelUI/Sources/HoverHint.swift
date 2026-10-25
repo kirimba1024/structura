@@ -19,7 +19,7 @@ import SwiftUI
     fileprivate func enter(_ entered: HoverHintTarget,at point: NSPoint) {
         guard let host,entered.window === host.window else { return }
         let visible = targets.allObjects.filter { view in
-            view.window === host.window && !view.isHiddenOrHasHiddenAncestor && !view.text.isEmpty && view.visibleRect.contains(view.convert(point,from: nil))
+            view.enabled && view.window === host.window && !view.isHiddenOrHasHiddenAncestor && !view.text.isEmpty && view.visibleRect.contains(view.convert(point,from: nil))
         }
         guard let view = visible.min(by: { a,b in
             if a.priority != b.priority { return a.priority > b.priority }
@@ -39,7 +39,7 @@ import SwiftUI
     }
 
     fileprivate func refresh(_ view: HoverHintTarget) {
-        guard target === view,let host,view.window === host.window else { return }
+        guard view.enabled,target === view,let host,view.window === host.window else { return }
         hint = Hint(text: view.text,rect: view.convert(view.bounds,to: host))
     }
 
@@ -57,14 +57,23 @@ private struct HoverHintKey: EnvironmentKey {
     static let defaultValue: HoverHintPresenter? = nil
 }
 
+private struct HoverHintsEnabledKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
 extension EnvironmentValues {
     fileprivate var hoverHintPresenter: HoverHintPresenter? {
         get { self[HoverHintKey.self] }
         set { self[HoverHintKey.self] = newValue }
     }
+    fileprivate var hoverHintsEnabled: Bool {
+        get { self[HoverHintsEnabledKey.self] }
+        set { self[HoverHintsEnabledKey.self] = newValue }
+    }
 }
 
 @MainActor package final class HoverHintTarget: NSView {
+    package fileprivate(set) var enabled = true
     fileprivate var text = ""
     fileprivate var priority = 0
     fileprivate weak var presenter: HoverHintPresenter?
@@ -78,7 +87,7 @@ extension EnvironmentValues {
         addTrackingArea(area); tracking = area
     }
     fileprivate func updateFallback() {
-        let fallback = presenter?.host.map { $0.window === window } == true ? nil : text
+        let fallback = !enabled || presenter?.host.map { $0.window === window } == true ? nil : text
         if toolTip != fallback { toolTip = fallback }
     }
     package override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateFallback() }
@@ -92,12 +101,14 @@ private struct HoverHintArea: NSViewRepresentable {
     let text: String
     let priority: Int
     @Environment(\.hoverHintPresenter) private var presenter
+    @Environment(\.hoverHintsEnabled) private var enabled
     func makeNSView(context: Context) -> HoverHintTarget { HoverHintTarget() }
     func updateNSView(_ view: HoverHintTarget,context: Context) {
         if view.presenter !== presenter { view.presenter?.unregister(view) }
         view.presenter = presenter
+        view.enabled = enabled
         view.priority = priority
-        presenter?.register(view)
+        if enabled { presenter?.register(view) } else { presenter?.unregister(view) }
         if view.text != text {
             view.text = text
             view.setAccessibilityHelp(text)
@@ -174,6 +185,7 @@ private struct HintPopoverModifier<PopoverContent: View>: ViewModifier {
 }
 
 extension View {
+    package func hoverHintsEnabled(_ enabled: Bool) -> some View { environment(\.hoverHintsEnabled,enabled) }
     package func hoverHint(_ text: String,priority: Int = 0) -> some View { background(HoverHintArea(text: text,priority: priority)).accessibilityHint(text) }
     package func hoverHints() -> some View { modifier(HoverHintScope()) }
     package func hoverHints(using presenter: HoverHintPresenter) -> some View { modifier(HoverHintScope(presenter: presenter)) }

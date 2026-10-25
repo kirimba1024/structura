@@ -24,15 +24,10 @@ extension EditingSession {
         }
     }
 
-    package func saveAutomatically() {
-        guard !isNewStructure,canSaveToSource else { return }
-        fileAction("Saving accepted changes…") { try await self.saveAccepted(acceptedOnly: true) }
-    }
-
-    package func saveAccepted(refreshView: Bool = true,destination: URL? = nil,acceptedOnly: Bool = false) async throws {
-        try validateSave(acceptedOnly: acceptedOnly)
+    package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
+        try validateSave()
         let target = try await firstSaveDestination(destination)
-        try validateSave(acceptedOnly: acceptedOnly)
+        try validateSave()
         operations.beginSave()
         defer { operations.finishSave() }
         let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
@@ -64,9 +59,9 @@ extension EditingSession {
         savedStructure?(source)
     }
 
-    package func validateSave(acceptedOnly: Bool = false) throws {
+    package func validateSave() throws {
         guard canSaveToSource else { throw WorldError.invalid(saveRestriction ?? "World saving is unavailable") }
-        guard acceptedOnly || !objectModel.drafts.isDirty else { throw WorldError.invalid("Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.") }
+        guard !objectModel.drafts.isDirty else { throw WorldError.invalid("Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.") }
         guard !isNewStructure || preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
     }
 

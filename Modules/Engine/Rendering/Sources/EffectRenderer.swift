@@ -41,7 +41,7 @@ final class EffectRenderer: @unchecked Sendable {
         encoder.setDepthStencilState(depth)
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(buffers[slot],offset: 0,index: 0)
-        encoder.setVertexBytes(&time,length: 4,index: 2)
+        encoder.setVertexBytes(&time,length: MemoryLayout<Float>.size,index: 2)
         encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: values.count*Int(RenderEffectParticles))
     }
 }

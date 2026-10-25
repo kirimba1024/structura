@@ -3,6 +3,7 @@ import Voxel
 import Meshing
 import MapsCore
 import Rendering
+import WorldModel
 import AppKit
 import Metal
 import QuartzCore
@@ -21,6 +22,7 @@ import SwiftUI
     private var dragging = false
     private var gestureMonitor: Any?
     private var lastFrame = 0.0
+    private var presentationID: UUID?
     private var failedRevision: Int?
     private var installed = -1
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
@@ -43,6 +45,7 @@ import SwiftUI
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        presentationID = nil; lastFrame = 0
         link?.invalidate(); link = nil
         detachInput()
         guard window != nil else { return }
@@ -75,11 +78,13 @@ import SwiftUI
     func metalDisplayLink(_ link: CAMetalDisplayLink,needsUpdate update: CAMetalDisplayLink.Update) {
         let time = CACurrentMediaTime(),delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
-        if allowsRotation,!dragging,!projections.rotationPaused,projections.mode == .model { orbit.advance(delta) }
+        let rotating = allowsRotation && !dragging && !projections.rotationPaused && projections.mode == .model
+        if rotating { orbit.advance(delta) }
         guard let renderer = session.renderer,!submitting else { return }
         let revision = projections.modelRevision,install = revision != installed
-        guard revision != failedRevision else { return }
+        guard revision != failedRevision else { presentationID = nil; return }
         guard let model = projections.model else {
+            presentationID = nil
             if install { installed = revision; drawn = nil; Task { try? await renderer.setModel(nil,revision: UInt64(revision)) } }
             return
         }
@@ -87,10 +92,20 @@ import SwiftUI
         let motionTime = playback?.time(at: time) ?? time
         let animatesEntity = (playback.map { $0.clip == .idle } ?? (!projections.rotationPaused && session.viewOptions.animatedTextures)) && !model.motions.isEmpty
         let animation = playback.map { ($0.revision & 1023)*1_000_000+Int(motionTime*60) % 1_000_000 } ?? ((model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity) ? Int(time*20) : 0)
-        if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode { return }
+        if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode {
+            let animating = model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity && playback?.paused != true
+                || playback.map { $0.clip == .hurt && !$0.paused } == true
+            if !rotating && !animating { presentationID = nil }
+            return
+        }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: motionTime,hurtProgress: playback?.hurtProgress(at: time))
+        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: motionTime,hurtProgress: playback?.hurtProgress(at: time))
+        if presentationID == nil { presentationID = UUID() }
+        frame.presentationID = presentationID
+        frame.presentationIsPrimary = !session.showsScene
+        frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
+        frame.requestedAt = time
         let nextDrawn = (revision,orbit,size,animation,projections.mode)
         Task {
             defer { submitting = false }
@@ -98,7 +113,14 @@ import SwiftUI
                 if install { try await renderer.setModel(model,revision: UInt64(revision)) }
                 guard session.renderer === renderer,projections.modelRevision == revision else { return }
                 installed = revision; drawn = nextDrawn
-                await renderer.drawModel(frame)
+                await renderer.drawModel(frame,onFailure: { [weak self] message in
+                    Task { @MainActor [weak self] in
+                        guard let self,self.session.renderer === renderer,self.projections.modelRevision == revision else { return }
+                        self.failedRevision = revision; self.drawn = nil
+                        self.projections.modelFailed(WorldError.invalid(message),revision: revision)
+                        self.session.issues.report(message)
+                    }
+                })
             } catch {
                 guard session.renderer === renderer,projections.modelRevision == revision else { return }
                 failedRevision = revision; drawn = nil

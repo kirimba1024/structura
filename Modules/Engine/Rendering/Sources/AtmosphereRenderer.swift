@@ -124,7 +124,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
             return buffer
         }
         lightmaps = try (0..<Int(RenderFrameSlots)).map { _ in
-            guard let buffer = device.makeBuffer(length: 256 * 16, options: .storageModeShared) else {
+            guard let buffer = device.makeBuffer(length: 256 * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared) else {
                 throw WorldError.invalid("Metal lightmap allocation failed")
             }
             return buffer

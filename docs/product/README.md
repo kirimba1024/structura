@@ -13,9 +13,10 @@ Structura редактирует мир Minecraft и самостоятельн�
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
 | Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
 
-Принятые действия и Undo/Redo автоматически записываются в исходный документ; предпросмотр ждёт подтверждения.
+Apply и Apply immediately принимают правки в память; Undo/Redo меняют текущий документ.
+Запись в исходный файл выполняется явным Save world / Save structure.
 Новая виртуальная структура остаётся в памяти до первого Save. Автоматических дисковых бэкапов и восстановления истории нет.
-[Уточнение UI24](../decisions/0189-user-review-and-compact-workspace.md).
+[Уточнение 25 октября](../decisions/0197-explicit-save-and-camera-response.md).
 [Решение](../decisions/0002-session-storage.md). Клиент, паки, вид и недавние миры
 сохраняются как [предпочтения](../decisions/0049-persistent-workspace-preferences.md),
 без автоматического открытия документа.

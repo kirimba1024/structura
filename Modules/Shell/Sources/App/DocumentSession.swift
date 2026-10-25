@@ -93,6 +93,7 @@ struct DocumentOpenFailure {
     var worldDayTime: Int? { sceneEnvironment?.dayTime }
     var coordinates = ""
     var progress = 0.0
+    var mapContentRevision: UInt64 = 0
     var input = ViewportInput()
     var lookMode: Bool { input.looking }
     var cursorMode: Bool { input.cursorMode && showsScene }
@@ -145,6 +146,7 @@ struct DocumentOpenFailure {
             if updated != cameraPresentation { cameraPresentation = updated }
         }
     }
+    @ObservationIgnored private var pendingCameraTurn: (camera: FlightCamera,orbit: Bool)?
     @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
@@ -167,7 +169,6 @@ struct DocumentOpenFailure {
     @ObservationIgnored private var opening: Task<Void,Never>?
     @ObservationIgnored private var retryingOpening: Task<Void,Never>?
     @ObservationIgnored private var retirement: Task<Void,Never>?
-    @ObservationIgnored var automaticSave: Task<Void,Never>?
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
@@ -276,7 +277,6 @@ struct DocumentOpenFailure {
                     },changed: { [weak self] in
                         guard let self,self.documentGeneration == ticket,!self.closing else { return }
                         self.updateMap(force: true)
-                        self.scheduleAutomaticSave()
                     })
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
                 prepared = workspace
@@ -485,6 +485,7 @@ struct DocumentOpenFailure {
     }
 
     func releaseInput() {
+        pendingCameraTurn = nil
         freezePointerInput()
         camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
     }
@@ -498,12 +499,14 @@ struct DocumentOpenFailure {
     }
 
     func startSelecting() {
+        pendingCameraTurn = nil
         camera.keys.removeAll(); camera.inputAt = nil
         input.prefersLook = false; input.rightButtonHeld = false
         focusScene?()
     }
 
     func startLooking() {
+        pendingCameraTurn = nil
         camera.keys.removeAll(); camera.inputAt = nil
         freezePointerInput()
         editing?.selectionModel.pickingCorner = nil
@@ -583,6 +586,7 @@ struct DocumentOpenFailure {
     }
 
     func show(_ update: StreamingStatus) {
+        mapContentRevision &+= 1
         let current = Set(update.issues)
         for issue in current.subtracting(terrainIssues).sorted() {
             if issue == TerrainPacket.missingSavedLightIssue {
@@ -615,7 +619,7 @@ struct DocumentOpenFailure {
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
-
+        if lookMode { flushCameraTurn() } else { pendingCameraTurn = nil }
         if !lookMode { camera.keys.removeAll(); camera.inputAt = nil }
         let moved = lookMode && camera.advance(seconds: delta,time: time,fast: fast)
         if moved { maps.cancelPicking(); updateMap() }
@@ -855,11 +859,31 @@ struct DocumentOpenFailure {
     }
 
     func orbitStructure(dx: Double,dy: Double,time: Double) {
+        flushCameraTurn()
         guard let center = structureViewCenter else { return }
         camera.orbit(around: center,dx: dx,dy: dy,time: time)
     }
 
+    func queueCameraTurn(dx: Double,dy: Double,time: Double) {
+        guard dx.isFinite,dy.isFinite,time.isFinite else { return }
+        var next = pendingCameraTurn?.camera ?? camera
+        let orbit = canOrbitScene && !input.prefersLook
+        if orbit,let center = structureViewCenter { next.orbit(around: center,dx: dx,dy: dy,time: time) }
+        else { next.turn(dx: dx,dy: dy,time: time) }
+        pendingCameraTurn = (next,orbit)
+    }
+
+    func flushCameraTurn() {
+        guard let pending = pendingCameraTurn else { return }
+        pendingCameraTurn = nil
+        var next = camera
+        next.yaw = pending.camera.yaw; next.pitch = pending.camera.pitch; next.inputAt = pending.camera.inputAt
+        if pending.orbit { next.position = pending.camera.position }
+        camera = next
+    }
+
     func zoomStructure(factor: Double,time: Double = ProcessInfo.processInfo.systemUptime) {
+        flushCameraTurn()
         guard let center = structureViewCenter else { return }
         camera.zoom(around: center,factor: factor,time: time)
     }
@@ -930,6 +954,7 @@ struct DocumentOpenFailure {
         if scenePlayer.selected != nil { editing?.projections.update(nil) }
         playerGeometry.cancel(); scenePlayer.reset()
         try? await renderer?.setSceneObjects(nil)
+        mapContentRevision &+= 1
     }
 
     func showPlayer(_ player: PlayerData,coalescing: Bool = false) {
@@ -945,6 +970,7 @@ struct DocumentOpenFailure {
                 try await renderer.setSceneObjects(built)
                 guard playerGeometry.accepts(ticket),!closing else { return }
                 scenePlayer.show(player,entity: entity,shape: shape)
+                mapContentRevision &+= 1
                 if scenePlayer.selected?.id == player.id { editing?.projections.showEntity(entity) }
             } catch {
                 guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
@@ -952,6 +978,7 @@ struct DocumentOpenFailure {
                 guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
                 if scenePlayer.selected != nil { editing?.projections.update(nil) }
                 scenePlayer.reset()
+                mapContentRevision &+= 1
                 issues.report("Cannot show \(player.name): \(error.localizedDescription)")
             }
         }
@@ -1010,6 +1037,7 @@ struct DocumentOpenFailure {
 
     func rotateCamera(to angles: SIMD2<Double>) {
         guard angles.x.isFinite,angles.y.isFinite,(-90...90).contains(angles.y) else { return }
+        pendingCameraTurn = nil
         maps.cancelPicking()
         var updated = camera
         updated.yaw = angles.x; updated.pitch = angles.y
@@ -1018,6 +1046,7 @@ struct DocumentOpenFailure {
     }
 
     func moveCamera(to position: SIMD3<Double>) {
+        pendingCameraTurn = nil
         maps.cancelPicking()
         camera.position = position
         let coordinator = coordinator
@@ -1032,7 +1061,6 @@ struct DocumentOpenFailure {
         if ownsSharedContext { individual.cancel(); catalog.stop() }
         if !isWorkshop { workshop.opening?.cancelOpening() }
         dialogs.cancel()
-        automaticSave?.cancel()
         releaseInput()
         opening?.cancel()
         terrainLoading?.finish(.cancelled)

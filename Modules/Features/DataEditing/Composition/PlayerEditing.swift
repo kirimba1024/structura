@@ -96,10 +96,8 @@ extension DocumentSession {
                 throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo")
             }
             await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: displayed)
-            await saveAcceptedPlayer(player.id,in: editing)
         }
         editing.updateHistoryStatus()
-        await saveAcceptedPlayer(player.id,in: editing)
     }
 
     func updatePlayerDisplay(_ player: PlayerData, previouslyDisplayed: Bool = false) async {

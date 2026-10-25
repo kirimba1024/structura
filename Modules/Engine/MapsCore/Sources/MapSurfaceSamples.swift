@@ -9,9 +9,7 @@ package struct MapSurfaceSamples: Codable,Equatable,Sendable,RandomAccessCollect
     package var startIndex: Int { cells.startIndex }
     package var endIndex: Int { cells.endIndex }
     package subscript(index: Int) -> MapSurfaceSample { palette[Int(cells[index])] }
-    package var byteCount: Int {
-        cells.count*2+palette.reduce(0) { $0+64+$1.biome.utf8.count+$1.states.reduce(0) { $0+64+$1.identifier.utf8.count } }
-    }
+    package let byteCount: Int
 
     package func textureIndices(_ builder: inout MapTextureBuilder) throws -> [UInt16] {
         let indices = try palette.map { sample in
@@ -29,8 +27,7 @@ package struct MapSurfaceSamples: Codable,Equatable,Sendable,RandomAccessCollect
             else { index = UInt16(palette.count); ids[value] = index; palette.append(value) }
             cells.append(index)
         }
-        self.palette = palette
-        self.cells = cells
+        self.init(palette: palette,cells: cells)
     }
 
     package init(from decoder: Decoder) throws {
@@ -48,5 +45,8 @@ package struct MapSurfaceSamples: Codable,Equatable,Sendable,RandomAccessCollect
         self.init(palette: palette,cells: cells)
     }
 
-    private init(palette: [MapSurfaceSample],cells: [UInt16]) { self.palette = palette; self.cells = cells }
+    private init(palette: [MapSurfaceSample],cells: [UInt16]) {
+        self.palette = palette; self.cells = cells
+        byteCount = cells.count*2+palette.reduce(0) { $0+64+$1.biome.utf8.count+$1.states.reduce(0) { $0+64+$1.identifier.utf8.count } }
+    }
 }

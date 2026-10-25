@@ -53,7 +53,6 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        session.application.automaticallySavesEdits = true
         let column = try await editing.document.column(.init(x: 0,z: 0)),cow = try XCTUnwrap(column?.entities.first)
         editing.select(cow); await editing.waitForSelection()
         editing.setApplyImmediately(false)
@@ -63,14 +62,14 @@ import XCTest
         XCTAssertNotNil(editing.preview)
         let before = await editing.document.history(); XCTAssertEqual(before.entries.count,0)
         let accepting = Date()
-        editing.apply(); await editing.waitForAction(); await session.waitForAutomaticSaving()
+        editing.apply(); await editing.waitForAction()
         let acceptedMilliseconds = Date().timeIntervalSince(accepting)*1000
-        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertTrue(editing.statusModel.isDirty)
         let after = await editing.document.history(); XCTAssertEqual(after.entries.count,1)
         XCTAssertNotEqual(editing.selectedEntity?.data["Rotation"],cow.data["Rotation"])
-        editing.undo(); await editing.waitForAction(); await session.waitForAutomaticSaving()
+        editing.undo(); await editing.waitForAction()
         XCTAssertEqual(editing.selectedEntity,cow)
-        let timing = XCTAttachment(string: "LOOK_AT_CAMERA input_ms=\(inputMilliseconds) accept_and_save_ms=\(acceptedMilliseconds)")
+        let timing = XCTAttachment(string: "LOOK_AT_CAMERA input_ms=\(inputMilliseconds) accept_ms=\(acceptedMilliseconds)")
         timing.name = "Look at camera phases"; timing.lifetime = .keepAlways; add(timing)
         await session.shutdown()
     }
@@ -107,28 +106,31 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIsometricPicksExactAnimalAndBlockNameFromPreparedMap() async throws {
+    func testIsometricIgnoresSingleClicksAndTeleportsToTerrainWithoutSelectingTheAnimal() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+        editing.select(cow)
         session.openMap(.top); session.maps.chooseMode(.isometric); await session.maps.waitUntilIdle()
-        let picking = MapIsometricPicking()
-        picking.pick(fixture.ray(2.1),in: session,teleport: false,extending: false)
-        await picking.waitUntilIdle()
-        XCTAssertEqual(editing.selectedEntity?.data["UUID"],.ints([1,2,3,0]))
-        XCTAssertEqual(editing.selectionName,"Cow")
-        picking.pick(BlockRay(origin: SIMD3(5.5,7,5.5),direction: SIMD3(0,-1,0)),in: session,teleport: false,extending: false)
-        await picking.waitUntilIdle()
-        XCTAssertNil(editing.selectedEntity)
-        XCTAssertEqual(editing.selection?.lower,.init(x: 5,y: 1,z: 5))
-        XCTAssertEqual(editing.selectionName,"Chest")
-        let start = ContinuousClock.now
-        for _ in 0..<20 {
-            picking.pick(BlockRay(origin: SIMD3(5.5,7,5.5),direction: SIMD3(0,-1,0)),in: session,teleport: false,extending: false)
-            await picking.waitUntilIdle()
-        }
-        let elapsed = start.duration(to: .now)
-        print("Prepared isometric selection, 20 clicks: \(elapsed)")
+        let navigation = MapIsometricNavigation(),camera = session.camera.position,selection = editing.selection
+        let before = await editing.document.status()
+        let history = await editing.document.history()
+        navigation.click(fixture.ray(2.1),in: session,count: 1)
+        await navigation.waitUntilIdle()
+        XCTAssertEqual(session.camera.position,camera)
+        XCTAssertTrue(session.maps.shown)
+        XCTAssertEqual(editing.selectedEntity,cow)
+        navigation.click(fixture.ray(2.1),in: session,count: 2)
+        await navigation.waitUntilIdle()
+        XCTAssertEqual(session.camera.position,SIMD3(2.5,2,2.5))
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertEqual(editing.selectedEntity,cow)
+        XCTAssertEqual(editing.selection,selection)
+        let after = await editing.document.status()
+        XCTAssertEqual(after.revision,before.revision)
+        let afterHistory = await editing.document.history()
+        XCTAssertEqual(afterHistory.entries.count,history.entries.count)
         await session.shutdown()
     }
 

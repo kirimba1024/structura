@@ -38,7 +38,7 @@ extension EditingSession {
             self.objectModel.inspectedState = result.state; self.objectModel.inspectedObject = result.hasObject
             self.objectModel.inspectedDataVersion = result.version
             self.blockInspection = (p,result.revision)
-            if reload { self.statusModel.message = result.hasObject ? "Edit the fields to update the preview, then Apply and save" : "This block has no block-entity NBT" }
+            if reload { self.statusModel.message = result.hasObject ? "Edit the fields to update the preview, then Apply and Save" : "This block has no block-entity NBT" }
         }
     }
 

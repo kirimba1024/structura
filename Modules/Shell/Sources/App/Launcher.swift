@@ -22,7 +22,6 @@ import SwiftUI
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         PixelUI.registerFonts()
-        session.application.automaticallySavesEdits = true
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
         window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
         session.dialogs.window = window

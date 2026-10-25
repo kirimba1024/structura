@@ -34,3 +34,14 @@ fragment float4 mapFragment(MapVertex v [[stage_in]],constant MapUniforms &u [[b
     }
     return colors.sample(nearest,v.uv,level(max(0.0f,log2(1/u.pixelsPerBlock))));
 }
+
+vertex MapVertex mapImageVertex(uint id [[vertex_id]],constant float4 &rect [[buffer(0)]]) {
+    float2 uv = float2(id & 1,id >> 1);
+    float2 p = rect.xy+uv*rect.zw;
+    return {float4(p.x*2-1,1-p.y*2,0,1),uv};
+}
+
+fragment float4 mapImageFragment(MapVertex v [[stage_in]],texture2d<float> image [[texture(0)]]) {
+    constexpr sampler linear(coord::normalized,address::clamp_to_edge,filter::linear);
+    return image.sample(linear,v.uv);
+}

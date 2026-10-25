@@ -251,17 +251,24 @@ import simd
         }
     }
 
-    func testIsometricHoverIdentifiesAndOutlinesTheBlockWithoutChangingSelection() async throws {
+    func testIsometricCancelledAndLateNavigationPreservesCameraAndSelection() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         session.maps.shown = true; session.maps.chooseMode(.isometric); await session.maps.waitUntilIdle()
-        let selected = editing.selection,picking = MapIsometricPicking()
-        picking.hover(BlockRay(origin: SIMD3(10.5,30,2.5),direction: SIMD3(0,-1,0)),in: session)
-        await picking.waitUntilIdle()
-        XCTAssertEqual(picking.hoverBox,OutlineBox(BlockSelection(.init(x: 10,y: 0,z: 2),.init(x: 10,y: 0,z: 2))))
-        XCTAssertTrue(picking.hoverLabel.contains("Stone")); XCTAssertEqual(editing.selection,selected)
-        picking.clearHover(); XCTAssertNil(picking.hoverBox); XCTAssertTrue(picking.hoverLabel.isEmpty)
+        let selected = editing.selection,camera = session.camera.position,navigation = MapIsometricNavigation()
+        let ray = BlockRay(origin: SIMD3(10.5,30,2.5),direction: SIMD3(0,-1,0))
+        navigation.click(ray,in: session,count: 2)
+        navigation.cancel()
+        await navigation.waitUntilIdle()
+        XCTAssertEqual(session.camera.position,camera)
+        XCTAssertTrue(session.maps.shown)
+        navigation.click(ray,in: session,count: 2)
+        session.maps.chooseMode(.surface)
+        await navigation.waitUntilIdle()
+        XCTAssertEqual(session.camera.position,camera)
+        XCTAssertTrue(session.maps.shown)
+        XCTAssertEqual(editing.selection,selected)
         await session.shutdown()
     }
 }

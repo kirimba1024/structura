@@ -176,6 +176,12 @@ extension WorldStore {
         }
     }
 
+    package func acceptCartographyFingerprint(_ fingerprint: UInt32,at address: ColumnAddress,terrain: Data) {
+        guard let source = cartographySources[address],source.terrain.digest == terrain else { return }
+        if mapMaterials != nil,cartographySources.contains(address) { cartographyKnowledge[address] = fingerprint }
+        cartographySources.acceptFingerprint(fingerprint,at: address,terrain: terrain)
+    }
+
     package func acceptCartographyVolume(_ volume: MapColumnVolume,terrain: Data) {
         if mapMaterials != nil,cartographySources.contains(volume.address) { cartographyKnowledge[volume.address] = volume.fingerprint }
         guard cartographySources.contains(volume.address),let source = cartographySources[volume.address],source.terrain.digest == terrain else { return }

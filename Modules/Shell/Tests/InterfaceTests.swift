@@ -21,6 +21,57 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testCoveredControlsCannotWinHintsOrLeaveAVisibleHintBehind() async throws {
+        let presenter = HoverHintPresenter()
+        func content(covered: Bool) -> some View {
+            ZStack {
+                Color.clear.frame(width: 80,height: 28).hoverHint("Lighting\nAdjust the scene.").hoverHintsEnabled(!covered)
+                if covered { Color.clear.frame(width: 80,height: 28).hoverHint("Center map\nReturn to the camera.") }
+            }.frame(width: 120,height: 60).hoverHints(using: presenter)
+        }
+        let host = NSHostingView(rootView: content(covered: false))
+        host.frame.size = CGSize(width: 120,height: 60); host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        let original = try XCTUnwrap(reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Lighting") == true })
+        let point = original.convert(NSPoint(x: original.bounds.midX,y: original.bounds.midY),to: nil)
+        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved,location: point,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 0,pressure: 0))
+        original.mouseEntered(with: event)
+        try await Task.sleep(for: .milliseconds(380))
+        XCTAssertTrue(presenter.hint?.text.hasPrefix("Lighting") == true)
+        host.rootView = content(covered: true); host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNil(presenter.hint)
+        let targets = reviewHintTargets(host)
+        let hidden = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Lighting") == true })
+        XCTAssertFalse(hidden.enabled)
+        let current = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Center map") == true })
+        for target in [current,hidden] { target.mouseEntered(with: event) }
+        try await Task.sleep(for: .milliseconds(380))
+        XCTAssertTrue(presenter.hint?.text.hasPrefix("Center map") == true)
+    }
+
+    func testCameraEditsAndIssueStatesStayCompactWithoutAPopoverOrButtonPlate() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        session.camera.position = SIMD3(-178.2,117.4,177.5); session.camera.yaw = 156.9; session.camera.pitch = 14.5
+        _ = try await loadedLayout(CameraValueField(session: session,target: .yaw,active: .constant(.yaw))
+            .modifier(SceneReadoutAppearance()).padding(8).background(Color(red: 0.25,green: 0.45,blue: 0.7)),
+            size: CGSize(width: 100,height: 40),name: "camera-inline-yaw",inspect: { host in
+                @MainActor func fields(_ view: NSView) -> [NSTextField] {
+                    (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+                }
+                let field = try XCTUnwrap(fields(host).first { $0.isEditable })
+                XCTAssertEqual(Double(field.stringValue),156.9)
+                XCTAssertLessThanOrEqual(field.convert(field.bounds,to: host).maxX,100)
+            })
+        for count in [0,1,32] {
+            let log = IssueLog(directory: nil,mode: .off)
+            for index in 0..<count { log.report("Test issue \(index)") }
+            _ = try await loadedLayout(IssuesButton(log: log,open: {}).padding(8).background(Color(red: 0.25,green: 0.45,blue: 0.7)),
+                size: CGSize(width: 64,height: 44),name: "scene-issues-\(count)")
+        }
+        await session.shutdown()
+    }
+
     func testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -152,7 +203,7 @@ import CoreText
                 _ = try await loadedLayout(ApplyModeToggle(editing: editing,session: session),size: CGSize(width: 60,height: 28),name: "apply-mode-\(tool.rawValue)-\(immediate)",inspect: { host in
                     let targets = self.reviewHintTargets(host)
                     let mode = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply immediately ·") == true })
-                    let apply = targets.first { $0.accessibilityHelp()?.hasPrefix("Apply and save") == true }
+                    let apply = targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
                     if immediate { XCTAssertNil(apply) }
                     else {
                         let apply = try XCTUnwrap(apply)
@@ -163,8 +214,19 @@ import CoreText
                 })
             }
         }
+        editing.setApplyImmediately(false)
+        editing.preview = try .edit(RegionEdit(selection: BlockSelection(.zero,.zero),state: .air),label: "Pending erase")
+        await editing.previewWork.wait()
+        editing.setApplyImmediately(true)
+        _ = try await loadedLayout(ApplyModeToggle(editing: editing,session: session),size: CGSize(width: 60,height: 28),name: "apply-mode-existing-preview",inspect: { host in
+            let targets = self.reviewHintTargets(host)
+            XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply immediately · On") == true })
+            let apply = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+            XCTAssertFalse(apply.accessibilityHelp()?.contains("Unavailable:") == true)
+        })
+        editing.cancel()
         _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing),size: CGSize(width: 1000,height: 28),name: "save-toolbar-without-apply",inspect: { host in
-            XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply and save") == true })
+            XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
         })
         await session.shutdown()
@@ -403,7 +465,7 @@ import CoreText
                         let frame = save.convert(save.bounds,to: host)
                         XCTAssertTrue(host.bounds.contains(frame))
                         if let saveFrame { XCTAssertEqual(frame,saveFrame) } else { saveFrame = frame }
-                        let apply = hints.filter { $0.accessibilityHelp()?.hasPrefix("Apply and save\n") == true }
+                        let apply = hints.filter { $0.accessibilityHelp()?.hasPrefix("Apply\n") == true }
                         XCTAssertFalse(apply.isEmpty)
                         for target in apply {
                             XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host)))
@@ -1224,7 +1286,7 @@ import CoreText
                         if let target = view as? HoverHintTarget { return [target] }
                         return view.subviews.flatMap(targets)
                     }
-                    let buttons = targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply and save · Return") == true }
+                    let buttons = targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
                     XCTAssertEqual(buttons.count,1)
                     frames.append(buttons.map { $0.convert($0.bounds,to: host) })
                     for frame in frames.last ?? [] { XCTAssertTrue(host.bounds.insetBy(dx: -1,dy: -1).contains(frame)) }
@@ -1273,7 +1335,7 @@ import CoreText
                 let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) })
                 XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
                 XCTAssertFalse(menu.isEnabled)
-                let apply = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply and save · Return") == true }
+                let apply = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
                 XCTAssertEqual(apply.count,1)
                 actionFrames.append(apply.map { $0.convert($0.bounds,to: host) })
             })

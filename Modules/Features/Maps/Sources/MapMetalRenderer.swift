@@ -72,7 +72,7 @@ package final class MapMetalRenderer {
         try prepare(update,state: state)
     }
 
-    package func prepare(_ update: MapTextureUpdate,state: MapTextureState) throws {
+    package func prepare(_ update: MapTextureUpdate,state: MapTextureState,onFailure: (@Sendable (String) -> Void)? = nil) throws {
         guard identity == update.previousID,state.renderID == update.renderID else {
             throw WorldError.invalid("Map upload no longer matches the displayed image")
         }
@@ -90,6 +90,11 @@ package final class MapMetalRenderer {
             guard let command = queue.makeCommandBuffer() else { throw WorldError.invalid("Map upload is unavailable") }
             try MapTextureUpload.encode(requests,device: device,command: command,
                 mipmaps: (update.colors.isEmpty ? [] : [color])+(update.atlas.isEmpty ? [] : [image]))
+            if let onFailure {
+                command.addCompletedHandler { completed in
+                    if let error = completed.error { onFailure("Unable to upload the map image: "+error.localizedDescription) }
+                }
+            }
             command.commit()
             uploads += 1
         }
@@ -98,8 +103,8 @@ package final class MapMetalRenderer {
         colors = color; indices = index; atlas = image; identity = update.renderID; textureState = state
     }
 
-    package func encode(frame: MapFrame,region: MapViewRegion,size: CGSize,descriptor: MTLRenderPassDescriptor,command: any MTLCommandBuffer) {
-        guard let colors,let indices,let atlas,let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else { return }
+    @discardableResult package func encode(frame: MapFrame,region: MapViewRegion,size: CGSize,descriptor: MTLRenderPassDescriptor,command: any MTLCommandBuffer) -> Bool {
+        guard let colors,let indices,let atlas,let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else { return false }
         let p = region.coordinates(frame.region.center),width = frame.region.span/region.span,height = frame.region.height/region.height
         var uniforms = Uniforms(rect: SIMD4(Float(p.x-width/2),Float(p.y-height/2),Float(width),Float(height)),
             atlasSize: SIMD2(Float(atlas.width),Float(atlas.height)),pixelsPerBlock: Float(size.width*width/Double(frame.width)),
@@ -110,6 +115,7 @@ package final class MapMetalRenderer {
         encoder.setFragmentTexture(colors,index: 0); encoder.setFragmentTexture(indices,index: 1); encoder.setFragmentTexture(atlas,index: 2)
         encoder.drawPrimitives(type: .triangleStrip,vertexStart: 0,vertexCount: 4)
         encoder.endEncoding()
+        return true
     }
 
     package func snapshot(frame: MapFrame,region: MapViewRegion,width: Int,height: Int) throws -> RasterImage {
@@ -120,7 +126,9 @@ package final class MapMetalRenderer {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
-        encode(frame: frame,region: region,size: CGSize(width: width,height: height),descriptor: pass,command: command)
+        guard encode(frame: frame,region: region,size: CGSize(width: width,height: height),descriptor: pass,command: command) else {
+            throw WorldError.invalid("Unable to encode the map image")
+        }
         command.commit(); command.waitUntilCompleted()
         if let error = command.error { throw error }
         var pixels = [UInt8](repeating: 0,count: width*height*4)

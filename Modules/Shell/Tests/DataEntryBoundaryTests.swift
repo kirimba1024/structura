@@ -114,7 +114,7 @@ import XCTest
         input.countText = "6"
         let context = try XCTUnwrap(session.dataEditor)
         let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-inventory-preview")
-        try assertAction("Apply and save",in: form)
+        try assertAction("Apply",in: form)
         editing.proposeNBT()
         await editing.waitForDataChange()
         XCTAssertNotNil(editing.preview); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)

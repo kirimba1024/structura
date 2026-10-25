@@ -309,7 +309,7 @@ struct DataWorkspace: View {
                 }
             } else {
                 let ready = editing.canApplyPreview
-                IconActionButton("checkmark",title: "Apply and save",detail: "Accept the displayed data change as one undoable edit and write it to the document. Virtual structures stay in their own buffer until their first Save.",
+                IconActionButton("checkmark",title: "Apply",detail: "Accept the displayed data change as one undoable edit. Save writes accepted changes to the document.",
                     selected: ready,disabledReason: busy ? "Wait for the current operation to finish" : !ready ? "Edit the fields and wait for a valid preview" : EditorCommand.apply.disabledReason(in: session)) {
                     EditorCommand.apply.perform(in: session)
                 }

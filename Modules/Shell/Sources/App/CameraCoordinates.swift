@@ -4,14 +4,15 @@ import SwiftUI
 
 struct CameraCoordinates: View {
     let session: DocumentSession
+    @State private var active: CameraValue?
     var body: some View {
         VStack(alignment: .trailing,spacing: 3) {
             HStack(spacing: 8) {
-                ForEach(0..<3,id: \.self) { CameraValueButton(session: session,target: .position($0)) }
+                ForEach(0..<3,id: \.self) { CameraValueField(session: session,target: .position($0),active: $active) }
             }
             HStack(spacing: 8) {
-                CameraValueButton(session: session,target: .yaw)
-                CameraValueButton(session: session,target: .pitch)
+                CameraValueField(session: session,target: .yaw,active: $active)
+                CameraValueField(session: session,target: .pitch,active: $active)
             }
         }.frame(maxWidth: .infinity,alignment: .trailing).modifier(SceneReadoutAppearance())
     }
@@ -39,49 +40,65 @@ struct CameraCoordinates: View {
     }
 }
 
-private enum CameraValue {
+enum CameraValue: Equatable {
     case position(Int),yaw,pitch
     var name: String { switch self { case .position(let axis): AxisPresentation.names[axis]; case .yaw: "Yaw"; case .pitch: "Pitch" } }
     var axis: Int { switch self { case .position(let axis): axis; case .yaw: 1; case .pitch: 0 } }
     var isPosition: Bool { if case .position = self { true } else { false } }
+    var color: Color { isPosition ? Appearance.axes[axis] : self == .yaw ? AnglePresentation.yaw : AnglePresentation.pitch }
     func value(_ camera: CameraPresentation) -> Double {
         switch self { case .position(let axis): camera.position[axis]; case .yaw: CameraCoordinates.heading(camera.yaw); case .pitch: camera.pitch }
     }
+    @MainActor func rotate(_ value: Double,in session: DocumentSession) {
+        if self == .yaw { session.rotateCamera(to: SIMD2(CameraCoordinates.heading(value),session.camera.pitch)) }
+        else if self == .pitch { session.rotateCamera(to: SIMD2(session.camera.yaw,min(90,max(-90,value)))) }
+    }
 }
 
-private struct CameraValueButton: View {
+struct CameraValueField: View {
     let session: DocumentSession
     let target: CameraValue
-    @State private var shown = false
+    @Binding var active: CameraValue?
     @State private var text = ""
     @State private var problem = ""
+    @State private var dragStart: Double?
     @FocusState private var focused: Bool
     private var value: String { String(format: "%.1f",target.value(session.cameraPresentation))+(target.isPosition ? "" : "°") }
+    private var editing: Bool { active == target }
+    private var detail: String {
+        target.isPosition ? "Click to enter a coordinate here. Enter or click away to move; Esc cancels. Other coordinates stay unchanged." : "Drag left or right to rotate this angle. Click to enter degrees here; Enter accepts and Esc cancels. Position and the other angle stay unchanged."
+    }
 
     var body: some View {
-        Button {
-            session.releaseInput()
-            text = String(target.value(session.cameraPresentation)); problem = ""; shown = true
-        } label: {
-            HStack(spacing: 3) {
-                if target.isPosition { Rectangle().fill(Appearance.axes[target.axis]).frame(width: 3,height: 12) }
-                else { Image(systemName: target.axis == 1 ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle((target.axis == 1 ? AnglePresentation.yaw : AnglePresentation.pitch)) }
-                Text(value).lineLimit(1).minimumScaleFactor(0.65)
-            }.contentShape(Rectangle())
-        }.buttonStyle(.plain).hoverHint("Camera "+target.name+" · "+value+"\n"+(target.isPosition ? "Enter a coordinate to teleport along this axis. Other coordinates stay unchanged." : "Enter degrees to change this angle. Position and the other angle stay unchanged."))
-            .accessibilityLabel("Camera "+target.name+", "+value)
-            .hintPopover(isPresented: $shown,arrowEdge: .bottom) {
-                VStack(alignment: .leading,spacing: 4) {
-                    HStack(spacing: 4) {
-                        TextField("",text: $text).modifier(CameraInputAppearance(target: target))
-                            .frame(width: 120).focused($focused).onSubmit { accept() }.accessibilityLabel("Camera "+target.name)
-                        IconActionButton("checkmark",title: target.isPosition ? "Move camera" : "Rotate camera",detail: "Use this value and close the input.") { accept() }
-                        IconActionButton("xmark",title: "Cancel",detail: "Keep the current camera value.") { shown = false }.keyboardShortcut(.cancelAction)
-                    }
-                    if !problem.isEmpty { Text(problem).font(Appearance.note).fixedSize(horizontal: false,vertical: true) }
-                }.padding(8).foregroundStyle(Appearance.ink).background(Appearance.paper)
-                    .onAppear { focused = true }.onExitCommand { shown = false }
+        HStack(spacing: 3) {
+            if target.isPosition { Rectangle().fill(target.color).frame(width: 3,height: 12) }
+            else { Image(systemName: target == .yaw ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle(target.color) }
+            if editing {
+                TextField("",text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing)
+                    .focused($focused).onSubmit { accept() }.onExitCommand { active = nil }
+                    .accessibilityLabel("Camera "+target.name)
+                    .onAppear { if text.isEmpty { text = String(target.value(session.cameraPresentation)) }; focused = true }
+            } else {
+                Text(value).lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth: .infinity,alignment: .trailing)
             }
+        }.frame(width: target.isPosition ? 68 : 84,height: 24).contentShape(Rectangle())
+            .overlay(alignment: .bottom) { if editing { Rectangle().fill(problem.isEmpty ? target.color : .red).frame(height: 1) } }
+            .onTapGesture { if !editing { begin() } }
+            .gesture(DragGesture(minimumDistance: 3).onChanged { gesture in
+                guard !target.isPosition,!editing else { return }
+                if dragStart == nil { session.releaseInput(); dragStart = target.value(session.cameraPresentation) }
+                if let dragStart { target.rotate(dragStart+Double(gesture.translation.width)*0.25,in: session) }
+            }.onEnded { _ in dragStart = nil },including: target.isPosition || editing ? .subviews : .all)
+            .hoverHint("Camera "+target.name+" · "+value+"\n"+(problem.isEmpty ? detail : problem))
+            .accessibilityLabel("Camera "+target.name+", "+value)
+            .accessibilityAction { begin() }
+            .onChange(of: focused) { _,focused in if !focused,editing { accept() } }
+            .onChange(of: active) { _,active in if active != target { focused = false; problem = "" } }
+    }
+
+    private func begin() {
+        session.releaseInput()
+        text = String(target.value(session.cameraPresentation)); problem = ""; active = target
     }
 
     private func accept() {
@@ -96,14 +113,6 @@ private struct CameraValueButton: View {
             }
             session.rotateCamera(to: angles)
         }
-        shown = false
-    }
-}
-
-private struct CameraInputAppearance: ViewModifier {
-    let target: CameraValue
-    @ViewBuilder func body(content: Content) -> some View {
-        if target.isPosition { content.modifier(PixelTextFieldAppearance(axis: target.axis,title: "Camera "+target.name)) }
-        else { content.modifier(PixelAngleFieldAppearance(pitch: target.axis == 0,title: "Camera "+target.name,detail: "Set this camera angle in degrees.")) }
+        active = nil
     }
 }

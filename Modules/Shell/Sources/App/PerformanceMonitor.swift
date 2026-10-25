@@ -48,6 +48,8 @@ struct PerformanceMonitor: View {
                 HStack { Text((profile.context.scene ?? "Scene")+" · "+profile.context.lighting); Spacer(); Text("\(profile.context.width) × \(profile.context.height)") }.font(Appearance.note)
                 row("Presented FPS",profile.fps.map { String(format: "%.1f",$0) } ?? "Waiting for display")
                 row("Frame interval · p95",milliseconds(profile.frameP95))
+                row("Frame requests · p95 / max",milliseconds(profile.requestP95)+" / "+milliseconds(profile.requestMax))
+                row("CPU deadline misses · 5 s","\(profile.deadlineMisses)")
                 row("CPU frame work · p95",milliseconds(profile.cpuP95))
                 row("Encoding CPU · p95",milliseconds(profile.encodingCPUP95))
                 row("GPU frame · p95",milliseconds(profile.gpuP95))

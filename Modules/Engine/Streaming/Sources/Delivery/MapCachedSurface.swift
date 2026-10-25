@@ -69,6 +69,7 @@ extension MapOverview {
             surfaceSourceBytes -= surfaceSources.removeValue(forKey: address)?.byteCount ?? 0
             surfaceQueuedAt[address] = nil
             await store.acceptCartographyEntities(retained.entities,at: address,terrain: signature.digest,entities: signature.entities)
+            if let fingerprint = retained.sourceFingerprint { await store.acceptCartographyFingerprint(fingerprint,at: address,terrain: signature.digest) }
             if let volume = request.volume { await store.acceptCartographyVolume(volume,terrain: signature.digest) }
             guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(address),surfaceSourceSignatures[address] == signature else {
                 if surfaceSourceSignatures[address] == signature { surfaceSourceSignatures[address] = nil }
@@ -188,7 +189,7 @@ extension MapOverview {
             await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities,quarantined: result.5)
             await store.acceptCartographyVolume(result.4,terrain: signature.digest)
             guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { return }
-            record(result.0,signature: signature,entities: result.3)
+            record(result.0,signature: signature,entities: result.3,sourceFingerprint: result.4.fingerprint)
         } catch is CancellationError { return }
         catch {
             guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { return }
