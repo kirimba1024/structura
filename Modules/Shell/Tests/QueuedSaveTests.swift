@@ -1,3 +1,4 @@
+import Assets
 import Document
 @testable import Editing
 import Formats
@@ -10,6 +11,48 @@ import XCTest
 @MainActor final class QueuedSaveTests: XCTestCase {
     private let point = BlockPosition(x: 1,y: 1,z: 1)
     private let glass = BlockState(name: "minecraft:glass",properties: [:])
+
+    func testCancelWhileApplyWaitsForPreviewStopsQueuedSaveBeforeRenderingReturns() async throws {
+        let fixture = try SaveWorldFixture(); defer { fixture.remove() }
+        let gate = QueuedSaveGate(),started = expectation(description: "Preview is rendering")
+        let editing = EditingSession(document: fixture.document(),showPreview: { geometry in
+            if geometry != nil { started.fulfill(); await gate.wait() }
+            return nil
+        }) { _ in }
+        editing.exportMaterials = MaterialLibrary(
+            textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
+        editing.choose(point,extending: false)
+        editing.materialModel.blockIdentifier = glass.identifier
+        editing.propose(erase: false)
+        let rendering = editing.previewWork.task
+        await fulfillment(of: [started],timeout: 5)
+        editing.apply()
+        await Task.yield()
+        editing.save()
+        XCTAssertTrue(editing.busy); XCTAssertTrue(editing.fileBusy)
+        editing.cancel()
+        let cancelled = expectation(description: "Apply and queued Save stop before the preview returns")
+        let waiting = Task {
+            await editing.waitForAction(); await editing.waitForAcceptedWrites()
+            cancelled.fulfill()
+        }
+        await fulfillment(of: [cancelled],timeout: 2)
+        await gate.release(); await rendering?.value; await waiting.value
+        XCTAssertFalse(editing.busy); XCTAssertFalse(editing.fileBusy)
+        XCTAssertTrue(editing.statusModel.fileMessage.contains("choose Save again"))
+        XCTAssertNil(editing.statusModel.saveProgress)
+        let state = await editing.document.status(),history = await editing.document.history()
+        XCTAssertEqual(state.revision,0); XCTAssertFalse(state.isDirty); XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try fixture.root(),fixture.original[SaveWorldFixture.first])
+        XCTAssertNotNil(editing.preview); XCTAssertTrue(editing.canApplyPreview)
+        editing.apply(); editing.save()
+        await editing.waitForAction(); await editing.waitForAcceptedWrites()
+        let accepted = await editing.document.history()
+        XCTAssertEqual(accepted.entries.count,1)
+        XCTAssertEqual(try AnvilReader(world: fixture.world).read(SaveWorldFixture.first)?.sections[0]?.state(1,1,1),glass)
+        XCTAssertEqual(try fixture.root()["test:foreign"],SaveWorldFixture.typed)
+        await editing.finish()
+    }
 
     func testSaveDuringApplyAcknowledgesOnceAndWritesTheAcceptedChange() async throws {
         let fixture = try SaveWorldFixture(); defer { fixture.remove() }

@@ -14,6 +14,7 @@ LatestTaskCoalescingTests (текущий + один последний preview,
 RequestTiming.resourceSearch — 60 ms для трёх каталогов ресурсов. Это задержка
 поискового ввода; ResourceSearchInput отличает его от открытия/кликов/выбора ID.
 Не таймер кадра, сохранения или проверки отмены.
+LatestTask.waitCancellable отменяет ожидание отдельно от подготовки результата; Cancel самой задачи освобождает всех ожидающих.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Concurrency`; тесты — `./dev test Concurrency`.

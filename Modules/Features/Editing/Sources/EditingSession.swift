@@ -794,7 +794,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let selectionBefore = selectionModel.snapshot
         if !needsPreview { previewWork.cancel() }
         operations.start(kind: .change,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: { document,id in
-            if needsPreview { await previewWork.wait() }
+            if needsPreview { try await previewWork.waitCancellable() }
             try Task.checkCancellation()
             return try await work(document,id)
         }) { [self] result in
