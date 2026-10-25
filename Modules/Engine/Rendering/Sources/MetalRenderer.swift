@@ -10,6 +10,7 @@ import Metal
 import QuartzCore
 import simd
 import Darwin
+import Synchronization
 
 package struct IsolatedTerrain: @unchecked Sendable {
     fileprivate let geometry: [ColumnAddress: MetalRenderer.Geometry]
@@ -136,7 +137,7 @@ package actor MetalRenderer: TerrainDestination {
     }()
     private let quadIndices: any MTLBuffer
     private var sceneObjects: (buffer: any MTLBuffer,count: Int,origin: BlockPosition)?
-    fileprivate struct Geometry {
+    fileprivate struct Geometry: @unchecked Sendable {
         let opaque: (buffer: any MTLBuffer, count: Int)?
         let translucent: (buffer: any MTLBuffer, count: Int)?
         let overlays: (buffer: any MTLBuffer, count: Int)?
@@ -170,6 +171,9 @@ package actor MetalRenderer: TerrainDestination {
     private let modelBlendPipeline: any MTLRenderPipelineState
     private let guideBuffers: [any MTLBuffer]
     private let brushWork = WorkPool(name: "Brush outline",count: 1,priority: .interactive)
+    private var preparingResources = 0
+    private var resourceWaiters: [CheckedContinuation<Void,Never>] = []
+    private nonisolated let allocateGeometryBuffer: @Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?
     private var brushGeometry: (settings: BrushSettings,buffer: any MTLBuffer,count: Int)?
     private var requestedBrush: BrushSettings?
     private var maskedEntities = Set<Data>()
@@ -220,12 +224,15 @@ package actor MetalRenderer: TerrainDestination {
     package private(set) var bytes = 0
     private let byteLimit: Int
 
-    package init(device: any MTLDevice, materials: MaterialLibrary, openedAt: Double,byteLimit: Int = 768 << 20,diagnostics: DiagnosticMode = .normal,modelAllocator: (@Sendable ([PreviewVertex]) -> (any MTLBuffer)?)? = nil) throws {
+    package init(device: any MTLDevice, materials: MaterialLibrary, openedAt: Double,byteLimit: Int = 768 << 20,diagnostics: DiagnosticMode = .normal,
+                 modelAllocator: (@Sendable ([PreviewVertex]) -> (any MTLBuffer)?)? = nil,
+                 geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil) throws {
         self.device = device
         self.byteLimit = byteLimit
         allocateModelBuffer = modelAllocator ?? { vertices in
             vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
         }
+        allocateGeometryBuffer = geometryAllocator ?? { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
         guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else { throw WorldError.invalid("Metal library is unavailable") }
         self.queue = queue
         guard let indices = Self.quadIndexData.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
@@ -359,19 +366,35 @@ package actor MetalRenderer: TerrainDestination {
         for address in addresses { requiredRevision[address] = max(requiredRevision[address,default: 0],documentRevision) }
     }
 
-    package func install(_ packets: [TerrainPacket],documentRevision: UInt64) throws -> UInt64? {
+    package func install(_ packets: [TerrainPacket],documentRevision: UInt64) async throws -> UInt64? {
         guard !stopped else { return nil }
         guard packets.allSatisfy({ $0.motions.isEmpty }) else { throw WorldError.invalid("Preview motion cannot be installed as terrain geometry") }
+        await beginResourcePreparation()
+        defer { endResourcePreparation() }
+        guard !stopped else { return nil }
+        try Task.checkCancellation()
         let visible = packets.filter { retained.contains($0.address) }
         guard visible.allSatisfy({ documentRevision >= requiredRevision[$0.address,default: 0] && documentRevision >= installedRevision[$0.address,default: 0] }) else { return nil }
         let added = visible.reduce(0) { $0+$1.byteCount }
         let replaced = visible.reduce(0) { $0+(geometry[$1.address]?.bytes ?? 0) }
         guard bytes-replaced+added <= byteLimit else { throw WorldError.invalid("Terrain replacement exceeds the GPU memory budget") }
-        var replacements: [ColumnAddress: Geometry] = [:]
-        for packet in visible {
-            replacements[packet.address] = try upload(packet)
+        guard !visible.isEmpty else { return demandRevision }
+        var replacements = try await prepareResources { [self] check in
+            var result: [ColumnAddress: Geometry] = [:]
+            for packet in visible {
+                try check()
+                result[packet.address] = try upload(packet)
+            }
+            return result
         }
-        for (address,replacement) in replacements {
+        guard !stopped else { return nil }
+        try Task.checkCancellation()
+        replacements = replacements.filter { retained.contains($0.key) }
+        guard replacements.keys.allSatisfy({ documentRevision >= requiredRevision[$0,default: 0] && documentRevision >= installedRevision[$0,default: 0] }) else { return nil }
+        let replacementBytes = replacements.reduce(0) { $0+$1.value.bytes-(geometry[$1.key]?.bytes ?? 0) }
+        guard bytes+replacementBytes <= byteLimit else { throw WorldError.invalid("Terrain replacement exceeds the GPU memory budget") }
+        for (address,var replacement) in replacements {
+            replacement.previewObjectRanges = EntityMeshRange.visible(replacement.entityRanges,count: replacement.objects?.count ?? 0,excluding: maskedEntities)
             bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
             geometry[address] = replacement; installedRevision[address] = documentRevision
         }
@@ -380,26 +403,67 @@ package actor MetalRenderer: TerrainDestination {
         return demandRevision
     }
 
-    package func prepareIsolation(_ packets: [TerrainPacket]) throws -> IsolatedTerrain {
+    package func prepareIsolation(_ packets: [TerrainPacket]) async throws -> IsolatedTerrain {
+        guard !stopped else { throw CancellationError() }
+        await beginResourcePreparation()
+        defer { endResourcePreparation() }
+        try Task.checkCancellation()
+        guard !stopped else { throw CancellationError() }
         let size = packets.reduce(0) { $0+$1.byteCount }
         guard size <= min(128 << 20,max(0,byteLimit-bytes)) else { throw WorldError.invalid("Isolate exceeds the available GPU memory; select a smaller volume") }
-        return try IsolatedTerrain(geometry: Dictionary(uniqueKeysWithValues: packets.map { ($0.address,try upload($0)) }),byteCount: size)
+        let ready = try await prepareResources { [self] check in
+            var result: [ColumnAddress: Geometry] = [:]
+            for packet in packets { try check(); result[packet.address] = try upload(packet) }
+            return result
+        }
+        try Task.checkCancellation()
+        guard !stopped else { throw CancellationError() }
+        guard size <= min(128 << 20,max(0,byteLimit-bytes)) else { throw WorldError.invalid("Isolate exceeds the available GPU memory; select a smaller volume") }
+        return IsolatedTerrain(geometry: ready,byteCount: size)
     }
 
-    private func upload(_ packet: TerrainPacket) throws -> Geometry {
-        guard packet.effects.count <= EntityEffect.columnLimit,packet.effects.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid effect previews") }
-        func buffer<T>(_ values: [T]) throws -> (any MTLBuffer,Int)? {
-            guard !values.isEmpty else { return nil }
-            guard let buffer = values.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
-            return (buffer,values.count)
+    private func beginResourcePreparation() async {
+        preparingResources += 1
+        if preparingResources > 1 { await withCheckedContinuation { resourceWaiters.append($0) } }
+    }
+
+    private func endResourcePreparation() {
+        preparingResources -= 1
+        if !resourceWaiters.isEmpty { resourceWaiters.removeFirst().resume() }
+        resumeFinishWaiters()
+    }
+
+    private func prepareResources<Value: Sendable>(_ work: @escaping @Sendable (@Sendable () throws -> Void) throws -> Value) async throws -> Value {
+        let cancelled = Mutex(false)
+        let preparation = Task {
+            try await WorkPool.graphics.runCancellable { check in
+                try work {
+                    try check()
+                    if cancelled.withLock({ $0 }) { throw CancellationError() }
+                }
+            }
         }
+        return try await withTaskCancellationHandler {
+            try await preparation.value
+        } onCancel: {
+            cancelled.withLock { $0 = true }
+        }
+    }
+
+    private nonisolated func geometryBuffer<Value>(_ values: [Value]) throws -> (buffer: any MTLBuffer,count: Int)? {
+        guard !values.isEmpty else { return nil }
+        guard let buffer = values.withUnsafeBytes(allocateGeometryBuffer) else { throw WorldError.invalid("Metal geometry allocation failed") }
+        return (buffer,values.count)
+    }
+
+    private nonisolated func upload(_ packet: TerrainPacket) throws -> Geometry {
+        guard packet.effects.count <= EntityEffect.columnLimit,packet.effects.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid effect previews") }
         let margin = packet.objects.reduce(modelMargin) { margin,quad in
             quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
         }
-        return try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
-            objects: buffer(packet.objects),entityRanges: packet.entityRanges,
-            previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
-            margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.missingSavedLight,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather),effects: packet.effects)
+        return try Geometry(opaque: geometryBuffer(packet.opaque),translucent: geometryBuffer(packet.translucent),overlays: geometryBuffer(packet.overlays),
+            objects: geometryBuffer(packet.objects),entityRanges: packet.entityRanges,previewObjectRanges: nil,
+            margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.missingSavedLight,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: geometryBuffer(packet.weather),effects: packet.effects)
     }
 
     package func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {
@@ -425,7 +489,7 @@ package actor MetalRenderer: TerrainDestination {
             captureError = "Requested frame capture was not submitted"
             captureURL = nil
         }
-        if freeSlots.count < uniforms.count || captureInFlight || modelInFlight > 0 {
+        if freeSlots.count < uniforms.count || captureInFlight || modelInFlight > 0 || preparingResources > 0 {
             await withCheckedContinuation { finishWaiters.append($0) }
         }
     }
@@ -562,29 +626,35 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func resumeFinishWaiters() {
-        guard stopped,freeSlots.count == uniforms.count,!captureInFlight,modelInFlight == 0 else { return }
+        guard stopped,freeSlots.count == uniforms.count,!captureInFlight,modelInFlight == 0,preparingResources == 0 else { return }
         let waiters = finishWaiters
         finishWaiters.removeAll()
         for waiter in waiters { waiter.resume() }
     }
 
-    package func preparePreview(_ geometry: PreviewGeometry?) throws -> RenderPreview? {
-        guard let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty || !geometry.replacedBlocks.isEmpty || !geometry.replacedEntities.isEmpty else { return nil }
+    package func preparePreview(_ geometry: PreviewGeometry?) async throws -> RenderPreview? {
+        guard !stopped,let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty || !geometry.replacedBlocks.isEmpty || !geometry.replacedEntities.isEmpty else { return nil }
         guard geometry.vertices.count <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
-        let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
-        func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
-            guard !vertices.isEmpty else { return nil }
-            guard let buffer = vertices.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
-                throw WorldError.invalid("Metal preview allocation failed")
-            }
-            return (buffer,vertices.count)
+        await beginResourcePreparation()
+        defer { endResourcePreparation() }
+        try Task.checkCancellation()
+        guard !stopped else { return nil }
+        let ready = try await prepareResources { [self] check in
+            try check()
+            return try uploadPreview(geometry)
         }
+        try Task.checkCancellation()
+        return stopped ? nil : ready
+    }
+
+    private nonisolated func uploadPreview(_ geometry: PreviewGeometry) throws -> RenderPreview {
+        let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
         let vertices = geometry.vertices.filter { Int($0.texture.w) & 4 == 0 }
         let overlays = geometry.vertices.filter { Int($0.texture.w) & 4 != 0 }
-        guard let maskBuffer = mask.slots.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
+        guard let maskBuffer = mask.slots.withUnsafeBytes(allocateGeometryBuffer) else {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
-        return try RenderPreview(geometry: buffer(vertices),overlays: buffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
+        return try RenderPreview(geometry: geometryBuffer(vertices),overlays: geometryBuffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
             maskedColumns: Set(geometry.replacedBlocks.map(\.column)),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects)
     }
 

@@ -1,0 +1,509 @@
+{
+  "format": "structura-off-frame-geometry-v1",
+  "date": "2026-10-25",
+  "baseline_head": "16175eee6caf83461b6600b02c61dfc434548ae2",
+  "final_source_sha256": "dc8013a3ee18b30b04cf9273605349411f7f1dfe7a332c6bd1e994b2a0987f69",
+  "owned_sources_sha256": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "3145e2d8b103e414ba5a95e96cad20f8a95e0e054be7f72fcf932918d96c8ffd",
+    "Modules/Shell/Tests/GeometryPreparationTests.swift": "f8fea22270e8d1f807b1239f44f760bac9314e08d1de764be25f8b1919cb6730"
+  },
+  "scope": "GPU resource preparation outside the frame actor using the existing graphics quota; atomic acceptance, late demand/revision rejection and cancellation-safe finish. Unchanged geometry and shaders. No downloads, application windows or source-world writes.",
+  "conditions": {
+    "independent_pairs_per_size": 20,
+    "sizes_quads": [
+      1,
+      65536,
+      1048576
+    ],
+    "post_warmup_samples_per_process": 6,
+    "variant_order": "alternates per pair",
+    "frame_pixels": [
+      32,
+      32
+    ],
+    "thermal_states": [
+      0
+    ],
+    "source": "synthetic identical retained packet, offscreen column; visible fixture unchanged",
+    "measurement": "request to CPU encode completion, replacement readiness, combined CPU and cumulative process peak RSS; not display FPS"
+  },
+  "results": {
+    "scope": "20 independent paired processes per packet size; alternating variant order, six post-warmup samples per process; real copies with identical retained geometry. Offscreen CPU encode availability, not live FPS.",
+    "summary": {
+      "1": {
+        "bytes": 20,
+        "metrics": {
+          "encode_ready_ms": {
+            "before_median": 0.03329175524413586,
+            "after_median": 0.02527091419324279,
+            "paired_median_delta": -0.008031202014535666,
+            "paired_bootstrap_95": [
+              -0.009729177691042423,
+              -0.0049791415221989155
+            ],
+            "status": "improves"
+          },
+          "replacement_ready_ms": {
+            "before_median": 0.03318744711577892,
+            "after_median": 0.047749956138432026,
+            "paired_median_delta": 0.013760349247604609,
+            "paired_bootstrap_95": [
+              0.011916621588170528,
+              0.019135477486997843
+            ],
+            "status": "regresses"
+          },
+          "cpu_ms": {
+            "before_median": 0.10874999999999968,
+            "after_median": 0.13324999999999942,
+            "paired_median_delta": 0.025000000000000355,
+            "paired_bootstrap_95": [
+              0.017499999999999183,
+              0.02874999999999961
+            ],
+            "status": "regresses"
+          },
+          "peak_rss_bytes": {
+            "before_median": 18825216.0,
+            "after_median": 19136512.0,
+            "paired_median_delta": 311296.0,
+            "paired_bootstrap_95": [
+              299008.0,
+              323584.0
+            ],
+            "status": "regresses"
+          }
+        },
+        "median_process_encode_p95_ms": {
+          "before": 0.042770872823894024,
+          "after": 0.037083402276039124
+        },
+        "thermal_states": [
+          0
+        ],
+        "image_sha256": "ea680bb279d8d66e46f54094ae4b98d319da2022cf25142514956da836494668"
+      },
+      "65536": {
+        "bytes": 1310720,
+        "metrics": {
+          "encode_ready_ms": {
+            "before_median": 0.12802088167518377,
+            "after_median": 0.026614638045430183,
+            "paired_median_delta": -0.09877083357423544,
+            "paired_bootstrap_95": [
+              -0.10253128129988909,
+              -0.0970206456258893
+            ],
+            "status": "improves"
+          },
+          "replacement_ready_ms": {
+            "before_median": 0.12442708248272538,
+            "after_median": 0.12942712055519223,
+            "paired_median_delta": 0.005916692316532135,
+            "paired_bootstrap_95": [
+              0.003166613169014454,
+              0.007801980245858431
+            ],
+            "status": "regresses"
+          },
+          "cpu_ms": {
+            "before_median": 0.20624999999999982,
+            "after_median": 0.2212500000000004,
+            "paired_median_delta": 0.015999999999998238,
+            "paired_bootstrap_95": [
+              0.004500000000001059,
+              0.023249999999998217
+            ],
+            "status": "regresses"
+          },
+          "peak_rss_bytes": {
+            "before_median": 22790144.0,
+            "after_median": 23101440.0,
+            "paired_median_delta": 311296.0,
+            "paired_bootstrap_95": [
+              278528.0,
+              348160.0
+            ],
+            "status": "regresses"
+          }
+        },
+        "median_process_encode_p95_ms": {
+          "before": 0.14391669537872076,
+          "after": 0.038937549106776714
+        },
+        "thermal_states": [
+          0
+        ],
+        "image_sha256": "ea680bb279d8d66e46f54094ae4b98d319da2022cf25142514956da836494668"
+      },
+      "1048576": {
+        "bytes": 20971520,
+        "metrics": {
+          "encode_ready_ms": {
+            "before_median": 1.2795416405424476,
+            "after_median": 0.02930202754214406,
+            "paired_median_delta": -1.2511873501352966,
+            "paired_bootstrap_95": [
+              -1.262156234588474,
+              -1.2271458399482071
+            ],
+            "status": "improves"
+          },
+          "replacement_ready_ms": {
+            "before_median": 1.2772500631399453,
+            "after_median": 1.3060311903245747,
+            "paired_median_delta": 0.029510410968214273,
+            "paired_bootstrap_95": [
+              0.005614710971713066,
+              0.04506245022639632
+            ],
+            "status": "regresses"
+          },
+          "cpu_ms": {
+            "before_median": 1.359750000000001,
+            "after_median": 1.4022499999999996,
+            "paired_median_delta": 0.03449999999999953,
+            "paired_bootstrap_95": [
+              0.007000000000000561,
+              0.058750000000000746
+            ],
+            "status": "regresses"
+          },
+          "peak_rss_bytes": {
+            "before_median": 81788928.0,
+            "after_median": 82083840.0,
+            "paired_median_delta": 294912.0,
+            "paired_bootstrap_95": [
+              270336.0,
+              327680.0
+            ],
+            "status": "regresses"
+          }
+        },
+        "median_process_encode_p95_ms": {
+          "before": 1.3708540936931968,
+          "after": 0.04093744792044163
+        },
+        "thermal_states": [
+          0
+        ],
+        "image_sha256": "ea680bb279d8d66e46f54094ae4b98d319da2022cf25142514956da836494668"
+      }
+    },
+    "controlled_200ms_hold_encode_ready_ms": {
+      "before": 213.60833337530494,
+      "after": 0.12170849367976189
+    },
+    "strict_gate": "regression",
+    "acceptance": "Accepted local scheduling tradeoff: substantial encode availability improvement and held-allocator isolation; replacement overhead <=0.029 ms in medians and approximately0.3 MiB cumulative process peak RSS. No claim of live FPS improvement."
+  },
+  "verification": [
+    {
+      "directory": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T135841.744391Z-19eac3",
+      "command": "test Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests editing EntityPreviewTests OperationLifecycleTests PlacementRayPreparationTests StampPreparationTests AcceptedPreviewHandoffTests PreparedEditWorkflowTests PalettePlacementTests GestureCompletionTests GeometryPreparationTests RenderingTests MetalResourceRegressionTests LightingRegressionTests IsolationBoundaryTests EntityIdlePreviewTests StreamingTests MapIsometricTests IsometricImageCacheTests BrushPreviewWorkflowTests TerrainEditResponsivenessTests",
+      "pid": 66056,
+      "status": "passed",
+      "source_sha256": "dc8013a3ee18b30b04cf9273605349411f7f1dfe7a332c6bd1e994b2a0987f69",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-geometry-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T135841.744391Z-19eac3/package-tests.log",
+          "pid": 66063,
+          "seconds": 39.887,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-geometry-20261025/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T135841.744391Z-19eac3/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GeometryPreparationTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests",
+            "-only-testing:StructuraTests/IsometricImageCacheTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MapIsometricTests",
+            "-only-testing:StructuraTests/MetalResourceRegressionTests",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/PalettePlacementTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/RenderingTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T135841.744391Z-19eac3/tests.log",
+          "pid": 66318,
+          "seconds": 54.621,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 189,
+            "passedTests": 187,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140016.611961Z-40d114",
+      "command": "test Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests editing EntityPreviewTests OperationLifecycleTests PlacementRayPreparationTests StampPreparationTests AcceptedPreviewHandoffTests PreparedEditWorkflowTests PalettePlacementTests GestureCompletionTests GeometryPreparationTests RenderingTests MetalResourceRegressionTests LightingRegressionTests IsolationBoundaryTests EntityIdlePreviewTests StreamingTests MapIsometricTests IsometricImageCacheTests BrushPreviewWorkflowTests TerrainEditResponsivenessTests --configuration Release",
+      "pid": 67012,
+      "status": "passed",
+      "source_sha256": "dc8013a3ee18b30b04cf9273605349411f7f1dfe7a332c6bd1e994b2a0987f69",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-geometry-20261025/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140016.611961Z-40d114/package-tests.log",
+          "pid": 67021,
+          "seconds": 42.414,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-geometry-20261025/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140016.611961Z-40d114/release.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GeometryPreparationTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests",
+            "-only-testing:StructuraTests/IsometricImageCacheTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MapIsometricTests",
+            "-only-testing:StructuraTests/MetalResourceRegressionTests",
+            "-only-testing:StructuraTests/OperationLifecycleTests",
+            "-only-testing:StructuraTests/PalettePlacementTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/PreparedEditWorkflowTests",
+            "-only-testing:StructuraTests/RenderingTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140016.611961Z-40d114/tests.log",
+          "pid": 67112,
+          "seconds": 293.392,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 189,
+            "passedTests": 187,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140552.818903Z-ec1a32",
+      "command": "test GeometryPreparationTests RenderingTests MetalResourceRegressionTests IsolationBoundaryTests --asan",
+      "pid": 68170,
+      "status": "passed",
+      "source_sha256": "dc8013a3ee18b30b04cf9273605349411f7f1dfe7a332c6bd1e994b2a0987f69",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-geometry-20261025/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140552.818903Z-ec1a32/debug-asan.xcresult",
+            "-only-testing:StructuraTests/GeometryPreparationTests",
+            "-only-testing:StructuraTests/IsolationBoundaryTests",
+            "-only-testing:StructuraTests/MetalResourceRegressionTests",
+            "-only-testing:StructuraTests/RenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140552.818903Z-ec1a32/tests.log",
+          "pid": 68179,
+          "seconds": 29.792,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140622.866968Z-c20d51",
+      "command": "release",
+      "pid": 68618,
+      "status": "passed",
+      "source_sha256": "dc8013a3ee18b30b04cf9273605349411f7f1dfe7a332c6bd1e994b2a0987f69",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-geometry-20261025/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "/private/tmp/structura-geometry-20261025/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "build"
+          ],
+          "status": "passed",
+          "log": "/private/tmp/structura-geometry-20261025/build/dev/runs/20261025T140622.866968Z-c20d51/release.log",
+          "pid": 68627,
+          "seconds": 210.05,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "earlier_attempts": {
+    "cancel_reproducer": "20261025T135142.167393Z-1e9eb7: expected failure; finish completed while cancelled allocator was held",
+    "test_assertion_repair": "20261025T135338.903179Z-f89a57: finish wait passed, test rejected valid stopped-install nil; final assertion accepts nil/CancellationError and requires zero resident bytes",
+    "other": "Initial sandbox denial and new test compilation corrections retained in raw evidence. Original8ae common validation remains separately recorded."
+  },
+  "remaining": [
+    "Live input-to-present and rare long pauses need a controlled current-Release session.",
+    "Complete old/new/in-flight/preview peak memory is distinct from the installed terrain budget.",
+    "Model buffer preparation and larger geometry-culling changes are separate scenarios."
+  ],
+  "primary_sources": [
+    "https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/PersistentObjects.html",
+    "https://developer.apple.com/documentation/xcode/improving-app-responsiveness",
+    "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/"
+  ],
+  "archive": {
+    "path": "geometry-preparation-2026-10-25-raw.zip",
+    "bytes": 1512508,
+    "sha256": "7556bb8b297fa0f9db8ac155619dcd02236b50bebb57ac561521bdaeebbebf25",
+    "contents": "Original/final sources, baseline hook, immutable snapshots, commands, PIDs, logs, raw independent-process measurements and retained failed attempts. No environment dump or caches."
+  }
+}
