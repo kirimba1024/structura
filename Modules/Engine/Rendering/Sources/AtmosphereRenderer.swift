@@ -24,7 +24,6 @@ final class AtmosphereRenderer: @unchecked Sendable {
         let time: Int
         let world: WorldEnvironment?
         let weather: Bool
-        let brightness: Float
     }
     private let resources: AtmosphereResources
     private let skyPipeline: any MTLRenderPipelineState
@@ -41,6 +40,8 @@ final class AtmosphereRenderer: @unchecked Sendable {
     private let lightmaps: [any MTLBuffer]
     private var key: Key?
     private var state: AtmosphereState?
+    private lazy var editorState = AtmosphereState(resources: resources,dimension: "",biome: nil,time: 6000,world: nil,weather: false)
+    private var brightness: Float?
     private var lightmap: [SIMD4<Float>] = []
     private var updatedSlots: Set<Int> = []
     private var skyEnabled = false
@@ -132,18 +133,27 @@ final class AtmosphereRenderer: @unchecked Sendable {
     }
 
     func prepare(_ submission: DrawableFrame, slot: Int, elapsed: Double) -> AtmosphereState {
+        if submission.dimensionID.isEmpty,!submission.view.isWorldLighting,submission.view.savedLighting != true {
+            skyEnabled = false; cloudsEnabled = false; weatherEnabled = false
+            return editorState
+        }
         let key = Key(
             dimension: submission.dimensionID, biome: submission.biome, time: submission.view.dayTime ?? submission.worldEnvironment?.dayTime ?? 6000,
-            world: submission.view.effectiveWeather.environment(submission.worldEnvironment), weather: submission.view.isWorldLighting, brightness: submission.view.brightness ?? 0.5)
+            world: submission.view.effectiveWeather.environment(submission.worldEnvironment), weather: submission.view.isWorldLighting)
         if self.key != key || state == nil {
             self.key = key
             state = AtmosphereState(resources: resources, dimension: key.dimension, biome: key.biome, time: key.time, world: key.world, weather: key.weather)
-            lightmap = state!.lightmap(brightness: key.brightness)
-            updatedSlots.removeAll(keepingCapacity: true)
+            brightness = nil
         }
         let state = state!
         let camera = submission.camera
-        if updatedSlots.insert(slot).inserted {
+        let brightness = submission.view.brightness ?? 0.5
+        if (submission.view.savedLighting == true || submission.view.isWorldLighting),self.brightness != brightness {
+            lightmap = state.lightmap(brightness: brightness)
+            self.brightness = brightness
+            updatedSlots.removeAll(keepingCapacity: true)
+        }
+        if !lightmap.isEmpty,updatedSlots.insert(slot).inserted {
             lightmap.withUnsafeBytes { lightmaps[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         }
         skyEnabled = submission.view.isWorldLighting && !submission.dimensionID.isEmpty && camera.orthographicSpan == nil && submission.fog.w <= 0
