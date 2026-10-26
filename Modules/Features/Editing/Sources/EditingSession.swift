@@ -277,9 +277,19 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     private func refreshSelectedEntity(revision: UInt64,searching addresses: Set<ColumnAddress>) async {
         guard let target = selectedEntity.map(SelectionEntity.init),let point = try? EntityTree.block(target.value.data) else { return }
+        let version = selectionModel.targetVersion
         for address in [point.column]+addresses.subtracting([point.column]).sorted() {
-            let column = try? await document.column(address)
-            guard !operations.retired,documentRevision == revision,selectedEntity == target.value else { return }
+            let column: ChunkColumn?
+            do { column = try await document.column(address) }
+            catch is CancellationError { return }
+            catch {
+                guard !Task.isCancelled,!operations.retired,documentRevision == revision,
+                      selectionModel.targetVersion == version,selectedEntity == target.value else { return }
+                fail(error,"Unable to refresh selected entity at chunk \(address.x), \(address.z)")
+                return
+            }
+            guard !Task.isCancelled,!operations.retired,documentRevision == revision,
+                  selectionModel.targetVersion == version,selectedEntity == target.value else { return }
             if let current = column?.entities.first(where: { value in
                 EntityIdentity(target.value.data).map { EntityIdentity(value.data) == $0 } ?? (value == target.value)
             }) {
