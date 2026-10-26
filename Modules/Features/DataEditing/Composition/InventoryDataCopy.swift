@@ -8,8 +8,7 @@ import Foundation
 extension DataWorkspace {
     private var itemCopySourceIsCurrent: Bool {
         guard session.editing === editing else { return false }
-        if embedded { return session.toolWorkspace == .individual && session.individual.context?.id == context.id }
-        return session.dataEditor?.id == context.id
+        return session.activeDataContext?.id == context.id
     }
 
     func itemCopyBaseline() async throws -> NBT? {
