@@ -71,7 +71,7 @@ def region_path(world, folder, address):
     return world / folder / f"r.{address[0] // 32}.{address[1] // 32}.mca"
 
 
-def chunk(world, folder, address):
+def chunk(world, folder, address, limit=1 << 20):
     data = region_path(world, folder, address).read_bytes()
     index = ((address[0] % 32) + (address[1] % 32) * 32) * 4
     sector, count = int.from_bytes(data[index:index + 3], "big"), data[index + 3]
@@ -79,19 +79,27 @@ def chunk(world, folder, address):
         raise ValueError(f"Invalid region entry {folder} {address}")
     offset = sector * 4096
     length = int.from_bytes(data[offset:offset + 4], "big")
-    if not 1 < length <= count * 4096 - 4:
+    if not 1 <= length <= count * 4096 - 4:
         raise ValueError(f"Invalid chunk length {folder} {address}")
     raw = data[offset + 4:offset + 4 + length]
-    if raw[0] == 1:
-        payload = gzip.decompress(raw[1:])
-    elif raw[0] == 2:
-        payload = zlib.decompress(raw[1:])
-    elif raw[0] == 3:
-        payload = raw[1:]
+    if len(raw) != length:
+        raise ValueError("Truncated contract chunk")
+    encoded = raw[1:]
+    if raw[0] & 128:
+        if length != 1:
+            raise ValueError("Invalid external contract reference")
+        encoded = (world / folder / f"c.{address[0]}.{address[1]}.mcc").read_bytes()
+    compression = raw[0] & 127
+    if compression == 1:
+        payload = gzip.decompress(encoded)
+    elif compression == 2:
+        payload = zlib.decompress(encoded)
+    elif compression == 3:
+        payload = encoded
     else:
         raise ValueError(f"Unsupported contract compression {raw[0]}")
-    if len(payload) > 1 << 20:
-        raise ValueError("Contract chunk exceeded 1 MiB")
+    if len(payload) > limit:
+        raise ValueError("Contract chunk exceeded its read limit")
     return decode(payload), raw
 
 
@@ -227,9 +235,9 @@ def section_biomes(section):
     return [palette[index] for index in palette_indices(biomes, 64, 1)]
 
 
-def verify(source, edited):
-    before, _ = chunk(source, "region", (-1, -1))
-    after, _ = chunk(edited, "region", (-1, -1))
+def verify(source, edited, moving_entities=False, limit=1 << 20):
+    before, _ = chunk(source, "region", (-1, -1), limit=limit)
+    after, _ = chunk(edited, "region", (-1, -1), limit=limit)
     old_sections = {value["Y"][1]: value for value in before["sections"][1][1]}
     new_sections = {value["Y"][1]: value for value in after["sections"][1][1]}
     same(set(new_sections), set(old_sections), "terrain.sections")
@@ -272,7 +280,7 @@ def verify(source, edited):
     old_poi["Sections"][1]["-1"][1]["Valid"] = (1, 0)
     same(new_poi, old_poi, "POI.NBT")
     for path in sorted(source.rglob("*")):
-        if path.is_file() and path.relative_to(source).parts[0] not in ("region", "poi"):
+        if path.is_file() and path.relative_to(source).parts[0] not in (("region", "poi", "entities") if moving_entities else ("region", "poi")):
             relative = path.relative_to(source)
             same((edited / relative).read_bytes(), path.read_bytes(), str(relative))
 
@@ -329,7 +337,9 @@ def run(oracle, output):
         same(fingerprints(source), before, "source SHA-256")
         results.append({"data_version": version, "input_compression": compression, "status": "passed", "save": saved, "source_sha256": before})
         (output / "result.json").write_text(json.dumps({"status": "running", "cases": results}, indent=2) + "\n")
-    (output / "result.json").write_text(json.dumps({"status": "passed", "cases": results}, indent=2) + "\n")
+    from world_save_crash_contracts import run as run_crashes
+    crashes = run_crashes(oracle, output / "publication")
+    (output / "result.json").write_text(json.dumps({"status": "passed", "cases": results, "publication": crashes}, indent=2) + "\n")
     print(f"Independent world contracts passed: {len(results)} cases, every voxel and protected NBT field checked")
 
 

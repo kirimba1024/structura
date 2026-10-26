@@ -11,15 +11,17 @@ package struct OracleScenario: Codable,Sendable {
     package let block: [Int]
     package let parentTag: String
     package let offset: [Double]
+    package let reciprocalTag: String?
 
-    package init(columns: [[Int]],block: [Int],parentTag: String,offset: [Double]) {
-        self.columns = columns; self.block = block; self.parentTag = parentTag; self.offset = offset
+    package init(columns: [[Int]],block: [Int],parentTag: String,offset: [Double],reciprocalTag: String? = nil) {
+        self.columns = columns; self.block = block; self.parentTag = parentTag; self.offset = offset; self.reciprocalTag = reciprocalTag
     }
 
     package func validate() throws {
         guard (1...4).contains(columns.count),columns.allSatisfy({ $0.count == 2 && $0.allSatisfy { Double($0).magnitude < 2_000_000 } }),
               Set(columns).count == columns.count,block.count == 3,block.allSatisfy({ Double($0).magnitude < WorldLimits.serializedMagnitudeExclusive }),
-              offset.count == 3,!parentTag.isEmpty,offset.allSatisfy({ $0.isFinite && $0.magnitude < WorldLimits.serializedMagnitudeExclusive }) else {
+              offset.count == 3,!parentTag.isEmpty,offset.allSatisfy({ $0.isFinite && $0.magnitude < WorldLimits.serializedMagnitudeExclusive }),
+              reciprocalTag.map({ !$0.isEmpty && $0 != parentTag }) ?? true else {
             throw WorldError.invalid("Invalid bounded oracle scenario")
         }
     }
@@ -71,16 +73,22 @@ package enum WorldOracle {
         },block: state.name,properties: state.properties)
     }
 
-    package static func edit(_ world: URL,_ scenario: OracleScenario,movingEntity: Bool = true) async throws -> OracleSnapshot {
+    package static func edit(_ world: URL,_ scenario: OracleScenario,movingEntity: Bool = true,saveStop: OracleSaveStop? = nil) async throws -> OracleSnapshot {
         let marker = world.appendingPathComponent(".structura-oracle-copy")
         guard FileManager.default.fileExists(atPath: marker.path) else { throw WorldError.invalid("Edit requires a managed temporary oracle copy") }
         let original = try snapshot(world,scenario)
-        let transfer = movingEntity ? try entityTransfer(world,scenario) : nil
+        var transfers: [EntityTransformPlan] = []
+        if movingEntity {
+            transfers.append(try entityTransfer(world,scenario,tag: scenario.parentTag))
+            if let tag = scenario.reciprocalTag { transfers.append(try entityTransfer(world,scenario,tag: tag,reverse: true)) }
+        }
         let point = BlockPosition(x: scenario.block[0],y: scenario.block[1],z: scenario.block[2])
-        let backing = DocumentPersistence.world(world)
+        let persistence = DocumentPersistence.world(world),backing: any DocumentBacking
+        if let saveStop { backing = OracleSaveBacking(backing: persistence,stop: saveStop) }
+        else { backing = persistence }
         let document = WorldDocument(world: world,persistence: backing) { try backing.source($0) }
         _ = try await document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
-        if let transfer { _ = try await document.edit(transfer.edits(),label: "Oracle move",id: UUID()) }
+        for transfer in transfers { _ = try await document.edit(transfer.edits(),label: "Oracle move",id: UUID()) }
         _ = try await document.save()
         let actual = try snapshot(world,scenario)
         guard Set(actual.entities.map(\.uuid)) == Set(original.entities.map(\.uuid)),actual.block == "minecraft:glass" else {
@@ -89,15 +97,15 @@ package enum WorldOracle {
         return actual
     }
 
-    private static func entityTransfer(_ world: URL,_ scenario: OracleScenario) throws -> EntityTransformPlan {
+    private static func entityTransfer(_ world: URL,_ scenario: OracleScenario,tag: String,reverse: Bool = false) throws -> EntityTransformPlan {
         let reader = AnvilReader(world: world)
         let parents = try scenario.columns.flatMap { pair in
             try EntityTree.roots(reader.documentSource(ColumnAddress(x: pair[0],z: pair[1]))?.column.entities ?? [])
-                .filter { $0["Tags"]?.items.contains(.string(scenario.parentTag)) == true }
+                .filter { $0["Tags"]?.items.contains(.string(tag)) == true }
         }
         guard parents.count == 1,let node = parents.first else { throw WorldError.invalid("The tagged parent must appear exactly once") }
         let parent = try WorldEntity.read(.list(type: 10,[node]))[0]
-        let shift = SIMD3(scenario.offset[0],scenario.offset[1],scenario.offset[2])
+        let shift = SIMD3(scenario.offset[0],scenario.offset[1],scenario.offset[2]) * (reverse ? -1.0 : 1.0)
         let moved = try WorldEntity.read(.list(type: 10,EntityTree.translated([parent.data],by: shift)))[0]
         let target = ColumnAddress(x: Int(floor(moved.position.x/16)),z: Int(floor(moved.position.z/16)))
         guard scenario.columns.contains([target.x,target.z]) else { throw WorldError.invalid("The entity destination is outside the oracle columns") }
@@ -124,17 +132,20 @@ package enum WorldOracle {
     }
 
     private static func run(_ args: [String]) async throws {
-        guard args.count == 4,["inspect","edit","edit-block","verify"].contains(args[0]) else {
-            throw WorldError.invalid("Usage: structura-world-oracle inspect|edit|edit-block|verify WORLD SCENARIO_JSON REPORT_JSON")
+        guard let command = args.first,["inspect","edit","edit-block","verify","edit-stop"].contains(command),
+              args.count == (command == "edit-stop" ? 5 : 4) else {
+            throw WorldError.invalid("Usage: structura-world-oracle inspect|edit|edit-block|verify WORLD SCENARIO_JSON REPORT_JSON; edit-stop adds before|after:RELATIVE_FILE_OR_entities-exchange")
         }
         let world = URL(fileURLWithPath: args[1]),scenarioURL = URL(fileURLWithPath: args[2]),report = URL(fileURLWithPath: args[3])
         let sourcePath = world.resolvingSymlinksInPath().standardizedFileURL.path
         let reportPath = report.resolvingSymlinksInPath().standardizedFileURL.path
         guard reportPath != sourcePath,!reportPath.hasPrefix(sourcePath+"/") else { throw WorldError.invalid("Oracle reports must be outside the input world") }
         let scenario = try JSONDecoder().decode(OracleScenario.self,from: Data(contentsOf: scenarioURL))
+        let saveStop = command == "edit-stop" ? try OracleSaveStop(args[4],report: report) : nil
         let result: OracleSnapshot
         switch args[0] {
-        case "edit","edit-block": result = try await WorldOracle.edit(world,scenario,movingEntity: args[0] == "edit")
+        case "edit","edit-block","edit-stop":
+            result = try await WorldOracle.edit(world,scenario,movingEntity: command == "edit" || command == "edit-stop",saveStop: saveStop)
         case "verify": result = try WorldOracle.verify(world,scenario,JSONDecoder().decode(OracleSnapshot.self,from: Data(contentsOf: report)))
         default: result = try WorldOracle.snapshot(world,scenario)
         }

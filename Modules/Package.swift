@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"]),
         .executable(name: "structura-world-oracle", targets: ["WorldOracle"])],
     targets: [
-        .executableTarget(name: "WorldOracle", dependencies: ["Document", "Formats", "Minecraft", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Sources"),
+        .executableTarget(name: "WorldOracle", dependencies: ["Concurrency", "Document", "Formats", "Minecraft", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Sources"),
         .testTarget(name: "WorldOracleTests", dependencies: ["WorldOracle", "TestSupport", "Formats", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Tests"),
         .testTarget(name: "MapsCoreTests", dependencies: ["Assets", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/MapsCore/Tests"),
         .testTarget(name: "WorldFilesTests", dependencies: ["Concurrency", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"], path: "Engine/WorldFiles/Tests"),
