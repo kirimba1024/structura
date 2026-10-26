@@ -1,0 +1,182 @@
+{
+  "purpose": "Selection ready to current Analyze text; Document reads warm; three fresh EditingSessions per process; no window, display or GPU",
+  "pairs_per_scale": 20,
+  "scenarios": {
+    "4096": {
+      "digests": {
+        "fixtureDigest": [
+          "0f7fc70fd40e160b67699b54783850252ad588bb50a78c12cb41505e35bf2949"
+        ],
+        "reportDigest": [
+          "642806a364aa4e6eaa269942087921f413beb10a670edec90d2d924246c1dafb"
+        ],
+        "batchDigest": [
+          "feacb341f0d97377e91b72e9ac6f6dc30d9aa232a7609c76ad1d3adaa9367137"
+        ]
+      },
+      "milliseconds": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 17.677895724773407,
+        "after_median": 0.7601666729897261,
+        "change_interval_95": [
+          -0.9576095627446761,
+          -0.9562969988264856
+        ],
+        "allowed_change": 0.0
+      },
+      "cpuMilliseconds": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 17.694000000000003,
+        "after_median": 0.7765,
+        "change_interval_95": [
+          -0.956840827617354,
+          -0.9555089548855135
+        ],
+        "allowed_change": 0.0
+      },
+      "residentAfter": {
+        "status": "passed",
+        "metric": "residentAfter",
+        "runs": 20,
+        "before_median": 19456000.0,
+        "after_median": 19169280.0,
+        "change_interval_95": [
+          -0.015993265993266004,
+          -0.012231126107127843
+        ],
+        "allowed_change": 0.0
+      },
+      "peakResidentAfter": {
+        "status": "passed",
+        "metric": "peakResidentAfter",
+        "runs": 20,
+        "before_median": 19456000.0,
+        "after_median": 19169280.0,
+        "change_interval_95": [
+          -0.015993265993266004,
+          -0.012231126107127843
+        ],
+        "allowed_change": 0.0
+      },
+      "footprintAfter": {
+        "status": "passed",
+        "metric": "footprintAfter",
+        "runs": 20,
+        "before_median": 8921748.0,
+        "after_median": 8733368.0,
+        "change_interval_95": [
+          -0.023833551349965232,
+          -0.018380917591920287
+        ],
+        "allowed_change": 0.0
+      }
+    },
+    "262144": {
+      "digests": {
+        "fixtureDigest": [
+          "c506ce3af2db58a9254e26524c11c2c529562eab579877f82d45383fbf08484f"
+        ],
+        "reportDigest": [
+          "53b5af462adae3a7f2f39cf027d5f5e83b4118f28103383f73b172d6f8063314"
+        ],
+        "batchDigest": [
+          "7e67a1f384b49c20a74cf72768dc1716058b29435c7b09d08033d5c08ead7c85"
+        ]
+      },
+      "milliseconds": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 1038.3508541854098,
+        "after_median": 40.30652076471597,
+        "change_interval_95": [
+          -0.9616545521628161,
+          -0.9603916823436266
+        ],
+        "allowed_change": 0.0
+      },
+      "cpuMilliseconds": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1038.212,
+        "after_median": 40.316,
+        "change_interval_95": [
+          -0.9616413967710796,
+          -0.9603718121871773
+        ],
+        "allowed_change": 0.0
+      },
+      "residentAfter": {
+        "status": "passed",
+        "metric": "residentAfter",
+        "runs": 20,
+        "before_median": 156221440.0,
+        "after_median": 155762688.0,
+        "change_interval_95": [
+          -0.03887175858059955,
+          -0.0023083783641991706
+        ],
+        "allowed_change": 0.0
+      },
+      "peakResidentAfter": {
+        "status": "passed",
+        "metric": "peakResidentAfter",
+        "runs": 20,
+        "before_median": 156221440.0,
+        "after_median": 155762688.0,
+        "change_interval_95": [
+          -0.03887175858059955,
+          -0.0023083783641991706
+        ],
+        "allowed_change": 0.0
+      },
+      "footprintAfter": {
+        "status": "passed",
+        "metric": "footprintAfter",
+        "runs": 20,
+        "before_median": 145744628.0,
+        "after_median": 145375952.0,
+        "change_interval_95": [
+          -0.040964149056871735,
+          -0.0020247558022913337
+        ],
+        "allowed_change": 0.0
+      }
+    }
+  },
+  "source_sha256": {
+    "before": "f25e8cae96f43712c9adc4753dad57ba7309acf9c99ba5ef03e5d5e8f13787d7",
+    "after": "d99cab1a03a26c80d1c21a26cc805335821c6596672daad6524566f987bb27a6"
+  },
+  "environment": {
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0",
+    "machine": "<DEVICE>",
+    "cpu": "Apple M4 Pro",
+    "model": "Mac16,8"
+  },
+  "limitations": [
+    "Read selection and report publication measured; no window or input-to-present timing",
+    "RSS and footprint are ready-state snapshots; process lifetime peak is not an Analyze operation peak",
+    "Thermal state was recorded at process exit; before/after thermal sampling remains obs:O1 work"
+  ],
+  "deflate_probe": [
+    {
+      "variant": "before",
+      "pid": 90962,
+      "diagnostics": "StructureCompression deflate level 9 calls: 4\n"
+    },
+    {
+      "variant": "after",
+      "pid": 90964,
+      "diagnostics": "StructureCompression deflate level 9 calls: 1\n"
+    }
+  ],
+  "threshold": "At least 10% improvement in large-selection ready latency without memory growth or changed reports",
+  "raw_archive": "analysis-summary-2026-10-26-raw.zip"
+}

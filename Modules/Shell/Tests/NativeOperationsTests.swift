@@ -13,6 +13,22 @@ import ModelIO
 @testable import Shell
 
 final class NativeOperationsTests: XCTestCase {
+    func testBatchAnalyzeRetainsTheCompleteReport() async throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let input = folder.appendingPathComponent("input.nbt"),output = folder.appendingPathComponent("report.json"),value = shell()
+        try StructureFormat.write(value,to: input)
+        let original = try Data(contentsOf: input)
+        _ = try await NativeBatch.run(BatchRequest(["analyze","--input",input.path,"--output",output.path]))
+        let actual = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: output)) as? NSDictionary)
+        let expected = try JSONSerialization.jsonObject(with: JSONEncoder().encode(SelectionAnalysis.report(value,path: input.lastPathComponent))) as? NSDictionary
+        XCTAssertEqual(actual,expected)
+        let structure = try XCTUnwrap(actual["structure"] as? [String:Any]),spatial = try XCTUnwrap(actual["spatial"] as? [String:Any])
+        XCTAssertGreaterThan(try XCTUnwrap(structure["compression_ratio"] as? Double),0)
+        XCTAssertEqual(structure["mirror_symmetry_x"] as? Double,1)
+        XCTAssertNotNil(spatial["aesthetics"])
+        XCTAssertEqual(try Data(contentsOf: input),original)
+    }
+
     func testBatchTrimAndCleanupKeepJavaMetadataAndAlternatePalettes() async throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let air = BlockState.air,stone = BlockState(name: "minecraft:stone",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])

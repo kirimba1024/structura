@@ -146,8 +146,32 @@ package struct StructureAnalysisReport: Encodable, Sendable {
     }
 }
 
+package struct StructureSummary: Sendable {
+    package let summary: String
+    package let warnings: [String]
+    package let occupiedCells: Int
+    package let materials: [String: Int]
+}
+
 package enum StructureAnalysis {
     package static let lightRadius = 7
+
+    private struct Facts {
+        let overview: StructureSummary
+        let ys: [Int: Int]
+        let density: Double
+        let components: [Int]
+        let main: Int
+        let debris: Double
+        let floating: Double
+        let natural: Double
+        let bedrock: Double
+        let footprint: (elongation: Double,angle: Double)
+        let floors: Int
+        let shares: [(name: String,percent: Double)]
+        let doors: [StructureAnalysisReport.Door]
+        let lights: (count: Int,coverage: Double)
+    }
 
     package static func report(_ value: BlockClipboard,path: String,guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> StructureAnalysisReport {
         try check()
@@ -158,6 +182,35 @@ package enum StructureAnalysis {
     }
 
     package static func report(_ value: BlockClipboard,path: String,grid: VoxelGrid,air: [Bool],rooms: [Int],traits: [BlockTraits],guide: ResourceGuide?,check: @Sendable () throws -> Void) throws -> StructureAnalysisReport {
+        let facts = try facts(value,grid: grid,air: air,rooms: rooms,traits: traits,guide: guide,check: check)
+        let overview = facts.overview,size = value.size,blockCount = overview.occupiedCells,total = Double(max(blockCount,1))
+        let histogram = overview.materials,solid = grid.solid
+        func share(_ accept: (String) -> Bool) -> Double { Double(histogram.filter { accept($0.key) }.values.reduce(0,+))/total }
+        let entropy = histogram.keys.sorted().reduce(0.0) { sum,name in
+            let p = Double(histogram[name]!)/total
+            return sum-p*log2(p)
+        }
+        let stone = share { $0.contains("stone") || $0.contains("cobble") || $0.contains("brick") },glass = share { $0.contains("glass") }
+        let environment = StructureAnalysisReport.EnvironmentFit(
+            waterMaterialFraction: rounded(share { MaterialCategories.water.contains($0) },4),netherMaterialFraction: rounded(share { MaterialCategories.nether.contains($0) },4),
+            glassFraction: rounded(glass,4),stoneFamilyFraction: rounded(stone,4),hasOwnGround: facts.natural > 0.15,caveFriendlyGuess: stone > 0.5 && glass < 0.05)
+        return StructureAnalysisReport(
+            summary: overview.summary,path: path,size: [size.x,size.y,size.z],blockCount: blockCount,paletteSize: value.palette.count,
+            density: rounded(facts.density,4),components: facts.components.count,mainComponentSize: facts.main,debrisFraction: rounded(facts.debris,4),floatingFraction: rounded(facts.floating,4),
+            paletteEntropyBits: rounded(entropy,3),compressionRatio: rounded(try StructureCompression.ratio(value,solid: solid,check: check),4),
+            mirrorSymmetryX: rounded(try mirror(value,solid: solid,axis: 0,count: blockCount,check: check),3),mirrorSymmetryZ: rounded(try mirror(value,solid: solid,axis: 2,count: blockCount,check: check),3),
+            naturalTerrainFraction: rounded(facts.natural,4),bedrockFraction: rounded(facts.bedrock,4),roomCount: rooms.count,roomSizes: Array(rooms.sorted(by: >).prefix(8)),
+            footprintElongation: rounded(facts.footprint.elongation,2),footprintAxisDeg: facts.footprint.angle,floorCount: facts.floors,
+            verticalProfile: facts.ys.isEmpty ? "" : sparkline(facts.ys,from: facts.ys.keys.min()!,to: facts.ys.keys.max()!),
+            terrainProfile: try terrainProfile(value,ground: traits.map(\.ground),solid: solid,check: check),environmentFit: environment,materialFamilies: .init(entries: facts.shares),
+            doorCount: facts.doors.count,doors: facts.doors,lightSourceCount: facts.lights.count,lightCoverage: facts.lights.coverage,warnings: overview.warnings)
+    }
+
+    fileprivate static func summary(_ value: BlockClipboard,grid: VoxelGrid,air: [Bool],rooms: [Int],traits: [BlockTraits],guide: ResourceGuide?,check: @Sendable () throws -> Void) throws -> StructureSummary {
+        try facts(value,grid: grid,air: air,rooms: rooms,traits: traits,guide: guide,check: check).overview
+    }
+
+    private static func facts(_ value: BlockClipboard,grid: VoxelGrid,air: [Bool],rooms: [Int],traits: [BlockTraits],guide: ResourceGuide?,check: @Sendable () throws -> Void) throws -> Facts {
         let size = value.size,count = value.indices.count,names = value.palette.map(\.name),solid = grid.solid
         var perState = [Int](repeating: 0,count: value.palette.count),blockCount = 0,airCount = 0,ys: [Int: Int] = [:]
         for i in 0..<count {
@@ -171,7 +224,6 @@ package enum StructureAnalysis {
         var histogram: [String: Int] = [:]
         for (state,n) in perState.enumerated() where n > 0 { histogram[names[state],default: 0] += n }
         let total = Double(max(blockCount,1)),volume = Double(size.x*size.y*size.z)
-        func share(_ accept: (String) -> Bool) -> Double { Double(histogram.filter { accept($0.key) }.values.reduce(0,+))/total }
 
         let solidLabels = try VoxelComponents.label(solid,size: size,connectivity: 26,check: check)
         let components = solidLabels.sizes.sorted(by: >),main = components.first ?? 0
@@ -185,18 +237,9 @@ package enum StructureAnalysis {
             } }
             floating = 1-Double(touching.reduce(0) { $0+solidLabels.sizes[Int($1)-1] })/Double(blockCount)
         }
-        let entropy = histogram.keys.sorted().reduce(0.0) { sum,name in
-            let p = Double(histogram[name]!)/total
-            return sum-p*log2(p)
-        }
-        let rooms = rooms.sorted(by: >)
         let natural = Double(perState.indices.reduce(0) { $0+(traits[$1].ground ? perState[$1] : 0) })/total
         let bedrock = Double(histogram["minecraft:bedrock"] ?? 0)/total
         let footprint = try footprintElongation(solid,size: size,count: blockCount,check: check)
-        let stone = share { $0.contains("stone") || $0.contains("cobble") || $0.contains("brick") },glass = share { $0.contains("glass") }
-        let environment = StructureAnalysisReport.EnvironmentFit(
-            waterMaterialFraction: rounded(share { MaterialCategories.water.contains($0) },4),netherMaterialFraction: rounded(share { MaterialCategories.nether.contains($0) },4),
-            glassFraction: rounded(glass,4),stoneFamilyFraction: rounded(stone,4),hasOwnGround: natural > 0.15,caveFriendlyGuess: stone > 0.5 && glass < 0.05)
         var families: [String: Int] = [:],firstSeen: [String: Int] = [:]
         for (state,n) in perState.enumerated() where n > 0 {
             let family = MaterialCategories.family(names[state],guide: guide)
@@ -220,16 +263,9 @@ package enum StructureAnalysis {
                             footprint.angle < 5 || footprint.angle > 85 ? "grid-aligned" : "rotated \(footprint.angle) deg",
                             "\(doors.count) door(s)","light proximity \(String(format: "%.0f",lights.coverage*100))%"]
         if !warnings.isEmpty { summaryParts.append("\(warnings.count) warning(s)") }
-        return StructureAnalysisReport(
-            summary: summaryParts.joined(separator: " | "),path: path,size: [size.x,size.y,size.z],blockCount: blockCount,paletteSize: value.palette.count,
-            density: rounded(density,4),components: components.count,mainComponentSize: main,debrisFraction: rounded(debris,4),floatingFraction: rounded(floating,4),
-            paletteEntropyBits: rounded(entropy,3),compressionRatio: rounded(try StructureCompression.ratio(value,solid: solid,check: check),4),
-            mirrorSymmetryX: rounded(try mirror(value,solid: solid,axis: 0,count: blockCount,check: check),3),mirrorSymmetryZ: rounded(try mirror(value,solid: solid,axis: 2,count: blockCount,check: check),3),
-            naturalTerrainFraction: rounded(natural,4),bedrockFraction: rounded(bedrock,4),roomCount: rooms.count,roomSizes: Array(rooms.prefix(8)),
-            footprintElongation: rounded(footprint.elongation,2),footprintAxisDeg: footprint.angle,floorCount: floors,
-            verticalProfile: ys.isEmpty ? "" : sparkline(ys,from: ys.keys.min()!,to: ys.keys.max()!),
-            terrainProfile: try terrainProfile(value,ground: traits.map(\.ground),solid: solid,check: check),environmentFit: environment,materialFamilies: .init(entries: shares),
-            doorCount: doors.count,doors: doors,lightSourceCount: lights.count,lightCoverage: lights.coverage,warnings: warnings)
+        return Facts(overview: StructureSummary(summary: summaryParts.joined(separator: " | "),warnings: warnings,occupiedCells: blockCount,materials: histogram),
+            ys: ys,density: density,components: components,main: main,debris: debris,floating: floating,natural: natural,bedrock: bedrock,
+            footprint: footprint,floors: floors,shares: shares,doors: doors,lights: lights)
     }
 
     package static func rounded(_ value: Double,_ digits: Int) -> Double { Double(String(format: "%.\(digits)f",value)) ?? value }
@@ -354,20 +390,48 @@ package enum StructureAnalysis {
     }
 }
 
+private struct SelectionAnalysisInput {
+    let grid: VoxelGrid
+    let air: [Bool]
+    let traits: [BlockTraits]
+    let components: [Int]
+    let rooms: [Int]
+
+    init(_ value: BlockClipboard,guide: ResourceGuide?,check: @Sendable () throws -> Void) throws {
+        try check()
+        try value.validate()
+        grid = try VoxelGrid(value,check: check); air = try grid.air(check: check)
+        traits = value.palette.map { BlockTraits($0,guide: guide) }
+        components = try VoxelComponents.label(grid.solid,size: value.size,connectivity: 6,check: check).sizes
+        rooms = try VoxelComponents.label(air,size: value.size,connectivity: 6,known: grid.known,check: check).enclosedSizes
+    }
+}
+
+package struct SelectionAnalysisSummary: Sendable {
+    package let structure: StructureSummary
+    package let connectedComponents: Int
+    package let enclosedAirSpaces: Int
+    package let entityRoots: Int
+    package let placement: PlacementReport
+}
+
 package struct SelectionAnalysis: Encodable, Sendable {
     package let spatial: SpatialReport
     package let structure: StructureAnalysisReport
 
     package static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],path: String = "selection",guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> SelectionAnalysis {
-        try check()
-        try value.validate()
-        let grid = try VoxelGrid(value,check: check),air = try grid.air(check: check)
-        let traits = value.palette.map { BlockTraits($0,guide: guide) }
-        let components = try VoxelComponents.label(grid.solid,size: value.size,connectivity: 6,check: check).sizes
-        let rooms = try VoxelComponents.label(air,size: value.size,connectivity: 6,known: grid.known,check: check).enclosedSizes
+        let input = try SelectionAnalysisInput(value,guide: guide,check: check)
         return SelectionAnalysis(
-            spatial: try SpatialAnalysis.report(value,grid: grid,components: components,rooms: rooms,traits: traits,colors: colors,guide: guide,check: check),
-            structure: try StructureAnalysis.report(value,path: path,grid: grid,air: air,rooms: rooms,traits: traits,guide: guide,check: check))
+            spatial: try SpatialAnalysis.report(value,grid: input.grid,components: input.components,rooms: input.rooms,traits: input.traits,colors: colors,guide: guide,check: check),
+            structure: try StructureAnalysis.report(value,path: path,grid: input.grid,air: input.air,rooms: input.rooms,traits: input.traits,guide: guide,check: check))
+    }
+
+    package static func summary(_ value: BlockClipboard,guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> SelectionAnalysisSummary {
+        let input = try SelectionAnalysisInput(value,guide: guide,check: check)
+        return SelectionAnalysisSummary(
+            structure: try StructureAnalysis.summary(value,grid: input.grid,air: input.air,rooms: input.rooms,traits: input.traits,guide: guide,check: check),
+            connectedComponents: input.components.count,enclosedAirSpaces: input.rooms.count,entityRoots: value.entities?.count ?? 0,
+            placement: try PlacementAnalysis.report(value,grid: input.grid,check: check))
     }
     package init(spatial: SpatialReport, structure: StructureAnalysisReport) {
         self.spatial = spatial

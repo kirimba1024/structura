@@ -235,3 +235,4 @@
 | 0226 | [отказ NBT сообщает владелец действия](0226-nbt-refusal-owner.md) | — |
 | 0227 | [отказ точного клика карты](0227-map-point-failure.md) | — |
 | 0228 | [источник результата Analyze](0228-selection-analysis-source.md) | — |
+| 0229 | [краткий Analyze без полного batch-расчёта](0229-selection-analysis-summary.md) | — |

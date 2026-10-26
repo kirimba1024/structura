@@ -16,7 +16,51 @@ final class StructureAnalysisTests: XCTestCase {
         let source = try StructureFormat.read(file)
         let report = try StructureAnalysis.report(source,path: relative)
         XCTAssertEqual(report.roomSizes,Array(try SpatialAnalysis.report(source).enclosedAirVolumes.prefix(8)))
+        let summary = try SelectionAnalysis.summary(source)
+        XCTAssertEqual(summary.structure.summary,report.summary)
+        XCTAssertEqual(summary.structure.warnings,report.warnings)
         return report
+    }
+
+    func testShortAnalysisKeepsTheVisibleFullReportValues() throws {
+        for modules in [1,2,4] {
+            let fixture = AnalysisFixture(modules: modules)
+            for variant in 0..<4 {
+                var indices = fixture.value.indices
+                if variant == 1 { indices[1+3*fixture.value.size.x+3*fixture.value.size.x*7] = BlockClipboard.omitted }
+                if variant >= 2 { indices = [UInt32](repeating: variant == 2 ? 0 : BlockClipboard.omitted,count: indices.count) }
+                let source = BlockClipboard(dataVersion: 3955,size: fixture.value.size,palette: fixture.value.palette,indices: indices,objects: [],
+                    entities: [.compound(["id":.string("mod:creature"),"Pos":.list(type: 6,[.double(1),.double(1),.double(1)])])])
+                try verifySummary(source,guide: fixture.guide)
+            }
+        }
+        let palette: [BlockState] = [.air,.init(name: "minecraft:oak_door",properties: ["half":"lower","facing":"north"]),
+            .init(name: "minecraft:oak_door",properties: ["half":"upper","facing":"north"]),
+            .init(name: "minecraft:oak_log",properties: ["axis":"x"]),.init(name: "minecraft:oak_log",properties: ["axis":"y"]),
+            .init(name: "minecraft:bedrock",properties: [:])]
+        var indices = [UInt32](repeating: 0,count: 27)
+        indices[1] = 1; indices[10] = 2; indices[0] = 3; indices[26] = 4; indices[3] = 5; indices[4] = BlockClipboard.omitted
+        try verifySummary(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 3),palette: palette,indices: indices,objects: []),guide: nil)
+    }
+
+    private func verifySummary(_ source: BlockClipboard,guide: ResourceGuide?) throws {
+        let full = try SelectionAnalysis.report(source,guide: guide),short = try SelectionAnalysis.summary(source,guide: guide)
+        XCTAssertEqual(short.structure.summary,full.structure.summary)
+        XCTAssertEqual(short.structure.warnings,full.structure.warnings)
+        XCTAssertEqual(short.structure.occupiedCells,full.spatial.occupiedCells)
+        XCTAssertEqual(short.connectedComponents,full.spatial.connectedComponents)
+        XCTAssertEqual(short.enclosedAirSpaces,full.spatial.enclosedAirVolumes.count)
+        XCTAssertEqual(short.entityRoots,full.spatial.entityRoots)
+        var materials: [String:Int] = [:]
+        for (identity,count) in full.spatial.materials {
+            let name = String(identity.split(separator: "[")[0])
+            if !BlockState(name: name,properties: [:]).isAir { materials[name,default: 0] += count }
+        }
+        XCTAssertEqual(short.structure.materials,materials)
+        XCTAssertEqual(short.placement.omittedDoorApproaches,full.spatial.placement.omittedDoorApproaches)
+        XCTAssertEqual(short.placement.enclosedOmittedVolumes,full.spatial.placement.enclosedOmittedVolumes)
+        XCTAssertEqual(short.placement.blockedDoorApproaches,full.spatial.placement.blockedDoorApproaches)
+        XCTAssertEqual(short.placement.doors,full.spatial.placement.doors)
     }
 
     func testCanonicalGeometryAndRevisedMaterialFamilies() throws {

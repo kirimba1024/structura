@@ -80,6 +80,26 @@ import simd
         }
     }
 
+    func testSelectionSummaryAcrossScales() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),pool = WorkPool(name: "Scenario selection summary",count: 1)
+        for modules in [32,64,128] {
+            let fixture = AnalysisFixture(modules: modules),full = try SelectionAnalysis.report(fixture.value,guide: fixture.guide)
+            let input = try NBTWriter.encode(StructureFormat.root(fixture.value,spongeVersion: nil))
+                + Data("mod:rock=minecraft:base_stone_overworld;mod:canopy=minecraft:leaves;mod:timber=minecraft:logs".utf8)
+            try await benchmark.measure("selection-summary-\(fixture.value.indices.count)",fixture: input,units: fixture.value.indices.count,budget: 1000,operation: {
+                try await pool.runCancellable { check in try SelectionAnalysis.summary(fixture.value,guide: fixture.guide,check: check) }
+            },verify: { summary in
+                XCTAssertEqual(summary.structure.summary,full.structure.summary)
+                XCTAssertEqual(summary.structure.warnings,full.structure.warnings)
+                XCTAssertEqual(summary.structure.occupiedCells,full.spatial.occupiedCells)
+                XCTAssertEqual(summary.connectedComponents,full.spatial.connectedComponents)
+                XCTAssertEqual(summary.enclosedAirSpaces,full.spatial.enclosedAirVolumes.count)
+                XCTAssertEqual(summary.placement.enclosedOmittedVolumes,full.spatial.placement.enclosedOmittedVolumes)
+                XCTAssertEqual(summary.placement.omittedDoorApproaches,full.spatial.placement.omittedDoorApproaches)
+            })
+        }
+    }
+
     func testFoliageAndTypedNestedInventorySearch() async throws {
         let benchmark = try ScenarioBenchmark(test: self)
         for count in [1024,2048,4096] {

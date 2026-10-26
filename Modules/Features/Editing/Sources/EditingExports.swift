@@ -68,18 +68,12 @@ extension EditingSession {
             let capture = try await self.document.readSelection(request)
             let result = try await self.files.runCancellable { check in
                 let value = capture.value
-                let analysis = try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],guide: materials?.guide,check: check)
-                let spatial = analysis.spatial
-                var totals: [String: Int] = [:]
-                for (identity,count) in spatial.materials {
-                    let name = identity.split(separator: "[").first.map(String.init) ?? identity
-                    let state = BlockState(name: name,properties: [:])
-                    if !state.isAir && !state.isOmitted { totals[name,default: 0] += count }
-                }
+                let analysis = try SelectionAnalysis.summary(value,guide: materials?.guide,check: check)
+                let totals = analysis.structure.materials.filter { !BlockState(name: $0.key,properties: [:]).isOmitted }
                 let ranked = totals.sorted { ($1.value,$0.key) < ($0.value,$1.key) }
                 let names = ranked.prefix(6).map { "\($0.key.minecraftPath) \($0.value.formatted())" }
                 let lines = [analysis.structure.summary,
-                    "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) parts joined by faces · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
+                    "\(analysis.structure.occupiedCells.formatted()) occupied blocks · \(analysis.connectedComponents.formatted()) parts joined by faces · \(analysis.enclosedAirSpaces.formatted()) enclosed air spaces · \(analysis.entityRoots) creatures · \(analysis.placement.enclosedOmittedVolumes.count) omitted pockets · \(analysis.placement.omittedDoorApproaches.count) missing door approaches"]
                     + (names.isEmpty ? [] : ["Most used: "+names.joined(separator: " · ")])
                     + analysis.structure.warnings.map { "Warning: "+$0 }
                 return SelectionAnalysisSnapshot(request: request,revision: capture.revision,materialsFingerprint: fingerprint,

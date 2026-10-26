@@ -1,5 +1,18 @@
 # Замеры и доказательства
 
+## Краткий Analyze — 26.10
+
+[Данные](analysis-summary-2026-10-26.json), [исходники, команды, PID и логи](analysis-summary-2026-10-26-raw.zip),
+[решение](../docs/decisions/0229-selection-analysis-summary.md). 20 независимых
+Release-пар каждого размера, порядок чередуется; thermal nominal на выходе.
+Готовность текста EditingSession на прогретом Document: 4 096 клеток
+17,68 → 0,76 ms; 262 144 — 1 038,35 → 40,31 ms. CPU снизился сопоставимо;
+отдельные строгие сравнения времени, CPU, RSS и footprint прошли.
+GUI, материалы и полный batch JSON имеют одинаковые SHA-256. В трёх обычных
+Analyze больше нет deflate уровня 9; полный batch сохраняет его.
+Это headless-готовность отчёта. RSS/footprint после операции и lifetime peak
+процесса не объявлены пиком Analyze; живой input-to-present не измерялся.
+
 ## Общие GPU-материалы документов — 25.10
 
 [Данные](shared-gpu-materials-2026-10-25.json), [команды, PID, снимки, логи и driver](shared-gpu-materials-2026-10-25-raw.zip),
