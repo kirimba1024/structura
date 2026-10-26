@@ -13,6 +13,64 @@ import XCTest
 @testable import Shell
 
 @MainActor final class DataEntryBoundaryTests: XCTestCase {
+    func testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu() async throws {
+        for nested in [false,true] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            let profile = try PlayerSaveScenario(nested: nested,rich: true); defer { profile.remove() }
+            let otherID = "22345678-1234-1234-1234-123456789abc"
+            let other = profile.world.appendingPathComponent("playerdata/"+otherID+".dat")
+            try FileManager.default.createDirectory(at: other.deletingLastPathComponent(),withIntermediateDirectories: true)
+            guard case .compound(var fields) = profile.player.player else { return XCTFail("Player compound") }
+            fields["DataVersion"] = .int(3955)
+            try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true).write(to: other)
+            await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing),players = session.players
+            players.world = profile.world
+            await players.reload(); await players.choose(profile.player.id)
+            session.openPlayerDataEditor(tab: .nbt)
+            let context = try XCTUnwrap(session.activeDataContext),menu = ApplicationMenu(session: session)
+            let save = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save player"))
+            let validator = try XCTUnwrap(save.target as? NSMenuItemValidation)
+            for phase in 0..<2 {
+                if phase == 1 {
+                    await players.choose(otherID)
+                    players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
+                    await players.choose(profile.player.id)
+                }
+                XCTAssertEqual(EditorCommand.save.disabledReason(in: session),"All changes are saved")
+                XCTAssertFalse(validator.validateMenuItem(save)); XCTAssertEqual(save.toolTip,"All changes are saved")
+                EditorCommand.save.perform(in: session)
+                XCTAssertNil(session.dataAcceptanceID)
+                XCTAssertNil(session.requestPlayerSaveData())
+                let list = try await layout(PlayersPanel(session: session,players: players),size: CGSize(width: 600,height: 400),name: "player-clean-list-\(nested)-\(phase)")
+                let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context,embedded: true),size: CGSize(width: 320,height: 480),name: "player-clean-form-\(nested)-\(phase)")
+                for host in [list,form] {
+                    let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
+                    XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All changes are saved") == true)
+                }
+                XCTAssertEqual(try Data(contentsOf: profile.file),profile.original)
+            }
+            let properties = players.propertyInput(for: profile.player.id)
+            await properties.refresh(players.text,player: true,dataVersion: 3955)
+            let health = try XCTUnwrap(properties.fields.first { $0.path == [.key("Health")] })
+            properties.edit("9.25",property: health)
+            XCTAssertTrue(EditorCommand.save.enabled(in: session)); XCTAssertTrue(validator.validateMenuItem(save))
+            let list = try await layout(PlayersPanel(session: session,players: players),size: CGSize(width: 600,height: 400),name: "player-pending-list-\(nested)")
+            let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context,embedded: true),size: CGSize(width: 320,height: 480),name: "player-pending-form-\(nested)")
+            for host in [list,form] {
+                let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
+                XCTAssertFalse(hint.accessibilityHelp()?.contains("Unavailable:") == true)
+            }
+            EditorCommand.save.perform(in: session); await session.waitForDataAcceptance()
+            XCTAssertEqual(EditorCommand.save.disabledReason(in: session),"All changes are saved")
+            XCTAssertFalse(validator.validateMenuItem(save)); XCTAssertEqual(save.toolTip,"All changes are saved")
+            XCTAssertNil(session.requestPlayerSaveData())
+            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertEqual(try PlayerStorage.list(profile.world).first { $0.id == profile.player.id }?.player["Health"],.float(9.25))
+            await session.shutdown()
+        }
+    }
+
     func testDataActionsKeepTheSameCellsBeforeDuringAndAfterPreview() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)

@@ -88,9 +88,15 @@ import Combine
     package func waitForSaving() async {
         for task in Array(acceptedSaves.values) { _ = await task.value }
     }
-    package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.count }
+    package var dirtyCount: Int { drafts.keys.filter { hasUnsavedChanges(for: $0) }.count }
     package var pendingProfiles: [PlayerData] {
-        drafts.keys.sorted().filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.compactMap { draftSource(for: $0) }
+        drafts.keys.sorted().filter { hasUnsavedChanges(for: $0) }.compactMap { draftSource(for: $0) }
+    }
+    package func hasUnsavedChanges(for id: String) -> Bool { drafts[id]?.isDirty == true || hasPendingInput(for: id) }
+    package func saveRestriction(for player: PlayerData?) -> String? {
+        guard let player else { return "Choose a saved player first" }
+        if let reason = playerSaveRestriction(for: player) { return reason }
+        return hasUnsavedChanges(for: player.id) ? nil : "All changes are saved"
     }
     package func draftText(for id: String) -> String? { drafts[id]?.text }
     package func draftSource(for id: String) -> PlayerData? {
@@ -305,7 +311,7 @@ import Combine
         }
         guard scope == lifetime,!Task.isCancelled else { throw CancellationError() }
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
-        let ids = drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.sorted()
+        let ids = drafts.keys.filter { hasUnsavedChanges(for: $0) }.sorted()
         for id in ids {
             guard let player = drafts[id]?.source,player.canSave else { throw WorldError.invalid(playerSaveRestriction(for: drafts[id]?.source) ?? "Player saving is unavailable") }
         }
@@ -360,6 +366,7 @@ import Combine
             return false
         }
         guard lifetime == scope,self.world == world,!busy,!Task.isCancelled,let source = draftText(for: playerID) else { return false }
+        guard hasUnsavedChanges(for: playerID) else { status = "All changes are saved"; return true }
         generation &+= 1
         let ticket = generation
         busy = true

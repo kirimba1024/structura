@@ -161,10 +161,10 @@ enum EditorCommand: CaseIterable, Hashable {
             if session.playerSaveContext != nil {
                 if id == nil { return "Choose a saved player first" }
                 if session.players.chosen != id { return "Return to this player before saving its changes" }
-                if let restriction = playerSaveRestriction(for: session.players.selected) { return restriction }
-                return session.players.selected == nil ? "Choose a saved player first" : nil
+                return session.players.saveRestriction(for: session.players.selected)
             }
-            return playerSaveRestriction(for: session.scenePlayer.selected)
+            if let restriction = playerSaveRestriction(for: session.scenePlayer.selected) { return restriction }
+            return session.entityTransform.hasPlayerPreview ? nil : session.players.saveRestriction(for: session.scenePlayer.selected)
         }
         if self == .save,let context = session.activeDataContext {
             if session.editing?.preview != nil { return "Apply or cancel the preview before saving these changes" }

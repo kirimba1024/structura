@@ -228,3 +228,4 @@
 | 0219 | [копия предмета принадлежит активному контексту](0219-item-copy-active-context.md) | — |
 | 0220 | [видимый отказ Quantity](0220-visible-inventory-quantity-refusal.md) | — |
 | 0221 | [текущая причина отказа](0221-current-action-refusal.md) | — |
+| 0222 | [Save player проверяет свой профиль](0222-save-player-requires-own-changes.md) | — |

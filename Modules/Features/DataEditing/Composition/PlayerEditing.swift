@@ -56,7 +56,7 @@ extension DocumentSession {
     }
 
     @discardableResult func requestPlayerSaveData() -> Task<Void,Never>? {
-        guard !closing,!exit.busy,let editing,let id = players.chosen,!players.busy,players.selected?.canSave == true else { return nil }
+        guard !closing,!exit.busy,let editing,let id = players.chosen,!players.busy,players.saveRestriction(for: players.selected) == nil else { return nil }
         let scope = players.scopeID
         players.status = "Preparing player save…"
         return Task { [weak self] in

@@ -16,6 +16,63 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
+    func testCleanProfileDoesNotReachTheWriterWithAnotherDirtyProfileOrAfterPendingInputIsSaved() async throws {
+        for nested in [false,true] {
+            let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }
+            let otherID = "22345678-1234-1234-1234-123456789abc"
+            let other = scenario.world.appendingPathComponent("playerdata/"+otherID+".dat")
+            try FileManager.default.createDirectory(at: other.deletingLastPathComponent(),withIntermediateDirectories: true)
+            guard case .compound(var fields) = scenario.player.player else { return XCTFail("Player compound") }
+            fields["DataVersion"] = .int(3955)
+            let otherBytes = try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true)
+            try otherBytes.write(to: other)
+            let writes = Mutex([String]()),worker = WorkPool(name: "Profile write count",count: 1)
+            let players = PlayerSession(write: { player,text in
+                try await worker.run {
+                    writes.withLock { $0.append(player.id) }
+                    return try PlayerStorage.save(player,SNBT.decode(text).preservingEmptyListTypes(from: player.player))
+                }
+            })
+            players.world = scenario.world
+            await players.reload(); await players.choose(scenario.player.id)
+            let clean = await players.save()
+            XCTAssertTrue(clean,players.status)
+            XCTAssertTrue(writes.withLock { $0.isEmpty })
+            await players.choose(otherID)
+            players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
+            let otherDraft = players.text
+            await players.choose(scenario.player.id)
+            let stillClean = await players.save()
+            XCTAssertTrue(stillClean,players.status)
+            XCTAssertTrue(writes.withLock { $0.isEmpty })
+            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertEqual(players.draftText(for: otherID),otherDraft)
+            XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+            let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory",path: [],dataVersion: 3955)
+            let stack = try XCTUnwrap(scenario.player.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) })
+            input.choose(3,entries: [3:stack]); input.countText = "5"
+            let quantitySaved = await players.save()
+            XCTAssertTrue(quantitySaved,players.status)
+            XCTAssertEqual(writes.withLock { $0 },[scenario.player.id])
+            let properties = players.propertyInput(for: scenario.player.id)
+            await properties.refresh(players.text,player: true,dataVersion: 3955)
+            let health = try XCTUnwrap(properties.fields.first { $0.path == [.key("Health")] })
+            properties.edit("9.25",property: health)
+            let propertiesSaved = await players.save()
+            XCTAssertTrue(propertiesSaved,players.status)
+            XCTAssertEqual(writes.withLock { $0 },[scenario.player.id,scenario.player.id])
+            let again = await players.save()
+            XCTAssertTrue(again,players.status)
+            XCTAssertEqual(writes.withLock { $0.count },2)
+            let saved = try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.id == scenario.player.id })
+            XCTAssertEqual(saved.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) }?["count"],.int(5))
+            XCTAssertEqual(saved.player["Health"],.float(9.25))
+            XCTAssertEqual(saved.player["Foreign"],scenario.player.player["Foreign"])
+            XCTAssertEqual(players.draftText(for: otherID),otherDraft)
+            XCTAssertEqual(try Data(contentsOf: other),otherBytes)
+        }
+    }
+
     func testFailureAfterWritingTheProfileKeepsItsReceiptAndCanRetry() async throws {
         for nested in [false,true] {
             let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }
@@ -34,11 +91,14 @@ import Synchronization
             session.text = try SNBT.encode(scenario.updated)
             let saved = await session.save()
             XCTAssertFalse(saved); XCTAssertTrue(session.hasUnsavedChanges)
+            XCTAssertTrue(session.hasUnsavedChanges(for: scenario.player.id))
+            XCTAssertNil(session.saveRestriction(for: session.selected))
             XCTAssertEqual(session.savedFiles,[SavedFileChange(file: scenario.file)])
             XCTAssertEqual(session.selected?.digest,try DurableFile.digest(scenario.file))
             try scenario.verify()
             let retried = await session.save()
             XCTAssertTrue(retried,session.status); XCTAssertFalse(session.hasUnsavedChanges)
+            XCTAssertEqual(session.saveRestriction(for: session.selected),"All changes are saved")
             try scenario.verify()
         }
     }
