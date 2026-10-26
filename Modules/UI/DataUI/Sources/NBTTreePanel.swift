@@ -8,19 +8,16 @@ import SwiftUI
 package struct NBTTreePanel: View {
     @Binding  package var text: String
     @State private var fields: NBTFieldSession
+    @State private var input: NBTTreeInput
     @State private var writing: Task<Void,Never>?
     @State private var writeID = UUID()
     @State private var expanded = Set<[NBTPath.Component]>()
     @State private var search = ""
-    @State private var chosen: NBTRow?
-    @State private var draft = ""
-    @State private var feedback = ""
     @State private var expandedPanel: Bool
     package let fillsSpace: Bool
     package let showsHeader: Bool
     package let focusPath: [NBTPath.Component]?
     @State private var focused = false
-    @State private var inlinePath: [NBTPath.Component]?
     @FocusState private var valueFocused: Bool
     package let player: Bool
     package let paths: [[NBTPath.Component]]?
@@ -32,9 +29,10 @@ package struct NBTTreePanel: View {
     }
     private var root: NBT? { fields.root }
 
-    package init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,showsHeader: Bool = true,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
+    package init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,showsHeader: Bool = true,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool,input: NBTTreeInput? = nil) {
         _text = text
         _fields = State(initialValue: NBTFieldSession(worker: worker))
+        _input = State(initialValue: input ?? NBTTreeInput())
         _expandedPanel = State(initialValue: expanded)
         self.fillsSpace = fillsSpace
         self.showsHeader = showsHeader
@@ -73,7 +71,7 @@ package struct NBTTreePanel: View {
                     }
                 }.frame(height: fillsSpace ? nil : 200).frame(maxHeight: fillsSpace ? .infinity : nil)
                 if fields.rows.count >= NBTOutline.rowLimit { PanelNote("Showing the first \(NBTOutline.rowLimit.formatted()) fields; use Find or the NBT text for the rest.") }
-                if let chosen,inlinePath == nil { editor(chosen) }
+                if let field = input.field,!field.inline || !fields.rows.contains(where: { $0.path == field.row.path }) { editor(field.row) }
             } else {
                 PanelNote(fields.problem)
             }
@@ -81,17 +79,17 @@ package struct NBTTreePanel: View {
     }
 
     @ViewBuilder private func line(_ row: NBTRow,flat: Bool) -> some View {
-        if inlinePath == row.path,row.editable {
+        if let field = input.field,field.inline,field.row.path == row.path,row.editable {
             VStack(alignment: .leading,spacing: 4) {
                 HStack {
                     Text(flat ? row.pathText : row.label).lineLimit(1)
                     Spacer(minLength: 8)
                     valueEditor(row).frame(maxWidth: 420)
                 }
-                Text(feedback.isEmpty ? hint(row)+" · Enter to accept · Esc to cancel" : feedback).font(Appearance.note)
+                Text(field.feedback.isEmpty ? hint(row)+" · Enter to accept · Esc to cancel" : field.feedback).font(Appearance.note)
             }.padding(4).background(Appearance.highlight)
                 .onAppear { valueFocused = true }
-                .onExitCommand { valueFocused = false; inlinePath = nil; chosen = nil; feedback = "" }
+                .onExitCommand(perform: cancelInput)
         } else { Button {
             choose(row)
         } label: {
@@ -101,22 +99,24 @@ package struct NBTTreePanel: View {
                 Text(row.summary).font(Appearance.note).lineLimit(1).truncationMode(.tail)
             }
             .padding(.leading,flat ? 0 : CGFloat(row.depth-(paths?.filter { row.path.starts(with: $0) }.map(\.count).min() ?? 1))*12).padding(.vertical,2).padding(.trailing,4)
-            .background(chosen?.path == row.path ? Appearance.highlight : .clear)
+            .background(input.field?.row.path == row.path ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).hoverHint(row.pathText+" · "+NBTOutline.typeName(row.tag))
+        .accessibilityLabel(row.pathText)
         .simultaneousGesture(TapGesture(count: 2).onEnded {
             guard row.editable else { return }
-            choose(row); inlinePath = row.path; valueFocused = true
+            choose(row,inline: true); valueFocused = true
         }) }
     }
 
     @ViewBuilder private func editor(_ row: NBTRow) -> some View {
+        let id = input.field?.id,feedback = input.field?.feedback ?? ""
         Text("\(row.pathText) · \(NBTOutline.typeName(row.tag))").font(Appearance.note).lineLimit(2).textSelection(.enabled)
         if row.editable {
             HStack {
                 valueEditor(row)
-                IconActionButton("checkmark",title:"Set field",detail:"Validate this value and update the current draft.") { set() }.disabled(writing != nil)
+                IconActionButton("checkmark",title:"Set field",detail:"Validate this value and update the current draft.") { set(row,id: id) }.disabled(writing != nil)
             }
             PanelNote(feedback.isEmpty ? hint(row) : feedback)
         } else {
@@ -125,10 +125,16 @@ package struct NBTTreePanel: View {
     }
 
     @ViewBuilder private func valueEditor(_ row: NBTRow) -> some View {
+        let id = input.field?.id
+        let draft = Binding(get: { input.field?.id == id && input.field?.row.path == row.path ? input.field?.draft ?? "" : "" },set: { value in
+            guard input.field?.id == id,input.field?.row.path == row.path else { return }
+            input.field?.draft = value
+        })
         if let rule = player ? NBTFieldRule.player(row.path) : nil,!rule.choices.isEmpty {
-            PixelPicker(title: "Value",selection: Binding(get: { draft },set: { draft = $0; set() }),values: rule.choices.map(\.value),label: { value in rule.choices.first { $0.value == value }?.label ?? value })
+            PixelPicker(title: "Value",selection: Binding(get: { draft.wrappedValue },set: { draft.wrappedValue = $0; set(row,id: id) }),values: rule.choices.map(\.value),label: { value in rule.choices.first { $0.value == value }?.label ?? value })
         } else {
-            TextField("Value",text: $draft).modifier(PixelTextFieldAppearance()).focused($valueFocused).onSubmit(set)
+            TextField("Value",text: draft).modifier(PixelTextFieldAppearance()).focused($valueFocused).onSubmit { set(row,id: id) }
+                .accessibilityLabel(row.pathText).onExitCommand(perform: cancelInput)
         }
     }
 
@@ -136,40 +142,38 @@ package struct NBTTreePanel: View {
         (player ? NBTFieldRule.player(row.path)?.hint : nil) ?? NBTFieldRule.typeHint(row.tag)
     }
 
-    private func choose(_ row: NBTRow) {
-        chosen = row; feedback = ""
+    private func choose(_ row: NBTRow,inline: Bool = false) {
+        guard fields.source == text,let root,let value = NBTPath(components: row.path).value(in: root) else { return }
+        cancelWriting(); valueFocused = false
+        input.choose(row,value: value,source: text,inline: inline)
         for depth in 1..<max(1,row.path.count) { expanded.insert(Array(row.path.prefix(depth))) }
-        if let root,let value = NBTPath(components: row.path).value(in: root) { draft = NBTOutline.editingText(value) }
     }
 
-    private func set() {
-        guard root != nil,let chosen,chosen.editable,writing == nil else { return }
-        let source = text,value = draft,id = UUID()
+    private func set(_ row: NBTRow,id fieldID: UUID?) {
+        guard let field = input.field,field.id == fieldID,field.row.path == row.path,field.row.editable,field.source == text,writing == nil else { return }
+        let source = text,id = UUID()
         writeID = id
         writing = Task {
             defer { if writeID == id { writing = nil } }
             do {
-                let updated = try await fields.replacing(source,at: chosen.path,with: value,player: player)
-                guard !Task.isCancelled,text == source,self.chosen?.path == chosen.path else { return }
+                guard let updated = try await input.replacing(field,using: fields,player: player),!Task.isCancelled,text == source else { return }
                 text = updated
-                feedback = player ? "Updated \(chosen.pathText); Save player accepts it" : "Updated \(chosen.pathText); Preview NBT shows it"
-                inlinePath = nil; valueFocused = false
+                valueFocused = false
             } catch is CancellationError {}
-            catch { if !Task.isCancelled { feedback = error.localizedDescription } }
+            catch { if !Task.isCancelled,input.field?.id == field.id { input.field?.feedback = error.localizedDescription } }
         }
     }
 
     private func cancelWriting() { writeID = UUID(); writing?.cancel(); writing = nil }
+
+    private func cancelInput() { cancelWriting(); valueFocused = false; input.field = nil }
 
     private func updateSelection() {
         if let root {
             if !focused,let focusPath,let value = NBTPath(components: focusPath).value(in: root) {
                 choose(NBTOutline.row(value,path: focusPath)); focused = true
             }
-            if let chosen,let value = NBTPath(components: chosen.path).value(in: root) {
-                self.chosen = NBTOutline.row(value,path: chosen.path)
-                draft = NBTOutline.editingText(value)
-            } else { chosen = nil }
-        } else { chosen = nil }
+            input.refresh(root,source: text)
+        } else { input.field = nil }
     }
 }

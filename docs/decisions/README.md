@@ -223,3 +223,4 @@
 | 0214 | [контекст правки и владельцы показа](0214-editing-context-and-presentation-ownership.md) | — |
 | 0215 | [Isolate сохраняет источник, историю и Save](0215-isolation-keeps-its-source.md) | — |
 | 0216 | [читаемый частичный Save и принадлежность NBT](0216-lossless-save-and-inventory-owners.md) | — |
+| 0217 | [видимый NBT-редактор хранит свой адрес](0217-nbt-field-input-identity.md) | — |
