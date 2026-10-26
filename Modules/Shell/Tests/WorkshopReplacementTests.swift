@@ -168,36 +168,23 @@ import Darwin
         await fixture.session.shutdown()
     }
 
-    func testNewVirtualStructureRetainsThePreviousDraftWithoutAClosingPrompt() async throws {
-        let fixture = try WorkshopReplacementFixture()
-        defer { fixture.remove() }
+    func testNewStructureResolvesThePreviousOwnerAndDoesNotRetainIt() async throws {
+        let fixture = try WorkshopReplacementFixture(); defer { fixture.remove() }
         try await fixture.open()
-        let parent = try XCTUnwrap(fixture.session.editing)
-        fixture.present = { [weak fixture] completion in
-            XCTAssertNotNil(fixture?.session.workshop.opening?.editing)
-            XCTAssertTrue(fixture?.session.workshop.editor === fixture?.previous)
-            XCTAssertFalse(fixture?.previous.closing ?? true)
-            completion(.alertSecondButtonReturn)
-        }
-        let destination = fixture.root.appendingPathComponent("new-draft.nbt")
+        let previous = fixture.previous
+        let destination = fixture.root.appendingPathComponent("new-structure.nbt")
+        try await fixture.session.workshop.create(fixture.value,to: destination,newStructure: true)
+        XCTAssertTrue(fixture.session.workshop.editor === previous)
+        XCTAssertFalse(previous!.closing)
+        XCTAssertEqual(fixture.confirmations,1)
+        fixture.response = .alertSecondButtonReturn
         try await fixture.session.workshop.create(fixture.value,to: destination,newStructure: true)
         let successor = try XCTUnwrap(fixture.session.workshop.editor)
-        XCTAssertFalse(successor === fixture.previous)
+        XCTAssertFalse(successor === previous)
         XCTAssertNotNil(successor.editing)
-        XCTAssertFalse(successor.closing)
-        XCTAssertFalse(fixture.previous.closing)
-        XCTAssertEqual(fixture.confirmations,0)
-        XCTAssertTrue(fixture.session.workshop.retainedEditors.contains { $0 === fixture.previous })
-        let previousRevision = await fixture.previous.editing?.document.revision
-        fixture.session.workshop.resume(fixture.previous)
-        XCTAssertTrue(fixture.session.workshop.editor === fixture.previous)
-        XCTAssertTrue(fixture.session.workshop.retainedEditors.contains { $0 === successor })
-        let restoredRevision = await fixture.previous.editing?.document.revision
-        XCTAssertEqual(restoredRevision,previousRevision)
-        fixture.session.workshop.resume(successor)
-        XCTAssertTrue(fixture.session.editing === parent)
-        XCTAssertTrue(fixture.session.workshop.active)
-        XCTAssertNil(fixture.session.workshop.opening)
+        XCTAssertTrue(previous!.closing)
+        XCTAssertEqual(fixture.confirmations,2)
+        XCTAssertEqual(fixture.session.workshop.documents.count,1)
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
         await fixture.session.shutdown()
     }

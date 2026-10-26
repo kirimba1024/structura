@@ -65,14 +65,7 @@ struct IndividualCatalog: View {
                     else { submitted = searchKey }
                 }
                 IconActionButton("xmark",title: "Clear search",detail: "Clear the search text and show this category again. The current template and its pending input are kept.",enabled: !individual.search.isEmpty) { _ = searchInput.receive("",typing: false); individual.search = ""; submitted = nil }.frame(width: Appearance.controlHeight)
-                Menu {
-                    ForEach(individual.recent.prefix(20),id: \.id) { draft in
-                        Button(draft.name+" · "+draft.source) { individual.resume(draft,in: session) }
-                    }
-                } label: { Image(systemName: "clock.arrow.circlepath") }
-                    .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
-                    .disabled(individual.recent.isEmpty).accessibilityLabel("Recent individuals")
-                    .hoverHint("Recent individuals\nResume a previous template with its own pending fields and quantity. Opening it does not place or save it.")
+
             }
             HStack {
                 PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)

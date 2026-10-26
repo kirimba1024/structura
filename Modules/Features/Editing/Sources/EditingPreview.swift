@@ -1,7 +1,5 @@
 import Analysis
-import PixelUI
 import DataEditing
-import DataUI
 import Document
 import Voxel
 import Meshing
@@ -18,7 +16,7 @@ extension EditingSession {
         let pivot = blockTransform.pivot
         previewFailure = nil
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
-        if let proposal,proposal.displayedEntity == nil { projections.preparePreview() }
+        if let proposal,proposal.displayedEntity == nil { projections.preparePreview(matching: proposal.placement?.clipboard) }
         if proposal == nil { presentedPreview = nil }
         else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
         previewWork.start(coalescing: proposal?.brush == true) { [self] request in

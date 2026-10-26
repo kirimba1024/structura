@@ -91,7 +91,7 @@ import XCTest
         editing.select(BlockSelection(.zero,.init(x: 2,y: 0,z: 2)))
         session.isolateSelection()
         session.choosePointerTool(.paint)
-        await session.workshop.waitUntilReady()
+        await session.editing?.isolationWork.wait()
         XCTAssertEqual(session.editorMode,.paint)
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertNil(session.workshop.editor)
@@ -261,8 +261,8 @@ import XCTest
         await fixture.open()
         let root = fixture.session,original = try XCTUnwrap(root.editing)
         original.select(BlockSelection(.zero,.init(x: 2,y: 0,z: 2)))
-        root.isolateSelection(); await root.workshop.waitUntilReady()
-        let session = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(session.editing)
+        root.isolateSelection(); await root.editing?.isolationWork.wait()
+        let session = root,editing = try XCTUnwrap(session.editing)
         let selected = editing.selection
         let window = ModeTestWindow(contentRect: CGRect(x: 0,y: 0,width: 1040,height: 650),styleMask: [.borderless],backing: .buffered,defer: false)
         window.isReleasedWhenClosed = false

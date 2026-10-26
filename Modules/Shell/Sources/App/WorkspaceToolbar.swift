@@ -23,7 +23,6 @@ struct WorkspaceToolbar: View {
                                 Text(statusText); Text(hoverHint); Text(inputHint)
                             }.font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                         }
-                    WorkspaceDraftMenu(session: session)
                 }
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)

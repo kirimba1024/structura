@@ -13,11 +13,7 @@ import Observation
 
 @Observable @MainActor final class StructureWorkshop {
     var editor: DocumentSession? { application?.document?.workshopDocument }
-    private(set) var retainedEditors: [DocumentSession] {
-        get { parent?.retainedWorkshopDocuments ?? [] }
-        set { parent?.retainedWorkshopDocuments = newValue; updateTerrainActivity() }
-    }
-    var documents: [DocumentSession] { [editor].compactMap { $0 }+retainedEditors }
+    var documents: [DocumentSession] { [editor].compactMap { $0 } }
     var active = false { didSet { updateTerrainActivity() } }
     private(set) var busy = false
     private(set) var opening: DocumentSession?
@@ -91,58 +87,18 @@ import Observation
         try await placeInDocument()
     }
 
-    func editSelected(isolated: Bool = false,expanded: Bool = false) {
-        guard let parent,let editing = parent.editing,!busy,!choosing,!editing.busy,!editing.fileBusy,
-              editing.preview == nil else { return }
-        let request = isolated ? editing.selectionRequest : editing.regionRequest,virtual = editing.virtualStructure?.value
-        guard request != nil || virtual != nil else { return }
-        let selection = editing.selectionModel.targetVersion,previous = editor
-        let point = request?.selection.lower
-        let position = point.map { "Source origin \($0.x), \($0.y), \($0.z)" } ?? ""
-        let provenance = StructureProvenance(document: parent.documentName ?? "Untitled",target: editing.selectionIdentity?.title ?? editing.selectionName,position: position,isolated: isolated)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
-        parent.releaseInput()
-        let navigation = parent.workspaceRevision
-        choosing = true
-        creation = Task {
-            defer { choosing = false; creation = nil }
-            do {
-                let value: BlockClipboard
-                if let virtual { value = virtual }
-                else if let request { value = try await editing.document.readSelection(request).value }
-                else { return }
-                guard parent.editing === editing,parent.workspaceRevision == navigation,editing.selectionModel.targetVersion == selection,!parent.closing,!Task.isCancelled else { return }
-                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true,provenance: provenance)
-                if isolated,let child = activeEditor,child !== previous,let copy = child.editing {
-                    child.choosePointerTool(.select)
-                    copy.selectDocument()
-                    if request?.entity != nil,let bounds = copy.documentBounds,
-                       let column = try await copy.document.column(bounds.lower.column),let entity = column.entities.first {
-                        guard activeEditor === child,!Task.isCancelled else { return }
-                        copy.select(entity)
-                    }
-                    guard activeEditor === child,!Task.isCancelled else { return }
-                    child.showScene()
-                    child.startSelecting()
-                    child.frameSelection()
-                    if expanded { child.openModelStudy() }
-                }
-            } catch {
-                if !(error is CancellationError) { parent.issues.report("Unable to create the structure workspace: "+error.localizedDescription) }
-            }
-        }
-    }
+    func editSelected() { parent?.isolateSelection() }
 
-    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false,provenance: StructureProvenance? = nil) async throws {
+    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false) async throws {
         if newStructure {
             let source = try await files.run { try StructureSource(value: value,file: file) }
-            try await replace(with: file,newStructure: true,structure: source,provenance: provenance)
+            try await replace(with: file,newStructure: true,structure: source)
         } else {
-            try await replace(with: file,provenance: provenance) { try StructureFormat.write(value,to: file) }
+            try await replace(with: file) { try StructureFormat.write(value,to: file) }
         }
     }
 
-    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,provenance: StructureProvenance? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
+    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
@@ -169,19 +125,15 @@ import Observation
                 guard child.openingFailure != nil else { throw CancellationError() }
                 throw WorldError.invalid(child.details)
             }
-            if !newStructure,let previous,!(await previous.confirmClose()) { throw CancellationError() }
+            if let previous,!(await previous.confirmClose()) { throw CancellationError() }
             guard opening === child,!parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,parent.workspaceRevision == navigation,
                   previous?.editing === previousEditing,previous?.workspaceRevision == previousNavigation,!Task.isCancelled else { throw CancellationError() }
-            child.structureProvenance = provenance
             parent.workshopDocument = child
             opening = nil
             parent.individual.cancel()
             parent.releaseInput()
             active = true
-            if newStructure,let previous {
-                previous.releaseInput()
-                retainedEditors.append(previous)
-            } else { await previous?.shutdown() }
+            await previous?.shutdown()
         } catch {
             await child.shutdown()
             if error is CancellationError { return }
@@ -195,15 +147,6 @@ import Observation
         active = true
         editor.showScene()
         editor.focusScene?()
-    }
-
-    func resume(_ document: DocumentSession) {
-        if document === editor { resume(); return }
-        guard !busy,retainedEditors.contains(where: { $0 === document }),let parent else { return }
-        retainedEditors.removeAll { $0 === document }
-        if let current = editor { current.releaseInput(); retainedEditors.append(current) }
-        parent.workshopDocument = document
-        resume()
     }
 
     func returnToDocument() {
@@ -261,7 +204,7 @@ import Observation
         guard await editor.confirmClose(),self.editor === editor,!parent.closing,!parent.exit.busy else { return }
         returnToDocument()
         await editor.shutdown()
-        parent.workshopDocument = retainedEditors.popLast()
+        parent.workshopDocument = nil
     }
 }
 

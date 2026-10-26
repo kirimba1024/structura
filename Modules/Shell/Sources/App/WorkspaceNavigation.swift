@@ -29,7 +29,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         case .editEntities: "Edit entities in selection\nEdit all saved entities inside the selected region, including dropped items and effects. Terrain blocks stay unchanged."
         case .studySelection: "Study selection\nInspect the selected object or region without changing its saved contents."
         case .individual: "Individual · I\nInspect or prepare one block, entity, item or saved player. Templates can be placed as independent copies."
-        case .structure: "Structure · U\nBuild a separate structure, open a structure file or edit a copy of the current selection."
+        case .structure: "Structure · U\nBuild a structure, open a structure file or isolate the current selection."
         }
     }
 
@@ -174,6 +174,7 @@ extension DocumentSession {
     }
 
     @discardableResult func returnToParentWorkspace() -> Bool {
+        if editing?.isolation != nil { showWorld(); return true }
         if workshop.activeEditor != nil { workshop.returnToDocument(); return true }
         switch destination {
         case .scene: return false

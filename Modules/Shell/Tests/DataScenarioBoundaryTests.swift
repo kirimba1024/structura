@@ -83,28 +83,27 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIsolatedFieldsApplyAndSaveOnlyToTheIndependentCopy() async throws {
+    func testIsolatedFieldsApplyToTheSourceAndSaveExplicitly() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
         await fixture.open()
         let session = fixture.session,source = try XCTUnwrap(session.editing)
         source.choose(.init(x: 5,y: 1,z: 5),extending: false); await source.waitForSelection()
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        let saved = fixture.root.appendingPathComponent("copy.nbt")
-        try await copy.saveAccepted(destination: saved)
-        let baseline = try Data(contentsOf: saved)
+        session.isolateSelection(); await session.editing?.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
+        let saved = fixture.file
+        let baseline = original
         child.openDataEditor(); await copy.waitForDataChange()
         copy.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(copy.objectModel.objectNBT),with: .long(123)))
         EditorCommand.apply.perform(in: child); await child.waitForDataAcceptance()
         XCTAssertEqual(try Data(contentsOf: saved),baseline)
         XCTAssertEqual(try Data(contentsOf: fixture.file),original)
         XCTAssertEqual(copy.statusModel.history.entries.count,1)
-        XCTAssertTrue(source.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(source === copy)
         XCTAssertEqual(EditorCommand.save.title(in: child),"Save structure")
         EditorCommand.save.perform(in: child); await copy.waitForAcceptedWrites()
         XCTAssertEqual(try StructureFormat.read(saved).objects.first?.data["CustomChest"],.long(123))
-        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        XCTAssertNotEqual(try Data(contentsOf: fixture.file),original)
         XCTAssertFalse(copy.statusModel.isDirty)
         await session.shutdown()
     }

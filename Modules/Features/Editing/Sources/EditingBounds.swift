@@ -1,5 +1,4 @@
 import DataEditing
-import DataUI
 import Voxel
 import WorldModel
 import Foundation

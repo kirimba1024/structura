@@ -1,5 +1,4 @@
 import PixelUI
-import Meshing
 import AppKit
 import UniformTypeIdentifiers
 
@@ -32,20 +31,18 @@ package struct SaveFormat: Sendable {
     private let panel = NSSavePanel()
     private let formats: [SaveFormat]
     private let popup = NSPopUpButton(frame: .zero,pullsDown: false)
-    private let memory: ExportKind
-    private let preferences: (any ToolPreferences)?
+    private let remember: @MainActor (String) -> Void
 
-    package static func choose(dialogs: any DialogPresenter,generation: UInt64,name: String,formats: [SaveFormat],memory: ExportKind,preferences: (any ToolPreferences)?,preferred: String? = nil,message: String) async -> URL? {
+    package static func choose(dialogs: any DialogPresenter,generation: UInt64,name: String,formats: [SaveFormat],preferred: String? = nil,message: String,remember: @escaping @MainActor (String) -> Void = { _ in }) async -> URL? {
         guard dialogs.generation == generation,!Task.isCancelled else { return nil }
-        let chooser = FormatSavePanel(name: name,formats: formats,memory: memory,preferences: preferences,preferred: preferred,message: message)
+        let chooser = FormatSavePanel(name: name,formats: formats,preferred: preferred,message: message,remember: remember)
         return await chooser.run(dialogs: dialogs,generation: generation)
     }
 
-    private init(name: String,formats: [SaveFormat],memory: ExportKind,preferences: (any ToolPreferences)?,preferred: String?,message: String) {
-        self.formats = formats; self.memory = memory; self.preferences = preferences
+    private init(name: String,formats: [SaveFormat],preferred: String?,message: String,remember: @escaping @MainActor (String) -> Void) {
+        self.formats = formats; self.remember = remember
         super.init()
-        let remembered = preferred ?? preferences?.exportFormat(memory)
-        let chosen = formats.firstIndex { $0.fileExtension == remembered } ?? 0
+        let chosen = formats.firstIndex { $0.fileExtension == preferred } ?? 0
         popup.addItems(withTitles: formats.map(\.title))
         popup.selectItem(at: chosen)
         popup.target = self; popup.action = #selector(formatChanged)
@@ -70,7 +67,7 @@ package struct SaveFormat: Sendable {
 
     private func run(dialogs: any DialogPresenter,generation: UInt64) async -> URL? {
         guard await dialogs.response(to: panel) == .OK,let file = panel.url,!Task.isCancelled,dialogs.generation == generation else { return nil }
-        preferences?.rememberExport(formats[popup.indexOfSelectedItem].fileExtension,kind: memory)
+        remember(formats[popup.indexOfSelectedItem].fileExtension)
         return file
     }
 }

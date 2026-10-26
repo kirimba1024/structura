@@ -1,4 +1,3 @@
-import Voxel
 import Assets
 import WorldModel
 import Foundation
@@ -15,7 +14,7 @@ package struct StructureAnalysisReport: Encodable, Sendable {
         }
     }
 
-    package struct TerrainProfile: Encodable, Equatable, Sendable {
+    package struct TerrainSummary: Encodable, Equatable, Sendable {
         package let minY: Int
         package let maxY: Int
         package let span: Int
@@ -93,7 +92,7 @@ package struct StructureAnalysisReport: Encodable, Sendable {
     package let footprintAxisDeg: Double
     package let floorCount: Int
     package let verticalProfile: String
-    package let terrainProfile: TerrainProfile?
+    package let terrainProfile: TerrainSummary?
     package let environmentFit: EnvironmentFit
     package let materialFamilies: Shares
     package let doorCount: Int
@@ -113,7 +112,7 @@ package struct StructureAnalysisReport: Encodable, Sendable {
         case doorCount = "door_count",doors,lightSourceCount = "light_source_count",lightCoverage = "light_coverage",warnings
         case connectivity,lightCoverageMetric = "light_coverage_metric"
     }
-    package init(summary: String, path: String, size: [Int], blockCount: Int, paletteSize: Int, density: Double, components: Int, mainComponentSize: Int, debrisFraction: Double, floatingFraction: Double, paletteEntropyBits: Double, compressionRatio: Double, mirrorSymmetryX: Double, mirrorSymmetryZ: Double, naturalTerrainFraction: Double, bedrockFraction: Double, roomCount: Int, roomSizes: [Int], footprintElongation: Double, footprintAxisDeg: Double, floorCount: Int, verticalProfile: String, terrainProfile: TerrainProfile?, environmentFit: EnvironmentFit, materialFamilies: Shares, doorCount: Int, doors: [Door], lightSourceCount: Int, lightCoverage: Double, warnings: [String]) {
+    package init(summary: String, path: String, size: [Int], blockCount: Int, paletteSize: Int, density: Double, components: Int, mainComponentSize: Int, debrisFraction: Double, floatingFraction: Double, paletteEntropyBits: Double, compressionRatio: Double, mirrorSymmetryX: Double, mirrorSymmetryZ: Double, naturalTerrainFraction: Double, bedrockFraction: Double, roomCount: Int, roomSizes: [Int], footprintElongation: Double, footprintAxisDeg: Double, floorCount: Int, verticalProfile: String, terrainProfile: TerrainSummary?, environmentFit: EnvironmentFit, materialFamilies: Shares, doorCount: Int, doors: [Door], lightSourceCount: Int, lightCoverage: Double, warnings: [String]) {
         self.summary = summary
         self.path = path
         self.size = size
@@ -320,7 +319,7 @@ package enum StructureAnalysis {
         return Double(matches)/Double(count)
     }
 
-    private static func terrainProfile(_ value: BlockClipboard,ground: [Bool],solid: [Bool],check: @Sendable () throws -> Void) throws -> StructureAnalysisReport.TerrainProfile? {
+    private static func terrainProfile(_ value: BlockClipboard,ground: [Bool],solid: [Bool],check: @Sendable () throws -> Void) throws -> StructureAnalysisReport.TerrainSummary? {
         let size = value.size
         var ys: [Int: Int] = [:],count = 0
         for i in solid.indices {

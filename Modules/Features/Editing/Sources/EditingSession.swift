@@ -1,4 +1,3 @@
-import DataUI
 import Diagnostics
 import Analysis
 import DataEditing
@@ -185,7 +184,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var savedStructure: (@MainActor (StructureSource) -> Void)?
     @ObservationIgnored  package var reviewDrafts: @MainActor () -> Void = {}
     package let allowedStates: [String: [String: Set<String>]]
-    package let preferences: (any ToolPreferences)?
+    package let preferences: (any EditingPreferences)?
     @ObservationIgnored package let chooseFile: @MainActor (EditingFileRequest) async -> URL?
     @ObservationIgnored package let cancelFileChoice: @MainActor () -> Void
     @ObservationIgnored package let fileSelection = LatestTask()
@@ -204,7 +203,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         document: WorldDocument,
         structure: StructureSource? = nil,
         allowedStates: [String: [String: Set<String>]] = [:],
-        preferences: (any ToolPreferences)? = nil,
+        preferences: (any EditingPreferences)? = nil,
         height: WorldHeight = .overworld,
         worldDataVersion: Int? = nil,
         chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },
@@ -293,6 +292,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     private func selectionChanged() {
         virtualStructure = nil
+        if isolation != nil {
+            isolationEntity = selectedEntity
+            isolation = selection
+        }
         if preview == nil,placement.hint == nil { projections.update(selectionRequest,preservingModel: operations.active?.kind == .change || editHistory.running) }
         selectionModel.updateInformation(document: document,shapes: entityShapes)
         updateRotationAxes()

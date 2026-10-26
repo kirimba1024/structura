@@ -103,10 +103,10 @@ import Combine
             if profilesOnly { scope = "in saved player profiles" }
             else if request.scope == .wholeWorld,request.region == nil,bounds == nil {
                 scope = "in the current dimension"
-                guard let backing = await document.persistence,backing.isWorld else {
+                guard let context = await document.context,context.isWorld else {
                     throw WorldError.invalid("Whole world search needs an open Java world")
                 }
-                try await findWorld(backing.url,request: request,ticket: ticket,issues: issues)
+                try await findWorld(context.url,request: request,ticket: ticket,issues: issues)
             } else {
                 let (columns,description) = try Self.localScope(region: request.region,bounds: bounds,center: request.center)
                 scope = description

@@ -19,7 +19,7 @@ import WorldModel
         XCTAssertNil(application)
     }
 
-    func testRetainedVirtualDraftsAreReleasedWithTheirOwner() async throws {
+    func testReplacingTheCurrentStructureReleasesThePreviousEditor() async throws {
         var owner: DocumentSession? = DocumentSession(options: try LaunchOptions(["--no-cache"]))
         var previous: DocumentSession? = DocumentSession(options: try LaunchOptions([]),application: owner!.application)
         owner?.workshopDocument = previous
@@ -30,7 +30,8 @@ import WorldModel
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: [])
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("Virtual.nbt")
         try await owner!.workshop.create(value,to: file,newStructure: true)
-        XCTAssertEqual(owner?.workshop.retainedEditors.count,1)
+        XCTAssertTrue(previousReference == nil)
+        XCTAssertEqual(owner?.workshop.documents.count,1)
         await owner?.shutdown()
         owner = nil
         XCTAssertNil(ownerReference)

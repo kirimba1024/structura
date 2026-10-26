@@ -71,6 +71,7 @@ extension WorldDocument {
         next.sources.merge(installation.sources) { _,new in new }
         archive = next; view = replacement
         self.persistence = installation.backing
+        context = installation.backing
         let affected = persistence.isWorld ? columns : Set(savedSources.keys)
         await sourcesChanged(installation.backing,affected)
         if let failure { throw failure }

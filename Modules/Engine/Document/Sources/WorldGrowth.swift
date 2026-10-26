@@ -16,7 +16,7 @@ extension DocumentSource {
 extension WorldDocument {
     package func buildingColumn(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {
         if let column = try await column(address,view: snapshot) { return column }
-        guard bounds != nil,let version = persistence?.structureVersion else { return nil }
+        guard bounds != nil,let version = context?.structureVersion else { return nil }
         return DocumentSource.vacant(address,version: version).column
     }
 
@@ -30,7 +30,7 @@ extension WorldDocument {
         try begin(id)
         defer { finishOperation(id); committing = false }
         try extent.validateDocument()
-        guard let before = bounds,let version = persistence?.structureVersion,
+        guard let before = bounds,let version = context?.structureVersion,
               extent.contains(before.lower),extent.contains(before.upper) else { throw WorldError.invalid("Grow the complete structure without removing existing cells") }
         var created: [ColumnAddress: ChunkColumn] = [:],next = archive
         for address in extent.columns {
@@ -50,8 +50,8 @@ extension WorldDocument {
         try begin(id)
         defer { finishOperation(id); committing = false }
         try selection.validateEdit()
-        guard bounds == nil,let backing = persistence,backing.isWorld else { throw WorldError.invalid("Create columns is available in Java worlds") }
-        let info = try await files.run { try backing.growthInfo() }
+        guard bounds == nil,let context,context.isWorld else { throw WorldError.invalid("Create columns is available in Java worlds") }
+        let info = try await files.run { try context.growthInfo() }
         guard selection.lower.y >= info.height.minimum,selection.upper.y < info.height.maximum else { throw WorldError.invalid("Selection is outside this dimension’s height range") }
         var created: [ColumnAddress: ChunkColumn] = [:],next = archive
         for address in selection.columns {

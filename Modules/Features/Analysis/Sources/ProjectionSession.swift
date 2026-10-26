@@ -122,7 +122,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
 
     package func update(_ request: Request?,preservingModel: Bool = false) {
         guard request != self.request || virtualValue != nil || standaloneEntity != nil else { return }
-        if !preservingModel && !Self.sameEntity(self.request?.entity,request?.entity) { clearReadyContent() }
+        let acceptsPreview = virtualValue != nil && request == self.request && modelBlockContent != nil
+        if virtualValue != nil { clearReadyContent(preservingModel: preservingModel || acceptsPreview) }
+        else if !preservingModel && !Self.sameEntity(self.request?.entity,request?.entity) { clearReadyContent() }
         virtualValue = nil
         standaloneEntity = nil
         self.request = request
@@ -130,7 +132,8 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     }
 
     package func showVirtual(_ value: BlockClipboard,at origin: BlockPosition = .zero,reveal: Bool = true) {
-        clearReadyContent()
+        let content = Self.blockContent(value,materials: materials?.fingerprint)
+        clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
         standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
@@ -140,8 +143,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         refresh()
     }
 
-    package func preparePreview(_ message: String = "Preparing exact preview…") {
-        cancel(); clearReadyContent()
+    package func preparePreview(_ message: String = "Preparing exact preview…",matching value: BlockClipboard? = nil) {
+        let content = value.flatMap { Self.blockContent($0,materials: materials?.fingerprint) }
+        cancel(); clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
         request = nil; virtualValue = nil; standaloneEntity = nil
         status = message
     }
@@ -187,9 +191,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         modelRevision += 1
     }
 
-    private func clearReadyContent() {
+    private func clearReadyContent(preservingModel: Bool = false) {
         sheet = nil; images = []; composition = nil
-        if model != nil { publish(model: nil) }
+        if !preservingModel,model != nil { publish(model: nil) }
         modelKey = nil; captured = nil; sheets = []
     }
 
@@ -355,8 +359,11 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     }
 
     private static func blockContent(_ content: CapturedSelection,materials: Data?) -> BlockContent? {
-        let value = content.value
-        guard value.size == SIMD3(1,1,1),let state = value.state(.zero) else { return nil }
+        blockContent(content.value,materials: materials)
+    }
+
+    private static func blockContent(_ value: BlockClipboard,materials: Data?) -> BlockContent? {
+        guard value.size == SIMD3(1,1,1),value.entities?.isEmpty != false,let state = value.state(.zero) else { return nil }
         return BlockContent(state: state,object: value.objects.first?.data,materials: materials)
     }
 

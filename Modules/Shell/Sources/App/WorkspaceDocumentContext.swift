@@ -2,23 +2,13 @@ import Editing
 import PixelUI
 import SwiftUI
 
-struct StructureProvenance: Equatable {
-    let document: String
-    let target: String
-    let position: String
-    let isolated: Bool
-    var title: String { document+" › "+(isolated ? "Isolated copy" : "Selection copy") }
-    var detail: String { target+(position.isEmpty ? "" : " · "+position) }
-}
-
 extension DocumentSession {
     var documentContextTitle: String { editing.map { documentContextTitle(for: $0) } ?? "No document" }
     func documentContextTitle(for editing: EditingSession) -> String {
-        if let structureProvenance { return structureProvenance.title }
         return (editing.structure == nil ? "World · " : "Structure · ")+(documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
     }
-    var returnDocumentTitle: String { "Return to "+(applicationRoot.documentName ?? "document") }
-    var returnDocumentDetail: String { "Keep this separate structure draft and return to its source document. Unfinished placement is cancelled." }
+    var returnDocumentTitle: String { "Return to "+((editing?.isolation != nil ? documentName : applicationRoot.documentName) ?? "document") }
+    var returnDocumentDetail: String { "Return to the document view. Accepted changes and history stay with their source. Unfinished placement is cancelled." }
 }
 
 struct WorkspaceDocumentContext: View {
@@ -31,9 +21,9 @@ struct WorkspaceDocumentContext: View {
     var title: String { session.documentContextTitle(for: editing) }
 
     var subtitle: String {
-        if let provenance = session.structureProvenance { return provenance.detail }
+        if editing.isolation != nil { return "Isolated selection · Same document" }
         if editing.structure != nil {
-            if editing.isNewStructure { return "New draft" }
+            if editing.isNewStructure { return "New structure" }
             if session.isWorkshop { return "Separate document" }
             return ""
         }
@@ -44,13 +34,11 @@ struct WorkspaceDocumentContext: View {
         if let restriction = editing.saveRestriction { return restriction }
         if editing.structure != nil {
             if session.isWorkshop {
-                let target = session.applicationRoot.editing
-                let placement = target.map { " Use the Structure draft menu to place a copy in "+($0.structure == nil ? "the world." : "the original structure.") } ?? ""
-                return "Edits belong to this separate structure. Save structure writes only its file."+placement
+                return "Edits belong to this structure. Save structure writes accepted changes to its file. Place in world creates an explicit copy."
             }
             return "Edits belong to this structure. Save structure writes accepted changes to its file."
         }
-        return "Edits belong to this world. Each chunk's data version is checked before an edit or write. Accepted edits are saved automatically. Player profiles are written separately."
+        return "Edits belong to this world. Each chunk's data version is checked before an edit or write. Save world writes accepted edits explicitly. Player profiles are written separately."
     }
 
     var body: some View {

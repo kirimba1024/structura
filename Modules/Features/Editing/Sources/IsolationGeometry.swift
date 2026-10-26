@@ -18,7 +18,8 @@ extension EditingSession {
                 guard isolationWork.accepts(ticket),isolation == bounds else { return }
                 let baseline = isolationBaseline ?? view
                 isolationBaseline = baseline
-                let changes = Set(view.pages.keys).union(baseline.pages.keys).union(view.entities.keys).union(baseline.entities.keys)
+                let candidates = Set(view.pages.keys).union(baseline.pages.keys).union(view.entities.keys).union(baseline.entities.keys).union(view.created.keys).union(baseline.created.keys)
+                let changes = Set(candidates.filter { view.digests[$0] != baseline.digests[$0] || (view.created[$0] != nil) != (baseline.created[$0] != nil) })
                 let addresses = Set(bounds.columns).union(changes)
                 var current: [ColumnAddress: ChunkColumn] = [:],previous: [ColumnAddress: ChunkColumn] = [:]
                 for address in addresses.sorted() {
@@ -32,7 +33,7 @@ extension EditingSession {
                     current[address] = column
                     if changes.contains(address) {
                         let before = try await document.column(address,view: baseline)
-                        guard entity != nil || before != nil else { throw WorldError.invalid("The isolated region's original chunk is unavailable") }
+                        guard entity != nil || before != nil || view.created[address] != nil else { throw WorldError.invalid("The isolated region's original chunk is unavailable") }
                         previous[address] = before
                     }
                 }

@@ -93,10 +93,19 @@ class ArchitectureTests(unittest.TestCase):
 
     def test_editing_cannot_reintroduce_native_file_choices(self):
         problems = self.check({"Editing/Files.swift": "import AppKit\nlet panel = NSOpenPanel()\n"})
-        self.assertEqual(len(problems),1)
+        self.assertEqual(len(problems),2)
         self.assertIn("native file choices belong to Shell composition",problems[0])
         self.assertEqual(self.check({"Shell/Files.swift": "import AppKit\nlet panel = NSOpenPanel()\n"}),[])
         self.assertEqual(self.check({"Editing/Files.swift": 'let message = "NSOpenPanel DialogPresenter"\n// NSSavePanel\n'}),[])
+
+    def test_editing_cannot_depend_on_native_views_or_reusable_forms(self):
+        problems = self.check({
+            "DataUI/Form.swift": "struct Form {}",
+            "Editing/State.swift": "import SwiftUI\nstruct State { let form: Form }",
+        })
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(any("native views belong to Shell composition" in item for item in problems))
+        self.assertTrue(any("depends on DataUI types: Form" in item for item in problems))
 
     def test_model_remains_a_leaf_even_with_an_exception(self):
         problems = self.check({

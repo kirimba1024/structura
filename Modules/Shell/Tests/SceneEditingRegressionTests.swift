@@ -10,28 +10,25 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SceneEditingRegressionTests: XCTestCase {
-    func testExpandingAnEntityOpensOnlyItsIndependentCopyAndKeepsTheOriginalSelection() async throws {
+    func testEntityIsolationKeepsItsIdentityCoordinatesAndSource() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         let entities = try WorldEntity.read(.list(type: 10,fixture.value.entities ?? []))
         editing.select(entities[0]); await editing.waitForSelection()
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        let contents = try await copy.document.readSelection(try XCTUnwrap(copy.documentBounds))
-        XCTAssertTrue(contents.isEntityOnly)
-        XCTAssertEqual(contents.entities?.count,1)
-        XCTAssertEqual(copy.selectedEntity?.data["UUID"],entities[0].data["UUID"])
-        XCTAssertEqual(copy.selectedEntity?.position.x ?? -1,0.1,accuracy: 0.000001)
-        XCTAssertEqual(copy.selectedEntity?.position.y,0)
-        XCTAssertEqual(copy.selectedEntity?.position.z,0.5)
-        XCTAssertEqual(editing.selectedEntity,entities[0]); XCTAssertNil(editing.isolation)
-        child.isolateSelection()
-        XCTAssertTrue(session.workshop.activeEditor === child)
-        child.showWorld()
-        XCTAssertNil(session.workshop.activeEditor)
-        XCTAssertTrue(session.workshop.editor === child)
+        session.isolateSelection(); await editing.isolationWork.wait()
+        let mask = try XCTUnwrap(editing.isolationMask)
+        let column = try await editing.document.column(try EntityTree.block(entities[0].data).column)
+        XCTAssertEqual(try mask.column(XCTUnwrap(column)).entities,[entities[0]])
         XCTAssertEqual(editing.selectedEntity,entities[0])
+        XCTAssertEqual(editing.isolationEntity,entities[0])
+        XCTAssertNil(session.workshop.editor)
+        session.isolateSelection(expanded: true)
+        XCTAssertTrue(session.modelStudyShown)
+        session.escapeWorkspace()
+        XCTAssertNil(editing.isolation)
+        XCTAssertEqual(editing.selectedEntity,entities[0])
+        XCTAssertEqual(session.application.documentSessions.count,1)
         await session.shutdown()
     }
 
@@ -61,8 +58,8 @@ import XCTest
         let camera = session.cameraPresentation
         let before = try await terrainCounts(coordinator,settled: true)
         editing.select(try XCTUnwrap(editing.documentBounds)); session.isolateSelection()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor)
+        await session.editing?.isolationWork.wait()
+        let child = session
         child.moveCamera(to: SIMD3(10000,30,10000))
         for _ in 0..<20 { await Task.yield() }
         let moved = try await terrainCounts(coordinator)
@@ -92,12 +89,12 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.select(try XCTUnwrap(editing.documentBounds)); session.isolateSelection()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        await session.editing?.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         copy.copy(.move)
         child.escapeWorkspace()
-        XCTAssertNil(editing.isolation)
-        XCTAssertTrue(session.workshop.activeEditor === child)
+        XCTAssertNotNil(editing.isolation)
+        XCTAssertNotNil(child.editing?.isolation)
         XCTAssertNil(session.sheet)
         await copy.waitForAction()
         XCTAssertNil(copy.preview)
@@ -183,40 +180,20 @@ import XCTest
 
     private func verifyIsolatedEraseAndNeighbors(in session: DocumentSession) async throws {
         let editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 10,y: 0,z: 4)
-        editing.select(BlockSelection(point,point)); session.isolateSelection(); await session.workshop.waitUntilReady()
-        let copy = try XCTUnwrap(session.workshop.activeEditor?.editing)
-        copy.choosePointerTool(.erase); copy.brushModel.brushRadius = 2; copy.setApplyImmediately(true)
-        try await verifyClippedErasePreview(in: copy)
-        try await verifyEraseStroke(in: copy)
-        try await verifyUnchangedNeighbors(in: editing,at: point)
-        try await verifyRestoredErase(in: copy)
-    }
-
-    private func verifyClippedErasePreview(in copy: EditingSession) async throws {
-        copy.hoverBrush(at: .zero); await copy.brushHoverWork.wait(); await copy.previewWork.wait()
-        guard case .edit(let hint,_,_) = copy.placement.hint else { return XCTFail("Missing erase preview") }
-        XCTAssertEqual(hint.cells,Set([.zero]))
-    }
-
-    private func verifyEraseStroke(in copy: EditingSession) async throws {
-        let ray = BlockRay(origin: SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
-        copy.beginStroke(ray); copy.releaseStroke(ray)
-        await copy.waitForStroke(); await copy.waitForAction()
-        let erased = try await copy.document.readSelection(BlockSelection(.zero,.zero))
-        XCTAssertTrue(erased.state(.zero)?.isAir == true)
-        XCTAssertEqual(copy.statusModel.history.entries.count,1)
-    }
-
-    private func verifyUnchangedNeighbors(in editing: EditingSession,at point: BlockPosition) async throws {
-        let contents = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point,point+SIMD3(1,0,0))))
-        XCTAssertEqual(contents.value.state(.zero)?.name,"minecraft:stone")
-        XCTAssertEqual(contents.value.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:stone")
-        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
-    }
-
-    private func verifyRestoredErase(in copy: EditingSession) async throws {
-        copy.undo(); await copy.waitForAction()
-        let restored = try await copy.document.readSelection(BlockSelection(.zero,.zero))
+        editing.select(BlockSelection(point,point)); session.isolateSelection(); await editing.isolationWork.wait()
+        editing.choosePointerTool(.erase); editing.brushModel.brushRadius = 2; editing.setApplyImmediately(true)
+        editing.hoverBrush(at: point); await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+        guard case .edit(let hint,_,_) = editing.placement.hint else { return XCTFail("Missing erase preview") }
+        XCTAssertEqual(hint.cells,Set([point]))
+        let ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction()
+        let contents = try await editing.document.readSelection(BlockSelection(point,point+SIMD3(1,0,0)))
+        XCTAssertTrue(contents.state(.zero)?.isAir == true)
+        XCTAssertEqual(contents.state(.init(x: 1,y: 0,z: 0))?.name,"minecraft:stone")
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.readSelection(BlockSelection(point,point))
         XCTAssertEqual(restored.state(.zero)?.name,"minecraft:stone")
     }
 
@@ -263,7 +240,7 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testEntityFocusKeepsTheRegionAndEditCopyCapturesThatRegion() async throws {
+    func testEntityFocusKeepsTheRegionAndIsolationUsesTheFocusedEntity() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -277,9 +254,11 @@ import XCTest
         XCTAssertEqual(editing.selectedEntity,entity)
         XCTAssertEqual(editing.regionRequest?.selection,bounds)
         session.workshop.editSelected()
-        await session.workshop.waitUntilReady()
-        let copy = try XCTUnwrap(session.workshop.editor?.editing)
-        XCTAssertEqual(session.workshop.editor?.worldDayTime,10620)
+        await session.editing?.isolationWork.wait()
+        let copy = try XCTUnwrap(session.editing)
+        XCTAssertEqual(session.worldDayTime,10620)
+        XCTAssertEqual(editing.isolationEntity,entity)
+        XCTAssertNil(session.workshop.editor)
         let copyBounds = try XCTUnwrap(copy.documentBounds)
         let actual = try await copy.document.readSelection(copyBounds)
         XCTAssertEqual(actual.size,expected.size)
@@ -294,8 +273,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.select(try XCTUnwrap(editing.documentBounds))
-        session.workshop.editSelected()
-        await session.workshop.waitUntilReady()
+        try await session.workshop.create(fixture.value,to: fixture.root.appendingPathComponent("placed.nbt"),newStructure: true)
         session.openTools(.structure)
         session.workshop.returnToDocument()
         session.openTools(.structure)
@@ -314,9 +292,9 @@ import XCTest
         let bounds = try XCTUnwrap(editing.documentBounds)
         editing.select(bounds)
         session.isolateSelection()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        XCTAssertNil(editing.isolation)
+        await session.editing?.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
+        XCTAssertNotNil(editing.isolation)
         XCTAssertTrue(child.showsScene)
         XCTAssertTrue(child.canOrbitScene)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
@@ -326,8 +304,8 @@ import XCTest
         XCTAssertNil(editing.isolation)
         XCTAssertTrue(session.showsScene)
         XCTAssertNil(session.sheet)
-        XCTAssertNil(editing.selectedEntity)
-        XCTAssertEqual(editing.selection,bounds)
+        XCTAssertEqual(editing.selectedEntity,entity)
+        XCTAssertEqual(editing.regionRequest?.selection,bounds)
         await session.shutdown()
     }
 
@@ -485,19 +463,22 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testIsolatedBuildingGrowsOnlyTheDraftAndReturningPreservesItsOwnUndo() async throws {
+    func testIsolatedBuildingChangesItsSourceAndReturningPreservesUndo() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 10,y: 0,z: 4)
         editing.select(BlockSelection(point,point)); session.isolateSelection()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        await session.editing?.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         copy.chooseMaterial("minecraft:gold_block"); copy.choosePointerTool(.paint); copy.setApplyImmediately(true)
         copy.brushModel.planeY = 1; copy.brushModel.placeBlocks = true
-        let target = BlockPosition(x: 1,y: 1,z: 0),ray = BlockRay(origin: target.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        let bounds = copy.documentBounds
+        let target = point+SIMD3(7,1,0),ray = BlockRay(origin: target.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
         copy.beginStroke(ray); copy.releaseStroke(ray)
         await copy.waitForStroke(); await copy.waitForAction()
         XCTAssertTrue(copy.documentBounds?.contains(target) == true)
+        await copy.isolationWork.wait()
+        XCTAssertNotNil(copy.isolatedTerrain,copy.statusModel.message)
         let contents = try await copy.document.readSelection(try XCTUnwrap(copy.documentBounds))
         XCTAssertEqual(contents.state(.zero)?.name,"minecraft:stone")
         XCTAssertEqual(contents.state(target)?.name,"minecraft:gold_block")
@@ -505,15 +486,15 @@ import XCTest
         try copy.placeIndividual(BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [.air],indices: [0],objects: []))
         child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
-        XCTAssertTrue(session.workshop.editor === child)
+        XCTAssertNil(session.workshop.editor)
         XCTAssertNil(editing.isolation)
         XCTAssertNil(copy.preview)
         let history = await editing.document.history()
-        XCTAssertTrue(history.entries.isEmpty)
-        let accepted = try await editing.document.readSelection(BlockSelection(point,point+SIMD3(1,1,0)))
-        XCTAssertEqual(accepted.state(.init(x: 1,y: 1,z: 0))?.isAir,true)
+        XCTAssertEqual(history.entries.count,1)
+        let accepted = try await editing.document.readSelection(BlockSelection(point,point+SIMD3(7,1,0)))
+        XCTAssertEqual(accepted.state(.init(x: 7,y: 1,z: 0))?.name,"minecraft:gold_block")
         copy.undo(); await copy.waitForAction()
-        XCTAssertEqual(copy.documentBounds,BlockSelection(.zero,.zero))
+        XCTAssertEqual(copy.documentBounds,bounds)
         XCTAssertTrue(session.showsScene)
         await session.shutdown()
     }

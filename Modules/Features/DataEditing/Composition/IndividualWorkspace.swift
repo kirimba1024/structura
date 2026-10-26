@@ -17,6 +17,9 @@ struct IndividualWorkspace: View {
             HStack(spacing: 4) {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
                 IconActionButton("square.grid.2x2",title: "Browse individuals",detail: "Choose a block, entity, item or saved player. Pending input stays with its original object.",selected: catalogShown) { catalogShown.toggle() }.frame(width: Appearance.controlHeight)
+                if individual.draft != nil {
+                    IconActionButton("trash",title: "Discard template",detail: "Discard this template and its pending fields. Placed objects stay in their destination document.",enabled: !individual.busy) { individual.discardTemplate(in: session) }.frame(width: Appearance.controlHeight)
+                }
                 Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight)
                     .hoverHint(individual.message).textSelection(.enabled)

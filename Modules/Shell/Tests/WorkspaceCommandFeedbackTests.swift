@@ -75,7 +75,7 @@ import XCTest
         await review.value
         XCTAssertEqual(session.dataEditor?.playerID,fixture.player.id)
         XCTAssertEqual(EditorCommand.save.title(in: session),"Save player")
-        XCTAssertTrue(EditorCommand.save.hint(in: session).contains("this profile"))
+        XCTAssertTrue(EditorCommand.save.hint(in: session).contains("this player's fields"))
         EditorCommand.save.perform(in: session); await session.waitForDataAcceptance()
         XCTAssertFalse(session.players.hasUnsavedChanges,session.players.status)
         XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text),inputs)

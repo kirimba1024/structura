@@ -22,6 +22,7 @@ package actor WorldDocument {
     package var cancelled = false
     package var worldHeight: WorldHeight?
 
+    package var context: (any DocumentContext)?
     package var persistence: (any DocumentBacking)?
     package let sourcesChanged: @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void
     package var saving = false
@@ -29,9 +30,10 @@ package actor WorldDocument {
     package var savingCursor: Int?
     package var idleWaiters: [CheckedContinuation<Void,Never>] = []
 
-    package init(world: URL,bounds: BlockSelection? = nil,persistence: (any DocumentBacking)? = nil,
+    package init(world: URL,bounds: BlockSelection? = nil,context: (any DocumentContext)? = nil,persistence: (any DocumentBacking)? = nil,
          sourcesChanged: @escaping @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
         self.persistence = persistence; self.sourcesChanged = sourcesChanged
+        self.context = context ?? persistence
         self.read = read; self.initialBounds = bounds
         archive = DocumentState(world: world.standardizedFileURL.path,initialBounds: bounds)
         view.initialExtent = bounds

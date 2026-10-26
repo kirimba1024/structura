@@ -78,6 +78,36 @@ import XCTest
     }
     private func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x,20,1.5),direction: SIMD3(0,-1,0)) }
 
+    func testReadFailureIsVisibleAndReportedWhileAnEmptyTargetRemainsAMiss() async throws {
+        let issues = IssueLog(directory: nil),inspection = SceneInspection()
+        inspection.issues = issues
+        inspection.connect(WorldDocument(world: URL(fileURLWithPath: "/in-memory/failed-inspection")) { _ in
+            throw WorldError.invalid("Unreadable inspection chunk")
+        })
+        inspection.update(ray(1.5),entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertNil(inspection.block)
+        XCTAssertTrue(inspection.label.contains("Unreadable inspection chunk"))
+        XCTAssertTrue(issues.issues.contains { $0.text.contains("Unreadable inspection chunk") })
+        let count = issues.issues.count
+        let source = DocumentSource(column: ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([2]))
+        inspection.connect(WorldDocument(world: URL(fileURLWithPath: "/in-memory/empty-inspection")) { _ in source })
+        inspection.update(ray(1.5),entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertTrue(inspection.label.isEmpty)
+        XCTAssertEqual(issues.issues.count,count)
+    }
+
+    func testCancelledInspectionDoesNotReportAReadFailure() async throws {
+        let issues = IssueLog(directory: nil),inspection = SceneInspection()
+        inspection.issues = issues
+        inspection.connect(WorldDocument(world: URL(fileURLWithPath: "/in-memory/cancelled-inspection")) { _ in throw CancellationError() })
+        inspection.update(ray(1.5),entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertTrue(inspection.label.isEmpty)
+        XCTAssertTrue(issues.issues.isEmpty)
+    }
+
     func testFirstResultAndExplicitClickDoNotWaitForTheNextHoverUpdate() async throws {
         let began = expectation(description: "Hover result installed before cooldown")
         let gate = HoverUpdateGate(began: began),document = document()

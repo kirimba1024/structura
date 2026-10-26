@@ -8,10 +8,10 @@ package struct DocumentContent: Sendable {
     package let document: WorldDocument
     package let store: WorldStore
 
-    package init(world: URL,structure: StructureSource? = nil,persistence: (any DocumentBacking)? = nil) {
+    package init(world: URL,structure: StructureSource? = nil,context: (any DocumentContext)? = nil,persistence: (any DocumentBacking)? = nil) {
         let store = WorldStore(world: world,structure: structure)
         self.store = store
-        document = WorldDocument(world: world,bounds: structure?.bounds,persistence: persistence,
+        document = WorldDocument(world: world,bounds: structure?.bounds,context: context,persistence: persistence,
             sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
     }
 

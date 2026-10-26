@@ -233,6 +233,18 @@ final class ModernWorldTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: world.overworld.appendingPathComponent("region/r.0.0.mca")),before)
     }
 
+    func testBatchEditingKeepsUnsupportedWorldReadOnlyWithoutCreatingOutput() async throws {
+        let world = try ModernWorld()
+        defer { world.remove() }
+        let region = world.overworld.appendingPathComponent("region/r.0.0.mca"),before = try Data(contentsOf: region)
+        let output = world.root.appendingPathComponent("edited.nbt")
+        let request = try BatchRequest(["fill","--input",world.root.path,"--output",output.path,"--selection","0,0,0:0,0,0","--block","air"])
+        do { _ = try await NativeBatch.run(request); XCTFail("Batch bypassed the world editing rules") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("1.21.1"),error.localizedDescription) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+        XCTAssertEqual(try Data(contentsOf: region),before)
+    }
+
     @MainActor func testDocumentSessionOpensRootAndExplicitDimensionWithTheSameDraftIdentityWithoutAWindow() async throws {
         let world = try ModernWorld()
         let drafts = world.root.deletingLastPathComponent().appendingPathComponent("structura-modern-drafts-"+UUID().uuidString)

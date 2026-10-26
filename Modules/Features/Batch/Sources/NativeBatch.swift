@@ -34,7 +34,8 @@ package struct NativeBatch {
         }
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
         let input = try await pool.run { try DocumentOpening.storage(request.input) }
-        let document = DocumentContent(world: input,structure: source).document
+        let context = source.map(DocumentPersistence.structure) ?? .world(input)
+        let document = DocumentContent(world: input,structure: source,context: context).document
         func selectionValue() async throws -> BlockClipboard {
             if let source,request.selection == nil { return source.clipboard }
             return try await document.readSelection(selection)

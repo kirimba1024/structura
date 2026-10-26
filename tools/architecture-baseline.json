@@ -47,7 +47,8 @@
     "Features/Batch/Sources/NativeBatch.swift": 1,
     "Shell/Sources/App/DocumentCatalog.swift": 1,
     "Features/DataEditing/Sources/PlayerSession.swift": 1,
-    "Shell/Sources/App/DocumentSession.swift": 2
+    "Shell/Sources/App/DocumentSession.swift": 1,
+    "Features/DataEditing/Composition/ScenePlayerSession.swift": 1
   },
   "observableObjects": {
     "Features/Inspection/Sources/CursorPreview.swift": [

@@ -33,16 +33,16 @@ struct WelcomeScreen: View {
         VStack(alignment: .leading,spacing: 12) {
             WelcomeAction(symbol: "plus.square",title: "New structure",key: "⌘N",detail: "Start an empty structure on a build grid.",primary: true) { session.workshop.createEmpty() }.disabled(busy)
             WelcomeAction(symbol: "folder",title: "Open…",key: "⌘O",detail: "Choose a world folder or a structure file.") { session.chooseWorld() }.disabled(busy)
-            ForEach(Array(session.workshop.documents.enumerated()),id: \.offset) { _,draft in
-                Button { session.workshop.resume(draft) } label: {
+            if let editor = session.workshop.editor {
+                Button { session.workshop.resume() } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "cube.transparent").frame(width: 20)
-                        Text(draft.documentContextTitle).lineLimit(1).truncationMode(.middle)
+                        Text(editor.documentContextTitle).lineLimit(1).truncationMode(.middle)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.system(size: 10))
                     }.padding(.horizontal,8).frame(maxWidth: .infinity,minHeight: 36,alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(WelcomeWorldRowStyle()).disabled(busy)
-                    .hoverHint("Resume structure draft\n"+draft.documentContextTitle+". Continue with its pending changes and history.")
+                    .hoverHint("Edit structure\n"+editor.documentContextTitle+". Continue with its pending changes and history.")
             }
             if session.client == nil {
                 Text("Minecraft textures are required. Choose an installed Java client to get started.")

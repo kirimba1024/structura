@@ -71,6 +71,8 @@ def forbidden_targets(owner, targets):
         forbidden.update({"FileIO", "Formats", "Document", "WorldFiles", "Streaming"})
     if owner == "Batch":
         forbidden.add("Rendering")
+    if owner == "Editing":
+        forbidden.update({"DataUI", "PixelUI"})
     return forbidden
 
 DECLARATION = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated|indirect|distributed)\s+)*(?:struct|class|enum|actor|protocol|typealias|func)\s+(\w+)", re.MULTILINE)
@@ -219,6 +221,9 @@ def violations(sources, baseline=None, targets=None, root=ROOT):
             dialogs = sorted(set(re.findall(r"\b(?:NSOpenPanel|NSSavePanel|FormatSavePanel|DialogPresenter)\b", code)))
             if dialogs:
                 problems.append(f"{path}: native file choices belong to Shell composition: {', '.join(dialogs)}")
+            native = sorted(set(item["imports"]).intersection({"AppKit", "SwiftUI", "UIKit"}))
+            if native:
+                problems.append(f"{path}: native views belong to Shell composition: {', '.join(native)}")
         headless = targets[owner]["path"].startswith("Engine/") and owner != "Rendering" or owner == "Batch"
         if headless and item["imports"]:
             problems.append(f"{path} imports UI/GPU modules: {', '.join(item['imports'])}")

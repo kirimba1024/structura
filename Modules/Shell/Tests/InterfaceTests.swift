@@ -392,8 +392,8 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor)
+        session.isolateSelection(); await editing.isolationWork.wait()
+        let child = session
         child.showWorld()
         session.players.world = player.world
         await session.players.reload(); await session.players.choose(player.player.id)
@@ -405,7 +405,7 @@ import CoreText
         }
         session.showScene()
         XCTAssertFalse(editing.hasUnsavedChanges)
-        XCTAssertEqual(session.application.pendingChanges.count,4)
+        XCTAssertEqual(session.application.pendingChanges.count,2,session.application.pendingChanges.map { $0.title+" · "+$0.detail }.joined(separator: "\n"))
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
                 name: "pending-owners-\(Int(size.width))",inspect: { host in
@@ -413,10 +413,8 @@ import CoreText
                         if let target = view as? HoverHintTarget { return [target] }
                         return view.subviews.flatMap(targets)
                     }
-                    let menu = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Pending changes\n") == true })
-                    XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
-                    let text = menu.accessibilityHelp() ?? ""
-                    for name in ["Isolated copy","Player · Alex","Template · Diamond","Template · Apple"] { XCTAssertTrue(text.contains(name),text) }
+                    XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Structure draft") == true })
+                    XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Pending changes\n") == true })
                 })
         }
         session.exit.request()
@@ -434,7 +432,8 @@ import CoreText
                 }
             })
         session.exit.continueEditing()
-        XCTAssertEqual(session.individual.modifiedDrafts.count,2)
+        XCTAssertEqual(session.individual.modifiedDrafts.count,1)
+        XCTAssertEqual(session.individual.draft?.identifier,"minecraft:diamond")
         await session.shutdown()
     }
 
@@ -489,16 +488,15 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        session.isolateSelection(expanded: true); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        let provenance = try XCTUnwrap(child.structureProvenance)
+        session.isolateSelection(expanded: true); await editing.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1480,height: 800)] {
             var contextFrame: CGRect?
             @MainActor func inspect(_ host: NSView) {
                 var contexts: [NSView] = [],returns: [NSView] = []
                 func visit(_ view: NSView) {
                     if let target = view as? HoverHintTarget,let help = target.accessibilityHelp() {
-                        if help.hasPrefix("source.nbt › Isolated copy\n") { contexts.append(view) }
+                        if help.hasPrefix("Structure · source.nbt\n") { contexts.append(view) }
                         if help.hasPrefix("Return to source.nbt\n") || help.hasPrefix("Return to source · Esc\n") { returns.append(view) }
                     }
                     for child in view.subviews { visit(child) }
@@ -526,12 +524,14 @@ import CoreText
                 default:
                     child.showWorld()
                     XCTAssertTrue(session.editing === editing)
-                    session.openStructure()
-                    XCTAssertTrue(session.workshop.activeEditor === child)
+                    child.choosePointerTool(.select)
+                    session.isolateSelection(expanded: true)
+                    await editing.isolationWork.wait()
+                    XCTAssertNil(session.workshop.editor)
                 }
                 let name = "copy-context-\(Int(size.width))-"+step
                 _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: name,inspect: inspect)
-                XCTAssertEqual(child.structureProvenance,provenance)
+                XCTAssertTrue(child.editing === editing)
             }
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
@@ -545,8 +545,8 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.select(BlockSelection(.zero,.init(x: 2,y: 1,z: 2)))
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await editing.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         let size = CGSize(width: 1040,height: 480)
         XCTAssertEqual(child.selectedPointerTool,.select)
         _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-select-minimum")
@@ -687,13 +687,13 @@ import CoreText
         XCTAssertEqual(original.subtitle,"")
         _ = try await loadedLayout(original.details,size: CGSize(width: 320,height: 340),name: "document-context-original")
         editing.select(try XCTUnwrap(editing.documentBounds))
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.editor),draft = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await editing.isolationWork.wait()
+        let child = session,draft = try XCTUnwrap(child.editing)
         _ = try await loadedLayout(WorkspaceInspector(session: child,editing: draft,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
         let copy = WorkspaceDocumentContext(session: child,editing: draft)
-        XCTAssertEqual(copy.title,"source.nbt › Isolated copy")
-        XCTAssertTrue(copy.subtitle.contains("Source origin 0, 0, 0"))
-        XCTAssertTrue(copy.explanation.contains("separate structure"))
+        XCTAssertEqual(copy.title,"Structure · source.nbt")
+        XCTAssertEqual(copy.subtitle,"Isolated selection · Same document")
+        XCTAssertTrue(copy.explanation.contains("this structure"))
         _ = try await loadedLayout(copy.details,size: CGSize(width: 320,height: 380),name: "document-context-draft")
         session.workshop.returnToDocument()
         XCTAssertTrue(session.editing === editing)
@@ -740,8 +740,8 @@ import CoreText
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
         _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-preview",inspect: { inspect($0,preview: true) })
         editing.cancel(); await editing.settleCurrentAction()
-        session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await editing.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         await copy.selectionModel.information.wait()
         _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-isolated",inspect: { inspect($0,preview: false,isolated: true) })
         child.showWorld()
@@ -1371,7 +1371,7 @@ import CoreText
                     (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
                 }
                 let targets = hints(host)
-                for title in ["New structure\n","Open structure\n","Edit selection as a structure\n","Individual · I\n"] {
+                for title in ["New structure\n","Open structure\n","Isolate selection\n","Individual · I\n"] {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true },title)
                     let frame = target.convert(target.bounds,to: host)
                     XCTAssertGreaterThanOrEqual(frame.minX,8)
@@ -1603,6 +1603,7 @@ import CoreText
         await session.players.choose(scenario.player.id)
         let helmet = try InventoryEditing.update(try SNBT.decode(session.players.text),slot: 103,item: "minecraft:leather_helmet",count: 1,dataVersion: 3955,key: "Inventory")
         session.players.text = try SNBT.encode(InventoryEditing.update(helmet,slot: -106,item: "minecraft:diamond",count: 2,dataVersion: 3955,key: "Inventory"))
+        individual.discardTemplate(in: session)
         individual.selectPlayer(scenario.player.id,in: session); await individual.waitUntilIdle()
         var context = try XCTUnwrap(individual.context)
         context.tab = .inventory

@@ -220,3 +220,5 @@
 | 0211 | [Сквозная привязка паузы к кадру](0211-exact-frame-timeline.md) | — |
 | 0212 | [No-draft как принятый продуктовый канон](0212-no-draft-product-contract.md) | — |
 | 0213 | [Карта и подсказка показывают текущий источник](0213-map-and-hint-presentation.md) | — |
+| 0214 | [контекст правки и владельцы показа](0214-editing-context-and-presentation-ownership.md) | — |
+| 0215 | [Isolate сохраняет источник, историю и Save](0215-isolation-keeps-its-source.md) | — |

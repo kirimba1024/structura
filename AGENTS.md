@@ -65,7 +65,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
 | Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
 | DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |
-| Maps | [Modules/Features/Maps](Modules/Features/Maps/AGENTS.md) |
 | Editing | [Modules/Features/Editing](Modules/Features/Editing/AGENTS.md) |
+| Maps | [Modules/Features/Maps](Modules/Features/Maps/AGENTS.md) |
 | Shell | [Modules/Shell](Modules/Shell/AGENTS.md) |
 <!-- /generated -->

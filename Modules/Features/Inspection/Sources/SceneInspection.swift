@@ -3,6 +3,7 @@ import Meshing
 import Formats
 import Assets
 import Document
+import Diagnostics
 import Rendering
 import Concurrency
 import WorldModel
@@ -23,6 +24,7 @@ import Observation
     package private(set) var block: BlockPosition?
     package private(set) var outline: OutlineBox?
     package let preview = CursorPreview()
+    @ObservationIgnored package weak var issues: (any IssueSink)?
     package var targetChanged: @MainActor (BlockRay.Target?) -> Void = { _ in }
     private var materials: MaterialLibrary?
     private var document: WorldDocument?
@@ -48,13 +50,24 @@ import Observation
         work.start { [self] ticket in
             while let ray = pendingRay,work.accepts(ticket) {
                 pendingRay = nil
-                let result = try? await InspectionTarget.read(ray,document: document,entities: entities,placing: placing,planeY: planeY)
-                let currentRevision = await document.revision
-                guard work.accepts(ticket) else { return }
-                guard pendingRay == nil else { continue }
-                guard let result else { clearTarget(); continue }
-                guard currentRevision == result.revision else { pendingRay = ray; continue }
-                show(result,document: document)
+                do {
+                    let result = try await InspectionTarget.read(ray,document: document,entities: entities,placing: placing,planeY: planeY)
+                    let currentRevision = await document.revision
+                    guard work.accepts(ticket) else { return }
+                    guard pendingRay == nil else { continue }
+                    guard currentRevision == result.revision else { pendingRay = ray; continue }
+                    show(result,document: document)
+                } catch is CancellationError {
+                    guard work.accepts(ticket) else { return }
+                    guard pendingRay == nil else { continue }
+                    clearTarget()
+                } catch {
+                    guard work.accepts(ticket) else { return }
+                    guard pendingRay == nil else { continue }
+                    clearTarget()
+                    label = "Unable to inspect target: "+error.localizedDescription
+                    issues?.report(label,code: "inspection.read",operation: nil)
+                }
                 try? await waitForUpdate()
             }
         }

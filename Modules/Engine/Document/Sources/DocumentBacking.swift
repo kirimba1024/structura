@@ -53,13 +53,16 @@ package struct SaveInstallationFailure: LocalizedError {
     }
 }
 
-package protocol DocumentBacking: Sendable {
+package protocol DocumentContext: Sendable {
     var url: URL { get }
     var isWorld: Bool { get }
     var structureVersion: Int? { get }
-    func source(_ address: ColumnAddress) throws -> DocumentSource?
     func growthInfo() throws -> DocumentGrowthInfo
     func editingHeight() throws -> WorldHeight?
+}
+
+package protocol DocumentBacking: DocumentContext {
+    func source(_ address: ColumnAddress) throws -> DocumentSource?
     func checkSources(_ expected: [ColumnAddress: Data]) throws
     func prepare(view: DocumentView,sources: [ColumnAddress: Data],
                  progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave

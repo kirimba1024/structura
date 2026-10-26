@@ -40,8 +40,8 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
-        editing.select(cow); session.isolateSelection(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        editing.select(cow); session.isolateSelection(); await session.editing?.isolationWork.wait()
+        let child = session,copy = try XCTUnwrap(child.editing)
         let copiedCow = try XCTUnwrap(copy.selectedEntity),copyRay = BlockRay(origin: copiedCow.position+SIMD3(0,5,0),direction: SIMD3(0,-1,0))
         for visible in [true,false,true] {
             child.viewOptions.showsCreatures = visible

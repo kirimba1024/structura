@@ -49,7 +49,11 @@ struct DocumentOpenFailure {
     private(set) var editing: EditingSession? {
         didSet {
             oldValue?.isolationChanged = nil
-            editing?.isolationChanged = { [weak self] in self?.updateTerrainDemand() }
+            editing?.isolationChanged = { [weak self] in
+                guard let self else { return }
+                if editing?.isolation == nil,let saved = isolationCamera { isolationCamera = nil; camera = saved }
+                updateTerrainDemand()
+            }
         }
     }
     let application: AppSession
@@ -57,8 +61,7 @@ struct DocumentOpenFailure {
     var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
     private(set) var documentName: String?
-    var structureProvenance: StructureProvenance?
-    var title: String { (structureProvenance?.title ?? documentName).map { $0+" — Structura" } ?? "Structura" }
+    var title: String { documentName.map { $0+" — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
     var dataAcceptanceID: UUID?
     @ObservationIgnored var dataAcceptanceTask: Task<Void,Never>?
@@ -115,9 +118,7 @@ struct DocumentOpenFailure {
     let scenePlayer = ScenePlayerSession()
     let entityDrag = EntityDragSession()
     let entityTransform = EntityTransformSession()
-    private let playerGeometry = LatestTask()
     let playerData = LatestTask()
-    private let playerWorker = WorkPool(name: "Player models",count: 1)
     let inspection = SceneInspection()
     let environment = CameraEnvironment()
     var hoverLabel: String { inspection.label }
@@ -160,7 +161,7 @@ struct DocumentOpenFailure {
     var workshop: StructureWorkshop { application.workshop }
     var individual: IndividualSession { application.individual }
     var workshopDocument: DocumentSession?
-    var retainedWorkshopDocuments: [DocumentSession] = []
+    var isolationCamera: FlightCamera?
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private let diagnostics: PerformanceDiagnostics
@@ -187,6 +188,7 @@ struct DocumentOpenFailure {
         diagnostics = PerformanceDiagnostics(issues: application.issues)
         cache = application.options.cacheDirectory.map { TerrainCache(directory: $0) }
         viewOptions = preferences.view
+        inspection.issues = application.issues
         if application.document == nil { application.document = self }
     }
 
@@ -295,7 +297,7 @@ struct DocumentOpenFailure {
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
                 camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch
                 documentName = location.name
-                structureProvenance = nil
+                isolationCamera = nil
                 dimensions = source.dimensions; dimensionID = source.dimensionID
                 worldEnvironment = source.environment
                 players.world = source.profileWorld
@@ -407,7 +409,6 @@ struct DocumentOpenFailure {
         let previous = retirement,current = workspace?.retire()
         framing.cancel()
         diagnostics.cancel()
-        playerGeometry.cancel()
         playerData.cancel()
         inspection.connect(nil)
         environment.connect(nil)
@@ -938,7 +939,7 @@ struct DocumentOpenFailure {
             closeDataEditor()
             if let player {
                 showPlayer(player)
-                return goToObject(location.position+SIMD3(0,0.9,0),entity: playerEntity(player))
+                return goToObject(location.position+SIMD3(0,0.9,0),entity: ScenePlayerSession.makeEntity(player))
             }
             look(at: location.position+SIMD3(0,0.9,0)); startLooking()
         } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
@@ -951,7 +952,7 @@ struct DocumentOpenFailure {
                 guard generation == ticket, dimensionID == request.location.dimension, !closing else { return }
                 if let player = request.player {
                     showPlayer(player)
-                    await goToObject(request.location.position+SIMD3(0,0.9,0),entity: playerEntity(player))?.value
+                    await goToObject(request.location.position+SIMD3(0,0.9,0),entity: ScenePlayerSession.makeEntity(player))?.value
                 } else { look(at: request.location.position+SIMD3(0,0.9,0)); startLooking() }
             }
         } else { issues.report("This dimension has no saved terrain: "+location.dimension) }
@@ -960,45 +961,19 @@ struct DocumentOpenFailure {
 
     func hidePlayer() async {
         if scenePlayer.selected != nil { editing?.projections.update(nil) }
-        playerGeometry.cancel(); scenePlayer.reset()
-        try? await renderer?.setSceneObjects(nil)
+        await scenePlayer.hide(renderer: renderer)
         mapContentRevision &+= 1
     }
 
     func showPlayer(_ player: PlayerData,coalescing: Bool = false) {
-        guard let materials = editing?.exportMaterials,let renderer,let entity = playerEntity(player) else { return }
-        let worker = playerWorker
-        playerGeometry.start(coalescing: coalescing) { [self] ticket in
-            do {
-                guard let built = try await worker.run({ try SceneObjects.build([entity],materials: materials) }) else {
-                    throw WorldError.invalid("Player model resources are unavailable")
-                }
-                let shape = try? await entityShapes?.shape(entity)
-                guard playerGeometry.accepts(ticket),!closing else { return }
-                try await renderer.setSceneObjects(built)
-                guard playerGeometry.accepts(ticket),!closing else { return }
-                scenePlayer.show(player,entity: entity,shape: shape)
-                mapContentRevision &+= 1
-                if scenePlayer.selected?.id == player.id { editing?.projections.showEntity(entity) }
-            } catch {
-                guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
-                try? await renderer.setSceneObjects(nil)
-                guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
-                if scenePlayer.selected != nil { editing?.projections.update(nil) }
-                scenePlayer.reset()
-                mapContentRevision &+= 1
-                issues.report("Cannot show \(player.name): \(error.localizedDescription)")
-            }
+        guard !closing,let editing,let renderer else { return }
+        scenePlayer.prepare(player,editing: editing,renderer: renderer,shapes: entityShapes,coalescing: coalescing) { [weak self,weak editing] in
+            guard let self,let editing,self.editing === editing,!self.closing else { return }
+            self.mapContentRevision &+= 1
         }
     }
 
-    func waitForPlayerGeometry() async { await playerGeometry.wait() }
-
-    private func playerEntity(_ player: PlayerData) -> WorldEntity? {
-        guard case .compound(var data) = player.player else { return nil }
-        data["id"] = .string("minecraft:player"); data["CustomName"] = .string(player.name)
-        return try? WorldEntity.read(.list(type: 10,[.compound(data)])).first
-    }
+    func waitForPlayerGeometry() async { await scenePlayer.waitForGeometry() }
 
     func pickTarget(_ ray: BlockRay,extending: Bool) {
         guard canPickScene,let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
@@ -1075,7 +1050,7 @@ struct DocumentOpenFailure {
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         retryingOpening?.cancel()
         workspace?.stopAcceptingChanges()
-        playerGeometry.cancel()
+        scenePlayer.cancelPreparation()
         playerData.cancel()
         players.reset()
         maps.cancelPicking()

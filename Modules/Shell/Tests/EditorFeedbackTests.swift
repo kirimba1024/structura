@@ -17,7 +17,7 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
-        editing.brushModel.pointerTool = .paint
+        fixture.session.choosePointerTool(.paint)
         let expected = fixture.value.entities![1]
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[expected])).first)
         fixture.session.selectMapEntity(MapEntity(name: "Cow",position: BlockPosition(x: 2,y: 1,z: 2),entity: entity))

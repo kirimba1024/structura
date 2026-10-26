@@ -4,6 +4,7 @@ NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlot
 Не зависит от DataUI/PixelUI; формы инвентаря — DataUI, файловая запись — WorldFiles.
 Прямых зависимостей на Assets/Voxel/Meshing/MapsCore нет; операции NBT получает от Document/Formats.
 
+Individual хранит один текущий шаблон; изменённый ввод защищён до явного Discard, старые ссылки не восстанавливают копии.
 Sources компилируется DataEditing; Composition рядом компилируется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 

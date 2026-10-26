@@ -214,7 +214,7 @@ final class WindowDialogsTests: XCTestCase {
         let dialogs = WindowDialogs { _,completion in shown.fulfill(); completion(.cancel) }
         let generation = dialogs.generation
         let choice = Task {
-            await FormatSavePanel.choose(dialogs: dialogs,generation: generation,name: "Selection",formats: SaveFormat.structures,memory: .structure,preferences: WorkspacePreferences(),message: "Export structure")
+            await FormatSavePanel.choose(dialogs: dialogs,generation: generation,name: "Selection",formats: SaveFormat.structures,message: "Export structure")
         }
         dialogs.cancel()
         let file = await choice.value

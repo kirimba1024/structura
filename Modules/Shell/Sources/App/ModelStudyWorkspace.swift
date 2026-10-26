@@ -70,7 +70,7 @@ struct ModelStudyWorkspace: View {
                         Spacer(minLength: 4)
                         IconActionButton("arrow.counterclockwise",title: "Reset view",detail: "Restore a front three-quarter view and fit the object.") { session.resetModelStudyView() }
                         IconActionButton("cube",title: "Edit in scene",detail: "Use the full structure scene with placement and transform handles.") { session.closeModelStudy() }
-                        IconActionButton("xmark",title: "Return to source · Esc",detail: "Return to the source document. This independent structure stays available in drafts.") { session.modelStudyShown = false; session.showWorld() }
+                        IconActionButton("xmark",title: "Return to source · Esc",detail: "Return to the same document. Accepted changes, pending input and history stay with their source.") { session.modelStudyShown = false; session.showWorld() }
                     }.padding(8).frame(height: 44).background(Appearance.paper)
                     ZStack {
                         SelectionModelView(session: session,projections: projections,playback: session.modelPlayback)

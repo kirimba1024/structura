@@ -151,7 +151,7 @@ struct WorkspaceInspector: View {
     private var playerActions: some View {
         HStack(spacing: 4) {
             IconActionButton("viewfinder",title: "Frame player · F",detail: "Move the camera to inspect this player without changing the saved position.") { session.frameSelection() }
-            IconActionButton("cube.transparent",title: "Isolate player",detail: session.isolateSelectionUnavailable ?? "Open an independent structure copy.",enabled: session.canIsolateSelection) { session.isolateSelection() }
+            IconActionButton("cube.transparent",title: "Isolate player",detail: session.isolateSelectionUnavailable ?? "Inspect the current selection without creating a document.",enabled: session.canIsolateSelection) { session.isolateSelection() }
             IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this player's saved properties and data.") { session.editSelectedPlayer() }
             IconActionButton("shippingbox",title: "Player inventory",detail: "Inspect and change this player's held and stored items.") { session.editSelectedPlayer(tab: .inventory) }
         }
@@ -260,7 +260,7 @@ struct SelectionActions: View {
         case .frame:
             button("viewfinder",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
         case .isolate:
-            button("cube.transparent",title: "Isolate selection",detail: "Open an independent structure copy. Paint, Erase, Undo and Save affect only that copy.",reason: session.isWorkshop ? "You are already editing a separate structure" : session.isolateSelectionUnavailable) { session.isolateSelection() }
+            button("cube.transparent",title: "Isolate selection",detail: "Inspect and edit the current selection in the same document. Undo and Save belong to its source.",reason: session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .inventory:
             button("shippingbox",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
         case .move:

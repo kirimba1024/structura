@@ -56,15 +56,13 @@ enum IndividualPlacementTarget { case current,world,structure }
     private(set) var identifier = ""
     private(set) var name = "Choose an individual"
     private(set) var busy = false
-    private(set) var recent: [IndividualDraft] = []
     var message = ""
     private weak var owner: EditingSession?
     private let work = LatestTask()
-    private var catalogDrafts: [String: IndividualDraft] = [:]
     private var playerPreviewText: String?
 
     var hasContent: Bool { draft != nil || context != nil }
-    var modifiedDrafts: [IndividualDraft] { recent.filter(\.isModified) }
+    var modifiedDrafts: [IndividualDraft] { draft.map { $0.isModified ? [$0] : [] } ?? [] }
     func identity(in session: DocumentSession) -> SelectionIdentity? {
         if let context,isLive(in: session) { return context.identity(in: session) }
         guard let draft else { return nil }
@@ -125,6 +123,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func inspect(in session: DocumentSession) {
         guard let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        guard canReplaceTemplate else { return }
         cancel()
         editorShown = false
         owner = editing; draft = nil
@@ -157,6 +156,8 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func choose(_ identifier: String,kind: IndividualKind,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        let sameTemplate = draft?.value.kind == kind && draft?.identifier == identifier
+        guard sameTemplate || canReplaceTemplate else { return }
         cancel(); catalogKind = kind
         busy = true; message = "Preparing individual…"
         let worker = editing.files
@@ -172,22 +173,15 @@ enum IndividualPlacementTarget { case current,world,structure }
                     return value
                 }
                 guard work.accepts(ticket),session.editing === editing,session.toolWorkspace == .individual else { return }
-                let key = kind.rawValue+":"+identifier+":"+String(value.dataVersion)
-                if let cached = catalogDrafts[key] { show(cached,in: session); return }
+                if let draft,draft.value.kind == kind,draft.identifier == identifier,draft.value.dataVersion == value.dataVersion { show(draft,in: session); return }
                 let draft = IndividualDraft(value: value,source: "Catalog",name: guide?.entry(identifier)?.name ?? ObjectNames.display(identifier),identifier: identifier)
-                catalogDrafts[key] = draft
                 show(draft,in: session)
             } catch { if work.accepts(ticket) { message = error.localizedDescription } }
         }
     }
 
     private func show(_ draft: IndividualDraft,in session: DocumentSession) {
-        recent.removeAll { $0 === draft }
-        recent.insert(draft,at: 0)
-        while recent.count > 64,let index = recent.lastIndex(where: { !$0.isModified && $0 !== draft }) {
-            let removed = recent.remove(at: index)
-            catalogDrafts = catalogDrafts.filter { $0.value !== removed }
-        }
+        guard self.draft === draft || canReplaceTemplate else { return }
         self.draft = draft; context = nil; owner = nil
         kind = draft.value.kind; source = draft.source; name = draft.name; identifier = draft.identifier; message = draft.message
         draft.clearPreview()
@@ -197,9 +191,25 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func resume(_ draft: IndividualDraft,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        guard self.draft === draft else { return }
         cancel()
         catalogKind = draft.value.kind
         show(draft,in: session)
+    }
+
+    private var canReplaceTemplate: Bool {
+        guard draft?.isModified != true else {
+            message = "The current template has changes. Keep editing it or discard the template before choosing another object."
+            return false
+        }
+        return true
+    }
+
+    func discardTemplate(in session: DocumentSession) {
+        guard !busy,session.toolWorkspace == .individual else { return }
+        cancel(); draft = nil; context = nil; owner = nil
+        source = "Catalog"; identifier = ""; name = "Choose an individual"; message = "Template discarded"
+        session.editing?.projections.update(nil)
     }
 
     func refresh(in session: DocumentSession) {
@@ -283,7 +293,7 @@ enum IndividualPlacementTarget { case current,world,structure }
     }
 
     @discardableResult func editItemCopy(_ copy: InventoryItemCopy,source: String,in session: DocumentSession) -> Bool {
-        guard !busy,WorkspaceCommand.individual.enabled(in: session) else { return false }
+        guard !busy,WorkspaceCommand.individual.enabled(in: session),canReplaceTemplate else { return false }
         cancel()
         if session.toolWorkspace != .individual { session.showWorkspace(.tools(.individual)) }
         catalogKind = .item
@@ -294,6 +304,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func selectPlayer(_ id: String,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        guard canReplaceTemplate else { return }
         cancel(); catalogKind = .player; busy = true
         message = "Reading saved profile…"
         work.start { [self] ticket in

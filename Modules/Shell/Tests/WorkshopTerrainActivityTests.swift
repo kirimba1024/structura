@@ -40,37 +40,27 @@ import XCTest
         await session.shutdown()
     }
 
-    func testRapidCopySwitchesAndIsolationChangesOnlyResumeTheVisibleDocument() async throws {
+    func testRepeatedReturnsAndIsolationOnlyResumeTheCurrentStructure() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,4,8)); defer { fixture.remove() }
         await fixture.open()
         let root = fixture.session,workshop = root.workshop
-        let firstFile = fixture.root.appendingPathComponent("first.nbt"),secondFile = fixture.root.appendingPathComponent("second.nbt")
-        try await workshop.create(fixture.value,to: firstFile,newStructure: true)
-        let first = try XCTUnwrap(workshop.activeEditor)
-        _ = try await waitForTerrain(XCTUnwrap(first.coordinator))
-        try await erase(first,at: .init(x: 1,y: 0,z: 1))
-        _ = try await waitForTerrain(XCTUnwrap(first.coordinator))
-        try await workshop.create(fixture.value,to: secondFile,newStructure: true)
-        let second = try XCTUnwrap(workshop.activeEditor),firstEditing = try XCTUnwrap(first.editing)
-        _ = try await waitForTerrain(XCTUnwrap(second.coordinator))
-        for _ in 0..<10 {
+        try await workshop.create(fixture.value,to: fixture.root.appendingPathComponent("current.nbt"),newStructure: true)
+        let current = try XCTUnwrap(workshop.activeEditor),editing = try XCTUnwrap(current.editing)
+        let coordinator = try XCTUnwrap(current.coordinator)
+        _ = try await waitForTerrain(coordinator)
+        for _ in 0..<20 {
             workshop.returnToDocument()
-            workshop.resume(first)
-            workshop.resume(second)
+            workshop.resume()
+            editing.select(BlockSelection(.zero,.init(x: 1,y: 0,z: 1)))
+            current.isolateSelection(); await editing.isolationWork.wait()
+            current.showWorld()
         }
-        firstEditing.isolation = BlockSelection(.zero,.init(x: 1,y: 0,z: 1))
-        firstEditing.isolation = nil
-        for session in [root,first,second] { await session.terrainDemand.wait() }
-        let firstBuilds = try await verifyOnlyVisibleRebuilds(root: root,first: first,second: second)
-        workshop.resume(first)
-        await first.terrainDemand.wait(); await second.terrainDemand.wait()
-        try await verifyResumedCopy(first,previousBuilds: firstBuilds)
-        XCTAssertTrue(workshop.activeEditor === first)
-        XCTAssertEqual(firstEditing.statusModel.history.entries.count,2)
-        XCTAssertTrue(firstEditing.hasUnsavedChanges)
-        XCTAssertTrue(workshop.retainedEditors.contains { $0 === second })
-        XCTAssertFalse(FileManager.default.fileExists(atPath: firstFile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: secondFile.path))
+        await current.terrainDemand.wait()
+        let state = try await waitForTerrain(coordinator)
+        XCTAssertGreaterThan(state.loaded,0)
+        XCTAssertTrue(workshop.activeEditor === current)
+        XCTAssertEqual(workshop.documents.count,1)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         await root.shutdown()
     }
 

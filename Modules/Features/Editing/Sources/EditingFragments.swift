@@ -1,5 +1,4 @@
 import DataEditing
-import DataUI
 import Diagnostics
 import Minecraft
 import Formats

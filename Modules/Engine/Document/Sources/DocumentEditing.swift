@@ -73,8 +73,8 @@ extension WorldDocument {
         let columns = try EditLimits.validate(edits)
         let snapshot = view,expectedSources = archive.sources
         try checkPreparation(id,revision: snapshot.revision)
-        if worldHeight == nil,let backing = persistence {
-            worldHeight = try await files.run { try backing.editingHeight() }
+        if worldHeight == nil,let documentContext = self.context,documentContext.isWorld {
+            worldHeight = try await files.run { try documentContext.editingHeight() }
         }
         try checkPreparation(id,revision: snapshot.revision)
         var grownBounds = bounds
@@ -87,7 +87,7 @@ extension WorldDocument {
         }
         var created: [ColumnAddress: ChunkColumn] = [:]
         if let grownBounds,grownBounds != originalBounds {
-            guard let version = persistence?.structureVersion else { throw WorldError.invalid("This document cannot grow while building") }
+            guard let version = self.context?.structureVersion else { throw WorldError.invalid("This document cannot grow while building") }
             for address in grownBounds.columns {
                 try checkPreparation(id,revision: snapshot.revision)
                 if try await source(address) == nil { created[address] = DocumentSource.vacant(address,version: version).column }
@@ -116,7 +116,7 @@ extension WorldDocument {
         }
         var pages: [PageChange] = [],entityChanges: [EntityChange] = [],count = 0,sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
-        let validatesBlocks = persistence?.isWorld == true && edits.contains { $0.changesBlocks }
+        let validatesBlocks = self.context?.isWorld == true && edits.contains { $0.changesBlocks }
         for address in columns {
             try checkPreparation(id,revision: snapshot.revision)
             guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
@@ -174,7 +174,7 @@ extension WorldDocument {
     }
 
     private func checkWriteVersion(_ column: ChunkColumn) throws {
-        guard persistence?.isWorld == true,!JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
+        guard context?.isWorld == true,!JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
         throw WorldError.invalid("Chunk \(column.address.x), \(column.address.z) uses DataVersion \(column.dataVersion) and is read-only. World editing supports Java 1.18–\(MinecraftTarget.name); export a selection to edit it separately")
     }
 

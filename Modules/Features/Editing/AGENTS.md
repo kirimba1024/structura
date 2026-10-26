@@ -3,6 +3,7 @@
 Редактирование и его модели: выбор, Preview, кисть, история, Apply, Save. Получает узкие услуги явно.
 
 Sources компилируется Editing; Composition рядом компилируется Shell.
+EditingPreferences принадлежит Editing; Sources не зависят от DataUI/PixelUI и нативных форм. Гизмо и их экранная геометрия — в Composition.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
 Путь первого Save выбирает Shell; Editing получает URL и проверяет источник перед записью.
 Import/Export получают явный URL или EditingFileRequest через chooseFile; нативных диалогов здесь нет.

@@ -1,11 +1,13 @@
-import DataUI
+import Editing
 import Maps
 import Analysis
 import Meshing
 import Rendering
 import Foundation
 
-@MainActor final class WorkspacePreferences: ToolPreferences {
+enum ExportKind { case structure, model }
+
+@MainActor final class WorkspacePreferences: EditingPreferences {
     static let keyPrefix = "Structura.preferences.v1."
     private let defaults: UserDefaults?
     private var restoring = true

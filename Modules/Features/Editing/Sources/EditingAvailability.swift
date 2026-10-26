@@ -1,4 +1,3 @@
-import DataUI
 import Voxel
 import Meshing
 import Minecraft

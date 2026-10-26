@@ -13,7 +13,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IndividualWorkflowTests: XCTestCase {
-    func testSelectionOpensAnIsolatedCopyInTheSharedEditorWithoutChoosingASaveLocation() async throws {
+    func testSelectionIsolationUsesTheSameSourceAndUndoWithoutChoosingASaveLocation() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -24,19 +24,19 @@ import XCTest
         let disk = try Data(contentsOf: fixture.file)
         session.openTools(.structure)
         session.workshop.editSelected()
-        await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),editing = try XCTUnwrap(child.editing,child.details)
-        XCTAssertTrue(editing.isNewStructure)
+        await session.editing?.isolationWork.wait()
+        let child = session,editing = try XCTUnwrap(child.editing,child.details)
+        XCTAssertTrue(editing === parent)
         child.choosePointerTool(.select)
-        let point = BlockPosition.zero
+        let point = selection.lower
         editing.choose(point,extending: false)
         XCTAssertEqual(editing.selection,BlockSelection(point,point))
         let changed = try await editing.document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: UUID())
         await editing.changed(changed)
         let changedColumn = try await editing.document.column(point.column)
-        XCTAssertEqual(changedColumn?.sections[0]?.state(0,0,0).name,"minecraft:glass")
+        XCTAssertEqual(changedColumn?.sections[0]?.state(point.x,point.y,point.z).name,"minecraft:glass")
         editing.undo(); await editing.waitForAction()
-        let copy = try await editing.document.readSelection(SelectionRequest(selection: original.value.selection(at: .zero)))
+        let copy = try await editing.document.readSelection(SelectionRequest(selection: selection))
         XCTAssertEqual(copy.value.indices.map { copy.value.palette[Int($0)] },original.value.indices.map { original.value.palette[Int($0)] })
         XCTAssertEqual(copy.value.objects,original.value.objects)
         let unchanged = try await parent.document.readSelection(SelectionRequest(selection: selection))
@@ -142,7 +142,7 @@ import XCTest
         individual.selectPlayer("missing-profile",in: session); await individual.waitUntilIdle()
         XCTAssertTrue(individual.draft === draft); XCTAssertNil(individual.context)
         XCTAssertEqual(individual.kind,.item); XCTAssertEqual(individual.identifier,"minecraft:diamond")
-        XCTAssertTrue(individual.message.contains("unavailable"))
+        XCTAssertTrue(individual.message.contains("discard"))
         await session.shutdown()
     }
 
@@ -176,6 +176,7 @@ import XCTest
             individual.refresh(in: session); await individual.waitUntilIdle()
             XCTAssertTrue(draft.previewIsCurrent)
         }
+        individual.discardTemplate(in: session)
         let started = expectation(description: "Catalog category changed while preparing")
         let holding = Task { try await editing.files.run { started.fulfill(); gate.wait(); return true } }
         await fulfillment(of: [started],timeout: 5)
@@ -187,24 +188,19 @@ import XCTest
         await session.shutdown()
     }
 
-    func testReturningToAnInvalidTemplateClearsAnotherObjectsPreview() async throws {
+    func testDiscardedTemplateCannotReplaceTheCurrentObjectThroughAnOldReference() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        let session = fixture.session,individual = session.individual
         session.openIndividual(useSelection: false)
         individual.choose("minecraft:stone",kind: .block,in: session); await individual.waitUntilIdle()
-        let invalid = try XCTUnwrap(individual.draft)
-        invalid.value.text = "{Broken"
+        let previous = try XCTUnwrap(individual.draft)
+        individual.discardTemplate(in: session)
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
-        editing.projections.mode = .sides; await editing.projections.waitUntilIdle()
-        XCTAssertNotNil(editing.projections.sheet)
-        individual.resume(invalid,in: session)
-        XCTAssertNil(editing.projections.model); XCTAssertNil(editing.projections.sheet)
-        XCTAssertTrue(editing.projections.images.isEmpty)
-        await individual.waitUntilIdle()
-        XCTAssertEqual(individual.identifier,"minecraft:stone"); XCTAssertFalse(invalid.previewIsCurrent)
-        XCTAssertNil(editing.projections.model); XCTAssertNil(editing.projections.sheet)
-        XCTAssertFalse(individual.message.isEmpty)
+        let current = try XCTUnwrap(individual.draft)
+        individual.resume(previous,in: session); await individual.waitUntilIdle()
+        XCTAssertTrue(individual.draft === current)
+        XCTAssertEqual(individual.identifier,"minecraft:diamond")
         await session.shutdown()
     }
 
