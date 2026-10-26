@@ -1,0 +1,372 @@
+{
+  "purpose": "Synthetic contract controls for independent resource verdicts; these values are not application measurements",
+  "actual_profile_processes": 0,
+  "compatible_entries_per_scenario": 20,
+  "collector_pid": 94698,
+  "cases": {
+    "faster-with-doubled-resources": {
+      "format": 3,
+      "status": "regression",
+      "comparison": "baseline latency",
+      "scenarios": {
+        "open-first": {
+          "status": "regression",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "regression",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "regression",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 200.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "regression",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            }
+          }
+        },
+        "open-reopen": {
+          "status": "regression",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "regression",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "regression",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 200.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "regression",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            }
+          }
+        },
+        "open-warm": {
+          "status": "regression",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "regression",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "regression",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 200.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "regression",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 160.0,
+              "change_interval_95": [
+                1.0,
+                1.0
+              ],
+              "allowed_change": 0.0,
+              "reason": "Confirmed slowdown exceeds the allowance",
+              "absolute_allowance": 0
+            }
+          }
+        }
+      },
+      "memory_sampling": "Ready-state RSS/footprint compared; raw before/after snapshots retained; operation peak is not measured",
+      "sources": {
+        "reference": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "unknown-cpu": {
+      "format": 3,
+      "status": "inconclusive",
+      "comparison": "baseline latency",
+      "scenarios": {
+        "open-first": {
+          "status": "inconclusive",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "inconclusive",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "reason": "Missing or invalid cpuMilliseconds samples",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "passed",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 100.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "passed",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            }
+          }
+        },
+        "open-reopen": {
+          "status": "inconclusive",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "inconclusive",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "reason": "Missing or invalid cpuMilliseconds samples",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "passed",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 100.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "passed",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            }
+          }
+        },
+        "open-warm": {
+          "status": "inconclusive",
+          "metrics": {
+            "milliseconds": {
+              "status": "passed",
+              "metric": "milliseconds",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                -0.19999999999999996,
+                -0.19999999999999996
+              ],
+              "allowed_change": 0.0
+            },
+            "cpuMilliseconds": {
+              "status": "inconclusive",
+              "metric": "cpuMilliseconds",
+              "runs": 20,
+              "reason": "Missing or invalid cpuMilliseconds samples",
+              "absolute_allowance": 0
+            },
+            "residentAfter": {
+              "status": "passed",
+              "metric": "residentAfter",
+              "runs": 20,
+              "before_median": 100.0,
+              "after_median": 100.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            },
+            "footprintAfter": {
+              "status": "passed",
+              "metric": "footprintAfter",
+              "runs": 20,
+              "before_median": 80.0,
+              "after_median": 80.0,
+              "change_interval_95": [
+                0.0,
+                0.0
+              ],
+              "allowed_change": 0.0,
+              "absolute_allowance": 0
+            }
+          }
+        }
+      },
+      "memory_sampling": "Ready-state RSS/footprint compared; raw before/after snapshots retained; operation peak is not measured",
+      "sources": {
+        "reference": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidate": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  },
+  "control_source_sha256": "fd5a6fef427fdf0ff16725a707e350784da55d443467447a1408e871b104a256",
+  "real_protocol_smoke": {
+    "source_sha256": "fd5a6fef427fdf0ff16725a707e350784da55d443467447a1408e871b104a256",
+    "processes": 2,
+    "pairs_per_mode": 1,
+    "comparison_status": "inconclusive",
+    "resource_allowances": {
+      "cpuMilliseconds": 0,
+      "footprintBytes": 0,
+      "residentBytes": 0
+    },
+    "raw_archive": "performance-resources-2026-10-26-raw.zip"
+  }
+}

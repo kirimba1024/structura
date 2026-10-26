@@ -45,14 +45,17 @@ import XCTest
         let mode = WorkScheduler.shared.report().mode
         defer { try? FileManager.default.removeItem(at: directory); WorkScheduler.shared.configure(mode,profile: DiagnosticLogging.profile) }
         let benchmark = try ScenarioBenchmark(test: self,directory: directory,mode: .off,repetitions: 2)
-        try await benchmark.measure("complete",fixture: Data([1]),units: 1,budget: 1000,operation: { 7 },verify: { XCTAssertEqual($0,7) })
+        try await benchmark.measure("complete",fixture: Data([1]),units: 1,budget: 1000,resources: .init(cpuMilliseconds: 2,residentBytes: 4096,footprintBytes: 8192),operation: { 7 },verify: { XCTAssertEqual($0,7) })
         let report = try report(directory,"complete"),samples = try XCTUnwrap(report["samples"] as? [[String:Any]])
         XCTAssertEqual(report["format"] as? Int,2); XCTAssertEqual(report["status"] as? String,"complete")
         XCTAssertEqual(report["processID"] as? Int,Int(ProcessInfo.processInfo.processIdentifier))
         XCTAssertEqual(samples.count,2)
+        let allowances = try XCTUnwrap(report["resourceAllowances"] as? [String:Double])
+        XCTAssertEqual(allowances,["cpuMilliseconds":2,"residentBytes":4096,"footprintBytes":8192])
         for sample in samples {
             XCTAssertTrue((0...3).contains(try XCTUnwrap(sample["thermalBefore"] as? Int)))
             XCTAssertTrue((0...3).contains(try XCTUnwrap(sample["thermalAfter"] as? Int)))
+            if ProcessMemory.read() != nil { XCTAssertNotNil(sample["footprintBefore"]) }
         }
         let environment = try XCTUnwrap(report["environment"] as? [String:String])
         for key in ["MTL_DEBUG_LAYER","MTL_SHADER_VALIDATION","MTL_CAPTURE_ENABLED","metal_capture_active","gpu_device_type"] { XCTAssertNotNil(environment[key]) }

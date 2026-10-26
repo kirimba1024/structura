@@ -11,14 +11,16 @@ import performance
 from performance import EDITING, INTERACTION, OPENING, STREAMING, assess, compare, interval, required_scenarios
 
 
-def report(milliseconds=100, cpu=80):
+def report(milliseconds=100, cpu=80, resident=100, footprint=80):
     return {"format": 1, "scenario": "save", "fixtureDigest": "fixed-fixture", "units": 4096, "mode": "normal",
         "cache": "fresh-document", "absoluteMilliseconds": 1000,
         "environment": {"os": "test", "machine": "test", "cpu": "test", "gpu": "test", "processors": "8",
             "configuration": "Release", "viewport": "256x160 offscreen", "page_cache": "uncontrolled", "thermal_state": "0",
             "MTL_DEBUG_LAYER": "unset", "MTL_SHADER_VALIDATION": "unset", "MTL_CAPTURE_ENABLED": "unset",
             "metal_capture_active": "false", "gpu_device_type": "test"},
-        "samples": [{"milliseconds": milliseconds, "cpuMilliseconds": cpu, "thermalBefore": 0, "thermalAfter": 0}]}
+        "resourceAllowances": {"cpuMilliseconds": 0, "residentBytes": 0, "footprintBytes": 0},
+        "samples": [{"milliseconds": milliseconds, "cpuMilliseconds": cpu, "residentBefore": resident, "residentAfter": resident,
+                     "footprintBefore": footprint, "footprintAfter": footprint, "thermalBefore": 0, "thermalAfter": 0}]}
 
 
 def write_object(path, value):
@@ -26,7 +28,7 @@ def write_object(path, value):
     path.write_text(json.dumps(value))
 
 
-def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening"):
+def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening", resident=100, footprint=80, allowances=None):
     build = {"format": 2, "id": root.name, "status": "complete", "sources_unchanged": True, "source_sha256": "a" * 64,
              "suite": suite, "extended": False, "xcode": "test", "process_runs_per_mode": 20, "samples_per_run": 1,
              "build_report": "build/run.json", "binary_uuids": ["binary"], "symbol_uuids": ["binary"]}
@@ -42,7 +44,9 @@ def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening
             write_object(folder / "process.json", {"id": invocation, "report": str((folder / "run/managed.json").relative_to(root))})
             write_object(folder / "run/managed.json", managed)
             for name in build["expected_scenarios"]:
-                value = report(milliseconds, cpu)
+                value = report(milliseconds, cpu, resident, footprint)
+                if allowances is not None:
+                    value["resourceAllowances"] = allowances
                 value.update(format=2, status="complete", runID=build["id"], invocationID=invocation,
                              sourceSHA256=build["source_sha256"], processID=1000 + index, scenario=name, mode=mode)
                 write_object(folder / (name + ".json"), value)
@@ -50,6 +54,69 @@ def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_faster_result_does_not_hide_cpu_and_memory_regressions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collection(root / "before")
+            collection(root / "after", milliseconds=80, cpu=160, resident=200, footprint=160)
+            result = compare(root / "before", root / "after")
+            self.assertEqual(result["status"], "regression")
+            metrics = result["scenarios"]["open-first"]["metrics"]
+            self.assertEqual(metrics["milliseconds"]["status"], "passed")
+            for metric in ["cpuMilliseconds", "residentAfter", "footprintAfter"]:
+                self.assertEqual(metrics[metric]["status"], "regression")
+
+    def test_unknown_resource_metric_cannot_become_zero_or_pass(self):
+        for key in ["cpuMilliseconds", "residentAfter", "footprintAfter"]:
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                collection(root / "before")
+                collection(root / "after", milliseconds=80)
+                for path in (root / "after").glob("[0-9][0-9][0-9]-normal/open-*.json"):
+                    value = json.loads(path.read_text()); value["samples"][0][key] = None; write_object(path, value)
+                result = compare(root / "before", root / "after")
+                self.assertEqual(result["status"], "inconclusive")
+                self.assertEqual(result["scenarios"]["open-first"]["metrics"][key]["status"], "inconclusive")
+                self.assertEqual(result["scenarios"]["open-first"]["metrics"]["milliseconds"]["status"], "passed")
+
+    def test_zero_and_negative_memory_deltas_keep_valid_snapshot_verdicts(self):
+        for delta in [0, -20]:
+            with self.subTest(delta=delta), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for variant in ["before", "after"]:
+                    collection(root / variant)
+                    for path in (root / variant).glob("[0-9][0-9][0-9]-normal/open-*.json"):
+                        value = json.loads(path.read_text())
+                        value["samples"][0]["residentBefore"] = 100 - delta
+                        value["samples"][0]["footprintBefore"] = 80 - delta
+                        write_object(path, value)
+                result = compare(root / "before", root / "after")
+                self.assertEqual(result["status"], "passed")
+                self.assertEqual(result["scenarios"]["open-first"]["metrics"]["residentAfter"]["before_median"], 100)
+                self.assertIn("snapshots", result["memory_sampling"])
+
+    def test_resource_allowance_must_be_identical_and_predefined(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            policy = {"cpuMilliseconds": 2, "residentBytes": 10, "footprintBytes": 4}
+            collection(root / "before", allowances=policy)
+            collection(root / "after", milliseconds=99, cpu=81, resident=105, footprint=83, allowances=policy)
+            self.assertEqual(compare(root / "before", root / "after")["status"], "passed")
+            for path in (root / "after").glob("[0-9][0-9][0-9]-normal/open-*.json"):
+                value = json.loads(path.read_text()); value["resourceAllowances"]["residentBytes"] = 11; write_object(path, value)
+            result = compare(root / "before", root / "after")
+            self.assertEqual(result["status"], "inconclusive")
+            self.assertEqual(result["scenarios"]["open-first"]["metrics"]["milliseconds"]["status"], "passed")
+
+    def test_missing_resource_policy_is_not_assumed_to_be_zero(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collection(root / "before")
+            collection(root / "after", milliseconds=80)
+            for path in (root / "after").glob("[0-9][0-9][0-9]-normal/open-*.json"):
+                value = json.loads(path.read_text()); del value["resourceAllowances"]; write_object(path, value)
+            self.assertEqual(compare(root / "before", root / "after")["status"], "inconclusive")
+
     def test_complete_looking_legacy_reports_cannot_prove_a_completed_run(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -171,10 +238,10 @@ class PerformanceComparisonTests(unittest.TestCase):
             collection(after, milliseconds=102, cpu=80.4)
             result = compare(before, after)
             self.assertEqual(result["status"], "regression")
-            self.assertEqual(result["scenarios"]["open-first"]["allowed_change"], 0)
+            self.assertEqual(result["scenarios"]["open-first"]["metrics"]["milliseconds"]["allowed_change"], 0)
             overhead = compare(before, after, overhead=True)
             self.assertEqual(overhead["status"], "passed")
-            self.assertEqual(overhead["scenarios"]["open-first"]["allowed_change"], 0.01)
+            self.assertEqual(overhead["scenarios"]["open-first"]["metrics"]["cpuMilliseconds"]["allowed_change"], 0.01)
 
     def test_noise_is_not_a_pass(self):
         result = assess([report() for _ in range(20)], [report(50 if i % 2 else 170) for i in range(20)])

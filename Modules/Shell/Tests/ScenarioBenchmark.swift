@@ -19,11 +19,20 @@ import simd
 @testable import Shell
 
 @MainActor final class ScenarioBenchmark {
+    struct ResourceAllowances: Encodable {
+        let cpuMilliseconds: Double
+        let residentBytes: UInt64
+        let footprintBytes: UInt64
+        init(cpuMilliseconds: Double = 0,residentBytes: UInt64 = 0,footprintBytes: UInt64 = 0) {
+            self.cpuMilliseconds = cpuMilliseconds; self.residentBytes = residentBytes; self.footprintBytes = footprintBytes
+        }
+    }
     struct Sample: Codable {
         let milliseconds: Double
         let cpuMilliseconds: Double
         let residentBefore: UInt64?
         let residentAfter: UInt64?
+        let footprintBefore: UInt64?
         let footprintAfter: UInt64?
         let thermalBefore: Int
         let thermalAfter: Int
@@ -42,6 +51,7 @@ import simd
         let mode: String
         let cache: String
         let absoluteMilliseconds: Double
+        let resourceAllowances: ResourceAllowances
         let environment: [String:String]
         let work: [String:Int]?
         let samples: [Sample]
@@ -76,7 +86,7 @@ import simd
         try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
     }
 
-    func measure<Value>(_ name: String,fixture: Data,units: Int,cache: String = "warm",budget: Double,viewport: String = "256x160 offscreen",
+    func measure<Value>(_ name: String,fixture: Data,units: Int,cache: String = "warm",budget: Double,viewport: String = "256x160 offscreen",resources: ResourceAllowances = .init(),
                         prepare: () async throws -> Void = {},operation: () async throws -> Value,
                         verify: (Value) async throws -> Void,cleanup: () async throws -> Void = {},counters: () async throws -> [String:Int] = { [:] }) async throws {
         let failures = test.testRun?.failureCount ?? 0
@@ -98,17 +108,17 @@ import simd
                 guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
                 guard elapsed <= budget else { throw WorldError.invalid("\(name): exceeded \(budget) ms budget for \(units) units (\(elapsed) ms)") }
                 samples.append(Sample(milliseconds: elapsed,cpuMilliseconds: cpuElapsed,residentBefore: memory?.residentBytes,
-                    residentAfter: after?.residentBytes,footprintAfter: after?.footprintBytes,thermalBefore: thermal,thermalAfter: thermalAfter))
+                    residentAfter: after?.residentBytes,footprintBefore: memory?.footprintBytes,footprintAfter: after?.footprintBytes,thermalBefore: thermal,thermalAfter: thermalAfter))
             }
             let work = try await counters()
-            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,status: "complete",reason: nil,work: work,samples: samples)
+            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,resources: resources,status: "complete",reason: nil,work: work,samples: samples)
         } catch {
-            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,status: "failed",reason: error.localizedDescription,work: nil,samples: samples)
+            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,resources: resources,status: "failed",reason: error.localizedDescription,work: nil,samples: samples)
             throw error
         }
     }
 
-    private func write(_ name: String,fixture: Data,units: Int,cache: String,budget: Double,viewport: String,status: String,reason: String?,work: [String:Int]?,samples: [Sample]) throws {
+    private func write(_ name: String,fixture: Data,units: Int,cache: String,budget: Double,viewport: String,resources: ResourceAllowances,status: String,reason: String?,work: [String:Int]?,samples: [Sample]) throws {
         let info = ProcessInfo.processInfo,device = MTLCreateSystemDefaultDevice()
         var environment = ["os":info.operatingSystemVersionString,"machine":Self.systemString("hw.model"),
             "cpu":Self.systemString("machdep.cpu.brand_string"),"gpu":device?.name ?? "unavailable",
@@ -122,7 +132,7 @@ import simd
         let report = Report(status: status,reason: reason,runID: info.environment["STRUCTURA_PERFORMANCE_RUN_ID"],
             invocationID: info.environment["STRUCTURA_PERFORMANCE_INVOCATION_ID"],sourceSHA256: info.environment["STRUCTURA_PERFORMANCE_SOURCE_SHA256"],
             processID: info.processIdentifier,scenario: name,fixtureDigest: SHA256.hash(data: fixture).map { String(format: "%02x",$0) }.joined(),
-            units: units,mode: mode.rawValue,cache: cache,absoluteMilliseconds: budget,environment: environment,work: work,samples: samples)
+            units: units,mode: mode.rawValue,cache: cache,absoluteMilliseconds: budget,resourceAllowances: resources,environment: environment,work: work,samples: samples)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
         try encoder.encode(report).write(to: directory.appendingPathComponent(name+".json"),options: .atomic)
     }

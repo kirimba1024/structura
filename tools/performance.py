@@ -35,6 +35,7 @@ REQUIRED = {"edit-16384", "edit-32768", "edit-65536", "analysis-preview-4096", "
     "player-save-local", "player-save-profile", "player-conflict-local", "player-conflict-profile", "map-modes", "map-slice-edit", "map-cold-column"}
 ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "viewport", "page_cache",
     "MTL_DEBUG_LAYER", "MTL_SHADER_VALIDATION", "MTL_CAPTURE_ENABLED", "metal_capture_active", "gpu_device_type"]
+COMPARISON_FORMAT = 3
 
 
 def required_scenarios(build):
@@ -77,10 +78,16 @@ def assess(before, after, metric="milliseconds", tolerance=0, allowance=0):
             return result | {"reason": "Hardware, OS or measurement configuration differs"}
         if any(r["environment"].get("thermal_state") != "0" for r in (a, b)):
             return result | {"reason": "Thermal pressure invalidates the comparison"}
+    for report in before + after:
+        samples = report.get("samples")
+        if not isinstance(samples, list) or not samples or any(not isinstance(sample, dict) or type(sample.get(metric)) not in (int, float)
+                or not math.isfinite(sample[metric]) or sample[metric] <= 0 for sample in samples):
+            return result | {"reason": "Missing or invalid " + metric + " samples"}
     a = [statistics.median(s[metric] for s in r["samples"]) for r in before]
     b = [statistics.median(s[metric] for s in r["samples"]) for r in after]
-    if any(not math.isfinite(v) or v <= 0 for v in a + b):
-        return result | {"reason": "Missing or invalid timing samples"}
+    if metric == "milliseconds" and any(type(r.get("absoluteMilliseconds")) not in (int, float)
+            or not math.isfinite(r["absoluteMilliseconds"]) or r["absoluteMilliseconds"] < 0 for r in before + after):
+        return result | {"reason": "Missing or invalid absolute time budget"}
     if metric == "milliseconds" and any(s[metric] > r["absoluteMilliseconds"] for r in after for s in r["samples"]):
         return result | {"status": "regression", "reason": "Absolute scenario budget exceeded"}
     low, high = interval(a, b)
@@ -176,6 +183,24 @@ def completed_build(root):
     return build
 
 
+def combined_status(results):
+    statuses = {result["status"] for result in results}
+    return "regression" if "regression" in statuses else "inconclusive" if "inconclusive" in statuses else "passed"
+
+
+def resource_assessment(before, after, metric, key):
+    allowances = []
+    for report in before + after:
+        policy = report.get("resourceAllowances")
+        value = policy.get(key) if isinstance(policy, dict) else None
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            return {"status": "inconclusive", "metric": metric, "reason": "Resource allowance was not defined by the scenario"}
+        allowances.append(value)
+    if len(set(allowances)) != 1:
+        return {"status": "inconclusive", "metric": metric, "reason": "Resource allowance differs between runs"}
+    return assess(before, after, metric=metric, allowance=allowances[0]) | {"absolute_allowance": allowances[0]}
+
+
 def compare(reference, candidate, mode="normal", overhead=False):
     comparison = "diagnostics CPU overhead" if overhead else "baseline latency"
     try:
@@ -183,24 +208,30 @@ def compare(reference, candidate, mode="normal", overhead=False):
         before = reports(reference, "off" if overhead else mode, old)
         after = reports(candidate, mode, build)
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-        return {"format": 2, "status": "inconclusive", "comparison": comparison, "reason": str(error), "scenarios": {}}
+        return {"format": COMPARISON_FORMAT, "status": "inconclusive", "comparison": comparison, "reason": str(error), "scenarios": {}}
     outcomes = {}
     expected = required_scenarios(build)
     if old["xcode"] != build["xcode"] or required_scenarios(old) != expected:
-        return {"format": 2, "status": "inconclusive", "comparison": comparison, "reason": "Compiler or required scenario set differs", "scenarios": {}}
+        return {"format": COMPARISON_FORMAT, "status": "inconclusive", "comparison": comparison, "reason": "Compiler or required scenario set differs", "scenarios": {}}
     for name in sorted(before.keys() | after.keys() | expected):
         a, b = before.get(name, {}), after.get(name, {})
         if not a or not b or a.keys() != b.keys():
             outcomes[name] = {"status": "inconclusive", "reason": "Scenario or matched process run is missing"}
             continue
         keys = sorted(a)
-        outcomes[name] = assess([a[k] for k in keys], [b[k] for k in keys],
-            metric="cpuMilliseconds" if overhead else "milliseconds", tolerance=0.01 if overhead else 0, allowance=0)
+        baseline_rows, candidate_rows = [a[k] for k in keys], [b[k] for k in keys]
+        if overhead:
+            metrics = {"cpuMilliseconds": assess(baseline_rows, candidate_rows, metric="cpuMilliseconds", tolerance=0.01)}
+        else:
+            metrics = {"milliseconds": assess(baseline_rows, candidate_rows)}
+            for metric, policy in [("cpuMilliseconds", "cpuMilliseconds"), ("residentAfter", "residentBytes"), ("footprintAfter", "footprintBytes")]:
+                metrics[metric] = resource_assessment(baseline_rows, candidate_rows, metric, policy)
+        outcomes[name] = {"status": combined_status(metrics.values()), "metrics": metrics}
     if not outcomes:
         outcomes["suite"] = {"status": "inconclusive", "reason": "No scenario reports found"}
-    statuses = {result["status"] for result in outcomes.values()}
-    status = "regression" if "regression" in statuses else "inconclusive" if "inconclusive" in statuses else "passed"
-    return {"format": 2, "status": status, "comparison": comparison, "scenarios": outcomes}
+    return {"format": COMPARISON_FORMAT, "status": combined_status(outcomes.values()), "comparison": comparison, "scenarios": outcomes,
+        "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+        "sources": {"reference": old["source_sha256"], "candidate": build["source_sha256"]}}
 
 
 def write_result(root, name, result):
@@ -311,7 +342,7 @@ def run(args):
             metadata.update(status="changed", reason="Sources changed during the measurement collection")
         write_json(root / "build.json", metadata)
     if metadata["status"] != "complete":
-        write_result(root, "comparison.json", {"format": 2, "status": "inconclusive", "comparison": "collection",
+        write_result(root, "comparison.json", {"format": COMPARISON_FORMAT, "status": "inconclusive", "comparison": "collection",
             "reason": metadata.get("reason", "Collection did not complete")})
         return exit_code
     overhead = compare(root, root, overhead=True)
