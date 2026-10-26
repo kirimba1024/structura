@@ -227,3 +227,4 @@
 | 0218 | [значение меню и источник инвентаря](0218-menu-values-and-inventory-sources.md) | — |
 | 0219 | [копия предмета принадлежит активному контексту](0219-item-copy-active-context.md) | — |
 | 0220 | [видимый отказ Quantity](0220-visible-inventory-quantity-refusal.md) | — |
+| 0221 | [текущая причина отказа](0221-current-action-refusal.md) | — |

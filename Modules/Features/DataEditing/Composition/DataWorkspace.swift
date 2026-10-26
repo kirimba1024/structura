@@ -374,15 +374,16 @@ struct DataWorkspace: View {
         }
     }
     private var feedback: String {
+        if let error = editing.statusModel.actionError { return error }
         let fields = editing.preview != nil ? "Preview · Not applied" : context.draft(in: editing)?.isDirty == true ? "Fields not applied" : ""
         let owner = editing.structure == nil ? "World" : "Structure"
         let document = editing.statusModel.isDirty || editing.isNewStructure ? owner+" unsaved" : owner+" saved"
         let relevant = editing.busy || session.issues.issues.contains { $0.text == editing.statusModel.message }
         let message: String
-        if !editing.statusModel.fileMessage.isEmpty {
-            message = editing.statusModel.fileMessage
-        } else if !editing.previewDetail.isEmpty {
+        if !editing.previewDetail.isEmpty {
             message = editing.previewDetail
+        } else if !editing.statusModel.fileMessage.isEmpty,editing.statusModel.savedMessage == nil || fields.isEmpty {
+            message = editing.statusModel.fileMessage
         } else {
             message = relevant ? editing.statusModel.message : ""
         }

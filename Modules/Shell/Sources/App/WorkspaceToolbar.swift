@@ -20,7 +20,9 @@ struct WorkspaceToolbar: View {
                         .hintPopover(isPresented: $selectionShown,arrowEdge: .bottom) {
                             VStack(alignment: .leading,spacing: 8) {
                                 Text(session.selectionIdentity?.help ?? "No selected object")
-                                Text(statusText); Text(hoverHint); Text(inputHint)
+                                Text(statusText)
+                                if let notice = editing.saveNotice,notice != statusText { Text(notice) }
+                                Text(hoverHint); Text(inputHint)
                             }.font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                         }
                 }
@@ -28,12 +30,14 @@ struct WorkspaceToolbar: View {
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues) { session.sheet = .issues }
             }
-            if let message = editing.saveNotice ?? editing.statusModel.actionError {
+            if let message = notice {
                 Text(message).modifier(SceneReadoutAppearance()).lineLimit(3)
                     .hoverHint(message).accessibilityLabel(message)
             }
         }.font(Appearance.note)
     }
+
+    private var notice: String? { editing.statusModel.actionError ?? editing.saveNotice }
 
     private var sceneControls: some View {
         HStack(spacing: 4) {
@@ -48,7 +52,7 @@ struct WorkspaceToolbar: View {
 
     var statusText: String {
         if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
-        if let message = editing.saveNotice ?? editing.statusModel.actionError ?? editing.statusModel.savedMessage { return message }
+        if let message = notice ?? editing.statusModel.savedMessage { return message }
         if let section = session.toolWorkspace { return section.rawValue }
         if session.dataEditor != nil { return session.selectionIdentity?.title ?? "Data" }
         if editing.preview != nil { return editing.previewDetail }

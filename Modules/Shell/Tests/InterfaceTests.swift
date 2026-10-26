@@ -596,14 +596,59 @@ import CoreText
         editing.paste(followCursor: false); editing.movePreview(to: .init(x: 12,y: 1,z: 3))
         await editing.rotationWork.wait(); await editing.previewWork.wait()
         _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-horizontal-default-minimum")
+        let saveWarning = "The previous Save failed. Close Minecraft and retry Save."
+        editing.statusModel.saveNotice = saveWarning
         editing.mirrorAxis = .y
         editing.transform(mirror: true); await editing.waitForAction()
-        XCTAssertNotNil(editing.statusModel.actionError)
-        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-vertical-visible-refusal-minimum")
+        let refusal = try XCTUnwrap(editing.statusModel.actionError)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,refusal)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-vertical-visible-refusal-minimum",inspect: { host in
+            let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == refusal })
+            XCTAssertGreaterThan(reason.visibleRect.height,10)
+        })
+        XCTAssertEqual(editing.saveNotice,saveWarning)
         editing.mirrorAxis = .x
         editing.transform(mirror: true); await editing.waitForAction(); await editing.previewWork.wait()
         XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertEqual(editing.saveNotice,saveWarning)
         _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-corrected-minimum")
+        await session.shutdown()
+    }
+
+    func testSavedMessageCannotHideAnInvalidNBTRefusalInTheEmbeddedWorkspace() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openDataEditor(tab: .nbt); await editing.waitForAction()
+        let context = try XCTUnwrap(session.dataEditor)
+        let root = try SNBT.decode(editing.objectModel.objectNBT)
+        let changed = try SNBT.encode(NBTPath(components: [.key("CustomChest")]).replacing(in: root,with: .long(100)))
+        editing.objectModel.objectNBT = changed
+        session.applyDataEditorChanges(context); await session.waitForDataAcceptance(); await editing.waitForDataChange()
+        editing.save(); await editing.waitForAcceptedWrites()
+        XCTAssertNotNil(editing.statusModel.savedMessage)
+        let saved = try Data(contentsOf: fixture.file),history = await editing.document.history()
+        editing.objectModel.objectNBT = "{not-valid"
+        editing.proposeNBT(); await editing.waitForAction()
+        let refusal = try XCTUnwrap(editing.statusModel.actionError)
+        let size = CGSize(width: 320,height: 480)
+        _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: size,name: "data-current-nbt-refusal-after-save",inspect: { host in
+            let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == refusal })
+            XCTAssertGreaterThan(reason.visibleRect.height,10)
+        })
+        XCTAssertTrue(context.draft(in: editing)?.isDirty == true)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),saved)
+        let refusedHistory = await editing.document.history()
+        XCTAssertEqual(refusedHistory,history)
+        editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("CustomChest")]).replacing(in: root,with: .long(101)))
+        session.applyDataEditorChanges(context); await session.waitForDataAcceptance(); await editing.waitForDataChange()
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertNil(editing.statusModel.savedMessage)
+        XCTAssertTrue(editing.statusModel.isDirty)
+        XCTAssertFalse(context.draft(in: editing)?.isDirty == true)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),saved)
         await session.shutdown()
     }
 

@@ -34,6 +34,14 @@ import XCTest
         XCTAssertEqual(editing.saveNotice,warning)
         XCTAssertEqual(try Data(contentsOf: region),before)
         XCTAssertEqual(try Data(contentsOf: sessionFile),lockBytes)
+        editing.perform { _,_ in throw WorldError.invalid("This edit is unavailable. Review the current selection.") }
+        await editing.waitForAction()
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,editing.statusModel.actionError)
+        XCTAssertEqual(editing.saveNotice,warning)
+        editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: glass,id: id) }
+        await editing.waitForAction()
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,warning)
         game.stop()
         EditorCommand.save.perform(in: session); await editing.waitForAcceptedWrites()
         XCTAssertNil(editing.saveNotice)
