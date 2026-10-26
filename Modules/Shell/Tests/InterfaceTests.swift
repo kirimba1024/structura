@@ -1559,11 +1559,51 @@ import CoreText
         editor.acceptInput(source: text,key: "Items",path: [],dataVersion: 3700,acceptance: "Apply to accept.",current: { text },accept: { _ in XCTFail("Invalid input must not reach the draft") })
         let size = CGSize(width: Appearance.panelWidth-16,height: 386)
         let grid = InventoryGridPanel(text: .constant(text),dataVersion: 3700,input: input)
-        let actual = try await loadedLayout(ScrollView { grid.padding(8) }.frame(width: size.width,height: size.height),size: size,name: "inventory-numbered-slot-invalid-count")
+        let actual = try await loadedLayout(ScrollView { grid.padding(8) }.frame(width: size.width,height: size.height),size: size,name: "inventory-numbered-slot-invalid-count",inspect: { host in
+            let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == editor.message })
+            XCTAssertGreaterThan(reason.visibleRect.height,10)
+        })
         XCTAssertEqual(actual,size)
         XCTAssertEqual(editor.selected,-128); XCTAssertEqual(editor.countText,"bad")
         XCTAssertTrue(editor.hasInputChanges); XCTAssertTrue(editor.message.contains("Quantity"))
 
+    }
+
+    func testModernInventoryQuantityRefusalIsVisibleAndCorrectionKeepsTheOwner() async throws {
+        let stack: NBT = .compound(["Slot":.byte(26),"id":.string("minecraft:diamond"),"count":.int(4),"mod:keep":.long(99)])
+        let original = try SNBT.encode(.compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[stack])]))
+        let input = InventoryInputSession(),editor = input.editor(key: "Items",path: [],dataVersion: 3955)
+        editor.choose(26,entries: [26:stack])
+        var text = original
+        var hosts: [NSView] = []
+        defer { withExtendedLifetime(hosts) {} }
+        let size = CGSize(width: 304,height: 200)
+        for (index,value) in ["100","bad","−1"].enumerated() {
+            editor.countText = value
+            editor.acceptInput(source: text,key: "Items",path: [],dataVersion: 3955,acceptance: "",current: { text },accept: { text = $0 })
+            _ = try await loadedLayout(InventoryGridPanel(text: .constant(text),dataVersion: 3955,input: input),size: size,
+                name: "inventory-quantity-refusal-\(index)",inspect: { host in
+                    hosts.append(host)
+                    let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == editor.message })
+                    XCTAssertGreaterThan(reason.visibleRect.height,10)
+                    let rect = reason.convert(reason.bounds,to: host)
+                    XCTAssertGreaterThanOrEqual(rect.minX,0)
+                    XCTAssertLessThanOrEqual(rect.maxX,size.width+0.5)
+                    XCTAssertLessThanOrEqual(rect.maxY,size.height+0.5)
+                })
+            XCTAssertEqual(editor.selected,26)
+            XCTAssertEqual(editor.countText,value)
+            XCTAssertTrue(editor.message.contains("0…99"))
+            XCTAssertEqual(text,original)
+        }
+        editor.countText = "5"
+        editor.acceptInput(source: text,key: "Items",path: [],dataVersion: 3955,acceptance: "",current: { text },accept: { text = $0 })
+        await editor.waitUntilIdle()
+        XCTAssertFalse(editor.hasInputChanges)
+        let saved = try XCTUnwrap(SNBT.decode(text)["Items"]?.items.first)
+        XCTAssertEqual(saved["count"],.int(5))
+        XCTAssertEqual(saved["mod:keep"],.long(99))
+        XCTAssertEqual(editor.selected,26)
     }
 
     func testIndividualWorldAndStructureDestinationsFitTheMinimumWindow() async throws {

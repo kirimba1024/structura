@@ -66,6 +66,9 @@ package struct InventoryGridPanel: View {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
             slotPanel
             if !problem.isEmpty { PanelNote(problem) }
+            if !editor.busy,editor.hasInputChanges,!editor.message.isEmpty {
+                PanelNote(editor.message).hoverHint(editor.message)
+            }
         }.task(id: Request(text: text, editor: ObjectIdentifier(editor), key: key, path: path,
                           player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
             .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
@@ -228,9 +231,19 @@ package struct InventoryGridPanel: View {
     }
 
     private func dismissOverlay(acceptQuantity: Bool) {
-        let request = overlay
-        overlay = nil; browser = nil
-        if acceptQuantity,request?.action == .quantity,request?.owner == ObjectIdentifier(editor),request?.slot == editor.selected { acceptInput() }
+        guard acceptQuantity,let request = overlay,request.action == .quantity,
+              request.owner == ObjectIdentifier(editor),request.slot == editor.selected else {
+            overlay = nil; browser = nil; return
+        }
+        guard ready else { return }
+        let input = editor.input
+        acceptingProperties {
+            guard overlay?.owner == request.owner,overlay?.slot == request.slot,
+                  request.owner == ObjectIdentifier(editor),editor.input == input else { return }
+            editor.acceptInput(source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+            guard !editor.hasInputChanges || editor.message.isEmpty else { return }
+            overlay = nil; browser = nil
+        }
     }
 
     private func update(_ amount: Int) {
@@ -247,11 +260,12 @@ package struct InventoryGridPanel: View {
     }
 
     private func select(_ slot: Int?,action: SlotAction? = nil) {
-        if overlay?.action == .quantity { overlay = nil }
         let request = slot.flatMap { slot in action.map { SlotRequest(owner: ObjectIdentifier(editor),slot: slot,action: $0) } }
         pendingOverlay = request
         acceptingProperties {
             editor.select(slot,entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+            guard !editor.hasInputChanges || editor.message.isEmpty else { pendingOverlay = nil; return }
+            if overlay?.action == .quantity { overlay = nil }
             if let request,editor.selected == slot { present(request) }
         }
     }

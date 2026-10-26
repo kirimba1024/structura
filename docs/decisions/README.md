@@ -226,3 +226,4 @@
 | 0217 | [видимый NBT-редактор хранит свой адрес](0217-nbt-field-input-identity.md) | — |
 | 0218 | [значение меню и источник инвентаря](0218-menu-values-and-inventory-sources.md) | — |
 | 0219 | [копия предмета принадлежит активному контексту](0219-item-copy-active-context.md) | — |
+| 0220 | [видимый отказ Quantity](0220-visible-inventory-quantity-refusal.md) | — |
