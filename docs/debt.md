@@ -12,7 +12,11 @@
 | B4 | DocumentSave выполняет prepare/install через detached Task и ограниченный WorkPool | Сохранить завершение принятой записи, частичный отказ и retry по [0007](decisions/0007-accepted-writes-on-exit.md) |
 | G5 | MetalViewport отправляет draw через Task | Цена очереди draw/install и input-to-present измеряются по R7; наличие Task не доказывает лишнюю работу |
 | I5 | Исходные raw ZIP содержат локальные пути; [0076](decisions/0076-evidence-text-export.md) создаёт отдельный обезличенный текстовый экспорт с перечнем пропусков | Перед M5 отдельно проверить содержимое текста и непроверенные вложения; исходные доказательства остаются локальными |
-| test:effects-ASan | `AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity` отдельно воспроизводит heap-buffer-overflow с `--asan` на Xcode 27 / Swift 6.4; Debug/Release проходят | Установить причину в минимальном воспроизводителе; не отключать ASan и не ослаблять проверки изображения/данных. Отчёты: dev runs `20261018T201121.193968Z-9acd71` и `20261018T202308.765706Z-afbe41` |
+
+`test:effects-ASan` исправлен 22.10: [0120](decisions/0120-preview-snapshot-across-await.md),
+[полные проверки](../measurements/plan-fixes-2026-10-22.json). Отдельный `--asan`
+прогон `20261025T141228.781601Z-4566a3`: 1 passed, 0 skipped, снимок неизменен.
+Эта историческая проверка не заменяет приёмку нового изменения.
 
 Закрытые блоки сверяются по решениям и коммитам. Остатки Save/NBT, GPU, каталогов,
 legacy и проверок не объявляются закрытыми переносом текста: условия остаются в
