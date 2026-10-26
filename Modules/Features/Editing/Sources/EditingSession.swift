@@ -95,6 +95,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var pendingNBTDraft: NBTDraftSession.Draft?
     package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     package private(set) var documentRevision: UInt64 = 0
+    var selectionAnalysis: SelectionAnalysisSnapshot?
+    package var currentAnalysis: SelectionAnalysisSnapshot? {
+        guard !retired,let result = selectionAnalysis,result.request == selectionRequest,result.revision == documentRevision,
+              result.materialsFingerprint == exportMaterials?.fingerprint else { return nil }
+        return result
+    }
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?

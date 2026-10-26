@@ -50,7 +50,7 @@ struct SelectionEditor: View {
                 IconActionButton("doc.on.doc",title: "Copy placement-ready",detail: "Prepare this selection on the clipboard, replacing bedrock and including air at door approaches. The original stays unchanged. Paste previews it.") { editing.preparePlacementClipboard(trimOnly: false) }
                 IconActionButton("crop",title: "Copy trimmed",detail: "Copy the selection without empty margins. The original stays unchanged. Paste places the trimmed copy.") { editing.preparePlacementClipboard(trimOnly: true) }
             }
-            if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
+            if let result = editing.currentAnalysis { Text(result.summary).fixedSize(horizontal: false,vertical: true) }
             HStack(spacing: 4) {
             PixelIntegerField("Shape radius",value: $editing[dynamicMember: \.materialModel.morphologyRadius],range: 1...32,detail: "Distance in blocks used by Expand and Shrink.").frame(width: 64)
                 IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }

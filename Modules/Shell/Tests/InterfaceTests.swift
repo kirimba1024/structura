@@ -858,6 +858,42 @@ import CoreText
         await session.shutdown()
     }
 
+    func testAnalyzeFollowsTheSelectionInTheShapeInspector() async throws {
+        let scenario = try SelectionAnalysisScenario(); defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        let session = scenario.fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 650)
+        editing.select(scenario.a)
+        editing.analyzeSelection(); await editing.waitForDataChange()
+        XCTAssertTrue(try XCTUnwrap(editing.currentAnalysis).summary.contains("stone 8"))
+        var host: NSView?
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),
+            size: size,name: "analyze-a-eight-stone",inspect: { view in
+                host = view
+                let analyze = try XCTUnwrap(self.reviewHintTargets(view).first { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
+                XCTAssertGreaterThan(analyze.visibleRect.height,20)
+            })
+        let retained = try XCTUnwrap(host)
+        editing.select(scenario.b)
+        try await Task.sleep(for: .milliseconds(200)); retained.layoutSubtreeIfNeeded()
+        XCTAssertNil(editing.currentAnalysis)
+        try saveAnalysisLayout(retained,name: "analyze-b-before-analysis")
+        editing.analyzeSelection(); await editing.waitForDataChange()
+        try await Task.sleep(for: .milliseconds(200)); retained.layoutSubtreeIfNeeded()
+        let result = try XCTUnwrap(editing.currentAnalysis)
+        XCTAssertTrue(result.summary.contains("gold_block 27"),result.summary)
+        XCTAssertFalse(result.summary.contains("stone 8"),result.summary)
+        try saveAnalysisLayout(retained,name: "analyze-b-twenty-seven-gold")
+        await session.shutdown()
+        withExtendedLifetime(retained) {}
+    }
+
+    private func saveAnalysisLayout(_ view: NSView,name: String) throws {
+        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds,to: bitmap)
+        try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+    }
+
     func testThickSelectionShapesKeepCoordinatesAndActionsInsideTheInspector() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

@@ -84,9 +84,9 @@ struct EditingPanel: View {
                             ForEach(editing.materialModel.recentMaterials,id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
                         }
                     }
-                    if !editing.materialModel.usedMaterials.isEmpty {
+                    if let result = editing.currentAnalysis,!result.usedMaterials.isEmpty {
                         Menu("Used here") {
-                            ForEach(editing.materialModel.usedMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
+                            ForEach(result.usedMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
                         }.hoverHint("Blocks found by the last Analyze selection, most used first")
                     }
                 }

@@ -10,6 +10,14 @@ import WorldFiles
 import WorldModel
 import Foundation
 
+package struct SelectionAnalysisSnapshot: Sendable {
+    package let request: SelectionRequest
+    package let revision: UInt64
+    let materialsFingerprint: Data?
+    package let summary: String
+    package let usedMaterials: [String]
+}
+
 extension EditingSession {
     package func preparePlacementClipboard(trimOnly: Bool) {
         prepareClipboard(trimOnly ? "Trimming" : "Preparing placement") { value,check in
@@ -52,30 +60,35 @@ extension EditingSession {
     }
 
     package func analyzeSelection() {
-        guard let request = selectionRequest else { return }
-        let materials = exportMaterials
+        guard !retired,let request = selectionRequest,currentAnalysis == nil else { return }
+        let materials = exportMaterials,version = selectionModel.targetVersion
+        let fingerprint = materials?.fingerprint
         fileAction("Analyzing selection…",kind: .preparation) {
+            guard !self.retired,!Task.isCancelled,self.selectionModel.targetVersion == version,self.selectionRequest == request else { throw CancellationError() }
             let capture = try await self.document.readSelection(request)
-            let analysis = try await self.files.runCancellable { check in
+            let result = try await self.files.runCancellable { check in
                 let value = capture.value
-                return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],guide: materials?.guide,check: check)
+                let analysis = try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],guide: materials?.guide,check: check)
+                let spatial = analysis.spatial
+                var totals: [String: Int] = [:]
+                for (identity,count) in spatial.materials {
+                    let name = identity.split(separator: "[").first.map(String.init) ?? identity
+                    let state = BlockState(name: name,properties: [:])
+                    if !state.isAir && !state.isOmitted { totals[name,default: 0] += count }
+                }
+                let ranked = totals.sorted { ($1.value,$0.key) < ($0.value,$1.key) }
+                let names = ranked.prefix(6).map { "\($0.key.minecraftPath) \($0.value.formatted())" }
+                let lines = [analysis.structure.summary,
+                    "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) parts joined by faces · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
+                    + (names.isEmpty ? [] : ["Most used: "+names.joined(separator: " · ")])
+                    + analysis.structure.warnings.map { "Warning: "+$0 }
+                return SelectionAnalysisSnapshot(request: request,revision: capture.revision,materialsFingerprint: fingerprint,
+                    summary: lines.joined(separator: "\n"),usedMaterials: ranked.prefix(24).map(\.key))
             }
-            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
-            let spatial = analysis.spatial
-            var totals: [String: Int] = [:]
-            for (identity,count) in spatial.materials {
-                let name = identity.split(separator: "[").first.map(String.init) ?? identity
-                let state = BlockState(name: name,properties: [:])
-                if !state.isAir && !state.isOmitted { totals[name,default: 0] += count }
-            }
-            let ranked = totals.sorted { ($1.value,$0.key) < ($0.value,$1.key) }
-            self.materialModel.usedMaterials = ranked.prefix(24).map(\.key)
-            let materials = ranked.prefix(6).map { "\($0.key.minecraftPath) \($0.value.formatted())" }
-            let lines = [analysis.structure.summary,
-                "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) parts joined by faces · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
-                + (materials.isEmpty ? [] : ["Most used: "+materials.joined(separator: " · ")])
-                + analysis.structure.warnings.map { "Warning: "+$0 }
-            self.materialModel.analysisSummary = lines.joined(separator: "\n")
+            guard await self.document.matches(capture.dependencies,in: request.selection),!self.retired,!Task.isCancelled,
+                  self.selectionModel.targetVersion == version,self.selectionRequest == request,self.documentRevision == capture.revision,
+                  self.exportMaterials?.fingerprint == result.materialsFingerprint else { throw CancellationError() }
+            self.selectionAnalysis = result
             self.statusModel.fileMessage = "Analysis complete; enclosed air spaces use six face neighbors"
         }
     }
