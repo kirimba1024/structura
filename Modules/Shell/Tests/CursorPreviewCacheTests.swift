@@ -6,8 +6,73 @@ import Foundation
 import XCTest
 import Combine
 import CoreGraphics
+@testable import Shell
 
 @MainActor final class CursorPreviewCacheTests: XCTestCase {
+    func testCurrentPreviewFailureIsReportedThroughItsInspectionOwner() async throws {
+        let issues = IssueLog(directory: nil),inspection = SceneInspection()
+        inspection.issues = issues
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/cursor-failure")) { _ in
+            throw WorldError.invalid("Unreadable cursor chunk")
+        }
+        inspection.preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: CursorPreviewFixture.materials())
+        await inspection.preview.waitUntilIdle()
+        XCTAssertNil(inspection.preview.image)
+        XCTAssertFalse(inspection.preview.running)
+        XCTAssertTrue(inspection.preview.message.contains("Unreadable cursor chunk"))
+        XCTAssertEqual(issues.issues.filter { $0.text.contains("Unreadable cursor chunk") }.count,1)
+        inspection.preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: CursorPreviewFixture.materials())
+        await inspection.preview.waitUntilIdle()
+        XCTAssertEqual(issues.issues.count,1)
+        inspection.preview.clear()
+        XCTAssertTrue(inspection.preview.message.isEmpty)
+    }
+
+    func testCancellationAndAnEmptyPreviewDoNotReportAReadFailure() async throws {
+        let issues = IssueLog(directory: nil),preview = CursorPreview()
+        preview.issues = issues
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/cursor-cancelled")) { _ in throw CancellationError() }
+        preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: CursorPreviewFixture.materials())
+        await preview.waitUntilIdle()
+        XCTAssertNil(preview.image); XCTAssertFalse(preview.running)
+        XCTAssertTrue(preview.message.isEmpty); XCTAssertTrue(issues.issues.isEmpty)
+        let empty = CursorPreviewFixture(state: .air)
+        _ = try await empty.show(0,in: preview)
+        XCTAssertTrue(preview.message.isEmpty); XCTAssertTrue(issues.issues.isEmpty)
+    }
+
+    func testReturningToARejectsTheLateSuccessAndFailureOfB() async throws {
+        for fails in [false,true] {
+            let began = expectation(description: "Replacement held"),finished = expectation(description: "Replacement released")
+            let gate = CursorPreviewReadGate(),issues = IssueLog(directory: nil)
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/cursor-return")) { address in
+                if address.x != 0 {
+                    began.fulfill(); await gate.wait(); finished.fulfill()
+                    if fails { throw WorldError.invalid("Retired cursor failure") }
+                }
+                return CursorPreviewFixture.source(address,state: address.x == 0 ? CursorPreviewFixture.stone : CursorPreviewFixture.dirt,objects: [])
+            }
+            let preview = CursorPreview(),materials = CursorPreviewFixture.materials()
+            preview.issues = issues
+            preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: materials)
+            await preview.waitUntilIdle()
+            let first = try XCTUnwrap(preview.image)
+            preview.update(CursorPreviewFixture.request(32),revision: 0,document: document,materials: materials)
+            await fulfillment(of: [began],timeout: 5)
+            preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: materials)
+            await preview.waitUntilIdle()
+            XCTAssertTrue(preview.image === first)
+            let late = expectation(description: "Retired cursor result must not publish"); late.isInverted = true
+            let image = preview.$image.sink { if $0 !== first { late.fulfill() } }
+            let errors = issues.$issues.sink { if !$0.isEmpty { late.fulfill() } }
+            await gate.release(); await fulfillment(of: [finished],timeout: 5)
+            await fulfillment(of: [late],timeout: 0.1)
+            XCTAssertTrue(preview.image === first); XCTAssertFalse(preview.running)
+            XCTAssertTrue(preview.message.isEmpty); XCTAssertTrue(issues.issues.isEmpty)
+            withExtendedLifetime((image,errors)) {}
+        }
+    }
+
     func testCachedBlockChangesDoNotPublishBlankOrIdenticalImages() async throws {
         let fixture = CursorPreviewFixture(),preview = CursorPreview()
         let first = try await fixture.show(0,in: preview)

@@ -24,7 +24,7 @@ import Observation
     package private(set) var block: BlockPosition?
     package private(set) var outline: OutlineBox?
     package let preview = CursorPreview()
-    @ObservationIgnored package weak var issues: (any IssueSink)?
+    @ObservationIgnored package weak var issues: (any IssueSink)? { didSet { preview.issues = issues } }
     package var targetChanged: @MainActor (BlockRay.Target?) -> Void = { _ in }
     private var materials: MaterialLibrary?
     private var document: WorldDocument?

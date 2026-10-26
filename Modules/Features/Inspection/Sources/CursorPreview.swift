@@ -2,6 +2,7 @@ import Voxel
 import Meshing
 import Assets
 import Document
+import Diagnostics
 import Concurrency
 import WorldModel
 import Foundation
@@ -24,6 +25,8 @@ import CoreGraphics
     private struct Entry { let key: ImageKey; let image: CGImage }
     @Published  package private(set) var image: CGImage?
     @Published  package private(set) var running = false
+    @Published  package private(set) var message = ""
+    package weak var issues: (any IssueSink)?
     private var key: Key?
     private var entries: [Entry] = []
     private let work = LatestTask()
@@ -34,6 +37,7 @@ import CoreGraphics
         guard key != self.key else { return }
         work.cancel()
         self.key = key
+        if !message.isEmpty { message = "" }
         if let cached = cachedImage(.request(key)) {
             if image !== cached { image = cached }
             if running { running = false }
@@ -73,12 +77,21 @@ import CoreGraphics
                     }
                     guard await document.matches(content.dependencies,in: request.selection) else { return }
                 }
-                guard work.accepts(ticket),let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
+                guard work.accepts(ticket) else { return }
+                guard let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else {
+                    throw WorldError.invalid("The cursor preview image could not be prepared")
+                }
                 self.image = image
                 received = true
                 entries.append(Entry(key: imageKey,image: image))
                 if entries.count > 16 { entries.removeFirst(entries.count-16) }
-            } catch {}
+            } catch is CancellationError {}
+            catch {
+                guard work.accepts(ticket) else { return }
+                let point = request.selection.lower
+                message = "Cursor preview unavailable at X \(point.x), Y \(point.y), Z \(point.z): "+error.localizedDescription
+                issues?.report(message,code: "inspection.preview",operation: nil)
+            }
         }
     }
 
@@ -95,10 +108,11 @@ import CoreGraphics
     }
 
     package func clear() {
-        guard key != nil || image != nil || running else { return }
+        guard key != nil || image != nil || running || !message.isEmpty else { return }
         work.cancel(); key = nil
         if image != nil { image = nil }
         if running { running = false }
+        if !message.isEmpty { message = "" }
     }
     package func reset() { clear(); entries = [] }
     package func waitUntilIdle() async { await work.wait() }

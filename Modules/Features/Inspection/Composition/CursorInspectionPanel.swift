@@ -18,10 +18,13 @@ struct CursorInspectionPanel: View {
                 HStack(alignment: .top,spacing: 8) {
                     ZStack {
                         Color(red: 0.57,green: 0.77,blue: 0.86)
-                        if session.cursorMode,let image = preview.image {
-                            Image(decorative: image,scale: 1).resizable().interpolation(.none).scaledToFit()
-                        } else if session.cursorMode,preview.running {
+                        if session.cursorMode,preview.running {
                             Text("…").font(Appearance.body)
+                        } else if !preview.message.isEmpty {
+                            Text("Preview unavailable").font(Appearance.note).multilineTextAlignment(.center).padding(4)
+                                .hoverHint(preview.message)
+                        } else if session.cursorMode,let image = preview.image {
+                            Image(decorative: image,scale: 1).resizable().interpolation(.none).scaledToFit()
                         }
                     }.frame(width: 96,height: 96).border(Appearance.muted,width: 1)
                     VStack(alignment: .leading,spacing: 4) {

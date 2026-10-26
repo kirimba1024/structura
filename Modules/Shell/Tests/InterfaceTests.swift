@@ -13,6 +13,7 @@ import Formats
 import Assets
 import Document
 import Streaming
+import Inspection
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
@@ -1527,6 +1528,32 @@ import CoreText
             Toggle("Grid",isOn: .constant(true)).fixedSize()
             PixelPicker(title: "Creatures",selection: .constant(CreatureMarkers.auto),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 200)
         }.toggleStyle(PixelToggleStyle()).background(Appearance.paper),size: CGSize(width: 304,height: 28),name: "map-controls-one-type-style")
+    }
+
+    func testCursorPreviewFailureKeepsTheTargetAndFitsTheNarrowInspector() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),inspection = session.inspection
+        session.startSelecting()
+        inspection.update(BlockRay(origin: SIMD3(1.5,6,1.5),direction: SIMD3(0,-1,0)),entities: false)
+        await inspection.waitUntilIdle()
+        let point = try XCTUnwrap(inspection.block),name = inspection.name
+        let failed = WorldDocument(world: URL(fileURLWithPath: "/in-memory/cursor-interface-failure")) { _ in
+            throw WorldError.invalid("The preview source is unreadable")
+        }
+        inspection.preview.update(SelectionRequest(selection: BlockSelection(point,point)),revision: 0,document: failed,materials: try XCTUnwrap(editing.exportMaterials))
+        await inspection.preview.waitUntilIdle()
+        let size = CGSize(width: 320,height: CursorInspectionPanel.height)
+        _ = try await loadedLayout(CursorInspectionPanel(session: session,inspection: inspection,preview: inspection.preview).frame(width: size.width,height: size.height),size: size,name: "cursor-preview-visible-failure",inspect: { host in
+            let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == inspection.preview.message })
+            XCTAssertGreaterThan(reason.visibleRect.height,20)
+            let frame = reason.convert(reason.bounds,to: host)
+            XCTAssertGreaterThanOrEqual(frame.minX,0); XCTAssertLessThanOrEqual(frame.maxX,size.width)
+            XCTAssertGreaterThanOrEqual(frame.minY,0); XCTAssertLessThanOrEqual(frame.maxY,size.height)
+        })
+        XCTAssertFalse(name.isEmpty); XCTAssertEqual(inspection.name,name); XCTAssertEqual(inspection.block,point)
+        XCTAssertTrue(session.issues.issues.contains { $0.text.contains("The preview source is unreadable") })
+        await session.shutdown()
     }
 
     func testSavedFilesEntryReachesTheSameListFromBothWorkspacesAfterPartialSave() async throws {
