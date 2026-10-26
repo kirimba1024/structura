@@ -372,6 +372,8 @@ class DevelopmentCommandsTests(unittest.TestCase):
         command = ["xcodebuild", "-resultBundlePath", "/tmp/tests.xcresult", "test"]
         with patch.object(dev_runs.subprocess, "check_output", return_value=json.dumps(value)):
             self.assertEqual(dev_runs.test_summary(command)["passedTests"], 0)
+            without_building = ["xcodebuild", "test-without-building", "-resultBundlePath", "/tmp/tests.xcresult", "-only-testing:StructuraTests/OpeningTests"]
+            self.assertEqual(dev_runs.test_summary(without_building)["passedTests"], 0)
 
     def test_swift_summaries_count_separate_bundles_and_failed_cases(self):
         log = self.root / "tests.log"

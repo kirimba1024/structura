@@ -72,6 +72,11 @@ ASan по [циклу проверки](verification.md). Обычные про�
 `./dev perf run --suite <opening|streaming|editing|interaction|all> --output <новая-папка> --derived build/dev/derived/performance`
 запускает существующий Release-харнесс; для R512 streaming нужен `--extended`.
 Готовое сравнение: `./dev perf compare <baseline> <candidate>`.
+Сборка и каждый процесс имеют управляемый run.json, PID, XCTest summary и
+снимок исходников; сценарии связаны с ними через runID/invocationID/sourceSHA256.
+Сравнение требует завершённый полный набор одного снимка и проверяет UUID
+бинарника/символов. Старые и неполные коллекции дают inconclusive. Отказ сохраняет
+причину и проверенные образцы; thermal до/после и конфигурация Metal входят в данные.
 Код 2 означает недостаток доказательств. Документации достаточно diff и
 проверки ссылок; сборка приложения для неё не требуется.
 

@@ -1,8 +1,13 @@
 import copy
+import contextlib
+import io
 import json
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import performance
 from performance import EDITING, INTERACTION, OPENING, STREAMING, assess, compare, interval, required_scenarios
 
 
@@ -10,11 +15,105 @@ def report(milliseconds=100, cpu=80):
     return {"format": 1, "scenario": "save", "fixtureDigest": "fixed-fixture", "units": 4096, "mode": "normal",
         "cache": "fresh-document", "absoluteMilliseconds": 1000,
         "environment": {"os": "test", "machine": "test", "cpu": "test", "gpu": "test", "processors": "8",
-            "configuration": "Release", "viewport": "256x160 offscreen", "page_cache": "uncontrolled", "thermal_state": "0"},
-        "samples": [{"milliseconds": milliseconds, "cpuMilliseconds": cpu}]}
+            "configuration": "Release", "viewport": "256x160 offscreen", "page_cache": "uncontrolled", "thermal_state": "0",
+            "MTL_DEBUG_LAYER": "unset", "MTL_SHADER_VALIDATION": "unset", "MTL_CAPTURE_ENABLED": "unset",
+            "metal_capture_active": "false", "gpu_device_type": "test"},
+        "samples": [{"milliseconds": milliseconds, "cpuMilliseconds": cpu, "thermalBefore": 0, "thermalAfter": 0}]}
+
+
+def write_object(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value))
+
+
+def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening"):
+    build = {"format": 2, "id": root.name, "status": "complete", "sources_unchanged": True, "source_sha256": "a" * 64,
+             "suite": suite, "extended": False, "xcode": "test", "process_runs_per_mode": 20, "samples_per_run": 1,
+             "build_report": "build/run.json", "binary_uuids": ["binary"], "symbol_uuids": ["binary"]}
+    build["expected_scenarios"] = sorted(required_scenarios(build))
+    write_object(root / "build.json", build)
+    managed = {"status": "passed", "sources_unchanged": True, "source_sha256": build["source_sha256"],
+               "steps": [{"tests": {"result": "Passed", "passedTests": 1, "failedTests": 0}}]}
+    write_object(root / "build/run.json", managed)
+    for index in range(20):
+        for mode in modes:
+            folder = root / f"{index:03}-{mode}"
+            invocation = f"{root.name}-{index}-{mode}"
+            write_object(folder / "process.json", {"id": invocation, "report": str((folder / "run/managed.json").relative_to(root))})
+            write_object(folder / "run/managed.json", managed)
+            for name in build["expected_scenarios"]:
+                value = report(milliseconds, cpu)
+                value.update(format=2, status="complete", runID=build["id"], invocationID=invocation,
+                             sourceSHA256=build["source_sha256"], processID=1000 + index, scenario=name, mode=mode)
+                write_object(folder / (name + ".json"), value)
+    return build
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_complete_looking_legacy_reports_cannot_prove_a_completed_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(20):
+                folder = root / f"{index:03}-normal"
+                folder.mkdir()
+                (folder / "save.json").write_text(json.dumps(report()))
+            result = compare(root, root)
+            self.assertEqual(result["status"], "inconclusive")
+
+    def test_unfinished_mixed_or_unverified_collection_cannot_pass(self):
+        cases = [("build.json", "status", "running"), ("build.json", "sources_unchanged", False),
+                 ("build.json", "symbol_uuids", ["other"]), ("build.json", "process_runs_per_mode", 21),
+                 ("build/run.json", "source_sha256", "other"), ("000-normal/run/managed.json", "status", "interrupted"),
+                 ("000-normal/run/managed.json", "sources_unchanged", False),
+                 ("000-normal/open-first.json", "sourceSHA256", "other"), ("000-normal/open-first.json", "runID", "other"),
+                 ("000-normal/open-first.json", "invocationID", "other"), ("000-normal/open-first.json", "processID", 0),
+                 ("000-normal/open-first.json", "status", "failed"), ("000-normal/open-first.json", "samples", [])]
+        for relative, key, value in cases:
+            with self.subTest(relative=relative, key=key), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                collection(root)
+                path = root / relative
+                data = json.loads(path.read_text()); data[key] = value; write_object(path, data)
+                self.assertEqual(compare(root, root)["status"], "inconclusive")
+
+    def test_thermal_state_on_either_sample_boundary_is_required(self):
+        for key in ["thermalBefore", "thermalAfter"]:
+            for state in [None, 1]:
+                with self.subTest(key=key, state=state), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    collection(root)
+                    path = root / "000-normal/open-first.json"
+                    value = json.loads(path.read_text()); value["samples"][0][key] = state; write_object(path, value)
+                    self.assertEqual(compare(root, root)["status"], "inconclusive")
+
+    def test_collection_failure_saves_diagnostics_and_keeps_the_baseline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline = root / "baseline/marker"
+            baseline.parent.mkdir(); baseline.write_text("previous result")
+            args = SimpleNamespace(output=root / "candidate", derived=root / "derived", pairs=1, repetitions=1,
+                                   extended=False, suite="opening", profile=False, baseline=baseline.parent)
+            def failed_build(folder, name, command, environment=None):
+                path = folder / "run/run.json"
+                write_object(path, {"status": "failed", "reason": "Synthetic build refusal"})
+                return 1, path
+            with patch.object(performance, "managed_step", side_effect=failed_build), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(performance.run(args), 1)
+            metadata = json.loads((args.output / "build.json").read_text())
+            self.assertEqual(metadata["status"], "failed")
+            self.assertTrue(metadata["sources_unchanged"])
+            self.assertTrue((args.output / metadata["build_report"]).exists())
+            self.assertEqual(json.loads((args.output / "comparison.json").read_text())["status"], "inconclusive")
+            self.assertEqual(baseline.read_text(), "previous result")
+
+    def test_measurement_environment_is_restored_after_failure(self):
+        with patch.dict(performance.os.environ, {"STRUCTURA_DIAGNOSTICS": "original"}):
+            with self.assertRaises(RuntimeError):
+                with performance.measurement_environment({"STRUCTURA_DIAGNOSTICS": "off", "STRUCTURA_MEASUREMENT_TEST": "yes"}):
+                    raise RuntimeError("stopped")
+            self.assertEqual(performance.os.environ["STRUCTURA_DIAGNOSTICS"], "original")
+            self.assertNotIn("STRUCTURA_MEASUREMENT_TEST", performance.os.environ)
+
     def test_opening_suite_keeps_the_complete_open_reopen_cancel_scenario(self):
         self.assertEqual(required_scenarios({"suite": "opening", "extended": False}), OPENING)
         self.assertEqual(required_scenarios({"suite": "opening", "extended": True}), OPENING)
@@ -35,32 +134,22 @@ class PerformanceComparisonTests(unittest.TestCase):
     def test_missing_interaction_variant_is_inconclusive(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "build.json").write_text(json.dumps({"suite": "interaction", "extended": False, "xcode": "test"}))
+            collection(root, suite="interaction")
             for index in range(20):
-                folder = root / f"{index:03}-normal"
-                folder.mkdir()
-                value = report()
-                value["scenario"] = "picking-32"
-                (folder / "picking-32.json").write_text(json.dumps(value))
+                (root / f"{index:03}-normal/entity-drag-apply.json").unlink()
             result = compare(root, root)
-            self.assertEqual(result["scenarios"]["picking-32"]["status"], "passed")
-            self.assertEqual(result["scenarios"]["entity-drag-apply"]["status"], "inconclusive")
             self.assertEqual(result["status"], "inconclusive")
+            self.assertIn("incomplete", result["reason"])
 
     def test_missing_editing_variant_is_inconclusive(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "build.json").write_text(json.dumps({"suite": "editing", "extended": False, "xcode": "test"}))
+            collection(root, suite="editing")
             for index in range(20):
-                folder = root / f"{index:03}-normal"
-                folder.mkdir()
-                value = report()
-                value["scenario"] = "edit-16384"
-                (folder / "edit-16384.json").write_text(json.dumps(value))
+                (root / f"{index:03}-normal/edit-stroke-2000.json").unlink()
             result = compare(root, root)
-            self.assertEqual(result["scenarios"]["edit-16384"]["status"], "passed")
-            self.assertEqual(result["scenarios"]["edit-stroke-2000"]["status"], "inconclusive")
             self.assertEqual(result["status"], "inconclusive")
+            self.assertIn("incomplete", result["reason"])
 
     def test_confirmed_regression_fails(self):
         result = assess([report() for _ in range(20)], [report(120) for _ in range(20)])
@@ -78,19 +167,14 @@ class PerformanceComparisonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             before, after = root / "before", root / "after"
-            for index in range(20):
-                for base, mode, value in [(before, "normal", report()), (after, "normal", report(102, cpu=80.4)),
-                                           (before, "off", report())]:
-                    folder = base / f"{index:03}-{mode}"
-                    folder.mkdir(parents=True)
-                    value["mode"] = mode
-                    (folder / "save.json").write_text(json.dumps(value))
+            collection(before, modes=("off", "normal"))
+            collection(after, milliseconds=102, cpu=80.4)
             result = compare(before, after)
             self.assertEqual(result["status"], "regression")
-            self.assertEqual(result["scenarios"]["save"]["allowed_change"], 0)
+            self.assertEqual(result["scenarios"]["open-first"]["allowed_change"], 0)
             overhead = compare(before, after, overhead=True)
             self.assertEqual(overhead["status"], "passed")
-            self.assertEqual(overhead["scenarios"]["save"]["allowed_change"], 0.01)
+            self.assertEqual(overhead["scenarios"]["open-first"]["allowed_change"], 0.01)
 
     def test_noise_is_not_a_pass(self):
         result = assess([report() for _ in range(20)], [report(50 if i % 2 else 170) for i in range(20)])

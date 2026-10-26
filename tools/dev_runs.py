@@ -112,7 +112,7 @@ def test_summary(command, log=None):
                 "skippedTests": counts["skipped"], "assertionFailures": failures,
                 "testFailures": [{"testIdentifierString": name, "failureText": "Test case failed; see full log"}
                                  for name, status in cases if status == "failed"]}
-    if not command or command[0] != "xcodebuild" or command[-1] != "test":
+    if not command or command[0] != "xcodebuild" or not {"test", "test-without-building"}.intersection(command):
         return None
     bundle = command[command.index("-resultBundlePath") + 1]
     value = json.loads(subprocess.check_output(

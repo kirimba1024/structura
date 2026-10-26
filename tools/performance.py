@@ -1,12 +1,16 @@
 import argparse
+from contextlib import contextmanager
 import json
 import math
 import os
 import random
+import re
 import statistics
 import subprocess
 import sys
+import uuid
 from pathlib import Path
+from dev_runs import execute, source_snapshot, write_json
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -20,15 +24,17 @@ STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "store-m
 OPENING = {"open-first", "open-reopen", "open-warm"}
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
-INTERACTION = {"picking-32", "picking-64", "picking-128", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
+INTERACTION = {"picking-32", "picking-64", "picking-128", "cursor-preview-100", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
     "preview-sides-4096", "preview-sides-8192", "preview-sides-16384", "preview-switch-4096", "preview-switch-8192", "preview-switch-16384", "preview-entity-sides"}
 REQUIRED = {"edit-16384", "edit-32768", "edit-65536", "analysis-preview-4096", "analysis-preview-8192", "analysis-preview-16384",
     "cleanup-search-1024", "cleanup-search-2048", "cleanup-search-4096", "brush-64", "brush-128", "brush-256", "batch-fill",
     "format-nbt", "format-snbt", "format-schem", "format-litematic", "format-mcstructure", "format-schematic",
     "geometry-4096", "geometry-8192", "geometry-16384", "tagged-analysis-10976", "tagged-analysis-21952", "tagged-analysis-43904",
+    "selection-summary-10976", "selection-summary-21952", "selection-summary-43904",
     "entity-move", "scheduler-batch", "model-glb", "model-stl", "model-vox", "save-recover", "open-reopen", "map-flight", "render-32",
     "player-save-local", "player-save-profile", "player-conflict-local", "player-conflict-profile", "map-modes", "map-slice-edit", "map-cold-column"}
-ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "viewport", "page_cache"]
+ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "viewport", "page_cache",
+    "MTL_DEBUG_LAYER", "MTL_SHADER_VALIDATION", "MTL_CAPTURE_ENABLED", "metal_capture_active", "gpu_device_type"]
 
 
 def required_scenarios(build):
@@ -40,7 +46,7 @@ def required_scenarios(build):
         return STREAMING | {"terrain-flight-r512" if build["extended"] else "terrain-flight-r16"}
     if build.get("suite") == "editing":
         return EDITING | ({"large-history"} if build["extended"] else set())
-    return REQUIRED | INTERACTION | ({"large-history", "terrain-flight-r512"} if build["extended"] else {"terrain-flight-r16"})
+    return REQUIRED | INTERACTION | OPENING | STREAMING | ({"large-history", "terrain-flight-r512"} if build["extended"] else {"terrain-flight-r16"})
 
 
 def interval(before, after, seed=3955, iterations=4000):
@@ -88,29 +94,100 @@ def assess(before, after, metric="milliseconds", tolerance=0, allowance=0):
     return result | {"reason": "Noise overlaps the allowed slowdown"}
 
 
-def reports(root, mode):
-    result = {}
+def read_object(path):
+    value = json.loads(path.read_text())
+    if not isinstance(value, dict):
+        raise ValueError(f"Expected an object in {path}")
+    return value
+
+
+def process_reports(root, folder, mode, build):
+    expected = required_scenarios(build)
+    process = read_object(folder / "process.json")
+    managed = read_object(root / process["report"])
+    if managed.get("status") != "passed" or managed.get("sources_unchanged") is not True or managed.get("source_sha256") != build["source_sha256"]:
+        raise ValueError(f"Unverified process snapshot: {folder.name}")
+    tests = managed["steps"][-1].get("tests")
+    if not isinstance(tests, dict) or tests.get("result") != "Passed" or tests.get("failedTests") != 0 or not tests.get("passedTests"):
+        raise ValueError(f"Process has no completed passing XCTest summary: {folder.name}")
+    invocation = process["id"]
+    reports, pids = {}, set()
+    for file in sorted(folder.glob("*.json")):
+        if file.name == "process.json":
+            continue
+        report = read_object(file)
+        if report.get("format") != 2 or report.get("status") != "complete":
+            raise ValueError(f"Scenario did not complete: {file}")
+        if report.get("runID") != build["id"] or report.get("invocationID") != invocation or report.get("sourceSHA256") != build["source_sha256"]:
+            raise ValueError(f"Scenario belongs to another run or snapshot: {file}")
+        if report.get("mode") != mode or len(report["samples"]) != build["samples_per_run"]:
+            raise ValueError(f"Scenario mode or sample count differs: {file}")
+        if any(not isinstance(sample, dict) for sample in report["samples"]):
+            raise ValueError(f"Invalid sample in {file}")
+        if any(type(sample.get(key)) is not int or sample[key] != 0 for sample in report["samples"] for key in ["thermalBefore", "thermalAfter"]):
+            raise ValueError(f"Thermal state is unknown or non-nominal: {file}")
+        if not isinstance(report.get("environment"), dict) or any(not isinstance(report["environment"].get(key), str) for key in ENVIRONMENT):
+            raise ValueError(f"Scenario environment is incomplete: {file}")
+        if report["environment"]["configuration"] != "Release":
+            raise ValueError(f"Scenario was not measured in Release: {file}")
+        pid = report.get("processID")
+        if type(pid) is not int or pid <= 0:
+            raise ValueError(f"Scenario has no valid sample process ID: {file}")
+        pids.add(pid)
+        if report["scenario"] in reports:
+            raise ValueError(f"Repeated scenario in one process: {file}")
+        reports[report["scenario"]] = report
+    if reports.keys() != expected or len(pids) != 1:
+        raise ValueError(f"Process scenario set is incomplete or mixed: {folder.name}")
+    return invocation, reports
+
+
+def reports(root, mode, build):
+    result, invocations, indices = {}, set(), set()
     for folder in sorted(root.glob("[0-9][0-9][0-9]-" + mode)):
-        for file in sorted(folder.glob("*.json")):
-            report = json.loads(file.read_text())
-            if report["mode"] != mode:
-                raise ValueError("Requested diagnostic mode was not applied: " + str(file))
-            result.setdefault(report["scenario"], {})[folder.name.split("-")[0]] = report
+        invocation, scenarios = process_reports(root, folder, mode, build)
+        if invocation in invocations:
+            raise ValueError("A process invocation was reused")
+        invocations.add(invocation)
+        index = folder.name.split("-")[0]
+        indices.add(index)
+        for name, report in scenarios.items():
+            result.setdefault(name, {})[index] = report
+    if indices != {f"{index:03}" for index in range(build["process_runs_per_mode"])}:
+        raise ValueError(f"Process count is incomplete for {mode}")
     return result
 
 
+def completed_build(root):
+    build = read_object(root / "build.json")
+    if build.get("format") != 2 or build.get("status") != "complete" or build.get("sources_unchanged") is not True:
+        raise ValueError(f"Measurement collection is incomplete or unverified: {root}")
+    if not isinstance(build.get("id"), str) or not build["id"] or not isinstance(build.get("source_sha256"), str) or not re.fullmatch(r"[a-f0-9]{64}", build["source_sha256"]):
+        raise ValueError(f"Measurement collection has no source identity: {root}")
+    if type(build.get("samples_per_run")) is not int or build["samples_per_run"] < 1 or type(build.get("process_runs_per_mode")) is not int or build["process_runs_per_mode"] < 1:
+        raise ValueError(f"Measurement collection has invalid sample or process counts: {root}")
+    if set(build["expected_scenarios"]) != required_scenarios(build):
+        raise ValueError(f"Measurement collection has another expected scenario set: {root}")
+    managed = read_object(root / build["build_report"])
+    if managed.get("status") != "passed" or managed.get("sources_unchanged") is not True or managed.get("source_sha256") != build["source_sha256"]:
+        raise ValueError(f"Build has no verified source snapshot: {root}")
+    if not build.get("binary_uuids") or build["binary_uuids"] != build.get("symbol_uuids"):
+        raise ValueError(f"Binary and symbols do not match: {root}")
+    return build
+
+
 def compare(reference, candidate, mode="normal", overhead=False):
-    before = reports(reference, "off" if overhead else mode)
-    after = reports(candidate, mode)
+    comparison = "diagnostics CPU overhead" if overhead else "baseline latency"
+    try:
+        old, build = completed_build(reference), completed_build(candidate)
+        before = reports(reference, "off" if overhead else mode, old)
+        after = reports(candidate, mode, build)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        return {"format": 2, "status": "inconclusive", "comparison": comparison, "reason": str(error), "scenarios": {}}
     outcomes = {}
-    expected = set()
-    metadata = candidate / "build.json"
-    if metadata.exists():
-        build = json.loads(metadata.read_text())
-        expected = required_scenarios(build)
-        old = reference / "build.json"
-        if old.exists() and json.loads(old.read_text())["xcode"] != build["xcode"]:
-            return {"format": 1, "status": "inconclusive", "comparison": "baseline", "reason": "Compiler differs"}
+    expected = required_scenarios(build)
+    if old["xcode"] != build["xcode"] or required_scenarios(old) != expected:
+        return {"format": 2, "status": "inconclusive", "comparison": comparison, "reason": "Compiler or required scenario set differs", "scenarios": {}}
     for name in sorted(before.keys() | after.keys() | expected):
         a, b = before.get(name, {}), after.get(name, {})
         if not a or not b or a.keys() != b.keys():
@@ -123,12 +200,37 @@ def compare(reference, candidate, mode="normal", overhead=False):
         outcomes["suite"] = {"status": "inconclusive", "reason": "No scenario reports found"}
     statuses = {result["status"] for result in outcomes.values()}
     status = "regression" if "regression" in statuses else "inconclusive" if "inconclusive" in statuses else "passed"
-    return {"format": 1, "status": status, "comparison": "diagnostics CPU overhead" if overhead else "baseline latency", "scenarios": outcomes}
+    return {"format": 2, "status": status, "comparison": comparison, "scenarios": outcomes}
 
 
 def write_result(root, name, result):
-    (root / name).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    write_json(root / name, result)
     print(result["comparison"] + ": " + result["status"])
+
+
+@contextmanager
+def measurement_environment(values):
+    previous = {key: os.environ.get(key) for key in values}
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def managed_step(folder, name, command, environment=None):
+    report = None
+    def steps(directory):
+        nonlocal report
+        report = directory / "run.json"
+        return [(name, command, [])]
+    with measurement_environment(environment or {}):
+        code = execute(PROJECT, folder, "performance " + name, steps)
+    return code, report
 
 
 def run(args):
@@ -141,40 +243,77 @@ def run(args):
         "-destination", "platform=macOS,arch=arm64", "-configuration", "Release", "-derivedDataPath", str(derived),
         "CODE_SIGNING_ALLOWED=NO", "ENABLE_TESTABILITY=YES", "-enableCodeCoverage", "NO", "-enableAddressSanitizer", "NO",
         "-enableThreadSanitizer", "NO", "-parallel-testing-enabled", "NO"]
-    with (root / "build.log").open("w") as log:
-        subprocess.run(common + ["build-for-testing"], stdout=log, stderr=subprocess.STDOUT, check=True)
-    executable = derived / "Build/Products/Release/Structura.app/Contents/MacOS/Structura"
-    symbols = derived / "Build/Products/Release/Structura.app.dSYM"
-    metadata = {"xcode": subprocess.check_output(["xcodebuild", "-version"], text=True).strip(),
-        "binary_uuid": subprocess.check_output(["dwarfdump", "--uuid", str(executable)], text=True).strip(),
-        "symbol_uuid": subprocess.check_output(["dwarfdump", "--uuid", str(symbols)], text=True).strip(),
+    snapshot = source_snapshot(PROJECT)
+    write_json(root / "sources.json", snapshot)
+    metadata = {"format": 2, "id": uuid.uuid4().hex, "status": "running", "source_sha256": snapshot["sha256"],
         "process_runs_per_mode": args.pairs, "samples_per_run": args.repetitions, "extended": args.extended, "suite": args.suite,
         "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"}
-    (root / "build.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    for index in range(args.pairs):
-        modes = ["off", "normal"] if index % 2 == 0 else ["normal", "off"]
-        if args.profile:
-            modes.append("profile")
-        for mode in modes:
-            folder = root / f"{index:03}-{mode}"
-            folder.mkdir()
-            environment = os.environ.copy()
-            values = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": str(folder), "STRUCTURA_DIAGNOSTICS": mode,
-                "STRUCTURA_PERFORMANCE_REPETITIONS": str(args.repetitions), "STRUCTURA_PERFORMANCE_EXTENDED": "1" if args.extended else "0"}
-            environment.update(values)
-            environment.update({"TEST_RUNNER_" + key: value for key, value in values.items()})
-            print(f"Process {index + 1}/{args.pairs}: {mode}", flush=True)
-            selectors = ["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES
-            if args.suite == "streaming":
-                selectors = STREAMING_TESTS
-            if args.suite == "editing":
-                selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
-            if args.suite == "opening":
-                selectors = ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"]
-            with (folder / "test.log").open("w") as log:
-                subprocess.run(common + ["test-without-building", "-resultBundlePath", str(folder / "tests.xcresult")]
-                    + ["-only-testing:StructuraTests/" + name for name in selectors], env=environment,
-                    stdout=log, stderr=subprocess.STDOUT, check=True)
+    metadata["expected_scenarios"] = sorted(required_scenarios(metadata))
+    write_json(root / "build.json", metadata)
+    exit_code = 0
+    try:
+        command = common + ["build-for-testing"]
+        code, report = managed_step(root / "build", "build", command)
+        metadata["build_report"] = str(report.relative_to(root))
+        write_json(root / "build.json", metadata)
+        if code:
+            raise subprocess.CalledProcessError(code, command)
+        if read_object(report)["source_sha256"] != snapshot["sha256"]:
+            raise ValueError("Sources changed before the measurement build")
+        executable = derived / "Build/Products/Release/Structura.app/Contents/MacOS/Structura"
+        symbols = derived / "Build/Products/Release/Structura.app.dSYM"
+        metadata["xcode"] = subprocess.check_output(["xcodebuild", "-version"], text=True).strip()
+        for key, path in [("binary_uuids", executable), ("symbol_uuids", symbols)]:
+            output = subprocess.check_output(["dwarfdump", "--uuid", str(path)], text=True)
+            metadata[key] = sorted(re.findall(r"UUID: ([A-Fa-f0-9-]+)", output))
+        for index in range(args.pairs):
+            modes = ["off", "normal"] if index % 2 == 0 else ["normal", "off"]
+            if args.profile:
+                modes.append("profile")
+            for mode in modes:
+                folder = root / f"{index:03}-{mode}"
+                folder.mkdir()
+                invocation = uuid.uuid4().hex
+                values = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": str(folder), "STRUCTURA_DIAGNOSTICS": mode,
+                    "STRUCTURA_PERFORMANCE_REPETITIONS": str(args.repetitions), "STRUCTURA_PERFORMANCE_EXTENDED": "1" if args.extended else "0",
+                    "STRUCTURA_PERFORMANCE_RUN_ID": metadata["id"], "STRUCTURA_PERFORMANCE_INVOCATION_ID": invocation,
+                    "STRUCTURA_PERFORMANCE_SOURCE_SHA256": metadata["source_sha256"]}
+                environment = values | {"TEST_RUNNER_" + key: value for key, value in values.items()}
+                print(f"Process {index + 1}/{args.pairs}: {mode}", flush=True)
+                selectors = ["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES
+                if args.suite == "streaming":
+                    selectors = STREAMING_TESTS
+                if args.suite == "editing":
+                    selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
+                if args.suite == "opening":
+                    selectors = ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"]
+                command = common + ["test-without-building", "-resultBundlePath", str(folder / "tests.xcresult")] \
+                    + ["-only-testing:StructuraTests/" + name for name in selectors]
+                code, report = managed_step(folder, "tests", command, environment)
+                write_json(folder / "process.json", {"id": invocation, "report": str(report.relative_to(root))})
+                if code:
+                    raise subprocess.CalledProcessError(code, command)
+                process_reports(root, folder, mode, metadata)
+        metadata["status"] = "complete"
+    except subprocess.CalledProcessError as error:
+        exit_code = 130 if error.returncode == 130 else 1
+        metadata.update(status="interrupted" if exit_code == 130 else "failed", reason=str(error))
+    except KeyboardInterrupt:
+        exit_code = 130
+        metadata.update(status="interrupted", reason="Measurement collection interrupted")
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        exit_code = 2
+        metadata.update(status="inconclusive", reason=str(error))
+    finally:
+        metadata["sources_unchanged"] = snapshot["sha256"] == source_snapshot(PROJECT)["sha256"]
+        if not metadata["sources_unchanged"] and metadata["status"] == "complete":
+            exit_code = 2
+            metadata.update(status="changed", reason="Sources changed during the measurement collection")
+        write_json(root / "build.json", metadata)
+    if metadata["status"] != "complete":
+        write_result(root, "comparison.json", {"format": 2, "status": "inconclusive", "comparison": "collection",
+            "reason": metadata.get("reason", "Collection did not complete")})
+        return exit_code
     overhead = compare(root, root, overhead=True)
     write_result(root, "overhead.json", overhead)
     results = [overhead]

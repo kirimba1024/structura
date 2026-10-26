@@ -25,9 +25,17 @@ import simd
         let residentBefore: UInt64?
         let residentAfter: UInt64?
         let footprintAfter: UInt64?
+        let thermalBefore: Int
+        let thermalAfter: Int
     }
     struct Report: Encodable {
-        let format = 1
+        let format = 2
+        let status: String
+        let reason: String?
+        let runID: String?
+        let invocationID: String?
+        let sourceSHA256: String?
+        let processID: Int32
         let scenario: String
         let fixtureDigest: String
         let units: Int
@@ -35,7 +43,7 @@ import simd
         let cache: String
         let absoluteMilliseconds: Double
         let environment: [String:String]
-        let work: [String:Int]
+        let work: [String:Int]?
         let samples: [Sample]
     }
     private let test: XCTestCase
@@ -53,14 +61,17 @@ import simd
         #endif
     }
 
-    init(test: XCTestCase) throws {
-        self.test = test
+    convenience init(test: XCTestCase) throws {
         try Self.requireReleaseProfile()
         let environment = ProcessInfo.processInfo.environment
-        directory = URL(fileURLWithPath: environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-performance")
-        mode = DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal
-        repetitions = min(100,max(1,Int(environment["STRUCTURA_PERFORMANCE_REPETITIONS"] ?? "3") ?? 3))
-        extended = environment["STRUCTURA_PERFORMANCE_EXTENDED"] == "1"
+        try self.init(test: test,directory: URL(fileURLWithPath: environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-performance"),
+            mode: DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal,
+            repetitions: min(100,max(1,Int(environment["STRUCTURA_PERFORMANCE_REPETITIONS"] ?? "3") ?? 3)),
+            extended: environment["STRUCTURA_PERFORMANCE_EXTENDED"] == "1")
+    }
+
+    init(test: XCTestCase,directory: URL,mode: DiagnosticMode,repetitions: Int,extended: Bool = false) throws {
+        self.test = test; self.directory = directory; self.mode = mode; self.repetitions = repetitions; self.extended = extended
         WorkScheduler.shared.configure(mode,profile: DiagnosticLogging.profile)
         try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
     }
@@ -69,31 +80,49 @@ import simd
                         prepare: () async throws -> Void = {},operation: () async throws -> Value,
                         verify: (Value) async throws -> Void,cleanup: () async throws -> Void = {},counters: () async throws -> [String:Int] = { [:] }) async throws {
         let failures = test.testRun?.failureCount ?? 0
-        try await prepare()
-        let warm = try await operation()
-        try await verify(warm); try await cleanup()
-        guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
         var samples: [Sample] = []
-        for _ in 0..<repetitions {
+        do {
             try await prepare()
-            let memory = ProcessMemory.read(),cpu = Self.cpuTime(),started = ProcessInfo.processInfo.systemUptime
-            let value = try await operation()
-            let elapsed = (ProcessInfo.processInfo.systemUptime-started)*1000,cpuElapsed = Self.cpuTime()-cpu
-            let after = ProcessMemory.read()
-            try await verify(value)
-            try await cleanup()
-            XCTAssertLessThanOrEqual(elapsed,budget,"\(name): exceeded the budget for \(units) units")
-            samples.append(Sample(milliseconds: elapsed,cpuMilliseconds: cpuElapsed,residentBefore: memory?.residentBytes,
-                residentAfter: after?.residentBytes,footprintAfter: after?.footprintBytes))
+            let warm = try await operation()
+            try await verify(warm); try await cleanup()
+            guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
+            for _ in 0..<repetitions {
+                try await prepare()
+                let thermal = ProcessInfo.processInfo.thermalState.rawValue
+                let memory = ProcessMemory.read(),cpu = Self.cpuTime(),started = ProcessInfo.processInfo.systemUptime
+                let value = try await operation()
+                let elapsed = (ProcessInfo.processInfo.systemUptime-started)*1000,cpuElapsed = Self.cpuTime()-cpu
+                let after = ProcessMemory.read(),thermalAfter = ProcessInfo.processInfo.thermalState.rawValue
+                try await verify(value)
+                try await cleanup()
+                guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
+                guard elapsed <= budget else { throw WorldError.invalid("\(name): exceeded \(budget) ms budget for \(units) units (\(elapsed) ms)") }
+                samples.append(Sample(milliseconds: elapsed,cpuMilliseconds: cpuElapsed,residentBefore: memory?.residentBytes,
+                    residentAfter: after?.residentBytes,footprintAfter: after?.footprintBytes,thermalBefore: thermal,thermalAfter: thermalAfter))
+            }
+            let work = try await counters()
+            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,status: "complete",reason: nil,work: work,samples: samples)
+        } catch {
+            try write(name,fixture: fixture,units: units,cache: cache,budget: budget,viewport: viewport,status: "failed",reason: error.localizedDescription,work: nil,samples: samples)
+            throw error
         }
-        guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result or budget failed verification") }
-        let info = ProcessInfo.processInfo
-        let environment = ["os":info.operatingSystemVersionString,"machine":Self.systemString("hw.model"),
-            "cpu":Self.systemString("machdep.cpu.brand_string"),"gpu":MTLCreateSystemDefaultDevice()?.name ?? "unavailable",
+    }
+
+    private func write(_ name: String,fixture: Data,units: Int,cache: String,budget: Double,viewport: String,status: String,reason: String?,work: [String:Int]?,samples: [Sample]) throws {
+        let info = ProcessInfo.processInfo,device = MTLCreateSystemDefaultDevice()
+        var environment = ["os":info.operatingSystemVersionString,"machine":Self.systemString("hw.model"),
+            "cpu":Self.systemString("machdep.cpu.brand_string"),"gpu":device?.name ?? "unavailable",
             "processors":String(info.processorCount),"configuration":"Release","viewport":viewport,
-            "page_cache":"uncontrolled","thermal_state":String(info.thermalState.rawValue)]
-        let report = Report(scenario: name,fixtureDigest: SHA256.hash(data: fixture).map { String(format: "%02x",$0) }.joined(),
-            units: units,mode: mode.rawValue,cache: cache,absoluteMilliseconds: budget,environment: environment,work: try await counters(),samples: samples)
+            "page_cache":"uncontrolled","thermal_state":String(info.thermalState.rawValue),
+            "metal_capture_active":String(MTLCaptureManager.shared().isCapturing),"gpu_device_type":device.map { String(describing: type(of: $0)) } ?? "unavailable"]
+        #if DEBUG
+        environment["configuration"] = "Debug"
+        #endif
+        for key in ["MTL_DEBUG_LAYER","MTL_SHADER_VALIDATION","MTL_CAPTURE_ENABLED"] { environment[key] = info.environment[key] ?? "unset" }
+        let report = Report(status: status,reason: reason,runID: info.environment["STRUCTURA_PERFORMANCE_RUN_ID"],
+            invocationID: info.environment["STRUCTURA_PERFORMANCE_INVOCATION_ID"],sourceSHA256: info.environment["STRUCTURA_PERFORMANCE_SOURCE_SHA256"],
+            processID: info.processIdentifier,scenario: name,fixtureDigest: SHA256.hash(data: fixture).map { String(format: "%02x",$0) }.joined(),
+            units: units,mode: mode.rawValue,cache: cache,absoluteMilliseconds: budget,environment: environment,work: work,samples: samples)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
         try encoder.encode(report).write(to: directory.appendingPathComponent(name+".json"),options: .atomic)
     }

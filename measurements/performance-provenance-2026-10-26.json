@@ -1,0 +1,265 @@
+{
+  "purpose": "Verify collection provenance and save a first headless Open route; one pair is descriptive",
+  "comparison_status": "inconclusive",
+  "pairs_per_mode": 1,
+  "source_sha256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+  "samples": {
+    "off": [
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "fresh-session-os-cache-uncontrolled",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "7d397a410b4743abb95d848afeb6eafe",
+        "mode": "off",
+        "processID": 93154,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 706.4819999999999,
+            "footprintAfter": 182010840,
+            "milliseconds": 703.7332917097956,
+            "residentAfter": 246431744,
+            "residentBefore": 168132608,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-first",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      },
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "fresh-session-os-cache-uncontrolled",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "7d397a410b4743abb95d848afeb6eafe",
+        "mode": "off",
+        "processID": 93154,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 745.067,
+            "footprintAfter": 296797288,
+            "milliseconds": 714.2703332938254,
+            "residentAfter": 384352256,
+            "residentBefore": 269877248,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-reopen",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      },
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "prepared-session-same-resources",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "7d397a410b4743abb95d848afeb6eafe",
+        "mode": "off",
+        "processID": 93154,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 33.95399999999972,
+            "footprintAfter": 255853672,
+            "milliseconds": 6.529124919325113,
+            "residentAfter": 386793472,
+            "residentBefore": 380321792,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-warm",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      }
+    ],
+    "normal": [
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "fresh-session-os-cache-uncontrolled",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "bec2c1ec957c4c108d70e0b5106a6270",
+        "mode": "normal",
+        "processID": 93183,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 706.1960000000001,
+            "footprintAfter": 182993904,
+            "milliseconds": 698.2147917151451,
+            "residentAfter": 247463936,
+            "residentBefore": 168493056,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-first",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      },
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "fresh-session-os-cache-uncontrolled",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "bec2c1ec957c4c108d70e0b5106a6270",
+        "mode": "normal",
+        "processID": 93183,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 743.2690000000002,
+            "footprintAfter": 293340264,
+            "milliseconds": 708.5643748287112,
+            "residentAfter": 379584512,
+            "residentBefore": 270647296,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-reopen",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      },
+      {
+        "absoluteMilliseconds": 15000,
+        "cache": "prepared-session-same-resources",
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "256x160 offscreen"
+        },
+        "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+        "format": 2,
+        "invocationID": "bec2c1ec957c4c108d70e0b5106a6270",
+        "mode": "normal",
+        "processID": 93183,
+        "runID": "fcf8b1551202459a9300d2095dc425ba",
+        "samples": [
+          {
+            "cpuMilliseconds": 34.48999999999978,
+            "footprintAfter": 252101736,
+            "milliseconds": 6.611416582018137,
+            "residentAfter": 384630784,
+            "residentBefore": 382517248,
+            "thermalAfter": 0,
+            "thermalBefore": 0
+          }
+        ],
+        "scenario": "open-warm",
+        "sourceSHA256": "7d8ea52d961575d40125fbf8fdb49620254dede076c98d7a291ec3195628d7c0",
+        "status": "complete",
+        "units": 4096,
+        "work": {}
+      }
+    ]
+  },
+  "raw_archive": "performance-provenance-2026-10-26-raw.zip"
+}
