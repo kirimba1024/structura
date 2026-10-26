@@ -1,0 +1,509 @@
+{
+  "format": 1,
+  "captured_at_utc": "2026-10-26T12:11:14.213418+00:00",
+  "head": "2bc2d29a0527680b21789f3ef429156b8ad8fad4",
+  "worktree": "Existing staged, unstaged and untracked work was present. This manifest covers selected files, not an accepted application build.",
+  "source_manifest_sha256": "19798c60ae19ca3f80a80b85dd8844d73b2a7e910f3f313b137d0892abca18d7",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "2f91980baa679f52894f7352c668f71c4a860032ed3af94817103d2156829959"
+    },
+    {
+      "path": "Modules/Engine/Assets/AGENTS.md",
+      "sha256": "9455f426d014922e4f375d4cd2f91db7cc2fd71d10e7dfded8ab8638396f890d"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/AGENTS.md",
+      "sha256": "0e588e0b62b7ff458798c7e4afde209aee09c5a1782f3c9a6cfa432e167485c1"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/InputQueue.swift",
+      "sha256": "2a5ce48a1a632e6d153dd4c6dd384389747d81c3a7e174ba47fb0442c82f180c"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/LatestTask.swift",
+      "sha256": "498a918e59709a72da52722aa149953f14c0dc03408fe2087b97266805d94810"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/OperationTicket.swift",
+      "sha256": "42d2b3fde4bc0c5fb100d1496eec787381472784c7076928afb9def06cea5861"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/RequestTiming.swift",
+      "sha256": "1dfae93b371ff9a9bf76665ee1c2211e81483c2658bc7b64e1eb2ce1f02b00d5"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/WorkPool.swift",
+      "sha256": "e625d47600efc7f5b76f7c5d9c0b0e11a96052272fb18b791c7953a0ec83f2b4"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Sources/WorkScheduler.swift",
+      "sha256": "85f7d168ac0ca99829ca6fd9fbcb8988abe33da1d2d02694bb1649c282cb5559"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Tests/InputQueueTests.swift",
+      "sha256": "c4665e2bb502b6e9cc5b0a6b9913029ed437c77d5e991b2c2596367c0f77dbaf"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift",
+      "sha256": "f9761ebf86f331e609610a14f3dd50f354d7ee15f72be5b9c3452340d765cf31"
+    },
+    {
+      "path": "Modules/Engine/Concurrency/Tests/WorkSchedulerTests.swift",
+      "sha256": "0addbe7148953463b26395e60f39cc6c3a930371978acfcb8e6d79e31a889dee"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/AGENTS.md",
+      "sha256": "7d5fb4ab7f20c9fcb79984f2544c4705bc649cd4030b125beb717eec31c55b29"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Sources/MainThreadHeartbeat.swift",
+      "sha256": "2a3800a387fb9d4ae4f1f06ee6505058dd1765cbbbeed7bd05a7b46c62b63614"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Sources/ProcessMemory.swift",
+      "sha256": "5d191649e3eac415f2e94f1810bba53fb039c77f07a70218dd58a1ca1c37e7a9"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/FrameMetricsTests.swift",
+      "sha256": "397df307ffec0c71ad5a52bd4007910543ab638f40d3260ab640141cdf28e94a"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/MainThreadHeartbeatTests.swift",
+      "sha256": "4c9db983c065841614faaad69e509247d6f228791d95dddf028c036969a52642"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/RuntimeMetricsTests.swift",
+      "sha256": "a97f7832cca5c013dbeeaebba682ab6b344279e2b6e6479d7731d2d4559f32b9"
+    },
+    {
+      "path": "Modules/Engine/MapsCore/Sources/IsometricImageLayout.swift",
+      "sha256": "1e31b6cd1aadb06aee5af6ffdb9535d997391e9d2a726be6e372185c8b262b5f"
+    },
+    {
+      "path": "Modules/Engine/MapsCore/Sources/MapTextureUpdate.swift",
+      "sha256": "229328a271cad335f70fb22205c4fe1fe150f3b0c9fb1b15e3eecdae758a52c2"
+    },
+    {
+      "path": "Modules/Engine/Meshing/AGENTS.md",
+      "sha256": "43c734702a8875cf5faf82f535ab134bbc597216451deba9c2359f5c1a215db9"
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/QuadMerge.swift",
+      "sha256": "097f02d4c8fceca546892af44ff1ec098c9bdb16a152fd653f4943cd1788b160"
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/SectionHalo.swift",
+      "sha256": "f362e99bfc309fbd50f80f0593891eba6305b20b66d602c074b6b33908f3082d"
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/TerrainLighting.swift",
+      "sha256": "50d8ada653e705b9a274192228d6c3c3d267faa622e64db0d7715d35d1d63ea7"
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+      "sha256": "6ee456ad9cb524182f659962a1703b546db83499b0e86a4a4f38d89232a71bdb"
+    },
+    {
+      "path": "Modules/Engine/RenderStyle/AGENTS.md",
+      "sha256": "73c734698bde7df4060bf0064247b34f7be855b8b8f16cc37c804e7b17bb9775"
+    },
+    {
+      "path": "Modules/Engine/RenderStyle/include/RenderStyle.h",
+      "sha256": "b3579420acf7c2d9127bbfebfc873c4f976005270804df9212ac1cc0da25a911"
+    },
+    {
+      "path": "Modules/Engine/Rendering/AGENTS.md",
+      "sha256": "36577bceeeba0cef88b039b19d5acbc9053567a27819d07bf5c606b45bfc89fe"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/CameraSnapshot.swift",
+      "sha256": "f4da5ac54841697338003197c02683f592519d5333321416469c0b716727f208"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+      "sha256": "221f72a6d9620a85da30b330cd86136d9c997a6a09a2f46dd3efffab8fcfe486"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/RenderMaterials.swift",
+      "sha256": "d2d37fc72dc784a91d8a5f05ab6a1e4ad825c200af14840969b74f303af38130"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/RenderingResources.swift",
+      "sha256": "1b19c13d40f7907852601733923209158cfe0c27cd93dc74bd331126c66e715d"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/Terrain.metal",
+      "sha256": "3634c39c54df8a64ab05c6e619079fed0f9f4823ff777bb1087519a1389c4b3a"
+    },
+    {
+      "path": "Modules/Engine/Rendering/Sources/TerrainDrawOrder.swift",
+      "sha256": "38450b288b3b3fb8eda2d32929bfdb30e7a2dce1fcf6a3c52da85d0e3960850a"
+    },
+    {
+      "path": "Modules/Engine/Streaming/AGENTS.md",
+      "sha256": "a00f8275e6410ae8c9b5376effc29b227d75f0c7dd70ee8b0097d9ae454f1ab1"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Cache/TerrainCache.swift",
+      "sha256": "024a982d7b9f31c01823dc4547ed8f65023080667b4bdb13ab3589e6f5d3bf2e"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift",
+      "sha256": "72eb0fa83a5c3d0e6e65ab6101e024e274787b780c2a76733b1d55aaf1b441b5"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift",
+      "sha256": "2657c02d5dcf7ce52769e93c45de32e0a2463c3cb4557566c80201d2b2c962bf"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift",
+      "sha256": "8402d40e52b214b0197af6778e3ef2706f87bc2f9722b1220b83e5650100e649"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift",
+      "sha256": "6de82042037b9139bde848e56567c38d3b24d6f28540bb0e69e3bd77c97d3397"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift",
+      "sha256": "cef19c60ca336bb6aec0a67bab492ba30855075dcb937836a5a843ec0a4db65e"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Tests/DocumentLightingCacheTests.swift",
+      "sha256": "3941a5cf2333c44fbf4bdcf8949486b741c56b75bae606d48f6dca561dfc5381"
+    },
+    {
+      "path": "Modules/Engine/Streaming/Tests/TerrainCacheAccountingTests.swift",
+      "sha256": "49e5230b9eb773dec5b7428b72eb667cf9faaf1697cd3c3770b72d3bf3593472"
+    },
+    {
+      "path": "Modules/Engine/WorldModel/AGENTS.md",
+      "sha256": "83334d3ed7fc2b6bc57d1b2d5924f0276064c7acd51397d0857c48a4be5dbf4d"
+    },
+    {
+      "path": "Modules/Engine/WorldModel/Sources/SectionIndices.swift",
+      "sha256": "ddf9d3bed8027b00cb01905c5ef75fdb212a3cc19f2be10dc166c6e7fc9db82c"
+    },
+    {
+      "path": "Modules/Features/Inspection/Sources/ObjectSearchSession.swift",
+      "sha256": "4ddf6a28d6582f191f55c11232f952381d582c9f9d5ed5e9f3b431db8f6cfea5"
+    },
+    {
+      "path": "Modules/Features/Maps/AGENTS.md",
+      "sha256": "03b6cfba18ff2ccc529c1037993a13542e8e483f7fae9fe7e69570a93cf2fec2"
+    },
+    {
+      "path": "Modules/Features/Maps/Composition/MapIsometricCanvas.swift",
+      "sha256": "909c2760c58c0f0d5fda59a27c47bf6a1572cdefe93d9c01c8c9ede0e85961dd"
+    },
+    {
+      "path": "Modules/Features/Maps/Sources/MapTextureUpload.swift",
+      "sha256": "d9190f41ea45c7a6f15cab728571e53e661b3d0d0187deed8e8646b8b233a818"
+    },
+    {
+      "path": "Modules/Package.swift",
+      "sha256": "fa39e2c0be7bc9af8e009396627620028867a0b222386807e5a97af80995aecb"
+    },
+    {
+      "path": "Modules/Shell/AGENTS.md",
+      "sha256": "1f2a3cd1bdc0c65d8791011e3f8a864b10a923c3c013cf887d5ebdb38a36cd16"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+      "sha256": "422f0d9b482d1f16dcee7ab6ebdb8f6e454b8b76a487c1d26b078a5312e20e73"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/DocumentWorkspace.swift",
+      "sha256": "53dc6c5a6376d9767a1ff7a18abbb0619d8fb5f1b011686548c0fb8ff5667aee"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/FlightCamera.swift",
+      "sha256": "5ade52365af0a01413637908696a700998b9a6366ea17e59d10fd541ac33ba69"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/MetalViewport.swift",
+      "sha256": "b02248e1a555144e531fa24ec1fe54797f70318c0731a4102930ce782111a74d"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/PerformanceDiagnostics.swift",
+      "sha256": "ba5ded023eed4ac446a02812e6fc9d86146af2352e2f0281e9a3b972cc8d3ac1"
+    },
+    {
+      "path": "Modules/Shell/Sources/App/PerformanceMonitor.swift",
+      "sha256": "aedfa6f14ad04f2dca3452f8f2afb5c1e47abe5fdaa5b1935fbbec7631ecfc89"
+    },
+    {
+      "path": "Modules/Shell/Tests/AcceptedPreviewHandoffTests.swift",
+      "sha256": "935ca29b12876b3ed8980df148810c22712dad98abdec03454593dbe39412ee8"
+    },
+    {
+      "path": "Modules/Shell/Tests/CameraInteractionTests.swift",
+      "sha256": "81fd238f29a8ed3cff2a7ef24345e38bc49407ab6b8075f89fe8e4ea2947f011"
+    },
+    {
+      "path": "Modules/Shell/Tests/CatalogPreviewTests.swift",
+      "sha256": "cb6dafaddace70c6c37478c64ba2a9d4819b14a8fd58e43e7a65b4c8ddb46e78"
+    },
+    {
+      "path": "Modules/Shell/Tests/GeometryPreparationTests.swift",
+      "sha256": "f8fea22270e8d1f807b1239f44f760bac9314e08d1de764be25f8b1919cb6730"
+    },
+    {
+      "path": "Modules/Shell/Tests/HoverCadenceTests.swift",
+      "sha256": "1d162dd3a60a41c97e3b3547f773369fe850c39c5845a9d927927e128fd90ea3"
+    },
+    {
+      "path": "Modules/Shell/Tests/IsolationBoundaryTests.swift",
+      "sha256": "279985b2802f78387b2073b6447b7d9cf223da0bd0580a2e4cd35711a47f6818"
+    },
+    {
+      "path": "Modules/Shell/Tests/IsometricImageCacheTests.swift",
+      "sha256": "842af3addbe3afb5aa8364815e6852c2997c51b635bbaa0e768be11dd616b518"
+    },
+    {
+      "path": "Modules/Shell/Tests/LightingRegressionTests.swift",
+      "sha256": "554765d630937a2bfa0df9f0e06b67177eccc1101c03d7649b7a42b7e2fd88c9"
+    },
+    {
+      "path": "Modules/Shell/Tests/MapPlaneRegressionTests.swift",
+      "sha256": "192a4508d80969f799e23998ccb99b519164d8d1c7c6555f08cbd423db95b47f"
+    },
+    {
+      "path": "Modules/Shell/Tests/MapRasterCacheTests.swift",
+      "sha256": "83e2a681571f9b921c4cf87b49614cfbf3114e6cf750c1036397c2af20b78272"
+    },
+    {
+      "path": "Modules/Shell/Tests/MapTextureUpdateTests.swift",
+      "sha256": "09c976285e7b75bd96c3446de648a385439c2d4574bf0362778554d6bf9061b5"
+    },
+    {
+      "path": "Modules/Shell/Tests/OperationLifecycleTests.swift",
+      "sha256": "0f9bf3019a7d233781f3c6c6c09893131402b7a1b193bff91d79a6e3f4ec974b"
+    },
+    {
+      "path": "Modules/Shell/Tests/PreparedEditWorkflowTests.swift",
+      "sha256": "5cba475a8dda69f49e0968463de370ab6468e3ec9d22bfe653bed2f40219070c"
+    },
+    {
+      "path": "Modules/Shell/Tests/RenderMaterialReuseTests.swift",
+      "sha256": "d3ed1acb2a8661956daab071f0cb118ea9f98c7eb44d6a7495cb34b3a33bbded"
+    },
+    {
+      "path": "Modules/Shell/Tests/RenderingTests.swift",
+      "sha256": "a25b2afbe396063ad4eec00b842a3d9f27bb408f306213430e210fa7b957f5da"
+    },
+    {
+      "path": "Modules/Shell/Tests/ResourceSearchTests.swift",
+      "sha256": "3dc4ace90c794dbe2090a1198af9d3c270ca22d483b0014e901d4ee42c8d0f23"
+    },
+    {
+      "path": "Modules/Shell/Tests/StreamingTests.swift",
+      "sha256": "d7effd5e3ff6736a352e08397b6ad4c3a1f48f183fce3872abb6d86c8389ed2d"
+    },
+    {
+      "path": "Modules/Shell/Tests/TerrainEditResponsivenessTests.swift",
+      "sha256": "282147fa70cf7e4b3084c540f9413225777bb5f7e855211995645c47ea7be195"
+    },
+    {
+      "path": "Modules/Shell/Tests/WorldEditGeometryTests.swift",
+      "sha256": "27583983d377b3d644ed14cc8a42194f04dabb69185f8781839b355900763487"
+    },
+    {
+      "path": "Modules/UI/DataUI/Sources/CatalogPreview.swift",
+      "sha256": "565a3a33acad635bad1ded943fe69d576e69403ef36bec0dda891dffdd80ebfc"
+    },
+    {
+      "path": "Modules/UI/DataUI/Sources/ResourceBrowser.swift",
+      "sha256": "61bca2b1d0a662b6beaa4d33babaf97cfa694267999b8c5a18619f017f7bedeb"
+    },
+    {
+      "path": "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift",
+      "sha256": "1af6f4806805f39ac2d8693f4c50cc65a2223dc39e9293523a7cb15e32fde750"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "1164e2d8ed12fe404fbed76c6147bc53752f3609992495a084485b6fd391306a"
+    },
+    {
+      "path": "docs/decisions/0019-optimization-complexity.md",
+      "sha256": "27b2050a6229562e4e6d133df0f01b1c06501649614a26dad7ea227884ca01c4"
+    },
+    {
+      "path": "docs/decisions/0088-local-package-provenance.md",
+      "sha256": "cca341b45ea7bd33e5b713f1d4c577c63552bfcfafea81a34e18fbd9ae627cb5"
+    },
+    {
+      "path": "docs/decisions/0188-release-metal-and-local-preview.md",
+      "sha256": "372c861033250ce7157e9963e0d5941198141968e4486b2a37dcf979e8f62a34"
+    },
+    {
+      "path": "docs/decisions/0190-terrain-feature-pipelines.md",
+      "sha256": "a36482eeeb239d0da7a1df685cbec918fd148259adbead3478f3cf70f995b6b7"
+    },
+    {
+      "path": "docs/decisions/0196-metal-correctness-and-frame-diagnostics.md",
+      "sha256": "f5bb1903211c55e53ef0b77cd4109b3c0a1b83d485555f31a45baebc6553e368"
+    },
+    {
+      "path": "docs/decisions/0198-isometric-image-navigation.md",
+      "sha256": "0ea86dbd1cd5bfd1a1d07e99a9a73737d2d122e34f94a48a5149319611abf363"
+    },
+    {
+      "path": "docs/decisions/0204-prepared-stamp-acceptance.md",
+      "sha256": "adb4f9764475878db8769d6333b3390d846521af042620ed9f3403192fbbdf32"
+    },
+    {
+      "path": "docs/decisions/0205-off-frame-geometry-preparation.md",
+      "sha256": "ae2f2614eacdd0c1d642f4d5bf2760399f77d083ca456f273ee04542185b95c5"
+    },
+    {
+      "path": "docs/decisions/0209-shared-gpu-materials.md",
+      "sha256": "563a42ab464d5afeeb3e998b93da000990fcff8b55f53fb292a6e2882a8dee71"
+    },
+    {
+      "path": "docs/decisions/0211-exact-frame-timeline.md",
+      "sha256": "d414f192757d0a0a70dbce1e9d14ca165ff66c2f8dba7248dc9116679e3156f4"
+    },
+    {
+      "path": "docs/decisions/README.md",
+      "sha256": "83a0936b81f69fbe371aa5738e8d6bda4e953979713c1da00d3d4b396382ec40"
+    },
+    {
+      "path": "docs/dev/contracts.md",
+      "sha256": "3f41b1f248047164e36c5997b202a592d688451da508927d33dd40e64c6dbb94"
+    },
+    {
+      "path": "docs/dev/verification.md",
+      "sha256": "677d8744e4c49750929178df2f64de96c5e33d1a3c5239ddda765919f07916f1"
+    },
+    {
+      "path": "docs/guide/launch.md",
+      "sha256": "48af071b9a6a784a699ea71f4f12e3f9b73b6bde5fbfe734fdc4d3b37065a20c"
+    },
+    {
+      "path": "docs/plan.md",
+      "sha256": "842683f3e491e2c950b1df03710c550dc29037df19e222be07bbf0c2622c2108"
+    },
+    {
+      "path": "docs/product/README.md",
+      "sha256": "f636649e3dc459bb9a2c5e5e8494322419cda1ca5fdbf4b26dc88e1434aa63dd"
+    },
+    {
+      "path": "docs/product/open-and-fly.md",
+      "sha256": "a485eced36f69b1e27111641e522f1f6cb1b53da431a9f8c3d579c83ba42c106"
+    },
+    {
+      "path": "docs/product/scenarios/contracts-1.md",
+      "sha256": "2da533061e359c2acbd8d3d4992982358b1d1afcf044771e21b19fd4f65e38b0"
+    },
+    {
+      "path": "docs/product/scenarios.md",
+      "sha256": "bb529de5d6b75886c2c507f0c739c369dff6fe9d3d288f9904dce35e849d14d2"
+    },
+    {
+      "path": "docs/research/structura-culling-and-entity-records-2026-10-24.md",
+      "sha256": "7b67043dbe31688ee345393d8c146363c97062dbe275c487fbfe31e47a23af62"
+    },
+    {
+      "path": "docs/research/structura-frame-pacing-review-2026-10-25.md",
+      "sha256": "2dcf66d0ff5a1509e0365c7bda4d1c722c4e67cf1be26c3275914f25473a0947"
+    },
+    {
+      "path": "docs/ui.md",
+      "sha256": "ac5c63ee2ac826fc650c8f459fdf7338dac527504984f5a02d29b7dad981aac9"
+    },
+    {
+      "path": "measurements/README.md",
+      "sha256": "177a5be0b0ed03452774fe44eabef96024ec9cf1da617f9b7bc88384fe5a67c1"
+    },
+    {
+      "path": "measurements/frame-pacing-2026-10-25.json",
+      "sha256": "d6d8efa1ae1d5a57d16878ee7e27237c4201f73d065f5afaab6242537ad58429"
+    },
+    {
+      "path": "measurements/geometry-preparation-2026-10-25.json",
+      "sha256": "b92871d61640354457615ef831c403faeef086a50ec75ffdb6c5090bc9fbbfa0"
+    },
+    {
+      "path": "measurements/metal-preview-2026-10-23.json",
+      "sha256": "ac07b384416c7a224e73946e159df7cade46cc1c8db2d9cf91ab7720aef0413a"
+    },
+    {
+      "path": "measurements/shared-gpu-materials-2026-10-25.json",
+      "sha256": "07ab32c8f6920d16b21df18d39b3b7c15d0669231e325ab8de505ce6299b3322"
+    },
+    {
+      "path": "measurements/terrain-features-and-search-2026-10-24.json",
+      "sha256": "513dc505ec581cf53284fcf5dff1403d86f0c764f04455ac247c4490495c8156"
+    },
+    {
+      "path": "measurements/terrain-lighting-2026-10-25.json",
+      "sha256": "5820dc61f87bdc514dba2741f41fda2a2bd086ad4e04d7e81c9070208c3f8533"
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "7ef80edae8adc45f6727cd33ba91748bd90e5acb2ba905895b7d356743092d8f"
+    },
+    {
+      "path": "tools/performance.py",
+      "sha256": "7a20044f64ceb149f36bd3361197b65b598eedd8d684b813644b8fcf54c8c294"
+    }
+  ],
+  "external_sources_reviewed_on": "2026-10-26",
+  "external_sources": [
+    "https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/",
+    "https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/",
+    "https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-apple-gpus",
+    "https://developer.apple.com/documentation/metal/encoding-indirect-command-buffers-on-the-gpu",
+    "https://developer.apple.com/documentation/metal/resource-fundamentals",
+    "https://developer.apple.com/documentation/metal/using-the-metal-4-compilation-api",
+    "https://developer.apple.com/documentation/quartzcore/cametaldisplaylink",
+    "https://developer.apple.com/documentation/xcode/improving-app-responsiveness",
+    "https://developer.apple.com/documentation/xcode/scheduling-cpu-work-efficiently",
+    "https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/Drawables.html",
+    "https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/TripleBuffering.html",
+    "https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/UsingEfficientGraphics.html",
+    "https://developer.apple.com/videos/play/wwdc2020/10603/",
+    "https://developer.apple.com/videos/play/wwdc2020/10632/",
+    "https://developer.apple.com/videos/play/wwdc2025/306/",
+    "https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects",
+    "https://docs.swift.org/latest/documentation/diagnostics/nonisolated-nonsending-by-default/",
+    "https://github.com/CaffeineMC/sodium/blob/148151cf25c56f8b670986b348dcc589278c867e/common/src/main/java/net/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer.java",
+    "https://github.com/CaffeineMC/sodium/blob/148151cf25c56f8b670986b348dcc589278c867e/common/src/main/java/net/caffeinemc/mods/sodium/client/render/chunk/occlusion/OcclusionCuller.java",
+    "https://maplibre.org/geojson-vt/",
+    "https://react.dev/reference/react/useDeferredValue",
+    "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing",
+    "https://web.dev/articles/optimize-inp",
+    "https://web.dev/articles/optimize-long-tasks",
+    "https://web.dev/articles/rendering-performance",
+    "https://web.dev/articles/virtualize-long-lists-react-window"
+  ],
+  "sodium_revision": "148151cf25c56f8b670986b348dcc589278c867e",
+  "verification": {
+    "command": "python3 /private/tmp/structura-performance-docs-review.py",
+    "pid": 56568,
+    "log": "build/dev/research/performance-2026-10-26/documentation-review.log",
+    "scope": "Documentation diff, local link targets, referenced XCTest class names, source manifest. No build or performance run.",
+    "status": "passed",
+    "local_links_checked": 93,
+    "referenced_test_classes_checked": 27,
+    "source_files_hashed": 111,
+    "external_sources_count": 27,
+    "external_urls_checked": "Read with web search/open or GitHub connector; no network link checker or downloads.",
+    "errors": [],
+    "final_review": {
+      "pid": 56883,
+      "source_files_changed_since_snapshot": [
+        "docs/plan.md"
+      ],
+      "output_sha256": {
+        "docs/dev.md": "542302c226e11a3fba8bcf56a25d767e240be3c3aca05d70772597c76c2447de",
+        "docs/dev/performance.md": "0a86042aaf14d24d7ed0d0554d645922036ee1cf0519f7b410aa6a50ec958049",
+        "docs/research/2026-10-26-performance/README.md": "2f376708cd5e6804de1a6d8ee21665b38cd98454384e9c3dbcb1928c529c9cdf"
+      },
+      "scope": "Final editorial review and comparison with the selected source snapshot; no runtime performance claim."
+    }
+  }
+}
