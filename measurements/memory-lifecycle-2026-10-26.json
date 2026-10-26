@@ -1,0 +1,114 @@
+{
+  "purpose": "Sampled process-memory baseline on warmed temporary headless fixtures; no live R512 or native map texture presentation",
+  "interval_ms": 100,
+  "retained_growth_budget_bytes_for_future_candidate": 16777216,
+  "budget_scope": "Within the same 20-cycle route after warmup; does not change perf compare relative allowances",
+  "source_sha256": "9d54aa5d57b751aa6c201a090b2a752bb63593004af1c6ad7c7f5140561b97f1",
+  "scenarios": {
+    "isolation-map-return": {
+      "process_id": 98117,
+      "status": "complete",
+      "working_set": "One 16x16x16 stone section, one accepted glass edit, 14x14x14 isolation; Undo/Redo and source bytes checked",
+      "thermal_state_after": 0,
+      "sampling": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 289259520,
+          "physical_footprint_bytes": 328483872,
+          "rss_bytes": 289259520,
+          "virtual_bytes": 500875657216
+        },
+        "attempted_samples": 11,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 288620544,
+          "physical_footprint_bytes": 327844896,
+          "rss_bytes": 288587776,
+          "virtual_bytes": 500875689984
+        },
+        "elapsed_ms": 936.5822917316109,
+        "interval_ms": 100,
+        "max_gap_ms": 110.10095849633217,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 328483872,
+        "max_observed_rss_bytes": 289259520,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "retained_rss_change_bytes": 671744,
+      "retained_footprint_change_bytes": 638976,
+      "ready_ms_median": 11.934625101275742,
+      "ready_ms_first_five_median": 11.856375029310584,
+      "ready_ms_last_five_median": 11.923583457246423,
+      "device_allocated_bytes_range": [
+        41402368,
+        41402368
+      ],
+      "maximum_queued_jobs_after_ready": 0,
+      "maximum_running_jobs_after_ready": 0,
+      "cycles": 20,
+      "raw_folder": "lifecycle-final-world"
+    },
+    "open-a-b-cancel": {
+      "process_id": 98176,
+      "status": "complete",
+      "working_set": "Two 43x22x28 structures with chest and two entities; 40 successful opens and 20 immediate cancellations after warmup; prior editor/renderer release checked",
+      "thermal_state_after": 0,
+      "sampling": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 273596416,
+          "physical_footprint_bytes": 314295304,
+          "rss_bytes": 272564224,
+          "virtual_bytes": 500861370368
+        },
+        "attempted_samples": 135,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 265502720,
+          "physical_footprint_bytes": 306365448,
+          "rss_bytes": 264454144,
+          "virtual_bytes": 500861370368
+        },
+        "elapsed_ms": 14081.086208345369,
+        "interval_ms": 100,
+        "max_gap_ms": 110.05929159000516,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 314295304,
+        "max_observed_rss_bytes": 272564224,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "retained_rss_change_bytes": 8110080,
+      "retained_footprint_change_bytes": 7929856,
+      "ready_ms_median": 689.5293541019782,
+      "ready_ms_first_five_median": 692.2412498388439,
+      "ready_ms_last_five_median": 687.7391666639596,
+      "device_allocated_bytes_range": [
+        41500672,
+        41500672
+      ],
+      "maximum_queued_jobs_after_ready": 0,
+      "maximum_running_jobs_after_ready": 0,
+      "cycles": 20,
+      "raw_folder": "lifecycle-final-open"
+    }
+  },
+  "probe_cost": {
+    "fresh_processes": 5,
+    "cpu_ms_per_read_median": 0.0004016,
+    "budget_cpu_ms_per_read": 0.1
+  },
+  "scoped_cost": {
+    "fresh_processes": 5,
+    "observed_cpu_ms_median": 0.526,
+    "observed_cpu_ms_per_second_median": 1.0025220486506972,
+    "budget_added_cpu_ms_per_second": 5,
+    "comparison": "Descriptive idle observation cost, no relative latency acceptance"
+  },
+  "raw_archive": "memory-lifecycle-2026-10-26-raw.zip"
+}
