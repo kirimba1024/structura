@@ -53,6 +53,7 @@ import Observation
     package private(set) var message = ""
     private var loadedItem = ""
     private var loadedCount = 1
+    private var loadedOwner: InventoryOwner?
     private var receiving = false
     private var pendingUpdate: Update?
     private let work = LatestTask()
@@ -91,8 +92,8 @@ import Observation
         loadedItem = item; loadedCount = count
     }
 
-    package func reconcile(entries: [Int: NBT]) {
-        if !hasInputChanges { choose(selected,entries: entries) }
+    package func reconcile(entries: [Int: NBT],owner: InventoryOwner? = nil) {
+        if !hasChanges { loadedOwner = owner; choose(selected,entries: entries) }
     }
 
     package func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
@@ -102,7 +103,7 @@ import Observation
             message = "Choose an item for this slot. Your quantity is kept."
             return
         }
-        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount,equipment = equipment
+        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount,equipment = equipment,owner = loadedOwner
         let update = Update()
         pendingUpdate = update
         busy = true; message = ""
@@ -114,12 +115,14 @@ import Observation
             do {
                 let updated = try await worker.runCancellable { check in
                     let root = try SNBT.decode(source,check: check)
+                    try InventoryOwner.check(owner,root: root,path: path)
                     guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
                     try Self.checkInput(container,slot: slot,key: key,item: item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount,equipment: equipment)
                     let updated = try equipment ? EntityEquipmentEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion) : InventoryEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion,key: key)
                     try check()
                     let entries = try equipment ? EntityEquipmentEditing.items(updated,dataVersion: dataVersion) : InventoryEditing.items(updated,key: key)
-                    return (try SNBT.encode(path.replacing(in: root,with: updated)),Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+                    let replacement = try path.replacing(in: root,with: updated)
+                    return (try SNBT.encode(replacement),Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }),try InventoryOwner(root: replacement,path: path.components))
                 }
                 guard work.accepts(ticket) else { return }
                 guard current() == source else {
@@ -129,6 +132,7 @@ import Observation
                 guard current() == updated.0 else {
                     throw WorldError.invalid("This source is no longer active. Open its inventory and try again.")
                 }
+                loadedOwner = updated.2
                 if selected == slot {
                     let value = Self.value(updated.1[slot])
                     self.loadedItem = value.item; self.loadedCount = value.count
@@ -182,7 +186,7 @@ import Observation
             message = "Accept the new item ID or Quantity before copying this item."
             return
         }
-        let slot = selected,input = input,pending = hasInputChanges,loadedItem = loadedItem,loadedCount = loadedCount
+        let slot = selected,input = input,pending = hasInputChanges,loadedItem = loadedItem,loadedCount = loadedCount,owner = loadedOwner
         busy = true; message = "Preparing item copy…"
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
@@ -193,15 +197,17 @@ import Observation
                     let document = try SNBT.decode(source,check: check),containerPath = NBTPath(components: path)
                     guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
                     if pending {
+                        try InventoryOwner.check(owner,root: document,path: containerPath)
                         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
                         guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)),(0...maximum).contains(amount) else { throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.") }
                         try Self.checkInput(container,slot: slot,key: key,item: input.item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
                         container = try InventoryEditing.update(container,slot: slot,item: input.item,count: amount,dataVersion: dataVersion,key: key)
                     }
-                    let text = pending ? try SNBT.encode(containerPath.replacing(in: document,with: container)) : source
+                    let replacement = try containerPath.replacing(in: document,with: container)
+                    let text = pending ? try SNBT.encode(replacement) : source
                     let copied = try InventoryItemCopy.read(text,slot: slot,key: key,path: path,dataVersion: dataVersion,baseline: original,check: check)
                     let entries = try InventoryEditing.items(container,key: key)
-                    return (copied,text,Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+                    return (copied,text,Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }),try InventoryOwner(root: replacement,path: path))
                 }
                 guard work.accepts(ticket) else { return }
                 guard current() == source else {
@@ -215,6 +221,7 @@ import Observation
                 if pending {
                     updateSource?(copy.1)
                     guard current() == copy.1 else { message = "This source is no longer active. Open its inventory and try again."; return }
+                    loadedOwner = copy.3
                     choose(slot,entries: copy.2)
                 }
                 message = accept(copy.0) ? "Item copy opened in Individual. The source file is unchanged." : "This source is no longer active. Open its inventory and try again."

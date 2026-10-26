@@ -93,7 +93,7 @@ final class NBTEditingTests: XCTestCase {
         }
         let previous: NBT = .compound(["Items":.list(type: 10,[]),"nested":.compound(["values":.list(type: 4,[])])])
         let parsed = try SNBT.decode("{Items:[],nested:{values:[]}}")
-        XCTAssertEqual(parsed.preservingEmptyListTypes(from: previous),previous)
+        XCTAssertEqual(try parsed.preservingEmptyListTypes(from: previous),previous)
     }
 
     func testSNBTStructureSaveAndReopen() throws {

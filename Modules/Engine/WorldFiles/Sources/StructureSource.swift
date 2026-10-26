@@ -129,7 +129,8 @@ package struct StructureSource: Sendable {
         }
         var output: NBT
         if originalSponge {
-            let original = root["Schematic"] ?? root, fresh = generated["Schematic"] ?? generated
+            let original = root["Schematic"] ?? root
+            let fresh = try SpongeRecordWrite.preserving(generated["Schematic"] ?? generated,from: original,offset: bounds.lower.vector-(extent?.lower ?? bounds.lower).vector)
             var merged = merge(original,fresh)
             if case .compound(var fields) = merged,let blocks = original["Blocks"],let updated = fresh["Blocks"] {
                 fields["Blocks"] = merge(blocks,updated); merged = .compound(fields)

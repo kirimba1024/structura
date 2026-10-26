@@ -52,11 +52,22 @@ def process_alive(pid):
 
 def latest_run(root):
     runs = root / "build/dev/runs"
-    paths = sorted(runs.glob("*/run.json"))
+    paths = list(runs.glob("*/run.json"))
     if not paths:
         return {"status": "no_runs"}
-    value = json.loads(paths[-1].read_text())
+    managed = [path for path in paths if re.fullmatch(r"\d{8}T\d{6}\.\d{6}Z-[^/]+", path.parent.name)]
+    try:
+        path = max(managed, key=lambda path: path.parent.name) if managed else max(paths, key=lambda path: path.stat().st_mtime_ns)
+        value = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        return {"status": "unavailable", "reason": "The latest run report could not be read: " + str(error)}
+    statuses = {"running", "passed", "failed", "changed", "inconclusive", "interrupted", "cancelled"}
+    if not isinstance(value, dict) or not isinstance(value.get("status"), str) or value["status"] not in statuses:
+        return {"status": "unavailable", "directory": str(path.parent), "reason": "The latest run report has an unsupported format; completion is unverified."}
     if value["status"] == "running":
+        pid = value.get("pid")
+        if type(pid) is not int or not 0 < pid < 1 << 31:
+            return {"status": "unavailable", "directory": str(path.parent), "reason": "The running report has no valid process ID; completion is unverified."}
         alive = process_alive(value["pid"])
         if alive is False:
             value["status"] = "interrupted"

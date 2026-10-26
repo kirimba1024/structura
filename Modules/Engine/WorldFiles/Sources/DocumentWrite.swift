@@ -55,6 +55,7 @@ package final class DocumentWrite: PreparedDocumentSave {
     package func release() { lease.release() }
 
     package func install(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation {
+        if let plan { try backing.validateCreation(plan.created,check: {}) }
         try backing.checkSources(sources)
         for write in writes { try write.check() }
         let receipts = try backing.isWorld ? WorldSaveReceipts(world: backing.url,sources: sources,absentVersions: absentVersions) : nil

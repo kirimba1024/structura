@@ -111,7 +111,7 @@ package enum LitematicFormat {
         if regions.count == 1 || named != nil {
             let region = regions[0]
             if clipboard.size != region.size || offset != .zero {
-                guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(clipboard) else { throw WorldError.invalid("Invalid Litematic region") }
+                guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(clipboard,preserving: region.root) else { throw WorldError.invalid("Invalid Litematic region") }
                 for (key,item) in generated { value[key] = item }
                 for key in ["PendingBlockTicks","PendingFluidTicks"] {
                     if let ticks = value[key] {
@@ -140,7 +140,7 @@ package enum LitematicFormat {
             let delta = region.minimum &- origin &- offset
             var local = try extract(delta,region.size)
             local.entities = try EntityTree.translated(local.entities ?? [],by: SIMD3<Double>(region.minimum &- region.position),dataVersion: clipboard.dataVersion)
-            guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(local) else { throw WorldError.invalid("Invalid Litematic region") }
+            guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(local,preserving: region.root) else { throw WorldError.invalid("Invalid Litematic region") }
             for key in ["BlockStatePalette","BlockStates","TileEntities","Entities"] { value[key] = generated[key] }
             fields[region.name] = .compound(value)
         }
@@ -187,7 +187,7 @@ package enum LitematicFormat {
         return .compound(root)
     }
 
-    private static func regionRoot(_ value: BlockClipboard) throws -> NBT {
+    private static func regionRoot(_ value: BlockClipboard,preserving original: NBT? = nil) throws -> NBT {
         guard !value.indices.contains(BlockClipboard.omitted) else { throw WorldError.invalid("Litematic cannot preserve omitted cells exactly; export sparse selections as NBT") }
         var palette = [BlockState.air],lookup: [BlockState: Int] = [BlockState.air:0]
         let remap = value.palette.map { state -> Int in
@@ -201,7 +201,8 @@ package enum LitematicFormat {
             words[word] |= n << shift
             if shift+bits > 64 { words[word+1] |= n >> (64-shift) }
         }
-        return .compound(["Position":position(.zero),"Size":position(value.size),"BlockStatePalette":.list(type: 10,palette.map(\.nbt)),
+        let entries = try JavaPaletteWrite.preservingEntries(palette.map(\.nbt),original: original?["BlockStatePalette"]?.items ?? [])
+        return .compound(["Position":position(.zero),"Size":position(value.size),"BlockStatePalette":.list(type: 10,entries),
             "BlockStates":.longs(words),"TileEntities":.list(type: 10,value.objects.map(\.data)),"Entities":.list(type: 10,value.entities ?? [])])
     }
 

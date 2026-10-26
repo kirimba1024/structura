@@ -10,6 +10,7 @@ import XCTest
             let inputs = InventoryInputSession(),path: [NBTPath.Component] = [.key("Entities"),.index(0)]
             let editor = inputs.editor(key: "",path: path,dataVersion: version,equipment: true)
             var text = "{Entities:[{id:'minecraft:zombie',Custom:42L}]}"
+            editor.reconcile(entries: [:],owner: try InventoryOwner(root: SNBT.decode(text),path: path))
             editor.choose(0,entries: [:]); editor.item = "minecraft:diamond_sword"; editor.countText = "3"
             XCTAssertTrue(inputs.hasChanges)
             try await inputs.acceptAll(current: { text },accept: { text = $0 })

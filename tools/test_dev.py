@@ -218,6 +218,34 @@ class DevelopmentCommandsTests(unittest.TestCase):
                 self.assertEqual(dev_runs.run_steps(self.root, "blocked", lambda path: []), 1)
         self.assertFalse((folder / "runs").exists())
 
+    def test_status_ignores_foreign_run_directories_that_sort_after_managed_runs(self):
+        result, expected = self.run_step("pass")
+        self.assertEqual(result, 0)
+        foreign = self.root / "build/dev/runs/architecture-baseline-failures-20261026/run.json"
+        foreign.parent.mkdir()
+        dev_runs.write_json(foreign, {"command": ["xcodebuild"], "pid": 123})
+        actual = dev_runs.latest_run(self.root)
+        self.assertEqual(actual["directory"], expected["directory"])
+        self.assertEqual(actual["status"], "passed")
+
+    def test_status_does_not_report_a_previous_success_when_the_latest_report_is_invalid(self):
+        self.run_step("pass")
+        latest = self.root / "build/dev/runs/99991231T235959.999999Z-corrupt/run.json"
+        latest.parent.mkdir()
+        for data in ['{', '[]', '{}', '{"status": []}', '{"status":"unknown"}']:
+            with self.subTest(data=data):
+                latest.write_text(data)
+                self.assertEqual(dev_runs.latest_run(self.root)["status"], "unavailable")
+
+    def test_status_checks_a_running_process_id_before_using_it(self):
+        path = self.root / "build/dev/runs/fixture/run.json"
+        path.parent.mkdir(parents=True)
+        for pid in [None, True, "123", 0, -1, 1 << 63]:
+            with self.subTest(pid=pid), patch.object(dev_runs, "process_alive") as alive:
+                dev_runs.write_json(path, {"status": "running", "pid": pid})
+                self.assertEqual(dev_runs.latest_run(self.root)["status"], "unavailable")
+                alive.assert_not_called()
+
     def test_targeted_tests_include_existing_classes_and_keep_arguments_separate(self):
         selectors = dev.test_selectors(["maps"])
         self.assertIn("StructuraTests/MapSessionTests", selectors)

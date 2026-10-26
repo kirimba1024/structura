@@ -59,6 +59,11 @@ package protocol DocumentContext: Sendable {
     var structureVersion: Int? { get }
     func growthInfo() throws -> DocumentGrowthInfo
     func editingHeight() throws -> WorldHeight?
+    func validateCreation(_ columns: Set<ColumnAddress>,check: @Sendable () throws -> Void) throws
+}
+
+extension DocumentContext {
+    package func validateCreation(_ columns: Set<ColumnAddress>,check: @Sendable () throws -> Void) throws { try check() }
 }
 
 package protocol DocumentBacking: DocumentContext {

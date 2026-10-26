@@ -114,6 +114,12 @@ import Combine
             throw WorldError.invalid("Choose an editable player profile and wait for the current operation to finish")
         }
         let scope = lifetime
+        let requestedRevision = revision
+        let backup: NBT?
+        if case .restoreInventory(let file,_) = action {
+            backup = try await worker.runCancellable { check in try PlayerBackup.read(file,for: player,check: check) }
+            guard scope == lifetime,chosen == id,!busy,revision == requestedRevision,!Task.isCancelled else { throw CancellationError() }
+        } else { backup = nil }
         try await acceptInventoryInput(for: id)
         guard scope == lifetime, chosen == id, !busy, !hasPendingInput(for: id), let before = draftText(for: id) else { throw CancellationError() }
         let revision = revision
@@ -124,8 +130,9 @@ import Combine
             let updated: NBT
             switch action {
             case .move(let destination): updated = try PlayerSupport.move(root, to: destination)
-            case .restoreInventory(let file, let ender):
-                updated = try PlayerSupport.restoreInventory(root, from: PlayerBackup.read(file, for: player, check: check), enderChest: ender)
+            case .restoreInventory(_, let ender):
+                guard let backup else { throw WorldError.invalid("The inventory backup was not verified") }
+                updated = try PlayerSupport.restoreInventory(root, from: backup, enderChest: ender)
             }
             try check()
             return (root, updated, try SNBT.encode(updated))

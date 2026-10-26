@@ -9,6 +9,31 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PlayerSupportWorkflowTests: XCTestCase {
+    func testRejectedBackupKeepsUnacceptedInventoryInputAndProfileText() async throws {
+        let scenario = try PlayerSaveScenario(nested: true,rich: true); defer { scenario.remove() }
+        let players = PlayerSession(); players.world = scenario.world
+        await players.loadIfNeeded()
+        let selected = await players.choose(scenario.player.id)
+        XCTAssertTrue(selected)
+        let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory",path: [],dataVersion: 3955)
+        let entries = try InventoryEditing.items(scenario.player.player,key: "Inventory")
+        input.choose(3,entries: Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+        input.countText = "9"
+        let text = players.text
+        let folder = scenario.world.appendingPathComponent("backup")
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("level.dat")
+        guard case .compound(var data) = scenario.player.player else { return XCTFail("Player compound") }
+        data["UUID"] = .string("not-a-uuid")
+        let root = try NBTPath(components: [.key("Data"),.key("Player")]).replacing(in: scenario.player.root,with: .compound(data))
+        try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
+        do { _ = try await players.applySupport(.restoreInventory(file,enderChest: false),for: scenario.player.id); XCTFail("A malformed backup was accepted") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("UUID")) }
+        XCTAssertEqual(players.text,text)
+        XCTAssertEqual(input.countText,"9"); XCTAssertTrue(input.hasInputChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+    }
+
     func testMoveAndInventoryRecoveryUseDraftHistoryThenSaveOnlyTheSelectedProfile() async throws {
         let scenario = try PlayerSaveScenario(nested: false, rich: true)
         defer { scenario.remove() }

@@ -51,7 +51,12 @@ extension WorldDocument {
         defer { finishOperation(id); committing = false }
         try selection.validateEdit()
         guard bounds == nil,let context,context.isWorld else { throw WorldError.invalid("Create columns is available in Java worlds") }
-        let info = try await files.run { try context.growthInfo() }
+        let columns = Set(selection.columns)
+        let info = try await files.runCancellable { check in
+            let info = try context.growthInfo()
+            try context.validateCreation(columns,check: check)
+            return info
+        }
         guard selection.lower.y >= info.height.minimum,selection.upper.y < info.height.maximum else { throw WorldError.invalid("Selection is outside this dimension’s height range") }
         var created: [ColumnAddress: ChunkColumn] = [:],next = archive
         for address in selection.columns {

@@ -2,6 +2,28 @@ import WorldModel
 import Foundation
 
 package enum LZ4Chunk {
+    package static func encode(_ data: Data,limit: Int = 64 << 20) throws -> Data {
+        let blockSize = 1 << 16,headers = (data.count/blockSize+(data.count%blockSize == 0 ? 0 : 1)+1)*21
+        guard data.count <= limit,headers <= limit-data.count else { throw WorldError.invalid("LZ4 output exceeds the read limit") }
+        var output = Data()
+        output.reserveCapacity(data.count+headers)
+        func append(_ block: Data) {
+            output.append(contentsOf: "LZ4Block".utf8)
+            output.append(0x16)
+            for value in [UInt32(block.count),UInt32(block.count),block.isEmpty ? 0 : hash(block,seed: 0x9747b28c) & 0x0fffffff] {
+                var word = value.littleEndian
+                withUnsafeBytes(of: &word) { output.append(contentsOf: $0) }
+            }
+            output.append(block)
+        }
+        for start in stride(from: 0,to: data.count,by: blockSize) {
+            let lower = data.startIndex+start,upper = data.startIndex+min(data.count,start+blockSize)
+            append(Data(data[lower..<upper]))
+        }
+        append(Data())
+        return output
+    }
+
     package static func decode(_ data: Data,limit: Int = 64 << 20) throws -> Data {
         guard data.count <= limit else { throw WorldError.invalid("LZ4 input exceeds the read limit") }
         var input = BinaryInput(data),output = Data()

@@ -15,7 +15,7 @@ package struct InventoryItemCopy: Sendable {
         let entries = try InventoryEditing.items(container,key: key)
         guard let index = entries.firstIndex(where: { $0["Slot"]?.integer == slot }) else { throw WorldError.invalid("Choose an occupied slot to copy its item") }
         let original = baseline.flatMap { containerPath.value(in: $0) }?[key]?.items.first { $0["Slot"]?.integer == slot }
-        let stored = original.map { entries[index].preservingEmptyListTypes(from: $0) } ?? entries[index]
+        let stored = try original.map { try entries[index].preservingEmptyListTypes(from: $0) } ?? entries[index]
         guard case .compound(var stack) = stored,let identifier = stack["id"]?.text,
               let count = ItemStackSchema.countTag(in: stored)?.integer else { throw WorldError.invalid("This item stack uses an unsupported schema; use typed NBT") }
         stack["Slot"] = nil

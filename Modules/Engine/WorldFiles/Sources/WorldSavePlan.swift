@@ -13,6 +13,7 @@ package struct WorldSavePlan: Sendable {
     package let poiChanges: [ColumnAddress: Data]
     package let entityChanges: [ColumnAddress: Data]
     package let removed: Set<ColumnAddress>
+    package let created: Set<ColumnAddress>
     package let entityRemoved: Set<ColumnAddress>
     package let entityRegionOrder: [ColumnAddress]
     package let atomicEntities: Bool
@@ -30,6 +31,7 @@ package struct WorldSavePlan: Sendable {
 
     package init(world: URL,view: DocumentView,sources: [ColumnAddress: Data],progress: @Sendable (LoadingStep) -> Void = { _ in }) throws {
         self.sources = sources
+        created = Set(view.created.keys.filter { DocumentSource.vacantVersion(sources[$0] ?? Data()) != nil })
         removed = Set(view.originallyAbsent.keys).subtracting(view.created.keys)
         let reader = AnvilReader(world: world)
         var changes: [ColumnAddress: Data] = [:],poiChanges: [ColumnAddress: Data] = [:],entityChanges: [ColumnAddress: Data] = [:]

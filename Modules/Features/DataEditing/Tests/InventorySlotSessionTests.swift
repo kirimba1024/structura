@@ -342,6 +342,7 @@ import XCTest
         let child = try SNBT.decode(inventory())
         var text = try SNBT.encode(.compound(["Owners":.list(type: 10,[child,child]),"Unknown":.longs([9_007_199_254_740_993])]))
         let worker = WorkPool(name: "Nested slot test",count: 1),editor = InventorySlotSession(worker: worker)
+        editor.reconcile(entries: try entries(inventory()),owner: try InventoryOwner(root: SNBT.decode(text),path: [.key("Owners"),.index(1)]))
         editor.choose(0,entries: try entries(inventory()))
         editor.update(0,source: text,key: "Items",path: [.key("Owners"),.index(1)],dataVersion: 3700,acceptance: "Apply to accept.",current: { text },accept: { text = $0 })
         await editor.waitUntilIdle()

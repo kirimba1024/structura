@@ -195,7 +195,7 @@ import XCTest
         guard case .compound(var fields) = try SNBT.decode(session.players.text) else { return XCTFail("Player compound") }
         guard case .compound(var expected) = scenario.player.player else { return XCTFail("Original player compound") }
         expected["Pos"] = .list(type: 6,[.double(9.25),.double(70.5),.double(-9.75)])
-        XCTAssertEqual(NBT.compound(fields).preservingEmptyListTypes(from: scenario.player.player),.compound(expected))
+        XCTAssertEqual(try NBT.compound(fields).preservingEmptyListTypes(from: scenario.player.player),.compound(expected))
         fields["Pos"] = .list(type: 6,[.double(10.25),.double(70.5),.double(-9.75)])
         expected["Pos"] = fields["Pos"]
         session.players.text = try SNBT.encode(.compound(fields))

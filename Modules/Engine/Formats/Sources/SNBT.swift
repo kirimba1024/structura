@@ -215,7 +215,7 @@ package enum SNBT {
 }
 
 extension NBT {
-    package func preservingEmptyListTypes(from original: NBT) -> NBT {
-        NBTTypePreservation.restore(self,from: original)
+    package func preservingEmptyListTypes(from original: NBT) throws -> NBT {
+        try NBTTypePreservation.restore(self,from: original)
     }
 }

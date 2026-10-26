@@ -327,7 +327,7 @@ package struct InventoryGridPanel: View {
                     }
                     return (slot,path.components+[.key(key),.index(offset)])
                 })
-                return (entries,slots,images,root["LootTable"]?.text != nil,paths,root["equipment"] != nil)
+                return (entries,slots,images,root["LootTable"]?.text != nil,paths,root["equipment"] != nil,try InventoryOwner(root: document,path: path.components))
             }
             guard !Task.isCancelled,text == source else { return }
             entries = result.0; slots = result.1; loot = result.3; itemPaths = result.4
@@ -336,7 +336,7 @@ package struct InventoryGridPanel: View {
             if iconFingerprint != materials?.fingerprint || icons.count > 256 { icons = [:] }
             iconFingerprint = materials?.fingerprint
             for (name,value) in result.2 { icons[name] = PixelImage.rgba(Data(value.pixels),width: value.width,height: value.height) }
-            editor.reconcile(entries: entries)
+            editor.reconcile(entries: entries,owner: result.6)
         } catch is CancellationError {}
         catch { if !Task.isCancelled,text == source { problem = error.localizedDescription } }
     }

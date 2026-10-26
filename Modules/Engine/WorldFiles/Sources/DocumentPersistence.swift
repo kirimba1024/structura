@@ -41,6 +41,18 @@ package enum DocumentPersistence: DocumentBacking {
         return try AnvilReader(world: world).growthVersion().height
     }
 
+    package func validateCreation(_ columns: Set<ColumnAddress>,check: @Sendable () throws -> Void) throws {
+        guard case .world(let world) = self else { return }
+        let reader = AnvilReader(world: world)
+        for address in columns.sorted() {
+            try check()
+            guard try reader.source(address) == nil else { continue }
+            for folder in ["entities","poi"] where try reader.source(address,folder: folder) != nil {
+                throw WorldError.invalid("Chunk \(address.x), \(address.z) has saved \(folder) without terrain. Creating terrain here would risk existing data; no files were changed.")
+            }
+        }
+    }
+
     package func checkSources(_ expected: [ColumnAddress: Data]) throws {
         let current: Self
         switch self {
@@ -89,6 +101,7 @@ package enum DocumentPersistence: DocumentBacking {
                 + AnvilWriter.prepare(plan.poiChanges,to: world.appendingPathComponent("poi"),removing: plan.removed)
                 + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed.union(plan.entityRemoved),regionOrder: plan.entityRegionOrder)
             try plan.checkSources(world)
+            try validateCreation(plan.created,check: {})
             return DocumentWrite(backing: self,writes: writes,lease: lease,plan: plan)
         case .structure(let source),.newStructure(let source,_):
             progress(LoadingStep(title: "Preparing structure"))

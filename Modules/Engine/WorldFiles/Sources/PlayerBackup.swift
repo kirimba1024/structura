@@ -1,5 +1,6 @@
 import Formats
 import Foundation
+import Minecraft
 import WorldModel
 
 package enum PlayerBackup {
@@ -46,16 +47,32 @@ package enum PlayerBackup {
         guard version == player.dataVersion else {
             throw WorldError.invalid("Use a backup with the same player DataVersion (\(player.dataVersion)); this backup uses \(version)")
         }
-        let expected = EntityIdentity(player.player)?.uuid.uuidString.lowercased() ?? UUID(uuidString: player.id)?.uuidString.lowercased()
-        if let identity = EntityIdentity(data)?.uuid.uuidString.lowercased() {
+        let expected = try checkedIdentity(player.player,name: player.file.lastPathComponent)?.uuid ?? UUID(uuidString: player.id)
+        if let identity = try checkedIdentity(data,name: name)?.uuid {
             guard identity == expected else { throw WorldError.invalid("This backup belongs to a different player") }
         } else if !nested {
             let identity = name.hasSuffix(".dat_old") ? String(name.dropLast(8)) : URL(fileURLWithPath: name).deletingPathExtension().lastPathComponent
-            guard identity.lowercased() == player.id.lowercased() else { throw WorldError.invalid("Choose this player's UUID profile from the backup") }
-        } else if !player.nested {
-            throw WorldError.invalid("The backup's local player cannot be matched to this profile")
+            guard let identity = UUID(uuidString: identity),identity == expected else { throw WorldError.invalid("Choose this player's UUID profile from the backup") }
+        } else {
+            guard expected == nil,player.nested,player.id == "local",JavaWriteSupport.playerVersions.contains(version) else {
+                throw WorldError.invalid("The backup's local player has no confirmed UUID matching this profile: "+name)
+            }
         }
         try check()
         return data
+    }
+
+    private static func checkedIdentity(_ data: NBT,name: String) throws -> EntityIdentity? {
+        var modern: EntityIdentity?,legacy: EntityIdentity?
+        if let value = data["UUID"] {
+            guard case .ints(let words) = value,words.count == 4 else { throw WorldError.invalid("Invalid player UUID in "+name) }
+            modern = EntityIdentity(.compound(["UUID":value]))
+        }
+        if data["UUIDMost"] != nil || data["UUIDLeast"] != nil {
+            guard case .long? = data["UUIDMost"],case .long? = data["UUIDLeast"] else { throw WorldError.invalid("Invalid legacy player UUID in "+name) }
+            legacy = EntityIdentity(.compound(["UUIDMost":data["UUIDMost"]!,"UUIDLeast":data["UUIDLeast"]!]))
+        }
+        guard modern == nil || legacy == nil || modern == legacy else { throw WorldError.invalid("Conflicting player UUID fields in "+name) }
+        return modern ?? legacy
     }
 }

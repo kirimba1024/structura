@@ -107,6 +107,16 @@ package enum AnvilWriter {
                     cleanup.append(FileWrite(file: external,data: nil,expected: digest))
                 }
             }
+            var externalCompressions: [ColumnAddress: UInt8] = [:]
+            for address in addresses {
+                let position = index(address)*4
+                let location = data[position..<position+4].reduce(0) { $0 << 8 | Int($1) }
+                guard location != 0 else { continue }
+                let offset = (location >> 8)*4096
+                guard offset+5 <= data.count else { throw WorldError.invalid("Invalid external chunk reference") }
+                let encoding = data[offset+4]
+                if encoding & 128 != 0 { externalCompressions[address] = encoding & 127 }
+            }
             for address in addresses { sectors.release(index(address)) }
             for address in addresses.sorted() {
                 if removing.contains(address) {
@@ -116,8 +126,19 @@ package enum AnvilWriter {
                     data.replaceSubrange(4096+index*4..<(4100+index*4),with: [UInt8](repeating: 0,count: 4))
                     continue
                 }
-                let compressed = try Deflater.encode(changes[address]!),external = compressed.count+5 > 255*4096
-                chunkDigests[address] = ChunkSource(compression: 2,payload: compressed).digest
+                var compressed = try Deflater.encode(changes[address]!),compression: UInt8 = 2
+                let external = compressed.count+5 > 255*4096
+                if external,let previous = externalCompressions[address],previous != 2 {
+                    compression = previous
+                    switch previous {
+                    case 1: compressed = try Deflater.encode(changes[address]!,gzip: true)
+                    case 3: compressed = changes[address]!
+                    case 4: compressed = try LZ4Chunk.encode(changes[address]!)
+                    default: throw WorldError.invalid("Cannot safely replace external chunk compression \(previous)")
+                    }
+                }
+                guard !external || compressed.count <= 64 << 20 else { throw WorldError.invalid("External chunk exceeds the read limit") }
+                chunkDigests[address] = ChunkSource(compression: compression,payload: compressed).digest
                 let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096
                 let sector = sectors.allocate(count,for: index(address))
                 guard sector <= 0xffffff,sector+count <= (512 << 20)/4096 else { throw WorldError.invalid("The edited region exceeds its sector limit") }
@@ -128,7 +149,7 @@ package enum AnvilWriter {
                 var record = Data()
                 var length = UInt32(payload.count+1).bigEndian
                 withUnsafeBytes(of: &length) { record.append(contentsOf: $0) }
-                record.append(external ? 0x82 : 2); record.append(payload)
+                record.append(compression | (external ? 128 : 0)); record.append(payload)
                 record.append(Data(repeating: 0,count: count*4096-record.count))
                 if (sector+count)*4096 > data.count { data.append(Data(repeating: 0,count: (sector+count)*4096-data.count)) }
                 data.replaceSubrange(sector*4096..<(sector+count)*4096,with: record)

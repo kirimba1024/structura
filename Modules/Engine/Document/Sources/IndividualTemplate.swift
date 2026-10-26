@@ -54,14 +54,14 @@ package struct IndividualTemplate: Sendable {
             var objects: [BlockEntity] = []
             if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 let decoded = try SNBT.decode(text)
-                let root = baseline.map { decoded.preservingEmptyListTypes(from: $0) } ?? decoded
+                let root = try baseline.map { try decoded.preservingEmptyListTypes(from: $0) } ?? decoded
                 guard case .compound = root else { throw WorldError.invalid("Block data must be a compound") }
                 objects = [BlockEntity(position: .zero,data: BlockEntityType.completing(root,for: state)).moved(to: .zero)]
             }
             value = BlockClipboard(dataVersion: dataVersion,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: objects)
         } else {
             let decoded = try SNBT.decode(text)
-            let root = baseline.map { decoded.preservingEmptyListTypes(from: $0) } ?? decoded
+            let root = try baseline.map { try decoded.preservingEmptyListTypes(from: $0) } ?? decoded
             if kind == .item {
                 let stack = root["Item"] ?? root["item"]
                 let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
@@ -81,7 +81,7 @@ package struct IndividualTemplate: Sendable {
     package func settingCount(_ count: Int) throws -> Self {
         let decoded = try SNBT.decode(text)
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
-        guard kind == .item,(1...maximum).contains(count),case .compound(var root) = baseline.map({ decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…\(maximum)") }
+        guard kind == .item,(1...maximum).contains(count),case .compound(var root) = try baseline.map({ try decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…\(maximum)") }
         let key = root["Item"] != nil ? "Item" : "item"
         guard case .compound(var stack)? = root[key] else { throw WorldError.invalid("Item stack is missing") }
         try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &stack)
