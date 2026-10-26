@@ -699,13 +699,17 @@ struct DocumentOpenFailure {
         maps.marker = p
         guard let editing else { return }
         maps.cancelPicking()
-        if !exact,(teleport || maps.shown),maps.resolvePoint(p,projection: projection,completion: { [weak self] point in
-            guard let self else { return }
-            if teleport {
-                goToMapPoint(point ?? p,exact: point != nil,projection: projection)
-            } else if let point {
-                mapClick(point,teleport: false,exact: true,projection: projection)
-            } else { details = "This map point has no exact blocks to select" }
+        if !exact,(teleport || maps.shown),maps.resolvePoint(p,projection: projection,completion: { [weak self,weak editing] result in
+            guard let self,let editing,self.editing === editing else { return }
+            switch result {
+            case .success(let point):
+                if teleport { goToMapPoint(point ?? p,exact: point != nil,projection: projection) }
+                else if let point { mapClick(point,teleport: false,exact: true,projection: projection) }
+                else { details = "This map point has no exact blocks to select" }
+            case .failure(let error):
+                details = maps.pointFailure ?? error.localizedDescription
+                if MapIssue(error) != nil { issues.report(details,code: "map.pick") }
+            }
         }) { return }
         if teleport { goToMapPoint(p,exact: exact,projection: projection) }
         else if maps.shown,prepareMapSelection() {

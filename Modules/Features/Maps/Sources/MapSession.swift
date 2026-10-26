@@ -50,6 +50,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package var chunkGrid = false { didSet { storeSettings() } }
     private let imageRenderer = MapImageRenderer()
     package var marker: BlockPosition?
+    package private(set) var pointFailure: String?
     package var focused: MapProjection?
     package private(set) var contents: [MapProjection: Content] = [:]
     private var displayedContent: Content?
@@ -97,6 +98,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?,
                          reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }) async {
+        cancelPicking()
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
@@ -160,7 +162,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package func retire() -> Task<Void,Never> {
         epoch &+= 1
         imageRenderer.reset()
-        picking.cancel()
+        cancelPicking()
         requests.cancel()
         let local = local.retire()
         let map = worldMap,overview = overview
@@ -192,7 +194,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package func stop() async {
         epoch &+= 1
         imageRenderer.reset()
-        picking.cancel()
+        cancelPicking()
         requests.cancel()
         await local.finish()
         await worldMap?.stop()
@@ -210,6 +212,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
 
     package func status(_ projection: MapProjection) -> String {
+        if let pointFailure { return pointFailure }
         let plane = effectivePlane
         let view = mode == .surface ? mode.title : "\(mode == .cave ? "Caves" : mode.title) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
         let title = view
@@ -240,12 +243,13 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         return self.epoch == epoch ? column : nil
     }
 
-    package func cancelPicking() { picking.cancel() }
+    package func cancelPicking() { picking.cancel(); if pointFailure != nil { pointFailure = nil } }
     package func waitForPicking() async { await picking.wait() }
 
     @discardableResult package 
-    func resolvePoint(_ point: BlockPosition,projection: MapProjection,completion: @escaping @MainActor (BlockPosition?) -> Void) -> Bool {
+    func resolvePoint(_ point: BlockPosition,projection: MapProjection,completion: @escaping @MainActor (Result<BlockPosition?,Error>) -> Void) -> Bool {
         guard let document else { return false }
+        if pointFailure != nil { pointFailure = nil }
         let mode: MapMode = shown ? mode : projection == .top ? .surface : .slice
         let center = shown ? pinnedCenter ?? cameraPosition : cameraPosition
         let plane = shown ? effectivePlane : Int(floor(center[projection.depthAxis]))
@@ -254,15 +258,18 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         let epoch = epoch,pool = pointPool
         picking.start { [weak self] ticket in
             guard let self else { return }
+            let view = await document.snapshot()
+            let dependencies = view.dependencies(in: query.geometry.bounds)
             do {
-                let view = await document.snapshot()
-                let dependencies = view.dependencies(in: query.geometry.bounds)
                 let column = try await document.column(query.geometry.bounds.lower.column)
                 let result = try await pool.run { try column.flatMap { try query.resolve($0) } }
                 guard await document.matches(dependencies,in: query.geometry.bounds),self.epoch == epoch,picking.accepts(ticket) else { return }
-                completion(result)
+                completion(.success(result))
+            } catch is CancellationError {
             } catch {
-                if self.epoch == epoch,picking.accepts(ticket) { completion(nil) }
+                guard await document.matches(dependencies,in: query.geometry.bounds),self.epoch == epoch,picking.accepts(ticket) else { return }
+                pointFailure = MapIssue(error,at: query.geometry.bounds.lower.column)?.description ?? error.localizedDescription
+                completion(.failure(error))
             }
         }
         return true
@@ -438,7 +445,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         projection = direction
         focused = direction
         pinnedCenter = nil
-        picking.cancel()
+        cancelPicking()
         request(force: true)
     }
 
@@ -446,12 +453,12 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func setPlane(_ value: Int?) {
         slice = value.map { max(WorldLimits.horizontal.lowerBound,min(WorldLimits.horizontal.upperBound,$0)) }
-        picking.cancel()
+        cancelPicking()
         request(force: true)
     }
 
     package func chooseMode(_ mode: MapMode) {
-        picking.cancel()
+        cancelPicking()
         let previous = self.mode
         self.mode = mode
         if mode != .surface { pinnedCenter = cameraPosition }

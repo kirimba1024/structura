@@ -20,6 +20,12 @@ struct MapPanel: View {
                 .coordinateSpace(name: "minimap")
         }.frame(width: Appearance.mapWidth).background(Appearance.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+            .overlay(alignment: .bottomLeading) {
+                if let message = session.maps.pointFailure {
+                    Text(message).font(Appearance.note).lineLimit(3).padding(6).background(Appearance.paper)
+                        .hoverHint(message).allowsHitTesting(false)
+                }
+            }
     }
 }
 
@@ -92,7 +98,9 @@ struct MapWorkspace: View {
                 else {
                 MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal,labelExclusions: [statusFrame,legendFrame])
                 .overlay(alignment: .topLeading) {
-                    Text(session.maps.status(session.maps.projection))
+                    let status = session.maps.status(session.maps.projection)
+                    Text(status).lineLimit(3).frame(maxWidth: session.maps.pointFailure == nil ? nil : 440,alignment: .leading)
+                        .hoverHint(status)
                         .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { statusFrame = $0 }
                 }

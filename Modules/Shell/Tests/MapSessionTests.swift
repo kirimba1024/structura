@@ -114,27 +114,62 @@ import XCTest
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         let resolved = expectation(description: "Exact surface point")
-        XCTAssertTrue(maps.resolvePoint(BlockPosition(x: 1,y: 3,z: 1),projection: .top) { point in
-            XCTAssertEqual(point,BlockPosition(x: 1,y: 15,z: 1))
+        XCTAssertTrue(maps.resolvePoint(BlockPosition(x: 1,y: 3,z: 1),projection: .top) { result in
+            switch result {
+            case .success(let point): XCTAssertEqual(point,BlockPosition(x: 1,y: 15,z: 1))
+            case .failure(let error): XCTFail(error.localizedDescription)
+            }
             resolved.fulfill()
         })
         await fulfillment(of: [resolved],timeout: 3)
         await maps.retire().value
     }
 
+    func testPointResolutionDistinguishesEmptyDataFailureCancellationAndNotGenerated() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        for kind in 0..<4 {
+            let document = WorldDocument(world: world) { _ in
+                switch kind {
+                case 0: return nil
+                case 1: throw WorldError.invalid("Unreadable map point source")
+                case 2: throw CancellationError()
+                default: throw WorldError.notGenerated
+                }
+            }
+            let maps = MapSession()
+            await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
+            var received: Result<BlockPosition?,Error>?
+            XCTAssertTrue(maps.resolvePoint(.init(x: 1,y: 3,z: 1),projection: .top) { received = $0 })
+            await maps.waitForPicking()
+            if kind == 0 {
+                XCTAssertNil(try XCTUnwrap(received).get()); XCTAssertNil(maps.pointFailure)
+            } else if kind == 2 {
+                XCTAssertNil(received); XCTAssertNil(maps.pointFailure)
+            } else {
+                if case .failure(let error)? = received {
+                    XCTAssertNotNil(maps.pointFailure)
+                    if kind == 3 { XCTAssertNil(MapIssue(error)) }
+                    else { XCTAssertTrue(error.localizedDescription.contains("Unreadable map point source")) }
+                } else { XCTFail("A read refusal was treated as an empty point") }
+            }
+            await maps.retire().value
+        }
+    }
+
     func testCancelledPointPickingCannotPublishItsLateRead() async throws {
-        try await closePicking(retiring: false)
+        for fails in [false,true] { try await closePicking(retiring: false,fails: fails) }
     }
 
     func testRetiredPointPickingCannotPublishIntoTheNextDocument() async throws {
-        try await closePicking(retiring: true)
+        for fails in [false,true] { try await closePicking(retiring: true,fails: fails) }
     }
 
     func testChangingMapModeRejectsThePendingPointRead() async throws {
+        for fails in [false,true] {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let began = expectation(description: "Point read began"),source = DelayedMapPointSource(began: began)
-        let document = WorldDocument(world: world) { await source.read($0) }
+        let began = expectation(description: "Point read began"),source = DelayedMapPointSource(began: began,fails: fails)
+        let document = WorldDocument(world: world) { try await source.read($0) }
         let maps = MapSession()
         await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         maps.shown = true
@@ -142,20 +177,23 @@ import XCTest
         XCTAssertTrue(maps.resolvePoint(.init(x: 1,y: 3,z: 1),projection: .top) { _ in published = true })
         await fulfillment(of: [began],timeout: 3)
         maps.chooseMode(.slice)
+        maps.chooseMode(.surface)
         await source.release()
         await maps.waitForPicking()
         await Task.yield()
         XCTAssertFalse(published)
-        XCTAssertEqual(maps.mode,.slice)
+        XCTAssertEqual(maps.mode,.surface)
+        XCTAssertNil(maps.pointFailure)
         await maps.retire().value
+        }
     }
 
-    private func closePicking(retiring: Bool) async throws {
+    private func closePicking(retiring: Bool,fails: Bool) async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Point read began")
-        let source = DelayedMapPointSource(began: began)
-        let document = WorldDocument(world: world) { await source.read($0) }
+        let source = DelayedMapPointSource(began: began,fails: fails)
+        let document = WorldDocument(world: world) { try await source.read($0) }
         let maps = MapSession()
         await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         let published = expectation(description: "Closed picking must not publish")
@@ -165,6 +203,7 @@ import XCTest
         if retiring { await maps.retire().value } else { maps.cancelPicking() }
         await source.release()
         await fulfillment(of: [published],timeout: 0.2)
+        XCTAssertNil(maps.pointFailure)
         await maps.retire().value
     }
 
@@ -331,17 +370,21 @@ import XCTest
 
 private actor DelayedMapPointSource {
     let began: XCTestExpectation
-    private var waiter: CheckedContinuation<Void,Never>?
+    let fails: Bool
+    private var waiters: [CheckedContinuation<Void,Never>] = []
+    private var started = false
+    private var released = false
 
-    init(began: XCTestExpectation) { self.began = began }
+    init(began: XCTestExpectation,fails: Bool = false) { self.began = began; self.fails = fails }
 
-    func read(_ address: ColumnAddress) async -> DocumentSource {
-        began.fulfill()
-        await withCheckedContinuation { waiter = $0 }
+    func read(_ address: ColumnAddress) async throws -> DocumentSource {
+        if !started { started = true; began.fulfill() }
+        if !released { await withCheckedContinuation { waiters.append($0) } }
+        if fails { throw WorldError.invalid("Retired map point read") }
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let page = SectionPage(y: 0,palette: [stone],indices: Array(repeating: 0,count: 4096))
         return DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [0: page],sourceBytes: 0,fingerprint: 1),digest: Data([1]))
     }
 
-    func release() { waiter?.resume(); waiter = nil }
+    func release() { released = true; let pending = waiters; waiters = []; for waiter in pending { waiter.resume() } }
 }

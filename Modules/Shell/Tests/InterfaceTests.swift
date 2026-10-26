@@ -1530,6 +1530,40 @@ import CoreText
         }.toggleStyle(PixelToggleStyle()).background(Appearance.paper),size: CGSize(width: 304,height: 28),name: "map-controls-one-type-style")
     }
 
+    func testPointReadFailureIsVisibleOnTheExpandedMap() async throws {
+        try await pointReadFailureLayout(expanded: true)
+    }
+
+    func testPointReadFailureIsVisibleOnTheMinimap() async throws {
+        try await pointReadFailureLayout(expanded: false)
+    }
+
+    private func pointReadFailureLayout(expanded: Bool) async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        var bytes = try Data(contentsOf: scenario.world.appendingPathComponent("region/r.0.0.mca"))
+        let offset = (Int(bytes[0]) << 16 | Int(bytes[1]) << 8 | Int(bytes[2]))*4096
+        bytes[offset+4] = 3; bytes[offset+5] = 127
+        try bytes.write(to: scenario.world.appendingPathComponent("region/r.2.0.mca"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("logs").path]))
+        session.open(scenario.world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
+        _ = try XCTUnwrap(session.editing,session.details)
+        let camera = session.camera.position,size = CGSize(width: 1040,height: 480)
+        if expanded { session.toggleMap() }
+        session.mapClick(.init(x: 1025,y: 3,z: 1),teleport: true,exact: false,projection: .top)
+        await session.maps.waitForPicking()
+        let message = try XCTUnwrap(session.maps.pointFailure)
+        XCTAssertEqual(session.maps.shown,expanded); XCTAssertEqual(session.camera.position,camera)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+            name: expanded ? "map-point-visible-failure" : "minimap-point-visible-failure",inspect: { host in
+                let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == message })
+                XCTAssertGreaterThan(reason.visibleRect.height,10)
+                let frame = reason.convert(reason.bounds,to: host)
+                XCTAssertGreaterThanOrEqual(frame.minX,0); XCTAssertLessThanOrEqual(frame.maxX,size.width)
+                XCTAssertGreaterThanOrEqual(frame.minY,0); XCTAssertLessThanOrEqual(frame.maxY,size.height)
+            })
+        await session.shutdown()
+    }
+
     func testCursorPreviewFailureKeepsTheTargetAndFitsTheNarrowInspector() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
