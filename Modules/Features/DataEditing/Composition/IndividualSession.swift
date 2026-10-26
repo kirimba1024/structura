@@ -242,7 +242,12 @@ enum IndividualPlacementTarget { case current,world,structure }
                 name = editing.exportMaterials?.guide?.entry(id)?.name ?? ObjectNames.display(id); draft.name = name
                 message = "Preview updated"
                 draft.message = message
-            } catch { if work.accepts(ticket),self.draft === draft,draft.matches(expected),draft.count.revision == count.revision { message = error.localizedDescription; draft.message = message } }
+            } catch {
+                guard work.accepts(ticket),self.draft === draft,draft.matches(expected),draft.count.revision == count.revision else { return }
+                message = error is CancellationError ? "Preview update cancelled. Your input is kept." : error.localizedDescription
+                draft.message = message
+                if !(error is CancellationError) { session.issues.report("Update preview · "+draft.name+": "+message,code: "individual.preview",operation: nil) }
+            }
         }
     }
 

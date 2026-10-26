@@ -16,6 +16,29 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
+    func testFailedSaveReportsItsProfileWhileCancellationDoesNotCreateAnIssue() async throws {
+        for cancelled in [false,true] {
+            let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+            let issues = IssueLog(directory: nil)
+            let players = PlayerSession(issues: issues,write: { _,_ in
+                if cancelled { throw CancellationError() }
+                throw WorldError.invalid("Profile write is unavailable")
+            })
+            players.world = scenario.world
+            await players.reload(); await players.choose(scenario.player.id)
+            players.text = try SNBT.encode(scenario.updated)
+            let saved = await players.save()
+            XCTAssertFalse(saved); XCTAssertTrue(players.hasUnsavedChanges)
+            if cancelled {
+                XCTAssertTrue(players.status.contains("cancelled")); XCTAssertTrue(issues.issues.isEmpty)
+            } else {
+                XCTAssertTrue(issues.issues.contains { $0.text.contains(scenario.player.id) && $0.text.contains("Profile write is unavailable") })
+            }
+            XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+            XCTAssertTrue(players.savedFiles.isEmpty)
+        }
+    }
+
     func testCleanProfileDoesNotReachTheWriterWithAnotherDirtyProfileOrAfterPendingInputIsSaved() async throws {
         for nested in [false,true] {
             let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }

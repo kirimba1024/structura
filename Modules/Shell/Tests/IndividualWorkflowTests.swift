@@ -157,6 +157,8 @@ import XCTest
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         for action in 0..<3 {
+            let before = draft.value,issueCount = session.issues.issues.count
+            if action == 0 { draft.value.text = "{not-valid" }
             let started = expectation(description: "Individual worker held \(action)")
             let holding = Task { try await editing.files.run { started.fulfill(); gate.wait(); return true } }
             await fulfillment(of: [started],timeout: 5)
@@ -166,13 +168,14 @@ import XCTest
             default: individual.place(in: session)
             }
             XCTAssertTrue(individual.busy)
-            draft.value = try draft.value.settingCount(11+action)
+            draft.value = try before.settingCount(11+action)
             XCTAssertFalse(draft.previewIsCurrent)
             XCTAssertTrue(draft.previewStatus.contains("needs updating"))
             gate.signal(); _ = try await holding.value; await individual.waitUntilIdle()
             XCTAssertEqual(try SNBT.decode(draft.value.text)["Item"]?["count"],.int(Int32(11+action)))
             XCTAssertFalse(draft.previewIsCurrent); XCTAssertNil(editing.preview)
             XCTAssertEqual(session.toolWorkspace,.individual)
+            XCTAssertEqual(session.issues.issues.count,issueCount)
             individual.refresh(in: session); await individual.waitUntilIdle()
             XCTAssertTrue(draft.previewIsCurrent)
         }

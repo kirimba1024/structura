@@ -13,6 +13,49 @@ import XCTest
 @testable import Shell
 
 @MainActor final class DataEntryBoundaryTests: XCTestCase {
+    func testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),original = try Data(contentsOf: fixture.file)
+        let invalid = "{not-valid",size = CGSize(width: 320,height: 480)
+        for nested in [false,true] {
+            let profile = try PlayerSaveScenario(nested: nested,rich: true); defer { profile.remove() }
+            session.players.world = profile.world
+            await session.players.reload(); await session.players.choose(profile.player.id)
+            session.openPlayerDataEditor(tab: .nbt)
+            let context = try XCTUnwrap(session.activeDataContext)
+            session.players.text = invalid
+            EditorCommand.save.perform(in: session); await session.waitForDataAcceptance()
+            let reason = session.players.status
+            XCTAssertTrue(reason.contains("SNBT"),reason)
+            XCTAssertTrue(session.issues.issues.contains { $0.text.contains(profile.player.id) && $0.text.contains(reason) })
+            let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: size,name: "sections-player-refusal-\(nested)")
+            let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
+            XCTAssertGreaterThan(feedback.visibleRect.height,10)
+            XCTAssertEqual(session.players.text,invalid); XCTAssertTrue(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.savedFiles.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: profile.file),profile.original)
+            session.closeDataEditor()
+        }
+        session.openIndividual(useSelection: false)
+        let individual = session.individual
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        individual.editorShown = true; individual.editorTab = .nbt
+        draft.value.text = invalid
+        individual.refresh(in: session); await individual.waitUntilIdle()
+        let reason = individual.message
+        XCTAssertTrue(reason.contains("SNBT"),reason)
+        XCTAssertTrue(session.issues.issues.contains { $0.text.hasPrefix("Update preview · ") && $0.text.contains(reason) })
+        let form = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: size,name: "sections-template-refusal")
+        let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
+        XCTAssertGreaterThan(feedback.visibleRect.height,10)
+        XCTAssertTrue(individual.draft === draft); XCTAssertEqual(draft.value.text,invalid)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     func testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu() async throws {
         for nested in [false,true] {
             let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }

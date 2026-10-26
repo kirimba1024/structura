@@ -232,3 +232,4 @@
 | 0223 | [Files в рабочих панелях](0223-files-entry-after-save.md) | — |
 | 0224 | [отказ курсорного preview](0224-cursor-preview-failure.md) | — |
 | 0225 | [ошибка чтения не удаляет выделение сущности](0225-entity-refresh-read-failure.md) | — |
+| 0226 | [отказ NBT сообщает владелец действия](0226-nbt-refusal-owner.md) | — |

@@ -362,7 +362,7 @@ import Combine
         guard player.canSave else { status = playerSaveRestriction(for: player) ?? "Player saving is unavailable"; return false }
         do { try await acceptInventoryInput(for: player.id) }
         catch {
-            if lifetime == scope { status = error.localizedDescription }
+            if lifetime == scope { showSaveFailure(error,player: player) }
             return false
         }
         guard lifetime == scope,self.world == world,!busy,!Task.isCancelled,let source = draftText(for: playerID) else { return false }
@@ -394,10 +394,16 @@ import Combine
                     acceptSave(failure.player,text: source)
                     drafts[playerID]?.incompleteSave = true
                 }
-                status = error.localizedDescription
+                showSaveFailure(error,player: player)
             }
             return false
         }
+    }
+
+    private func showSaveFailure(_ error: Error,player: PlayerData) {
+        if error is CancellationError { status = "Player save cancelled. Your input is kept."; return }
+        status = error.localizedDescription
+        issues?.report("Save player · \(player.name) · \(player.id): "+status,code: "player.save",operation: nil)
     }
 
     private func recordSavedFile(_ saved: PlayerData,in world: URL) {

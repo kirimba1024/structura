@@ -1,4 +1,5 @@
 import DataUI
+import DataEditing
 import PixelUI
 import Voxel
 import Meshing
@@ -13,6 +14,27 @@ import XCTest
 @testable import Shell
 
 @MainActor final class NBTSectionTests: XCTestCase {
+    func testLateSectionFailureAndCancellationCannotReplaceNewerMetadata() async throws {
+        for cancelled in [false,true] {
+            let sections = NBTSectionSession(),slow = WorkPool(name: "Held section metadata",count: 1),fast = WorkPool(name: "Current section metadata",count: 1)
+            await sections.refresh("{id:'minecraft:stone'}",entities: false,worker: fast)
+            XCTAssertTrue(sections.sections.isEmpty)
+            let gate = DispatchSemaphore(value: 0),began = expectation(description: "Section worker held")
+            defer { gate.signal() }
+            let holding = Task { try await slow.run { began.fulfill(); gate.wait() } }
+            await fulfillment(of: [began],timeout: 5)
+            let queued = expectation(description: "Older metadata request queued")
+            let older = Task { queued.fulfill(); await sections.refresh("{not-valid",entities: false,worker: slow) }
+            await fulfillment(of: [queued],timeout: 5)
+            await sections.refresh("{id:'minecraft:cow',CustomName:'Current'}",entities: false,worker: fast)
+            let current = sections.sections
+            XCTAssertEqual(current.map(\.kind),[.text])
+            if cancelled { older.cancel() }
+            gate.signal(); try await holding.value; await older.value
+            XCTAssertEqual(sections.sections,current)
+        }
+    }
+
     func testSectionIdentitySurvivesChangedFieldsAndAnAdditionalEntity() throws {
         let original = try NBTSections.read(SNBT.decode(#"{Entities:[{id:"minecraft:villager",Offers:{Recipes:[]}}]}"#),entities: true)
         let expanded = try NBTSections.read(SNBT.decode(#"{Entities:[{id:"minecraft:villager",Offers:{Recipes:[]},VillagerData:{level:1}}, {id:"minecraft:villager",Offers:{Recipes:[]}}]}"#),entities: true)
