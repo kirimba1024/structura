@@ -23,12 +23,20 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     }
 
     package func updateNSView(_ button: PixelPopUpButton,context: Context) {
+        let selected = values.firstIndex(of: selection)
+        let entries = selected == nil ? values+[selection] : values
         context.coordinator.selection = $selection
-        context.coordinator.values = values
-        let titles = values.map(label)
-        if button.itemTitles != titles { button.removeAllItems(); button.addItems(withTitles: titles) }
-        if button.titleOfSelectedItem != label(selection) { button.selectItem(withTitle: label(selection)) }
-        button.isEnabled = enabled
+        context.coordinator.values = entries
+        let titles = entries.map(label)
+        if button.itemTitles != titles {
+            let menu = NSMenu()
+            menu.autoenablesItems = false
+            for title in titles { menu.addItem(NSMenuItem(title: title,action: nil,keyEquivalent: "")) }
+            button.menu = menu
+        }
+        for (index,item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
+        button.selectItem(at: selected ?? values.count)
+        button.isEnabled = enabled && !values.isEmpty
         button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
     }
@@ -38,7 +46,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         package var values: [Value]
         package init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
         @objc  package func choose(_ sender: NSPopUpButton) {
-            guard values.indices.contains(sender.indexOfSelectedItem) else { return }
+            guard sender.isEnabled,sender.selectedItem?.isEnabled == true,values.indices.contains(sender.indexOfSelectedItem) else { return }
             selection.wrappedValue = values[sender.indexOfSelectedItem]
         }
     }

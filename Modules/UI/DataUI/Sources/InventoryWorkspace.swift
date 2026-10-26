@@ -20,6 +20,7 @@ package struct InventoryWorkspace: View {
     package var acceptance = InventoryGridPanel.documentAcceptance
     package var properties: NBTPropertiesInputSession? = nil
     @State private var targets: [InventoryTarget] = []
+    @State private var names: [String:String] = [:]
     @State private var chosen = ""
     @State private var message = ""
 
@@ -28,7 +29,7 @@ package struct InventoryWorkspace: View {
             if !targets.isEmpty {
                 if let target = targets.first(where: { $0.id == chosen }) {
                     if targets.count > 1 {
-                        PixelPicker(title: "Inventory",selection: $chosen,values: targets.map(\.id),label: { id in targets.first { $0.id == id }.map(targetName) ?? id }).hoverHint(target.label)
+                        PixelPicker(title: "Inventory",selection: $chosen,values: targets.map(\.id),label: { names[$0] ?? $0 }).hoverHint(target.label)
                     }
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
@@ -41,17 +42,26 @@ package struct InventoryWorkspace: View {
             let source = text
             do {
                 let values = try await worker.runCancellable { check in
-                    try InventoryTargets.read(SNBT.decode(source,check: check),entities: entities,includeEquipment: true,check: check)
+                    let values = try InventoryTargets.read(SNBT.decode(source,check: check),entities: entities,includeEquipment: true,check: check)
+                    return (values,Self.targetNames(values))
                 }
                 guard !Task.isCancelled,text == source else { return }
-                targets = values; message = ""
-                if !values.contains(where: { $0.id == chosen }) { chosen = values.first?.id ?? "" }
+                targets = values.0; names = values.1; message = ""
+                if !targets.contains(where: { $0.id == chosen }) { chosen = targets.first?.id ?? "" }
             } catch is CancellationError {}
-            catch { if !Task.isCancelled { targets = []; message = error.localizedDescription } }
+            catch { if !Task.isCancelled { targets = []; names = [:]; message = error.localizedDescription } }
         }
     }
-    private func targetName(_ target: InventoryTarget) -> String {
-        (target.owner.hasPrefix("minecraft:") ? ObjectNames.display(target.owner) : target.owner) + (target.equipment ? " · Equipment" : "")
+    nonisolated private static func targetNames(_ values: [InventoryTarget]) -> [String:String] {
+        let labels = values.map { target in
+            (target,(target.owner.hasPrefix("minecraft:") ? ObjectNames.display(target.owner) : target.owner)+(target.equipment ? " · Equipment" : ""))
+        }
+        let counts = Dictionary(grouping: labels,by: { $0.1 }).mapValues { $0.count }
+        return Dictionary(uniqueKeysWithValues: labels.map { target,name in
+            guard counts[name,default: 0] > 1 else { return (target.id,name) }
+            let path = NBTOutline.row(.compound([:]),path: target.equipment ? target.path : target.path+[.key(target.key)]).pathText
+            return (target.id,path+" · "+name)
+        })
     }
     package init(
         text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
