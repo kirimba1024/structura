@@ -1529,6 +1529,52 @@ import CoreText
         }.toggleStyle(PixelToggleStyle()).background(Appearance.paper),size: CGSize(width: 304,height: 28),name: "map-controls-one-type-style")
     }
 
+    func testSavedFilesEntryReachesTheSameListFromBothWorkspacesAfterPartialSave() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("logs").path]))
+        session.open(scenario.world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details),small = CGSize(width: 1040,height: 480)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: small.width,height: small.height),size: small,name: "workspace-files-before-save",inspect: { host in
+            XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Files ") == true })
+        })
+        await session.players.reload(); await session.players.choose(scenario.player.id)
+        session.players.text = try SNBT.encode(scenario.updated)
+        let saved = await session.players.save()
+        XCTAssertTrue(saved,session.players.status)
+        let receipts = [SavedFileChange(file: scenario.world.appendingPathComponent("region/r.0.0.mca")),
+            SavedFileChange(file: scenario.file),SavedFileChange(file: scenario.world.appendingPathComponent("region/c.0.0.mcc"),removed: true)]
+        editing.statusModel.savedFiles = receipts
+        let list = ChangedFilesList(files: SavedFileChange.merging(receipts,with: session.players.savedFiles),root: scenario.world)
+        XCTAssertEqual(list.count,3)
+        XCTAssertEqual(list.text,"Folder: \(scenario.world.standardizedFileURL.path)\n\nWritten files:\nplayerdata/\(scenario.file.lastPathComponent)\nregion/r.0.0.mca\n\nDeleted files:\nregion/c.0.0.mcc\n")
+        for size in [small,CGSize(width: 1440,height: 900)] { for failed in [false,true] { for study in [false,true] {
+            editing.statusModel.saveNotice = failed ? "Save stopped after publication. Retry Save to finish the remaining files." : nil
+            editing.statusModel.isDirty = failed
+            if study { session.openModelStudy() } else { session.showScene() }
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                name: "workspace-files-\(Int(size.width))-\(failed)-\(study)",inspect: { host in
+                    let entry = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Files 3\n") == true })
+                    XCTAssertGreaterThanOrEqual(entry.visibleRect.height,Appearance.controlHeight-1)
+                    let frame = entry.convert(entry.bounds,to: host)
+                    XCTAssertGreaterThanOrEqual(frame.minX,Appearance.panelWidth)
+                    XCTAssertLessThanOrEqual(frame.maxX,size.width)
+                    XCTAssertGreaterThanOrEqual(frame.minY,0)
+                    XCTAssertLessThanOrEqual(frame.maxY,size.height)
+                })
+            session.openTools(.files)
+            XCTAssertFalse(session.modelStudyShown); XCTAssertEqual(session.toolWorkspace,.files)
+            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
+                name: "workspace-files-open-\(Int(size.width))-\(failed)-\(study)",inspect: { host in
+                    let copy = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Copy list\n") == true })
+                    XCTAssertGreaterThan(copy.visibleRect.height,10)
+                })
+            session.escapeWorkspace()
+            XCTAssertEqual(editing.statusModel.savedFiles,receipts)
+            XCTAssertEqual(editing.saveNotice != nil,failed)
+        } } }
+        await session.shutdown()
+    }
+
     func testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

@@ -15,6 +15,7 @@ struct WorkspaceToolbar: View {
             ToolbarFlow {
                 sceneControls
                 ActionBar(editing: editing,session: session,compact: true)
+                ChangedFilesButton(session: session,editing: editing,players: session.players)
                 HStack(spacing: 4) {
                     IconActionButton("cube.transparent",title: "Selection and document status",detail: statusText+"\n"+inputHint) { selectionShown.toggle() }
                         .hintPopover(isPresented: $selectionShown,arrowEdge: .bottom) {

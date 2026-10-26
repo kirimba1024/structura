@@ -92,7 +92,7 @@ struct ChangedFilesButton: View {
     @ObservedObject var players: PlayerSession
 
     var body: some View {
-        let count = editing.statusModel.savedFiles.count+players.savedFiles.count
+        let count = SavedFileChange.merging(editing.statusModel.savedFiles,with: players.savedFiles).count
         if count > 0 {
             IconActionButton("doc.text",title:"Files \(count)",detail:"Show the files changed by Save in this document session, including saved player profiles.") { session.openTools(.files) }
         }
