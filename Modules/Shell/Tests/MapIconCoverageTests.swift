@@ -1,10 +1,12 @@
 import TestSupport
 import Analysis
+import Assets
 import Voxel
 import Meshing
 import MapsCore
 import WorldModel
 import WorldFiles
+import Streaming
 @testable import WorldModel
 import XCTest
 import CoreGraphics
@@ -12,6 +14,40 @@ import CoreText
 @testable import Shell
 
 final class MapIconCoverageTests: XCTestCase {
+    func testMinecartMarkersUseTheirItemTexturesAndKeepPackIconsAndNamespaces() async throws {
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
+        func entity(_ id: String) throws -> WorldEntity {
+            try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string(id),"Pos":.list(type: 6,[.double(4),.double(10),.double(4)]),"Foreign":.long(42)])])).first)
+        }
+        let names = ["minecart","chest_minecart","hopper_minecart","tnt_minecart","furnace_minecart"]
+        let entities = try names.map { try entity("minecraft:"+$0) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let map = WorldMap(store: WorldStore(world: root),materials: materials,height: .overworld) { _ in }
+        let geometry = MapGeometry(bounds: .init(.zero,.init(x: 15,y: 95,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let (markers,images) = await map.markers(entities,geometry: geometry)
+        XCTAssertEqual(markers.count,names.count)
+        var gallery: [(String,EntityIcon)] = []
+        for (name,marker) in zip(names,markers) {
+            let key = try XCTUnwrap(marker.icon,name),icon = try XCTUnwrap(images[key],name)
+            XCTAssertEqual(key,"item|item/"+name)
+            XCTAssertGreaterThan(icon.pixels.filter { $0 > 0 }.count,20)
+            XCTAssertLessThanOrEqual(max(icon.width,icon.height),26)
+            XCTAssertEqual(marker.entity?.data["Foreign"],.long(42))
+            gallery.append((name,icon))
+        }
+        for id in ["example:chest_minecart","minecraft:unknown_minecart"] {
+            let value = try entity(id)
+            XCTAssertNil(EntityIcons.key(value,models: models)); XCTAssertNil(EntityIcons.icon(value,models: models))
+        }
+        var custom = models
+        custom.icons["minecraft:chest_minecart"] = ObjectIcon(width: 1,height: 1,pixels: [20,60,200,255],outlined: true)
+        let chest = try entity("minecraft:chest_minecart")
+        XCTAssertEqual(EntityIcons.key(chest,models: custom),"icon|minecraft:chest_minecart")
+        XCTAssertEqual(EntityIcons.icon(chest,models: custom)?.pixels,[20,60,200,255])
+        if ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] != nil { try saveGallery(gallery) }
+        await map.stop()
+    }
+
     func testPortraitGalleryKeepsReadableFrontFaces() throws {
         let materials = try TestResources.materials(),models = try XCTUnwrap(materials.objects)
         let names = ["villager","cat","iron_golem","donkey","sheep","player","cow","pig","chicken","zombie"]

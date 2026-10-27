@@ -85,16 +85,18 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         }
     }
     package var creatures: CreatureMarkers { didSet { storeSettings() } }
+    package var names: Bool { didSet { storeSettings() } }
 
     package init(settings: MapSettings = MapSettings(), persist: @escaping @MainActor (MapSettings) -> Void = { _ in }) {
         self.persist = persist
         radius = settings.radius; projection = settings.projection; mode = settings.mode; creatures = settings.creatures
         colorStyle = settings.colors; chunkGrid = settings.grid
+        names = settings.names ?? true
         imageRenderer.update(colorStyle)
         local.updateStyle(colorStyle)
     }
 
-    private func storeSettings() { persist(MapSettings(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid)) }
+    private func storeSettings() { persist(MapSettings(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid,names: names)) }
 
     package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?,
                          reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }) async {
@@ -475,9 +477,10 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         request(force: true)
     }
 
-    package func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
-        guard shown,!entityFilter.isAll else { return frame.entities }
-        return frame.entities.filter { entityFilter.matches($0.entity?.id) }
+    package func visibleEntities(_ frame: MapFrame,including extra: MapEntity? = nil) -> [MapEntity] {
+        let entities = extra.map { [$0]+frame.entities } ?? frame.entities
+        guard shown,!entityFilter.isAll else { return entities }
+        return entities.filter { entityFilter.matches($0.entity?.id) }
     }
 
     package func clearEntityFilter() {

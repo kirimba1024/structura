@@ -36,15 +36,8 @@ package enum InventoryItemIcon {
                 return RasterImage(width: icon.width,height: icon.height,pixels: icon.pixels)
             }
         }
-        if let atlas = materials.objects?.atlas,let tile = atlas.tiles["item/"+id.minecraftPath] {
-            let width = Int(tile.size.x),height = Int(tile.size.y)
-            guard width > 0,height > 0,width <= 256,height <= 256 else { return nil }
-            var pixels = [UInt8](repeating: 0,count: width*height*4)
-            for y in 0..<height {
-                let start = (Int(tile.origin.x)+(Int(tile.origin.y)+y)*atlas.width)*4
-                pixels.replaceSubrange(y*width*4..<(y+1)*width*4,with: atlas.pixels[start..<start+width*4])
-            }
-            return RasterImage(width: width,height: height,pixels: pixels)
+        if let image = materials.objects?.atlas.icon("item/"+id.minecraftPath) {
+            return RasterImage(width: image.width,height: image.height,pixels: image.pixels)
         }
         guard let definition = try BlockCatalog.shared.get().blocks[id] else { return nil }
         let state = BlockState(name: id,properties: definition.defaults)

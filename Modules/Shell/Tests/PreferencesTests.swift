@@ -10,6 +10,20 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PreferencesTests: XCTestCase {
+    func testMapNamesDefaultOnForLegacySettingsAndPersistWhenDisabled() throws {
+        let settings = MapSettings(radius: 42,creatures: .icons,grid: true)
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String:Any])
+        old.removeValue(forKey: "names")
+        let legacy = try JSONDecoder().decode(MapSettings.self,from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertEqual(legacy.radius,42); XCTAssertEqual(legacy.creatures,.icons); XCTAssertTrue(legacy.grid)
+        var saved: MapSettings?
+        let maps = MapSession(settings: legacy) { saved = $0 }
+        XCTAssertTrue(maps.names)
+        maps.names = false
+        let restored = MapSession(settings: try JSONDecoder().decode(MapSettings.self,from: JSONEncoder().encode(XCTUnwrap(saved))))
+        XCTAssertFalse(restored.names); XCTAssertEqual(restored.radius,42); XCTAssertTrue(restored.chunkGrid)
+    }
+
     func testStoredChoiceValuesRemainCompatibleWhenDisplayTitlesChange() throws {
         func check<Value: Codable & CaseIterable & Equatable>(_ type: Value.Type,_ stored: [String]) throws {
             let data = try JSONEncoder().encode(stored)

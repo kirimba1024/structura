@@ -246,3 +246,4 @@
 | 0237 | [углы блока не выдаются за Position](0237-block-rotation-is-not-position.md) | — |
 | 0238 | [неподвижное превью и видимый отказ](0238-preview-motion-and-visible-limits.md) | — |
 | 0239 | [откуда и куда переносится выделение](0239-move-source-and-selection-refusal.md) | — |
+| 0240 | [короткие подписи и настоящая иконка вагонетки](0240-map-names-and-vehicle-icons.md) | — |

@@ -21,6 +21,20 @@ package struct ObjectAtlas: Sendable {
     package let pixels: [UInt8]
     package let tiles: [String:AtlasTile]
 
+    package func icon(_ texture: String) -> ObjectIcon? {
+        guard let tile = tiles[texture],pixels.count == width*height*4,
+              [tile.origin.x,tile.origin.y,tile.size.x,tile.size.y].allSatisfy({ $0.isFinite && $0.rounded() == $0 }),
+              tile.origin.x >= 0,tile.origin.y >= 0,tile.size.x > 0,tile.size.y > 0,tile.size.x <= 256,tile.size.y <= 256,
+              tile.origin.x+tile.size.x <= Float(width),tile.origin.y+tile.size.y <= Float(height) else { return nil }
+        let w = Int(tile.size.x),h = Int(tile.size.y)
+        var result = [UInt8](repeating: 0,count: w*h*4)
+        for y in 0..<h {
+            let start = (Int(tile.origin.x)+(Int(tile.origin.y)+y)*width)*4
+            result.replaceSubrange(y*w*4..<(y+1)*w*4,with: pixels[start..<start+w*4])
+        }
+        return ObjectIcon(width: w,height: h,pixels: result,outlined: false)
+    }
+
     package func validate() throws {
         guard (1...2048).contains(width),(1...16384).contains(height),pixels.count == width*height*4 else {
             throw WorldError.invalid("Invalid object atlas dimensions")

@@ -50,6 +50,7 @@ package enum EntityIcons {
     package static func key(_ entity: WorldEntity,models: ObjectModels) -> String? {
         let identifier = ResourceIdentifier(entity.id).identifier
         if models.icons[identifier] != nil { return "icon|"+identifier }
+        if let texture = itemTexture(entity,models: models) { return "item|"+texture }
         let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models) else { return nil }
         let clothing = VillagerClothing(entity,models: models)?.layers.map { "\($0.texture):\($0.hidesHead)" }.joined(separator: "|") ?? ""
@@ -58,6 +59,7 @@ package enum EntityIcons {
 
     package static func icon(_ entity: WorldEntity,models: ObjectModels) -> EntityIcon? {
         if let image = models.icons[ResourceIdentifier(entity.id).identifier] { return resource(image) }
+        if let texture = itemTexture(entity,models: models),let image = models.atlas.icon(texture) { return resource(image) }
         let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models),
               let root = models.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")] ?? models.parts[appearance.layer],
@@ -137,6 +139,13 @@ package enum EntityIcons {
         let cut = Int(floor((high.y-low.y)*scale+0.5))+1
         if cut < canvasHeight { for i in (cut*canvasWidth)..<canvas.count { canvas[i] = .zero } }
         return cropped(canvas,width: canvasWidth,height: canvasHeight).map(outlined)
+    }
+
+    private static func itemTexture(_ entity: WorldEntity,models: ObjectModels) -> String? {
+        let id = ResourceIdentifier(entity.id)
+        guard id.namespace == "minecraft",models.creatures[id.path] == nil else { return nil }
+        let texture = "item/"+id.path
+        return models.atlas.tiles[texture] == nil ? nil : texture
     }
 
     private static func resource(_ image: ObjectIcon) -> EntityIcon? {

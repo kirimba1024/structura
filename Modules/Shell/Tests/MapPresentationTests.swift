@@ -16,6 +16,45 @@ import Combine
 @testable import Shell
 
 @MainActor final class MapPresentationTests: XCTestCase {
+    func testEveryVisibleDotGetsAWhiteTitleAndNamesCanHideAllTitlesWithoutChangingTheFrame() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        session.maps.shown = true; session.maps.radius = 1.5; session.maps.pinnedCenter = SIMD3(32,0,32); session.maps.creatures = .dots
+        let titles = ["Rabbit","Villager","ExampleUser","Chest Minecart"]
+        let markers = titles.enumerated().map { MapEntity(name: $0.element,position: .init(x: 16,y: 13,z: 12+$0.offset*12)) }
+        let geometry = MapGeometry(bounds: .init(.zero,.init(x: 63,y: 95,z: 63)),projection: .top,mode: .surface,plane: 0)
+        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 64,pixels: Data(count: 64*64*4),loaded: 1,total: 1,geometry: geometry,entities: markers)
+        let host = NSHostingView(rootView: MapCanvas(session: session,frame: frame,image: nil,projection: .top,usesMetal: false).frame(width: 320,height: 320))
+        host.frame = CGRect(x: 0,y: 0,width: 320,height: 320)
+        func image(_ name: String) throws -> NSBitmapImageRep {
+            host.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05)); host.layoutSubtreeIfNeeded()
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds)); host.cacheDisplay(in: host.bounds,to: bitmap)
+            if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+            }
+            return bitmap
+        }
+        let visible = try image("map-short-names"),region = session.maps.region(.top)
+        session.maps.names = false
+        let hidden = try image("map-names-hidden")
+        XCTAssertNotEqual(visible.bitmapData.map { Data(bytes: $0,count: visible.bytesPerRow*visible.pixelsHigh) },hidden.bitmapData.map { Data(bytes: $0,count: hidden.bytesPerRow*hidden.pixelsHigh) })
+        let scale = Double(visible.pixelsWide)/320
+        for marker in markers {
+            let point = region.coordinates(marker.position.vector)
+            var white = 0,black = 0,total = 0
+            for y in Int((point.y*320-36)*scale)..<Int((point.y*320-16)*scale) {
+                for x in Int(4*scale)..<Int(200*scale) {
+                    guard let a = visible.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB),let b = hidden.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                    if min(a.redComponent,a.greenComponent,a.blueComponent) > 0.94,min(b.redComponent,b.greenComponent,b.blueComponent) < 0.94 { white += 1 }
+                    if max(a.redComponent,a.greenComponent,a.blueComponent) < 0.1 { black += 1 }
+                    total += 1
+                }
+            }
+            XCTAssertGreaterThan(white,10,marker.name); XCTAssertLessThan(black,total/3,marker.name)
+        }
+        XCTAssertEqual(frame.entities.map(\.name),titles)
+        await session.shutdown()
+    }
+
     func testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer() async throws {
         let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
         let host = NSHostingView(rootView: MapCanvas(session: session,frame: nil,image: nil,projection: .top,usesMetal: false).frame(width: 256,height: 256))

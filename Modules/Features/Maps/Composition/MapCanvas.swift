@@ -130,12 +130,12 @@ struct MapCanvas: View {
 
     private var selectedEntity: WorldEntity? { session.scenePlayer.selected == nil ? session.editing?.selectedEntity : session.scenePlayer.entity }
 
-    private func markerEntities(_ frame: MapFrame) -> [MapEntity] {
-        var result = session.maps.visibleEntities(frame)
-        if let entity = session.scenePlayer.entity,let player = session.scenePlayer.displayed {
-            result.insert(MapEntity(name: player.name,position: .init(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z))),entity: entity),at: 0)
+    func markerEntities(_ frame: MapFrame) -> [MapEntity] {
+        let player = session.scenePlayer.entity.flatMap { entity -> MapEntity? in
+            guard let player = session.scenePlayer.displayed else { return nil }
+            return MapEntity(name: player.name,position: .init(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z))),entity: entity)
         }
-        return result
+        return session.maps.visibleEntities(frame,including: player)
     }
 
     private func usesIcons(_ region: MapViewRegion,size: CGSize) -> Bool {
@@ -186,20 +186,15 @@ struct MapCanvas: View {
                     iconContext.fill(dot,with: .color(.orange)); iconContext.stroke(dot,with: .color(Appearance.ink),lineWidth: 1)
                 }
             }
-            var occupied = markers.map { CGRect(x: $0.point.x-13,y: $0.point.y-13,width: 26,height: 26) }
-            for marker in markers {
-                let selected = MapMarkerLayout.same(marker.entity.entity,selectedEntity)
-                let active = MapMarkerLayout.same(marker.entity.entity,hovered)
-                let player = marker.entity.entity?.id == "minecraft:player"
-                guard selected || active || player || icons else { continue }
-                let text = context.resolve(Text(MapMarkerLayout.label(marker.entity,frame: frame)).font(Appearance.note).foregroundStyle(selected ? .yellow : active ? .cyan : .white))
-                let measured = text.measure(in: CGSize(width: max(1,min(220,size.width-16)),height: 30))
-                let rect = MapMarkerLayout.labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
-                guard !exclusions.contains(where: { $0.intersects(rect) }) else { continue }
-                guard selected || active || !occupied.contains(where: { $0.intersects(rect) }) else { continue }
-                context.fill(Path(rect),with: .color(.black.opacity(0.8)))
-                context.draw(text,in: rect.insetBy(dx: 4,dy: 2))
-                occupied.append(rect)
+            if session.maps.names {
+                var labels = context
+                labels.addFilter(.shadow(color: .black.opacity(0.95),radius: 1,x: 1,y: 1))
+                for marker in markers {
+                    let text = labels.resolve(Text(marker.entity.name).font(.system(size: 12,weight: .bold)).foregroundStyle(.white))
+                    let measured = text.measure(in: CGSize(width: max(1,min(240,size.width-16)),height: 16))
+                    let rect = MapMarkerLayout.labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
+                    labels.draw(text,in: rect.insetBy(dx: 4,dy: 2))
+                }
             }
         }
         let p = region.coordinates(camera.position)
@@ -256,12 +251,6 @@ enum MapMarkerLayout {
         let unit = frame.coordinates(entity.position)
         guard let surface = frame.exactPosition(x: unit.x,z: unit.y) else { return nil }
         return surface.y+1-entity.position.y
-    }
-    static func label(_ entity: MapEntity,frame: MapFrame) -> String {
-        let height = heightBelowSurface(entity,frame: frame)
-        let surface = (frame.geometry?.mode ?? .surface) == .surface && (frame.geometry?.projection ?? .top).depthAxis == 1
-        let detail = height.map { $0 > 0 ? " · \($0) below surface" : "" } ?? (surface ? " · surface unknown" : "")
-        return entity.name+" · Y \(entity.position.y)"+detail
     }
     static func hit(_ point: CGPoint,entities: [MapEntity],region: MapViewRegion,size: CGSize,icons: Bool,selected: WorldEntity? = nil) -> MapEntity? {
         let radius = icons ? 12.0 : 7.0

@@ -8,12 +8,14 @@ package struct MapSettings: Codable {
     package var creatures: CreatureMarkers = CreatureMarkers.auto
     package var colors = MapColorStyle()
     package var grid = false
-    package init(radius: Double = 8.0, projection: MapProjection = MapProjection.top, mode: MapMode = MapMode.surface, creatures: CreatureMarkers = CreatureMarkers.auto, colors: MapColorStyle = MapColorStyle(), grid: Bool = false) {
+    package var names: Bool?
+    package init(radius: Double = 8.0, projection: MapProjection = MapProjection.top, mode: MapMode = MapMode.surface, creatures: CreatureMarkers = CreatureMarkers.auto, colors: MapColorStyle = MapColorStyle(), grid: Bool = false,names: Bool = true) {
         self.radius = radius
         self.projection = projection
         self.mode = mode
         self.creatures = creatures
         self.colors = colors
         self.grid = grid
+        self.names = names
     }
 }

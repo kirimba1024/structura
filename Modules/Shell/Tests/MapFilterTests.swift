@@ -13,6 +13,39 @@ import XCTest
 @testable import Shell
 
 final class MapFilterTests: XCTestCase {
+    @MainActor func testDisplayedPlayerUsesTheSameFilterAndHitTestingAsFrameEntitiesInEveryFlatMode() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),root = fixture.root
+        let data: NBT = .compound(["Pos":.list(type: 6,[.double(4.5),.double(3),.double(4.5)])])
+        let player = PlayerData(id: "profile",name: "ExampleUser",file: root.appendingPathComponent("player.dat"),world: root,nested: false,root: data,player: data,digest: Data(),dataVersion: 3955)
+        let entity = try XCTUnwrap(ScenePlayerSession.makeEntity(player))
+        session.scenePlayer.show(player,entity: entity); session.scenePlayer.selectDisplayed(editing: editing)
+        let pig = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(12),.double(3),.double(12)])])])).first)
+        session.maps.shown = true
+        for (mode,projection) in [(MapMode.surface,MapProjection.top),(.slice,.north),(.projection,.east)] {
+            session.maps.mode = mode; session.maps.projection = projection
+            let geometry = MapGeometry(bounds: .init(.zero,.init(x: 15,y: 15,z: 15)),projection: projection,mode: mode,plane: 4)
+            let frame = MapFrame(origin: .init(x: 0,z: 0),width: geometry.width,pixels: Data(count: geometry.width*geometry.height*4),loaded: 1,total: 1,geometry: geometry,
+                entities: [MapEntity(name: "Pig",position: .init(x: 12,y: 3,z: 12),entity: pig)])
+            let canvas = MapCanvas(session: session,frame: frame,image: nil,projection: projection,usesMetal: false)
+            session.maps.entityFilter = MapEntityFilter(identifier: "minecraft:pig")
+            XCTAssertEqual(canvas.markerEntities(frame).map(\.entity),[pig])
+            let region = MapViewRegion(center: SIMD3(8,8,8),span: 16,projection: projection)
+            let point = region.coordinates(entity.position),size = CGSize(width: 320,height: 320)
+            XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: point.x*size.width,y: point.y*size.height),entities: canvas.markerEntities(frame),region: region,size: size,icons: true))
+            session.maps.entityFilter = MapEntityFilter(others: false)
+            XCTAssertEqual(canvas.markerEntities(frame).map(\.entity),[pig])
+            session.maps.entityFilter.others = true
+            XCTAssertEqual(canvas.markerEntities(frame).map(\.name),[player.name,"Pig"])
+            XCTAssertEqual(session.scenePlayer.selected?.id,player.id)
+        }
+        session.maps.shown = false; session.maps.entityFilter = MapEntityFilter(identifier: "minecraft:pig")
+        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1)
+        XCTAssertEqual(MapCanvas(session: session,frame: frame,image: nil,projection: .top).markerEntities(frame).first?.name,player.name)
+        await session.shutdown()
+    }
+
     func testProjectionKeepsOccludingTerrainAndSlicePicksBuriedBlock() throws {
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let ore = BlockState(name: "minecraft:deepslate_diamond_ore",properties: [:])

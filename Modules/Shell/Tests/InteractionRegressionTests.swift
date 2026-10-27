@@ -148,25 +148,22 @@ import simd
         }
     }
 
-    func testMapMarkerHeightUsesOnlyKnownSurfaceDepthAndKeepsWorldYInOtherModes() {
+    func testMapMarkerDepthIsAvailableOnlyForKnownSurfaceFrames() {
         let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 95,z: 15)),projection: .top,mode: .surface,plane: 0)
         let depths = [Int32](repeating: 31,count: 256)
         var frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1,geometry: geometry,depths: depths)
         for y in [8,45,65] {
             let marker = MapEntity(name: "Creeper",position: .init(x: 3,y: y,z: 3))
             XCTAssertEqual(MapMarkerLayout.heightBelowSurface(marker,frame: frame),65-y)
-            XCTAssertTrue(MapMarkerLayout.label(marker,frame: frame).contains("Y \(y)"))
-            XCTAssertEqual(MapMarkerLayout.label(marker,frame: frame).contains("below surface"),y < 65)
         }
         let marker = MapEntity(name: "Creeper",position: .init(x: 3,y: 8,z: 3))
         frame.known = Data(count: 256)
         XCTAssertNil(MapMarkerLayout.heightBelowSurface(marker,frame: frame))
-        XCTAssertTrue(MapMarkerLayout.label(marker,frame: frame).contains("surface unknown"))
         frame.known = nil; frame.isApproximate = true
         XCTAssertNil(MapMarkerLayout.heightBelowSurface(marker,frame: frame))
         for mode in [MapMode.slice,.projection] {
             frame.geometry = MapGeometry(bounds: geometry.bounds,projection: .top,mode: mode,plane: 45)
-            XCTAssertEqual(MapMarkerLayout.label(marker,frame: frame),"Creeper · Y 8")
+            XCTAssertNil(MapMarkerLayout.heightBelowSurface(marker,frame: frame))
         }
     }
 

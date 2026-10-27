@@ -88,7 +88,9 @@ struct MapWorkspace: View {
         }
         Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
         if session.maps.mode != .isometric {
-                    PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 180)
+            Toggle("Names",isOn: Binding(get: { session.maps.names },set: { session.maps.names = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
+                .hoverHint("Entity names\nShow a short title for every visible marker on the maps. Turn off to hide all entity titles.")
+            PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 180)
         }
     }
 
