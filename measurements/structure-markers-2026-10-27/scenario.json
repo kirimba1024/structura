@@ -1,0 +1,19 @@
+{
+  "scenario": "20,000 markers, 640 x 640 points, zoom span 240 to 208, 5 warm-up and 60 measured layouts in separate Release processes",
+  "status": "descriptive comparison; live zoom acceptance remains open",
+  "baseline_run": "build/dev/runs/20261027T161555.540000Z-6ef0b8/run.json",
+  "candidate_run": "build/dev/runs/20261027T195808.834938Z-a507b7/run.json",
+  "candidate_snapshot_status": "Passed, sources unchanged; same source SHA-256 as final Debug.",
+  "debug_run": "build/dev/runs/20261027T195054.923396Z-5a8a4d/run.json",
+  "command": "TEST_RUNNER_STRUCTURA_MARKER_MEASUREMENTS=/private/tmp/structura-markers-after.json TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=<PROJECT>/build/reviews/2026-10-27-inspector ./dev test Voxel InspectorPresentationTests IsolateCameraTests InterfaceTests BlockRotationWorkflowTests SelectionAnalysisWorkflowTests WorkspaceEditorModeTests NavigationRegressionTests CameraInteractionTests MapLocalTests InteractionRegressionTests MapFilterTests MapIconCoverageTests EditorFeedbackTests --configuration Release",
+  "before": {
+    "median_ms": 0.7694375235587358,
+    "p95_ms": 0.8990000933408737,
+    "samples": 60
+  },
+  "after": {
+    "median_ms": 0.22999988868832588,
+    "p95_ms": 0.2569579519331455,
+    "samples": 60
+  }
+}

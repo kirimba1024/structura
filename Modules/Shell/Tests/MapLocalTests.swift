@@ -35,6 +35,35 @@ import Combine
         XCTAssertEqual(first.map(\.entity.position),moved.map(\.entity.position))
     }
 
+    func testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries() {
+        let entities = [10,11].map { MapEntity(name: "Axolotl",position: .init(x: $0,y: 0,z: 10)) }
+        let size = CGSize(width: 320,height: 320)
+        var winners: [BlockPosition] = []
+        for step in 0..<240 {
+            let span = 120-Double(step)*0.25
+            let region = MapViewRegion(center: SIMD3(10,0,10),span: span,projection: .top)
+            let markers = MapMarkerLayout.visible(entities,region: region,size: size,icons: true)
+            XCTAssertEqual(markers.count,1,"One-block separation is less than the 24-point icon width throughout this zoom")
+            if let marker = markers.first { winners.append(marker.entity.position) }
+        }
+        XCTAssertEqual(Set(winners),[entities[0].position])
+    }
+
+    func testDenseMarkerLayoutMeasurement() throws {
+        guard let output = ProcessInfo.processInfo.environment["STRUCTURA_MARKER_MEASUREMENTS"] else { throw XCTSkip("Explicit zoom layout measurement") }
+        let entities = (0..<20000).map { MapEntity(name: "Creature",position: .init(x: $0%200,y: 0,z: $0/200)) }
+        let size = CGSize(width: 640,height: 640)
+        var times: [Double] = [],counts: [Int] = []
+        for index in 0..<65 {
+            let region = MapViewRegion(center: SIMD3(100,0,50),span: 240-Double(index)*0.5,projection: .top)
+            let started = ProcessInfo.processInfo.systemUptime
+            let markers = MapMarkerLayout.visible(entities,region: region,size: size,icons: true)
+            if index >= 5 { times.append((ProcessInfo.processInfo.systemUptime-started)*1000); counts.append(markers.count) }
+        }
+        try JSONSerialization.data(withJSONObject: ["entities":entities.count,"layout_ms":times,"visible_counts":counts],options: [.prettyPrinted,.sortedKeys])
+            .write(to: URL(fileURLWithPath: output))
+    }
+
     func testCompleteTerrainAndCreatureMarkersArePublishedTogether() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

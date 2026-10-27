@@ -259,18 +259,29 @@ enum MapMarkerLayout {
             .min { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) }?.entity
     }
     static func visible(_ entities: [MapEntity],region: MapViewRegion,size: CGSize,icons: Bool,selected: WorldEntity? = nil) -> [Marker] {
+        guard size.width > 0,size.height > 0,size.width.isFinite,size.height.isFinite else { return [] }
         let spacing = icons ? 24.0 : 8.0
-        var occupied = Set<SIMD2<Int>>(),result: [Marker] = []
-        let ordered = selected == nil ? entities : entities.sorted { same($0.entity,selected) && !same($1.entity,selected) }
-        for entity in ordered {
+        let columns = Int(ceil(size.width/spacing))+3,rows = Int(ceil(size.height/spacing))+3
+        var occupied = [Int](repeating: -1,count: columns*rows),result: [Marker] = []
+        result.reserveCapacity(min(entities.count,columns*rows))
+        func append(_ entity: MapEntity) {
             let unit = region.coordinates(entity.position.vector)
-            guard unit.x >= 0,unit.x <= 1,unit.y >= 0,unit.y <= 1 else { continue }
+            guard unit.x >= 0,unit.x <= 1,unit.y >= 0,unit.y <= 1 else { return }
             let point = CGPoint(x: unit.x*size.width,y: unit.y*size.height)
-            let extent = spacing*region.span/max(1,size.width)
-            let p = entity.position.vector
-            let cell = SIMD2(Int(floor(p[region.projection.horizontalAxis]/extent)),Int(floor(p[region.projection.verticalAxis]/extent)))
-            if occupied.insert(cell).inserted { result.append(Marker(entity: entity,point: point)) }
+            let x = Int(floor(point.x/spacing))+1,y = Int(floor(point.y/spacing))+1
+            for row in (y-1)...(y+1) { for column in (x-1)...(x+1) {
+                let index = occupied[column+row*columns]
+                if index >= 0 {
+                    let previous = result[index].point
+                    if abs(previous.x-point.x) < spacing,abs(previous.y-point.y) < spacing { return }
+                }
+            } }
+            occupied[x+y*columns] = result.count
+            result.append(Marker(entity: entity,point: point))
         }
+        let selectedIndex = selected.flatMap { selected in entities.firstIndex { same($0.entity,selected) } }
+        if let selectedIndex { append(entities[selectedIndex]) }
+        for index in entities.indices where index != selectedIndex { append(entities[index]) }
         return result
     }
 }
