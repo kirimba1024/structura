@@ -49,6 +49,26 @@ fog.w — коэффициент тумана. У viewport.xy — размер �
 Selection хранит отдельные filled/dashed, атмосфера — skyKind, эффекты — kind.
 Их размеры соответственно 64, 160 и 48 байт; карта сохраняет 32 байта.
 
+### Ориентация и признаки палитры
+
+BlockDirection в WorldModel различает GPU faceIndex (west, east, down, up, north,
+south) и Minecraft ordinal (down, up, north, south, west, east). Имена остаются
+строковыми rawValue. Четверть оборота Y от north к east общая для BlockTransform
+и соединителей JigsawCore; зеркала и остальные оси используют ту же модель через
+целочисленный вектор. ModelGeometry получает порядок граней и нормали у этого владельца.
+
+MaterialKind — импортированный 4-байтный enum RenderStyle: opaque 0, cutout 1,
+translucent 2, cross 3. В TerrainQuad.surface записывается прежний UInt32 rawValue.
+Swift-структуры с Hashable/Codable сохраняются. Вариант с нативным Swift enum
+размером в один байт замедлил меширование; выбрано прежнее представление.
+
+DoorwayScan в Voxel распознаёт нижнюю горизонтальную дверь один раз на элемент
+палитры. Отчёты и cleanup используют один сканер и один обход двух клеток с обеих
+сторон с высотой в две клетки. Он не выделяет массив на дверь; короткий итератор
+встраивается в цикл. Прежние маски known/solid, порядок подходов и отмена при
+сканировании клеток сохраняются. Это прежняя геометрическая проверка, не новая
+эвристика для паков.
+
 IndividualSession принадлежит AppSession и разделяет шаблоны между
 миром и StructureWorkshop. Каталог и источник различаются: live context использует
 существующие NBTDraftSession/PlayerSession, IndividualDraft хранит самостоятельную

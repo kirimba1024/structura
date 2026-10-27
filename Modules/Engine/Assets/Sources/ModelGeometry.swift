@@ -1,9 +1,10 @@
+import WorldModel
 import Foundation
 import simd
 
 package enum ModelGeometry {
-    package static let names = ["west","east","down","up","north","south"]
-    package static let normals: [SIMD3<Float>] = [SIMD3(-1,0,0),SIMD3(1,0,0),SIMD3(0,-1,0),SIMD3(0,1,0),SIMD3(0,0,-1),SIMD3(0,0,1)]
+    package static let names = BlockDirection.faces.map(\.rawValue)
+    package static let normals: [SIMD3<Float>] = BlockDirection.faces.map { SIMD3<Float>($0.vector) }
 
     package static func points(_ face: Int,lo: SIMD3<Float>,hi: SIMD3<Float>) -> [SIMD3<Float>] {
         let unit: [SIMD3<Float>]

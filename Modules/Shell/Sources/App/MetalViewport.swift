@@ -584,7 +584,7 @@ private struct SceneBackdropState: Equatable {
         if let materials = session.editing?.exportMaterials {
             ray.isOpaqueVolume = { state in
                 let block = RenderBlock(state: state,materials: materials)
-                return block.kind == 0 && block.occlusion.allSatisfy { $0 == .full }
+                return block.kind == .opaque && block.occlusion.allSatisfy { $0 == .full }
             }
         }
         if let tool = session.selectedPointerTool,tool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }

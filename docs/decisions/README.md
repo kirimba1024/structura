@@ -258,3 +258,4 @@
 | 0251 | [Один маршрут создания и проверки jigsaw пака](0251-jigsaw-pack-authoring-scope.md) | — |
 | 0252 | [единый контракт Swift ↔ Metal](0252-shared-render-contract.md) | — |
 | 0253 | [Изолированный редактор jigsaw и проверка процесса](0253-isolated-jigsaw-authoring.md) | — |
+| 0256 | [Общая ориентация и признаки палитры](0256-shared-block-orientation.md) | — |

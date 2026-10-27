@@ -155,7 +155,7 @@ import simd
         let materials = MaterialLibrary(textures: [],layers: [:])
         let foliage = ChunkColumn(address: column.address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [leaves],indices: Array(repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
         var insideLeaves = BlockRay(origin: SIMD3(1.25,0.5,0.5),direction: SIMD3(1,0,0)); insideLeaves.skipsContainingSolid = true
-        insideLeaves.isOpaqueVolume = { state in let block = RenderBlock(state: state,materials: materials); return block.kind == 0 && block.occlusion.allSatisfy { $0 == .full } }
+        insideLeaves.isOpaqueVolume = { state in let block = RenderBlock(state: state,materials: materials); return block.kind == .opaque && block.occlusion.allSatisfy { $0 == .full } }
         let leaf = try await insideLeaves.hit { $0 == foliage.address ? foliage : nil }
         XCTAssertEqual(leaf?.position,.init(x: 1,y: 0,z: 0))
     }
@@ -191,7 +191,7 @@ import simd
                 let normal = simd_normalize(simd_cross(points[1]-points[0],points[2]-points[0]))
                 let sample = (lower+upper)/2+SIMD3<Float>(Float(geometry.origin.x),Float(geometry.origin.y),Float(geometry.origin.z))+normal*0.01
                 let outside = BlockPosition(x: Int(floor(sample.x)),y: Int(floor(sample.y)),z: Int(floor(sample.z)))
-                if outside == point,Int(face[0].texture.w)%4 == 2,future.kind == 0,future.occlusion.allSatisfy({ $0 == .full }) {
+                if outside == point,Int(face[0].texture.w)%4 == 2,future.kind == .opaque,future.occlusion.allSatisfy({ $0 == .full }) {
                     hidden += face.count
                     continue
                 }

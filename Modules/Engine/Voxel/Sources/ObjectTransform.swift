@@ -57,9 +57,8 @@ extension BlockTransform {
 
     private func facing(_ value: NBT) throws -> NBT {
         if let name = value.text { return .string(direction(name)) }
-        let names = ["down","up","north","south","west","east"]
-        guard let index = value.integer,names.indices.contains(index),let next = names.firstIndex(of: direction(names[index])) else { throw WorldError.invalid("Invalid object facing") }
-        return try value.replacingInteger(next)
+        guard let index = value.integer,let facing = BlockDirection(minecraftOrdinal: index) else { throw WorldError.invalid("Invalid object facing") }
+        return try value.replacingInteger(direction(facing).minecraftOrdinal)
     }
 
 

@@ -12,6 +12,21 @@ typedef simd_float4 RenderFloat4;
 typedef simd_uint4 RenderUInt4;
 #endif
 
+#ifdef __METAL_VERSION__
+#define STRUCTURA_CLOSED_ENUM
+#else
+#define STRUCTURA_CLOSED_ENUM __attribute__((enum_extensibility(closed)))
+#endif
+
+typedef enum STRUCTURA_CLOSED_ENUM RenderMaterialKind : unsigned int {
+    RenderMaterialKindOpaque = 0,
+    RenderMaterialKindCutout = 1,
+    RenderMaterialKindTranslucent = 2,
+    RenderMaterialKindCross = 3
+} RenderMaterialKind;
+
+#undef STRUCTURA_CLOSED_ENUM
+
 typedef struct { unsigned int position; unsigned int surface; unsigned int tint; unsigned int shape; unsigned int light; } RenderTerrainQuad;
 typedef struct { RenderFloat4 positions[4]; RenderFloat2 uvs[4]; } RenderModelQuad;
 typedef struct { RenderModelQuad geometry; RenderUInt4 material; } RenderObjectQuad;
@@ -84,6 +99,7 @@ typedef struct {
 #else
 #define STRUCTURA_ASSERT_SIZE(type, size) _Static_assert(sizeof(type) == size, #type)
 #endif
+STRUCTURA_ASSERT_SIZE(RenderMaterialKind, 4);
 STRUCTURA_ASSERT_SIZE(RenderTerrainQuad, 20);
 STRUCTURA_ASSERT_SIZE(RenderModelQuad, 96);
 STRUCTURA_ASSERT_SIZE(RenderObjectQuad, 112);

@@ -44,11 +44,11 @@ final class ResourceMeaningTests: XCTestCase {
         for name in ["grass_block","water","oak_leaves","glass","oak_stairs","short_grass"] {
             let mod = materials.material(BlockState(name: "mod:"+name,properties: [:]))
             XCTAssertEqual(mod.faces,Array(repeating: 0,count: 6),name)
-            XCTAssertEqual(mod.tint,0xffffffff,name); XCTAssertEqual(mod.kind,0,name)
+            XCTAssertEqual(mod.tint,0xffffffff,name); XCTAssertEqual(mod.kind,.opaque,name)
         }
         let vanilla = materials.material(BlockState(name: "minecraft:grass_block",properties: [:]))
         XCTAssertEqual(vanilla.faces,[1,1,3,2,1,1])
-        XCTAssertEqual(materials.material(BlockState(name: "minecraft:water",properties: [:])).kind,2)
+        XCTAssertEqual(materials.material(BlockState(name: "minecraft:water",properties: [:])).kind,.translucent)
     }
 
     func testGuideSearchIncludesPropertiesAndDoesNotInventModWikiLinks() throws {

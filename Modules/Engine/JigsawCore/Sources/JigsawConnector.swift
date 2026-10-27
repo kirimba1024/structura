@@ -91,7 +91,6 @@ package struct JigsawConnector: Codable, Equatable, Sendable, Identifiable {
         let parent = orientation.split(separator: "_")
         let other = child.orientation.split(separator: "_")
         guard parent.count == 2, other.count == 2 else { return false }
-        let opposites = ["north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"]
-        return opposites[String(parent[0])] == String(other[0]) && (joint == "rollable" || parent[1] == other[1])
+        return BlockDirection(rawValue: String(parent[0]))?.opposite.rawValue == String(other[0]) && (joint == "rollable" || parent[1] == other[1])
     }
 }

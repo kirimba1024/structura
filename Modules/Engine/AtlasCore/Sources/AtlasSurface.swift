@@ -183,7 +183,7 @@ package final class AtlasSurfaceRaster {
             AtlasBlockAppearance(
                 pixels: pixels, mean: pixels.reduce(.zero, +) / 256, opaque: pixels.allSatisfy { $0.w == 1 },
                 binary: pixels.allSatisfy { $0.w == 0 || $0.w == 1 },
-                fluid: state.name == "minecraft:water" || state.name == "minecraft:bubble_column", translucent: material.kind == 2))
+                fluid: state.name == "minecraft:water" || state.name == "minecraft:bubble_column", translucent: material.kind == .translucent))
         ids[key] = id
         appearancesBuilt += 1
         return id

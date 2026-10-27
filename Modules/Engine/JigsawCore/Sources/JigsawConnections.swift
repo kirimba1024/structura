@@ -12,10 +12,8 @@ extension JigsawConnector {
     package var top: SIMD3<Double> { Self.direction(String(orientation.split(separator: "_").last ?? "")) }
 
     package func rotatedY(_ quarterTurns: Int) -> Self {
-        let directions = ["north", "east", "south", "west"]
         func rotate(_ value: Substring) -> String {
-            guard let index = directions.firstIndex(of: String(value)) else { return String(value) }
-            return directions[(index + quarterTurns % 4 + 4) % 4]
+            BlockDirection(rawValue: String(value))?.rotatedY(quarterTurns).rawValue ?? String(value)
         }
         var result = self
         result.orientation = orientation.split(separator: "_").map(rotate).joined(separator: "_")
@@ -23,15 +21,7 @@ extension JigsawConnector {
     }
 
     private static func direction(_ value: String) -> SIMD3<Double> {
-        switch value {
-        case "north": SIMD3(0, 0, -1)
-        case "south": SIMD3(0, 0, 1)
-        case "east": SIMD3(1, 0, 0)
-        case "west": SIMD3(-1, 0, 0)
-        case "up": SIMD3(0, 1, 0)
-        case "down": SIMD3(0, -1, 0)
-        default: .zero
-        }
+        BlockDirection(rawValue: value).map { SIMD3<Double>($0.vector) } ?? .zero
     }
 }
 

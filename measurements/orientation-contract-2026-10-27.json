@@ -1,0 +1,988 @@
+{
+  "block": "Claude-3",
+  "date": "2026-10-27",
+  "baseline_head": "c3f0e4e5f78047083b978e20dced3c23ecbf67f0",
+  "hot_paths": [
+    "Volume placement/structure reports and cleanup on 131072 cells",
+    "Legacy NBT facing rotation for 16384 objects; orientation of 4096 object models",
+    "Terrain meshing 16 times 4096 cells and 1000 JigsawCore connectors"
+  ],
+  "baseline_extension": {
+    "source_commit": "81c483056f7eb0580be553b9f182dade88f8a153",
+    "paths": [
+      "Modules/Engine/JigsawCore"
+    ],
+    "reason": "JIG27 was committed in parallel after the initial Claude-3 baseline. Its direction tables are included only to finish the shared orientation contract; UI and Claude-6/7 are excluded.",
+    "before_changes": "Both frozen variants first receive identical committed JigsawCore sources and a baseline connections measurement."
+  },
+  "prerequisite_voxel": {
+    "commit": "50b7215e586c4a4c82e9335866e3435bae3e2003",
+    "comparison": {
+      "pairs": 20,
+      "baseline": "0fb3fbfe reconstructed after existing implementation; earlier scope than Claude-3",
+      "metrics_ms": {
+        "aesthetic_262144_cells": {
+          "baseline_median": 3.402083180844784,
+          "candidate_median": 3.4600207582116127,
+          "paired_delta_median": 0.07437518797814846,
+          "relative_change_interval_95": [
+            0.005658905177870599,
+            0.02876749916757193
+          ],
+          "verdict": "regression"
+        },
+        "clipboard_rotation_262144_cells": {
+          "baseline_median": 0.9057705756276846,
+          "candidate_median": 0.9161042980849743,
+          "paired_delta_median": 0.0029793009161949158,
+          "relative_change_interval_95": [
+            -0.012441030529226293,
+            0.031357267756342955
+          ],
+          "verdict": "inconclusive"
+        },
+        "ray_128x128_blocks": {
+          "baseline_median": 5.300041753798723,
+          "candidate_median": 4.887229297310114,
+          "paired_delta_median": -0.4769794177263975,
+          "relative_change_interval_95": [
+            -0.09595683401884236,
+            -0.06040479570362134
+          ],
+          "verdict": "passed"
+        },
+        "rotate_16384_states": {
+          "baseline_median": 5.421499954536557,
+          "candidate_median": 5.660270806401968,
+          "paired_delta_median": 0.21074991673231125,
+          "relative_change_interval_95": [
+            0.02441490596798035,
+            0.05928504117538469
+          ],
+          "verdict": "regression"
+        },
+        "selection_262144_cells": {
+          "baseline_median": 95.27145838364959,
+          "candidate_median": 95.01791675575078,
+          "paired_delta_median": 0.18218765035271645,
+          "relative_change_interval_95": [
+            -0.01186137117001107,
+            0.005982249652834559
+          ],
+          "verdict": "inconclusive"
+        },
+        "structure_262144_cells": {
+          "baseline_median": 86.69187477789819,
+          "candidate_median": 86.68487519025803,
+          "paired_delta_median": -0.21662493236362934,
+          "relative_change_interval_95": [
+            -0.01013619667019039,
+            0.011290764725779834
+          ],
+          "verdict": "inconclusive"
+        },
+        "vox_262144_cells": {
+          "baseline_median": 1.2432292569428682,
+          "candidate_median": 0.9274582844227552,
+          "paired_delta_median": -0.32841693609952927,
+          "relative_change_interval_95": [
+            -0.2706073408458993,
+            -0.24338593992642044
+          ],
+          "verdict": "passed"
+        }
+      }
+    },
+    "limitations": "Retrospective reconstruction of 0fb3fbfe against the preceding Voxel work, not a performance verdict for the final Claude-3 source. Other chats were active on the host.",
+    "tradeoff_0019": "The preceding AestheticAnalysis and 16384-state primitive comparisons are regressions, not passed. Absolute median costs were about 0.058 ms and 0.239 ms. Full selection analysis and full clipboard rotation remained inconclusive. The code preserves one geometric support metric and rejects unrepresentable spatial properties; those correctness checks are retained. Claude-3 independently measures its seven affected actions before/after."
+  },
+  "preserved": [
+    "GPU face order west/east/down/up/north/south; Minecraft ordinal down/up/north/south/west/east",
+    "String direction raw values and existing unknown-facing behavior",
+    "Material codes opaque 0, cutout 1, translucent 2, cross 3; size/stride 4",
+    "TerrainQuad size/stride 20; STQ7 bytes; terrain recipe 27",
+    "Swift Hashable/Codable structs; report JSON; door masks and approach ordering"
+  ],
+  "representation_probe": {
+    "result": "C 4 Swift 1 invalid nil",
+    "meaning": "Closed C enum occupies 4 bytes, native Swift enum 1; invalid raw value returns nil."
+  },
+  "initial_release_before_edit": {
+    "run": "build/dev/reviews/claude3-20261027/baseline/initial/timings.json",
+    "result": "Descriptive single-process baseline; final inference uses 20 alternating process pairs."
+  },
+  "performance": {
+    "pairs": 20,
+    "scope": "Alternating independent Release processes, one warmup and five action samples per process; no debugger, sanitizer, Metal or live frame claim",
+    "cache_state": "Warm filesystem, fresh process and input owners",
+    "thermal_states": [
+      0
+    ],
+    "metrics_ms": {
+      "cleanup_131072_cells": {
+        "baseline_median": 6.1876666732132435,
+        "candidate_median": 6.083124782890081,
+        "paired_delta_median": -0.14131260104477406,
+        "relative_change_interval_95": [
+          -0.029050889597176832,
+          -0.005727339832572453
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "cleanup_131072_cells_cpu_ms": {
+        "baseline_median": 6.188999999999993,
+        "candidate_median": 6.082999999999998,
+        "paired_delta_median": -0.13999999999998636,
+        "relative_change_interval_95": [
+          -0.029094132817536256,
+          -0.00566709844559532
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "connections_1000": {
+        "baseline_median": 6.389833288267255,
+        "candidate_median": 5.809458438307047,
+        "paired_delta_median": -0.5889167077839375,
+        "relative_change_interval_95": [
+          -0.1072812547600629,
+          -0.08260738698940595
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "connections_1000_cpu_ms": {
+        "baseline_median": 6.390500000000003,
+        "candidate_median": 5.810000000000031,
+        "paired_delta_median": -0.588499999999982,
+        "relative_change_interval_95": [
+          -0.10731058234188995,
+          -0.08259773013872218
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "mesh_16x4096_cells": {
+        "baseline_median": 6.7391665652394295,
+        "candidate_median": 6.675041513517499,
+        "paired_delta_median": -0.036354176700115204,
+        "relative_change_interval_95": [
+          -0.014582646223714524,
+          -0.0019500367274613017
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "mesh_16x4096_cells_cpu_ms": {
+        "baseline_median": 6.739500000000021,
+        "candidate_median": 6.6784999999999854,
+        "paired_delta_median": -0.03849999999999909,
+        "relative_change_interval_95": [
+          -0.014535746069417543,
+          -0.0017156497090873302
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "orient_4096_object_models": {
+        "baseline_median": 0.9384374134242535,
+        "candidate_median": 0.48564583994448185,
+        "paired_delta_median": -0.4506455734372139,
+        "relative_change_interval_95": [
+          -0.49244123319395816,
+          -0.46983503022270423
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "orient_4096_object_models_cpu_ms": {
+        "baseline_median": 0.9385000000000048,
+        "candidate_median": 0.48749999999998295,
+        "paired_delta_median": -0.44899999999998386,
+        "relative_change_interval_95": [
+          -0.4925847457627067,
+          -0.4698275862069362
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "placement_131072_cells": {
+        "baseline_median": 1.1431875173002481,
+        "candidate_median": 0.7081041112542152,
+        "paired_delta_median": -0.43349992483854294,
+        "relative_change_interval_95": [
+          -0.3888205580877616,
+          -0.3633129021487781
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "placement_131072_cells_cpu_ms": {
+        "baseline_median": 1.1439999999999997,
+        "candidate_median": 0.7084999999999999,
+        "paired_delta_median": -0.4354999999999998,
+        "relative_change_interval_95": [
+          -0.38886472379295334,
+          -0.36339522546419034
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "rotate_16384_legacy_objects": {
+        "baseline_median": 9.431041777133942,
+        "candidate_median": 9.042187361046672,
+        "paired_delta_median": -0.36006257869303226,
+        "relative_change_interval_95": [
+          -0.04930879916081243,
+          -0.025317672420603343
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "rotate_16384_legacy_objects_cpu_ms": {
+        "baseline_median": 9.430999999999983,
+        "candidate_median": 9.043000000000006,
+        "paired_delta_median": -0.35949999999999704,
+        "relative_change_interval_95": [
+          -0.04874563353445793,
+          -0.025196597656874098
+        ],
+        "allowed_increase": 0,
+        "verdict": "passed"
+      },
+      "structure_131072_cells": {
+        "baseline_median": 48.039187444373965,
+        "candidate_median": 48.03062486462295,
+        "paired_delta_median": -0.008167000487446785,
+        "relative_change_interval_95": [
+          -0.0015254545843434997,
+          0.0017940349998599725
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "structure_131072_cells_cpu_ms": {
+        "baseline_median": 48.03,
+        "candidate_median": 48.022000000000006,
+        "paired_delta_median": -0.0069999999999765805,
+        "relative_change_interval_95": [
+          -0.0016420361247946325,
+          0.0018640590667207135
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "post_action_memory_bytes": {
+      "rss_bytes": {
+        "baseline_median": 23838720.0,
+        "candidate_median": 23805952.0,
+        "paired_delta_median": -49152.0,
+        "relative_change_interval_95": [
+          -0.004810996563573866,
+          0.00034376074252318034
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "peak_rss_bytes": {
+        "baseline_median": 23838720.0,
+        "candidate_median": 23805952.0,
+        "paired_delta_median": -49152.0,
+        "relative_change_interval_95": [
+          -0.004810996563573866,
+          0.00034376074252318034
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "physical_footprint_bytes": {
+        "baseline_median": 15008392.0,
+        "candidate_median": 14967420.0,
+        "paired_delta_median": -57332.0,
+        "relative_change_interval_95": [
+          -0.007641591450969543,
+          0.001092252977096031
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "artifacts": {
+      "[AManofKent]Fishingboat-placement.json": {
+        "sha256": "89e8cdf9cbbf06cdd3e03d09e5724c25e9aad80ae4359bf8f0bd2aee309ee080",
+        "bytes": 167,
+        "equal_in_all_40_processes": true
+      },
+      "[AManofKent]Fishingboat-structure.json": {
+        "sha256": "b35ee3daca4df009f8444463ceeb1a3089bd7f3a876ba9d6b39b55cdbdc6f39d",
+        "bytes": 1615,
+        "equal_in_all_40_processes": true
+      },
+      "[Jdog18]BlueWolfInn-placement.json": {
+        "sha256": "1b573a884dcf26d04da75f545e82176e80d589c7fc96b300745ad7034b9cd5c7",
+        "bytes": 217,
+        "equal_in_all_40_processes": true
+      },
+      "[Jdog18]BlueWolfInn-structure.json": {
+        "sha256": "ee825e037aa3208594f224d615b102a1a1dd047200030b1c9369b8dc4f433289",
+        "bytes": 2030,
+        "equal_in_all_40_processes": true
+      },
+      "[Mattkpc]UndergroundMirrorDome-placement.json": {
+        "sha256": "3915c3927628e355aec6e511e4e298605ad84824199a969e0cbb4d797bdc1ffe",
+        "bytes": 93,
+        "equal_in_all_40_processes": true
+      },
+      "[Mattkpc]UndergroundMirrorDome-structure.json": {
+        "sha256": "96b7d9043dca2f1bb76a9d1aa007d678db8c152450f82e87545ce8ae2ab709ff",
+        "bytes": 1780,
+        "equal_in_all_40_processes": true
+      },
+      "connections.json": {
+        "sha256": "f0e2997f081f674bbbb87ec9a2084525387a607d8a71f9b3e7c2423536544466",
+        "bytes": 63901,
+        "equal_in_all_40_processes": true
+      },
+      "door-grid-placement.json": {
+        "sha256": "74f1e7e070bf355a5cb318be853346bf2c5c1d05d14d5067b4e21cc66ed83acf",
+        "bytes": 1342,
+        "equal_in_all_40_processes": true
+      },
+      "material-geometry.bin": {
+        "sha256": "cce7c31494134051fae3e42acb0f56001b641ce79ea384969557ec5777b3c92e",
+        "bytes": 141580,
+        "equal_in_all_40_processes": true
+      }
+    },
+    "memory_limitations": "Post-action memory and process high-water RSS, not a sampled peak physical footprint of each action."
+  },
+  "performance_interpretation": "Six wall/CPU action comparisons passed at zero allowance. Full StructureAnalysis and memory remain inconclusive; this does not prove absence of regression. No live frame-rate claim.",
+  "rejected_variants": [
+    {
+      "variant": "v1",
+      "reason": "Native Swift enum representation and iterator form changed; confirmed mesh and cleanup regressions.",
+      "comparison": {
+        "pairs": 20,
+        "metrics": {
+          "cleanup_131072_cells": {
+            "baseline": 6.57904171384871,
+            "candidate": 6.670875241979957,
+            "interval_95": [
+              0.004541174764889133,
+              0.02897969104722331
+            ],
+            "verdict": "regression"
+          },
+          "cleanup_131072_cells_cpu_ms": {
+            "baseline": 6.579000000000008,
+            "candidate": 6.670999999999992,
+            "interval_95": [
+              0.004461247637048693,
+              0.029113535105236066
+            ],
+            "verdict": "regression"
+          },
+          "mesh_16x4096_cells": {
+            "baseline": 7.100062211975455,
+            "candidate": 7.661729119718075,
+            "interval_95": [
+              0.059328973046809175,
+              0.08855027353477718
+            ],
+            "verdict": "regression"
+          },
+          "mesh_16x4096_cells_cpu_ms": {
+            "baseline": 7.100500000000011,
+            "candidate": 7.662500000000023,
+            "interval_95": [
+              0.05927977839335963,
+              0.08857527834905055
+            ],
+            "verdict": "regression"
+          },
+          "orient_4096_object_models": {
+            "baseline": 0.9892499074339867,
+            "candidate": 0.5070206243544817,
+            "interval_95": [
+              -0.5049634662152854,
+              -0.4803509138560589
+            ],
+            "verdict": "passed"
+          },
+          "orient_4096_object_models_cpu_ms": {
+            "baseline": 0.9890000000000043,
+            "candidate": 0.5080000000000098,
+            "interval_95": [
+              -0.5039062500000187,
+              -0.4800817160367784
+            ],
+            "verdict": "passed"
+          },
+          "placement_131072_cells": {
+            "baseline": 1.2685416731983423,
+            "candidate": 0.8434164337813854,
+            "interval_95": [
+              -0.34497502147542236,
+              -0.3236502460504742
+            ],
+            "verdict": "passed"
+          },
+          "placement_131072_cells_cpu_ms": {
+            "baseline": 1.2685000000000008,
+            "candidate": 0.8440000000000003,
+            "interval_95": [
+              -0.344448803452334,
+              -0.32345971563981024
+            ],
+            "verdict": "passed"
+          },
+          "rotate_16384_legacy_objects": {
+            "baseline": 9.837208315730095,
+            "candidate": 9.549937443807721,
+            "interval_95": [
+              -0.05162108545976374,
+              -0.00686129177898509
+            ],
+            "verdict": "passed"
+          },
+          "rotate_16384_legacy_objects_cpu_ms": {
+            "baseline": 9.838000000000022,
+            "candidate": 9.549499999999966,
+            "interval_95": [
+              -0.05156382079459165,
+              -0.007032057911066425
+            ],
+            "verdict": "passed"
+          },
+          "structure_131072_cells": {
+            "baseline": 53.186375414952636,
+            "candidate": 53.16883325576782,
+            "interval_95": [
+              -0.010281822966352161,
+              0.009023384644302634
+            ],
+            "verdict": "inconclusive"
+          },
+          "structure_131072_cells_cpu_ms": {
+            "baseline": 53.187000000000005,
+            "candidate": 53.16449999999999,
+            "interval_95": [
+              -0.01006154970349371,
+              0.008977320948653444
+            ],
+            "verdict": "inconclusive"
+          }
+        }
+      },
+      "source_archive": "build/dev/reviews/claude3-20261027/candidate-v1-source.tar.gz",
+      "raw_pairs": "build/dev/reviews/claude3-20261027/pairs-v1",
+      "fix": "Preserve the four-byte C enum representation and inline short iterator methods."
+    },
+    {
+      "variant": "v3",
+      "reason": "Final connector-inclusive series confirmed cleanup wall and CPU regression; rejected.",
+      "metrics_ms": {
+        "cleanup_131072_cells": {
+          "baseline_median": 6.328187650069594,
+          "candidate_median": 6.426979089155793,
+          "paired_delta_median": 0.09149988181889057,
+          "relative_change_interval_95": [
+            0.009929115694008894,
+            0.02728996672900985
+          ],
+          "allowed_increase": 0,
+          "verdict": "regression"
+        },
+        "cleanup_131072_cells_cpu_ms": {
+          "baseline_median": 6.329000000000008,
+          "candidate_median": 6.427999999999997,
+          "paired_delta_median": 0.09200000000001296,
+          "relative_change_interval_95": [
+            0.009796176331175799,
+            0.0272496831432143
+          ],
+          "allowed_increase": 0,
+          "verdict": "regression"
+        }
+      },
+      "source_archive": "build/dev/reviews/claude3-20261027/candidate-v3-source.tar.gz",
+      "raw_pairs": "build/dev/reviews/claude3-20261027/pairs-v3",
+      "fix": "Scan safe array ranges of up to 4096 cells; move cancellation boundary and cursor stores outside the cell loop."
+    }
+  ],
+  "frames": {
+    "count": 17,
+    "different_bytes": 0,
+    "maximum_channel_delta": 0,
+    "comparisons": [
+      {
+        "frame": "accepted-erase-preview",
+        "bytes": 655360,
+        "sha256": "c6b85f1bce9401520a3b5471aee93b399a90717172d4761f8907e0b5e390ce04",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "ambient-occlusion-off",
+        "bytes": 655360,
+        "sha256": "f2f07c1e6ae7eceee8358b733e81c9dab9962cc78cff01b13c288960a6c3472d",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "atmosphere",
+        "bytes": 655360,
+        "sha256": "bdb8f083b804728a0e3788ab32cbadca68b0b9005ad75646ee0ef399549644cf",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "build-grid-guides-selection",
+        "bytes": 655360,
+        "sha256": "7fd6a4e0f8012e806901e70dda92f4c34cf46a0203a0a08b29643f5153834f59",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "clip",
+        "bytes": 655360,
+        "sha256": "fcecee052a629fa787657a427779ddeed980cd74081859a08cec2f7bda5a19d9",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "day-preview",
+        "bytes": 655360,
+        "sha256": "cf0865b11425ffeb1e54c1ff6fcd2f4c8185da6c013c49c382d24def0c2c0c9e",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "erase-preview",
+        "bytes": 655360,
+        "sha256": "9d194a8ff23de3ce2b4b368c4c0e026489415802714995052834959d4b2dd675",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "isolate",
+        "bytes": 655360,
+        "sha256": "3b25a6c9e54913490762dab2bdf5dc7b1dda66d0a7dd8832e26108c0ca2ee50b",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "model-animation-0",
+        "bytes": 655360,
+        "sha256": "e9b802b65115bf2b955ff736cb529d2f55ff12e1968e6bbb50004a6d07944244",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "model-animation-075",
+        "bytes": 655360,
+        "sha256": "6e8cf1760c1c230a2166d3fa95ec5f4b9a43f02a6829f8bdbe1ce166dfe11a3c",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "night-preview",
+        "bytes": 655360,
+        "sha256": "07fc988e43ec846bf64767a187ed8437a18f3591562a884ca55f7d35ceab26ec",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "orthographic-grid",
+        "bytes": 655360,
+        "sha256": "4e02a7644a84378ffb15ea0804848e721ae58ef84e1943c125dd9ec80f1090c3",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "rain-snow-weather",
+        "bytes": 655360,
+        "sha256": "c7ba793b6f2579bf9dfcc490f9233aa1b1e27983b25134e5ec5ec8f5d262ed25",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "saved-light",
+        "bytes": 655360,
+        "sha256": "942fce001dcdada03e0ef39363524e2535edfd16ae5d75bf9b8ca8f870fb71b9",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "surface-grid",
+        "bytes": 655360,
+        "sha256": "90fc9fba7e6b5646a082189f8150069908ad276875e6e82c2e0762f57d48686b",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "terrain-ao-water-cutout-clipped-face",
+        "bytes": 655360,
+        "sha256": "cf0865b11425ffeb1e54c1ff6fcd2f4c8185da6c013c49c382d24def0c2c0c9e",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      },
+      {
+        "frame": "underwater-fog",
+        "bytes": 655360,
+        "sha256": "dd179845049926f3f4f0f7d819c9a216640b259ed3123e459d5cd774ab1565e3",
+        "different_bytes": 0,
+        "maximum_channel_delta": 0
+      }
+    ],
+    "baseline": "build/dev/reviews/claude2-20261027/baseline/frames",
+    "candidate": "build/dev/reviews/claude3-20261027/candidate/release-frames"
+  },
+  "prechange_cache": {
+    "fixture": "Modules/Shell/Tests/Fixtures/terrain-recipe27.bin",
+    "result": "Accepted by RenderContractCaptureTests; decoded bytes match fresh geometry."
+  },
+  "tests": {
+    "release": {
+      "run": "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193007.852805Z-887493/run.json",
+      "command": "./dev test WorldModel Voxel Meshing Assets AtlasCore JigsawCore StructureAnalysisTests AlgorithmCancellationTests MigrationCompletionTests BlockRotationWorkflowTests RotationGizmoTests InteractionCorrectionsTests RenderContractCaptureTests ShaderLayoutTests --configuration Release",
+      "pid": 41491,
+      "source_sha256": "a274d713fcf2868d3d6b7c401382fd26b2d07a19d112ffab8b5736596c63673c",
+      "sources_unchanged": true,
+      "passed": 311,
+      "skipped_optional_measurements": 2,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|AtlasCoreTests|JigsawCoreTests|MeshingTests|VoxelTests|WorldModelTests"
+          ],
+          "pid": 41500,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193007.852805Z-887493/package-tests.log",
+          "seconds": 38.16,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 238,
+            "passedTests": 236,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193007.852805Z-887493/release.xcresult",
+            "-only-testing:StructuraTests/AlgorithmCancellationTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/InteractionCorrectionsTests",
+            "-only-testing:StructuraTests/MigrationCompletionTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/StructureAnalysisTests",
+            "test"
+          ],
+          "pid": 42332,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193007.852805Z-887493/tests.log",
+          "seconds": 33.286,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 75,
+            "passedTests": 75,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "debug": {
+      "run": "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193119.586591Z-c046db/run.json",
+      "command": "./dev test WorldModel Voxel Meshing Assets AtlasCore JigsawCore StructureAnalysisTests AlgorithmCancellationTests MigrationCompletionTests BlockRotationWorkflowTests RotationGizmoTests InteractionCorrectionsTests RenderContractCaptureTests ShaderLayoutTests",
+      "pid": 42727,
+      "source_sha256": "a274d713fcf2868d3d6b7c401382fd26b2d07a19d112ffab8b5736596c63673c",
+      "sources_unchanged": true,
+      "passed": 311,
+      "skipped_optional_measurements": 2,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|AtlasCoreTests|JigsawCoreTests|MeshingTests|VoxelTests|WorldModelTests"
+          ],
+          "pid": 42736,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193119.586591Z-c046db/package-tests.log",
+          "seconds": 102.154,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 238,
+            "passedTests": 236,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193119.586591Z-c046db/debug.xcresult",
+            "-only-testing:StructuraTests/AlgorithmCancellationTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/InteractionCorrectionsTests",
+            "-only-testing:StructuraTests/MigrationCompletionTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/StructureAnalysisTests",
+            "test"
+          ],
+          "pid": 44215,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193119.586591Z-c046db/tests.log",
+          "seconds": 30.909,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 75,
+            "passedTests": 75,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "asan": {
+      "run": "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193333.016263Z-f5e51c/run.json",
+      "command": "./dev test WorldModel Voxel Meshing Assets AtlasCore JigsawCore StructureAnalysisTests AlgorithmCancellationTests MigrationCompletionTests BlockRotationWorkflowTests RotationGizmoTests InteractionCorrectionsTests RenderContractCaptureTests ShaderLayoutTests --asan",
+      "pid": 44420,
+      "source_sha256": "a274d713fcf2868d3d6b7c401382fd26b2d07a19d112ffab8b5736596c63673c",
+      "sources_unchanged": true,
+      "passed": 311,
+      "skipped_optional_measurements": 2,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|AtlasCoreTests|JigsawCoreTests|MeshingTests|VoxelTests|WorldModelTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 44433,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193333.016263Z-f5e51c/package-tests.log",
+          "seconds": 256.795,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 238,
+            "passedTests": 236,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193333.016263Z-f5e51c/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AlgorithmCancellationTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/InteractionCorrectionsTests",
+            "-only-testing:StructuraTests/MigrationCompletionTests",
+            "-only-testing:StructuraTests/RenderContractCaptureTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/StructureAnalysisTests",
+            "test"
+          ],
+          "pid": 45208,
+          "log": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T193333.016263Z-f5e51c/tests.log",
+          "seconds": 76.75,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 75,
+            "passedTests": 75,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  },
+  "measured_processes": {
+    "baseline": {
+      "source_sha256": "0d4168a9eda391227d4f802b5f4ebcb85ce5e0d07461f1e29676bc4765bb5e57",
+      "manager_pid": 41010,
+      "runs": [
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192834.679111Z-c54c4d/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192838.918881Z-6e75eb/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192840.951393Z-34104a/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192844.901036Z-9f8772/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192846.938249Z-fe03cc/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192850.887970Z-ce5f5a/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192852.920684Z-9fb557/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192856.854422Z-e36b70/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192858.896743Z-564385/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192902.854615Z-25185e/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192904.894199Z-1fbcee/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192908.843484Z-57abe1/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192910.884099Z-4cc7ac/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192914.829288Z-418e4e/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192916.859655Z-3fc92a/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192920.813632Z-16f291/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192922.855889Z-ba33fd/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192926.814047Z-e88488/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192928.855686Z-51ea8d/run.json",
+        "build/dev/reviews/claude3-20261027/baseline/source/build/dev/runs/20261027T192932.808077Z-740844/run.json"
+      ]
+    },
+    "candidate": {
+      "source_sha256": "a274d713fcf2868d3d6b7c401382fd26b2d07a19d112ffab8b5736596c63673c",
+      "manager_pid": 41010,
+      "runs": [
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192835.653627Z-185b75/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192837.964666Z-4225e8/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192841.920253Z-848191/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192843.945304Z-bc9989/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192847.905539Z-cb501e/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192849.931614Z-d28924/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192853.887797Z-12a424/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192855.897365Z-63cdac/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192859.867451Z-5fdcfa/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192901.898442Z-79acd1/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192905.862967Z-69b202/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192907.886978Z-db97ca/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192911.850579Z-6424a9/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192913.873101Z-58b249/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192917.828702Z-2ce033/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192919.856900Z-9b1b93/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192923.826274Z-d1d162/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192925.855276Z-7b7c41/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192929.823769Z-94f5a2/run.json",
+        "build/dev/reviews/claude3-20261027/candidate/source/build/dev/runs/20261027T192931.853204Z-3bfe9f/run.json"
+      ]
+    }
+  },
+  "immutable_owned_sources": {
+    "Modules/Engine/Assets/Sources/BlockModels.swift": "27f72ecfa7ac4b93c1a46036f47121502b8a2b347984bc3d71472ae4fdea8f52",
+    "Modules/Engine/Assets/Sources/Materials.swift": "b53d42ba843135bfedcf6b3b1ddd7dca6053d66dae13dd061745f78e15ce0390",
+    "Modules/Engine/Assets/Sources/ModelGeometry.swift": "33cb3697c106bef6e38494e1272797f7669564e73ba7e013a08ec9b99e4ddf71",
+    "Modules/Engine/Assets/Tests/MaterialKindTests.swift": "33bc1d62e18ab4b3dcd4083bd5b50cb985b1b7be66a4abe19c3b2ee0fb21efe6",
+    "Modules/Engine/Assets/Tests/ResourceMeaningTests.swift": "f229093dbd8608df6788e8ef623ab2e7b79a560dd852021f641c857ed645c6c0",
+    "Modules/Engine/AtlasCore/Sources/AtlasSurface.swift": "c87daf280b818981363f1b29e82520b8b7deefa4fa66adbe62938eb5f4e07c96",
+    "Modules/Engine/JigsawCore/Sources/JigsawConnections.swift": "92da7aad5aab76f6f00b29a6ec40b503795619d3c27bafb8fd14ebc76832dd97",
+    "Modules/Engine/JigsawCore/Sources/JigsawConnector.swift": "12edecf263b93e374a179ef5a01087408d9cc410676a8c743864ff08e3940a73",
+    "Modules/Engine/JigsawCore/Tests/ConnectorOrientationTests.swift": "e7e98347c422f107c3a112b91975ffe797f09c5dbd0c0663fce81a1e296d078c",
+    "Modules/Engine/Meshing/Sources/BlockObjectDetails.swift": "2ac9489644de5f1d6fbfbafce36f6f31df8612d8fab8b5309d5ac6514dc07040",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "2fae27a2eab2e2260075ed2d0020d74276be60e396e01643386beabe497da601",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "5c818e6fc50b5f6651189b5ce772125f1195dea63784eea81538d6ac2b084caa",
+    "Modules/Engine/Voxel/Sources/BlockTransform.swift": "79ff7f0633f3fefe4c2ec7930b6349092421f4c0a6fe3c4bc889f5dff42df549",
+    "Modules/Engine/Voxel/Sources/DoorwayScan.swift": "c4f93c3f32d8c3f8a5f1451aa850698410f9e546b03d496bc5c31067171d6fd2",
+    "Modules/Engine/Voxel/Sources/ObjectTransform.swift": "5fecc35ce411fad561ed14e7cff8e107ee41f302df63e282d9b6abcde8b2e338",
+    "Modules/Engine/Voxel/Sources/PlacementAnalysis.swift": "4d8163d81dd4d1e3591745d90cb9bbada86327c1e81ef247addfb918d272ded0",
+    "Modules/Engine/Voxel/Sources/PlacementCleanup.swift": "b80d7879156dc2a8b910da65da191c38f1cc431f1f80349dd35b6ca3bdeb6dd7",
+    "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "ba2dadc9ce39207ddeaddc02da03c5de3eff561dab173edba6d6bc403d3c1545",
+    "Modules/Engine/Voxel/Tests/DoorwayScanTests.swift": "61a67d79bc58d693417dffab7afc9d4757e6a101b5c423c4a31719c83e14ec8a",
+    "Modules/Engine/WorldModel/Sources/BlockDirection.swift": "b78e996cc1be99af244b6c6f485f0ed33d4b27c0085a52c2e235662914f7de74",
+    "Modules/Engine/WorldModel/Tests/BlockDirectionTests.swift": "a738adf86a401c2379c26f5f6d2e5bc3c2b0ac3a3f72c70a81ef44d32f4174b7",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "301093908f45957dee570c40d9fdda810987e657bf0c53bf0c5d279c12b39c42",
+    "Modules/Shell/Tests/InteractionCorrectionsTests.swift": "1b1952475967c3547f3dc21af74f99a54dead45a0743d3c87b6227c5c8115902"
+  },
+  "scope_notes": {
+    "Modules/Engine/Voxel/Sources/StructureAnalysis.swift": "Only the doorList function; unrelated StructureFinding/StructureSummary edits are foreign.",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "Only block.kind == 0 -> .opaque; the rightMouseDown gesture change is foreign."
+  },
+  "raw_artifacts": "build/dev/reviews/claude3-20261027",
+  "retained_evidence": [
+    "All commands, process IDs, source hashes and logs in build/dev/runs",
+    "40 independent Release processes; nine byte-identical JSON/geometry artifacts in every process",
+    "Rejected and intermediate series remain available; pair-path relocation recorded in rejection metadata"
+  ],
+  "limits": [
+    "CPU-only transformation benchmarks; no production writes added or changed",
+    "Post-action memory and process high-water RSS, not sampled per-action peak footprint",
+    "No GUI or Minecraft launched; no world modified; Claude-1/5/6/7 excluded"
+  ]
+}

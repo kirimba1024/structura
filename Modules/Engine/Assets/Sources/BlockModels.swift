@@ -149,7 +149,7 @@ package struct RenderBlock: Sendable {
     package let occlusion: [FaceMask]
     package let boundary: [FaceMask]
     package let doubleSidedBoundary: [FaceMask]
-    package let kind: UInt32
+    package let kind: MaterialKind
     package let tint: UInt32
     package let water: Bool
     package let fallback: BlockMaterial?
@@ -158,7 +158,7 @@ package struct RenderBlock: Sendable {
     package var isAir: Bool { groups.isEmpty && fallback == nil }
 
     package static let air = RenderBlock(groups: [],occlusion: Array(repeating: FaceMask(),count: 6),
-        boundary: Array(repeating: FaceMask(),count: 6),kind: 0,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
+        boundary: Array(repeating: FaceMask(),count: 6),kind: .opaque,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
 
     package init(state: BlockState,materials: MaterialLibrary) {
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
@@ -179,7 +179,7 @@ package struct RenderBlock: Sendable {
                     bounds[face] = bounds[face].union(coverage)
                 }
             }
-            occlusion = kind == 2 ? Array(repeating: FaceMask(),count: 6) : opaque
+            occlusion = kind == .translucent ? Array(repeating: FaceMask(),count: 6) : opaque
             boundary = bounds
             var backs = Array(repeating: FaceMask(),count: 6)
             for group in groups {
@@ -198,12 +198,12 @@ package struct RenderBlock: Sendable {
             groups = []; fallback = material; contained = true
             occlusion = Array(repeating: material.isOpaque && FluidKind.of(state) == 0 ? .full : FaceMask(),count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
-            doubleSidedBoundary = Array(repeating: kind == 1 && !material.isCross ? .full : FaceMask(),count: 6)
+            doubleSidedBoundary = Array(repeating: kind == .cutout && !material.isCross ? .full : FaceMask(),count: 6)
             approximate = !water && state.name != "minecraft:lava"
         }
     }
 
-    private init(groups: [ModelGroup],occlusion: [FaceMask],boundary: [FaceMask],kind: UInt32,tint: UInt32,
+    private init(groups: [ModelGroup],occlusion: [FaceMask],boundary: [FaceMask],kind: MaterialKind,tint: UInt32,
                  water: Bool,fallback: BlockMaterial?,approximate: Bool) {
         self.doubleSidedBoundary = Array(repeating: FaceMask(),count: 6)
         self.groups = groups; self.occlusion = occlusion; self.boundary = boundary; self.kind = kind

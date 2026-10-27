@@ -25,8 +25,8 @@ package struct BlockTransform: Sendable {
     }
 
     package func direction(_ value: BlockDirection) -> BlockDirection {
-        let result = vector(value.vector)
-        return BlockDirection.allCases.first { $0.vector == result }!
+        if !mirror,axis == .y { return value.rotatedY(1) }
+        return BlockDirection(vector: vector(value.vector))!
     }
 
     package init(axis: BlockAxis, mirror: Bool) {

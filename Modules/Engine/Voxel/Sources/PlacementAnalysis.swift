@@ -30,18 +30,13 @@ package enum PlacementAnalysis {
 
     private static func doorApproaches(_ value: BlockClipboard,grid: VoxelGrid,check: @Sendable () throws -> Void) throws -> (count: Int,missing: Set<BlockPosition>,blocked: Set<BlockPosition>) {
         var doors = 0,missing: Set<BlockPosition> = [],blocked: Set<BlockPosition> = []
-        for i in value.indices.indices {
-            if i & 4095 == 0 { try check() }
-            guard grid.known[i] else { continue }
-            let state = value.palette[Int(value.indices[i])]
-            guard state.name.hasSuffix("_door"),state.properties["half"] == "lower",let step = facing[state.properties["facing"] ?? ""] else { continue }
+        var scan = DoorwayScan(value,occupied: grid.known)
+        while let door = try scan.next(check: check) {
             doors += 1
-            let p = position(i,size: value.size)
-            for sign in [-1,1] { for distance in 1...2 { for y in 0...1 {
-                let target = BlockPosition(x: p.x+step.x*sign*distance,y: p.y+y,z: p.z+step.z*sign*distance)
+            for target in door.approaches {
                 guard let index = BlockVolumeIndex.index(target,size: value.size),grid.known[index] else { missing.insert(target); continue }
                 if grid.solid[index] { blocked.insert(target) }
-            } } }
+            }
         }
         return (doors,missing,blocked)
     }
@@ -87,7 +82,8 @@ package enum PlacementAnalysis {
             if state.name == "minecraft:bedrock" { replacement[i] = BlockState(name: "minecraft:cobblestone",properties: [:]) }
             if state.name.hasSuffix("_pane") || state.name == "minecraft:iron_bars" {
                 var properties = state.properties
-                for (name,step) in facing where properties[name] != nil {
+                for direction in BlockDirection.horizontal where properties[direction.rawValue] != nil {
+                    let name = direction.rawValue,step = direction.vector
                     let neighbor = BlockVolumeIndex.index(BlockPosition(x: p.x+step.x,y: p.y,z: p.z+step.z),size: value.size)
                     let other = neighbor.flatMap { grid.known[$0] ? value.palette[Int(value.indices[$0])] : nil }
                     let connects = other.map { block in !block.isAir && !nonconnecting.contains { block.name.hasSuffix("_"+$0) || block.name == "minecraft:"+$0 } } ?? false
@@ -117,7 +113,6 @@ package enum PlacementAnalysis {
             objects: value.objects.filter { object in BlockVolumeIndex.index(object.position,size: value.size).map { indices[$0] == value.indices[$0] } ?? false },entities: value.entities,entityScope: value.anchorScope)
         try result.validate(); return result
     }
-    package static let facing = ["north":SIMD3(0,0,-1),"south":SIMD3(0,0,1),"east":SIMD3(1,0,0),"west":SIMD3(-1,0,0)]
     package static func position(_ i: Int,size: SIMD3<Int>) -> BlockPosition { BlockPosition(x: i%size.x,y: i/(size.x*size.z),z: i/size.x%size.z) }
 
 }

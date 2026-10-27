@@ -65,16 +65,11 @@ package enum PlacementCleanup {
         var palette = value.palette
         if !palette.contains(BlockState.air) { palette.append(BlockState.air) }
         let air = UInt32(palette.firstIndex(of: BlockState.air)!)
-        for i in indices.indices {
-            if i & 4095 == 0 { try check() }
-            guard grid.solid[i] else { continue }
-            let state = value.palette[Int(value.indices[i])]
-            guard state.name.hasSuffix("_door"),state.properties["half"] == "lower",let facing = PlacementAnalysis.facing[state.properties["facing"] ?? ""] else { continue }
-            let p = PlacementAnalysis.position(i,size: value.size)
-            for sign in [-1,1] { for step in 1...2 { for dy in 0...1 {
-                let target = BlockPosition(x: p.x+facing.x*sign*step,y: p.y+dy,z: p.z+facing.z*sign*step)
+        var scan = DoorwayScan(value,occupied: grid.solid)
+        while let door = try scan.next(check: check) {
+            for target in door.approaches {
                 if let n = BlockVolumeIndex.index(target,size: value.size),!grid.solid[n] { indices[n] = air }
-            } } }
+            }
         }
         let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: value.objects,entities: value.entities,entityScope: value.anchorScope)
         return TrimmedClipboard(value: try result.compactingPalette(),offset: trimmed.offset)

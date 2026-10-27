@@ -1,3 +1,4 @@
+import RenderStyle
 import Minecraft
 import Formats
 import Concurrency
@@ -22,13 +23,15 @@ package struct TexturePixels: Sendable {
     }
 }
 
+package typealias MaterialKind = RenderMaterialKind
+
 package struct BlockMaterial: Sendable {
     package let faces: [UInt16]
     package let tint: UInt32
-    package let kind: UInt32
-    package var isOpaque: Bool { kind == 0 }
-    package var isCross: Bool { kind == 3 }
-    package init(faces: [UInt16], tint: UInt32, kind: UInt32) {
+    package let kind: MaterialKind
+    package var isOpaque: Bool { kind == .opaque }
+    package var isCross: Bool { kind == .cross }
+    package init(faces: [UInt16], tint: UInt32, kind: MaterialKind) {
         self.faces = faces
         self.tint = tint
         self.kind = kind
@@ -178,23 +181,23 @@ package struct MaterialLibrary: Sendable {
         let identifier = ResourceIdentifier(state.name)
         guard identifier.namespace == "minecraft" else {
             let layer = layers[identifier.identifier] ?? 0
-            return BlockMaterial(faces: Array(repeating: layer,count: 6),tint: 0xffffffff,kind: 0)
+            return BlockMaterial(faces: Array(repeating: layer,count: 6),tint: 0xffffffff,kind: .opaque)
         }
         let name = identifier.path
         func layer(_ key: String) -> UInt16 { layers[key] ?? 0 }
-        var side = name, top = name, bottom = name, tint: UInt32 = 0xffffffff, kind: UInt32 = 0
+        var side = name, top = name, bottom = name, tint: UInt32 = 0xffffffff, kind: MaterialKind = .opaque
         if name == "snow_block" { side = "snow"; top = side; bottom = side }
         if name == "grass_block" { side = "grass_block_side"; top = "grass_block_top"; bottom = "dirt" }
         if name == "mycelium" || name == "podzol" { side = name+"_side"; top = name+"_top"; bottom = "dirt" }
         if name.hasSuffix("_log") || name.hasSuffix("_stem") { top = name+"_top"; bottom = top }
         if name.hasSuffix("_leaves") {
-            kind = 1
+            kind = .cutout
             tint = name == "birch_leaves" ? 0xff5fa780 : name == "spruce_leaves" ? 0xff619980 : 0xff3b923e
             if name == "cherry_leaves" || name == "azalea_leaves" || name == "flowering_azalea_leaves" { tint = 0xffffffff }
         }
-        if name == "water" || name == "bubble_column" { side = "water_still"; top = side; bottom = side; tint = 0xffe46e3f; kind = 2 }
+        if name == "water" || name == "bubble_column" { side = "water_still"; top = side; bottom = side; tint = 0xffe46e3f; kind = .translucent }
         if name == "lava" { side = "lava_still"; top = side; bottom = side }
-        if name.contains("glass") || name == "ice" { kind = 2 }
+        if name.contains("glass") || name == "ice" { kind = .translucent }
 
         if name == "redstone_wire" {
             let power = Float(min(15,max(0,Int(state.properties["power"] ?? "0") ?? 0)))/15
@@ -210,7 +213,7 @@ package struct MaterialLibrary: Sendable {
         if name == "water_cauldron" { tint = 0xffe46e3f }
 
         if BlockTraits(state,guide: guide).crossPlant {
-            kind = 3
+            kind = .cross
             if name.contains("grass") || name.contains("fern") || name == "vine" { tint = 0xff429c61 }
             if state.properties["half"] == "upper", layers[name+"_top"] != nil { side = name+"_top" }
             else if layers[name+"_bottom"] != nil { side = name+"_bottom" }

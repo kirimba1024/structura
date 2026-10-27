@@ -360,14 +360,10 @@ package enum StructureAnalysis {
     }
 
     private static func doorList(_ value: BlockClipboard,solid: [Bool],check: @Sendable () throws -> Void) throws -> [StructureAnalysisReport.Door] {
-        let size = value.size
+        var scan = DoorwayScan(value,occupied: solid)
         var doors: [StructureAnalysisReport.Door] = []
-        for i in solid.indices {
-            if i & 4095 == 0 { try check() }
-            guard solid[i] else { continue }
-            let state = value.palette[Int(value.indices[i])]
-            guard state.name.hasSuffix("_door"),state.properties["half"] == "lower",let facing = state.properties["facing"],["north","south","east","west"].contains(facing) else { continue }
-            doors.append(.init(pos: [i%size.x,i/(size.x*size.z),i/size.x%size.z],block: state.name,facing: facing))
+        while let door = try scan.next(check: check) {
+            doors.append(.init(pos: [door.position.x,door.position.y,door.position.z],block: value.palette[Int(door.paletteIndex)].name,facing: door.facing.rawValue))
         }
         return doors.sorted { $0.pos.lexicographicallyPrecedes($1.pos) }
     }

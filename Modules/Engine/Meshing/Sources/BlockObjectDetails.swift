@@ -13,7 +13,7 @@ package struct BlockObjectDetails {
     package static func orient(_ parts: [ObjectQuad],state: BlockState) -> [ObjectQuad] {
         let angle: Float = state.name.hasSuffix("shulker_box") ? 0 :
             Float(state.properties["rotation"] ?? "").map { $0*22.5 } ??
-            ["north":Float(0),"east":90,"south":180,"west":270][state.properties["facing"] ?? "north"] ?? 0
+            Float(BlockDirection(rawValue: state.properties["facing"] ?? "north")?.quarterTurnsFromNorth ?? 0)*90
         return parts.map { $0.rotated(degrees: angle) }
     }
 
