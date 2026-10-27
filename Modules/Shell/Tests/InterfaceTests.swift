@@ -1553,6 +1553,22 @@ import CoreText
             _ = try await loadedLayout(LoadingStatusBar(session: session),size: CGSize(width: 152,height: 28),name: failed ? "terrain-status-unavailable" : "terrain-status-retried")
         }
         XCTAssertEqual(frames.first,frames.last)
+        let editing = try XCTUnwrap(session.editing)
+        let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
+        editing.statusModel.saveProgress = progress
+        for total in [nil,100] as [Int?] {
+            let title = total == nil ? "Preparing save" : "Writing chunks"
+            progress.update(LoadingStep(title: title,completed: total == nil ? 0 : 50,total: total))
+            _ = try await loadedLayout(LoadingStatusBar(session: session),size: CGSize(width: 152,height: 28),name: total == nil ? "loading-unknown" : "loading-known",inspect: { host in
+                XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.contains(title) == true })
+            })
+        }
+        progress.finish(.failed)
+        editing.statusModel.saveNotice = "Unable to write the temporary test world"
+        _ = try await loadedLayout(LoadingStatusBar(session: session),size: CGSize(width: 152,height: 28),name: "loading-save-error",inspect: { host in
+            XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.contains("Unable to write the temporary test world") == true })
+        })
+        _ = try await loadedLayout(OpeningProgressNotice(session: session).frame(width: 320,height: 160),size: CGSize(width: 320,height: 160),name: "opening-progress-notice")
         await session.shutdown()
     }
 
@@ -2249,10 +2265,6 @@ import CoreText
         for width in [680.0,1200.0] {
             XCTAssertEqual(try layout(LoadingStatusBar(session: session).frame(width: width),name: "loading-\(Int(width))"),CGSize(width: width,height: 28))
             XCTAssertGreaterThan(try layout(ExitSheet(session: session).frame(width: width),name: "exit-\(Int(width))").height,100)
-            _ = try layout(LoadingProgressCell(title: "Loading terrain 1900 / 3357",value: 0.56,elapsed: "1m 11s",remaining: "56s")
-                .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-progress-\(Int(width))")
-            _ = try layout(LoadingProgressCell(title: "Opening · Reading world",value: nil,active: true,elapsed: "2s")
-                .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-start-\(Int(width))")
         }
 
         for (name,size) in [

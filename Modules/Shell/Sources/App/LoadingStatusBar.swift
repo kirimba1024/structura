@@ -89,32 +89,6 @@ struct SceneProgressBar: View {
     }
 }
 
-struct LoadingProgressCell: View {
-    let title: String
-    let value: Double?
-    var active = false
-    var elapsed = ""
-    var remaining: String?
-    var visible = true
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(title).lineLimit(1).truncationMode(.middle).textRenderer(PixelTextRenderer()).layoutPriority(1)
-            Spacer(minLength: 4)
-            if visible,active,value == nil { ProgressView().controlSize(.mini).frame(width: 12) }
-            Text(visible ? value.map { "\(Int(min(1,max(0,$0))*100))%" } ?? (active ? "Working" : "") : "")
-                .font(Appearance.note).monospacedDigit().fixedSize().frame(width: 56)
-            if visible {
-                VStack(alignment: .leading,spacing: 0) {
-                    Text("Elapsed \(elapsed.isEmpty ? "—" : elapsed)")
-                    Text("Left \(remaining.map { "~"+$0 } ?? "—")")
-                }.font(.system(size: 11,weight: .bold,design: .monospaced)).monospacedDigit().lineLimit(1).frame(width: 104,alignment: .leading)
-            }
-        }.padding(.horizontal,8).frame(maxWidth: .infinity).frame(height: Appearance.controlHeight)
-            .background { PixelProgressBar(value: value).opacity(visible ? 1 : 0) }
-    }
-}
-
 struct PixelProgressBar: View {
     let value: Double?
     var height: CGFloat = Appearance.controlHeight
