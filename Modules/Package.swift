@@ -5,8 +5,12 @@ let package = Package(
     name: "Structura",
     platforms: [.macOS(.v15)],
     products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"]),
-        .executable(name: "structura-world-oracle", targets: ["WorldOracle"])],
+        .executable(name: "structura-world-oracle", targets: ["WorldOracle"]),
+        .executable(name: "structura-atlas-prototype", targets: ["AtlasPrototype"])],
     targets: [
+        .target(name: "AtlasCore", dependencies: ["Assets", "Formats", "Minecraft", "Meshing", "WorldFiles", "WorldModel"], path: "Engine/AtlasCore/Sources"),
+        .testTarget(name: "AtlasCoreTests", dependencies: ["AtlasCore", "Assets", "Formats", "Minecraft", "Meshing", "TestSupport", "WorldFiles", "WorldModel"], path: "Engine/AtlasCore/Tests"),
+        .executableTarget(name: "AtlasPrototype", dependencies: ["AtlasCore", "Assets", "Diagnostics", "Meshing", "WorldFiles", "WorldModel"], path: "Tools/AtlasPrototype/Sources"),
         .executableTarget(name: "WorldOracle", dependencies: ["Concurrency", "Document", "Formats", "Minecraft", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Sources"),
         .testTarget(name: "WorldOracleTests", dependencies: ["WorldOracle", "TestSupport", "Formats", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Tests"),
         .testTarget(name: "MapsCoreTests", dependencies: ["Assets", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/MapsCore/Tests"),

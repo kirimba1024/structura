@@ -46,6 +46,25 @@ RenderStyle/Rendering имеют свои GPU-обязанности. Скрип
 Требует только стандартный Python и Xcode; приложение от него не зависит.
 Команды, коды выхода и ограничения — [README](../docs/guide/README.md).
 
+`atlas-measure.py` запускает независимый headless `structura-atlas-prototype`:
+весь сохранённый Java/Anvil-мир, отдельные тайлы, PNG и 16 сравнений с полной
+ортографической проекцией. Приложение и старые карты от AtlasCore не зависят.
+Сборка и целевые проверки: `./dev test AtlasCore --configuration Release`.
+Драйвер требует новый output вне мира, сохраняет команды/PID/логи, SHA-256
+бинарника и транзитивных исходников, сверяет все файлы мира до и после.
+
+```sh
+python3 tools/atlas-measure.py --binary build/dev/derived/swift-release/release/structura-atlas-prototype --world /path/to/world --output build/atlas-new --cases cold256 warm256 quality cancel crash
+```
+
+Дополнительные случаи: `cold128`, `one-worker`, `four-workers`, ограниченный `smoke`.
+`quality` и `warm256` требуют предшествующего полного `cold256` в том же output.
+`cancel`/`crash` посылают SIGTERM/SIGKILL только собственному дочернему процессу
+после первого тайла; ожидают 130/−9. Исходный мир не пишется, окно не запускается,
+зависимости не скачиваются. Код 2 означает failed/inconclusive/cancelled,
+а не успешный замер. Проверка целостности прогревает OS cache: cold обозначает
+новый кэш тайлов, а не холодный физический диск. [Результаты A и границы](../docs/research/2026-10-27-world-atlas/prototype.md).
+
 `server-check.py` готовит T1/T8 с локальным vanilla server JAR 1.20.1/1.21.1,
 Java 21 и уже принятой пользователем `eula.txt`. Файлы не скачивает, EULA не принимает;
 клиентские/installer JAR отклоняет. Запуск headless — [официальная инструкция](https://www.minecraft.net/en-us/download/server).

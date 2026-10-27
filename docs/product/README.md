@@ -12,6 +12,7 @@ Save/Undo текущей работы сохраняются. Живая при�
 |---|---|---|
 | Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | есть; живая приёмка открыта / App, Streaming |
 | Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; ручная проверка / Maps |
+| Обзор всего сохранённого мира | [Headless-прототип](../research/2026-10-27-world-atlas/prototype.md) | измерен на A; UI ещё нет / AtlasCore, AtlasPrototype |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
 | Move, Rotate, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; ручная приёмка / Editing, Document |
 | Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |

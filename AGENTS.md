@@ -58,11 +58,13 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
 | Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
 | WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
+| AtlasCore | [Modules/Engine/AtlasCore](Modules/Engine/AtlasCore/AGENTS.md) |
 | DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
 | Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
+| AtlasPrototype | [Modules/Tools/AtlasPrototype](Modules/Tools/AtlasPrototype/AGENTS.md) |
 | Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
 | DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |
 | Editing | [Modules/Features/Editing](Modules/Features/Editing/AGENTS.md) |

@@ -12,6 +12,8 @@
 | Modules/Engine/Voxel/Sources | Чистые операции над клетками, выделениями, NBT, пространственный и структурный анализ с общей подготовкой сетки | Не зависит от Document/GUI, не планирует работу. |
 | Modules/Engine/Meshing/Sources | Геометрия блоков/сущностей, растрирование и построение мешей | Не меняет документ и не загружает мир. |
 | Modules/Engine/MapsCore/Sources | Колонки, проекции, сетки и кэш тайлов карты | Не знает окно и состояние редактирования. |
+| Modules/Engine/AtlasCore/Sources | Read-only каталог, поверхность и собственная пирамида мирового атласа | Экспериментальный отдельный процесс; не зависит от Maps/MapsCore/Streaming/Rendering/Shell, приложение его не импортирует. |
+| Modules/Tools/AtlasPrototype/Sources | Headless CLI атласа, PNG, эталон качества и метрики | Не запускает окно, не пишет исходный мир, не подключает атлас к приложению. |
 | Modules/Engine/Streaming/Sources | Store, Products и Coordinator: спрос, reuse, задания, receipts, квоты | Не владеет точными правками и GPU-показом. |
 | Modules/Engine/Streaming/Sources/Cache | Ограниченные RAM/SQLite, сериализация готовых packets, проверка целостности | Не определяет спрос, не читает мир и не строит меши. |
 | Modules/Engine/Concurrency/Sources | Ограниченные CPU/I/O-исполнители, отмена, владение последним запросом, общий прогресс и оценка оставшейся работы | Не знает данные документа, продукты, GPU и UI. |
@@ -32,6 +34,10 @@ App собирает приложение; GUI и batch используют г�
 [Diagnostics](../Modules/Engine/Diagnostics/AGENTS.md), [Formats](../Modules/Engine/Formats/AGENTS.md), [Assets](../Modules/Engine/Assets/AGENTS.md),
 [Voxel](../Modules/Engine/Voxel/AGENTS.md), [Meshing](../Modules/Engine/Meshing/AGENTS.md), [MapsCore](../Modules/Engine/MapsCore/AGENTS.md), [Document](../Modules/Engine/Document/AGENTS.md), [WorldFiles](../Modules/Engine/WorldFiles/AGENTS.md),
 [Streaming](../Modules/Engine/Streaming/AGENTS.md), [Rendering](../Modules/Engine/Rendering/AGENTS.md).
+
+Отдельный атлас — [AtlasCore](../Modules/Engine/AtlasCore/AGENTS.md) и
+[AtlasPrototype](../Modules/Tools/AtlasPrototype/AGENTS.md); граница первого этапа —
+[0248](decisions/0248-headless-world-atlas.md).
 
 Это текущие владельцы. Фактические пути соответствуют коду, граф — `./dev map`.
 Один локальный пакет и минимальный внешний вход — [решение 0001](decisions/0001-local-swift-package.md).

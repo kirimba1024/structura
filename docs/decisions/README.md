@@ -252,3 +252,5 @@
 | 0243 | [Shift-click принадлежит выделению](0243-shift-selection-event.md) | — |
 | 0244 | [Непрерывный Paint парных блоков](0244-continuous-paired-paint.md) | — |
 | 0245 | [Обычный Paste остаётся активным](0245-paste-stays-active.md) | — |
+| 0247 | [Сетка видимой плоскости построения](0247-continuous-build-grid.md) | — |
+| 0248 | [Атлас сначала проверяется отдельным процессом](0248-headless-world-atlas.md) | — |
