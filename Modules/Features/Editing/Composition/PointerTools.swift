@@ -9,41 +9,27 @@ import SwiftUI
 
 struct PointerTools: View {
     @Bindable var editing: EditingSession
-    @Bindable var placing: PlacementSession
-    var includesWholeStructure: Bool
-    var session: DocumentSession?
-    var includesApplyMode: Bool
-    var showsToolButtons: Bool
-
-    init(editing: EditingSession,includesWholeStructure: Bool = true,session: DocumentSession? = nil,includesApplyMode: Bool = true,showsToolButtons: Bool = true) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure; self.session = session; self.includesApplyMode = includesApplyMode; self.showsToolButtons = showsToolButtons }
+    var session: DocumentSession? = nil
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            if showsToolButtons { buttons }
-            if includesApplyMode { ApplyModeToggle(editing: editing,session: session) }
             if settingsTool != .select {
                 if settingsTool == .paint,!editing.usesTerrainBrush {
-                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: session != nil && showsToolButtons)
-                }
-                HStack(spacing: 4) {
-                    if settingsTool == .paint,!editing.usesTerrainBrush {
-                        IconActionButton("plus",title: "Place blocks",detail: "Add blocks against the pointed face. Empty structures start on the build plane. Each completed stroke is one Undo.",selected: editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = true }
-                        IconActionButton("arrow.triangle.2.circlepath",title: "Replace pointed blocks",detail: "Paint existing blocks under the pointer. Each completed stroke is one Undo.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
-                        if let bounds = editing.editingBounds {
-                            PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 64)
-                        }
+                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                    if let bounds = editing.editingBounds {
+                        PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 64)
+                            .disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                     }
-                    PixelIntegerField("Brush size",value: $editing[dynamicMember: \.brushModel.brushSize],range: 1...17,detail: "1 affects one block. Each step adds one layer around the center.").frame(width: 64)
-                    if settingsTool == .erase {
+                }
+                if settingsTool == .erase {
+                    HStack(spacing: 4) {
+                        PixelIntegerField("Brush size",value: $editing[dynamicMember: \.brushModel.brushSize],range: 1...17,detail: "1 affects one block. Each step adds one layer around the center.").frame(width: 64)
                         PixelIconToggle("cube",title: "Erase blocks",detail: "Remove blocks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
                         PixelIconToggle("pawprint",title: "Erase creatures",detail: "Remove creatures touched by the eraser. Players are kept.",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
                         PixelIconToggle("shippingbox",title: "Erase dropped items",detail: "Remove dropped item stacks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
-                    }
-                }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+                    }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+                }
                 VStack(alignment: .leading,spacing: 4) {
-                    if settingsTool == .paint {
-                        PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases)
-                    }
                     if editing.usesTerrainBrush { terrainSettings }
                     else {
                         HStack(spacing: 4) {
@@ -57,9 +43,6 @@ struct PointerTools: View {
                         }
                     }
                 }.disabled(reason: settingsUnavailable)
-            }
-            if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
-                IconActionButton("square.dashed",title: "Select whole structure",detail: "Select all structure contents without changing blocks or entities.",disabledReason: editing.busy ? "Wait for the current edit to finish" : nil) { editing.selectDocument() }
             }
         }
     }

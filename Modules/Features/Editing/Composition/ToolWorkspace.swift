@@ -41,7 +41,7 @@ struct ToolWorkspace: View {
     private var compactTools: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                if section == .search { PointerTools(editing: editing,session: session,includesApplyMode: false).buttons }
+                if section == .search { PointerTools(editing: editing,session: session).buttons }
                 Text(section.rawValue)
                 Spacer(minLength: 4)
                 if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }

@@ -28,7 +28,7 @@ struct WorkspaceInspector: View {
     var body: some View {
         VStack(spacing: 0) {
             if showsDocumentContext { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: !externalModel) }
-            PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
+            PointerTools(editing: editing,session: session).buttons
                 .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing,session: session)
@@ -68,7 +68,7 @@ struct WorkspaceInspector: View {
                         if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement
                         } else if session.selectedPointerTool == .erase {
-                            PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false)
+                            PointerTools(editing: editing,session: session)
                         } else if session.scenePlayer.selected != nil {
                             playerActions
                             inspectorContent
@@ -181,12 +181,12 @@ struct WorkspaceInspector: View {
                         Button {
                             if editing.preview == nil,!editing.isStamping,session.paletteTab == .blocks { session.choosePointerTool(.paint) }
                             brushSettingsShown.toggle()
-                        } label: { Image(systemName: "slider.horizontal.3") }.hoverHint("Placement settings\nChange the brush shape, size or placement coordinates. These settings affect the next edit.")
+                        } label: { Image(systemName: "slider.horizontal.3") }.hoverHint("Placement settings\nChange brush details or placement coordinates. These settings affect the next edit.")
                             .accessibilityLabel("Placement settings")
                             .hintPopover(isPresented: $brushSettingsShown) {
                                 ScrollView {
                                     if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
-                                    else { PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false).padding(8) }
+                                    else { PointerTools(editing: editing,session: session).padding(8) }
                                 }.frame(width: 320,height: 400).background(Appearance.paper)
                             }
                     }

@@ -1345,6 +1345,19 @@ import CoreText
         XCTAssertEqual(try layout(SelectionBoundsPanel(editing: editing,compact: true),name: "compact-selection-two-corners").height,60)
         XCTAssertLessThan(try layout(BlockRotationPanel(editing: editing),name: "compact-block-rotation").height,120)
         _ = try await loadedLayout(ScenePalette(session: session),size: CGSize(width: 416,height: 540),name: "direct-scene-palette")
+        editing.brushModel.brushShape = .cylinder
+        for tool in [PointerTool.paint,.erase] {
+            session.choosePointerTool(tool)
+            _ = try await loadedLayout(PointerTools(editing: editing,session: session).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 240),name: "brush-details-"+tool.rawValue,inspect: { host in
+                let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
+                for title in ["Operation","Place blocks","Replace blocks"] { XCTAssertFalse(hints.contains { $0.hasPrefix(title) }) }
+                XCTAssertEqual(hints.filter { $0.hasPrefix("Brush size") }.count,tool == .erase ? 1 : 0)
+                XCTAssertEqual(hints.filter { $0.hasPrefix("Build plane Y") }.count,tool == .paint ? 1 : 0)
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Brush shape") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Brush axis") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Brush height") })
+            })
+        }
         let equipment = "{id:'minecraft:zombie',HandItems:[{id:'minecraft:diamond_sword',count:1},{}],ArmorItems:[{},{},{},{id:'minecraft:diamond_helmet',count:1}]}"
         _ = try await loadedLayout(InventoryGridPanel(text: .constant(equipment),dataVersion: 3955,materials: materials,entityEquipment: true).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 380),name: "entity-equipment-slots")
         await session.shutdown()
@@ -1457,11 +1470,14 @@ import CoreText
             editing.brushModel.brushOperation = operation
             let name = operation.rawValue.lowercased()
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name,inspect: { host in
-                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) })
+                let menus = popups(host).filter { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) }
+                XCTAssertEqual(menus.count,1)
+                let menu = try XCTUnwrap(menus.first)
                 XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
                 XCTAssertTrue(menu.isEnabled)
                 XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
                 let targets = hints(host)
+                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count,1)
                 XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true },operation == .paint)
                 let message = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.contains("\nClick or drag to preview · Apply to ") == true })
                 XCTAssertTrue(message.accessibilityHelp()?.hasSuffix(editing.brushAction) == true)
@@ -2235,11 +2251,11 @@ import CoreText
         editing.search.chosen = editing.search.rows.first
         let session = DocumentSession(options: try LaunchOptions([]))
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushOperation = .raise
-        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-brush" ).width,Appearance.panelWidth-16)
+        XCTAssertEqual(try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth-16),name: "terrain-brush" ).width,Appearance.panelWidth-16)
         editing.brushModel.brushOperation = .level
-        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-level" ).width,Appearance.panelWidth-16)
+        XCTAssertEqual(try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth-16),name: "terrain-level" ).width,Appearance.panelWidth-16)
         editing.brushModel.brushOperation = .smooth; editing.brushModel.moveWithTerrain = true
-        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-smooth" ).width,Appearance.panelWidth-16)
+        XCTAssertEqual(try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth-16),name: "terrain-smooth" ).width,Appearance.panelWidth-16)
         editing.brushModel.pointerTool = .select; editing.brushModel.brushOperation = .paint
         XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680,height: 452),name: "whole-window-680"),CGSize(width: 680,height: 452))
         for section in [ToolSection.blocks,.objects,.history,.files] {
