@@ -47,6 +47,7 @@ struct WorkspaceToolbar: View {
             }
             SceneLightingControls(session: session)
             SceneModeControls(session: session)
+            IconActionButton("puzzlepiece.extension", title: "Jigsaw project", detail: "Capture structure parts, edit connectors and pools, and export Minecraft world generation data.", selected: session.application.jigsaw.shown) { session.showJigsaw() }
         }
     }
 

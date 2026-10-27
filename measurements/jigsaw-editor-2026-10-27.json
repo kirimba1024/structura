@@ -1,0 +1,208 @@
+{
+  "compressed_template_bytes": 34000,
+  "connectors": 1000,
+  "parts": 100,
+  "process_peak_rss_bytes": 92143616,
+  "samples": [
+    {
+      "cached_validation_ms": 1.837375108152628,
+      "connections_ms": 7.297791540622711,
+      "durable_export_ms": 491.9733335264027,
+      "durable_save_ms": 41.418000124394894,
+      "reopen_ms": 23.98283313959837,
+      "verify_templates_ms": 15.95808332785964
+    },
+    {
+      "cached_validation_ms": 1.8985834904015064,
+      "connections_ms": 7.267791777849197,
+      "durable_export_ms": 463.6495830491185,
+      "durable_save_ms": 40.93208350241184,
+      "reopen_ms": 23.965791799128056,
+      "verify_templates_ms": 16.21858309954405
+    },
+    {
+      "cached_validation_ms": 1.8234583549201488,
+      "connections_ms": 7.22504174336791,
+      "durable_export_ms": 487.3924581333995,
+      "durable_save_ms": 40.38337478414178,
+      "reopen_ms": 23.6992915160954,
+      "verify_templates_ms": 16.129208263009787
+    }
+  ],
+  "scope": "One headless process, three descriptive samples, warm OS cache; no Minecraft, Metal, live input or frame latency claim",
+  "minecraft": "1.21.1",
+  "data_version": 3955,
+  "source_sha256": "8264799bbf067604e43acb70b1be355c6dc459b7fec98aafdaa0b82f873785c7",
+  "fixture": "100 native templates, 10 jigsaw cells each; compressed templates total 34000 bytes; no large rendered geometry",
+  "median_ms": {
+    "cached_validation_ms": 1.837375108152628,
+    "connections_ms": 7.267791777849197,
+    "durable_export_ms": 487.3924581333995,
+    "durable_save_ms": 40.93208350241184,
+    "reopen_ms": 23.965791799128056,
+    "verify_templates_ms": 16.129208263009787
+  },
+  "runtime": {
+    "minecraft_executed": false,
+    "reason": "User deferred Minecraft and downloads on 2026-10-27",
+    "protocol_fixture_only": true
+  },
+  "checks": [
+    {
+      "command": "test JigsawCore Jigsaw JigsawWorkflowTests save ApplicationExitTests IndividualWorkflowTests EditorFeedbackTests NavigationRegressionTests",
+      "pid": 19533,
+      "status": "passed",
+      "source_sha256": "442795d7f7980d0c02de954efcb13c3960abca9d94e46f31d339ee80bb382a9f",
+      "head": "00c0d25f015ab539468c0b9e4d69afd354dd9c4d",
+      "directory": "<PROJECT>/build/dev/evidence/jigsaw-work/source/build/dev/runs/20261027T182147.462831Z-677dfa",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 19550,
+          "status": "passed",
+          "seconds": 8.623,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 34,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 19690,
+          "status": "passed",
+          "seconds": 33.949,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 95,
+            "passedTests": 95,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test JigsawCore Jigsaw JigsawWorkflowTests save ApplicationExitTests IndividualWorkflowTests EditorFeedbackTests NavigationRegressionTests --configuration Release",
+      "pid": 20912,
+      "status": "passed",
+      "source_sha256": "442795d7f7980d0c02de954efcb13c3960abca9d94e46f31d339ee80bb382a9f",
+      "head": "c3f0e4e5f78047083b978e20dced3c23ecbf67f0",
+      "directory": "<PROJECT>/build/dev/evidence/jigsaw-work/source/build/dev/runs/20261027T182408.443256Z-d628f6",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 20942,
+          "status": "passed",
+          "seconds": 140.246,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 22405,
+          "status": "passed",
+          "seconds": 242.005,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 95,
+            "passedTests": 95,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test JigsawCore Jigsaw JigsawWorkflowTests --asan",
+      "pid": 24277,
+      "status": "passed",
+      "source_sha256": "8264799bbf067604e43acb70b1be355c6dc459b7fec98aafdaa0b82f873785c7",
+      "head": "c3f0e4e5f78047083b978e20dced3c23ecbf67f0",
+      "directory": "<PROJECT>/build/dev/evidence/jigsaw-work/source/build/dev/runs/20261027T183312.727699Z-496df0",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 24294,
+          "status": "passed",
+          "seconds": 48.994,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 25933,
+          "status": "passed",
+          "seconds": 60.988,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test JigsawCore Jigsaw JigsawWorkflowTests --configuration Release",
+      "pid": 27167,
+      "status": "passed",
+      "source_sha256": "8264799bbf067604e43acb70b1be355c6dc459b7fec98aafdaa0b82f873785c7",
+      "head": "c3f0e4e5f78047083b978e20dced3c23ecbf67f0",
+      "directory": "<PROJECT>/build/dev/evidence/jigsaw-work/source/build/dev/runs/20261027T183614.693372Z-83dc26",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 27184,
+          "status": "passed",
+          "seconds": 41.054,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 27404,
+          "status": "passed",
+          "seconds": 112.584,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -68,6 +68,7 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func title(in session: DocumentSession) -> String {
         if self == .save,case .player = session.saveOwner { return "Save player" }
+        if self == .save,session.editsJigsawPart || session.application.jigsaw.shown && session.application.jigsaw.project != nil { return "Save jigsaw project" }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply" }
         return title(in: session.editing)
     }
@@ -94,6 +95,9 @@ enum EditorCommand: CaseIterable, Hashable {
     @MainActor func hint(in session: DocumentSession) -> String {
         if self == .save,case .player = session.saveOwner {
             return "Save player · ⌘S\nValidate and save this player's fields, inventory and position."
+        }
+        if self == .save,session.editsJigsawPart || session.application.jigsaw.shown && session.application.jigsaw.project != nil {
+            return "Save jigsaw project · ⌘S\nSave the current part, pools and generation settings to this project's file."
         }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
             return "Apply\nAccept this data change as one undoable edit. Save writes accepted changes to the document."
@@ -170,6 +174,13 @@ enum EditorCommand: CaseIterable, Hashable {
             if session.editing?.preview != nil { return "Apply or cancel the preview before saving these changes" }
             if let editing = session.editing,context.draft(in: editing)?.isDirty == true { return "Apply or reload this object's fields before saving the document" }
         }
+        if self == .save,session.editsJigsawPart || session.application.jigsaw.shown && session.application.jigsaw.project != nil {
+            if session.application.jigsaw.busy || session.application.jigsawCommandBusy { return "Wait for the jigsaw operation to finish" }
+            if session.application.jigsaw.hasPendingInput { return "Apply or discard pending jigsaw fields before saving" }
+            if session.editing?.busy == true || session.editing?.fileBusy == true { return "Wait for the part's current operation" }
+            if session.editing?.preview != nil || session.editing?.objectModel.drafts.isDirty == true { return "Apply or cancel the part's pending changes" }
+            return session.application.jigsaw.isDirty || session.editsJigsawPart && session.editing?.hasUnsavedChanges == true ? nil : "All project changes are saved"
+        }
         if self == .apply,let context = session.activeDataContext,context.target != .player,let editing = session.editing,editing.preview == nil {
             if editing.retired { return "This document is no longer active" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
@@ -193,6 +204,9 @@ enum EditorCommand: CaseIterable, Hashable {
         if self == .save,case .player = session.saveOwner {
             session.saveCurrentPlayer()
             return
+        }
+        if self == .save,session.editsJigsawPart || session.application.jigsaw.shown && session.application.jigsaw.project != nil {
+            session.saveJigsawProject(); return
         }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil {
             session.applyDataEditorChanges(context)

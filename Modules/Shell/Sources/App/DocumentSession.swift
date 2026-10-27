@@ -57,6 +57,8 @@ struct DocumentOpenFailure {
         }
     }
     let application: AppSession
+    var jigsawPartID: String?
+    var jigsawProjectID: UUID?
     var issues: IssueLog { application.issues }
     var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
@@ -1070,6 +1072,11 @@ struct DocumentOpenFailure {
 
     func confirmClose() async -> Bool {
         guard !closing,!exit.busy,!Task.isCancelled else { return false }
+        if editsJigsawPart,application.jigsaw.hasPendingInput {
+            application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields before closing the part"))
+            showJigsaw()
+            return false
+        }
         guard let editing else { return true }
         let ticket = generation
         await editing.settleCurrentAction()
@@ -1090,7 +1097,8 @@ struct DocumentOpenFailure {
             do {
                 try await editing.validateUnsavedChanges()
                 try await players.saveAll()
-                try await editing.saveUnsavedChanges()
+                if editsJigsawPart { try await saveJigsawProjectNow() }
+                else { try await editing.saveUnsavedChanges() }
                 let unsaved = await editing.needsSaving()
                 return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !unsaved
             }
@@ -1127,6 +1135,7 @@ struct DocumentOpenFailure {
         await opening?.value
         await retirement?.value
         await editing?.finish(drainRendering: drainRendering)
+        await releaseJigsawFile()
         guard drainRendering else { return }
         await coordinator?.finish()
         await maps.finish()

@@ -24,7 +24,7 @@ import Darwin
     init(application: AppSession) { self.application = application }
 
     var busy: Bool { phase == .saving || phase == .finishing }
-    var progress: String { phase == .finishing ? "Finishing save…" : "Saving changes…" }
+    var progress: String { phase == .finishing ? "Finishing operations…" : "Saving changes…" }
     var closed: Bool { phase == .closed }
     var hasUnsavedDocumentChanges: Bool {
         application?.pendingChanges.contains { if case .template = $0 { false } else { true } } == true
@@ -74,9 +74,10 @@ import Darwin
             return
         }
         if !save {
+            application?.jigsaw.cancel()
             let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
             let journal = application?.issues.journal
-            guard targets.contains(where: { $0.editing?.hasAcceptedWrites == true || $0.session.players.isSaving }) || journal?.hasPendingRecords == true else {
+            guard targets.contains(where: { $0.editing?.hasAcceptedWrites == true || $0.session.players.isSaving || $0.session.jigsawPartID != nil }) || journal?.hasPendingRecords == true || application?.jigsaw.busy == true || application?.jigsawCommandBusy == true else {
                 complete()
                 return
             }
@@ -98,6 +99,9 @@ import Darwin
                     await target.session.players.waitForSaving()
                 }
                 await journal?.waitUntilIdle()
+                await application?.jigsawCommandTask?.value
+                await application?.jigsaw.waitUntilIdle()
+                for target in targets { await target.session.releaseJigsawFile() }
                 complete()
             }
             return
@@ -147,6 +151,7 @@ import Darwin
     private func complete() {
         guard !closed else { return }
         phase = .closed
+        application?.jigsaw.cancel()
         for document in documents { document.stop() }
         terminate()
     }
@@ -160,9 +165,15 @@ import Darwin
     }
 
     private func save(_ targets: [SaveTarget]) async throws {
+        application?.jigsaw.cancel()
+        await application?.jigsaw.waitUntilIdle()
         let saving = targets.map { WorkspaceSave.Target(editing: $0.editing,players: $0.session.players) }
         try await WorkspaceSave.run(saving) { try requireCurrent(targets) }
         try requireCurrent(targets)
+        await application?.jigsawCommandTask?.value
+        if application?.jigsaw.project != nil, let session {
+            try await session.saveJigsawProjectNow()
+        }
         guard !hasUnsavedDocumentChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
     }
 }

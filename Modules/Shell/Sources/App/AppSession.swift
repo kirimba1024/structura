@@ -1,4 +1,5 @@
 import Assets
+import Jigsaw
 import Rendering
 import Foundation
 import Observation
@@ -19,12 +20,16 @@ import Observation
     @ObservationIgnored lazy var exit = ApplicationExit(application: self)
     @ObservationIgnored lazy var workshop = StructureWorkshop(application: self)
     @ObservationIgnored lazy var individual = IndividualSession()
+    let jigsaw: JigsawWorkspace
+    var jigsawCommandBusy = false
+    @ObservationIgnored var jigsawCommandTask: Task<Void, Never>?
 
     init(options: LaunchOptions, preferences: WorkspacePreferences, issues: IssueLog?) {
         self.options = options
         self.preferences = preferences
         let issues = issues ?? IssueLog(directory: nil, mode: options.diagnostics)
         self.issues = issues
+        jigsaw = JigsawWorkspace { issues.report("Jigsaw: " + $0) }
         catalog = DocumentCatalog(preferences: preferences, issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
         if let client = preferences.client {

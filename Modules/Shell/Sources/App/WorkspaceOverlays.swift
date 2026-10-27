@@ -19,6 +19,7 @@ struct WorkspaceOverlays: View {
                 ViewportHost(session: session)
                 if session.lookMode { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session,editing: editing)
+                JigsawConnectorOverlay(session: session,editing: editing)
                 HStack(alignment: .top,spacing: 0) {
                     if session.toolWorkspace?.usesCompactPanel == true {
                         leftPanel(height: geometry.size.height).frame(width: Appearance.panelWidth).background(Appearance.paper).clipped()

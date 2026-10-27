@@ -25,6 +25,7 @@
     ]
   },
   "workPools": {
+    "Features/Jigsaw/Sources/JigsawWorkspace.swift": 1,
     "Shell/Sources/App/CrashReportPanel.swift": 1,
     "Features/Inspection/Sources/CursorPreview.swift": 1,
     "Features/Editing/Sources/EditingSession.swift": 2,

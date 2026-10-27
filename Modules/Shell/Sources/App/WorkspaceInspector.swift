@@ -26,6 +26,14 @@ struct WorkspaceInspector: View {
     }
 
     var body: some View {
+        Group {
+            if session.application.jigsaw.shown {
+                JigsawPanel(session: session).frame(width: Appearance.panelWidth, height: height)
+            } else { inspectorBody }
+        }
+    }
+
+    private var inspectorBody: some View {
         VStack(spacing: 0) {
             if showsDocumentContext { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: !externalModel) }
             PointerTools(editing: editing,session: session).buttons

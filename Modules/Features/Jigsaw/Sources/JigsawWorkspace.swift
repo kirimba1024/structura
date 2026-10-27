@@ -1,0 +1,441 @@
+import Concurrency
+import Foundation
+import JigsawCore
+import Observation
+import Synchronization
+import WorldModel
+
+package enum JigsawSection: String, CaseIterable, Sendable {
+    case parts = "Parts"
+    case pools = "Pools"
+    case processors = "Processors"
+    case generation = "Generation"
+    case checks = "Checks"
+    case test = "Test"
+}
+
+@Observable @MainActor package final class JigsawWorkspace {
+    package private(set) var project: JigsawProject?
+    package private(set) var file: URL?
+    package private(set) var findings: [JigsawFinding] = []
+    package private(set) var busy = false
+    package private(set) var writing = false
+    package private(set) var message = ""
+    package private(set) var error = "" {
+        didSet { if !error.isEmpty, error != oldValue { onError(error) } }
+    }
+    package private(set) var revision: UInt64 = 0
+    package private(set) var identifier = UUID()
+    package var selectedPart: String?
+    package var shown = false
+    package var section = JigsawSection.parts
+    package var runtimeJava: URL?
+    package var runtimeServer: URL?
+    package var runtimeEula: URL?
+    package var runtimeWorld: URL?
+    package var runtimeMode = JigsawRuntimeConfiguration.Mode.assembly
+    package var runtimeSeed = "1"
+    package var runtimeX = 0
+    package var runtimeY = 80
+    package var runtimeZ = 0
+    package private(set) var lastTest: JigsawRuntimeResult?
+    package var connectorInput: JigsawConnector? {
+        didSet { if connectorInput != oldValue { connectionMatches = [] } }
+    }
+    package private(set) var cachedPart: String?
+    package private(set) var cachedPartRevision: UInt64?
+    package private(set) var connectorOriginal: JigsawConnector?
+    package private(set) var connectorRevision: UInt64?
+    package private(set) var connectorPart: String?
+    package private(set) var connectionMatches: [JigsawConnection] = []
+    package private(set) var processorInputID: String?
+    package var processorInputText = ""
+    package private(set) var processorOriginalText = ""
+    package var hasPendingInput: Bool { connectorInput != connectorOriginal || processorInputText != processorOriginalText }
+    package var isDirty: Bool { project != saved }
+    package var canUndo: Bool { !busy && !undoStack.isEmpty }
+    package var canRedo: Bool { !busy && !redoStack.isEmpty }
+    @ObservationIgnored private var saved: JigsawProject?
+    @ObservationIgnored private var digest: Data?
+    @ObservationIgnored private var undoStack: [JigsawProject] = []
+    @ObservationIgnored private var redoStack: [JigsawProject] = []
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var coalescingKey: String?
+    @ObservationIgnored private var runtimeCancellation: JigsawCancellation?
+    @ObservationIgnored private let worker = WorkPool(name: "Jigsaw project", count: 1, priority: .maintenance, scheduler: WorkScheduler())
+    @ObservationIgnored private let onError: @MainActor (String) -> Void
+
+    package init(onError: @escaping @MainActor (String) -> Void = { _ in }) { self.onError = onError }
+
+    package func create(id: String) throws {
+        guard !busy, !hasPendingInput else { throw WorldError.invalid("Finish the current jigsaw operation or pending fields first") }
+        install(JigsawProject(id: try JigsawID.canonical(id)), findings: [], label: "New jigsaw project")
+    }
+
+    package func update(_ value: JigsawProject, label: String, coalescing key: String? = nil) {
+        guard !busy, let old = project, old != value else { return }
+        guard value.pools.count <= 256, value.pools.reduce(0, { $0 + $1.elements.count }) <= 4096, value.processors.count <= 256 else {
+            error = "The project supports at most 256 pools, 4096 weighted elements and 256 processor lists"
+            return
+        }
+        if key == nil || coalescingKey != key { undoStack.append(metadata(old)) }
+        coalescingKey = key
+        redoStack = []
+        trimHistory()
+        project = value
+        findings = []
+        connectionMatches = []
+        revision &+= 1
+        error = ""
+        message = label
+    }
+
+    package func undo() {
+        guard !busy, let value = undoStack.popLast(), let current = project else { return }
+        redoStack.append(metadata(current))
+        var restored = value
+        restored.parts = current.parts
+        project = restored
+        findings = []
+        connectionMatches = []
+        revision &+= 1
+        message = "Undo project change"
+        coalescingKey = nil
+    }
+
+    package func redo() {
+        guard !busy, let value = redoStack.popLast(), let current = project else { return }
+        undoStack.append(metadata(current))
+        var restored = value
+        restored.parts = current.parts
+        project = restored
+        findings = []
+        connectionMatches = []
+        revision &+= 1
+        message = "Redo project change"
+        coalescingKey = nil
+    }
+
+    package func readConnector(_ value: JigsawConnector, revision: UInt64, part: String) throws {
+        guard !hasPendingInput else { throw WorldError.invalid("Apply or discard the current connector fields first") }
+        connectorInput = value
+        connectorOriginal = value
+        connectorRevision = revision
+        connectorPart = part
+        section = .parts
+        connectionMatches = []
+    }
+
+    package func checkConnections() {
+        guard let project, let connector = connectorInput else { return }
+        run("Checking connector matches") { check in
+            try project.connections(for: connector, check: check)
+        } receive: { matches in
+            guard self.connectorInput == connector else { return }
+            self.connectionMatches = matches
+            self.message = "\(matches.count) matching connectors · static names and orientations only"
+        }
+    }
+
+    package func discardInput() {
+        discardConnectorInput()
+        discardProcessorInput()
+    }
+
+    package func discardConnectorInput() {
+        connectorInput = nil
+        connectorOriginal = nil
+        connectorRevision = nil
+        connectorPart = nil
+        connectionMatches = []
+    }
+
+    package func discardProcessorInput() {
+        processorInputID = nil
+        processorInputText = ""
+        processorOriginalText = ""
+    }
+
+    package func editProcessor(_ id: String, creating: Bool = false) {
+        guard !busy, !hasPendingInput, var project else {
+            error = "Apply or discard pending fields first"
+            return
+        }
+        do {
+            let id = try JigsawID.canonical(id)
+            if creating {
+                guard project.processors[id] == nil, project.processors.count < 256 else {
+                    throw WorldError.invalid("Choose a new processor ID; the project supports at most 256 lists")
+                }
+                project.processors[id] = .object(["processors": .array([])])
+                commit(project, label: "Added processors " + id)
+            }
+            guard let value = project.processors[id] else { throw WorldError.invalid("Choose processors from this project") }
+            run("Opening processor fields") { _ in
+                String(decoding: try value.data(), as: UTF8.self)
+            } receive: { text in
+                self.processorInputID = id
+                self.processorInputText = text
+                self.processorOriginalText = text
+                self.section = .processors
+            }
+        } catch { report(error) }
+    }
+
+    package func applyProcessor() {
+        guard let id = processorInputID, let project else { return }
+        let text = processorInputText
+        run("Checking processor fields") { _ in
+            let bytes = Data(text.utf8)
+            guard bytes.count <= 1 << 20 else { throw WorldError.invalid("Processor fields exceed 1 MiB") }
+            let value = try JSONDecoder().decode(JigsawJSON.self, from: bytes)
+            guard value.fields?["processors"]?.items != nil else { throw WorldError.invalid("Processor fields require an object with a processors array") }
+            var result = project
+            result.processors[id] = value
+            guard try result.processors.values.reduce(0, { try $0 + $1.data().count }) <= 16 << 20 else {
+                throw WorldError.invalid("Processor lists exceed the 16 MiB metadata budget")
+            }
+            return result
+        } receive: { value in
+            guard self.processorInputID == id, self.processorInputText == text else { return }
+            self.commit(value, label: "Applied processors " + id)
+            self.processorOriginalText = text
+        }
+    }
+
+    package func acceptedConnector(_ value: JigsawConnector) {
+        if connectorInput == value { discardConnectorInput() }
+    }
+
+    package func markPartRevision(_ revision: UInt64, part: String) {
+        cachedPart = part
+        cachedPartRevision = revision
+    }
+
+    package func createExample(id: String) {
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields first"
+            return
+        }
+        run("Creating example pack") { check in
+            let value = try JigsawExample.project(id: id, check: check)
+            return (value, value.findings())
+        } receive: { value in
+            self.install(value.0, findings: value.1, label: "Created five-room example")
+        }
+    }
+
+    package func open(_ file: URL) {
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields first"
+            return
+        }
+        run("Opening jigsaw project") { check in
+            let value = try JigsawProjectFiles.read(file, check: check)
+            return (value.0, value.1, value.0.findings())
+        } receive: { value in
+            self.install(value.0, file: file, digest: value.1, persisted: true, findings: value.2, label: "Opened " + file.lastPathComponent)
+        }
+    }
+
+    package func importPack(_ structure: URL) {
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields first"
+            return
+        }
+        run("Importing jigsaw datapack") { check in
+            let value = try JigsawPackImport.structure(structure, check: check)
+            return (value, value.findings())
+        } receive: { value in
+            self.install(value.0, findings: value.1, label: "Imported " + value.0.id)
+        }
+    }
+
+    private func install(_ value: JigsawProject, file: URL? = nil, digest: Data? = nil, persisted: Bool = false, findings: [JigsawFinding], label: String) {
+        project = value
+        saved = persisted ? value : nil
+        self.file = file
+        self.digest = digest
+        selectedPart = value.parts.first?.id
+        undoStack = []
+        redoStack = []
+        self.findings = findings
+        revision &+= 1
+        identifier = UUID()
+        lastTest = nil
+        coalescingKey = nil
+        section = .parts
+        cachedPart = nil
+        cachedPartRevision = nil
+        discardInput()
+        error = ""
+        message = label
+    }
+
+    package func addPart(id: String, clipboard: BlockClipboard, template: Data? = nil) {
+        guard let snapshot = project else { return }
+        run("Preparing jigsaw part") { check in
+            let part = try template.map { try JigsawPart(id: id, template: $0, check: check) } ?? JigsawPart(id: id, clipboard: clipboard, check: check)
+            var result = snapshot
+            try result.put(part)
+            return result
+        } receive: { value in
+            self.commit(value, label: "Captured " + id, history: false)
+            self.selectedPart = (try? JigsawID.canonical(id)) ?? id
+        }
+    }
+
+    package func checkProject() {
+        guard let snapshot = project else { return }
+        run("Checking jigsaw project") { _ in
+            snapshot.findings()
+        } receive: { findings in
+            self.findings = findings
+            self.message = "\(findings.filter { $0.severity == "error" }.count) errors · \(findings.filter { $0.severity == "warning" }.count) warnings"
+        }
+    }
+
+    package func installPart(_ part: JigsawPart) throws {
+        guard !busy, var value = project else { throw WorldError.invalid("Open an idle jigsaw project first") }
+        try value.put(part)
+        if value != project { commit(value, label: "Updated " + part.id, history: false) }
+        selectedPart = part.id
+    }
+
+    package func save(to destination: URL? = nil) {
+        guard let snapshot = project, let destination = destination ?? file else { return }
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields before saving"
+            return
+        }
+        let expected = destination == file ? digest : nil
+        run("Saving jigsaw project", writing: true) { check in
+            try JigsawProjectFiles.save(snapshot, to: destination, expected: expected, check: check)
+        } receive: { fingerprint in
+            self.saved = snapshot
+            self.file = destination
+            self.digest = fingerprint
+            self.message = "Saved " + destination.lastPathComponent
+        }
+    }
+
+    package func export(to destination: URL, modResources: Bool = false) {
+        guard let snapshot = project else { return }
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields before exporting"
+            return
+        }
+        run("Exporting jigsaw pack", writing: true) { check in
+            try JigsawProjectFiles.export(snapshot, to: destination, modResources: modResources, check: check)
+        } receive: { paths in
+            self.message = "Exported \(paths.count) files to " + destination.path
+        }
+    }
+
+    package func test(_ configuration: JigsawRuntimeConfiguration) {
+        guard !busy, let snapshot = project else { return }
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields before testing"
+            return
+        }
+        let projectID = identifier
+        let cancellation = JigsawCancellation()
+        runtimeCancellation = cancellation
+        lastTest = nil
+        let update: @Sendable (String) -> Void = { [weak self] message in
+            guard let self else { return }
+            Task { @MainActor in
+                guard self.identifier == projectID, self.busy else { return }
+                self.message = message
+            }
+        }
+        run("Testing in Minecraft") { check in
+            try withoutActuallyEscaping(check) { borrowed in
+                try JigsawRuntime.run(
+                    snapshot, configuration: configuration,
+                    check: {
+                        try borrowed()
+                        try cancellation.check()
+                    }, progress: update)
+            }
+        } receive: { result in
+            self.lastTest = result
+            self.message = "Minecraft \(result.mode.rawValue) saved · \(result.chunks) chunks · \(String(format: "%.1f", result.elapsed)) s"
+        }
+    }
+
+    package func cancel() {
+        guard !writing else {
+            message = "Finishing the accepted write…"
+            return
+        }
+        if let runtimeCancellation {
+            runtimeCancellation.cancel()
+            message = "Stopping Minecraft…"
+            return
+        }
+        task?.cancel()
+    }
+
+    package func waitUntilIdle() async { await task?.value }
+
+    package func report(_ error: Error) { self.error = error.localizedDescription }
+
+    private func run<T: Sendable>(
+        _ label: String, writing: Bool = false, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T, receive: @escaping @MainActor (T) -> Void
+    ) {
+        guard !busy else { return }
+        busy = true
+        self.writing = writing
+        error = ""
+        message = label + "…"
+        let generation = revision
+        task = Task { [self] in
+            defer {
+                busy = false
+                self.writing = false
+                runtimeCancellation = nil
+                task = nil
+            }
+            do {
+                let result = try await worker.runCancellable(work)
+                guard generation == revision else { return }
+                if !writing { try Task.checkCancellation() }
+                receive(result)
+            } catch is CancellationError { message = label + " cancelled" } catch {
+                self.error = error.localizedDescription
+                message = label + " failed"
+            }
+        }
+    }
+
+    private func commit(_ value: JigsawProject, label: String, history: Bool = true) {
+        if history, let old = project {
+            undoStack.append(metadata(old))
+            redoStack = []
+        }
+        trimHistory()
+        project = value
+        coalescingKey = nil
+        findings = []
+        connectionMatches = []
+        revision &+= 1
+        message = label
+    }
+
+    private func trimHistory() {
+        while undoStack.count > 20 { undoStack.removeFirst() }
+    }
+
+    private func metadata(_ value: JigsawProject) -> JigsawProject {
+        var result = value
+        result.parts = []
+        return result
+    }
+}
+
+private final class JigsawCancellation: Sendable {
+    private let cancelled = Mutex(false)
+    func cancel() { cancelled.withLock { $0 = true } }
+    func check() throws { if cancelled.withLock({ $0 }) { throw CancellationError() } }
+}

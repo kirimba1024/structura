@@ -51,6 +51,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | FileIO | [Modules/Engine/FileIO](Modules/Engine/FileIO/AGENTS.md) |
 | Formats | [Modules/Engine/Formats](Modules/Engine/Formats/AGENTS.md) |
 | Assets | [Modules/Engine/Assets](Modules/Engine/Assets/AGENTS.md) |
+| JigsawCore | [Modules/Engine/JigsawCore](Modules/Engine/JigsawCore/AGENTS.md) |
 | Voxel | [Modules/Engine/Voxel](Modules/Engine/Voxel/AGENTS.md) |
 | Document | [Modules/Engine/Document](Modules/Engine/Document/AGENTS.md) |
 | Meshing | [Modules/Engine/Meshing](Modules/Engine/Meshing/AGENTS.md) |
@@ -61,6 +62,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | AtlasCore | [Modules/Engine/AtlasCore](Modules/Engine/AtlasCore/AGENTS.md) |
 | DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
 | Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |
+| Jigsaw | [Modules/Features/Jigsaw](Modules/Features/Jigsaw/AGENTS.md) |
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |

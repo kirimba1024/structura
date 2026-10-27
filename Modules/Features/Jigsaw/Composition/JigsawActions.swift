@@ -1,0 +1,363 @@
+import AppKit
+import Document
+import Editing
+import FileIO
+import Formats
+import Jigsaw
+import JigsawCore
+import UniformTypeIdentifiers
+import Voxel
+import WorldModel
+
+enum JigsawRuntimeFile { case java, server, eula, world }
+
+extension DocumentSession {
+    var editsJigsawPart: Bool {
+        jigsawPartID != nil && jigsawProjectID == application.jigsaw.identifier && editing?.structure != nil
+    }
+
+    func showJigsaw() {
+        let workspace = application.jigsaw
+        if workspace.processorInputText != workspace.processorOriginalText {
+            workspace.section = .processors
+        } else if workspace.connectorInput != workspace.connectorOriginal {
+            workspace.section = .parts
+            if let child = workshop.editor, child !== self, child.editsJigsawPart, child.jigsawPartID == workspace.connectorPart {
+                workshop.resume()
+                child.showJigsaw()
+                return
+            }
+        }
+        choosePointerTool(.select)
+        showScene()
+        revealSidePanels()
+        application.jigsaw.shown = true
+    }
+
+    func newJigsawProject(id: String, example: Bool = false) {
+        runJigsawCommand {
+            guard await self.confirmJigsawReplacement() else { return }
+            let previous = self.application.jigsaw.identifier
+            if example {
+                self.application.jigsaw.createExample(id: id)
+                await self.application.jigsaw.waitUntilIdle()
+            } else {
+                try self.application.jigsaw.create(id: id)
+            }
+            await self.finishJigsawReplacement(previous)
+        }
+    }
+
+    func openJigsawProject() {
+        runJigsawCommand {
+            guard await self.confirmJigsawReplacement() else { return }
+            let panel = NSOpenPanel()
+            panel.title = "Open jigsaw project"
+            panel.allowedContentTypes = [.json, .data]
+            guard let file = await self.chooseFile(panel) else { return }
+            let previous = self.application.jigsaw.identifier
+            self.application.jigsaw.open(file)
+            await self.application.jigsaw.waitUntilIdle()
+            if !self.application.jigsaw.error.isEmpty { throw WorldError.invalid(self.application.jigsaw.error) }
+            await self.finishJigsawReplacement(previous)
+        }
+    }
+
+    func importJigsawPack() {
+        runJigsawCommand {
+            guard await self.confirmJigsawReplacement() else { return }
+            let panel = NSOpenPanel()
+            panel.title = "Import datapack: choose its worldgen/structure JSON"
+            panel.allowedContentTypes = [.json]
+            guard let file = await self.chooseFile(panel) else { return }
+            let previous = self.application.jigsaw.identifier
+            self.application.jigsaw.importPack(file)
+            await self.application.jigsaw.waitUntilIdle()
+            await self.finishJigsawReplacement(previous)
+        }
+    }
+
+    func captureJigsawSelection(id: String) {
+        guard let editing, !application.jigsaw.busy, !application.jigsawCommandBusy, application.jigsaw.project != nil else { return }
+        guard !application.jigsaw.hasPendingInput else {
+            application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields first"))
+            return
+        }
+        let project = application.jigsaw.identifier
+        let files = editing.files
+        let area = editing.isolation ?? editing.selection ?? editing.documentBounds
+        guard let area else {
+            application.jigsaw.report(WorldError.invalid("Select a cuboid or open a structure first"))
+            return
+        }
+        if application.jigsaw.project?.parts.contains(where: { $0.id == (try? JigsawID.canonical(id)) }) == true {
+            application.jigsaw.report(WorldError.invalid("This part ID already exists. Edit or update that part, or choose a new ID."))
+            return
+        }
+        guard editing.preview == nil, !editing.objectModel.drafts.isDirty else {
+            application.jigsaw.report(WorldError.invalid("Apply or cancel pending changes before capturing a part"))
+            return
+        }
+        editing.prepareAction("Capture jigsaw part") { document, _ in
+            let snapshot = try await document.readSelection(SelectionRequest(selection: area))
+            return try await files.runCancellable { check in try JigsawPart(id: id, clipboard: snapshot.value, check: check) }
+        } receive: { [weak self] part in
+            guard let self, self.application.jigsaw.identifier == project else { throw CancellationError() }
+            try self.application.jigsaw.installPart(part)
+            self.runJigsawCommand { try await self.editJigsawPartNow(part.id) }
+        }
+    }
+
+    func editJigsawPart(_ id: String, point: BlockPosition? = nil) {
+        runJigsawCommand {
+            try await self.editJigsawPartNow(id)
+            if let point, let child = self.workshop.editor, child.jigsawPartID == id {
+                let origin = child.editing?.documentBounds?.lower ?? .zero
+                let position = BlockPosition(x: origin.x + point.x, y: origin.y + point.y, z: origin.z + point.z)
+                child.editing?.select(BlockSelection(position, position))
+            }
+        }
+    }
+
+    func importJigsawPart(id: String) {
+        runJigsawCommand {
+            let workspace = self.application.jigsaw
+            let generation = workspace.identifier
+            guard !workspace.hasPendingInput, let editing = self.editing else { throw WorldError.invalid("Apply or discard pending jigsaw fields first") }
+            let canonical = try JigsawID.canonical(id)
+            guard workspace.project?.parts.contains(where: { $0.id == canonical }) == false else { throw WorldError.invalid("Choose a new part ID") }
+            let panel = NSOpenPanel()
+            panel.title = "Import Minecraft 1.21.1 structure template"
+            panel.allowedContentTypes = [.data]
+            guard let file = await self.chooseFile(panel) else { return }
+            let part = try await editing.files.runCancellable { check in
+                let data = try BoundedFile.read(file, limit: 8 << 20, reason: "Jigsaw template exceeds 8 MiB")
+                return try JigsawPart(id: canonical, template: data, check: check)
+            }
+            guard workspace.identifier == generation else { throw CancellationError() }
+            try workspace.installPart(part)
+            try await self.editJigsawPartNow(part.id)
+        }
+    }
+
+    private func editJigsawPartNow(_ id: String) async throws {
+        let workspace = application.jigsaw
+        let project = workspace.identifier
+        guard let part = workspace.project?.parts.first(where: { $0.id == id }), let editing else { return }
+        if let child = workshop.editor, child.editsJigsawPart, child.jigsawPartID == id {
+            workshop.resume()
+            child.showJigsaw()
+            return
+        }
+        guard !workspace.hasPendingInput else { throw WorldError.invalid("Apply or discard pending jigsaw fields before changing parts") }
+        let file = try await editing.files.run { try JigsawProjectFiles.editingFile(part) }
+        do {
+            guard workspace.identifier == project, !closing else { throw CancellationError() }
+            try await workshop.openForEditing(file)
+            guard let child = workshop.editor, child.editing?.structure?.file == file, workspace.identifier == project else {
+                try? await editing.files.run { try JigsawProjectFiles.removeEditingFile(file) }
+                return
+            }
+            child.jigsawPartID = id
+            child.jigsawProjectID = project
+            workspace.selectedPart = id
+            workspace.discardInput()
+            workspace.shown = true
+            child.revealSidePanels()
+            child.editing?.selectDocument()
+            if let revision = await child.editing?.document.revision { workspace.markPartRevision(revision, part: id) }
+        } catch {
+            try? await editing.files.run { try JigsawProjectFiles.removeEditingFile(file) }
+            throw error
+        }
+    }
+
+    func releaseJigsawFile() async {
+        guard jigsawPartID != nil, let editing, let file = editing.structure?.file else { return }
+        try? await editing.files.run { try JigsawProjectFiles.removeEditingFile(file) }
+    }
+
+    func saveJigsawProject() { runJigsawCommand { try await self.saveJigsawProjectNow() } }
+
+    func saveJigsawProjectNow() async throws {
+        let workspace = application.jigsaw
+        let project = workspace.identifier
+        guard workspace.project != nil else { return }
+        guard !workspace.hasPendingInput else { throw WorldError.invalid("Apply or discard pending jigsaw fields before saving") }
+        if workspace.busy { await workspace.waitUntilIdle() }
+        try await synchronizeJigsawPart(saveDocument: true)
+        guard workspace.identifier == project else { throw CancellationError() }
+        var file = workspace.file
+        if file == nil {
+            let panel = NSSavePanel()
+            panel.title = "Save jigsaw project"
+            panel.nameFieldStringValue = "Structures.structurajigsaw"
+            panel.canCreateDirectories = true
+            file = await chooseFile(panel)
+        }
+        guard let file else { throw CancellationError() }
+        guard workspace.identifier == project else { throw CancellationError() }
+        workspace.save(to: file)
+        await workspace.waitUntilIdle()
+        guard workspace.error.isEmpty else { throw WorldError.invalid(workspace.error) }
+    }
+
+    func synchronizeJigsawPart(saveDocument: Bool = false) async throws {
+        let workspace = application.jigsaw
+        guard !workspace.hasPendingInput else { throw WorldError.invalid("Apply or discard pending jigsaw fields first") }
+        guard let child = workshop.editor, child.editsJigsawPart, let id = child.jigsawPartID, let editing = child.editing else { return }
+        let project = workspace.identifier
+        guard editing.preview == nil, !editing.objectModel.drafts.isDirty else { throw WorldError.invalid("Apply or cancel this part's pending changes first") }
+        await editing.settleAcceptedChanges()
+        if saveDocument { try await editing.saveUnsavedChanges(refreshView: false) }
+        guard let bounds = await editing.document.bounds else { return }
+        let snapshot = try await editing.document.readSelection(SelectionRequest(selection: bounds))
+        let source = editing.structure
+        let result = try await editing.files.runCancellable { check in
+            let data = try source.map { try $0.encoded(snapshot.value, to: $0.file, extent: bounds, output: .game) }
+            return try data.map { try JigsawPart(id: id, template: $0, check: check) } ?? JigsawPart(id: id, clipboard: snapshot.value, check: check)
+        }
+        guard workspace.identifier == project, child.editing === editing, await editing.document.revision == snapshot.revision else {
+            throw CancellationError()
+        }
+        try workspace.installPart(result)
+        workspace.markPartRevision(snapshot.revision, part: id)
+    }
+
+    func updateJigsawPart() { runJigsawCommand { try await self.synchronizeJigsawPart() } }
+
+    func chooseJigsawRuntimeFile(_ kind: JigsawRuntimeFile) {
+        runJigsawCommand {
+            let panel = NSOpenPanel()
+            panel.title =
+                switch kind {
+                case .java: "Choose Java 21 bin/java"
+                case .server: "Choose the Minecraft 1.21.1 server JAR"
+                case .eula: "Choose your accepted Minecraft eula.txt"
+                case .world: "Choose a Minecraft 1.21.1 world to copy"
+                }
+            panel.canChooseDirectories = kind == .world
+            panel.canChooseFiles = kind != .world
+            guard let file = await self.chooseFile(panel) else { return }
+            let workspace = self.application.jigsaw
+            switch kind {
+            case .java: workspace.runtimeJava = file
+            case .server: workspace.runtimeServer = file
+            case .eula: workspace.runtimeEula = file
+            case .world: workspace.runtimeWorld = file
+            }
+        }
+    }
+
+    func testJigsaw() {
+        runJigsawCommand {
+            let workspace = self.application.jigsaw
+            guard let java = workspace.runtimeJava, let server = workspace.runtimeServer, let eula = workspace.runtimeEula,
+                let seed = Int64(workspace.runtimeSeed)
+            else { throw WorldError.invalid("Choose Java 21, the server JAR, your accepted EULA and a 64-bit seed") }
+            try await self.synchronizeJigsawPart()
+            var config = JigsawRuntimeConfiguration(java: java, server: server, eula: eula)
+            config.mode = workspace.runtimeMode
+            config.sourceWorld = workspace.runtimeWorld
+            config.seed = seed
+            config.point = BlockPosition(x: workspace.runtimeX, y: workspace.runtimeY, z: workspace.runtimeZ)
+            workspace.test(config)
+            await workspace.waitUntilIdle()
+        }
+    }
+
+    func exportJigsaw(modResources: Bool) {
+        runJigsawCommand {
+            let workspace = self.application.jigsaw
+            let project = workspace.identifier
+            try await self.synchronizeJigsawPart()
+            let panel = NSSavePanel()
+            panel.title = modResources ? "Export mod resources to a new folder" : "Export datapack to a new folder"
+            panel.nameFieldStringValue = "Jigsaw pack"
+            panel.canCreateDirectories = true
+            guard let target = await self.chooseFile(panel), workspace.identifier == project else { return }
+            workspace.export(to: target, modResources: modResources)
+            await workspace.waitUntilIdle()
+        }
+    }
+
+    func applyJigsawConnector(_ connector: JigsawConnector, baseline: UInt64) {
+        guard editsJigsawPart, let editing, !editing.busy else { return }
+        let point = connector.point
+        let files = editing.files
+        editing.prepareAction("Set jigsaw connector") { document, _ in
+            guard await document.revision == baseline else { throw WorldError.invalid("The part changed; read the connector again before applying") }
+            let selection = BlockSelection(point, point)
+            let snapshot = try await document.readSelection(SelectionRequest(selection: selection))
+            let block = try await files.run {
+                guard let state = snapshot.value.state(.zero) else { throw WorldError.invalid("This cell is omitted") }
+                return try connector.block(preserving: state.name == "minecraft:jigsaw" ? snapshot.value.objects.first?.data : nil)
+            }
+            return EditProposal.edit(RegionEdit(selection: selection, state: .air, clipboard: block), label: "Set jigsaw connector")
+        } receive: { [weak self, weak editing] proposal in
+            guard let self, let editing else { return }
+            if editing.submit(proposal, immediately: editing.brushModel.applyImmediately) {
+                self.application.jigsaw.acceptedConnector(connector)
+            }
+        }
+    }
+
+    private func confirmJigsawReplacement() async -> Bool {
+        guard !application.jigsaw.hasPendingInput else {
+            application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields before changing projects"))
+            return false
+        }
+        guard application.jigsaw.isDirty || workshop.editor?.editsJigsawPart == true && workshop.editor?.editing?.hasUnsavedChanges == true else { return true }
+        let project = application.jigsaw.identifier
+        let revision = application.jigsaw.revision
+        let child = workshop.editor
+        await child?.editing?.settleCurrentAction()
+        let partRevision = await child?.editing?.document.revision
+        let alert = NSAlert()
+        alert.messageText = "Save the current jigsaw project?"
+        alert.informativeText = "The project stores its parts, pools and generation settings."
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Don't Save")
+        alert.addButton(withTitle: "Cancel")
+        let response = await dialogs.response(to: alert)
+        guard application.jigsaw.identifier == project, application.jigsaw.revision == revision, workshop.editor === child,
+            await child?.editing?.document.revision == partRevision
+        else {
+            application.jigsaw.report(WorldError.invalid("The project or part changed during confirmation; review the changes and try again"))
+            return false
+        }
+        switch response {
+        case .alertFirstButtonReturn:
+            do {
+                try await saveJigsawProjectNow()
+                return !application.jigsaw.isDirty
+            } catch {
+                application.jigsaw.report(error)
+                return false
+            }
+        case .alertSecondButtonReturn: return true
+        default: return false
+        }
+    }
+
+    private func finishJigsawReplacement(_ previous: UUID) async {
+        guard application.jigsaw.identifier != previous, let child = workshop.editor, child.jigsawProjectID == previous else { return }
+        let root = applicationRoot
+        workshop.returnToDocument()
+        await child.shutdown()
+        if root.workshopDocument === child { root.workshopDocument = nil }
+        root.showJigsaw()
+    }
+
+    private func runJigsawCommand(_ work: @escaping @MainActor () async throws -> Void) {
+        guard !application.jigsawCommandBusy, !application.jigsaw.busy else { return }
+        application.jigsawCommandBusy = true
+        application.jigsawCommandTask = Task { [self] in
+            defer {
+                application.jigsawCommandBusy = false
+                application.jigsawCommandTask = nil
+            }
+            do { try await work() } catch is CancellationError {} catch { application.jigsaw.report(error) }
+        }
+    }
+}
