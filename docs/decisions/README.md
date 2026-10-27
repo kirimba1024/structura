@@ -245,3 +245,4 @@
 | 0236 | [список записанных файлов остаётся в File](0236-saved-files-stay-in-file-menu.md) | — |
 | 0237 | [углы блока не выдаются за Position](0237-block-rotation-is-not-position.md) | — |
 | 0238 | [неподвижное превью и видимый отказ](0238-preview-motion-and-visible-limits.md) | — |
+| 0239 | [откуда и куда переносится выделение](0239-move-source-and-selection-refusal.md) | — |

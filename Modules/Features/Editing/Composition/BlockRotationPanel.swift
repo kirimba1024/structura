@@ -30,7 +30,7 @@ struct BlockRotationPanel: View {
                         .hoverHint(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
                 }
             }
-        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.preview != nil && editing.preview?.isPlacement != true)
+        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.selectionCaptureUnavailable != nil || editing.preview != nil && editing.preview?.isPlacement != true)
     }
 
     private func turn(_ axis: BlockAxis,_ quarters: Int) {

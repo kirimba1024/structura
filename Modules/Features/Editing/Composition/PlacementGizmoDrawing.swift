@@ -7,6 +7,7 @@ import simd
 extension PlacementGizmo {
     package func drawGizmo() {
         guard let projection else { return }
+        drawMoveSource(projection)
         for ring in projection.rings where ring.continuous && (ringDrag == nil || ringDrag?.ring.axis == ring.axis) {
             let active = ringDrag?.ring.axis == ring.axis || hoveredAxis == ring.axis && !hoveredHandle
             let color = NSColor(Appearance.sceneAxes[ring.axis])
@@ -41,6 +42,37 @@ extension PlacementGizmo {
             let rect = CGRect(x: center.x-3,y: center.y-3,width: 6,height: 6)
             NSColor.black.setFill(); NSBezierPath(rect: rect.insetBy(dx: -1,dy: -1)).fill()
             NSColor.white.withAlphaComponent(0.9).setStroke(); NSBezierPath(rect: rect).stroke()
+        }
+    }
+
+    private func drawMoveSource(_ projection: GizmoProjection) {
+        guard let source = moveSource,let destination = bodyBox else { return }
+        let path = NSBezierPath()
+        for axis in 0..<3 { for s in [0,1] { for t in [0,1] {
+            let other = (0..<3).filter { $0 != axis }
+            var a = source.lower
+            a[other[0]] = s == 0 ? source.lower[other[0]] : source.upper[other[0]]
+            a[other[1]] = t == 0 ? source.lower[other[1]] : source.upper[other[1]]
+            var b = a; b[axis] = source.upper[axis]
+            if let start = projection.project(a),let end = projection.project(b) { path.move(to: start); path.line(to: end) }
+        } } }
+        path.setLineDash([5,4],count: 2,phase: 0)
+        NSColor.black.withAlphaComponent(0.65).setStroke(); path.lineWidth = 3; path.stroke()
+        NSColor.white.withAlphaComponent(0.9).setStroke(); path.lineWidth = 1; path.stroke()
+        let from = (source.lower+source.upper)/2,to = (destination.lower+destination.upper)/2
+        if let start = projection.project(from),let end = projection.project(to),hypot(end.x-start.x,end.y-start.y) > 12 {
+            let length = hypot(end.x-start.x,end.y-start.y)
+            let end = CGPoint(x: end.x-(end.x-start.x)*12/length,y: end.y-(end.y-start.y)*12/length)
+            let link = NSBezierPath(); link.move(to: start); link.line(to: end); link.setLineDash([6,4],count: 2,phase: 0)
+            NSColor.black.withAlphaComponent(0.65).setStroke(); link.lineWidth = 4; link.stroke()
+            NSColor.white.setStroke(); link.lineWidth = 2; link.stroke()
+            drawArrow(at: end,from: start,color: .white)
+        }
+        if let point = projection.project(SIMD3(from.x,source.upper.y,from.z)) {
+            drawLabel("Source",at: CGPoint(x: point.x,y: point.y+12),color: .white)
+        }
+        if let point = projection.project(SIMD3(to.x,destination.upper.y,to.z)) {
+            drawLabel("Preview",at: CGPoint(x: point.x,y: point.y+12),color: .systemYellow)
         }
     }
 

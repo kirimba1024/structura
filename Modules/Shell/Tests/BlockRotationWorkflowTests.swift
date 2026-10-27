@@ -15,6 +15,54 @@ import simd
 @testable import Shell
 
 @MainActor final class BlockRotationWorkflowTests: XCTestCase {
+    func testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),bytes = try Data(contentsOf: fixture.file)
+        let source = BlockSelection(.init(x: 1,y: 0,z: 1),.init(x: 7,y: 3,z: 7)),destination = BlockPosition(x: 9,y: 10,z: 1)
+        editing.select(source); editing.setApplyImmediately(false)
+        session.input.active = true; session.input.prefersLook = false
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0,y: 0,width: 800,height: 600); viewport.layout()
+        let gizmo = try XCTUnwrap(viewport.subviews.first { $0 is PlacementGizmo } as? PlacementGizmo)
+        let camera = CameraSnapshot(position: SIMD3(20,20,-24),forward: simd_normalize(SIMD3<Float>(-12,-16,28)),aspect: 4/3,inputAt: nil)
+        for apply in [false,true] {
+            editing.blockTransform.move(destination,in: editing)
+            editing.blockTransform.finish(in: editing)
+            await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+            let placed = try XCTUnwrap(editing.presentedPreview?.proposal.placement)
+            XCTAssertEqual(placed.source?.selection,source); XCTAssertEqual(placed.origin,destination)
+            viewport.updateGizmo(camera: camera)
+            XCTAssertEqual(gizmo.moveSource,OutlineBox(source)); XCTAssertEqual(gizmo.bodyBox,OutlineBox(placed.selection))
+            let plain = PlacementGizmo(frame: gizmo.frame)
+            plain.update(camera: camera,selection: placed.selection,pivot: editing.presentedPreview?.pivot,rotationAxes: editing.rotationAxes,controlBounds: session.sceneControlBounds(viewport.bounds))
+            for x in stride(from: 0,to: 800,by: 20) { for y in stride(from: 0,to: 600,by: 20) {
+                let point = CGPoint(x: x,y: y)
+                if (gizmo.quarterTurns+plain.quarterTurns).contains(where: { $0.rect.contains(point) }) { continue }
+                XCTAssertEqual(gizmo.hitTest(point) != nil,plain.hitTest(point) != nil)
+            } }
+            XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+            if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                let bitmap = try XCTUnwrap(gizmo.bitmapImageRepForCachingDisplay(in: gizmo.bounds))
+                gizmo.cacheDisplay(in: gizmo.bounds,to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent("pending-move-source.png"))
+            }
+            if apply { editing.apply() } else { editing.cancel() }
+            await editing.waitForAction(); await editing.previewWork.wait()
+            viewport.updateGizmo(camera: camera); XCTAssertNil(gizmo.moveSource)
+            if apply {
+                XCTAssertTrue(editing.statusModel.canUndo)
+                editing.undo(); await editing.waitForAction()
+                editing.select(source)
+            }
+        }
+        editing.copy(); await editing.waitForAction()
+        editing.paste(); await editing.previewWork.wait()
+        viewport.updateGizmo(camera: camera)
+        XCTAssertNotNil(editing.presentedPreview); XCTAssertNil(gizmo.moveSource)
+        editing.cancel(); await session.shutdown()
+    }
+
     func testPortalFramesShowOnlyHorizontalRotationAndChangingTheSelectionRejectsOldCapabilities() async throws {
         let scenario = try BlockRingScenario(); defer { scenario.fixture.remove() }
         let catalog = try BlockCatalog.shared.get()

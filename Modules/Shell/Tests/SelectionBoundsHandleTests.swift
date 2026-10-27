@@ -9,6 +9,37 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SelectionBoundsHandleTests: XCTestCase {
+    func testOversizedSelectionKeepsResizeHandlesAndRefusesMoveBeforePreparingAClipboard() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(16,256,16)); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),source = try Data(contentsOf: fixture.file)
+        session.input.active = true; session.input.prefersLook = false
+        editing.select(.init(.zero,.init(x: 255,y: 128,z: 255)))
+        let selection = try XCTUnwrap(editing.selection),revision = editing.documentRevision
+        let reason = try XCTUnwrap(editing.selectionCaptureUnavailable)
+        XCTAssertTrue(reason.contains(EditLimits.cells.formatted())); XCTAssertTrue(reason.contains("A/B"))
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0,y: 0,width: 800,height: 600); viewport.layout()
+        let camera = CameraSnapshot(position: SIMD3(400,350,-400),forward: simd_normalize(SIMD3<Float>(-272,-286,528)),aspect: 4/3,inputAt: nil)
+        viewport.updateGizmo(camera: camera)
+        let gizmo = try XCTUnwrap(viewport.subviews.first { $0 is PlacementGizmo } as? PlacementGizmo)
+        let handles = try XCTUnwrap(viewport.subviews.first { $0 is SelectionBoundsHandles } as? SelectionBoundsHandles)
+        XCTAssertNil(gizmo.projection); XCTAssertFalse(handles.handles.isEmpty)
+        editing.blockTransform.move(.init(x: 0,y: 1,z: 0),in: editing)
+        editing.blockTransform.finish(in: editing); await editing.blockTransform.waitUntilIdle()
+        XCTAssertNil(editing.preview); XCTAssertFalse(editing.blockTransform.isRunning)
+        XCTAssertEqual(editing.statusModel.actionError,reason)
+        editing.copy(.move); await editing.waitForAction()
+        XCTAssertNil(editing.clipboard); XCTAssertNil(editing.preview)
+        XCTAssertEqual(editing.documentRevision,revision); XCTAssertEqual(editing.selection,selection)
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        editing.resizeSelection(a: .zero,b: .init(x: 7,y: 3,z: 7))
+        XCTAssertNil(editing.selectionCaptureUnavailable)
+        viewport.updateGizmo(camera: self.camera())
+        XCTAssertNotNil(gizmo.projection); XCTAssertFalse(gizmo.handles.isEmpty)
+        await session.shutdown()
+    }
+
     func testReservedRotationControlsExcludeResizeDrawingAndPickingUntilTheyMove() throws {
         let view = view(),handle = try XCTUnwrap(view.handles.first { $0.edge == nil })
         let area = CGRect(x: handle.point.x-18,y: handle.point.y-18,width: 36,height: 36)

@@ -265,14 +265,14 @@ struct SelectionActions: View {
         case .inventory:
             button("shippingbox",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
         case .move:
-            button("move.3d",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
+            button("move.3d",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? editing.selectionCaptureUnavailable : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
                 if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
                 else { session.copySelection(.move) }
             }
         case .copy:
-            button("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { session.copySelection() }
+            button("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",reason: editing.selectionCaptureUnavailable) { session.copySelection() }
         case .duplicate:
-            button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { session.copySelection(.stamp) }
+            button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.",reason: editing.selectionCaptureUnavailable) { session.copySelection(.stamp) }
         case .paste:
             button("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { session.pasteClipboard() }
         case .nbt:

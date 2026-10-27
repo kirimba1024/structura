@@ -240,6 +240,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
     package var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
     package var selectionRequest: SelectionRequest? { selectionModel.request }
+    package var selectionCaptureUnavailable: String? {
+        guard preview?.placement == nil,let request = selectionRequest,request.entity == nil else { return nil }
+        do { try request.selection.validateEdit(); return nil }
+        catch { return error.localizedDescription+". Reduce the A/B bounds." }
+    }
     package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
@@ -583,6 +588,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             return
         }
         guard !busy, let selection,let request = selectionRequest else { return }
+        if let reason = selectionCaptureUnavailable { statusModel.showActionError(reason); return }
         placement.stopStamping(); placement.freezePlacement()
         let ticket = beginClipboardRead(),shape = selectionModel.shape,cells = selectedCells,thickness = selectionModel.thickness
         let files = files

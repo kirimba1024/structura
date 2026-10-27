@@ -81,6 +81,7 @@ import simd
     private var tracking: NSTrackingArea?
     private var target: Target?
     package private(set) var bodyBox: OutlineBox?
+    package private(set) var moveSource: OutlineBox?
     private var movementCenter: SIMD3<Double>? { bodyBox.map { ($0.lower+$0.upper)/2 } ?? projection?.center }
     private struct LayoutKey: Equatable {
         let position: SIMD3<Double>
@@ -89,6 +90,7 @@ import simd
         let span: Float?
         let bounds: CGRect
         let selection: BlockSelection?
+        let source: BlockSelection?
         let pose: EntityPose?
         let pitch: Bool
         let discrete: Bool
@@ -110,17 +112,18 @@ import simd
     package var isDragging: Bool { dragging != nil || ringDrag != nil || lookDrag != nil || pressedTurn != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false) {
+    package func update(camera: CameraSnapshot,selection: BlockSelection?,sourceSelection: BlockSelection? = nil,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false) {
         if self.target != target { cancelGesture(); self.target = target; layoutKey = nil }
         guard ringDrag == nil,lookDrag == nil,pressedTurn == nil else { return }
         let key = LayoutKey(position: camera.position,forward: camera.forward,aspect: camera.aspect,span: camera.orthographicSpan,bounds: bounds,
-            selection: selection,pose: pose,pitch: pitch,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds)
+            selection: selection,source: sourceSelection,pose: pose,pitch: pitch,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds)
         guard layoutKey != key else { return }
         layoutKey = key
         snapping = snap; isEntity = pose != nil
         rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? .zero
         origin = pose?.position ?? selection?.lower.vector
         bodyBox = box ?? selection.map { OutlineBox($0) }
+        moveSource = selection == nil ? nil : sourceSelection.map { OutlineBox($0) }
         guard let origin else {
             if projection != nil || !handles.isEmpty || hoveredAxis != nil {
                 projection = nil; handles = []; quarterTurns = []; hoveredTurn = nil; hoveredAxis = nil; needsDisplay = true
@@ -160,7 +163,14 @@ import simd
             let gap = GizmoMetrics.arrowLength+GizmoMetrics.margin
             let candidates = [CGPoint(x: anchor.x+gap,y: anchor.y-size.height/2),CGPoint(x: anchor.x-gap-size.width,y: anchor.y-size.height/2),
                               CGPoint(x: anchor.x-size.width/2,y: anchor.y+gap),CGPoint(x: anchor.x-size.width/2,y: anchor.y-gap-size.height)]
-            let preferred = candidates.first { area.contains(CGRect(origin: $0,size: size)) } ?? candidates[0]
+            var sourceBounds = CGRect.null
+            if let source = moveSource {
+                for x in [source.lower.x,source.upper.x] { for y in [source.lower.y,source.upper.y] { for z in [source.lower.z,source.upper.z] {
+                    if let point = projection.project(SIMD3(x,y,z)) { sourceBounds = sourceBounds.union(CGRect(origin: point,size: .zero)) }
+                } } }
+            }
+            let preferred = candidates.first { area.contains(CGRect(origin: $0,size: size)) && !sourceBounds.intersects(CGRect(origin: $0,size: size)) }
+                ?? candidates.first { area.contains(CGRect(origin: $0,size: size)) } ?? candidates[0]
             let origin = CGPoint(x: max(area.minX,min(area.maxX-size.width,preferred.x)),y: max(area.minY,min(area.maxY-size.height,preferred.y)))
             for (row,axis) in axes.enumerated() {
                 for (column,quarters) in [1,-1].enumerated() {

@@ -311,9 +311,14 @@ private struct SceneBackdropState: Equatable {
         let pose = enabled ? entity.map(EntityPose.init) : nil
         let lookOrigin = pose == nil ? nil : session.entityTransform.lookOrigin(in: session)
         let blocks = enabled && (editing?.selectedEntity == nil || editing?.preview?.placement?.clipboard.isEntityOnly == false) && pose == nil
+        let canTransformBlocks = blocks && editing?.selectionCaptureUnavailable == nil
+        let placed = editing?.presentedPreview?.proposal.placement
+        let source = placed.flatMap { value in
+            value.source?.entity == nil && value.label != "Rotate" && value.source?.selection != value.selection ? value.source?.selection : nil
+        }
         let box = hasPreview ? editing?.sceneEntityBox : session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         let attachment = session.entityTransform.attachment(in: session)
-        gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
+        gizmo.update(camera: camera,selection: canTransformBlocks ? placed?.selection ?? editing?.selection : nil,sourceSelection: canTransformBlocks ? source : nil,
             pose: pose,pitch: lookOrigin != nil,snap: pose == nil || session.entityTransform.snap,
             pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? editing?.rotationAxes ?? [],controlBounds: session.sceneControlBounds(bounds),lookOrigin: lookOrigin,discrete: attachment != nil)
         selectionHandles.update(camera: camera,a: editing?.cornerA,b: editing?.cornerB,

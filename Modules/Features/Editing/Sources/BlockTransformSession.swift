@@ -64,6 +64,7 @@ import Observation
     private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,in editing: EditingSession) {
         guard !editing.busy,!editing.retired,editing.selectedEntity == nil || editing.preview?.placement?.clipboard.isEntityOnly == false,
               !released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
+        if let reason = editing.selectionCaptureUnavailable { editing.statusModel.showActionError(reason); return }
         if editing.preview == nil,!input.running { cancel() }
         if let position {
             desired.position = position; desired.positionRotation = self.rotation; desired.positionAnchored = self.anchored
@@ -121,7 +122,7 @@ import Observation
                 editing.preview = proposal
                 editing.statusModel.message = "Move or rotate blocks · Release to finish"
             } catch {
-                if input.accepts(ticket),!(error is CancellationError) { failed = true; editing.statusModel.message = error.localizedDescription }
+                if input.accepts(ticket),!(error is CancellationError) { failed = true; editing.statusModel.showActionError(error.localizedDescription) }
             }
         }
     }
