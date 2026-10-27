@@ -12,6 +12,7 @@ extension SpatialReport {
             "Enclosed air volumes: \(enclosedAirVolumes.map(String.init).joined(separator: ", "))",
             "Entities: \(entityRoots); block entities: \(blockEntities)",
             "Connectivity: \(connectivity)",
+            "Support: \(VoxelSupport.definition)",
             "Bounding box fill: \(a.boundingBoxFill)",
             "Roof levels: \(a.roofLevels); longest run: \(a.longestRun); run P95: \(a.runP95)",
             "Flat wall share: \(a.flatWallShare); floating share: \(a.floatingShare)",

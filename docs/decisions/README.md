@@ -254,4 +254,5 @@
 | 0245 | [Обычный Paste остаётся активным](0245-paste-stays-active.md) | — |
 | 0247 | [Сетка видимой плоскости построения](0247-continuous-build-grid.md) | — |
 | 0248 | [Атлас сначала проверяется отдельным процессом](0248-headless-world-atlas.md) | — |
+| 0250 | [Точные границы вычислений и конвертации](0250-exact-geometry-and-conversion-contracts.md) | — |
 | 0251 | [Один маршрут создания и проверки jigsaw пака](0251-jigsaw-pack-authoring-scope.md) | — |

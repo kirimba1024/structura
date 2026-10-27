@@ -43,28 +43,31 @@ import XCTest
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         let lower = BlockPosition(x: 9,y: 15,z: 2),upper = lower+SIMD3(0,1,0)
+        let plantEdits = try [(lower,"lower"),(upper,"upper")].map { point,half in
+            var edit = RegionEdit(selection: BlockSelection(point,point),state: try BlockCatalog.resolve("tall_grass[half=\(half)]"))
+            edit.expandsStructure = true
+            return edit
+        }
         for target in [lower,upper] {
-            for (point,half) in [(lower,"lower"),(upper,"upper")] {
-                var edit = RegionEdit(selection: BlockSelection(point,point),state: try BlockCatalog.resolve("tall_grass[half=\(half)]"))
-                edit.expandsStructure = true
-                _ = try await editing.document.edit([edit],label: "Fixture plant",id: UUID())
+            for index in plantEdits.indices {
+                _ = try await editing.document.edit([plantEdits[index]],label: "Fixture plant",id: UUID())
             }
             await editing.refreshStatus()
             editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true; editing.brushModel.applyImmediately = false
             editing.chooseMaterial("stone")
-            let ray = BlockRay(origin: target.vector+SIMD3(3.5,0.5,0.5),direction: SIMD3(-1,0,0))
-            editing.beginStroke(ray); editing.releaseStroke(ray)
+            let ray = AsyncTestCheckpoint(BlockRay(origin: target.vector+SIMD3(3.5,0.5,0.5),direction: SIMD3(-1,0,0)))
+            editing.beginStroke(ray.value); editing.releaseStroke(ray.value)
             await editing.waitForStroke(); await editing.previewWork.wait()
             XCTAssertNil(editing.previewFailure,editing.previewDetail)
             XCTAssertEqual(editing.preview?.selection,BlockSelection(lower,upper))
             editing.apply(); await editing.waitForAction()
-            let result = try await editing.document.readSelection(BlockSelection(lower,upper))
-            XCTAssertEqual(result.state(.zero)?.name,target == lower ? "minecraft:stone" : "minecraft:air")
-            XCTAssertEqual(result.state(.init(x: 0,y: 1,z: 0))?.name,target == upper ? "minecraft:stone" : "minecraft:air")
+            let result = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(lower,upper)))
+            XCTAssertEqual(result.value.state(.zero)?.name,target == lower ? "minecraft:stone" : "minecraft:air")
+            XCTAssertEqual(result.value.state(.init(x: 0,y: 1,z: 0))?.name,target == upper ? "minecraft:stone" : "minecraft:air")
             editing.undo(); await editing.waitForAction()
-            let restored = try await editing.document.readSelection(BlockSelection(lower,upper))
-            XCTAssertEqual(restored.state(.zero)?.properties["half"],"lower")
-            XCTAssertEqual(restored.state(.init(x: 0,y: 1,z: 0))?.properties["half"],"upper")
+            let restored = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(lower,upper)))
+            XCTAssertEqual(restored.value.state(.zero)?.properties["half"],"lower")
+            XCTAssertEqual(restored.value.state(.init(x: 0,y: 1,z: 0))?.properties["half"],"upper")
         }
         await fixture.session.shutdown()
     }
@@ -120,26 +123,26 @@ import XCTest
         await editing.refreshStatus()
         editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
         editing.setApplyImmediately(false)
-        let first = fixture.ray(9.5)
+        let first = AsyncTestCheckpoint(fixture.ray(9.5))
         for identifier in ["acacia_door[facing=north]","sunflower","red_bed[facing=east]"] {
             let vertical = !identifier.contains("_bed")
             let other = point+(vertical ? SIMD3(0,1,0) : SIMD3(1,0,0))
-            let second = vertical ? BlockRay(origin: SIMD3(12,2.5,2.5),direction: SIMD3(-1,0,0)) : fixture.ray(10.5)
+            let second = AsyncTestCheckpoint(vertical ? BlockRay(origin: SIMD3(12,2.5,2.5),direction: SIMD3(-1,0,0)) : fixture.ray(10.5))
             editing.chooseMaterial(identifier)
-            editing.beginStroke(first); await editing.waitForStroke()
-            editing.sampleStroke(second); await editing.waitForStroke()
+            editing.beginStroke(first.value); await editing.waitForStroke()
+            editing.sampleStroke(second.value); await editing.waitForStroke()
             editing.releaseStroke(); await editing.waitForStroke(); await editing.previewWork.wait()
-            let edit = try XCTUnwrap(editing.preview?.validatedEdits().first,editing.statusModel.actionError ?? editing.previewDetail)
-            XCTAssertEqual(edit.cells,[point,other])
-            XCTAssertEqual(edit.pairedPlacement,[point:other])
+            let edit = AsyncTestCheckpoint(try XCTUnwrap(editing.preview?.validatedEdits().first,editing.statusModel.actionError ?? editing.previewDetail))
+            XCTAssertEqual(edit.value.cells,[point,other])
+            XCTAssertEqual(edit.value.pairedPlacement,[point:other])
             let before = editing.statusModel.history.cursor
             editing.apply(); await editing.waitForAction()
             XCTAssertEqual(editing.statusModel.history.cursor,before+1,editing.statusModel.message)
-            let value = try await editing.document.readSelection(BlockSelection(point,other))
-            XCTAssertEqual(value.state(.zero)?.name,"minecraft:"+identifier.split(separator: "[")[0])
+            let value = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point,other)))
+            XCTAssertEqual(value.value.state(.zero)?.name,"minecraft:"+identifier.split(separator: "[")[0])
             editing.undo(); await editing.waitForAction()
-            let undone = try await editing.document.readSelection(BlockSelection(point,other))
-            XCTAssertTrue(undone.palette.allSatisfy(\.isAir))
+            let undone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point,other)))
+            XCTAssertTrue(undone.value.palette.allSatisfy(\.isAir))
         }
         await fixture.session.shutdown()
     }

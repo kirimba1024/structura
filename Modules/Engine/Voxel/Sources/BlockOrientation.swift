@@ -84,5 +84,6 @@ package struct BlockRotation: Sendable {
 }
 
 package enum SpatialProperty: String, Sendable {
-    case facing, axis, rotation, orientation, shape, hinge, type, half, face, attachment
+    case facing, axis, rotation, orientation, shape, hinge, type, half, face, attachment, hanging
+    case verticalDirection = "vertical_direction"
 }

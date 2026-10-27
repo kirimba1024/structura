@@ -42,6 +42,7 @@ package struct StreamingStatus: Sendable {
 
 package actor TerrainCoordinator {
     private let products: TerrainProducts
+    private let entityIndex = EntityColumnIndex()
     private let renderer: any TerrainDestination
     private let radius: Int
     private let publish: @MainActor @Sendable (StreamingStatus) -> Void
@@ -106,6 +107,7 @@ package actor TerrainCoordinator {
         desired = Set(requested)
         pending = requested.reversed()
         retained = Set(Self.addresses(around: position,radius: radius+32)).union(desired)
+        entityIndex.retain(retained)
         complete.formIntersection(retained); missing.formIntersection(retained)
         failures = failures.filter { retained.contains($0.key) }
         sourceIssues = sourceIssues.filter { retained.contains($0.key) }
@@ -121,6 +123,7 @@ package actor TerrainCoordinator {
 
     package func stop() {
         stopped = true
+        entityIndex.stop()
         for task in active.values { task.cancel() }
         rebuilding?.cancel()
     }
@@ -147,6 +150,7 @@ package actor TerrainCoordinator {
 
     package func invalidate(_ change: DocumentChange) async {
         guard !stopped, !change.affected.isEmpty else { return }
+        entityIndex.invalidate(change.affected)
         editRevision = max(editRevision,change.revision)
         for address in change.affected {
             required[address] = max(required[address,default: 0],change.revision)
@@ -166,6 +170,10 @@ package actor TerrainCoordinator {
         guard !stopped else { return }
         failures.removeAll(); rebuildFailed = false; pending = requested.reversed()
         pump(); await report(force: true)
+    }
+
+    package nonisolated func entityColumns(for ray: BlockRay,limit: Double) -> [ColumnAddress] {
+        entityIndex.columns(for: ray,limit: limit)
     }
 
     private func rebuild(_ addresses: Set<ColumnAddress>) async {
@@ -204,6 +212,9 @@ package actor TerrainCoordinator {
                 if desired.contains(address) {
                     if present.contains(address) { complete.insert(address) } else { missing.insert(address); sourceIssues[address] = nil }
                 }
+            }
+            for prepared in packets where required[prepared.packet.address,default: 0] <= view.revision {
+                entityIndex.remember(prepared.packet)
             }
             meshMilliseconds += packets.reduce(0) { $0+$1.meshMilliseconds }
             await report(force: true)
@@ -254,6 +265,7 @@ package actor TerrainCoordinator {
                 let accepted = try await renderer.install([packet],documentRevision: prepared.documentRevision)
                 guard wants(address), accepted != nil, prepared.documentRevision >= required[address,default: 0], dirty[address] == nil else { return }
                 complete.insert(address)
+                entityIndex.remember(packet)
                 approximations.formUnion(packet.approximateStates)
                 sourceIssues[address] = packet.issues.isEmpty ? nil : packet.issues
                 meshMilliseconds += prepared.meshMilliseconds

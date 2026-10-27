@@ -22,6 +22,8 @@ JavaBlockRegistry.Schema валидирует новые свойства для
 те же определения используются в JavaTranslation.upgrade, включая waterlogged.
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
+StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров;
+Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Formats`; тесты — `./dev test Formats`.

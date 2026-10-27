@@ -40,22 +40,10 @@ package enum StructureConversion {
             return ConversionResult(warnings: [],output: output.path)
         }
         var value = try StructureFormat.read(root,blocks: blocks,sourceDataVersion: sourceDataVersion,region: region,paletteIndex: paletteIndex)
-        var warnings = StructureConversionLoss.recordWarnings(root,blocks: blocks)
+        var warnings = StructureConversionLoss.warnings(root,blocks: blocks,paletteIndex: paletteIndex)
         if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure",value.dataVersion != MinecraftTarget.dataVersion {
             let upgraded = try JavaTranslation.upgrade(value,strict: strict)
             value = upgraded.value; warnings += upgraded.warnings
-        }
-        if root["Materials"] != nil { warnings.append("Legacy numeric blocks are normalized to Java 1.21; legacy metadata and origin are omitted") }
-        if root["Regions"] != nil { warnings.append("Litematic region layout, signed origin, ticks and metadata are normalized") }
-        if isSponge {
-            if sponge["Offset"] != nil { warnings.append("Sponge offset is normalized to zero") }
-            if sponge["Metadata"] != nil || sponge["Biomes"] != nil || sponge["BiomeData"] != nil { warnings.append("Sponge metadata and biomes are not carried by the destination") }
-        }
-        if root["palettes"] != nil { warnings.append("Only alternate palette \(paletteIndex) is exported") }
-        let known: Set<String> = ["DataVersion","size","palette","palettes","blocks","entities"]
-        if !isSponge,root["Regions"] == nil,case .compound(let fields) = root {
-            let extra = Set(fields.keys).subtracting(known)
-            if !extra.isEmpty { warnings.append("Document fields are omitted: "+extra.sorted().joined(separator: ", ")) }
         }
         let bedrock = output.pathExtension.lowercased() == "mcstructure"
         if bedrock,!value.objects.isEmpty { warnings.append("Java block entity schemas require conversion; original typed NBT is retained in StructuraJavaNBT") }

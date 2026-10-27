@@ -100,7 +100,7 @@ package struct StructureAnalysisReport: Encodable, Sendable {
     package let lightSourceCount: Int
     package let lightCoverage: Double
     package let warnings: [String]
-    package let connectivity = "26 touching neighbors for occupied blocks; six face neighbors for enclosed air; selection edges and omitted neighbors open air"
+    package let connectivity = "\(VoxelSupport.definition); six face neighbors for enclosed air; selection edges and omitted neighbors open air"
     package let lightCoverageMetric = "Known active vanilla sources within Euclidean radius \(StructureAnalysis.lightRadius) blocks; ignores occlusion and Minecraft light propagation"
 
     package enum CodingKeys: String, CodingKey {
@@ -225,18 +225,10 @@ package enum StructureAnalysis {
         for (state,n) in perState.enumerated() where n > 0 { histogram[names[state],default: 0] += n }
         let total = Double(max(blockCount,1)),volume = Double(size.x*size.y*size.z)
 
-        let solidLabels = try VoxelComponents.label(solid,size: size,connectivity: 26,check: check)
+        let solidLabels = try VoxelComponents.label(solid,size: size,connectivity: VoxelSupport.connectivity,check: check)
         let components = solidLabels.sizes.sorted(by: >),main = components.first ?? 0
         let debris = components.isEmpty ? 0 : 1-Double(main)/Double(components.reduce(0,+))
-        var floating = 0.0
-        if let bottom = ys.keys.min() {
-            var touching = Set<Int32>()
-            for z in 0..<size.z { for x in 0..<size.x {
-                let i = x+z*size.x+bottom*size.x*size.z
-                if solid[i] { touching.insert(solidLabels.labels[i]) }
-            } }
-            floating = 1-Double(touching.reduce(0) { $0+solidLabels.sizes[Int($1)-1] })/Double(blockCount)
-        }
+        let floating = try VoxelSupport.measure(solid,size: size,components: solidLabels,check: check).floatingShare
         let natural = Double(perState.indices.reduce(0) { $0+(traits[$1].ground ? perState[$1] : 0) })/total
         let bedrock = Double(histogram["minecraft:bedrock"] ?? 0)/total
         let footprint = try footprintElongation(solid,size: size,count: blockCount,check: check)

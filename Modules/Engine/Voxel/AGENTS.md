@@ -1,6 +1,8 @@
 # Voxel
 
 Чистые операции над блоками, выделениями и NBT; пространственный анализ.
+BlockStateTransform владеет смыслом пространственных свойств; VoxelRayTraversal — чистым обходом луча.
+VoxelSupport задаёт обоим отчётам опору по 26 соседям до нижнего занятого слоя — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
 
 Исходники: `Modules/Engine/Voxel/Sources`.
 Границы проверяет компилятор локального пакета.

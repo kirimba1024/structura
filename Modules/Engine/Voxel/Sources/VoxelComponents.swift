@@ -1,8 +1,14 @@
 import Foundation
 
 package enum VoxelComponents {
+    package struct Labeling: Sendable {
+        package let labels: [Int32]
+        package let sizes: [Int]
+        package let enclosedSizes: [Int]
+    }
+
     package static func label(_ mask: [Bool],size: SIMD3<Int>,connectivity: Int,known: [Bool]? = nil,
-                      check: @Sendable () throws -> Void = {}) rethrows -> (labels: [Int32],sizes: [Int],enclosedSizes: [Int]) {
+                      check: @Sendable () throws -> Void = {}) rethrows -> Labeling {
         var labels = [Int32](repeating: 0,count: mask.count),sizes: [Int] = [],enclosed: [Int] = [],queue: [Int] = []
         var offsets: [SIMD3<Int>] = []
         for dy in -1...1 { for dz in -1...1 { for dx in -1...1 {
@@ -31,6 +37,6 @@ package enum VoxelComponents {
             sizes.append(queue.count)
             if !open { enclosed.append(queue.count) }
         }
-        return (labels,sizes,enclosed)
+        return Labeling(labels: labels,sizes: sizes,enclosedSizes: enclosed)
     }
 }

@@ -58,14 +58,13 @@ package enum AestheticAnalysis {
     package static func report(_ value: BlockClipboard,grid: VoxelGrid,components: [Int],traits: [BlockTraits],colors: [String: SIMD3<Double>],check: @Sendable () throws -> Void) throws -> AestheticReport {
         let size = value.size,occupied = grid.solid.filter { $0 }.count,total = Double(max(1,occupied))
         var low = size,high = SIMD3<Int>(repeating: -1),heights = [Int](repeating: -1,count: size.x*size.z)
-        var counts: [String: Int] = [:],floating = 0,leaves = 0,logs = 0,faces = [Int](repeating: 0,count: 6)
+        var counts: [String: Int] = [:],leaves = 0,logs = 0,faces = [Int](repeating: 0,count: 6)
         for i in grid.solid.indices {
             if i & 4095 == 0 { try check() }
             guard grid.solid[i] else { continue }
             let p = PlacementAnalysis.position(i,size: size),v = SIMD3(p.x,p.y,p.z),state = Int(value.indices[i]),name = value.palette[state].name
             low = SIMD3(min(low.x,v.x),min(low.y,v.y),min(low.z,v.z)); high = SIMD3(max(high.x,v.x),max(high.y,v.y),max(high.z,v.z))
             heights[p.x+p.z*size.x] = max(heights[p.x+p.z*size.x],p.y); counts[name,default: 0] += 1
-            if p.y > 0 && !grid.solid[i-size.x*size.z] { floating += 1 }
             if traits[state].leaves { leaves += 1 }
             if traits[state].log { logs += 1 }
             for axis in 0..<3 { if v[axis] == 0 { faces[axis*2] += 1 }; if v[axis] == size[axis]-1 { faces[axis*2+1] += 1 } }
@@ -128,10 +127,12 @@ package enum AestheticAnalysis {
         if leaves > 40 && logs*12 < leaves { flags.append("Orphan canopy") }
         if debris > 40 { flags.append("Many small disconnected parts") }
         if largest < 0.5 { flags.append("Scattered mass") }
+        let support = components.count < 2 ? VoxelSupport(occupied: occupied,supported: occupied)
+            : try VoxelSupport.measure(grid.solid,size: size,check: check)
         return AestheticReport(boundingBoxFill: fill,roofLevels: levels,aspect: occupied == 0 ? 0 : Double(max(span.x,span.z))/Double(max(1,min(span.x,span.z))),
             flatWallShare: Double(wall)/total,runP95: p95,longestRun: runs.last!,runOverSevenShare: Double(runs.filter { $0 > 7 }.count)/Double(runs.count),
-            materialCount: counts.count,topThreeMaterialShares: Array(counts.values.sorted(by: >).prefix(3)).map { Double($0)/total },floatingBlocks: floating,
-            floatingShare: Double(floating)/total,whiskerColumns: whiskers,debrisComponents: debris,largestComponentShare: largest,leaves: leaves,logs: logs,
+            materialCount: counts.count,topThreeMaterialShares: Array(counts.values.sorted(by: >).prefix(3)).map { Double($0)/total },floatingBlocks: support.floating,
+            floatingShare: support.floatingShare,whiskerColumns: whiskers,debrisComponents: debris,largestComponentShare: largest,leaves: leaves,logs: logs,
             cutFaces: zip(faces,areas).filter { Double($0)/Double($1) > 0.15 }.count,flags: flags,paletteColour: PaletteColourReport.measure(value,colors: colors))
     }
 }
