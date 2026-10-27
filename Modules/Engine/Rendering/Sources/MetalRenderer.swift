@@ -101,28 +101,17 @@ package struct ModelFrame: @unchecked Sendable {
     }
 }
 
-package struct CameraFrame {
-    var right: SIMD4<Float>
-    var up: SIMD4<Float>
-    var forward: SIMD4<Float>
-    var projection: SIMD4<Float>
-    var clip: SIMD4<Float>
-    var clip2: SIMD4<Float> = .zero
-    var fog: SIMD4<Float> = .zero
-    var atmosphere: SIMD4<Float> = .zero
-    var isolationLower: SIMD4<Float> = .zero
-    var isolationUpper: SIMD4<Float> = .zero
-    var viewport: SIMD4<Float> = .zero
-    var previewRotation = SIMD4<Float>(0,0,1,0)
-    var modelReaction = SIMD4<Float>.zero
-    var modelPivot = SIMD4<Float>.zero
+package typealias CameraFrame = RenderCameraFrame
 
+extension RenderCameraFrame {
     package init(right: SIMD4<Float>,up: SIMD4<Float>,forward: SIMD4<Float>,projection: SIMD4<Float>,clip: SIMD4<Float> = .zero,
-                 clip2: SIMD4<Float> = .zero,fog: SIMD4<Float> = .zero,atmosphere: SIMD4<Float> = .zero,
-                 isolationLower: SIMD4<Float> = .zero,isolationUpper: SIMD4<Float> = .zero,viewport: SIMD4<Float> = .zero) {
+                 clip2: SIMD4<Float> = .zero,fog: SIMD4<Float> = .zero,flags: UInt32 = 0,daylightLevel: UInt32 = 255,
+                 animationPhase: UInt32 = 0,gridOffset: SIMD2<Float> = .zero) {
+        self.init()
         self.right = right; self.up = up; self.forward = forward; self.projection = projection
-        self.clip = clip; self.clip2 = clip2; self.fog = fog; self.atmosphere = atmosphere
-        self.isolationLower = isolationLower; self.isolationUpper = isolationUpper; self.viewport = viewport
+        self.clip = clip; self.clip2 = clip2; self.fog = fog; self.flags = flags
+        self.daylightLevel = daylightLevel; self.animationPhase = animationPhase; self.gridOffset = gridOffset
+        previewRotation = SIMD4(0,0,1,0)
     }
 }
 
@@ -480,7 +469,7 @@ package actor MetalRenderer: TerrainDestination {
         guard revision >= modelRevision else { return }
         guard let value else { model = nil; modelMotions = nil; modelRevision = revision; return }
         guard value.motions.count <= Int(RenderMotionLimit),[value.opaque,value.translucent,value.overlays].allSatisfy({ vertices in
-            vertices.allSatisfy { $0.texture.w.isFinite && $0.texture.w >= 0 && $0.texture.w <= Float((value.motions.count<<3)|7) }
+            vertices.allSatisfy { $0.texture.w.isFinite && $0.texture.w >= 0 && $0.texture.w <= Float((value.motions.count<<Int(RenderPreviewMotionShift))|Int(RenderPreviewMetadataMask)) }
         }) else { throw WorldError.invalid("Invalid model motion references") }
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
             guard !vertices.isEmpty else { return nil }
@@ -540,8 +529,8 @@ package actor MetalRenderer: TerrainDestination {
         let forward = simd_normalize(frame.center-frame.eye),sy = 1/CameraSnapshot.tangent
         let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0))),up = simd_cross(right,forward)
         let phase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
-        let animationFlags = frame.animatedEntities && modelMotions != nil ? Float(UInt32(RenderEntityAnimation) | phase<<8) : 0
-        var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,animationFlags),clip: .zero)
+        let animationFlags = frame.animatedEntities && modelMotions != nil ? RenderEntityAnimation : 0
+        var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,0),flags: animationFlags,animationPhase: phase)
         let reaction = ModelReaction(progress: frame.hurtProgress)
         camera.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
         camera.modelPivot = SIMD4(frame.center,0)
@@ -635,8 +624,8 @@ package actor MetalRenderer: TerrainDestination {
 
     private nonisolated func uploadPreview(_ geometry: PreviewGeometry) throws -> RenderPreview {
         let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
-        let vertices = geometry.vertices.filter { Int($0.texture.w) & 4 == 0 }
-        let overlays = geometry.vertices.filter { Int($0.texture.w) & 4 != 0 }
+        let vertices = geometry.vertices.filter { UInt32($0.texture.w) & RenderPreviewOverlay == 0 }
+        let overlays = geometry.vertices.filter { UInt32($0.texture.w) & RenderPreviewOverlay != 0 }
         guard let maskBuffer = mask.slots.withUnsafeBytes(allocateGeometryBuffer) else {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
@@ -715,26 +704,27 @@ package actor MetalRenderer: TerrainDestination {
         let parallel = camera.orthographicSpan != nil
         let sy = camera.orthographicSpan.map { 2/$0 } ?? 1/CameraSnapshot.tangent
         let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16)),gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))
-        var frame = CameraFrame(right: SIMD4(camera.right,parallel ? 1 : 0),up: SIMD4(camera.up,gridX),forward: SIMD4(camera.forward,gridZ),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2,fog: submission.fog)
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,0),clip: submission.clip,clip2: submission.clip2,fog: submission.fog,flags: submission.view.shaderFlags | (parallel ? RenderOrthographicProjection : 0),daylightLevel: submission.view.daylightLevel,gridOffset: SIMD2(gridX,gridZ))
         frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)
         if let bounds = submission.isolation,submission.isolatedTerrain == nil {
-            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position)-0.001,1)
-            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector+1-camera.position)+0.001,1)
+            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position)-0.001,0)
+            frame.isolationEnabled = 1
+            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector+1-camera.position)+0.001,0)
         }
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
         let atmosphereState = atmosphere.prepare(submission,slot: slot,elapsed: CACurrentMediaTime()-animationStart)
         if !submission.dimensionID.isEmpty,atmosphereState.dimension.sky == .unknown {
-            frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting))
+            frame.flags &= ~RenderSavedLighting
         }
         if submission.view.isWorldLighting,submission.view.distanceFog != false,!submission.dimensionID.isEmpty,!parallel,frame.fog.w <= 0 {
             let color = atmosphereState.fog
             frame.fog = SIMD4(pow(color.x,2.2),pow(color.y,2.2),pow(color.z,2.2),1/(atmosphereState.fogEnd-atmosphereState.fogStart))
-            frame.atmosphere.w = atmosphereState.fogStart
+            frame.fogStart = atmosphereState.fogStart
         }
         stage(.prepare)
         let preview = submission.preview ?? committedPreview?.preview
-        frame.viewport.z = submission.preview == nil && committedPreview != nil ? 1 : 0
+        frame.acceptedPreview = submission.preview == nil && committedPreview != nil ? 1 : 0
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]
         let culling = submission.visibleArea.map { area in
@@ -917,11 +907,11 @@ package actor MetalRenderer: TerrainDestination {
         encoder.pushDebugGroup("Selection and guides")
         func drawOutline(_ box: SelectionUniforms) {
             encoder.setRenderPipelineState(outlinePipeline)
-            for (color,width,depth,dashed) in [(SIMD4<Float>(0.02,0.025,0.02,0.7),Float(5),selectionDepth,Float(1)),
-                (SIMD4<Float>(box.color.x,box.color.y,box.color.z,box.color.w*0.7),Float(3),selectionDepth,Float(1)),
-                (SIMD4<Float>(0.02,0.025,0.02,box.color.w),Float(5),depthRead,Float(0)),(box.color,Float(3),depthRead,Float(0))] {
+            for (color,width,depth,dashed) in [(SIMD4<Float>(0.02,0.025,0.02,0.7),Float(5),selectionDepth,UInt32(1)),
+                (SIMD4<Float>(box.color.x,box.color.y,box.color.z,box.color.w*0.7),Float(3),selectionDepth,UInt32(1)),
+                (SIMD4<Float>(0.02,0.025,0.02,box.color.w),Float(5),depthRead,UInt32(0)),(box.color,Float(3),depthRead,UInt32(0))] {
                 var box = box,width = width
-                box.color = color; box.upper.w = dashed
+                box.color = color; box.dashed = dashed
                 encoder.setDepthStencilState(depth)
                 encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
                 encoder.setVertexBytes(&width,length: MemoryLayout<Float>.size,index: 4)
@@ -937,11 +927,11 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setDepthBias(1,slopeScale: 1,clamp: 0.0001)
             if overlay.box != nil || overlay.preview && preview == nil {
                 if overlay.box != nil { box.color.w = 0.12 }
-                box.lower.w = 1
+                box.filled = 1
                 encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 36)
             }
-            box.lower.w = 0; box.color.w = 1
+            box.filled = 0; box.color.w = 1
             drawOutline(box)
         }
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)

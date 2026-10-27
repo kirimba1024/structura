@@ -12,22 +12,22 @@ package struct ObjectQuad: Sendable {
         let shade = RenderNormalShade(normal.x,normal.y,normal.z)
         geometry = ModelQuad(p0: SIMD4(points[0],shade),p1: SIMD4(points[1],shade),p2: SIMD4(points[2],shade),p3: SIMD4(points[3],shade),
                              uv0: uv[0],uv1: uv[1],uv2: uv[2],uv3: uv[3])
-        material = SIMD4(tint,singleSided ? 1 : 0,0,0)
+        material = SIMD4(tint,singleSided ? RenderObjectSingleSided : 0,0,0)
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
-    package var singleSided: Bool { material.y & 1 != 0 }
-    package var isCreature: Bool { material.z & 1 != 0 }
+    package var singleSided: Bool { material.y & RenderObjectSingleSided != 0 }
+    package var isCreature: Bool { material.z & RenderObjectCreature != 0 }
     package func lit(_ light: UInt8?) -> Self {
         guard let light else { return self }
         var values = material
         values.x = values.x & 0x00ffffff | UInt32(light)<<24
-        values.z |= 2
+        values.z |= RenderObjectSavedLight
         return Self(geometry: geometry,material: values)
     }
-    package var motionIndex: UInt32 { material.y >> 1 }
+    package var motionIndex: UInt32 { material.y >> RenderObjectMotionShift }
     package func motion(_ index: UInt32) -> Self {
-        var values = material; values.y = (material.y & 1) | index<<1
+        var values = material; values.y = (material.y & RenderObjectSingleSided) | index<<RenderObjectMotionShift
         return Self(geometry: geometry,material: values)
     }
     package func block(at point: SIMD3<Int>) -> Self {
@@ -36,7 +36,7 @@ package struct ObjectQuad: Sendable {
         return Self(geometry: geometry,material: values)
     }
     package func creature() -> Self {
-        var values = material; values.z |= 1
+        var values = material; values.z |= RenderObjectCreature
         return Self(geometry: geometry,material: values)
     }
     package func translated(_ offset: SIMD3<Float>) -> Self {

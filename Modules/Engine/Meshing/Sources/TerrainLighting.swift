@@ -1,3 +1,4 @@
+import RenderStyle
 import Minecraft
 import Assets
 import WorldModel
@@ -57,7 +58,7 @@ package enum TerrainLighting {
         if light[center] & 256 != 0 {
             base = 256 | max(base >> 4 & 15, light[center] >> 4 & 15) << 4 | max(base & 15, light[center] & 15)
         }
-        guard face < 6, boundary else { return UInt32(base & 255) * 0x0101_0101 }
+        guard face < 6, boundary else { return RenderUniformCornerLight(UInt32(base)) }
         var result: UInt32 = 0
         for corner in 0..<4 {
             let offsets = samples[face][Int(corners[corner])]
@@ -72,10 +73,10 @@ package enum TerrainLighting {
             let count = 1 + (first >> 8) + (second >> 8) + (diagonal >> 8)
             let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + count/2) / count
             let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count/2) / count
-            result |= UInt32(sky << 4 | block) << (corner * 8)
+            result |= RenderPackCornerLight(UInt32(sky << 4 | block),UInt32(corner))
         }
         return result
     }
 
-    package static func uniform(_ value: UInt32) -> Bool { value == (value & 255) * 0x0101_0101 }
+    package static func uniform(_ value: UInt32) -> Bool { value == RenderUniformCornerLight(value) }
 }

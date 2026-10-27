@@ -1,0 +1,574 @@
+{
+  "block": "Claude-2",
+  "date": "2026-10-27",
+  "baseline_head": "50b7215e586c4a4c82e9335866e3435bae3e2003",
+  "hot_paths": [
+    "Frame uniform encoding and Metal vertex/fragment reads",
+    "Packed terrain clip/light/merge encoding and cache validation"
+  ],
+  "preserved": [
+    "TerrainQuad size/stride 20",
+    "STQ7 encoding and terrain recipe 27",
+    "PreviewVertex size/stride 48",
+    "Draw order, pipelines and function constants",
+    "Swift Hashable/Codable types"
+  ],
+  "uniform_size_bytes": {
+    "camera": [
+      224,
+      240
+    ],
+    "selection": [
+      48,
+      64
+    ],
+    "atmosphere": [
+      144,
+      160
+    ],
+    "effect": [
+      32,
+      48
+    ],
+    "map": [
+      32,
+      32
+    ]
+  },
+  "requested_persistent_uniform_buffer_growth_bytes": 6240,
+  "frames": {
+    "count": 17,
+    "different_bytes": 0,
+    "maximum_channel_delta": 0,
+    "comparisons": [
+      {
+        "frame": "accepted-erase-preview",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "ambient-occlusion-off",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "atmosphere",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "build-grid-guides-selection",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "clip",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "day-preview",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "erase-preview",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "isolate",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "model-animation-0",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "model-animation-075",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "night-preview",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "orthographic-grid",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "rain-snow-weather",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "saved-light",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "surface-grid",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "terrain-ao-water-cutout-clipped-face",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      },
+      {
+        "frame": "underwater-fog",
+        "equal": true,
+        "different_bytes": 0,
+        "max_delta": 0
+      }
+    ],
+    "artifacts": "build/dev/reviews/claude2-20261027"
+  },
+  "prechange_cache": {
+    "fixture": "Modules/Shell/Tests/Fixtures/terrain-recipe27.bin",
+    "bytes": 4088,
+    "sha256": "5524c376d674b78ab6894686490b03489033183f047a3240bbfd4306fbf0ea5e",
+    "result": "Accepted without remeshing; decoded terrain/object bytes and weather match the current scene"
+  },
+  "tests": {
+    "release": {
+      "run": "build/dev/reviews/claude2-20261027/candidate/source/build/dev/runs/20261027T175348.080339Z-9914b7/run.json",
+      "command": "test ShaderLayoutTests WorkbenchFeedbackTests/testToolsHaveDistinctPreviewOutlines LightingRegressionTests RenderingTests FluidRenderingTests AtmosphereRenderingTests AnimationTests EntityPreviewTests IsolationBoundaryTests GeometryPreparationTests MetalResourceRegressionTests CacheTests EditorFeedbackRegressionTests maps RenderContractCaptureTests --configuration Release",
+      "pid": 3796,
+      "source_sha256": "63f26467fbf5b80a28971cd6a07b9617b0436d7c04b4e5f6e33a34122fe4d146",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 3806,
+          "seconds": 131.247,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 4934,
+          "seconds": 57.838,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 106,
+            "passedTests": 100,
+            "failedTests": 0,
+            "skippedTests": 6,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "debug": {
+      "run": "build/dev/reviews/claude2-20261027/candidate/source/build/dev/runs/20261027T175817.459389Z-f2d544/run.json",
+      "command": "test ShaderLayoutTests WorkbenchFeedbackTests/testToolsHaveDistinctPreviewOutlines LightingRegressionTests RenderingTests FluidRenderingTests AtmosphereRenderingTests AnimationTests EntityPreviewTests IsolationBoundaryTests GeometryPreparationTests MetalResourceRegressionTests CacheTests EditorFeedbackRegressionTests maps RenderContractCaptureTests",
+      "pid": 6007,
+      "source_sha256": "63f26467fbf5b80a28971cd6a07b9617b0436d7c04b4e5f6e33a34122fe4d146",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 6019,
+          "seconds": 47.345,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 7561,
+          "seconds": 82.382,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 106,
+            "passedTests": 100,
+            "failedTests": 0,
+            "skippedTests": 6,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "asan": {
+      "run": "build/dev/reviews/claude2-20261027/candidate/source/build/dev/runs/20261027T180135.570525Z-e13373/run.json",
+      "command": "test ShaderLayoutTests WorkbenchFeedbackTests/testToolsHaveDistinctPreviewOutlines LightingRegressionTests RenderingTests FluidRenderingTests AtmosphereRenderingTests AnimationTests EntityPreviewTests IsolationBoundaryTests GeometryPreparationTests MetalResourceRegressionTests CacheTests EditorFeedbackRegressionTests maps RenderContractCaptureTests --asan",
+      "pid": 9601,
+      "source_sha256": "63f26467fbf5b80a28971cd6a07b9617b0436d7c04b4e5f6e33a34122fe4d146",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 9609,
+          "seconds": 66.745,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 10958,
+          "seconds": 94.063,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 106,
+            "passedTests": 100,
+            "failedTests": 0,
+            "skippedTests": 6,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "metal_validation": {
+      "run": "build/dev/reviews/claude2-20261027/candidate/source/build/dev/runs/20261027T180449.614043Z-d6964d/run.json",
+      "command": "test RenderContractCaptureTests LightingRegressionTests",
+      "pid": 12262,
+      "source_sha256": "63f26467fbf5b80a28971cd6a07b9617b0436d7c04b4e5f6e33a34122fe4d146",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 12272,
+          "seconds": 12.192,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  },
+  "performance": {
+    "scope": "20 alternating independent Release processes per variant; R512 world A read only; headless completion, no live FPS claim",
+    "pairs": 20,
+    "thermal_states": [
+      0
+    ],
+    "source": "Managed source hashes and commands are in each snapshot build/dev/runs",
+    "gpu_ms": {
+      "control-optimized": {
+        "baseline_median": 5.622166907414794,
+        "candidate_median": 5.602958146482706,
+        "paired_delta_median": -0.010750023648142815,
+        "relative_change_interval_95": [
+          -0.012586125423825978,
+          0.009958465859105425
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "control-reference": {
+        "baseline_median": 14.692687429487705,
+        "candidate_median": 14.679416548460722,
+        "paired_delta_median": 0.008687609806656837,
+        "relative_change_interval_95": [
+          -0.009579983680652826,
+          0.010170948566898375
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid_hidden_creatures-optimized": {
+        "baseline_median": 6.310749799013138,
+        "candidate_median": 6.295749917626381,
+        "paired_delta_median": 0.02885446883738041,
+        "relative_change_interval_95": [
+          -0.019426116917701353,
+          0.01728187431428041
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid_hidden_creatures-reference": {
+        "baseline_median": 14.737937366589904,
+        "candidate_median": 14.807791681960225,
+        "paired_delta_median": 0.024916836991906166,
+        "relative_change_interval_95": [
+          -0.009630686446112535,
+          0.016765530194864153
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid-optimized": {
+        "baseline_median": 6.288979202508926,
+        "candidate_median": 6.229458376765251,
+        "paired_delta_median": 0.030145980417728424,
+        "relative_change_interval_95": [
+          -0.030908562093457492,
+          0.030563011880265556
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid-reference": {
+        "baseline_median": 14.724729117006063,
+        "candidate_median": 14.797374838963151,
+        "paired_delta_median": 0.053208088502287865,
+        "relative_change_interval_95": [
+          -0.008093982396790489,
+          0.016887784292529906
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "hidden_creatures-optimized": {
+        "baseline_median": 5.603499943390489,
+        "candidate_median": 5.60527085326612,
+        "paired_delta_median": 0.010979129001498222,
+        "relative_change_interval_95": [
+          -0.02577451872321168,
+          0.01079442839594602
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "hidden_creatures-reference": {
+        "baseline_median": 14.68450017273426,
+        "candidate_median": 14.706687536090612,
+        "paired_delta_median": 0.08285418152809143,
+        "relative_change_interval_95": [
+          -0.008712359466927055,
+          0.012663227027520652
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "draw_to_complete_ms": {
+      "control-optimized": {
+        "baseline_median": 6.7209789995104074,
+        "candidate_median": 6.7048752680420876,
+        "paired_delta_median": 0.015541678294539452,
+        "relative_change_interval_95": [
+          -0.0219120416786015,
+          0.017231496080995168
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "control-reference": {
+        "baseline_median": 15.787916723638773,
+        "candidate_median": 15.852812444791198,
+        "paired_delta_median": 0.05870778113603592,
+        "relative_change_interval_95": [
+          -0.01188856302624186,
+          0.014724538184400782
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid_hidden_creatures-optimized": {
+        "baseline_median": 7.371770683676004,
+        "candidate_median": 7.425458403304219,
+        "paired_delta_median": 0.03304146230220795,
+        "relative_change_interval_95": [
+          -0.017698829681821127,
+          0.03295727546253446
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid_hidden_creatures-reference": {
+        "baseline_median": 15.841583255678415,
+        "candidate_median": 15.977708157151937,
+        "paired_delta_median": 0.05202111788094044,
+        "relative_change_interval_95": [
+          -0.008353522465220808,
+          0.02401760130681785
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid-optimized": {
+        "baseline_median": 7.369312457740307,
+        "candidate_median": 7.375833345577121,
+        "paired_delta_median": 0.023729167878627777,
+        "relative_change_interval_95": [
+          -0.013369243368256845,
+          0.03440561788554497
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "grid-reference": {
+        "baseline_median": 15.806958312168717,
+        "candidate_median": 15.885395696386695,
+        "paired_delta_median": 0.05856226198375225,
+        "relative_change_interval_95": [
+          -0.0100842654067409,
+          0.020781173012921705
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "hidden_creatures-optimized": {
+        "baseline_median": 6.749312626197934,
+        "candidate_median": 6.688187597319484,
+        "paired_delta_median": -0.0454997643828392,
+        "relative_change_interval_95": [
+          -0.02596745901755193,
+          0.0204256263082232
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "hidden_creatures-reference": {
+        "baseline_median": 15.813687350600958,
+        "candidate_median": 15.853666933253407,
+        "paired_delta_median": 0.04200008697807789,
+        "relative_change_interval_95": [
+          -0.009906315959660739,
+          0.018911538592751853
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "preparation": {
+      "wallMilliseconds": {
+        "baseline_median": 3679.8904999159276,
+        "candidate_median": 3671.9939166214317,
+        "paired_delta_median": -4.876999882981181,
+        "relative_change_interval_95": [
+          -0.02945424009702413,
+          0.008178412686285386
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "cpuMilliseconds": {
+        "baseline_median": 11546.2805,
+        "candidate_median": 11523.688999999998,
+        "paired_delta_median": -9.871500000001106,
+        "relative_change_interval_95": [
+          -0.01476565232658622,
+          0.004817209145917767
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "summedMeshMilliseconds": {
+        "baseline_median": 6778.46904983744,
+        "candidate_median": 6779.9671774264425,
+        "paired_delta_median": 12.345308205112815,
+        "relative_change_interval_95": [
+          -0.015038832839849192,
+          0.008744827961855384
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "memory_after_frames_bytes": {
+      "rss_bytes": {
+        "baseline_median": 1019338752.0,
+        "candidate_median": 1019863040.0,
+        "paired_delta_median": 901120.0,
+        "relative_change_interval_95": [
+          -0.001019679001838636,
+          0.0021787893649352075
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "physical_footprint_bytes": {
+        "baseline_median": 1307854348.0,
+        "candidate_median": 1308239396.0,
+        "paired_delta_median": 1138688.0,
+        "relative_change_interval_95": [
+          -0.002699397163527295,
+          0.0032654414512320873
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      },
+      "peak_rss_bytes": {
+        "baseline_median": 1040531456.0,
+        "candidate_median": 1040916480.0,
+        "paired_delta_median": 876544.0,
+        "relative_change_interval_95": [
+          -0.0010763839783780593,
+          0.0021281459119892876
+        ],
+        "allowed_increase": 0,
+        "verdict": "inconclusive"
+      }
+    },
+    "all_frame_hashes_equal": true,
+    "all_preparation_products_equal": false,
+    "all_preparation_work_counts_equal": true,
+    "retained_store_bytes": {
+      "baseline": [
+        268411088,
+        268416320
+      ],
+      "candidate": [
+        268411088,
+        268416320
+      ]
+    },
+    "retained_store_bytes_note": "TerrainProducts.statistics names WorldStore.statistics().bytes sourceBytes. It counts retained entry sizes, not cumulative I/O. WorldStore.trim evicts LRU entries at its byte limit; the exact final boundary entry was not recorded in this measurement. Different interleaving of four concurrent preparations is a possible cause. Both variants have the same two observed retained sizes (difference 5232 bytes); read/decode/mesh/reuse counts and frame hashes are identical.",
+    "memory_limitations": "RSS and footprint are post-frame observations; peak_rss is process high-water RSS, not sampled physical-footprint peak. Requested persistent uniform buffer lengths grow by 6240 bytes across the three frame slots; physical allocation granularity is not inferred from this count."
+  },
+  "limitations": [
+    "Offscreen GPU completion is not live FPS or input-to-present.",
+    "Six opt-in measurements skip in each ordinary correctness suite.",
+    "Post-frame memory observations do not establish a sampled peak physical footprint.",
+    "Independent series shares the host with other chats; compiler/test processes are excluded by the shared runner lock and quiet-host checks."
+  ],
+  "raw_evidence": "build/dev/reviews/claude2-20261027/pairs"
+}

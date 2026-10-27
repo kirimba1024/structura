@@ -1,5 +1,54 @@
 ## Значения и вычисления
 
+### Контракт Swift ↔ Metal
+
+[RenderStyle.h](../../Modules/Engine/RenderStyle/include/RenderStyle.h) задаёт
+11 структур, константы и функции упаковки. Чистые uniforms импортируются из C;
+TerrainQuad, ModelQuad, ObjectQuad, PreviewVertex, WeatherColumn и EntityPartMotion
+сохраняют Swift-логику и соответствия. ShaderLayoutTests сверяет размер, шаг,
+выравнивание и смещения каждого поля с C. Заголовок проверяет размеры при компиляции
+Swift/C и Metal. PreviewVertex остаётся 48-байтным: целые коды в float-компонентах
+имеют именованные константы и ограниченный диапазон, раскладка не меняется.
+
+TerrainQuad — пять UInt32, размер и шаг 20 байт:
+
+| Поле / смещение | Раскладка |
+|---|---|
+| position / 0 | x: 0–7; y + 2048: 8–23; z: 24–31 |
+| surface / 4 | texture: 0–15; face: 16–18; material kind: 19–20; texture alpha: 21; back face: 22; AO четырёх углов: 23–30; saved light: 31 |
+| tint / 8 | RGB: три младших байта; старший байт сохраняет прежний формат |
+| shape / 12 | 0: куб; 1: старая вода; модель: индекс + 2; теги описаны ниже |
+| light / 16 | четыре байта lightmap-индекса, по одному на угол; sky в старшем полубайте, block в младшем |
+
+Clip использует тег 0x20000000: u0, u1, v0, v1 — четыре поля по 5 бит
+с младшего бита, координаты 0…16. RenderShapeTagMask (0xe0000000) распознаёт тег;
+RenderFaceClipReservedMask (0xfff00000) дополнительно запрещает занятые резервные
+биты. Fluid имеет тег 0x40000000 и четыре 7-битные высоты. Merged имеет тег
+0x80000000: width−1 и height−1 по 4 бита; бит 8 отмечает старую воду, бит 16 —
+плоскую fluid-поверхность с 7-битной высотой с бита 9. Дисковый STQ7 хранит прежние
+байты этих структур; перенос ABI не меняет terrain recipe 27.
+
+RenderCameraFrame имеет размер и шаг 240 байт. Первые 208 байт — 13 float4:
+right, up, forward, projection, clip, clip2, fog, isolationLower, isolationUpper,
+viewport, previewRotation, modelReaction, modelPivot. Их порядок задаёт заголовок.
+У projection.xyz — масштабы проекции и глубины; clip.w/clip2.w — смещения плоскостей,
+fog.w — коэффициент тумана. У viewport.xy — размер цели. PreviewRotation содержит
+центр xz, cosine и sine; modelReaction.xy — угол и вспышка; modelPivot.xyz — центр.
+
+| Смещение | Именованное поле |
+|---|---|
+| 208 | flags: UInt32; бит 0 — ортографическая проекция, биты 1–7 — Render-флаги |
+| 212 | daylightLevel: UInt32, 0…255 |
+| 216 | animationPhase: UInt32, 0…65535 |
+| 220 | fogStart: Float |
+| 224 | gridOffset: float2, сдвиг xz сетки |
+| 232 | isolationEnabled: UInt32 |
+| 236 | acceptedPreview: UInt32 |
+
+Яркость дня и фаза анимации независимы; целые флаги больше не проходят через Float.
+Selection хранит отдельные filled/dashed, атмосфера — skyKind, эффекты — kind.
+Их размеры соответственно 64, 160 и 48 байт; карта сохраняет 32 байта.
+
 IndividualSession принадлежит AppSession и разделяет шаблоны между
 миром и StructureWorkshop. Каталог и источник различаются: live context использует
 существующие NBTDraftSession/PlayerSession, IndividualDraft хранит самостоятельную
@@ -176,8 +225,8 @@ Renderer удерживает принятый preview до установки �
 ObjectMesher отмечает диапазон каждого отрисованного корня/пассажира SHA-256 его
 канонического NBT без вложенных Passengers. Preview исключает только заменённые
 диапазоны после установки готовой пробы; соседние сущности и части дерева сохраняются.
-Cancel и ревизии запрещают возвращение позднего ghost. TerrainPacketCodec STQ5
-хранит и проверяет диапазоны и отдельные overlay-quads; terrain recipe — 21.
+Cancel и ревизии запрещают возвращение позднего ghost. TerrainPacketCodec STQ7
+хранит и проверяет диапазоны и отдельные overlay-quads; terrain recipe — 27.
 RenderPreview делит вершины основы и overlay; метка слоя не меняет режим removal/neighbor.
 Трава в preview получает отдельный проход с тем же depth bias, что terrain и 3D-проба.
 PreviewCellMask содержит заменённые мировые клетки в ограниченной hash-таблице

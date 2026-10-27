@@ -1,3 +1,4 @@
+import RenderStyle
 import Assets
 import Formats
 import WorldModel
@@ -18,9 +19,9 @@ extension EntityItems {
                 let texture = "block/"+materials.textures[Int(face.texture)].name
                 guard library.atlas.tiles[texture] != nil else { return nil }
                 let points: [SIMD3<Float>],uv: [SIMD2<Float>]
-                if face.shape >= 2 {
-                    guard shapes.indices.contains(Int(face.shape)-2) else { return nil }
-                    let shape = shapes[Int(face.shape)-2]
+                if face.shape >= RenderModelShapeOffset {
+                    guard shapes.indices.contains(Int(face.shape)-Int(RenderModelShapeOffset)) else { return nil }
+                    let shape = shapes[Int(face.shape)-Int(RenderModelShapeOffset)]
                     points = [shape.p0,shape.p1,shape.p2,shape.p3].map { SIMD3($0.x,$0.y,$0.z) }
                     uv = [shape.uv0,shape.uv1,shape.uv2,shape.uv3]
                 } else {

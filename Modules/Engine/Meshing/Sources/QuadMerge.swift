@@ -28,7 +28,7 @@ package enum QuadMerge {
             if index & 1023 == 0 { try check() }
             let face = Int((q.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask)
             let flatFluid = (face == 2 || face == 3) && FluidSurface.flatHeight(q.shape) != nil
-            guard face < 6, AmbientOcclusion.uniform(q.surface),q.savedLight == nil || TerrainLighting.uniform(q.light), q.shape == 0 || (q.shape == 1 && (face == 2 || face == 3)) || flatFluid else { output.append(q); continue }
+            guard face < 6, AmbientOcclusion.uniform(q.surface),q.savedLight == nil || TerrainLighting.uniform(q.light), q.shape == RenderCubeShape || (q.shape == RenderLegacyWaterShape && (face == 2 || face == 3)) || flatFluid else { output.append(q); continue }
             let x = Int(RenderPositionX(q.position)), z = Int(RenderPositionZ(q.position)), ly = Int(q.position >> RenderPositionYShift & UInt32(ChunkLayout.localMask))
             let u = face < 2 ? z : x, v = face < 2 || face > 3 ? ly : z
             let normal = face < 2 ? RenderPositionX(q.position) : face < 4 ? UInt32(RenderPositionY(q.position)+RenderPositionYBias) : RenderPositionZ(q.position)
@@ -55,7 +55,7 @@ package enum QuadMerge {
                     let z = face < 2 ? u : face < 4 ? v : normal
                     let position = RenderPackPosition(UInt32(x),Int32(y),UInt32(z))
                     let surfaceShape = FluidSurface.flatHeight(plane.shape).map { RenderMergedFluidFlag | $0<<RenderMergedFluidHeightShift } ?? plane.shape*RenderLegacyWaterFlag
-                    let shape = width == 1 && height == 1 ? plane.shape : RenderMergedShape | UInt32(width-1) | UInt32(height-1)<<RenderMergedExtentBits | surfaceShape
+                    let shape = width == 1 && height == 1 ? plane.shape : RenderPackMergedShape(UInt32(width),UInt32(height),surfaceShape)
                     output.append(TerrainQuad(position: position,surface: plane.surface,tint: plane.tint,shape: shape,light: plane.surface & RenderTerrainSavedLight != 0 ? plane.light : nil))
                 }
             }

@@ -19,18 +19,18 @@ package enum TerrainFaceClip {
                 for row in y..<(y+height) { rows[row] &= ~bits }
                 let u0 = face == 1 || face == 4 ? 16-x-width : x,u1 = u0+width
                 let v0 = face == 3 ? 16-y-height : y,v1 = v0+height
-                result.append(flag | UInt32(u0) | UInt32(u1)<<5 | UInt32(v0)<<10 | UInt32(v1)<<15)
+                result.append(RenderPackFaceClip(UInt32(u0),UInt32(u1),UInt32(v0),UInt32(v1)))
             }
         }
         return result
     }
 
     package static func valid(_ shape: UInt32) -> Bool {
-        shape & 0xfff00000 == flag && shape & 31 < shape >> 5 & 31 && shape >> 5 & 31 <= 16 &&
-            shape >> 10 & 31 < shape >> 15 & 31 && shape >> 15 & 31 <= 16
+        RenderValidFaceClip(shape) != 0
     }
 
     package static func rectangle(_ shape: UInt32) -> (lower: SIMD2<Float>,upper: SIMD2<Float>) {
-        (SIMD2(Float(shape & 31),Float(shape >> 10 & 31))/16,SIMD2(Float(shape >> 5 & 31),Float(shape >> 15 & 31))/16)
+        (SIMD2(Float(RenderFaceClipLowerU(shape)),Float(RenderFaceClipLowerV(shape)))/Float(RenderFaceClipScale),
+         SIMD2(Float(RenderFaceClipUpperU(shape)),Float(RenderFaceClipUpperV(shape)))/Float(RenderFaceClipScale))
     }
 }

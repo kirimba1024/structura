@@ -9,14 +9,14 @@ constant bool usesClipping = !is_function_constant_defined(terrainClipping) || t
 constant bool usesMasking = !is_function_constant_defined(terrainMasking) || terrainMasking;
 constant bool usesGrid = !is_function_constant_defined(terrainGrid) || terrainGrid;
 
-struct Quad { uint position; uint surface; uint tint; uint shape; uint light; };
-struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
-struct PartMotion { float4 pivot; float4 axis; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; float4 previewRotation; float4 modelReaction; float4 modelPivot; };
+typedef RenderTerrainQuad Quad;
+typedef RenderModelQuad ModelQuad;
+typedef RenderPartMotion PartMotion;
+typedef RenderCameraFrame CameraFrame;
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
     float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
-    return camera.right.w > 0 ? float4(screen,1-depth*camera.projection.z,1) : float4(screen,camera.projection.z,depth);
+    return (camera.flags & RenderOrthographicProjection) != 0 ? float4(screen,1-depth*camera.projection.z,1) : float4(screen,camera.projection.z,depth);
 }
 struct RasterVertex {
     float4 position [[position]];
@@ -49,10 +49,10 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     uint corner = (vertexIndex+uint(ao02 < ao13)) & 3;
     float2 uv = corners[corner];
     uint face = (quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask;
-    bool clipped = (quad.shape & 0xe0000000) == RenderFaceClipFlag;
+    bool clipped = RenderIsFaceClip(quad.shape) != 0;
     if (clipped) {
-        float2 lower = float2(quad.shape & 31,(quad.shape >> 10) & 31)/16.0;
-        float2 upper = float2((quad.shape >> 5) & 31,(quad.shape >> 15) & 31)/16.0;
+        float2 lower = float2(RenderFaceClipLowerU(quad.shape),RenderFaceClipLowerV(quad.shape))/float(RenderFaceClipScale);
+        float2 upper = float2(RenderFaceClipUpperU(quad.shape),RenderFaceClipUpperV(quad.shape))/float(RenderFaceClipScale);
         uv = mix(lower,upper,uv);
     }
     float2 lightUV = uv;
@@ -74,18 +74,18 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         point.y *= float((quad.shape >> (corner*RenderFluidCornerBits)) & RenderFluidCornerMask)/float(RenderFluidCornerMask);
         if (face < 2 || face > 3) { uv.y = 1-point.y; }
     } else if ((quad.shape & RenderMergedShape) != 0) {
-        float u = float((quad.shape & RenderMergedExtentMask)+1), v = float(((quad.shape >> RenderMergedExtentBits) & RenderMergedExtentMask)+1);
+        float u = float(RenderMergedWidth(quad.shape)), v = float(RenderMergedHeight(quad.shape));
         point *= face < 2 ? float3(1,v,u) : face < 4 ? float3(u,1,v) : float3(u,v,1);
         uv *= float2(u,v);
         if ((quad.shape & RenderLegacyWaterFlag) != 0) { point.y *= RenderLegacyWaterHeight; }
         if ((quad.shape & RenderMergedFluidFlag) != 0) { point.y *= float((quad.shape >> RenderMergedFluidHeightShift) & RenderFluidCornerMask)/float(RenderFluidCornerMask); }
-    } else if (!clipped && quad.shape >= 2) {
-        float4 modelPoint = models[quad.shape-2].positions[corner];
+    } else if (!clipped && quad.shape >= RenderModelShapeOffset) {
+        float4 modelPoint = models[quad.shape-RenderModelShapeOffset].positions[corner];
         point = modelPoint.xyz;
         shade = modelPoint.w;
-        uv = models[quad.shape-2].uvs[corner];
+        uv = models[quad.shape-RenderModelShapeOffset].uvs[corner];
     }
-    if (quad.shape == 1) { point.y *= RenderLegacyWaterHeight; }
+    if (quad.shape == RenderLegacyWaterShape) { point.y *= RenderLegacyWaterHeight; }
     float3 block = float3(RenderPositionX(quad.position), RenderPositionY(quad.position), RenderPositionZ(quad.position));
     float3 relative = block + point + origin.xyz;
     RasterVertex out;
@@ -94,8 +94,8 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
         out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
         for (uint axis=0;axis<3;axis++) {
-            out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
-            out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+            out.clipping[2+axis*2] = camera.isolationEnabled != 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+            out.clipping[3+axis*2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
         }
     }
     if (usesMasking) {
@@ -106,17 +106,17 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         }
         out.maskPoint = owner+maskOffset.xyz;
     }
-    if (usesGrid) { out.gridCoordinate = relative.xz+float2(camera.up.w,camera.forward.w); }
+    if (usesGrid) { out.gridCoordinate = relative.xz+camera.gridOffset; }
     out.uv = uv;
     out.material = (quad.surface & RenderTextureMask) | (((quad.surface >> RenderTerrainKindShift) & (RenderMaterialKindMask | RenderPreserveTextureAlpha)) << 16);
     out.tintFog = float4(float3(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255)/255.0,
-        camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0);
-    uint shading = uint(camera.projection.w);
+        camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
+    uint shading = camera.flags;
     float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (RenderAmbientShift+corner*RenderAmbientBits)) & RenderAmbientMask)*RenderAmbientStep;
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0 ? lightmap[(quad.light >> (corner*8)) & 255].rgb : float3(RenderDaylightScale(shading));
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0 ? lightmap[RenderCornerLight(quad.light,corner)].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
     if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0) {
-        light = mix(mix(lightmap[quad.light & 255].rgb,lightmap[(quad.light >> 8) & 255].rgb,lightUV.x),
-            mix(lightmap[(quad.light >> 24) & 255].rgb,lightmap[(quad.light >> 16) & 255].rgb,lightUV.x),lightUV.y);
+        light = mix(mix(lightmap[RenderCornerLight(quad.light,0)].rgb,lightmap[RenderCornerLight(quad.light,1)].rgb,lightUV.x),
+            mix(lightmap[RenderCornerLight(quad.light,3)].rgb,lightmap[RenderCornerLight(quad.light,2)].rgb,lightUV.x),lightUV.y);
     }
     out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : shade)*ambient*light;
     return out;
@@ -146,7 +146,7 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
     uint kind = (in.material >> 16) & RenderMaterialKindMask;
     if (color.a < 0.5 && kind != 2) { discard_fragment(); }
     if (frames.w == 0) { color.rgb *= in.tintFog.rgb; }
-    if (usesGrid && (uint(camera.projection.w) & RenderShowSurfaceGrid) != 0) {
+    if (usesGrid && (camera.flags & RenderShowSurfaceGrid) != 0) {
         float2 cell = fract(in.gridCoordinate/16.0)*16.0;
         float2 edge = min(cell,16.0-cell)/max(fwidth(in.gridCoordinate),float2(0.0001));
         color.rgb *= 1.0-0.3*(1.0-smoothstep(0.0,1.0,min(edge.x,edge.y)));
@@ -156,7 +156,7 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
     return color;
 }
 
-struct ObjectQuad { ModelQuad geometry; uint4 material; };
+typedef RenderObjectQuad ObjectQuad;
 
 vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
@@ -169,24 +169,24 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     float3 relative = point.xyz + origin.xyz;
     RasterVertex out;
     out.position = projectPoint(relative,camera);
-    uint shading = uint(camera.projection.w);
-    bool hidden = (shading & RenderHideCreatures) != 0 && (quad.material.z & 1) != 0;
+    uint shading = camera.flags;
+    bool hidden = (shading & RenderHideCreatures) != 0 && (quad.material.z & RenderObjectCreature) != 0;
     if (usesClipping) {
         out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
         out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
         for (uint axis=0;axis<3;axis++) {
-            out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
-            out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+            out.clipping[2+axis*2] = camera.isolationEnabled != 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+            out.clipping[3+axis*2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
         }
     }
     uint owner = quad.material.w;
-    if (usesMasking) { out.maskPoint = (quad.material.z & 1) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
+    if (usesMasking) { out.maskPoint = (quad.material.z & RenderObjectCreature) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
     if (usesGrid) { out.gridCoordinate = float2(0); }
     out.uv = quad.geometry.uvs[index];
-    out.material = 1 << 16 | ((quad.material.y & 1) << 19);
+    out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19);
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
-        camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0);
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.material.z & 2) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading));
+        camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
     out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w)*light;
     return out;
 }
@@ -202,19 +202,19 @@ fragment float4 objectFragment(RasterFragment in [[stage_in]],bool frontFacing [
     return float4(color.rgb,1);
 }
 
-struct SelectionUniforms { float4 lower; float4 upper; float4 color; };
+typedef RenderSelectionUniforms SelectionUniforms;
 struct SelectionVertex { float4 position [[position]]; float4 color; float dashed [[flat]]; };
 
 vertex SelectionVertex selectionVertex(uint id [[vertex_id]],constant SelectionUniforms &box [[buffer(0)]],
     constant CameraFrame &camera [[buffer(1)]]) {
     constexpr uint edges[24] = {0,1,0,2,0,4,1,3,1,5,2,3,2,6,3,7,4,5,4,6,5,7,6,7};
     constexpr uint faces[36] = {0,2,3,0,3,1,4,5,7,4,7,6,0,4,6,0,6,2,1,3,7,1,7,5,0,1,5,0,5,4,2,6,7,2,7,3};
-    uint corner = box.lower.w > 0 ? faces[id] : edges[id];
+    uint corner = box.filled != 0 ? faces[id] : edges[id];
     float3 point = mix(box.lower.xyz,box.upper.xyz,float3(corner & 1,(corner >> 1) & 1,(corner >> 2) & 1));
     SelectionVertex out;
     out.position = projectPoint(point,camera);
     out.color = box.color;
-    out.dashed = box.lower.w == 0 ? box.upper.w : 0;
+    out.dashed = box.filled == 0 ? float(box.dashed) : 0;
     return out;
 }
 
@@ -226,7 +226,7 @@ fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
 SelectionVertex edgeRibbon(float3 a,float3 b,uint corner,float4 color,float dashed,float width,constant CameraFrame &camera) {
     SelectionVertex out;
     float da = dot(a,camera.forward.xyz),db = dot(b,camera.forward.xyz);
-    if (camera.right.w == 0) {
+    if ((camera.flags & RenderOrthographicProjection) == 0) {
         if (da < 0.101 && db < 0.101) { out.position = float4(0,0,-1,1); out.color = color; out.dashed = dashed; return out; }
         if (da < 0.101) { a = mix(a,b,(0.101-da)/(db-da)); }
         else if (db < 0.101) { b = mix(b,a,(0.101-db)/(da-db)); }
@@ -250,7 +250,7 @@ vertex SelectionVertex outlineVertex(uint id [[vertex_id]],constant SelectionUni
     float3 lo = box.lower.xyz-0.003,hi = box.upper.xyz+0.003;
     float3 first = mix(lo,hi,float3(a & 1,(a >> 1) & 1,(a >> 2) & 1));
     float3 second = mix(lo,hi,float3(b & 1,(b >> 1) & 1,(b >> 2) & 1));
-    return edgeRibbon(first,second,id%6,box.color,box.upper.w,width,camera);
+    return edgeRibbon(first,second,id%6,box.color,float(box.dashed),width,camera);
 }
 
 vertex SelectionVertex brushOutlineVertex(uint id [[vertex_id]],const device float4 *vertices [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float4 &color [[buffer(2)]],constant float4 &origin [[buffer(3)]],constant float &width [[buffer(4)]]) {
@@ -259,7 +259,7 @@ vertex SelectionVertex brushOutlineVertex(uint id [[vertex_id]],const device flo
     return edgeRibbon(a+lift,b+lift,id%6,color,0,width,camera);
 }
 
-struct PreviewInput { float4 position; float4 texture; float4 color; };
+typedef RenderPreviewVertex PreviewInput;
 struct PreviewOutput {
     float4 position [[position]];
     float clipping [[clip_distance]] [8];
@@ -282,10 +282,10 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]]) {
     PreviewInput input = vertices[id];
     float3 point = input.position.xyz;
-    uint motionIndex = uint(input.texture.w) >> 3;
-    if (motionIndex != 0 && (uint(camera.projection.w) & RenderEntityAnimation) != 0) {
+    uint motionIndex = uint(input.texture.w) >> RenderPreviewMotionShift;
+    if (motionIndex != 0 && (camera.flags & RenderEntityAnimation) != 0) {
         PartMotion motion = motions[motionIndex-1];
-        float phase = float((uint(camera.projection.w) >> 8) & 65535)*(6.28318530718/65535.0);
+        float phase = float(camera.animationPhase)*(6.28318530718/65535.0);
         float angle = sin(phase)*motion.axis.w,c = cos(angle),s = sin(angle);
         float3 v = point-motion.pivot.xyz,axis = motion.axis.xyz;
         point = motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
@@ -306,13 +306,13 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     for (uint axis=0;axis<3;axis++) {
-        out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
-        out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+        out.clipping[2+axis*2] = camera.isolationEnabled != 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+        out.clipping[3+axis*2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
     }
-    out.singleSided = input.position.w > 1 ? 1 : 0;
-    out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & 3; out.color = input.color;
-    if (camera.viewport.z > 0) { out.erase = out.erase == 1 ? 3 : 2; }
-    out.color.rgb *= RenderDaylightScale(uint(camera.projection.w));
+    out.singleSided = input.position.w == RenderPreviewSingleSided ? 1 : 0;
+    out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & RenderPreviewModeMask; out.color = input.color;
+    if (camera.acceptedPreview > 0) { out.erase = out.erase == RenderPreviewRemoved ? RenderPreviewHidden : RenderPreviewCommitted; }
+    out.color.rgb *= RenderDaylightScale(camera.flags,camera.daylightLevel);
     return out;
 }
 
@@ -338,10 +338,10 @@ vertex SelectionVertex guideVertex(uint id [[vertex_id]],const device float4 *po
     SelectionVertex out;
     out.position = projectPoint(point.xyz,camera);
     out.color = point.w > 0.5 ? float4(0.35,0.72,1.0,0.5) : float4(1.0,0.88,0.3,0.65);
-    if (point.w == 2) { out.color = float4(0.32,0.43,0.48,0.45); }
-    if (point.w == 3) { out.color = float4(1.0,0.3,0.25,0.95); }
-    if (point.w == 4) { out.color = float4(0.35,0.95,0.4,0.95); }
-    if (point.w == 5) { out.color = float4(0.3,0.65,1.0,0.95); }
+    if (point.w == RenderGuideGrid) { out.color = float4(0.32,0.43,0.48,0.45); }
+    if (point.w == RenderGuideAxisX) { out.color = float4(1.0,0.3,0.25,0.95); }
+    if (point.w == RenderGuideAxisY) { out.color = float4(0.35,0.95,0.4,0.95); }
+    if (point.w == RenderGuideAxisZ) { out.color = float4(0.3,0.65,1.0,0.95); }
     return out;
 }
 
@@ -363,8 +363,8 @@ float gridCoverage(float2 coordinate) {
 fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]],constant CameraFrame &camera [[buffer(1)]],constant float4 *plane [[buffer(0)]]) {
     float2 screen = float2(in.position.x*2/camera.viewport.x-1,1-in.position.y*2/camera.viewport.y);
     float3 offset = camera.right.xyz*screen.x/camera.projection.x+camera.up.xyz*screen.y/camera.projection.y;
-    float3 origin = camera.right.w > 0 ? offset : float3(0);
-    float3 direction = camera.right.w > 0 ? camera.forward.xyz : camera.forward.xyz+offset;
+    float3 origin = (camera.flags & RenderOrthographicProjection) != 0 ? offset : float3(0);
+    float3 direction = (camera.flags & RenderOrthographicProjection) != 0 ? camera.forward.xyz : camera.forward.xyz+offset;
     if (abs(direction.y) < 0.000001) { discard_fragment(); }
     float distance = (plane[0].y-origin.y)/direction.y;
     if (distance <= 0.05) { discard_fragment(); }
@@ -373,7 +373,7 @@ fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]],con
     float4 projected = projectPoint(point,camera);
     float depth = projected.z/projected.w;
     if (depth < 0 || depth > 1) { discard_fragment(); }
-    float2 coordinate = point.xz+float2(camera.up.w,camera.forward.w);
+    float2 coordinate = point.xz+camera.gridOffset;
     float4 color = float4(0.32,0.43,0.48,max(gridCoverage(coordinate)*0.4,gridCoverage(coordinate/16)*0.22));
     float2 axes = saturate(1-abs(point.xz-plane[2].xy)/max(fwidth(point.xz),float2(0.00001)));
     if (axes.x > 0) { color = mix(color,float4(0.3,0.65,1,0.95),axes.x); }
@@ -394,29 +394,19 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
 fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
-    if (in.erase == 3) { discard_fragment(); }
+    if (in.erase == RenderPreviewHidden) { discard_fragment(); }
     if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
     if (color.a < 0.1) { discard_fragment(); }
     color *= in.color;
-    if (in.erase == 1) {
+    if (in.erase == RenderPreviewRemoved) {
         color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);
         color.a = 1;
     }
     return color;
 }
 
-struct AtmosphereFrame {
-    float4 sky;
-    float4 horizon;
-    float4 cloudColor;
-    float4 celestial;
-    float4 weather;
-    float4 cloudOrigin;
-    float4 cloudGrid;
-    float4 sunrise;
-    float4 camera;
-};
+typedef RenderAtmosphereUniforms AtmosphereFrame;
 struct SkyVertex { float4 position [[position]]; float3 direction; };
 float3 skyLinear(float3 color) { return pow(max(color,float3(0)),float3(2.2)); }
 float3 skyRotate(float3 point,float angle) {
@@ -440,7 +430,7 @@ vertex SkyVertex skyVertex(uint id [[vertex_id]],constant CameraFrame &camera [[
 
 fragment float4 skyFragment(SkyVertex in [[stage_in]],constant AtmosphereFrame &sky [[buffer(6)]],texture2d<float> endSky [[texture(3)]]) {
     float3 direction = normalize(in.direction);
-    uint kind = uint(sky.sky.w);
+    uint kind = sky.skyKind;
     if (kind == 1 || kind == 3) { return float4(skyLinear(sky.horizon.rgb),1); }
     if (kind == 2) {
         float3 a = abs(direction);
@@ -519,7 +509,7 @@ fragment float4 cloudFragment(CloudVertex in [[stage_in]]) {
 }
 
 struct WeatherVertex { float4 position [[position]]; float2 uv; float4 color; uint snow [[flat]]; };
-struct WeatherColumn { uint cell; float height; float temperature; float altitudeNoise; };
+typedef RenderWeatherColumn WeatherColumn;
 vertex WeatherVertex weatherVertex(uint id [[vertex_id]],uint instance [[instance_id]],const device WeatherColumn *columns [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]],constant float4 *lightmap [[buffer(5)]],constant AtmosphereFrame &sky [[buffer(6)]]) {
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
@@ -552,7 +542,7 @@ fragment float4 weatherFragment(WeatherVertex in [[stage_in]],texture2d<float> r
     return color;
 }
 
-struct EffectUniforms { float4 position; float4 color; };
+typedef RenderEffectUniforms EffectUniforms;
 struct EffectVertex {
     float4 position [[position]];
     float clipping [[clip_distance]] [8];
@@ -566,7 +556,7 @@ vertex EffectVertex effectVertex(uint id [[vertex_id]],uint instance [[instance_
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(-1,-1),float2(1,-1),float2(1,1),float2(-1,1)};
     EffectUniforms effect = effects[instance/RenderEffectParticles];
-    uint particle = instance%RenderEffectParticles,kind = uint(effect.color.w);
+    uint particle = instance%RenderEffectParticles,kind = effect.kind;
     float seed = fract(float(particle)*0.61803399);
     float phase = fract(seed+time*0.35),radius = effect.position.w;
     float2 uv = corners[triangle[id]];
@@ -594,8 +584,8 @@ vertex EffectVertex effectVertex(uint id [[vertex_id]],uint instance [[instance_
     out.clipping[0] = dot(point,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(point,camera.clip2.xyz)+camera.clip2.w;
     for (uint axis=0;axis<3;axis++) {
-        out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? point[axis]-camera.isolationLower[axis] : 1;
-        out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-point[axis] : 1;
+        out.clipping[2+axis*2] = camera.isolationEnabled != 0 ? point[axis]-camera.isolationLower[axis] : 1;
+        out.clipping[3+axis*2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis]-point[axis] : 1;
     }
     return out;
 }

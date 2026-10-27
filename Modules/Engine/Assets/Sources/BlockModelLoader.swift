@@ -189,7 +189,7 @@ package final class BlockModelLoader {
                     if let ready = shapes[quad] { shape = ready }
                     else {
                         guard quads.count < 1_000_000 else { throw WorldError.invalid("Block model geometry exceeds limit") }
-                        shape = UInt32(quads.count)+2; shapes[quad] = shape; quads.append(quad)
+                        shape = UInt32(quads.count)+RenderModelShapeOffset; shapes[quad] = shape; quads.append(quad)
                     }
                 }
                 let resolved = try texture(input.texture,textures: source.textures ?? [:]),layer = resolved.layer

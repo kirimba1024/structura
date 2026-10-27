@@ -1,3 +1,4 @@
+import RenderStyle
 import Voxel
 import Formats
 import Assets
@@ -19,7 +20,7 @@ package struct EntityPreview: Sendable {
         for face in mesh.faces {
             try check()
             for i in [0,1,2,0,2,3] {
-                vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),
+                vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided),
                     texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),0),color: face.color(at: i)))
             }
         }

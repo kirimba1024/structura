@@ -5,18 +5,6 @@ import Meshing
 import Metal
 import WorldModel
 
-private struct AtmosphereUniforms {
-    var sky: SIMD4<Float>
-    var horizon: SIMD4<Float>
-    var cloudColor: SIMD4<Float>
-    var celestial: SIMD4<Float>
-    var weather: SIMD4<Float>
-    var cloudOrigin: SIMD4<Float>
-    var cloudGrid: SIMD4<Float>
-    var sunrise: SIMD4<Float>
-    var camera: SIMD4<Float>
-}
-
 final class AtmosphereRenderer: @unchecked Sendable {
     private struct Key: Equatable {
         let dimension: String
@@ -119,7 +107,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
         self.stars = stars
         starCount = starVertices.count
         uniforms = try (0..<Int(RenderFrameSlots)).map { _ in
-            guard let buffer = device.makeBuffer(length: MemoryLayout<AtmosphereUniforms>.stride, options: .storageModeShared) else {
+            guard let buffer = device.makeBuffer(length: MemoryLayout<RenderAtmosphereUniforms>.stride, options: .storageModeShared) else {
                 throw WorldError.invalid("Metal sky uniforms allocation failed")
             }
             return buffer
@@ -166,15 +154,17 @@ final class AtmosphereRenderer: @unchecked Sendable {
         func wrapped(_ value: Double, _ period: Int) -> Float {
             Float((value.truncatingRemainder(dividingBy: Double(period)) + Double(period)).truncatingRemainder(dividingBy: Double(period)))
         }
-        var frame = AtmosphereUniforms(
-            sky: SIMD4(state.sky, Float(state.dimension.sky.rawValue)), horizon: SIMD4(state.fog, Float(submission.worldEnvironment?.moonPhase ?? 0)),
-            cloudColor: state.cloud, celestial: SIMD4(state.sunAngle, state.moonAngle, state.starAngle, state.stars),
-            weather: SIMD4(state.rain, Float(elapsed.truncatingRemainder(dividingBy: 4096)), Float(camera.position.y), 10),
-            cloudOrigin: SIMD4(
-                -Float(cx - floor(cx)) * 12, Float(Double(state.dimension.cloudHeight ?? 192) - camera.position.y), -Float(cz - floor(cz)) * 12,
-                cloudsEnabled ? 1 : 0),
-            cloudGrid: SIMD4(wrapped(floor(cx), cloudCells.width), wrapped(floor(cz), cloudCells.height), 64, 12), sunrise: state.sunrise,
-            camera: SIMD4(wrapped(camera.position.x, 8192), Float(camera.position.y), wrapped(camera.position.z, 8192), skyEnabled ? 1 : 0))
+        var frame = RenderAtmosphereUniforms()
+        frame.sky = SIMD4(state.sky,0)
+        frame.skyKind = UInt32(state.dimension.sky.rawValue)
+        frame.horizon = SIMD4(state.fog,0)
+        frame.cloudColor = state.cloud
+        frame.celestial = SIMD4(state.sunAngle,state.moonAngle,state.starAngle,state.stars)
+        frame.weather = SIMD4(state.rain,Float(elapsed.truncatingRemainder(dividingBy: 4096)),Float(camera.position.y),10)
+        frame.cloudOrigin = SIMD4(-Float(cx-floor(cx))*12,Float(Double(state.dimension.cloudHeight ?? 192)-camera.position.y),-Float(cz-floor(cz))*12,0)
+        frame.cloudGrid = SIMD4(wrapped(floor(cx),cloudCells.width),wrapped(floor(cz),cloudCells.height),64,12)
+        frame.sunrise = state.sunrise
+        frame.camera = SIMD4(wrapped(camera.position.x,8192),Float(camera.position.y),wrapped(camera.position.z,8192),0)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         return state
     }

@@ -1,6 +1,103 @@
 #pragma once
 
 #ifdef __METAL_VERSION__
+#include <metal_stdlib>
+typedef metal::float2 RenderFloat2;
+typedef metal::float4 RenderFloat4;
+typedef metal::uint4 RenderUInt4;
+#else
+#include <simd/simd.h>
+typedef simd_float2 RenderFloat2;
+typedef simd_float4 RenderFloat4;
+typedef simd_uint4 RenderUInt4;
+#endif
+
+typedef struct { unsigned int position; unsigned int surface; unsigned int tint; unsigned int shape; unsigned int light; } RenderTerrainQuad;
+typedef struct { RenderFloat4 positions[4]; RenderFloat2 uvs[4]; } RenderModelQuad;
+typedef struct { RenderModelQuad geometry; RenderUInt4 material; } RenderObjectQuad;
+typedef struct { RenderFloat4 pivot; RenderFloat4 axis; } RenderPartMotion;
+typedef struct { RenderFloat4 position; RenderFloat4 texture; RenderFloat4 color; } RenderPreviewVertex;
+typedef struct { unsigned int cell; float height; float temperature; float altitudeNoise; } RenderWeatherColumn;
+
+typedef struct {
+    RenderFloat4 right;
+    RenderFloat4 up;
+    RenderFloat4 forward;
+    RenderFloat4 projection;
+    RenderFloat4 clip;
+    RenderFloat4 clip2;
+    RenderFloat4 fog;
+    RenderFloat4 isolationLower;
+    RenderFloat4 isolationUpper;
+    RenderFloat4 viewport;
+    RenderFloat4 previewRotation;
+    RenderFloat4 modelReaction;
+    RenderFloat4 modelPivot;
+    unsigned int flags;
+    unsigned int daylightLevel;
+    unsigned int animationPhase;
+    float fogStart;
+    RenderFloat2 gridOffset;
+    unsigned int isolationEnabled;
+    unsigned int acceptedPreview;
+} RenderCameraFrame;
+
+typedef struct {
+    RenderFloat4 lower;
+    RenderFloat4 upper;
+    RenderFloat4 color;
+    unsigned int filled;
+    unsigned int dashed;
+    unsigned int reserved[2];
+} RenderSelectionUniforms;
+
+typedef struct {
+    RenderFloat4 sky;
+    RenderFloat4 horizon;
+    RenderFloat4 cloudColor;
+    RenderFloat4 celestial;
+    RenderFloat4 weather;
+    RenderFloat4 cloudOrigin;
+    RenderFloat4 cloudGrid;
+    RenderFloat4 sunrise;
+    RenderFloat4 camera;
+    unsigned int skyKind;
+    unsigned int reserved[3];
+} RenderAtmosphereUniforms;
+
+typedef struct {
+    RenderFloat4 position;
+    RenderFloat4 color;
+    unsigned int kind;
+    unsigned int reserved[3];
+} RenderEffectUniforms;
+
+typedef struct {
+    RenderFloat4 rect;
+    RenderFloat2 atlasSize;
+    float pixelsPerBlock;
+    unsigned int textured;
+} RenderMapUniforms;
+
+#ifdef __METAL_VERSION__
+#define STRUCTURA_ASSERT_SIZE(type, size) static_assert(sizeof(type) == size, #type)
+#else
+#define STRUCTURA_ASSERT_SIZE(type, size) _Static_assert(sizeof(type) == size, #type)
+#endif
+STRUCTURA_ASSERT_SIZE(RenderTerrainQuad, 20);
+STRUCTURA_ASSERT_SIZE(RenderModelQuad, 96);
+STRUCTURA_ASSERT_SIZE(RenderObjectQuad, 112);
+STRUCTURA_ASSERT_SIZE(RenderPartMotion, 32);
+STRUCTURA_ASSERT_SIZE(RenderPreviewVertex, 48);
+STRUCTURA_ASSERT_SIZE(RenderWeatherColumn, 16);
+STRUCTURA_ASSERT_SIZE(RenderCameraFrame, 240);
+STRUCTURA_ASSERT_SIZE(RenderSelectionUniforms, 64);
+STRUCTURA_ASSERT_SIZE(RenderAtmosphereUniforms, 160);
+STRUCTURA_ASSERT_SIZE(RenderEffectUniforms, 48);
+STRUCTURA_ASSERT_SIZE(RenderMapUniforms, 32);
+#undef STRUCTURA_ASSERT_SIZE
+
+#ifdef __METAL_VERSION__
 #define STRUCTURA_CONSTANT constant
 #else
 #define STRUCTURA_CONSTANT static const
@@ -53,7 +150,65 @@ STRUCTURA_CONSTANT float RenderShadeZ = 0.86f;
 STRUCTURA_CONSTANT float RenderShadeDown = 0.55f;
 STRUCTURA_CONSTANT float RenderAmbientStep = 0.2f;
 
+STRUCTURA_CONSTANT unsigned int RenderOrthographicProjection = 1u;
+STRUCTURA_CONSTANT unsigned int RenderShapeTagMask = 0xe0000000u;
+STRUCTURA_CONSTANT unsigned int RenderFaceClipReservedMask = 0xfff00000u;
+STRUCTURA_CONSTANT unsigned int RenderFaceClipBits = 5u;
+STRUCTURA_CONSTANT unsigned int RenderFaceClipMask = (1u << RenderFaceClipBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderFaceClipScale = 16u;
+STRUCTURA_CONSTANT unsigned int RenderCubeShape = 0u;
+STRUCTURA_CONSTANT unsigned int RenderLegacyWaterShape = 1u;
+STRUCTURA_CONSTANT unsigned int RenderModelShapeOffset = 2u;
+STRUCTURA_CONSTANT unsigned int RenderLightCornerBits = 8u;
+STRUCTURA_CONSTANT unsigned int RenderLightCornerMask = 255u;
+STRUCTURA_CONSTANT unsigned int RenderLightRepeat = 0x01010101u;
+STRUCTURA_CONSTANT unsigned int RenderMergedReservedMask = 0xfffe0000u;
+STRUCTURA_CONSTANT unsigned int RenderMergedFluidReservedMask = 0xfe00u;
+STRUCTURA_CONSTANT unsigned int RenderFluidReservedMask = 0x30000000u;
+STRUCTURA_CONSTANT unsigned int RenderObjectSingleSided = 1u;
+STRUCTURA_CONSTANT unsigned int RenderObjectMotionShift = 1u;
+STRUCTURA_CONSTANT unsigned int RenderObjectCreature = 1u;
+STRUCTURA_CONSTANT unsigned int RenderObjectSavedLight = 2u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewModeMask = 3u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewRemoved = 1u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewCommitted = 2u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewHidden = 3u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewOverlay = 4u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewMetadataMask = 7u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewMotionShift = 3u;
+STRUCTURA_CONSTANT float RenderPreviewTwoSided = 1.0f;
+STRUCTURA_CONSTANT float RenderPreviewSingleSided = 2.0f;
+STRUCTURA_CONSTANT float RenderGuideChunk = 0.0f;
+STRUCTURA_CONSTANT float RenderGuideSection = 1.0f;
+STRUCTURA_CONSTANT float RenderGuideGrid = 2.0f;
+STRUCTURA_CONSTANT float RenderGuideAxisX = 3.0f;
+STRUCTURA_CONSTANT float RenderGuideAxisY = 4.0f;
+STRUCTURA_CONSTANT float RenderGuideAxisZ = 5.0f;
+
 #undef STRUCTURA_CONSTANT
+
+static inline unsigned int RenderFaceClipLowerU(unsigned int shape) { return shape & RenderFaceClipMask; }
+static inline unsigned int RenderFaceClipUpperU(unsigned int shape) { return (shape >> RenderFaceClipBits) & RenderFaceClipMask; }
+static inline unsigned int RenderFaceClipLowerV(unsigned int shape) { return (shape >> (RenderFaceClipBits*2)) & RenderFaceClipMask; }
+static inline unsigned int RenderFaceClipUpperV(unsigned int shape) { return (shape >> (RenderFaceClipBits*3)) & RenderFaceClipMask; }
+static inline unsigned int RenderPackFaceClip(unsigned int u0,unsigned int u1,unsigned int v0,unsigned int v1) {
+    return RenderFaceClipFlag | u0 | (u1 << RenderFaceClipBits) | (v0 << (RenderFaceClipBits*2)) | (v1 << (RenderFaceClipBits*3));
+}
+static inline unsigned int RenderIsFaceClip(unsigned int shape) { return (shape & RenderShapeTagMask) == RenderFaceClipFlag; }
+static inline unsigned int RenderValidFaceClip(unsigned int shape) {
+    return (shape & RenderFaceClipReservedMask) == RenderFaceClipFlag && RenderFaceClipLowerU(shape) < RenderFaceClipUpperU(shape)
+        && RenderFaceClipUpperU(shape) <= RenderFaceClipScale && RenderFaceClipLowerV(shape) < RenderFaceClipUpperV(shape)
+        && RenderFaceClipUpperV(shape) <= RenderFaceClipScale;
+}
+static inline unsigned int RenderCornerLight(unsigned int light,unsigned int corner) { return (light >> (corner*RenderLightCornerBits)) & RenderLightCornerMask; }
+static inline unsigned int RenderPackCornerLight(unsigned int light,unsigned int corner) { return light << (corner*RenderLightCornerBits); }
+static inline unsigned int RenderUniformCornerLight(unsigned int light) { return (light & RenderLightCornerMask)*RenderLightRepeat; }
+static inline unsigned int RenderMergedWidth(unsigned int shape) { return (shape & RenderMergedExtentMask)+1u; }
+static inline unsigned int RenderMergedHeight(unsigned int shape) { return ((shape >> RenderMergedExtentBits) & RenderMergedExtentMask)+1u; }
+static inline unsigned int RenderPackMergedShape(unsigned int width,unsigned int height,unsigned int flags) {
+    return RenderMergedShape | (width-1u) | ((height-1u) << RenderMergedExtentBits) | flags;
+}
+
 
 static inline unsigned int RenderPackPosition(unsigned int x,int y,unsigned int z) {
     return x | ((unsigned int)(y + RenderPositionYBias) << RenderPositionYShift) | (z << RenderPositionZShift);
@@ -63,8 +218,8 @@ static inline unsigned int RenderPositionX(unsigned int position) { return posit
 static inline int RenderPositionY(unsigned int position) { return (int)((position >> RenderPositionYShift) & RenderPositionYMask) - RenderPositionYBias; }
 static inline unsigned int RenderPositionZ(unsigned int position) { return position >> RenderPositionZShift; }
 
-static inline float RenderDaylightScale(unsigned int flags) {
-    return (flags & RenderDaylightPreview) != 0 ? (float)((flags >> 8) & 255u)/255.0f : 1.0f;
+static inline float RenderDaylightScale(unsigned int flags,unsigned int daylightLevel) {
+    return (flags & RenderDaylightPreview) != 0 ? (float)daylightLevel/255.0f : 1.0f;
 }
 
 static inline float RenderFaceShade(unsigned int face) {

@@ -3,11 +3,6 @@ import Meshing
 import Metal
 import WorldModel
 
-private struct EffectUniforms {
-    let position: SIMD4<Float>
-    let color: SIMD4<Float>
-}
-
 final class EffectRenderer: @unchecked Sendable {
     private let pipeline: any MTLRenderPipelineState
     private let buffers: [any MTLBuffer]
@@ -23,7 +18,7 @@ final class EffectRenderer: @unchecked Sendable {
         descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
         buffers = try (0..<Int(RenderFrameSlots)).map { _ in
-            guard let buffer = device.makeBuffer(length: EntityEffect.frameLimit*MemoryLayout<EffectUniforms>.stride,options: .storageModeShared) else {
+            guard let buffer = device.makeBuffer(length: EntityEffect.frameLimit*MemoryLayout<RenderEffectUniforms>.stride,options: .storageModeShared) else {
                 throw WorldError.invalid("Metal effect preview allocation failed")
             }
             return buffer
@@ -33,7 +28,11 @@ final class EffectRenderer: @unchecked Sendable {
     func draw(_ effects: [EntityEffect],encoder: any MTLRenderCommandEncoder,camera: CameraSnapshot,slot: Int,time: Double,depth: any MTLDepthStencilState) {
         guard !effects.isEmpty else { return }
         let values = effects.prefix(EntityEffect.frameLimit).map {
-            EffectUniforms(position: SIMD4(SIMD3<Float>($0.position-camera.position),$0.radius),color: SIMD4($0.color,Float($0.kind.rawValue)))
+            var value = RenderEffectUniforms()
+            value.position = SIMD4(SIMD3<Float>($0.position-camera.position),$0.radius)
+            value.color = SIMD4($0.color,0)
+            value.kind = UInt32($0.kind.rawValue)
+            return value
         }
         values.withUnsafeBytes { buffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         var time = Float(time.isFinite ? time.truncatingRemainder(dividingBy: 4096) : 0)

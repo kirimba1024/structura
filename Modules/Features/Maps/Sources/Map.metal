@@ -1,12 +1,8 @@
 #include <metal_stdlib>
+#include "../../../Engine/RenderStyle/include/RenderStyle.h"
 using namespace metal;
 
-struct MapUniforms {
-    float4 rect;
-    float2 atlasSize;
-    float pixelsPerBlock;
-    uint textured;
-};
+typedef RenderMapUniforms MapUniforms;
 
 struct MapVertex {
     float4 position [[position]];

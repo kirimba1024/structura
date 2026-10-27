@@ -1,3 +1,4 @@
+import RenderStyle
 import Voxel
 import Meshing
 import WorldModel
@@ -21,21 +22,21 @@ package struct GuideLines: Equatable, Sendable {
         var result: [SIMD4<Float>] = []
         if let bounds = buildPlane,bounds.lower.x <= 0,bounds.upper.x >= 0,bounds.lower.z <= 0,bounds.upper.z >= 0 {
             let y = planeY ?? bounds.lower.y
-            result += [point(0,y,0,4),point(0,y+min(8,bounds.dimensions.y),0,4)]
+            result += [point(0,y,0,RenderGuideAxisY),point(0,y+min(8,bounds.dimensions.y),0,RenderGuideAxisY)]
         }
         guard chunks || sections else { return result }
         let low = height.lowerBound,high = height.upperBound+1
         for i in -reach...(reach+1) { for j in -reach...(reach+1) {
             let x = (cx+i)*16,z = (cz+j)*16
-            result += [point(x,low,z,0),point(x,high,z,0)]
+            result += [point(x,low,z,RenderGuideChunk),point(x,high,z,RenderGuideChunk)]
         } }
         guard sections else { return result }
         let cy = Int(floor(camera.y/16))
         for level in (cy-Self.rows)...(cy+Self.rows+1) where level*16 >= low && level*16 <= high {
             let y = level*16
             for i in -reach...(reach+1) {
-                result += [point((cx+i)*16,y,(cz-reach)*16,1),point((cx+i)*16,y,(cz+reach+1)*16,1)]
-                result += [point((cx-reach)*16,y,(cz+i)*16,1),point((cx+reach+1)*16,y,(cz+i)*16,1)]
+                result += [point((cx+i)*16,y,(cz-reach)*16,RenderGuideSection),point((cx+i)*16,y,(cz+reach+1)*16,RenderGuideSection)]
+                result += [point((cx-reach)*16,y,(cz+i)*16,RenderGuideSection),point((cx+reach+1)*16,y,(cz+i)*16,RenderGuideSection)]
             }
         }
         return result

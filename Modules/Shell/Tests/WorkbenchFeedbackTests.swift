@@ -141,7 +141,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let paint = SelectionUniforms(SelectionOverlay(selection: selection,preview: true,erase: false,brush: true),camera: .zero)
         let erase = SelectionUniforms(SelectionOverlay(selection: selection,preview: true,erase: true,brush: true),camera: .zero)
         XCTAssertNotEqual(selected.color,paint.color); XCTAssertNotEqual(paint.color,erase.color)
-        XCTAssertEqual(selected.upper.w,0); XCTAssertEqual(paint.upper.w,1); XCTAssertEqual(erase.upper.w,1)
+        XCTAssertEqual(selected.dashed,0); XCTAssertEqual(paint.dashed,1); XCTAssertEqual(erase.dashed,1)
     }
 
     @MainActor func testQuitWaitsForTheAcceptedDocumentButNotItsChangedCallback() async throws {

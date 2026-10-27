@@ -1,3 +1,4 @@
+import RenderStyle
 import Voxel
 import Formats
 import Assets
@@ -24,7 +25,7 @@ package struct PreviewGeometry: Sendable {
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
     package var destinationOnly: Self {
-        Self(vertices: vertices.filter { Int($0.texture.w) & 3 != 1 },origin: origin,changedCells: changedCells,
+        Self(vertices: vertices.filter { UInt32($0.texture.w) & RenderPreviewModeMask != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
              replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects)
     }
     package static let faceLimit = 131_072
@@ -114,7 +115,7 @@ package struct PreviewGeometry: Sendable {
             for face in mesh.faces {
                 try check()
                 for i in [0,1,2,0,2,3] {
-                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),(erase ? 1 : 0)+(face.overlay ? 4 : 0)),color: face.color(at: i)))
+                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0))),color: face.color(at: i)))
                 }
             }
         }

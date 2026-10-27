@@ -119,7 +119,7 @@ package struct SurfaceMesh: Sendable {
             points = points.map { SIMD3($0.x,$0.y*FluidSurface.height(quad.shape,x: $0.x,z: $0.z),$0.z) }
             if side < 2 || side > 3 { uv = zip(uv,points).map { SIMD2($0.x,1-$1.y) } }
         } else if quad.shape & RenderMergedShape != 0 {
-            let u = Float((quad.shape & RenderMergedExtentMask)+1),v = Float((quad.shape >> RenderMergedExtentBits & RenderMergedExtentMask)+1)
+            let u = Float(RenderMergedWidth(quad.shape)),v = Float(RenderMergedHeight(quad.shape))
             let scale = side < 2 ? SIMD3(1,v,u) : side < 4 ? SIMD3(u,1,v) : SIMD3(u,v,1)
             points = points.map { $0*scale }; uv = uv.map { $0*SIMD2(u,v) }
             if quad.shape & RenderLegacyWaterFlag != 0 { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
@@ -135,13 +135,13 @@ package struct SurfaceMesh: Sendable {
             hi[v] = side == 3 ? 1-rect.lower.y : rect.upper.y
             points = ModelGeometry.points(side,lo: lo,hi: hi)
             uv = uv.map { SIMD2(rect.lower.x+$0.x*(rect.upper.x-rect.lower.x),1-(rect.lower.y+(1-$0.y)*(rect.upper.y-rect.lower.y))) }
-        } else if quad.shape >= 2 {
-            let index = Int(quad.shape-2)
+        } else if quad.shape >= RenderModelShapeOffset {
+            let index = Int(quad.shape-RenderModelShapeOffset)
             guard models.indices.contains(index) else { throw WorldError.invalid("Export model index is invalid") }
             let g = models[index]
             points = [g.p0,g.p1,g.p2,g.p3].map { SIMD3($0.x,$0.y,$0.z) }
             uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
-        } else if quad.shape == 1 { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
+        } else if quad.shape == RenderLegacyWaterShape { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
         if quad.surface & RenderTerrainBackFace != 0 { points.reverse(); uv.reverse() }
         let block = SIMD3(Float(RenderPositionX(quad.position)),Float(RenderPositionY(quad.position)),Float(RenderPositionZ(quad.position)))
         let kind = quad.surface >> RenderTerrainKindShift

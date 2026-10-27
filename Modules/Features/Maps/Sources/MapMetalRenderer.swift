@@ -1,3 +1,4 @@
+import RenderStyle
 import Meshing
 import MapsCore
 import WorldModel
@@ -12,18 +13,7 @@ package final class MapMetalRenderer {
     }
     private static let pipelines = Mutex<[UInt64:Pipeline]>([:])
 
-    package struct Uniforms {
-        package var rect: SIMD4<Float>
-        package var atlasSize: SIMD2<Float>
-        package var pixelsPerBlock: Float
-        package var textured: UInt32
-        package init(rect: SIMD4<Float>, atlasSize: SIMD2<Float>, pixelsPerBlock: Float, textured: UInt32) {
-            self.rect = rect
-            self.atlasSize = atlasSize
-            self.pixelsPerBlock = pixelsPerBlock
-            self.textured = textured
-        }
-    }
+    package typealias Uniforms = RenderMapUniforms
     package let device: any MTLDevice
     package let queue: any MTLCommandQueue
     private let pipeline: any MTLRenderPipelineState

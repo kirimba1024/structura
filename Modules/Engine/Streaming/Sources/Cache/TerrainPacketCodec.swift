@@ -1,3 +1,4 @@
+import RenderStyle
 import Meshing
 import MapsCore
 import Assets
@@ -105,15 +106,15 @@ package enum TerrainPacketCodec {
                 initialized = count
             }
             guard result.allSatisfy({ q in
-                let face = Int(q.surface >> 16 & 7), x = Int(q.position & 255), y = Int(q.position >> 8 & 65535)-2048, z = Int(q.position >> 24)
-                guard Int(q.surface & 65535) < layerCount,x < 16,z < 16,y >= h.minimumY,y < h.maximumY else { return false }
-                if q.shape & 0xc0000000 == FluidSurface.flag { return face < 6 && q.shape & 0x30000000 == 0 }
-                if q.shape & 0xe0000000 == TerrainFaceClip.flag { return face < 6 && TerrainFaceClip.valid(q.shape) }
-                if q.shape & 0x80000000 == 0 { return q.shape < UInt32(modelCount)+2 }
-                guard face < 6,q.shape & 0xfffe0000 == 0x80000000 else { return false }
-                if q.shape & 65536 != 0 { guard (face == 2 || face == 3),q.shape & 256 == 0 else { return false } }
-                else if q.shape & 0xfe00 != 0 { return false }
-                let width = Int(q.shape & 15)+1,height = Int(q.shape >> 4 & 15)+1
+                let face = Int(q.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask), x = Int(RenderPositionX(q.position)), y = Int(RenderPositionY(q.position)), z = Int(RenderPositionZ(q.position))
+                guard Int(q.surface & RenderTextureMask) < layerCount,x < 16,z < 16,y >= h.minimumY,y < h.maximumY else { return false }
+                if q.shape & (RenderFluidShape | RenderMergedShape) == FluidSurface.flag { return face < 6 && q.shape & RenderFluidReservedMask == 0 }
+                if RenderIsFaceClip(q.shape) != 0 { return face < 6 && TerrainFaceClip.valid(q.shape) }
+                if q.shape & RenderMergedShape == 0 { return q.shape < UInt32(modelCount)+RenderModelShapeOffset }
+                guard face < 6,q.shape & RenderMergedReservedMask == RenderMergedShape else { return false }
+                if q.shape & RenderMergedFluidFlag != 0 { guard (face == 2 || face == 3),q.shape & RenderLegacyWaterFlag == 0 else { return false } }
+                else if q.shape & RenderMergedFluidReservedMask != 0 { return false }
+                let width = Int(RenderMergedWidth(q.shape)),height = Int(RenderMergedHeight(q.shape))
                 let u = face < 2 ? z : x, v = face < 2 || face > 3 ? y & 15 : z
                 return u+width <= 16 && v+height <= 16 && (face == 2 || face == 3 || y+height <= h.maximumY)
             }) else { throw invalid() }

@@ -16,8 +16,8 @@ final class LightingRegressionTests: XCTestCase {
     func testTimePreviewDimsTerrainAndOldViewPreferencesKeepEditorLighting() throws {
         let white = [UInt8](repeating: 255,count: 1024)
         let editor = try render(texture: white,light: 255,ao: 0)
-        let noon = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 6000).shaderFlags)
-        let night = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 18000).shaderFlags)
+        let noon = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 6000).shaderFlags,daylightLevel: ViewOptions(dayTime: 6000).daylightLevel)
+        let night = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 18000).shaderFlags,daylightLevel: ViewOptions(dayTime: 18000).daylightLevel)
         XCTAssertEqual(editor,noon)
         XCTAssertLessThan(night[(64*128+64)*4],noon[(64*128+64)*4]/2)
         XCTAssertEqual(DaylightPreview(time: -6000).clock,"00:00")
@@ -160,7 +160,7 @@ final class LightingRegressionTests: XCTestCase {
 
     func testSavedLightCanBeEnabledAndDisabledInMetalWithoutChangingTheMesh() throws {
         let white = [UInt8](repeating: 255,count: 1024)
-        let flags = Float(RenderSavedLighting)
+        let flags = RenderSavedLighting
         let dark = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0)
         let torch = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0x0f0f0f0f)
         let sky = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0xf0f0f0f0)
@@ -173,7 +173,7 @@ final class LightingRegressionTests: XCTestCase {
         XCTAssertGreaterThan(editor[center],200)
     }
 
-    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3,shape: UInt32 = 0,savedLight: UInt32? = nil) throws -> [UInt8] {
+    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: UInt32 = 0,daylightLevel: UInt32 = 255,kind: UInt32 = 3,shape: UInt32 = 0,savedLight: UInt32? = nil) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
         let descriptor = MTLRenderPipelineDescriptor()
         let constants = MTLFunctionConstantValues()
@@ -198,7 +198,7 @@ final class LightingRegressionTests: XCTestCase {
         let levels = corners ?? Array(repeating: ao,count: 4)
         let surface = levels.enumerated().reduce(UInt32(5<<16) | kind<<19) { $0 | $1.element << (23+$1.offset*2) }
         var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: shape,light: savedLight)
-        var camera = CameraFrame(right: SIMD4(1,0,0,0),up: SIMD4(0,1,0,0),forward: SIMD4(0,0,-1,0),projection: SIMD4(1,1,0.05,flags))
+        var camera = CameraFrame(right: SIMD4(1,0,0,0),up: SIMD4(0,1,0,0),forward: SIMD4(0,0,-1,0),projection: SIMD4(1,1,0.05,0),flags: flags,daylightLevel: daylightLevel)
         var lightmap = AtmosphereState(resources: AtmosphereResources(),dimension: "minecraft:overworld",biome: nil,time: 6000,world: nil,weather: false).lightmap()
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
         var maskOffset = SIMD4<Float>.zero,mask = SIMD4<Int32>.zero,maskSize: UInt32 = 0
