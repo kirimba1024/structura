@@ -12,13 +12,11 @@ struct IndividualTemplatePanel: View {
     let session: DocumentSession
     @Bindable var editing: EditingSession
     @Binding var tab: DataEditorTab
-    @State private var sections = NBTSectionSession()
-    @State private var section = ""
     @FocusState private var countFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            NBTDataNavigation(tab: $tab, section: $section, sections: sections.sections)
+            NBTDataNavigation(tab: $tab)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             Group {
                 if tab == .properties || tab == .fields {
@@ -40,9 +38,9 @@ struct IndividualTemplatePanel: View {
                             NBTPropertiesPanel(text: $draft.value.text, input: draft.properties, dataVersion: draft.value.dataVersion)
                         } else {
                             NBTTreePanel(
-                                text: $draft.value.text, expanded: true, fillsSpace: true, showsHeader: false, paths: sections.sections.first { $0.id == section }?.paths,
+                                text: $draft.value.text, expanded: true, fillsSpace: true, showsHeader: false, paths: nil,
                                 worker: editing.files
-                            ).id(section)
+                            )
                         }
                     }
                 } else if tab == .inventory {
@@ -63,9 +61,8 @@ struct IndividualTemplatePanel: View {
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(individual.busy || editing.preview != nil)
         }.task(id: draft.value.text) {
-            let text = draft.value.text, revision = draft.count.revision
-            await sections.refresh(text, entities: false, worker: editing.files)
             guard draft.value.kind == .item else { return }
+            let text = draft.value.text, revision = draft.count.revision
             let amount = try? await editing.files.run {
                 let root = try SNBT.decode(text), stack = root["Item"] ?? root["item"]
                 return ItemStackSchema.countTag(in: stack)?.integer

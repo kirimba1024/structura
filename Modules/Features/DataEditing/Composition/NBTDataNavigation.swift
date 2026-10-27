@@ -1,11 +1,8 @@
 import PixelUI
-import Document
 import SwiftUI
 
 struct NBTDataNavigation: View {
     @Binding var tab: DataEditorTab
-    @Binding var section: String
-    let sections: [NBTSection]
     var details = ""
 
     var body: some View {

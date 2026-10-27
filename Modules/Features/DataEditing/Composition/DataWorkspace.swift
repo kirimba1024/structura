@@ -145,7 +145,6 @@ struct DataWorkspace: View {
     private var sharedTab: Binding<DataEditorTab>?
     private var tab: Binding<DataEditorTab> { sharedTab ?? $localTab }
     @State private var sections = NBTSectionSession()
-    @State private var section = ""
     private struct PreviewRequest: Equatable { let revision: UInt64; let ready: Bool }
     @State private var inventoryKey = InventoryTab.inventory
     @State private var expanded = false
@@ -276,7 +275,7 @@ struct DataWorkspace: View {
                     }.padding(8)
                 }
             }
-            NBTDataNavigation(tab: tab, section: $section, sections: sections.sections, details: context.target == .entities ? coordinateNote : "")
+            NBTDataNavigation(tab: tab, details: context.target == .entities ? coordinateNote : "")
                 .frame(maxWidth: .infinity, alignment: .trailing)
             if context.target == .player, let message = playerSaveRestriction(for: players.selected) { SaveRestrictionNotice(message: message) }
         }
@@ -292,7 +291,7 @@ struct DataWorkspace: View {
                             .hoverHint(key == .ender ? "Ender chest\nEdit the items saved in this player's personal Ender chest." : "Inventory\nEdit this player's carried items, hotbar and legacy equipment slots.")
                     }
                     if inventoryKey == .inventory,
-                        let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
+                        sections.sections.contains(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
                     {
                         IconActionButton("tshirt",title: "Equipment",detail: "Open this profile's armor and held item fields. Changes stay in this profile until Save player.") {
                             session.openPlayerDataEditor(focusPath: [.key("equipment")],tab: .fields)
