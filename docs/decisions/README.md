@@ -251,3 +251,4 @@
 | 0242 | [строительство не ограничено прежним размером структуры](0242-structure-building-space.md) | — |
 | 0243 | [Shift-click принадлежит выделению](0243-shift-selection-event.md) | — |
 | 0244 | [Непрерывный Paint парных блоков](0244-continuous-paired-paint.md) | — |
+| 0245 | [Обычный Paste остаётся активным](0245-paste-stays-active.md) | — |

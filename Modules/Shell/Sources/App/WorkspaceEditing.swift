@@ -23,7 +23,10 @@ extension DocumentSession {
         if atOriginalPosition,editing.originalPasteUnavailable != nil { return }
         guard beginPaintPlacement(.init(clipboard: clipboard)) else { return }
         if atOriginalPosition { editing.pasteAtOriginalPosition() }
-        else { editing.paste(usingOptions: usingOptions) }
+        else {
+            editing.paste(usingOptions: usingOptions)
+            if !usingOptions { editing.keepPlacing = true }
+        }
         revealSidePanels()
         startSelecting()
     }

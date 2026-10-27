@@ -13,6 +13,38 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
+    func testPasteKeepsTheClipboardActiveForTheNextClickInsteadOfThePreviousBrush() async throws {
+        for immediate in [false,true] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing)
+            let grass = try BlockCatalog.resolve("grass_block")
+            editing.chooseMaterial("stone"); editing.brushModel.brushSize = 3
+            editing.setApplyImmediately(immediate)
+            editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [grass],indices: [0],objects: []))
+            session.pasteClipboard()
+            for (index,x) in [10,13].enumerated() {
+                editing.confirmPlacement(fixture.ray(Double(x)+0.5))
+                await editing.placement.waitForTracking(); await editing.waitForAction(); await editing.previewWork.wait()
+                if !immediate { editing.apply(); await editing.waitForAction() }
+                XCTAssertNotNil(editing.preview?.placement)
+                XCTAssertTrue(editing.placement.followsCursor)
+                XCTAssertFalse(session.canBrushScene)
+                XCTAssertEqual(editing.preview?.placement?.clipboard.state(.zero),grass)
+                let column = try await editing.document.column(.init(x: 0,z: 0))
+                XCTAssertEqual(column?.sections[0]?.state(x,1,2),grass)
+                for neighbor in [x-1,x+1] { XCTAssertEqual(column?.sections[0]?.state(neighbor,1,2),.air) }
+                XCTAssertEqual(editing.statusModel.history.cursor,index+1)
+            }
+            editing.cancel(); editing.undo(); await editing.waitForAction()
+            let undone = try await editing.document.column(.init(x: 0,z: 0))
+            XCTAssertEqual(undone?.sections[0]?.state(10,1,2),grass)
+            XCTAssertEqual(undone?.sections[0]?.state(13,1,2),.air)
+            XCTAssertEqual(editing.brushModel.brushSize,3)
+            await session.shutdown()
+        }
+    }
+
     func testPinnedTransformsKeepCoordinatesAndTheSourceThroughApplySaveUndoAndRedo() async throws {
         for (axis,mirror,quarters) in [(BlockAxis.x,true,1),(.z,true,1),(.y,false,1),(.y,false,-1)] {
             let fixture = try PasteFixture(); defer { fixture.remove() }
