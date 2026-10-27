@@ -4,6 +4,36 @@ import WorldModel
 import XCTest
 
 final class SavedLightingMeshTests: XCTestCase {
+    func testSharedFaceCornersKeepTheSameSavedLightBesideAnOpaqueStep() throws {
+        let center = (SectionHalo.side/2)*(1+SectionHalo.side+SectionHalo.layer)
+        for face in 0..<6 {
+            let axis = face/2,tangents = axis == 0 ? [1,2] : axis == 1 ? [0,2] : [0,1]
+            let step = SectionHalo.strides[tangents[0]],normal = SectionHalo.neighbors[face]
+            var offset = SIMD3<Float>.zero; offset[tangents[0]] = 1
+            let points = ModelGeometry.points(face,lo: .zero,hi: SIMD3(repeating: 1))
+            for level: UInt16 in [0xf0,0x0f,0x8a,0] {
+                var light = [UInt16](repeating: level|256,count: SectionHalo.cells)
+                var halo = [UInt32](repeating: 0,count: SectionHalo.cells)
+                for index in [center,center+step,center+normal+SectionHalo.strides[tangents[1]]] {
+                    light[index] = 256; halo[index] = 1
+                }
+                let first = try XCTUnwrap(TerrainLighting.packed(face: face,center: center,light: light,halo: halo,solid: [false,true]))
+                let second = try XCTUnwrap(TerrainLighting.packed(face: face,center: center+step,light: light,halo: halo,solid: [false,true]))
+                let firstAO = AmbientOcclusion.packed(face: face,center: center,halo: halo,solid: [false,true])
+                let secondAO = AmbientOcclusion.packed(face: face,center: center+step,halo: halo,solid: [false,true])
+                var shared = 0
+                for (a,point) in points.enumerated() {
+                    guard let b = points.firstIndex(where: { $0+offset == point }) else { continue }
+                    shared += 1
+                    XCTAssertEqual(first >> (a*8) & 255,second >> (b*8) & 255,"face \(face), corner \(point), level \(level)")
+                    XCTAssertEqual(first >> (a*8) & 255,UInt32(level))
+                    XCTAssertEqual(AmbientOcclusion.factor(firstAO,corner: a),AmbientOcclusion.factor(secondAO,corner: b))
+                }
+                XCTAssertEqual(shared,2)
+            }
+        }
+    }
+
     func testMissingSavedLightMetadataDistinguishesWorldChunksFromStandaloneStructures() {
         var indices = [UInt16](repeating: 0,count: 4096)
         indices[8+8*16+8*256] = 1

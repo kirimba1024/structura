@@ -241,3 +241,4 @@
 | 0232 | [память за время операции](0232-scoped-memory-observation.md) | — |
 | 0233 | [компактный HUD камеры и вертикальный наклон](0233-compact-camera-readout-and-pitch-drag.md) | — |
 | 0234 | [галочка нативного меню следует выбранному значению](0234-current-native-menu-checkmark.md) | — |
+| 0235 | [одинаковый сохранённый свет на общем ребре](0235-continuous-saved-light-at-steps.md) | — |

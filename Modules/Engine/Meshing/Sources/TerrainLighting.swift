@@ -66,11 +66,12 @@ package enum TerrainLighting {
             let c = outside + offsets.z
             let sideA = solid[Int(halo[a])]
             let sideB = solid[Int(halo[b])]
-            let first = sideA || light[a] & 256 == 0 ? base : light[a]
-            let second = sideB || light[b] & 256 == 0 ? base : light[b]
-            let diagonal = sideA && sideB || light[c] & 256 == 0 ? base : light[c]
-            let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + 2) / 4
-            let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + 2) / 4
+            let first = sideA ? 0 : light[a]
+            let second = sideB ? 0 : light[b]
+            let diagonal = sideA && sideB || solid[Int(halo[c])] ? 0 : light[c]
+            let count = 1 + (first >> 8) + (second >> 8) + (diagonal >> 8)
+            let sky = ((base >> 4 & 15) + (first >> 4 & 15) + (second >> 4 & 15) + (diagonal >> 4 & 15) + count/2) / count
+            let block = ((base & 15) + (first & 15) + (second & 15) + (diagonal & 15) + count/2) / count
             result |= UInt32(sky << 4 | block) << (corner * 8)
         }
         return result
