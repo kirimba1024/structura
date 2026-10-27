@@ -259,4 +259,5 @@
 | 0252 | [единый контракт Swift ↔ Metal](0252-shared-render-contract.md) | — |
 | 0253 | [Изолированный редактор jigsaw и проверка процесса](0253-isolated-jigsaw-authoring.md) | — |
 | 0254 | [Стабильность перекрывающихся маркеров при zoom](0254-marker-screen-overlap.md) | — |
+| 0255 | [Предсказуемые инструменты и читаемый анализ](0255-predictable-inspector.md) | — |
 | 0256 | [Общая ориентация и признаки палитры](0256-shared-block-orientation.md) | — |

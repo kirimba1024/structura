@@ -8,11 +8,13 @@ import SwiftUI
 struct EntityTransformPanel: View {
     @Bindable var session: DocumentSession
     var compact = false
+    var showsLabels = false
 
     var body: some View {
         let transform = session.entityTransform
         VStack(alignment: .leading,spacing: 4) {
             if transform.pose(in: session) != nil {
+                if showsLabels { Text("Position").font(Appearance.note).frame(height: 16,alignment: .leading) }
                 HStack(spacing: 4) {
                     ForEach(0..<3) { axis in
                         TextField("",value: coordinate(axis),format: .number.precision(.fractionLength(0...3)))
@@ -20,6 +22,7 @@ struct EntityTransformPanel: View {
                             .onSubmit { transform.finishGesture(in: session) }
                     }
                 }
+                if showsLabels { Text("Rotation").font(Appearance.note).frame(height: 16,alignment: .leading) }
                 if compact,transform.attachment(in: session) == nil {
                     HStack(spacing: 4) {
                         TextField("",value: angle(1),format: .number.precision(.fractionLength(0...2)))

@@ -8,23 +8,27 @@ struct SelectionEditor: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
     var includesBounds = true
+    var includesAnalysis = true
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             if includesBounds { bounds }
             else { affectedBlocks }
             analysisSection
+            if includesAnalysis { analysisResults }
         }
     }
 
     @ViewBuilder private var bounds: some View {
         if editing.selection != nil {
             HStack {
-                Text("Bounds").font(Appearance.note)
+                Text("Selection bounds").font(Appearance.note)
                 Spacer()
                 if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil) }
                 IconActionButton("xmark",title:"Clear selection",detail:"Remove the selection outline. The blocks and accepted edits stay unchanged.") { editing.clear() }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil)
             }
+            Text("Resize the selected area; contents stay in place.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+                .fixedSize(horizontal: false,vertical: true)
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             affectedBlocks
         }
@@ -50,13 +54,18 @@ struct SelectionEditor: View {
                 IconActionButton("doc.on.doc",title: "Copy placement-ready",detail: "Prepare this selection on the clipboard, replacing bedrock and including air at door approaches. The original stays unchanged. Paste previews it.") { editing.preparePlacementClipboard(trimOnly: false) }
                 IconActionButton("crop",title: "Copy trimmed",detail: "Copy the selection without empty margins. The original stays unchanged. Paste places the trimmed copy.") { editing.preparePlacementClipboard(trimOnly: true) }
             }
-            if let result = editing.currentAnalysis { Text(result.summary).fixedSize(horizontal: false,vertical: true) }
             HStack(spacing: 4) {
-            PixelIntegerField("Shape radius",value: $editing[dynamicMember: \.materialModel.morphologyRadius],range: 1...32,detail: "Distance in blocks used by Expand and Shrink.").frame(width: 64)
+                Text("Shape radius").font(Appearance.note)
+                PixelIntegerField("Shape radius",value: $editing[dynamicMember: \.materialModel.morphologyRadius],range: 1...32,detail: "Distance in blocks used by Expand and Shrink.").frame(width: 40)
+                Text("blocks").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 IconActionButton("arrow.up.left.and.arrow.down.right",title:"Expand…",detail:"Preview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.") { editing.proposeMorphology(dilate: true) }
                 IconActionButton("arrow.down.right.and.arrow.up.left",title:"Shrink…",detail:"Preview shrinking the non-air shape by the chosen radius. Apply accepts the result; Undo restores the contents.") { editing.proposeMorphology(dilate: false) }
             }
         }.disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current edit or file operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
+    }
+
+    @ViewBuilder var analysisResults: some View {
+        if let result = editing.currentAnalysis { SelectionAnalysisPanel(result: result,materials: editing.exportMaterials) }
     }
 
 }

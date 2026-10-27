@@ -38,13 +38,14 @@ struct SelectionBoundsPanel: View {
     private var fullBounds: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
+                Text("Corner").font(Appearance.note)
                 ForEach([false,true],id: \.self) { corner in
                     Button(corner ? "B" : "A") { second = corner }
                         .buttonStyle(PixelButtonStyle(selected: second == corner)).frame(width: 36)
                         .hoverHint(corner ? "Adjust the second corner" : "Adjust the first corner")
                 }
                 Spacer(minLength: 4)
-                Text("Step").font(Appearance.note)
+                Text("Step (blocks)").font(Appearance.note)
                 TextField("",value: $step,formatter: Formatter.blockCoordinate)
                     .modifier(PixelTextFieldAppearance()).frame(width: 64)
                     .accessibilityLabel("Selection step").hoverHint("Selection step\nSet how many whole blocks the corner adjustment buttons move the selection boundary.")

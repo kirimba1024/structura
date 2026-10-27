@@ -148,9 +148,29 @@ package struct StructureAnalysisReport: Encodable, Sendable {
 
 package struct StructureSummary: Sendable {
     package let summary: String
-    package let warnings: [String]
+    package let findings: [StructureFinding]
+    package var warnings: [String] { findings.map(\.description) }
     package let occupiedCells: Int
     package let materials: [String: Int]
+    package let floorCount: Int
+    package let doorCount: Int
+    package let lightCoverage: Double
+    package let orientation: Double
+    package let families: StructureAnalysisReport.Shares
+}
+
+package enum StructureFinding: Sendable {
+    case disconnected(parts: Int,fraction: Double),floating(Double),sparse(Double),terrain(Double),bedrock(Double)
+
+    package var description: String {
+        switch self {
+        case .disconnected(let parts,let fraction): "debris: \(parts) disconnected component(s), \(String(format: "%.1f",fraction*100))% of blocks -- consider dropping"
+        case .floating(let fraction): "floating: \(String(format: "%.1f",fraction*100))% of blocks have no support chain to the floor plane -- check for a detached wing"
+        case .sparse(let density): "very low density (\(String(format: "%.2f",density*100))%) -- bounding box likely still has untrimmed padding"
+        case .terrain(let fraction): "possible captured terrain: \(String(format: "%.1f",fraction*100))% of blocks are ground material -- check the selection"
+        case .bedrock(let fraction): "bedrock: \(String(format: "%.1f",fraction*100))% of blocks -- almost never a deliberate material choice, near-certain sign the selection reached the world floor"
+        }
+    }
 }
 
 package enum StructureAnalysis {
@@ -243,19 +263,20 @@ package enum StructureAnalysis {
         let doors = try doorList(value,solid: solid,check: check)
         let lights = try lightCoverage(value,states: traits.map(\.emitsLight),solid: solid,air: air,airCount: airCount,check: check)
         let density = Double(blockCount)/volume
-        var warnings: [String] = []
-        if debris > 0.005 { warnings.append("debris: \(components.count-1) disconnected component(s), \(String(format: "%.1f",debris*100))% of blocks -- consider dropping") }
-        if floating > 0.02 { warnings.append("floating: \(String(format: "%.1f",floating*100))% of blocks have no support chain to the floor plane -- check for a detached wing") }
-        if density < 0.02 { warnings.append("very low density (\(String(format: "%.2f",density*100))%) -- bounding box likely still has untrimmed padding") }
-        if natural > 0.15 { warnings.append("possible captured terrain: \(String(format: "%.1f",natural*100))% of blocks are ground material -- check the selection") }
-        if bedrock > 0.001 { warnings.append("bedrock: \(String(format: "%.1f",bedrock*100))% of blocks -- almost never a deliberate material choice, near-certain sign the selection reached the world floor") }
+        var findings: [StructureFinding] = []
+        if debris > 0.005 { findings.append(.disconnected(parts: components.count-1,fraction: debris)) }
+        if floating > 0.02 { findings.append(.floating(floating)) }
+        if density < 0.02 { findings.append(.sparse(density)) }
+        if natural > 0.15 { findings.append(.terrain(natural)) }
+        if bedrock > 0.001 { findings.append(.bedrock(bedrock)) }
         let floors = floorCount(ys)
         var summaryParts = ["\(size.x)x\(size.y)x\(size.z)","\(floors) floor(s)","\(rooms.count) enclosed air space(s)",
                             shares.prefix(2).map { "\($0.name) \($0.percent)%" }.joined(separator: ", "),
                             footprint.angle < 5 || footprint.angle > 85 ? "grid-aligned" : "rotated \(footprint.angle) deg",
                             "\(doors.count) door(s)","light proximity \(String(format: "%.0f",lights.coverage*100))%"]
-        if !warnings.isEmpty { summaryParts.append("\(warnings.count) warning(s)") }
-        return Facts(overview: StructureSummary(summary: summaryParts.joined(separator: " | "),warnings: warnings,occupiedCells: blockCount,materials: histogram),
+        if !findings.isEmpty { summaryParts.append("\(findings.count) warning(s)") }
+        return Facts(overview: StructureSummary(summary: summaryParts.joined(separator: " | "),findings: findings,occupiedCells: blockCount,materials: histogram,
+            floorCount: floors,doorCount: doors.count,lightCoverage: lights.coverage,orientation: footprint.angle,families: .init(entries: shares)),
             ys: ys,density: density,components: components,main: main,debris: debris,floating: floating,natural: natural,bedrock: bedrock,
             footprint: footprint,floors: floors,shares: shares,doors: doors,lights: lights)
     }

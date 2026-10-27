@@ -8,23 +8,18 @@ import SwiftUI
 struct WorkspaceToolbar: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
-    @State private var selectionShown = false
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             ToolbarFlow {
                 sceneControls
                 ActionBar(session: session)
-                HStack(spacing: 4) {
-                    IconActionButton("cube.transparent",title: "Selection and document status",detail: statusText+"\n"+inputHint) { selectionShown.toggle() }
-                        .hintPopover(isPresented: $selectionShown,arrowEdge: .bottom) {
-                            VStack(alignment: .leading,spacing: 8) {
-                                Text(session.selectionIdentity?.help ?? "No selected object")
-                                Text(statusText)
-                                if let notice = editing.saveNotice,notice != statusText { Text(notice) }
-                                Text(hoverHint); Text(inputHint)
-                            }.font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
-                        }
+                if editing.structure == nil,!session.dimensions.isEmpty {
+                    PixelPicker(title: "Dimension",selection: Binding(get: { session.dimensionID },set: { id in
+                        if id != session.dimensionID,let dimension = session.dimensions.first(where: { $0.id == id }) { session.chooseShortcut(dimension.storage) }
+                    }),values: session.dimensions.map(\.id),label: { id in session.dimensions.first(where: { $0.id == id })?.name ?? id })
+                        .frame(width: 136).disabled(!session.canChangeEditorMode)
+                        .hoverHint("Dimension\nSwitch between the world's available dimensions. Pending changes are reviewed before leaving.")
                 }
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
@@ -64,34 +59,6 @@ struct WorkspaceToolbar: View {
         return editing.selectionSummary
     }
 
-    private var inputHint: String {
-        if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }
-        if let prompt = session.palettePrompt { return prompt+" from the palette" }
-        if editing.isStamping {
-            return editing.brushModel.applyImmediately ? "Click to place a copy · ⌘Z: undo" : "Click to preview a copy · Apply to place"
-        }
-        if let preview = editing.preview {
-            if preview.isPlacement,editing.placement.followsCursor {
-                return editing.brushModel.applyImmediately ? "Click to place · Esc: cancel" : "Click to fix placement · Apply to accept"
-            }
-            return "Preview · Apply to accept · Esc: cancel"
-        }
-        switch session.selectedPointerTool ?? .select {
-        case .select: return "Edit · Click to select · Shift-click to extend"
-        case .paint:
-            let action = editing.brushAction
-            return editing.brushModel.applyImmediately ? "Click or drag to \(action) · ⌘Z: undo" : "Click or drag to preview · Apply to \(action)"
-        case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
-        }
-    }
-
-    private var hoverHint: String {
-        if let prompt = session.palettePrompt { return prompt+" from the palette" }
-        if session.cursorMode,session.selectedPointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
-            return "\(editing.brushModel.placeBlocks ? "Place" : "Replace with") \(ObjectNames.display(editing.materialModel.blockIdentifier)) · \(point.x), \(point.y), \(point.z)"
-        }
-        return session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint
-    }
 }
 
 struct ToolbarFlow: Layout {

@@ -16,6 +16,13 @@ package struct SelectionAnalysisSnapshot: Sendable {
     let materialsFingerprint: Data?
     package let summary: String
     package let usedMaterials: [String]
+    package let analysis: SelectionAnalysisSummary
+    package let materials: [SelectionMaterialAmount]
+}
+
+package struct SelectionMaterialAmount: Identifiable,Sendable {
+    package let id: String
+    package let count: Int
 }
 
 extension EditingSession {
@@ -77,7 +84,8 @@ extension EditingSession {
                     + (names.isEmpty ? [] : ["Most used: "+names.joined(separator: " · ")])
                     + analysis.structure.warnings.map { "Warning: "+$0 }
                 return SelectionAnalysisSnapshot(request: request,revision: capture.revision,materialsFingerprint: fingerprint,
-                    summary: lines.joined(separator: "\n"),usedMaterials: ranked.prefix(24).map(\.key))
+                    summary: lines.joined(separator: "\n"),usedMaterials: ranked.prefix(24).map(\.key),analysis: analysis,
+                    materials: ranked.map { SelectionMaterialAmount(id: $0.key,count: $0.value) })
             }
             guard await self.document.matches(capture.dependencies,in: request.selection),!self.retired,!Task.isCancelled,
                   self.selectionModel.targetVersion == version,self.selectionRequest == request,self.documentRevision == capture.revision,

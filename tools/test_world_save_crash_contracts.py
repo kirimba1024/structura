@@ -89,14 +89,17 @@ class SaveCrashReaderTests(unittest.TestCase):
             "import json,os,signal,sys", "from pathlib import Path", "report=Path(sys.argv[-2])",
             "temporary=report.with_suffix('.tmp')", "temporary.write_text(json.dumps({'pid':os.getpid(),'target':'fixture','after':False}))",
             "temporary.replace(report)", "os.kill(os.getpid(),signal.SIGSTOP)"])
-        controller = "\n".join(["import sys", "from pathlib import Path", "from world_save_crash_contracts import interrupt",
+        controller = "\n".join(["import os,signal,sys", "from pathlib import Path", "from world_save_crash_contracts import interrupt",
+            "waitpid=os.waitpid", "def hold_stopped_child(pid,options):", "    result=waitpid(pid,options)",
+            "    if options == os.WUNTRACED:", "        Path(sys.argv[1],'controller-ready').touch()",
+            "        while True: signal.pause()", "    return result", "os.waitpid=hold_stopped_child",
             "interrupt([sys.executable,'-c',sys.argv[2]],Path(sys.argv[1]),'fixture',False)"])
         child_pid = None
         with subprocess.Popen([sys.executable, "-B", "-c", controller, str(folder), producer], cwd=Path(__file__).parent,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE) as parent:
             try:
                 deadline = time.monotonic() + 5
-                while not (folder / "checkpoint.json").exists():
+                while not (folder / "controller-ready").exists():
                     if parent.poll() is not None or time.monotonic() >= deadline:
                         self.fail("The cancellation fixture did not publish its checkpoint")
                     time.sleep(0.01)

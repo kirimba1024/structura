@@ -92,7 +92,7 @@ import CoreText
                 }
                 for child in view.subviews { inspect(child) }
             }
-            inspect(host); XCTAssertEqual(menus,2)
+            inspect(host); XCTAssertEqual(menus,1)
         })
         await session.shutdown()
     }
@@ -955,7 +955,7 @@ import CoreText
                     for child in view.subviews { inspect(child) }
                 }
                 inspect(host)
-                XCTAssertEqual(coordinates,6,shape.rawValue)
+                XCTAssertEqual(coordinates,3,shape.rawValue)
                 XCTAssertEqual(menus,1,shape.rawValue)
                 XCTAssertEqual(actions,1,shape.rawValue)
             })
@@ -970,7 +970,7 @@ import CoreText
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
         editing.select(entity)
         let size = CGSize(width: 320,height: 650)
-        for page in [InspectorPage.model,.textures,.info,.position] {
+        for page in [InspectorPage.model,.textures,.info] {
             let result = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),size: size,name: "horse-inspector-"+page.title,inspect: { host in
                 let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
                 XCTAssertEqual(titles.filter { $0 == "Equipment" }.count,1)
@@ -1461,20 +1461,21 @@ import CoreText
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
         }
         for operation in BrushOperation.allCases {
+            session.choosePointerTool(.paint,terrain: operation != .paint)
             editing.brushModel.brushOperation = operation
             let name = operation.rawValue.lowercased()
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name,inspect: { host in
-                let menus = popups(host).filter { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) }
-                XCTAssertEqual(menus.count,1)
-                let menu = try XCTUnwrap(menus.first)
-                XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
-                XCTAssertTrue(menu.isEnabled)
-                XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
+                let menus = popups(host).filter { $0.itemTitles == BrushOperation.allCases.filter { $0 != .paint }.map(\.rawValue) }
+                XCTAssertEqual(menus.count,operation == .paint ? 0 : 1)
+                if let menu = menus.first {
+                    XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
+                    XCTAssertTrue(menu.isEnabled)
+                    XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
+                }
                 let targets = hints(host)
-                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count,1)
+                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(operation == .paint ? "Brush size\n" : "Terrain size\n") == true }.count,1)
                 XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true },operation == .paint)
-                let message = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.contains("\nClick or drag to preview · Apply to ") == true })
-                XCTAssertTrue(message.accessibilityHelp()?.hasSuffix(editing.brushAction) == true)
+                XCTAssertEqual(session.editorMode,operation == .paint ? .paint : .terrain)
             })
             guard operation == .raise || operation == .level else { continue }
             var ray = fixture.ray(8.5); ray.terrain = true
@@ -1483,7 +1484,7 @@ import CoreText
             XCTAssertNotNil(editing.preview,editing.statusModel.message)
             XCTAssertTrue(EditorCommand.apply.enabled(in: session),editing.previewDetail)
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name+"-preview",inspect: { host in
-                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.map(\.rawValue) })
+                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.filter { $0 != .paint }.map(\.rawValue) })
                 XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
                 XCTAssertFalse(menu.isEnabled)
                 let apply = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }

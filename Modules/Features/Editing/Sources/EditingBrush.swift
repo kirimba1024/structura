@@ -8,10 +8,12 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    package func choosePointerTool(_ tool: PointerTool) {
+    package func choosePointerTool(_ tool: PointerTool,terrain: Bool = false) {
         guard !busy,preview == nil else { return }
         selectionModel.picking.cancel(); cancelStroke(); placement.stopStamping()
         if tool != .select,selectedEntity != nil,!focusRegion() { clear() }
+        if brushModel.brushOperation != .paint { brushModel.lastTerrainOperation = brushModel.brushOperation }
+        if tool == .paint { brushModel.brushOperation = terrain ? brushModel.lastTerrainOperation : .paint }
         brushModel.pointerTool = tool
         hoverBrush(at: brushHoverPoint,surface: brushHoverSurface)
     }

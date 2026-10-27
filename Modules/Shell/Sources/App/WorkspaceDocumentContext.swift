@@ -64,7 +64,6 @@ struct WorkspaceDocumentContext: View {
         VStack(alignment: .leading,spacing: 8) {
             Text(title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
             if !subtitle.isEmpty { Text(subtitle).fixedSize(horizontal: false,vertical: true) }
-            Text(session.documentName ?? editing.structure?.file.lastPathComponent ?? "World").lineLimit(2).textSelection(.enabled)
             Text(explanation).fixedSize(horizontal: false,vertical: true)
             if editing.isNewStructure {
                 Text("New structure · Save chooses its first file.")

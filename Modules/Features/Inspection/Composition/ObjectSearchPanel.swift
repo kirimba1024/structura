@@ -210,7 +210,7 @@ struct SearchScopeActions: View {
             IconActionButton("selection.pin.in.out",title: "In selection",detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.",selected: search.inSelection,
                 disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil) { search.inSelection.toggle() }
             if search.kinds.contains(.inventory) {
-                IconActionButton("person.crop.square.badge.checkmark",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
+                IconActionButton("person.crop.rectangle",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
                     disabledReason: !hasPlayers && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
             }
         }

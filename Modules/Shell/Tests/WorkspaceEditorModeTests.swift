@@ -50,11 +50,12 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let modes: [WorkspaceEditorMode] = [.select,.paint,.erase,.search]
+        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search]
         func choose(_ mode: WorkspaceEditorMode) {
             switch mode {
             case .select: session.choosePointerTool(.select)
             case .paint: session.choosePointerTool(.paint)
+            case .terrain: session.choosePointerTool(.paint,terrain: true)
             case .erase: session.choosePointerTool(.erase)
             case .search: session.openSearch()
             }
@@ -65,7 +66,7 @@ import XCTest
                 XCTAssertEqual(session.editorMode,to)
                 XCTAssertEqual(modes.filter { session.editorMode == $0 },[to])
                 XCTAssertEqual(session.canPickScene,to == .select)
-                XCTAssertEqual(session.canBrushScene,to == .paint || to == .erase)
+                XCTAssertEqual(session.canBrushScene,to == .paint || to == .terrain || to == .erase)
                 XCTAssertEqual(session.paintCatalogShown,to == .paint)
                 let revision = session.sceneInputRevision
                 choose(to)

@@ -8,8 +8,9 @@ import SwiftUI
 struct PlacementSettings: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
+    var showsTransformFields = true
 
-    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
+    init(editing: EditingSession,showsTransformFields: Bool = true) { self.editing = editing; placing = editing.placement; self.showsTransformFields = showsTransformFields }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
@@ -39,7 +40,7 @@ struct PlacementSettings: View {
                 Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
             } else {
                 PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move the placement preview with the pointed surface. Turn off to keep a fixed destination.",isOn: $placing.followsCursor)
-                HStack {
+                if showsTransformFields { HStack {
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         if editing.preview?.placement?.clipboard.isEntityOnly == true {
                             TextField("",value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
@@ -47,7 +48,7 @@ struct PlacementSettings: View {
                             TextField("",value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position in whole blocks. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
                         }
                     }
-                }.disabled(editing.busy)
+                }.disabled(editing.busy) }
             }
         }
     }
@@ -55,9 +56,9 @@ struct PlacementSettings: View {
     var transforms: some View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
         return HStack(spacing: 4) {
-            PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 60)
+            if showsTransformFields { PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 60)
                 .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
-            IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) }
+            IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) } }
             PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases).frame(width: 60)
                 .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
             IconActionButton("arrow.left.and.right",title: "Mirror copy",detail: "Reflect the clipboard copy around the chosen axis.") { editing.transform(mirror: true) }

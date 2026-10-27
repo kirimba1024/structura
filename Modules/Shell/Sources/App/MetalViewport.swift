@@ -593,7 +593,8 @@ private struct SceneBackdropState: Equatable {
         return session.sceneRay(ray)
     }
     override func rightMouseDown(with event: NSEvent) {
-        if cancelTransientInteraction() { return }
+        let activeGesture = trackpadRotation.active || gizmo.isDragging || selectionHandles.isDragging || session.entityDrag.isActive || session.entityTransform.pickingLookTarget
+        if cancelTransientInteraction(),activeGesture { return }
         session.freezePointerInput()
         selectionPress = nil
         window?.makeFirstResponder(self); session.input.rightButtonHeld = true; updateInput()
