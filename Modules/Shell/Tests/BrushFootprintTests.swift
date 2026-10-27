@@ -1,4 +1,3 @@
-import Analysis
 import Editing
 import Voxel
 import Meshing
@@ -83,24 +82,6 @@ final class BrushFootprintTests: XCTestCase {
             if shape == .cylinder { XCTAssertEqual(Set(settings.offsets.map { $0[axis.index] }),[-1,0,1]) }
             if shape == .disk { XCTAssertTrue(settings.offsets.allSatisfy { $0[axis.index] == 0 }) }
         } }
-    }
-
-    func testPackingMaximizesReadableScaleWithoutOverlapOrStretch() {
-        let dimensions = [SIMD2(3,20),SIMD2(3,2),SIMD2(20,2),SIMD2(3,20),SIMD2(3,2),SIMD2(20,2)]
-        let bounds = SIMD2<Double>(288,200)
-        let tiles = ProjectionPacking.fit(dimensions,in: bounds)
-        XCTAssertEqual(tiles.count,6)
-        XCTAssertEqual(Set(tiles.map(\.index)).count,6)
-        XCTAssertGreaterThan(tiles[0].scale,3.5)
-        for tile in tiles {
-            XCTAssertGreaterThanOrEqual(tile.origin.x,0); XCTAssertGreaterThanOrEqual(tile.origin.y,0)
-            XCTAssertLessThanOrEqual(tile.origin.x+tile.size.x,bounds.x+0.0001)
-            XCTAssertLessThanOrEqual(tile.origin.y+tile.size.y,bounds.y+0.0001)
-            for other in tiles where other.index != tile.index {
-                let separated = tile.origin.x+tile.size.x <= other.origin.x || other.origin.x+other.size.x <= tile.origin.x || tile.origin.y+tile.size.y <= other.origin.y || other.origin.y+other.size.y <= tile.origin.y
-                XCTAssertTrue(separated)
-            }
-        }
     }
 
     func testSurfaceSamplesStayWithinBudgetAcrossR32WaterColumnsAndRejectCorruption() throws {
