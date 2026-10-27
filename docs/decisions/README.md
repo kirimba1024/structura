@@ -239,3 +239,4 @@
 | 0230 | [подтверждённый снимок и завершённость perf](0230-performance-run-provenance.md) | — |
 | 0231 | [отдельные результаты времени, CPU и памяти](0231-independent-performance-resources.md) | — |
 | 0232 | [память за время операции](0232-scoped-memory-observation.md) | — |
+| 0233 | [компактный HUD камеры и вертикальный наклон](0233-compact-camera-readout-and-pitch-drag.md) | — |

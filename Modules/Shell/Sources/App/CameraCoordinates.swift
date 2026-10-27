@@ -7,10 +7,10 @@ struct CameraCoordinates: View {
     @State private var active: CameraValue?
     var body: some View {
         VStack(alignment: .trailing,spacing: 3) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(0..<3,id: \.self) { CameraValueField(session: session,target: .position($0),active: $active) }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 CameraValueField(session: session,target: .yaw,active: $active)
                 CameraValueField(session: session,target: .pitch,active: $active)
             }
@@ -53,6 +53,11 @@ enum CameraValue: Equatable {
         if self == .yaw { session.rotateCamera(to: SIMD2(CameraCoordinates.heading(value),session.camera.pitch)) }
         else if self == .pitch { session.rotateCamera(to: SIMD2(session.camera.yaw,min(90,max(-90,value)))) }
     }
+    @MainActor func drag(from start: Double,translation: CGSize,in session: DocumentSession) {
+        guard !isPosition else { return }
+        let movement = self == .yaw ? translation.width : translation.height
+        rotate(start+Double(movement)*0.25,in: session)
+    }
 }
 
 struct CameraValueField: View {
@@ -66,30 +71,33 @@ struct CameraValueField: View {
     private var value: String { String(format: "%.1f",target.value(session.cameraPresentation))+(target.isPosition ? "" : "°") }
     private var editing: Bool { active == target }
     private var detail: String {
-        target.isPosition ? "Click to enter a coordinate here. Enter or click away to move; Esc cancels. Other coordinates stay unchanged." : "Drag left or right to rotate this angle. Click to enter degrees here; Enter accepts and Esc cancels. Position and the other angle stay unchanged."
+        if target.isPosition { "Click to enter a coordinate here. Enter or click away to move; Esc cancels. Other coordinates stay unchanged." }
+        else { (target == .yaw ? "Drag left or right to turn." : "Drag up to look up or down to look down.")+" Click to enter degrees here; Enter accepts and Esc cancels. Position and the other angle stay unchanged." }
     }
 
     var body: some View {
         HStack(spacing: 3) {
-            if !target.isPosition { Image(systemName: target == .yaw ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle(target.color) }
+            if target.isPosition {
+                Rectangle().fill(problem.isEmpty ? target.color : .red).frame(width: 2,height: 12)
+            } else {
+                Image(systemName: target == .yaw ? "arrow.left.and.right" : "arrow.up.and.down").font(.system(size: 9,weight: .bold)).foregroundStyle(problem.isEmpty ? target.color : .red)
+            }
             if editing {
-                TextField("",text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing)
-                    .focused($focused).onSubmit { accept() }.onExitCommand { active = nil }
-                    .accessibilityLabel("Camera "+target.name)
-                    .onAppear { if text.isEmpty { text = String(target.value(session.cameraPresentation)) }; focused = true }
+                Text(text.isEmpty ? "0" : text).lineLimit(1).hidden().overlay {
+                    TextField("",text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing)
+                        .focused($focused).onSubmit { accept() }.onExitCommand { active = nil }
+                        .accessibilityLabel("Camera "+target.name)
+                        .onAppear { if text.isEmpty { text = String(target.value(session.cameraPresentation)) }; focused = true }
+                }
             } else {
                 Text(value).lineLimit(1).minimumScaleFactor(0.65)
             }
-        }.padding(.horizontal,4).frame(width: target.isPosition ? 68 : 84,height: 24,alignment: .trailing).contentShape(Rectangle())
-            .overlay {
-                if target.isPosition { Rectangle().strokeBorder(problem.isEmpty ? target.color : .red,lineWidth: 1) }
-            }
-            .overlay(alignment: .bottom) { if editing,!target.isPosition { Rectangle().fill(problem.isEmpty ? target.color : .red).frame(height: 1) } }
+        }.frame(height: 24,alignment: .trailing).contentShape(Rectangle())
             .onTapGesture { if !editing { begin() } }
-            .gesture(DragGesture(minimumDistance: 3).onChanged { gesture in
+            .gesture(DragGesture(minimumDistance: 3,coordinateSpace: .global).onChanged { gesture in
                 guard !target.isPosition,!editing else { return }
                 if dragStart == nil { session.releaseInput(); dragStart = target.value(session.cameraPresentation) }
-                if let dragStart { target.rotate(dragStart+Double(gesture.translation.width)*0.25,in: session) }
+                if let dragStart { target.drag(from: dragStart,translation: gesture.translation,in: session) }
             }.onEnded { _ in dragStart = nil },including: target.isPosition || editing ? .subviews : .all)
             .hoverHint("Camera "+target.name+" · "+value+"\n"+(problem.isEmpty ? detail : problem))
             .accessibilityLabel("Camera "+target.name+", "+value)

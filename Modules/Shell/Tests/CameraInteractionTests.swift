@@ -59,4 +59,29 @@ import XCTest
         XCTAssertEqual(order.ordered([columns[0]],at: SIMD3(24,100,8),revision: 2),[columns[0]])
         XCTAssertTrue(order.ordered([ColumnAddress](),at: .zero,revision: 3).isEmpty)
     }
+
+    func testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        session.camera.yaw = 73; session.camera.pitch = 0
+        let position = session.camera.position
+        for step in 1...20 {
+            CameraValue.pitch.drag(from: 0,translation: CGSize(width: 0,height: -step*6),in: session)
+        }
+        XCTAssertEqual(session.camera.pitch,-30); XCTAssertGreaterThan(session.camera.forward.y,0)
+        XCTAssertEqual(session.camera.yaw,73)
+        CameraValue.pitch.drag(from: -30,translation: CGSize(width: 0,height: 240),in: session)
+        XCTAssertEqual(session.camera.pitch,30); XCTAssertLessThan(session.camera.forward.y,0)
+        CameraValue.pitch.drag(from: 30,translation: CGSize(width: 400,height: 0),in: session)
+        XCTAssertEqual(session.camera.pitch,30)
+        CameraValue.pitch.drag(from: 30,translation: CGSize(width: 0,height: 1000),in: session)
+        XCTAssertEqual(session.camera.pitch,90)
+        CameraValue.pitch.drag(from: 30,translation: CGSize(width: 0,height: -1000),in: session)
+        XCTAssertEqual(session.camera.pitch,-90)
+        CameraValue.yaw.drag(from: 73,translation: CGSize(width: 0,height: 240),in: session)
+        XCTAssertEqual(session.camera.yaw,73); XCTAssertEqual(session.camera.pitch,-90)
+        CameraValue.yaw.drag(from: 73,translation: CGSize(width: 80,height: 0),in: session)
+        XCTAssertEqual(session.camera.yaw,93); XCTAssertEqual(session.camera.pitch,-90)
+        XCTAssertEqual(session.camera.position,position)
+        await session.shutdown()
+    }
 }
