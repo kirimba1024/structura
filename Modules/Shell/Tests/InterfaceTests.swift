@@ -1626,7 +1626,7 @@ import CoreText
         await session.shutdown()
     }
 
-    func testSavedFilesEntryReachesTheSameListFromBothWorkspacesAfterPartialSave() async throws {
+    func testSavedFilesStayAvailableWithoutToolbarButtonsAfterPartialSave() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("logs").path]))
         session.open(scenario.world,preparedMaterials: try TestResources.materials()); await session.waitForOpening()
@@ -1650,13 +1650,7 @@ import CoreText
             if study { session.openModelStudy() } else { session.showScene() }
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
                 name: "workspace-files-\(Int(size.width))-\(failed)-\(study)",inspect: { host in
-                    let entry = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Files 3\n") == true })
-                    XCTAssertGreaterThanOrEqual(entry.visibleRect.height,Appearance.controlHeight-1)
-                    let frame = entry.convert(entry.bounds,to: host)
-                    XCTAssertGreaterThanOrEqual(frame.minX,Appearance.panelWidth)
-                    XCTAssertLessThanOrEqual(frame.maxX,size.width)
-                    XCTAssertGreaterThanOrEqual(frame.minY,0)
-                    XCTAssertLessThanOrEqual(frame.maxY,size.height)
+                    XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Files ") == true })
                 })
             session.openTools(.files)
             XCTAssertFalse(session.modelStudyShown); XCTAssertEqual(session.toolWorkspace,.files)

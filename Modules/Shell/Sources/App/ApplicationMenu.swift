@@ -107,7 +107,7 @@ import AppKit
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save,to: menu,key: "s")
         add("Review changes…",to: menu,enabled: self.session.canReviewChanges && (editing?.objectModel.drafts.isDirty == true || self.session.players.hasUnsavedChanges || editing?.preview != nil || editing?.playerPreview == true)) { self.session.reviewNBTDrafts() }
-        add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
+        add("Saved files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
         add("Import structure…",to: menu,enabled: ready()) { self.session.importClipboard() }
         add("Export structure…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }

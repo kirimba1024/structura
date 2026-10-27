@@ -55,7 +55,6 @@ struct ModelStudyWorkspace: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
                         ActionBar(editing: editing,session: session,compact: true)
-                        ChangedFilesButton(session: session,editing: editing,players: session.players)
                         if projections.isEntity {
                             IconActionButton("figure.stand",title: "Still",detail: "Inspect the saved pose without animation.",selected: session.modelPlayback.clip == .still) { session.modelPlayback.select(.still) }
                             IconActionButton("waveform.path",title: "Idle animation",detail: "Preview the idle motion supported by this model. Saved entity data stays unchanged.",enabled: !reduceMotion && !((projections.model?.motions.isEmpty) ?? true),selected: session.modelPlayback.clip == .idle) { session.modelPlayback.select(.idle) }

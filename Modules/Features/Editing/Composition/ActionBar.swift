@@ -37,8 +37,6 @@ struct ActionBar: View {
                 .frame(maxWidth: .infinity,alignment: .topLeading).hoverHint(status)
                 if let session,editing.objectModel.drafts.isDirty || session.players.hasUnsavedChanges {
                     IconActionButton("doc.text.magnifyingglass",title:"Review \(editing.objectModel.drafts.dirtyCount+session.players.dirtyCount)",detail:"Review pending object and player input before saving. Each draft stays with its original owner.") { session.reviewNBTDrafts() }.disabled(!session.canReviewChanges)
-                } else if let session {
-                    ChangedFilesButton(session: session,editing: editing,players: session.players)
                 }
             }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading) }
         }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? Self.compactWidth : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)

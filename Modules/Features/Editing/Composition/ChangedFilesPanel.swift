@@ -85,16 +85,3 @@ struct ChangedFilesPanel: View {
         NSPasteboard.general.setString(text,forType: .string)
     }
 }
-
-struct ChangedFilesButton: View {
-    let session: DocumentSession
-    @Bindable var editing: EditingSession
-    @ObservedObject var players: PlayerSession
-
-    var body: some View {
-        let count = SavedFileChange.merging(editing.statusModel.savedFiles,with: players.savedFiles).count
-        if count > 0 {
-            IconActionButton("doc.text",title:"Files \(count)",detail:"Show the files changed by Save in this document session, including saved player profiles.") { session.openTools(.files) }
-        }
-    }
-}
