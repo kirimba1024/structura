@@ -2,7 +2,6 @@ import Analysis
 import Assets
 import DataUI
 import Document
-import Editing
 import PixelUI
 import SwiftUI
 
@@ -37,19 +36,5 @@ struct SelectionCompositionPanel: View {
                 }.hoverHint("Selection materials\nDataVersion \(value.dataVersion). Every material is listed; scroll for more.")
             } else { Text(projections.running ? "Reading selection…" : "Select an area to inspect its contents") }
         }.font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading)
-    }
-}
-
-struct SelectionCompositionButton: View {
-    let editing: EditingSession
-    @State private var shown = false
-    var body: some View {
-        IconActionButton("info.circle",title: "About this selection",detail: "Show the selection's contents, counts and data version. Viewing this summary does not change the selected objects.") { shown.toggle() }
-            .hintPopover(isPresented: $shown) {
-                ContentSizedScrollView(maximumHeight: 360) { VStack(alignment: .leading,spacing: 8) {
-                    Text(editing.selectionSummary).font(Appearance.body)
-                    SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
-                }.padding(12) }.frame(width: 320).background(Appearance.paper)
-            }
     }
 }

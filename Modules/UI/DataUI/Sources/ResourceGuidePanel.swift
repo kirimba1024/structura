@@ -6,25 +6,6 @@ import WorldModel
 import SwiftUI
 import AppKit
 
-package struct ResourceInfoButton: View {
-    package let entry: ResourceGuide.Entry
-    package let materials: MaterialLibrary?
-    @State private var shown = false
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary? = nil) { self.entry = entry; self.materials = materials }
-    package var body: some View {
-        Button { shown.toggle() } label: { Image(systemName: "info.circle").font(.system(size: 14)) }
-            .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
-            .hoverHint("About "+entry.name+"\nRead a short description, inspect a resource preview and appearance settings, or open the Minecraft Wiki.")
-            .accessibilityLabel("About "+entry.name)
-            .hintPopover(isPresented: $shown) {
-                ScrollView {
-                    ResourceReference(entry: entry,materials: materials).padding(12)
-                }.frame(width: 320,height: 320).foregroundStyle(Appearance.ink).background(Appearance.paper)
-                    .disclosureGroupStyle(PixelDisclosureStyle())
-            }
-    }
-}
-
 package struct ResourceReference: View {
     package let entry: ResourceGuide.Entry
     package let materials: MaterialLibrary?
