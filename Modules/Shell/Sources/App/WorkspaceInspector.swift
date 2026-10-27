@@ -93,7 +93,7 @@ struct WorkspaceInspector: View {
 
     private var availablePages: [InspectorPage] {
         var pages: [InspectorPage] = [.model,.textures,.info]
-        if editing.virtualStructure == nil,editing.selectedEntity == nil { pages.append(.position) }
+        if editing.virtualStructure == nil,editing.selectedEntity == nil { pages.append(session.scenePlayer.selected == nil ? .rotation : .position) }
         if editing.selectedEntity == nil,session.scenePlayer.selected == nil,editing.virtualStructure == nil { pages.append(.shape) }
         return pages
     }
@@ -129,8 +129,9 @@ struct WorkspaceInspector: View {
                         selectedActions: AnyView(SelectionInformationPanel(editing: editing,session: session).actions))
                 } else { SelectionInformationPanel(editing: editing,session: session) }
             case .position:
-                if editing.selectedEntity != nil || session.scenePlayer.selected != nil { EntityTransformPanel(session: session) }
-                else { BlockRotationPanel(editing: editing) }
+                EntityTransformPanel(session: session)
+            case .rotation:
+                BlockRotationPanel(editing: editing)
             case .shape:
                 SelectionEditor(editing: editing,session: session,includesBounds: false)
                 ClipboardPanel(editing: editing,session: session,showsActions: false)

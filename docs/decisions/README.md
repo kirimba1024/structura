@@ -243,3 +243,4 @@
 | 0234 | [галочка нативного меню следует выбранному значению](0234-current-native-menu-checkmark.md) | — |
 | 0235 | [одинаковый сохранённый свет на общем ребре](0235-continuous-saved-light-at-steps.md) | — |
 | 0236 | [список записанных файлов остаётся в File](0236-saved-files-stay-in-file-menu.md) | — |
+| 0237 | [углы блока не выдаются за Position](0237-block-rotation-is-not-position.md) | — |

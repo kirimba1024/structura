@@ -17,9 +17,11 @@ struct BlockRotationPanel: View {
             HStack(spacing: 4) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
                     VStack(spacing: 4) {
-                        TextField("",value: angle(axis),format: .number.precision(.fractionLength(0)))
-                            .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Rotation",detail: "Turn the selection around this world axis in degrees, rounded to quarter turns. Press Return to finish one undoable rotation."))
-                            .onSubmit { editing.blockTransform.finish(in: editing) }
+                        HStack(spacing: 2) {
+                            TextField("",value: angle(axis),format: .number.precision(.fractionLength(0)))
+                                .multilineTextAlignment(.trailing).onSubmit { editing.blockTransform.finish(in: editing) }
+                            Text("°").foregroundStyle(Appearance.secondaryInk).accessibilityHidden(true)
+                        }.modifier(PixelTextFieldAppearance(axis: axis.index,title: "Rotation",detail: "Turn the selection around this world axis in degrees, rounded to quarter turns. Press Return to finish one undoable rotation."))
                         HStack(spacing: Appearance.grid) {
                             IconActionButton("minus",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the selection one quarter turn backwards around the world "+axis.rawValue+" axis. Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { turn(axis,-1) }
                             IconActionButton("plus",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the selection one quarter turn forwards around the world "+axis.rawValue+" axis. Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { turn(axis,1) }
