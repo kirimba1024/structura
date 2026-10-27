@@ -1279,6 +1279,26 @@ import CoreText
         await session.shutdown()
     }
 
+    func testOversizedPreviewExplainsTheLimitInsideTheNarrowCanvasAndRecovers() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let selection = BlockSelection(.init(x: 368,y: 82,z: 152),.init(x: 46,y: -64,z: 340))
+        XCTAssertEqual(selection.volume,8_973_909)
+        editing.projections.shown = true; editing.projections.update(.init(selection: selection))
+        await editing.projections.waitUntilIdle()
+        XCTAssertNil(editing.projections.model); XCTAssertFalse(editing.projections.running)
+        XCTAssertTrue(editing.projections.status.contains(selection.volume.formatted()))
+        XCTAssertTrue(editing.projections.status.contains(SelectionModel.cellLimit.formatted()))
+        XCTAssertTrue(editing.projections.status.contains("A/B"))
+        let size = try layout(ProjectionPanel(projections: editing.projections,session: session,compact: true),name: "oversized-selection-preview")
+        XCTAssertEqual(size.width,ProjectionPanel.width)
+        editing.projections.update(.init(selection: .init(.zero,.zero)))
+        await editing.projections.waitUntilIdle()
+        XCTAssertNotNil(editing.projections.model); XCTAssertFalse(editing.projections.status.contains("too large"))
+        await session.shutdown()
+    }
+
     func testCompactInspectorAndDirectPaletteFitOffscreen() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let materials = try TestResources.materials(),session = fixture.session

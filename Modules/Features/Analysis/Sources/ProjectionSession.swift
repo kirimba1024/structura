@@ -254,7 +254,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             images = []
             if model != nil { publish(model: nil) }
             status =
-                "This view shows up to \(limit.formatted()) blocks; the selection has \(request.selection.volume.formatted())."
+                "Selection too large for this preview: \(request.selection.volume.formatted()) blocks; limit \(limit.formatted()). Reduce the A/B bounds."
             return
         }
         let document = document

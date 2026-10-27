@@ -27,16 +27,24 @@ struct ProjectionPanel: View {
             }
             ZStack {
                 if projections.model != nil { SelectionModelView(session: session,projections: projections,allowsRotation: allowsRotation) }
+                else if !projections.running {
+                    Text(projections.status).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        .frame(maxWidth: 360).padding(12)
+                }
             }.frame(width: max(1,panelWidth-Appearance.panelPadding*2),height: previewHeight).clipped().border(Appearance.muted,width: 1)
                 .overlay(alignment: .topLeading) { if projections.running { ProgressView().controlSize(.mini).padding(Appearance.grid) } }
                 .overlay(alignment: .bottomLeading) {
-                    if compact,!projections.status.isEmpty {
+                    if compact,projections.model != nil,!projections.status.isEmpty {
                         Text(projections.status.components(separatedBy: " · ").first ?? projections.status).font(.system(size: 10)).lineLimit(1)
                             .padding(2).background(Appearance.paper.opacity(0.9)).padding(Appearance.grid).allowsHitTesting(false)
                     }
                 }
             if !compact {
-                ScrollView { PanelNote(!allowsRotation ? "Scroll or pinch to zoom · Reset view restores the camera" : projections.status) }
+                ScrollView {
+                    if projections.model != nil || projections.running {
+                        PanelNote(!allowsRotation ? "Scroll or pinch to zoom · Reset view restores the camera" : projections.status)
+                    }
+                }
                     .frame(height: Self.noteHeight)
             }
         }.font(Appearance.body).padding(Appearance.panelPadding).frame(width: panelWidth,height: panelHeight,alignment: .leading)
@@ -53,6 +61,7 @@ struct ProjectionPanel: View {
 }
 
 struct ProjectionControls: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var projections: ProjectionSession
     let session: DocumentSession
     let panelWidth: CGFloat
@@ -72,9 +81,11 @@ struct ProjectionControls: View {
             }
             Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
                 .frame(width: Appearance.controlHeight).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.").accessibilityLabel("Reset view")
-            Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
-                .frame(width: Appearance.controlHeight).hoverHint(projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
-                .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
+                .disabled(projections.model == nil)
+            Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused || reduceMotion ? "play.fill" : "pause.fill") }
+                .frame(width: Appearance.controlHeight).hoverHint(reduceMotion ? "Automatic motion is off\nReduce Motion is enabled in macOS. Drag can still turn the preview by hand." : projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
+                .accessibilityLabel(reduceMotion ? "Automatic motion is off with Reduce Motion" : projections.rotationPaused ? "Resume rotation" : "Pause rotation")
+                .disabled(reduceMotion || projections.model == nil)
         }.frame(height: Appearance.controlHeight)
     }
 }

@@ -29,7 +29,13 @@ import SwiftUI
     var playback: ModelPlayback?
     private var submitting = false
     var allowsRotation = true {
-        didSet { toolTip = "Pinch or scroll to zoom · drag to turn · Play resumes rotation" }
+        didSet { updateToolTip() }
+    }
+    var reduceMotion = false {
+        didSet {
+            if reduceMotion != oldValue { drawn = nil; lastFrame = 0 }
+            updateToolTip()
+        }
     }
 
     init(session: DocumentSession,projections: ProjectionSession) {
@@ -39,9 +45,31 @@ import SwiftUI
         layer?.addSublayer(metalLayer)
         metalLayer.device = session.device; metalLayer.pixelFormat = .bgra8Unorm_srgb
         metalLayer.framebufferOnly = true; metalLayer.maximumDrawableCount = RenderingResources.frameSlots; metalLayer.isOpaque = true
-        toolTip = "Pinch or scroll to zoom · drag to turn · release to resume rotation"
+        updateToolTip()
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:projections:)") }
+
+    private func updateToolTip() {
+        toolTip = !allowsRotation ? "Pinch or scroll to zoom · Reset view restores the camera" : reduceMotion
+            ? "Pinch or scroll to zoom · drag to turn · automatic motion is off with Reduce Motion"
+            : "Pinch or scroll to zoom · drag to turn · Play resumes rotation"
+    }
+
+    func advanceMotion(at time: Double) -> Bool {
+        let delta = lastFrame == 0 ? 0 : time-lastFrame
+        lastFrame = time
+        let rotating = !reduceMotion && allowsRotation && !dragging && !projections.rotationPaused && projections.mode == .model
+        if rotating { orbit.advance(delta) }
+        return rotating
+    }
+
+    func motion(at time: Double) -> (time: Double,textures: Bool,entities: Bool,hurt: Float?) {
+        let enabled = !reduceMotion
+        return (enabled ? playback?.time(at: time) ?? time : 0,
+                enabled && session.viewOptions.animatedTextures,
+                enabled && (playback.map { $0.clip == .idle } ?? (!projections.rotationPaused && session.viewOptions.animatedTextures)) && projections.model?.motions.isEmpty == false,
+                enabled ? playback?.hurtProgress(at: time) : nil)
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -76,10 +104,7 @@ import SwiftUI
     }
 
     func metalDisplayLink(_ link: CAMetalDisplayLink,needsUpdate update: CAMetalDisplayLink.Update) {
-        let time = CACurrentMediaTime(),delta = lastFrame == 0 ? 0 : time-lastFrame
-        lastFrame = time
-        let rotating = allowsRotation && !dragging && !projections.rotationPaused && projections.mode == .model
-        if rotating { orbit.advance(delta) }
+        let time = CACurrentMediaTime(),rotating = advanceMotion(at: time)
         guard let renderer = session.renderer,!submitting else { return }
         let revision = projections.modelRevision,install = revision != installed
         guard revision != failedRevision else { presentationID = nil; return }
@@ -89,18 +114,17 @@ import SwiftUI
             return
         }
         let size = bounds.size
-        let motionTime = playback?.time(at: time) ?? time
-        let animatesEntity = (playback.map { $0.clip == .idle } ?? (!projections.rotationPaused && session.viewOptions.animatedTextures)) && !model.motions.isEmpty
-        let animation = playback.map { ($0.revision & 1023)*1_000_000+Int(motionTime*60) % 1_000_000 } ?? ((model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity) ? Int(time*20) : 0)
+        let motion = motion(at: time)
+        let animation = reduceMotion ? 0 : playback.map { ($0.revision & 1023)*1_000_000+Int(motion.time*60) % 1_000_000 } ?? ((model.hasAnimatedTextures && motion.textures || motion.entities) ? Int(time*20) : 0)
         if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode {
-            let animating = model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity && playback?.paused != true
-                || playback.map { $0.clip == .hurt && !$0.paused } == true
+            let animating = !reduceMotion && (model.hasAnimatedTextures && motion.textures || motion.entities && playback?.paused != true
+                || playback.map { $0.clip == .hurt && !$0.paused } == true)
             if !rotating && !animating { presentationID = nil }
             return
         }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: motionTime,hurtProgress: playback?.hurtProgress(at: time))
+        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: motion.textures,animatedEntities: motion.entities,time: motion.time,hurtProgress: motion.hurt)
         if presentationID == nil { presentationID = UUID() }
         frame.presentationID = presentationID
         frame.presentationIsPrimary = !session.showsScene
@@ -153,10 +177,18 @@ import SwiftUI
 }
 
 struct SelectionModelView: NSViewRepresentable {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let session: DocumentSession
     let projections: ProjectionSession
     var playback: ModelPlayback? = nil
     var allowsRotation = true
-    func makeNSView(context: Context) -> SelectionModelCanvas { SelectionModelCanvas(session: session,projections: projections) }
-    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { nsView.allowsRotation = allowsRotation; nsView.playback = playback }
+    func makeNSView(context: Context) -> SelectionModelCanvas {
+        let view = SelectionModelCanvas(session: session,projections: projections)
+        configure(view)
+        return view
+    }
+    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { configure(nsView) }
+    private func configure(_ view: SelectionModelCanvas) {
+        view.reduceMotion = reduceMotion; view.allowsRotation = allowsRotation; view.playback = playback
+    }
 }

@@ -10,8 +10,56 @@ import WorldModel
 import XCTest
 import Metal
 import simd
+import SwiftUI
+@testable import Shell
 
 final class EntityIdlePreviewTests: XCTestCase {
+    @MainActor func testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),entity = try entity()
+        let source = try Data(contentsOf: fixture.file),projections = editing.projections
+        projections.showEntity(entity); await projections.waitUntilIdle()
+        let model = try XCTUnwrap(projections.model),revision = projections.modelRevision
+        XCTAssertFalse(model.motions.isEmpty)
+        let host = NSHostingView(rootView: SelectionModelView(session: session,projections: projections).frame(width: 240,height: 200))
+        host.frame = CGRect(x: 0,y: 0,width: 240,height: 200); host.layoutSubtreeIfNeeded()
+        func findCanvas(in view: NSView) -> SelectionModelCanvas? {
+            if let canvas = view as? SelectionModelCanvas { return canvas }
+            return view.subviews.lazy.compactMap { findCanvas(in: $0) }.first
+        }
+        let canvas = try XCTUnwrap(findCanvas(in: host)),orbit = projections.orbit
+        XCTAssertEqual(canvas.reduceMotion,NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        canvas.reduceMotion = true
+        for index in 0..<30 {
+            let time = 100+Double(index)/30
+            XCTAssertFalse(canvas.advanceMotion(at: time))
+            let motion = canvas.motion(at: time)
+            XCTAssertEqual(motion.time,0); XCTAssertFalse(motion.textures); XCTAssertFalse(motion.entities); XCTAssertNil(motion.hurt)
+        }
+        XCTAssertEqual(projections.orbit,orbit); XCTAssertFalse(projections.rotationPaused)
+        let drag = try XCTUnwrap(CGEvent(mouseEventSource: nil,mouseType: .leftMouseDragged,mouseCursorPosition: .zero,mouseButton: .left))
+        drag.setDoubleValueField(.mouseEventDeltaX,value: 16); drag.setDoubleValueField(.mouseEventDeltaY,value: 8)
+        canvas.mouseDragged(with: try XCTUnwrap(NSEvent(cgEvent: drag)))
+        XCTAssertNotEqual(projections.orbit.azimuth,orbit.azimuth); XCTAssertNotEqual(projections.orbit.elevation,orbit.elevation)
+        let scroll = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil,units: .line,wheelCount: 1,wheel1: 4,wheel2: 0,wheel3: 0))
+        canvas.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: scroll)))
+        XCTAssertNotEqual(projections.orbit.scale,orbit.scale)
+        let playback = ModelPlayback(); playback.select(.hurt,at: 100); canvas.playback = playback
+        XCTAssertNil(canvas.motion(at: 100.2).hurt); XCTAssertEqual(playback.clip,.hurt)
+        canvas.playback = nil; canvas.reduceMotion = false
+        let manual = projections.orbit
+        XCTAssertTrue(canvas.advanceMotion(at: 200)); XCTAssertTrue(canvas.advanceMotion(at: 200.04))
+        XCTAssertNotEqual(projections.orbit,manual); XCTAssertTrue(canvas.motion(at: 201).entities)
+        canvas.reduceMotion = true
+        let stopped = projections.orbit
+        for index in 0..<30 { XCTAssertFalse(canvas.advanceMotion(at: 300+Double(index)/30)) }
+        XCTAssertEqual(projections.orbit,stopped)
+        XCTAssertEqual(projections.modelRevision,revision); XCTAssertEqual(entity.data["Custom"],.long(42))
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        await session.shutdown()
+    }
+
     private func entity(leftHanded: Bool = false) throws -> WorldEntity {
         let data = try SNBT.decode("{id:'minecraft:zombie',UUID:[I;1,2,3,4],Pos:[0.5d,0d,0.5d],HandItems:[{id:'minecraft:diamond_sword',count:1},{}],ArmorItems:[{},{},{id:'minecraft:diamond_chestplate',count:1},{}],Custom:42L,LeftHanded:\(leftHanded ? "1b" : "0b")}")
         return try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)

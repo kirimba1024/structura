@@ -99,7 +99,11 @@ import XCTest
         let session = DocumentSession(options: try LaunchOptions([]))
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let projections = try XCTUnwrap(fixture.session.editing).projections
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choose(.zero,extending: false)
+        let projections = editing.projections
+        projections.shown = true; await projections.waitUntilIdle()
+        XCTAssertNotNil(projections.model)
         projections.mode = .model; projections.rotationPaused = false
         let host = NSHostingView(rootView: ProjectionPanel(projections: projections,session: session,allowsExpansion: false).controls
             .buttonStyle(PixelButtonStyle()).font(Appearance.body).foregroundStyle(Appearance.ink).frame(width: 100,height: 40).background(Appearance.paper))
