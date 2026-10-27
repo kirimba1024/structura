@@ -1952,6 +1952,38 @@ import CoreText
         await session.maps.retire().value
     }
 
+    func testPlayerProfileHeaderKeepsItsIconAfterStoneChestAndClearInEveryTab() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let profile = try PlayerSaveScenario(nested: false); defer { profile.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.players.world = profile.world
+        let loaded = await session.players.reload(); XCTAssertTrue(loaded)
+        await session.players.choose(profile.player.id)
+        var original: Data?
+        for (name,point) in [("clear",nil),("stone",BlockPosition.zero),("chest",BlockPosition(x: 5,y: 1,z: 5))] {
+            if let point { editing.choose(point,extending: false); await editing.selectionModel.information.wait() }
+            else { editing.clear() }
+            for tab in DataEditorTab.allCases {
+                let context = DataEditorContext(target: .player,title: profile.player.name,playerID: profile.player.id,tab: tab)
+                let size = CGSize(width: 320,height: 520)
+                _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: size.width,height: size.height),
+                    size: size,name: "profile-icon-"+name+"-"+tab.rawValue,inspect: { host in
+                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                        host.cacheDisplay(in: host.bounds,to: bitmap)
+                        let scale = CGFloat(bitmap.pixelsWide)/size.width
+                        let crop = CGRect(x: 8*scale,y: 8*scale,width: 28*scale,height: 28*scale)
+                        let icon = try XCTUnwrap(bitmap.cgImage?.cropping(to: crop))
+                        let png = try XCTUnwrap(NSBitmapImageRep(cgImage: icon).representation(using: .png,properties: [:]))
+                        if let original { XCTAssertEqual(png,original,name+" / "+tab.rawValue) } else { original = png }
+                    })
+                XCTAssertEqual(context.identity(in: session).title,profile.player.name)
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: profile.file),profile.original)
+        await session.shutdown()
+    }
+
     func testPlayerInspectorKeepsInventoryOnSelectAndFieldsFitTheFullEditor() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

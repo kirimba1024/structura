@@ -252,10 +252,15 @@ struct DataWorkspace: View {
     }
 
     private var header: some View {
-        VStack(spacing: 0) {
+        let identifier: String? = switch context.target {
+        case .player: nil
+        case .entities: editing.selectedEntity?.referenceIdentifier
+        case .block: editing.selectionModel.selectionState?.name
+        }
+        return VStack(spacing: 0) {
             HStack(alignment: .top,spacing: 0) {
                 if !embedded || session.toolWorkspace != .individual {
-                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: context.target == .entities ? editing.selectedEntity?.referenceIdentifier : editing.selectionModel.selectionState?.name,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
+                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: identifier,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
                         .padding(Appearance.panelPadding)
                 }
                 if !embedded {
