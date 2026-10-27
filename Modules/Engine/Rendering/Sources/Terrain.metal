@@ -345,6 +345,43 @@ vertex SelectionVertex guideVertex(uint id [[vertex_id]],const device float4 *po
     return out;
 }
 
+struct BuildGridVertex { float4 position [[position]]; };
+struct BuildGridFragment { float4 color [[color(0)]]; float depth [[depth(any)]]; };
+
+vertex BuildGridVertex buildGridVertex(uint id [[vertex_id]]) {
+    constexpr float2 points[] = {float2(-1,-1),float2(3,-1),float2(-1,3)};
+    return {float4(points[id],0,1)};
+}
+
+float gridCoverage(float2 coordinate) {
+    float2 width = max(fwidth(coordinate),float2(0.00001));
+    float2 line = saturate(1-abs(fract(coordinate+0.5)-0.5)/width);
+    line *= 1-smoothstep(float2(0.3),float2(1),width);
+    return max(line.x,line.y);
+}
+
+fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]],constant CameraFrame &camera [[buffer(1)]],constant float4 *plane [[buffer(0)]]) {
+    float2 screen = float2(in.position.x*2/camera.viewport.x-1,1-in.position.y*2/camera.viewport.y);
+    float3 offset = camera.right.xyz*screen.x/camera.projection.x+camera.up.xyz*screen.y/camera.projection.y;
+    float3 origin = camera.right.w > 0 ? offset : float3(0);
+    float3 direction = camera.right.w > 0 ? camera.forward.xyz : camera.forward.xyz+offset;
+    if (abs(direction.y) < 0.000001) { discard_fragment(); }
+    float distance = (plane[0].y-origin.y)/direction.y;
+    if (distance <= 0.05) { discard_fragment(); }
+    float3 point = origin+direction*distance;
+    if (any(point.xz < plane[0].xz) || any(point.xz > plane[1].xz)) { discard_fragment(); }
+    float4 projected = projectPoint(point,camera);
+    float depth = projected.z/projected.w;
+    if (depth < 0 || depth > 1) { discard_fragment(); }
+    float2 coordinate = point.xz+float2(camera.up.w,camera.forward.w);
+    float4 color = float4(0.32,0.43,0.48,max(gridCoverage(coordinate)*0.4,gridCoverage(coordinate/16)*0.22));
+    float2 axes = saturate(1-abs(point.xz-plane[2].xy)/max(fwidth(point.xz),float2(0.00001)));
+    if (axes.x > 0) { color = mix(color,float4(0.3,0.65,1,0.95),axes.x); }
+    if (axes.y > 0) { color = mix(color,float4(1,0.3,0.25,0.95),axes.y); }
+    if (color.a < 0.001) { discard_fragment(); }
+    return {color,depth};
+}
+
 vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *points [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],
     constant float4 &color [[buffer(2)]],constant float4 &origin [[buffer(3)]]) {
     float3 relative = points[id].xyz+origin.xyz;

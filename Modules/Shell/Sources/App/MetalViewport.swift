@@ -337,7 +337,7 @@ private struct SceneBackdropState: Equatable {
         let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes,options = session.sceneViewOptions
-        let buildPlane = session.canOrbitScene ? session.editing?.editingBounds : nil
+        let buildPlane = session.canOrbitScene ? session.editing?.buildingBounds : nil
         let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.buildPlaneY) : nil
         var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,

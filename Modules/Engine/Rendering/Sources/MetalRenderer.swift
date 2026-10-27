@@ -170,6 +170,7 @@ package actor MetalRenderer: TerrainDestination {
     private let previewPipeline: any MTLRenderPipelineState
     private let auraBuffers: [any MTLBuffer]
     private let guidePipeline: any MTLRenderPipelineState
+    private let buildGridPipeline: any MTLRenderPipelineState
     private let modelPipeline: any MTLRenderPipelineState
     private let modelBlendPipeline: any MTLRenderPipelineState
     private let guideBuffers: [any MTLBuffer]
@@ -284,6 +285,10 @@ package actor MetalRenderer: TerrainDestination {
         brushOutlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "guideVertex")
         guidePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "buildGridVertex")
+        selectionDescriptor.fragmentFunction = library.makeFunction(name: "buildGridFragment")
+        buildGridPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.fragmentFunction = library.makeFunction(name: "selectionFragment")
         auraBuffers = try (0..<Int(RenderFrameSlots)).map { _ in
             guard let buffer = device.makeBuffer(length: 512 << 10,options: .storageModeShared) else { throw WorldError.invalid("Metal entity highlight allocation failed") }
             return buffer
@@ -986,6 +991,17 @@ package actor MetalRenderer: TerrainDestination {
         }
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         if let guides = submission.guides {
+            if let bounds = guides.buildPlane {
+                let lower = SIMD3<Float>(bounds.lower.vector-camera.position)
+                let upper = SIMD3<Float>(bounds.upper.vector+1-camera.position)
+                let plane = [SIMD4(lower.x,Float(Double(guides.planeY ?? bounds.lower.y)-camera.position.y),lower.z,0),
+                             SIMD4(upper,0),SIMD4(Float(-camera.position.x),Float(-camera.position.z),0,0)]
+                encoder.setCullMode(.none)
+                encoder.setRenderPipelineState(buildGridPipeline)
+                encoder.setDepthStencilState(depthRead)
+                plane.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!,length: $0.count,index: 0) }
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 3)
+            }
             let points = guides.vertices(camera: camera.position)
             if !points.isEmpty,points.count*MemoryLayout<SIMD4<Float>>.stride <= guideBuffers[slot].length {
                 points.withUnsafeBytes { guideBuffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }

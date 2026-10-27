@@ -1,0 +1,7 @@
+{
+  "scope": "Release offscreen, 1600x1200, one independent process per version, 5 warm-up + 20 measured frames; descriptive comparison, not live FPS",
+  "before_run": "20261027T152515.590884Z-a37462",
+  "after_run": "20261027T153734.069267Z-be86ec",
+  "before_result": "expected visibility failure; center grid absent",
+  "after_result": "25 tests passed; source unchanged"
+}

@@ -1,4 +1,5 @@
 import Analysis
+import AppKit
 import Assets
 import Document
 import Editing
@@ -10,6 +11,7 @@ import Voxel
 import WorldModel
 import WorldFiles
 import XCTest
+import simd
 @testable import Shell
 
 @MainActor final class EditorFeedbackRegressionTests: XCTestCase {
@@ -176,12 +178,65 @@ import XCTest
     func testBuildGridIsBoundedAndUnknownColumnsCannotBecomePlacementSpace() async throws {
         let bounds = BlockSelection(.zero,.init(x: 15,y: 15,z: 15))
         let grid = GuideLines(chunks: false,sections: false,height: 0...15,buildPlane: bounds).vertices(camera: .zero)
-        XCTAssertEqual(grid.count,70)
-        XCTAssertTrue(grid.contains { $0.w == 3 }); XCTAssertTrue(grid.contains { $0.w == 4 }); XCTAssertTrue(grid.contains { $0.w == 5 })
+        XCTAssertEqual(grid.count,2)
+        XCTAssertTrue(grid.allSatisfy { $0.w == 4 })
         let ray = BlockRay(origin: SIMD3(4.25,20,8.75),direction: SIMD3(0,-1,0))
         XCTAssertEqual(ray.planePoint(y: 0,inside: bounds),.init(x: 4,y: 0,z: 8))
         XCTAssertNil(BlockRay(origin: SIMD3(4,20,8),direction: SIMD3(0,1,0)).planePoint(y: 0,inside: bounds))
         do { _ = try await ray.brushPoint(placing: true,planeY: 0,inside: bounds) { _ in nil }; XCTFail("An unknown column was treated as empty") }
         catch { XCTAssertTrue(error.localizedDescription.contains("unavailable")) }
+    }
+
+    func testBuildGridCoversTheVisiblePlaneBeyondTheOldCameraPatch() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        _ = try await open(fixture)
+        let session = fixture.session
+        let texture = try SceneCapture.texture(in: session,width: 1600,height: 1200)
+        let bounds = BlockSelection(.init(x: -10000,y: 0,z: -10000),.init(x: 10000,y: 15,z: 10000))
+        let guides = GuideLines(chunks: false,sections: false,height: 0...15,buildPlane: bounds)
+        let camera = CameraSnapshot(position: SIMD3(0,60,100),forward: simd_normalize(SIMD3(200,-60,100)),aspect: 4/3,inputAt: nil)
+        let empty = try await SceneCapture.pixels(DrawableFrame(texture: texture,camera: camera),in: session)
+        let frame = DrawableFrame(texture: texture,camera: camera,guides: guides)
+        let grid = try await SceneCapture.pixels(frame,in: session)
+        var visible = 0
+        for y in 580..<620 { for x in 780..<820 {
+            let offset = (y*1600+x)*4
+            if (0..<3).contains(where: { empty[offset+$0] != grid[offset+$0] }) { visible += 1 }
+        } }
+        XCTAssertGreaterThan(visible,20,"The work plane is visible at (200, 0, 200), beyond the former 64-block patch")
+        for camera in [
+            CameraSnapshot(position: SIMD3(0,-60,100),forward: simd_normalize(SIMD3(200,60,100)),aspect: 4/3,inputAt: nil),
+            CameraSnapshot(position: SIMD3(0,60,-100),forward: simd_normalize(SIMD3(-200,-60,-100)),aspect: 4/3,inputAt: nil),
+            CameraSnapshot(position: SIMD3(200,60,300),forward: simd_normalize(SIMD3(0,-60,-100)),aspect: 4/3,inputAt: nil,orthographicSpan: 400)
+        ] {
+            let empty = try await SceneCapture.pixels(DrawableFrame(texture: texture,camera: camera),in: session)
+            let grid = try await SceneCapture.pixels(DrawableFrame(texture: texture,camera: camera,guides: guides),in: session)
+            var changed = 0
+            for y in 580..<620 { for x in 780..<820 {
+                let offset = (y*1600+x)*4
+                if (0..<3).contains(where: { empty[offset+$0] != grid[offset+$0] }) { changed += 1 }
+            } }
+            XCTAssertGreaterThan(changed,20)
+        }
+        if let output = ProcessInfo.processInfo.environment["STRUCTURA_GRID_MEASUREMENTS"] {
+            let renderer = try XCTUnwrap(session.renderer)
+            var gpu: [Double] = [],wall: [Double] = []
+            for index in 0..<25 {
+                let started = ProcessInfo.processInfo.systemUptime
+                let result: (Double,String?) = await withCheckedContinuation { done in
+                    Task { await renderer.draw(frame) { time,error in done.resume(returning: (time,error)) } }
+                }
+                XCTAssertNil(result.1)
+                if index >= 5 { gpu.append(result.0); wall.append((ProcessInfo.processInfo.systemUptime-started)*1000) }
+            }
+            let report: [String:Any] = ["pixels":[1600,1200],"visible_center_pixels":visible,"gpu_ms":gpu,"wall_ms":wall]
+            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: URL(fileURLWithPath: output))
+            var rgba = grid
+            for offset in stride(from: 0,to: rgba.count,by: 4) { rgba.swapAt(offset,offset+2) }
+            let image = try XCTUnwrap(PixelImage.rgba(Data(rgba),width: 1600,height: 1200))
+            try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png,properties: [:]))
+                .write(to: URL(fileURLWithPath: output+".png"))
+        }
+        await session.shutdown()
     }
 }
