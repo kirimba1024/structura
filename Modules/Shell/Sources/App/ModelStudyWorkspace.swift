@@ -47,7 +47,7 @@ struct ModelStudyWorkspace: View {
                             IconActionButton("arrow.left",title: "Back to inspector",detail: "Keep pending input with this object and return to its inspector.") { session.closeDataEditor() }
                             Spacer(minLength: 0)
                         }.padding(8)
-                        DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
+                        DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
                     } else {
                         WorkspaceInspector(session: session,editing: editing,height: max(1,geometry.size.height-WorkspaceDocumentContext.height),showsDocumentContext: false,externalModel: true)
                     }

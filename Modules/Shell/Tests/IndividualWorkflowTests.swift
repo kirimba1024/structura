@@ -422,7 +422,7 @@ import XCTest
         XCTAssertFalse(session.players.hasUnsavedChanges,session.players.status)
         XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,scenario.updated)
         let context = try XCTUnwrap(individual.context)
-        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         let original = session.players.text
         await session.players.choose(nil)
         XCTAssertEqual(data.text.wrappedValue,original)

@@ -140,20 +140,16 @@ struct DataWorkspace: View {
     @Bindable var editing: EditingSession
     @ObservedObject var players: PlayerSession
     let context: DataEditorContext
-    var embedded = false
     @State private var localTab: DataEditorTab
     private var sharedTab: Binding<DataEditorTab>?
     private var tab: Binding<DataEditorTab> { sharedTab ?? $localTab }
     @State private var sections = NBTSectionSession()
     private struct PreviewRequest: Equatable { let revision: UInt64; let ready: Bool }
     @State private var inventoryKey = InventoryTab.inventory
-    @State private var expanded = false
-    @State private var headerHeight: CGFloat = 88
     @State private var refreshedRevision: UInt64
     private enum InventoryTab: String,CaseIterable { case inventory = "Inventory",ender = "EnderItems" }
-    init(session: DocumentSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false,tab: Binding<DataEditorTab>? = nil) {
+    init(session: DocumentSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,tab: Binding<DataEditorTab>? = nil) {
         self.session = session; self.editing = editing; self.players = players; self.context = context
-        self.embedded = embedded
         _localTab = State(initialValue: context.focusPath == nil ? context.tab : .fields)
         sharedTab = tab
         _inventoryKey = State(initialValue: context.inventoryKey == "EnderItems" ? .ender : .inventory)
@@ -161,26 +157,7 @@ struct DataWorkspace: View {
     }
 
     var body: some View {
-        Group {
-            if embedded {
-                panel(maximumHeight: nil)
-            } else {
-                GeometryReader { geometry in
-                    let large = expanded && (tab.wrappedValue == .fields || tab.wrappedValue == .nbt)
-                    let width = min(max(1, geometry.size.width - 24), large ? geometry.size.width : tab.wrappedValue == .properties ? 512 : 640)
-                    let availableHeight = max(1, geometry.size.height - 24 - headerHeight - 82)
-                    let maximumHeight = !large && (tab.wrappedValue == .fields || tab.wrappedValue == .nbt) ? min(360, availableHeight) : availableHeight
-                    panel(maximumHeight: maximumHeight)
-                        .frame(width: width)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .border(Appearance.muted, width: 1)
-                        .compositingGroup()
-                        .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .padding(12)
-                }
-            }
-        }.task(id: PreviewRequest(revision: editing.objectModel.drafts.revision,ready: !busy)) {
+        panel.task(id: PreviewRequest(revision: editing.objectModel.drafts.revision,ready: !busy)) {
             let requested = text.wrappedValue
             if context.target == .player {
                 await sections.refresh(requested,entities: false,worker: players.worker)
@@ -201,23 +178,18 @@ struct DataWorkspace: View {
         .onChange(of: editing.fileBusy) { _, _ in refreshAcceptedValues() }
     }
 
-    private func panel(maximumHeight: CGFloat?) -> some View {
+    private var panel: some View {
         VStack(spacing: 0) {
-            header.background {
-                GeometryReader { geometry in
-                    Color.clear.onChange(of: geometry.size.height, initial: true) { _, height in headerHeight = height }
-                }
-            }
+            header
             Rectangle().fill(Appearance.muted).frame(height: 1)
             Group {
                 switch tab.wrappedValue {
                 case .properties:
-                    ContentSizedScrollView(maximumHeight: maximumHeight) {
+                    ContentSizedScrollView {
                         VStack(spacing: 8) {
                             if context.target == .player, let id = context.playerID {
                                 PlayerSupportPanel(session: session, players: players, id: id).id(id)
                             }
-                            if context.target == .block, !embedded,editing.selection?.volume == 1 { IndividualLiveBlockPanel(editing: editing) }
                             if let input = propertyInput {
                                 NBTPropertiesPanel(
                                     text: text, input: input, entities: context.target == .entities, player: context.target == .player,
@@ -234,20 +206,19 @@ struct DataWorkspace: View {
                         text: text, expanded: true, fillsSpace: true, showsHeader: false, focusPath: context.focusPath, player: context.target == .player,
                         paths: nil, worker: context.target == .player ? players.worker : editing.files
                     )
-                    .frame(height: maximumHeight)
                 case .inventory:
-                    ContentSizedScrollView(maximumHeight: maximumHeight) {
+                    ContentSizedScrollView {
                         inventoryContent
                     }
                 case .nbt:
-                    TextEditor(text: text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance()).frame(height: maximumHeight)
+                    TextEditor(text: text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance())
                 }
-            }.padding(8).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil, alignment: .topLeading)
+            }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(reason: busy ? "Wait for the current edit or file operation to finish" : nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             actions.padding(8).frame(height: 44)
             feedbackView.padding(.horizontal,8).frame(height: 20,alignment: .topLeading)
-        }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil)
+        }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var header: some View {
@@ -257,23 +228,9 @@ struct DataWorkspace: View {
         case .block: editing.selectionModel.selectionState?.name
         }
         return VStack(spacing: 0) {
-            HStack(alignment: .top,spacing: 0) {
-                if !embedded || session.toolWorkspace != .individual {
-                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: identifier,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
-                        .padding(Appearance.panelPadding)
-                }
-                if !embedded {
-                    VStack(spacing: 4) {
-                        Button { session.closeDataEditor() } label: { Image(systemName: "xmark") }
-                            .frame(width: 28).hoverHint("Back to scene · Esc\nClose this editor and keep its pending input. Apply changes accepts the fields; Save writes the document.").accessibilityLabel("Back to scene")
-                        if tab.wrappedValue == .fields || tab.wrappedValue == .nbt {
-                            Button { expanded.toggle() } label: {
-                                Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                            }.frame(width: 28).hoverHint(expanded ? "Compact editor\nReturn the fields to a smaller panel. Your input is kept." : "Expand editor\nUse more space for long fields and Raw NBT. Your input is kept.")
-                                .accessibilityLabel(expanded ? "Compact editor" : "Expand editor")
-                        }
-                    }.padding(8)
-                }
+            if session.toolWorkspace != .individual {
+                ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: identifier,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
+                    .padding(Appearance.panelPadding)
             }
             NBTDataNavigation(tab: tab, details: context.target == .entities ? coordinateNote : "")
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -320,7 +277,7 @@ struct DataWorkspace: View {
             if context.target == .player {
                 IconActionButton("square.and.arrow.down",hint: EditorCommand.save.hint(in: session),
                                  disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.save.disabledReason(in: session),action: savePlayer).frame(width: Appearance.controlHeight)
-                if embedded, session.individual.context?.id == context.id {
+                if session.individual.context?.id == context.id {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
             } else {
@@ -415,7 +372,7 @@ struct DataWorkspace: View {
         EditorCommand.save.perform(in: session)
         Task {
             await session.waitForDataAcceptance()
-            guard embedded,session.editing === editing,session.individual.context?.id == context.id else { return }
+            guard session.editing === editing,session.individual.context?.id == context.id else { return }
             session.individual.refreshPlayer(in: session)
         }
     }

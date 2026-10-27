@@ -14,7 +14,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class InventoryItemWorkflowTests: XCTestCase {
-    private enum Surface: CaseIterable { case standalone,embedded,expanded,individual }
+    private enum Surface: CaseIterable { case workspace,expanded,individual }
     func testItemCopyWithoutTheOwnerSelectionExplainsHowToRetry() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -76,7 +76,7 @@ import XCTest
         let root = try NBTPath(components: [.key("Items")]).replacing(in: SNBT.decode(inspected),with: .list(type: 10,[stack]))
         editing.objectModel.objectNBT = try SNBT.encode(root)
         let inputSource = editing.objectModel.objectNBT
-        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: surface != .standalone)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         let slot = InventorySlotSession(worker: editing.files)
         slot.choose(0,entries: [0:stack])
         slot.countText = "7"
@@ -131,7 +131,7 @@ import XCTest
         }
         let context = try XCTUnwrap(session.activeDataContext)
         if surface == .expanded { XCTAssertTrue(session.modelStudyShown) }
-        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: surface != .standalone)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         let text = session.players.text,stack = try XCTUnwrap(SNBT.decode(text)["EnderItems"]?.items.first)
         let slot = InventorySlotSession(worker: session.players.worker)
         slot.choose(4,entries: [4:stack])
@@ -159,7 +159,7 @@ import XCTest
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory); await editing.waitForAction()
         let context = try XCTUnwrap(session.activeDataContext)
-        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         let stack: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:stone"),"count":.int(2)])
         editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("Items")]).replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .list(type: 10,[stack])))
         let source = editing.objectModel.objectNBT,original = try Data(contentsOf: fixture.file)

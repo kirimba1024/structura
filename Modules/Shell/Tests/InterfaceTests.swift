@@ -634,7 +634,7 @@ import CoreText
         editing.proposeNBT(); await editing.waitForAction()
         let refusal = try XCTUnwrap(editing.statusModel.actionError)
         let size = CGSize(width: 320,height: 480)
-        _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: size,name: "data-current-nbt-refusal-after-save",inspect: { host in
+        _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context),size: size,name: "data-current-nbt-refusal-after-save",inspect: { host in
             let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == refusal })
             XCTAssertGreaterThan(reason.visibleRect.height,10)
         })
@@ -879,7 +879,7 @@ import CoreText
         XCTAssertTrue(chosen)
         session.openPlayerDataEditor()
         let context = try XCTUnwrap(session.dataEditor)
-        _ = try await loadedLayout(DataWorkspace(session: session, editing: editing, players: session.players, context: context, embedded: true).frame(width: size.width, height: size.height), size: size, name: "player-support-workspace")
+        _ = try await loadedLayout(DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height), size: size, name: "player-support-workspace")
         _ = try await loadedLayout(PlayerSupportPanel(session: session, players: session.players, id: scenario.player.id).controls.padding(8).frame(width: size.width, height: size.height, alignment: .topLeading).background(Appearance.paper), size: size, name: "player-move-fixed-form")
         await session.shutdown()
     }
@@ -1067,7 +1067,7 @@ import CoreText
         let context = try XCTUnwrap(session.dataEditor)
         var changes = 0
         let result = try await loadedLayout(
-            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true)
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context)
                 .frame(width: size.width,height: size.height).onChange(of: editing.busy) { _, _ in changes += 1 },
             size: size,name: "unavailable-data-stable",afterLayout: {
                 editing.inspectBlock(reload: false); await editing.waitForAction()
@@ -1090,7 +1090,7 @@ import CoreText
         let context = try XCTUnwrap(session.dataEditor)
         for tab in DataEditorTab.allCases {
             var value = context; value.tab = tab
-            let result = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: value,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-"+tab.rawValue,inspect: { host in
+            let result = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: value).frame(width: size.width,height: size.height),size: size,name: "narrow-data-"+tab.rawValue,inspect: { host in
                 let title = value.identity(in: session).title
                 let identity = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix(title+" · ") == true })
                 let rect = identity.convert(identity.bounds,to: host)
@@ -1104,7 +1104,7 @@ import CoreText
         editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("CustomChest")]).replacing(in: original,with: .long(100)))
         editing.proposeNBT(); await editing.waitForAction()
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
-        let preview = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-preview")
+        let preview = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),size: size,name: "narrow-data-preview")
         XCTAssertEqual(preview,size)
         editing.cancel(); await editing.settleCurrentAction()
         session.closeDataEditor(); session.openIndividual(useSelection: false)
@@ -1171,7 +1171,7 @@ import CoreText
         await session.shutdown()
     }
 
-    func testInventoryChoicesShowEmptyAndPendingItemsInWideAndNarrowLayouts() async throws {
+    func testInventoryChoicesKeepEmptyAndPendingItemsInWorkspaceAndModelStudy() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -1181,47 +1181,31 @@ import CoreText
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory)
         await editing.waitForAction()
-        let context = try XCTUnwrap(session.dataEditor), draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
         let size = CGSize(width: 1040, height: 480)
-        var smallBounds = CGRect.zero, largeBounds = CGRect.zero
         let empty = try await loadedLayout(
-            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height)
-                .background(Color(red: 0.12, green: 0.18, blue: 0.22)),
-            size: size, name: "inventory-choose-empty-item", inspect: { smallBounds = try self.paperBounds(in: $0) })
+            WorkspaceView(session: session).frame(width: size.width, height: size.height),
+            size: size, name: "inventory-choose-empty-item")
         XCTAssertEqual(empty, size)
-        XCTAssertGreaterThan(smallBounds.width, 500)
-        XCTAssertLessThanOrEqual(smallBounds.width, 640)
-        XCTAssertLessThanOrEqual(smallBounds.height, size.height - 24)
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        session.openModelStudy(); session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        XCTAssertTrue(session.modelStudyShown)
+        let context = try XCTUnwrap(session.dataEditor)
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
         input.item = "minecraft:stone"
         input.count = 64
         let pending = try await loadedLayout(
-            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height)
-                .background(Color(red: 0.12, green: 0.18, blue: 0.22)),
+            ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections).frame(width: size.width, height: size.height),
             size: size, name: "inventory-chosen-item-before-save")
         XCTAssertEqual(pending, size)
         XCTAssertNotNil(editing.preview)
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
-        let largeSize = CGSize(width: 1440, height: 720)
-        let large = try await loadedLayout(
-            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(
-                width: largeSize.width, height: largeSize.height
-            ).background(Color(red: 0.12, green: 0.18, blue: 0.22)),
-            size: largeSize, name: "inventory-compact-large-workspace", inspect: { largeBounds = try self.paperBounds(in: $0) })
-        XCTAssertEqual(large, largeSize)
-        XCTAssertEqual(smallBounds.width, largeBounds.width, accuracy: 1)
-        XCTAssertLessThanOrEqual(largeBounds.height,500)
-        XCTAssertLessThanOrEqual(largeBounds.height,largeSize.height-24)
         XCTAssertEqual(input.item, "minecraft:stone")
         XCTAssertEqual(input.count, 64)
-        let narrowSize = CGSize(width: 304, height: 440)
+        let narrowSize = CGSize(width: 320, height: 480)
         let narrow = try await loadedLayout(
-            ScrollView {
-                InventoryGridPanel(
-                    text: .constant(draft.text), dataVersion: 3955, materials: materials, acceptance: "Save changes to finish.", input: draft.inventory)
-            }.frame(
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(
                 width: narrowSize.width, height: narrowSize.height
             ).background(Appearance.paper), size: narrowSize, name: "inventory-choose-item-narrow")
         XCTAssertEqual(narrow, narrowSize)
@@ -1255,25 +1239,15 @@ import CoreText
         root = .compound(["Entities":.list(type: 10,[.compound(fields)])])
         editing.objectModel.entitiesNBT = try SNBT.encode(root)
         let context = try XCTUnwrap(session.dataEditor),size = CGSize(width: 1040,height: 480)
-        var smallBounds = CGRect.zero, largeBounds = CGRect.zero
         let actual = try await loadedLayout(
-            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height)
-                .background(Color(red: 0.12, green: 0.18, blue: 0.22)), size: size, name: "friendly-object-properties",
-            inspect: { smallBounds = try self.paperBounds(in: $0) })
+            WorkspaceView(session: session).frame(width: size.width, height: size.height),size: size,name: "friendly-object-properties")
         XCTAssertEqual(actual,size)
-        let largeSize = CGSize(width: 1440, height: 720)
+        let largeSize = CGSize(width: 320, height: 650)
         let large = try await loadedLayout(
             DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(
                 width: largeSize.width, height: largeSize.height
-            ).background(Color(red: 0.12, green: 0.18, blue: 0.22)), size: largeSize, name: "friendly-object-properties-large",
-            inspect: { largeBounds = try self.paperBounds(in: $0) })
+            ), size: largeSize, name: "friendly-object-properties-tall-panel")
         XCTAssertEqual(large, largeSize)
-        XCTAssertGreaterThan(smallBounds.width, 400)
-        XCTAssertLessThanOrEqual(smallBounds.width, 512)
-        XCTAssertLessThanOrEqual(smallBounds.height, size.height - 24)
-        XCTAssertEqual(smallBounds.size.width, largeBounds.size.width, accuracy: 1)
-        XCTAssertGreaterThanOrEqual(largeBounds.height,smallBounds.height-1)
-        XCTAssertLessThanOrEqual(largeBounds.height,largeSize.height-24)
         editing.objectModel.drafts.discard()
         session.closeDataEditor()
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
@@ -1908,16 +1882,16 @@ import CoreText
         var context = try XCTUnwrap(individual.context)
         context.tab = .inventory
         let panelSize = CGSize(width: 476,height: 386)
-        let equipmentSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-equipment-minimum")
+        let equipmentSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-equipment-minimum")
         XCTAssertEqual(equipmentSize,panelSize)
         let expandedSize = CGSize(width: 476,height: 600)
-        let expandedEquipment = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: expandedSize.width,height: expandedSize.height),size: expandedSize,name: "individual-player-equipment-expanded")
+        let expandedEquipment = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: expandedSize.width,height: expandedSize.height),size: expandedSize,name: "individual-player-equipment-expanded")
         XCTAssertEqual(expandedEquipment,expandedSize)
         guard case .compound(var modern) = try SNBT.decode(session.players.text) else { return XCTFail("Player compound") }
         modern["Inventory"] = .list(type: 10,(modern["Inventory"]?.items ?? []).filter { PlayerEquipmentSlot(rawValue: $0["Slot"]?.integer ?? 0) == nil })
         modern["equipment"] = .compound(["head":.compound(["id":.string("minecraft:diamond_helmet")]),"offhand":.compound(["id":.string("minecraft:shield")])])
         session.players.text = try SNBT.encode(.compound(modern))
-        let modernSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-modern-equipment-minimum")
+        let modernSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-modern-equipment-minimum")
         XCTAssertEqual(modernSize,panelSize)
         await session.shutdown()
     }
@@ -1954,7 +1928,7 @@ import CoreText
         let rotationSize = try await loadedLayout(BlockRotationPanel(editing: editing).frame(width: Appearance.panelWidth-16),size: CGSize(width: Appearance.panelWidth-16,height: 190),name: "rotation-axis-buttons-minimum")
         XCTAssertEqual(rotationSize.width,Appearance.panelWidth-16)
         let inventorySize = CGSize(width: 476,height: 386)
-        let inventory = DataWorkspace(session: session,editing: editing,players: session.players,context: DataEditorContext(target: .block,title: "Chest",tab: .inventory),embedded: true)
+        let inventory = DataWorkspace(session: session,editing: editing,players: session.players,context: DataEditorContext(target: .block,title: "Chest",tab: .inventory))
         let inventoryResult = try await loadedLayout(inventory.frame(width: inventorySize.width,height: inventorySize.height),size: inventorySize,name: "individual-inventory-minimum")
         XCTAssertEqual(inventoryResult,inventorySize)
         await session.shutdown()
@@ -2025,7 +1999,7 @@ import CoreText
             for tab in DataEditorTab.allCases {
                 let context = DataEditorContext(target: .player,title: profile.player.name,playerID: profile.player.id,tab: tab)
                 let size = CGSize(width: 320,height: 520)
-                _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: size.width,height: size.height),
+                _ = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),
                     size: size,name: "profile-icon-"+name+"-"+tab.rawValue,inspect: { host in
                         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                         host.cacheDisplay(in: host.bounds,to: bitmap)
@@ -2094,9 +2068,9 @@ import CoreText
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[fixture.value.entities![0]])).first)
         editing.select(entity); editing.inspectEntities(reload: false)
         await editing.settleCurrentAction()
-        let fields = DataEditorContext(target: .entities,title: "Cow",focusPath: [.key("Entities"),.index(0),.key("Pos"),.index(0)])
+        session.openDataEditor(entities: true,focusPath: [.key("Entities"),.index(0),.key("Pos"),.index(0)])
         let fieldSize = try await loadedLayout(
-            DataWorkspace(session: session, editing: editing, players: session.players, context: fields).frame(width: 1040, height: 480),
+            WorkspaceView(session: session).frame(width: 1040, height: 480),
             size: CGSize(width: 1040, height: 480), name: "entity-data-fields-document-position",
             afterLayout: {
             let root = try SNBT.decode(editing.objectModel.entitiesNBT)
@@ -2118,8 +2092,8 @@ import CoreText
         guard case .compound(var owner) = nodes[0] else { return XCTFail("Inventory owner") }
         owner["Inventory"] = .list(type: 10,[item]); nodes[0] = .compound(owner)
         editing.objectModel.entitiesNBT = try SNBT.encode(.compound(["Entities":.list(type: 10,nodes)]))
-        var inventory = fields; inventory.tab = .inventory
-        let inventorySize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: inventory).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "entity-data-inventory-owner")
+        session.openDataEditor(entities: true,tab: .inventory)
+        let inventorySize = try await loadedLayout(WorkspaceView(session: session).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "entity-data-inventory-owner")
         XCTAssertEqual(inventorySize,CGSize(width: 1040,height: 480))
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         session.players.world = scenario.world
@@ -2127,35 +2101,6 @@ import CoreText
         let playerSize = try await loadedLayout(PlayersPanel(session: session,players: session.players),size: CGSize(width: 600,height: 540),name: "players-drafts-reload")
         XCTAssertEqual(playerSize.width,600)
         await session.shutdown()
-    }
-
-    private func paperBounds(in host: NSView) throws -> CGRect {
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        let image = try XCTUnwrap(bitmap.cgImage), width = image.width, height = image.height
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        try pixels.withUnsafeMutableBytes { storage in
-            let context = try XCTUnwrap(
-                CGContext(
-                    data: storage.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-                    space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                    bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        }
-        var left = width, right = -1, bottom = height, top = -1
-        for y in 0..<height {
-            for x in 0..<width {
-                let offset = (y * width + x) * 4
-                if pixels[offset] > 220, pixels[offset + 1] > 215, pixels[offset + 2] > 195 {
-                    left = min(left, x); right = max(right, x); bottom = min(bottom, y); top = max(top, y)
-                }
-            }
-        }
-        guard right >= left, top >= bottom else { XCTFail("The editor did not render"); return .zero }
-        let scale = CGSize(width: host.bounds.width / CGFloat(width), height: host.bounds.height / CGFloat(height))
-        return CGRect(
-            x: CGFloat(left) * scale.width, y: CGFloat(bottom) * scale.height,
-            width: CGFloat(right - left + 1) * scale.width, height: CGFloat(top - bottom + 1) * scale.height)
     }
 
     private func loadedLayout<V: View>(

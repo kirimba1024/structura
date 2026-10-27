@@ -29,7 +29,7 @@ import XCTest
             let reason = session.players.status
             XCTAssertTrue(reason.contains("SNBT"),reason)
             XCTAssertTrue(session.issues.issues.contains { $0.text.contains(profile.player.id) && $0.text.contains(reason) })
-            let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: size,name: "sections-player-refusal-\(nested)")
+            let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context),size: size,name: "sections-player-refusal-\(nested)")
             let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
             XCTAssertGreaterThan(feedback.visibleRect.height,10)
             XCTAssertEqual(session.players.text,invalid); XCTAssertTrue(session.players.hasUnsavedChanges)
@@ -86,7 +86,7 @@ import XCTest
                 XCTAssertNil(session.dataAcceptanceID)
                 XCTAssertNil(session.requestPlayerSaveData())
                 let list = try await layout(PlayersPanel(session: session,players: players),size: CGSize(width: 600,height: 400),name: "player-clean-list-\(nested)-\(phase)")
-                let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context,embedded: true),size: CGSize(width: 320,height: 480),name: "player-clean-form-\(nested)-\(phase)")
+                let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context),size: CGSize(width: 320,height: 480),name: "player-clean-form-\(nested)-\(phase)")
                 for host in [list,form] {
                     let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
                     XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All changes are saved") == true)
@@ -99,7 +99,7 @@ import XCTest
             properties.edit("9.25",property: health)
             XCTAssertTrue(EditorCommand.save.enabled(in: session)); XCTAssertTrue(validator.validateMenuItem(save))
             let list = try await layout(PlayersPanel(session: session,players: players),size: CGSize(width: 600,height: 400),name: "player-pending-list-\(nested)")
-            let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context,embedded: true),size: CGSize(width: 320,height: 480),name: "player-pending-form-\(nested)")
+            let form = try await layout(DataWorkspace(session: session,editing: editing,players: players,context: context),size: CGSize(width: 320,height: 480),name: "player-pending-form-\(nested)")
             for host in [list,form] {
                 let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
                 XCTAssertFalse(hint.accessibilityHelp()?.contains("Unavailable:") == true)
@@ -127,7 +127,7 @@ import XCTest
         for phase in 0..<3 {
             if phase == 1 { editing.proposeNBT(); await editing.waitForDataChange(); XCTAssertNotNil(editing.preview) }
             if phase == 2 { EditorCommand.cancel.perform(in: session); await session.waitForDataAcceptance(); XCTAssertNil(editing.preview) }
-            let host = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "data-actions-fixed-\(phase)")
+            let host = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context),size: CGSize(width: 320,height: 400),name: "data-actions-fixed-\(phase)")
             var frames: [String:CGRect] = [:]
             for hint in hints(in: host) {
                 let help = hint.accessibilityHelp() ?? "",title = String(help.split(separator: "\n").first ?? "")
@@ -214,7 +214,7 @@ import XCTest
         XCTAssertEqual(input.countText,"bad"); XCTAssertEqual(try Data(contentsOf: fixture.file),original)
         input.countText = "6"
         let context = try XCTUnwrap(session.dataEditor)
-        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-inventory-preview")
+        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context),size: CGSize(width: 320,height: 400),name: "shared-inventory-preview")
         try assertAction("Apply",in: form)
         editing.proposeNBT()
         await editing.waitForDataChange()
@@ -293,7 +293,7 @@ import XCTest
         session.previewDataRemoval(old); await editing.waitForDataChange()
         XCTAssertNil(editing.preview)
         let context = try XCTUnwrap(session.dataEditor)
-        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true),size: CGSize(width: 320,height: 400),name: "shared-data-remove-preview")
+        let form = try await layout(DataWorkspace(session: session,editing: editing,players: session.players,context: context),size: CGSize(width: 320,height: 400),name: "shared-data-remove-preview")
         XCTAssertFalse(hints(in: form).contains { $0.accessibilityHelp()?.hasPrefix("Preview removing") == true })
         session.previewDataRemoval(context); await editing.waitForDataChange()
         XCTAssertNotNil(editing.preview); XCTAssertEqual(try Data(contentsOf: fixture.file),original)

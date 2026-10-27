@@ -85,7 +85,7 @@ struct IndividualWorkspace: View {
 
     @ViewBuilder private var individualEditor: some View {
         if let context = individual.context,individual.isLive(in: session) {
-            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id)
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context,tab: $individual.editorTab).id(context.id)
                 .disabled(reason: individual.busy ? "Wait for this object's operation to finish" : nil)
         } else if let draft = individual.draft {
             IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)

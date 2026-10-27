@@ -74,7 +74,7 @@ struct WorkspaceOverlays: View {
                     IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Close the data editor. Pending input stays with its object; accepted edits stay in the document.") { session.closeDataEditor() }.frame(width: 28)
                     Spacer(minLength: 0)
                 }.padding(.horizontal,8).frame(height: 36)
-                DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
+                DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
             }
         } else if let section = session.toolWorkspace {
             ToolWorkspace(session: session,editing: editing,section: section,maximumHeight: max(1,height-45))
