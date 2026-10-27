@@ -66,7 +66,7 @@ struct WorkspaceInspector: View {
                             placementError
                         }
                         if editing.preview?.isPlacement == true || editing.isStamping {
-                            ActionBar(editing: editing).placement
+                            PlacementSettings(editing: editing)
                         } else if session.selectedPointerTool == .erase {
                             PointerTools(editing: editing,session: session)
                         } else if session.scenePlayer.selected != nil {
@@ -185,7 +185,7 @@ struct WorkspaceInspector: View {
                             .accessibilityLabel("Placement settings")
                             .hintPopover(isPresented: $brushSettingsShown) {
                                 ScrollView {
-                                    if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
+                                    if editing.preview?.isPlacement == true || editing.isStamping { PlacementSettings(editing: editing).padding(8) }
                                     else { PointerTools(editing: editing,session: session).padding(8) }
                                 }.frame(width: 320,height: 400).background(Appearance.paper)
                             }

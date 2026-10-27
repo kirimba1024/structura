@@ -8,7 +8,6 @@ package enum Appearance {
     package static let minimumWorkspaceWidth: CGFloat = panelWidth*2+400
     package static let controlHeight: CGFloat = 28
     package static let mapWidth = panelWidth
-    package static let actionHeight: CGFloat = 60
     package static let dockHeight: CGFloat = 34
     package static let statusHeight: CGFloat = 32
     package static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)

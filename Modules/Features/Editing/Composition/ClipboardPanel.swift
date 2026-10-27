@@ -32,7 +32,7 @@ struct ClipboardPanel: View {
                         IconActionButton("arrow.up.circle",title:"Upgrade to Java \(MinecraftTarget.name)",detail:"Translate the clipboard to this Java version.",disabledReason: restriction ?? (editing.fileBusy ? "Wait for the current file operation." : nil)) { editing.upgradeClipboard() }
                     }
                     }
-                    ActionBar(editing: editing).placementTransforms
+                    PlacementSettings(editing: editing).transforms
                     Text(editing.pasteOptions.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                     HStack(spacing: 4) {
                         IconActionButton("doc.on.clipboard",title:"Paste with options",detail:"Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options.") { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)

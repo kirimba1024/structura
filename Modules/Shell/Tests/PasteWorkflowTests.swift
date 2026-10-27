@@ -115,7 +115,7 @@ import XCTest
         XCTAssertTrue(plan.predicate.matches(.air,at: .zero,object: nil))
         XCTAssertEqual(editing.pasteOptions,PasteOptions())
         XCTAssertEqual(editing.materialModel.filterExpression,"diamond_block")
-        try await snapshot(ActionBar(editing: editing).placement.padding(8),name: "paste-defaults")
+        try await snapshot(PlacementSettings(editing: editing).padding(8),name: "paste-defaults")
         editing.apply(); await editing.waitForAction()
         let pasted = try await fixture.read(at: fixture.destination)
         XCTAssertEqual(pasted.state(.zero)?.name,"minecraft:stone")
@@ -148,7 +148,7 @@ import XCTest
         XCTAssertTrue(editing.pasteOptions.summary.contains("Filter: gold_block"))
         let before = await editing.document.history()
         XCTAssertTrue(before.entries.isEmpty)
-        try await snapshot(ActionBar(editing: editing).placement.padding(8),name: "paste-explicit-options")
+        try await snapshot(PlacementSettings(editing: editing).padding(8),name: "paste-explicit-options")
         try await snapshot(PasteOptionsEditor(editing: editing) {},name: "paste-options-editor")
         editing.apply(); await editing.waitForAction()
         for offset in [0,4,8] {

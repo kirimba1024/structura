@@ -14,7 +14,7 @@ struct WorkspaceToolbar: View {
         VStack(alignment: .leading,spacing: 4) {
             ToolbarFlow {
                 sceneControls
-                ActionBar(editing: editing,session: session,compact: true)
+                ActionBar(session: session)
                 HStack(spacing: 4) {
                     IconActionButton("cube.transparent",title: "Selection and document status",detail: statusText+"\n"+inputHint) { selectionShown.toggle() }
                         .hintPopover(isPresented: $selectionShown,arrowEdge: .bottom) {

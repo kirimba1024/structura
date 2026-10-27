@@ -1,139 +1,26 @@
 import DataEditing
-import Editing
 import PixelUI
-import Meshing
-import MapsCore
-import Minecraft
-import WorldModel
 import SwiftUI
 
 struct ActionBar: View {
-    static let compactWidth = Appearance.controlHeight*3+Appearance.grid*2
-    @Bindable var editing: EditingSession
-    @Bindable var placing: PlacementSession
-    var session: DocumentSession?
-    var compact = false
-
-    init(editing: EditingSession,session: DocumentSession? = nil,compact: Bool = false) { self.editing = editing; placing = editing.placement; self.session = session; self.compact = compact }
+    static let width = Appearance.controlHeight*3+Appearance.grid*2
+    @Bindable var session: DocumentSession
 
     var body: some View {
-        if let session { PlayerActionBar(players: session.players) { controls } }
-        else { controls }
-    }
-
-    private var controls: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
-                let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                let dataForm = session?.activeDataContext != nil
-                commandButton(dataForm ? .undo : primary)
+        PlayerActionBar(players: session.players) {
+            HStack(spacing: Appearance.grid) {
+                commandButton(session.activeDataContext == nil ? EditorCommand.primary(in: session) : .undo)
                 commandButton(.redo)
                 commandButton(.save)
-                if !compact { Spacer(minLength: 0) }
-            }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
-            if !compact { HStack(alignment: .top,spacing: 4) {
-                Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
-                .fixedSize(horizontal: false,vertical: true)
-                .frame(maxWidth: .infinity,alignment: .topLeading).hoverHint(status)
-                if let session,editing.objectModel.drafts.isDirty || session.players.hasUnsavedChanges {
-                    IconActionButton("doc.text.magnifyingglass",title:"Review \(editing.objectModel.drafts.dirtyCount+session.players.dirtyCount)",detail:"Review pending object and player input before saving. Each draft stays with its original owner.") { session.reviewNBTDrafts() }.disabled(!session.canReviewChanges)
-                }
-            }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading) }
-        }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? Self.compactWidth : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
+            }.buttonStyle(PixelButtonStyle(expands: true)).font(Appearance.note)
+                .frame(width: Self.width,height: Appearance.controlHeight)
+        }
     }
 
     private func commandButton(_ command: EditorCommand) -> some View {
-        let reason: String?
-        if let session { reason = command.disabledReason(in: session) }
-        else { reason = command.disabledReason(in: editing) }
-        let title = session.map { command.title(in: $0) } ?? command.title(in: editing)
-        let hint = session.map { command.hint(in: $0) } ?? command.hint(in: editing)
-        return IconActionButton(command.symbol,hint: hint,disabledReason: reason) {
-            if let session { command.perform(in: session) }
-            else { command.perform(in: editing) }
-        }.accessibilityLabel(title)
-    }
-
-    private var status: String {
-        if let session,case .player = session.saveOwner {
-            return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
-        }
-        let owner = editing.structure == nil ? "World" : "Structure"
-        let pending = editing.objectModel.drafts.dirtyCount
-        let players = session?.players.dirtyCount ?? 0
-        let saved = editing.statusModel.isDirty || editing.isNewStructure ? owner+" unsaved" : owner+" saved"
-        return [saved,pending > 0 ? "\(pending) object draft\(pending == 1 ? "" : "s")" : "",
-                players > 0 ? "\(players) player profile\(players == 1 ? "" : "s") unsaved" : "",
-                editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    var placement: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            Text(editing.placementName).font(Appearance.body).lineLimit(1)
-            if editing.preview?.placement?.clipboard.isEntityOnly == false || editing.isStamping {
-                placementTransforms
-            }
-            if editing.preview?.isPlacement == true || editing.isStamping {
-                HStack(spacing: 12) {
-                    PixelIconToggle("cube",title: "Place blocks",detail: "Include blocks and their saved data in this copy.",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
-                        .disabled(editing.busy || !editing.placement.creatures).hoverHint("Blocks, including chests and other block data")
-                    PixelIconToggle("pawprint",title: "Place entities",detail: "Include creatures, vehicles, dropped items and passengers in this copy.",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
-                        .disabled(editing.busy || !editing.placement.blocks).hoverHint("Place entities\nInclude mobs, vehicles, dropped items, effects and their passengers in this copy.")
-                }
-            }
-            if let plan = editing.preview?.placement,plan.source == nil {
-                PastePlacementOptions(editing: editing)
-            }
-            if editing.isStamping {
-                HStack {
-                    Text("Duplicate").font(Appearance.body)
-                    Spacer()
-                    IconActionButton("checkmark",title:"Done",detail:"Stop repeated placement. Previously accepted copies stay in the document and can be undone.") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
-                }
-                PixelIntegerField("Copy spacing",value: $placing.spacing,range: 1...512,detail: "Distance in blocks between repeated copies while dragging.").frame(width: 64)
-                    .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
-                Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
-            } else {
-                PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move the placement preview with the pointed surface. Turn off to keep a fixed destination.",isOn: $placing.followsCursor)
-                HStack {
-                    ForEach(BlockAxis.allCases,id: \.self) { axis in
-                        if editing.preview?.placement?.clipboard.isEntityOnly == true {
-                            TextField("",value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
-                        } else {
-                            TextField("",value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Set the preview position in whole blocks. Press Return to accept this placement." )).onSubmit { editing.confirmPlacement() }
-                        }
-                    }
-                }.disabled(editing.busy)
-            }
-        }
-    }
-
-    var placementTransforms: some View {
-        let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
-        return HStack(spacing: 4) {
-            PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 60)
-                .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
-            IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) }
-            PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases).frame(width: 60)
-                .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
-            IconActionButton("arrow.left.and.right",title: "Mirror copy",detail: "Reflect the clipboard copy around the chosen axis.") { editing.transform(mirror: true) }
-        }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
-    }
-
-    private func entityDestination(_ axis: BlockAxis) -> Binding<Double> {
-        Binding { editing.preview?.placement?.position[axis.index] ?? 0 } set: { value in
-            editing.setPlacementCoordinate(axis,to: value)
-        }
-    }
-
-    private func destination(_ axis: BlockAxis) -> Binding<Int> {
-        Binding {
-            let p = editing.preview?.selection.lower ?? BlockPosition.zero
-            return p[axis]
-        } set: { value in
-            editing.setPlacementCoordinate(axis,to: Double(value))
-        }
+        IconActionButton(command.symbol,hint: command.hint(in: session),disabledReason: command.disabledReason(in: session)) {
+            command.perform(in: session)
+        }.accessibilityLabel(command.title(in: session))
     }
 }
 
@@ -141,38 +28,4 @@ private struct PlayerActionBar<Content: View>: View {
     @ObservedObject var players: PlayerSession
     @ViewBuilder var content: () -> Content
     var body: some View { content() }
-}
-
-extension Formatter {
-    @MainActor static let blockCoordinate: NumberFormatter = {
-        let value = NumberFormatter()
-        value.numberStyle = .decimal; value.usesGroupingSeparator = false
-        value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound); value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
-        return value
-    }()
-}
-
-
-private struct PastePlacementOptions: View {
-    @Bindable var editing: EditingSession
-    @State private var shown = false
-
-    var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            Text(editing.pasteOptions.summary).font(Appearance.note).lineLimit(2)
-                .frame(height: 28,alignment: .topLeading).hoverHint("Current paste options\n"+editing.pasteOptions.summary)
-            HStack(spacing: 4) {
-                PixelIconToggle("square.dashed",title: "Include air",detail: "Clear destination blocks where the copied area contains air.",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
-                    var options = editing.pasteOptions; options.includeAir = value
-                    do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
-                })).disabled(editing.preview?.placement?.blocks != true)
-                Spacer(minLength: 0)
-                IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
-                    .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
-                Button { editing.resetPasteOptions() } label: { Image(systemName: "arrow.counterclockwise") }
-                    .frame(width: 28).accessibilityLabel("Reset paste options")
-                    .hoverHint("Reset paste options\nRestore one complete copy, include air and both content types. The preview keeps its position and rotation.")
-            }.disabled(editing.busy || editing.fileBusy)
-        }
-    }
 }

@@ -835,9 +835,17 @@ import CoreText
             _ = editing.objectModel.drafts.install(.block(.init(x: x,y: 0,z: 0)),revision: editing.documentRevision,text: "{}",reload: false)
             editing.objectModel.drafts.blockText = "{Custom: \(x)}"
         }
-        for compact in [false,true] {
-            let size = CGSize(width: compact ? ActionBar.compactWidth : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
-            _ = try await loadedLayout(ActionBar(editing: editing,session: session,compact: compact).hoverHints(),size: size,name: "save-scope-\(compact)")
+        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing).frame(width: 1040,height: 28).hoverHints(),size: CGSize(width: 1040,height: 28),name: "save-scope-scene")
+        session.openModelStudy()
+        _ = try await loadedLayout(ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "save-scope-model-study")
+        session.openPlayerDataEditor()
+        let host = NSHostingView(rootView: ActionBar(session: session).hoverHints())
+        host.frame = CGRect(x: 0,y: 0,width: ActionBar.width,height: Appearance.controlHeight)
+        for clean in [true,false] {
+            session.players.text = try SNBT.encode(clean ? player.player.player : player.updated)
+            host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+            let save = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
+            XCTAssertEqual(save.accessibilityHelp()?.contains("Unavailable:"),clean)
         }
         _ = try await loadedLayout(PendingNBTDraftsPanel(session: session,drafts: editing.objectModel.drafts),size: CGSize(width: 560,height: 320),name: "review-objects-and-player")
         XCTAssertEqual(editing.objectModel.drafts.dirtyCount,3)
@@ -1569,7 +1577,7 @@ import CoreText
         await session.shutdown()
     }
 
-    func testPendingDraftsAndTheirStatusActionFitTheFixedPanels() async throws {
+    func testPendingDraftReviewAndWorkspaceStatusFitTheFixedPanels() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),drafts = editing.objectModel.drafts
@@ -1580,8 +1588,8 @@ import CoreText
         let size = CGSize(width: 560,height: 320)
         let panel = try await loadedLayout(PendingNBTDraftsPanel(session: session,drafts: drafts),size: size,name: "pending-nbt-drafts")
         XCTAssertEqual(panel,size)
-        let statusSize = CGSize(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
-        let status = try await loadedLayout(ActionBar(editing: editing,session: session),size: statusSize,name: "pending-drafts-status")
+        let statusSize = CGSize(width: 1040,height: 28)
+        let status = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing).frame(width: statusSize.width,height: statusSize.height),size: statusSize,name: "pending-drafts-status")
         XCTAssertEqual(status,statusSize)
         await session.shutdown()
     }
@@ -2035,8 +2043,8 @@ import CoreText
             XCTAssertEqual(session.scenePlayer.selected?.id,"local")
         }
         editing.brushModel.pointerTool = .select
-        let dock = try layout(ActionBar(editing: editing,session: session),name: "player-actions")
-        XCTAssertEqual(dock.width,Appearance.panelWidth-16)
+        let dock = try layout(ActionBar(session: session),name: "player-actions")
+        XCTAssertEqual(dock,CGSize(width: ActionBar.width,height: Appearance.controlHeight))
         _ = try layout(NBTTreePanel(text: .constant(try SNBT.encode(data)),expanded: true,fillsSpace: true,focusPath: [.key("SelectedItemSlot")],player: true,worker: editing.files).frame(width: 680,height: 452),name: "player-fields")
         await session.shutdown()
     }
@@ -2249,7 +2257,6 @@ import CoreText
 
         for (name,size) in [
             ("editing-panel",try layout(EditingPanel(editing: editing,session: session).frame(width: Appearance.panelWidth),name: "editing-panel")),
-            ("action-bar",try layout(ActionBar(editing: editing),name: "action-bar")),
             ("history",try layout(HistoryPanel(editing: editing,expanded: true).frame(width: Appearance.panelWidth-16),name: "history")),
             ("find",try layout(ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true).frame(width: Appearance.panelWidth-16),name: "find"))
         ] {
@@ -2260,19 +2267,12 @@ import CoreText
         XCTAssertEqual(editing.projections.images.count,6)
         let sides = try layout(ProjectionPanel(projections: editing.projections,session: session),name: "six-sides")
         XCTAssertEqual(sides.width,ProjectionPanel.width); XCTAssertGreaterThan(sides.height,120)
-        editing.propose(erase: false)
-        let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
-        XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
-        XCTAssertEqual(preview.height,Appearance.actionHeight)
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass],indices: [0,0],objects: [])
         editing.acceptProposal(.placement(PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 1,y: 4,z: 1))))
         editing.setPlacement(creatures: false)
         XCTAssertEqual(editing.preview?.placement?.creatures,false)
-        let placement = try layout(ActionBar(editing: editing),name: "action-bar-placement")
+        let placement = try layout(PlacementSettings(editing: editing).frame(width: Appearance.panelContentWidth),name: "placement-settings")
         XCTAssertLessThanOrEqual(placement.width,Appearance.panelWidth)
-        XCTAssertEqual(placement.height,Appearance.actionHeight)
-        editing.statusModel.fileMessage = String(repeating: "A long error must remain readable without moving the buttons. ",count: 12)
-        XCTAssertEqual(try layout(ActionBar(editing: editing),name: "action-bar-error"),placement)
         editing.setPlacement(blocks: false)
         XCTAssertEqual(editing.preview?.placement?.blocks,true,"At least one of blocks or creatures stays on")
         editing.setPlacement(creatures: true)
