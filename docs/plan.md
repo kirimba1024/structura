@@ -15,9 +15,7 @@
 
 [admin:T3](dev/contracts.md): Debug/Release одного снимка прошли по 28 обрывов Save с новым открытием и независимым чтением; проверки входят в contracts.
 
-[UI26-11](decisions/0218-menu-values-and-inventory-sources.md): меню выбирает значения, сохраняет одноимённые варианты и неизвестный текущий выбор; два пассажира приняты offscreen, Debug/Release прошли.
-
-[UI26-10](decisions/0219-item-copy-active-context.md): Edit item copy следует активному контексту во всех компоновках; сундук/Ender chest, pending-ввод и поздний отказ приняты в Debug/Release.
+[UI26-11](decisions/0218-menu-values-and-inventory-sources.md): значения, одноимённые варианты и неизвестный выбор меню; [UI26-10](decisions/0219-item-copy-active-context.md): Edit item copy следует активному контексту, сохраняет сундук/Ender chest и pending-ввод. Offscreen и Debug/Release прошли.
 
 [UI26-02](decisions/0220-visible-inventory-quantity-refusal.md): Quantity сохраняет поле при отказе, причина видна на 304 pt; 124 Debug и 23 Release прошли.
 [UI26-03](decisions/0221-current-action-refusal.md): текущая ошибка видна в рабочей оболочке и встроенном NBT после прежнего Save; 200 Debug и 10 Release прошли.
@@ -39,6 +37,7 @@
 
 | № | Конечный блок и следующий результат | Почему здесь |
 |---|---|---|
+| 0 | [UI27-02 → 03 → 04 → 05 → 06 → 07 → 08 → 09](research/2026-10-27-structure-review.md): Shift-click, пары, сетка, карта, информация, неподвижные кнопки и вращение. UI27-01 прошёл Debug/Release; PERF27-01 — причина пауз. | Новые живые дефекты пользователя; по одному конечному блоку перед старой очередью. |
 | 1 | [UI26-01 / simp:I1](research/2026-10-26-ui-audit/README.md#ui26-01--видимое-поле-nbt-и-адрес-записи-расходятся): [0217](decisions/0217-nbt-field-input-identity.md) реализовано, Debug/Release по 140 проверок прошли; осталась живая доставка кликов/Enter/Esc. | Адрес и ввод едины; недоступное окно не задерживает независимые пункты. |
 | 2 | [sanity:R4 + maint:M2 + quality:Q1](codex-plan-2026-10-11.md#queue-r4): контракты согласованы, 20 переходов и по 94 Debug/Release/ASan прошли; остались живой ввод и сравнение общей памяти/времени возврата. | Автоматическая приёмка [0215](decisions/0215-isolation-keeps-its-source.md) готова; общие метрики и живая работа не подменены headless. |
 | 3 | [sanity:R1](codex-plan-2026-10-11.md#queue-r1): одна причина паузы за блок; O5/O7 и нужные O3/O8 дополнять под неё. | Польза всего действия; полный проект диагностики не предпосылка. |

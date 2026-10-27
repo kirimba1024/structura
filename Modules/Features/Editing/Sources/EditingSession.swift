@@ -131,7 +131,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored package var isolationChanged: (() -> Void)?
     package let showIsolation: @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain?
     package var buildPlaneY: Int? { brushModel.planeY ?? isolation?.lower.y ?? documentBounds?.lower.y }
-    package var brushBounds: BlockSelection? { brushModel.pointerTool == .erase || !brushModel.placeBlocks ? documentBounds ?? editingBounds : editingBounds }
+    package var brushBounds: BlockSelection? { brushModel.pointerTool == .erase || !brushModel.placeBlocks ? documentBounds ?? editingBounds : buildingBounds }
+    package var buildingBounds: BlockSelection? {
+        guard isolation != nil || documentBounds != nil else { return nil }
+        return BlockSelection(BlockPosition(x: CoordinateLimits.horizontal.lowerBound,y: height.minimum,z: CoordinateLimits.horizontal.lowerBound),
+            BlockPosition(x: CoordinateLimits.horizontal.upperBound,y: height.maximum-1,z: CoordinateLimits.horizontal.upperBound))
+    }
     package var editingBounds: BlockSelection? {
         guard let bounds = isolationMask?.extent ?? isolation ?? documentBounds else { return nil }
         return BlockSelection(BlockPosition(x: max(CoordinateLimits.horizontal.lowerBound,bounds.lower.x-16),y: max(height.minimum,bounds.lower.y-16),z: max(CoordinateLimits.horizontal.lowerBound,bounds.lower.z-16)),

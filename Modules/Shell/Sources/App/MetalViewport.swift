@@ -582,7 +582,6 @@ private struct SceneBackdropState: Equatable {
         }
         if let tool = session.selectedPointerTool,tool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
-        ray.bounds = session.editing?.editingBounds
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
         return session.sceneRay(ray)
     }

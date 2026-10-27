@@ -70,6 +70,46 @@ import simd
         await fixture.session.shutdown()
     }
 
+    func testNewStructureHoverAndPaintReachBothSidesOfAxesAndDistantChunks() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        fixture.session.workshop.createEmpty()
+        await fixture.session.workshop.waitUntilReady()
+        let session = try XCTUnwrap(fixture.session.workshop.editor)
+        let editing = try XCTUnwrap(session.editing)
+        let before = try XCTUnwrap(editing.documentBounds)
+        let points = [BlockPosition(x: -33,y: 0,z: 4),.init(x: 48,y: 0,z: 4),.init(x: 4,y: 0,z: -33),.init(x: 4,y: 0,z: 48)]
+        for point in points {
+            let ray = session.sceneRay(BlockRay(origin: point.vector+SIMD3(0.5,20,0.5),direction: SIMD3(0,-1,0)))
+            session.hover(ray)
+            await session.inspection.waitUntilIdle()
+            await editing.brushHoverWork.wait()
+            await editing.previewWork.wait()
+            XCTAssertEqual(editing.brushHoverPoint,point)
+            XCTAssertEqual(editing.placement.hint?.extent.lower,point)
+            XCTAssertNotNil(editing.presentedPreview?.render,editing.previewDetail)
+            XCTAssertEqual(editing.documentBounds,before)
+            XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        }
+        for point in points { await paint(editing,at: point) }
+        XCTAssertEqual(editing.statusModel.history.entries.count,points.count,editing.statusModel.message)
+        let grown = try XCTUnwrap(editing.documentBounds)
+        for point in points {
+            XCTAssertTrue(grown.contains(point))
+            let value = try await editing.document.readSelection(BlockSelection(point,point))
+            XCTAssertEqual(value.state(.zero)?.name,"minecraft:stone")
+        }
+        for _ in points { editing.undo(); await editing.waitForAction() }
+        XCTAssertEqual(editing.documentBounds,before)
+        for _ in points { editing.redo(); await editing.waitForAction() }
+        let file = fixture.root.appendingPathComponent("Distant blocks.nbt")
+        try await editing.saveAccepted(destination: file)
+        let saved = try StructureFormat.read(file)
+        for point in points { XCTAssertEqual(saved.state(point-grown.lower)?.name,"minecraft:stone") }
+        await fixture.session.shutdown()
+    }
+
     func testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

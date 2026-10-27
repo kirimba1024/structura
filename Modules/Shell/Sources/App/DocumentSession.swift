@@ -481,6 +481,7 @@ struct DocumentOpenFailure {
 
     func sceneRay(_ value: BlockRay) -> BlockRay {
         var ray = value
+        if ray.bounds == nil { ray.bounds = selectedPointerTool == .paint ? editing?.brushBounds : editing?.editingBounds }
         ray.visible = sceneFilter
         if !viewOptions.showsCreatures { ray.entityVisible = { _ in false } }
         else if let mask = editing?.isolationMask,mask.entity != nil { ray.entityVisible = { mask.containsEntity($0) } }
