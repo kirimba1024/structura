@@ -249,3 +249,4 @@
 | 0240 | [короткие подписи и настоящая иконка вагонетки](0240-map-names-and-vehicle-icons.md) | — |
 | 0241 | [значок профиля принадлежит профилю](0241-player-header-keeps-its-own-icon.md) | — |
 | 0242 | [строительство не ограничено прежним размером структуры](0242-structure-building-space.md) | — |
+| 0243 | [Shift-click принадлежит выделению](0243-shift-selection-event.md) | — |

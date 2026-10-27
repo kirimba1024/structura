@@ -410,7 +410,7 @@ private struct SceneBackdropState: Equatable {
         }
     }
 
-    func updateInput() {
+    func updateInput(modifiers: NSEvent.ModifierFlags = NSEvent.modifierFlags) {
         if inputRevision != session.sceneInputRevision {
             inputRevision = session.sceneInputRevision
             gizmo.cancelGesture(); restoreGizmo = nil; gizmoInputRevision = nil
@@ -423,8 +423,8 @@ private struct SceneBackdropState: Equatable {
         if !active,session.input.active { session.releaseInput(); selectionPress = nil }
         var input = session.input
         input.active = active
-        input.optionHeld = NSEvent.modifierFlags.contains(.option)
-        input.shiftHeld = NSEvent.modifierFlags.contains(.shift)
+        input.optionHeld = modifiers.contains(.option)
+        input.shiftHeld = modifiers.contains(.shift)
         if !input.looking { session.camera.keys.removeAll(); session.camera.inputAt = nil }
         if !input.canSelect {
             gizmo.cancelGesture()
@@ -495,9 +495,16 @@ private struct SceneBackdropState: Equatable {
         let tracking = NSTrackingArea(rect: .zero,options: [.activeInKeyWindow,.mouseMoved,.inVisibleRect],owner: self)
         addTrackingArea(tracking); self.tracking = tracking; super.updateTrackingAreas()
     }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        let modifiers = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+        if session.canPickScene,session.input.extending || modifiers.contains(.shift),hit === gizmo || hit === selectionHandles { return self }
+        return hit
+    }
+
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        updateInput()
+        updateInput(modifiers: event.modifierFlags)
         pointerPressRevision = nil
         guard session.input.canSelect,session.palettePrompt == nil else { return }
         guard let ray = ray(at: event.locationInWindow) else { return }

@@ -9,6 +9,7 @@ import Rendering
 @testable import WorldModel
 import AppKit
 import XCTest
+import simd
 @testable import Shell
 
 @MainActor final class GestureCompletionTests: XCTestCase {
@@ -110,6 +111,48 @@ import XCTest
         editing.undo(); await editing.waitForAction()
         let restored = try await editing.document.column(.init(x: 0,z: 0))
         for x in 8...14 { XCTAssertEqual(restored?.sections[0]?.state(x,0,2).name,"minecraft:stone") }
+        await session.shutdown()
+    }
+
+    func testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let anchor = BlockPosition(x: 8,y: 0,z: 2),target = BlockPosition(x: 14,y: 0,z: 2)
+        editing.choose(anchor,extending: false)
+        await editing.waitForSelection()
+        let before = try await editing.document.readSelection(BlockSelection(anchor,target))
+        let mouse = GestureViewportFixture(session: session); defer { mouse.close() }
+        try mouse.press(at: target.vector+SIMD3(0.5,1,0.5),modifiers: .shift)
+        try mouse.release(at: target.vector+SIMD3(0.5,1,0.5),modifiers: .shift)
+        await session.entityDrag.waitUntilIdle(); await editing.waitForSelection(); await editing.waitForAction()
+        XCTAssertEqual(editing.selection,BlockSelection(anchor,target))
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let after = try await editing.document.readSelection(BlockSelection(anchor,target))
+        XCTAssertEqual(after.indices,before.indices)
+        await session.shutdown()
+    }
+
+    func testShiftSelectionReceivesClicksOverTransformHandles() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 8,y: 0,z: 2),extending: false)
+        await editing.waitForSelection()
+        session.input.prefersLook = false; session.input.active = true
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0,y: 0,width: 1440,height: 900)
+        viewport.layout()
+        let camera = CameraSnapshot(position: SIMD3(20,12,-10),forward: simd_normalize(SIMD3<Float>(-12,-12,12)),aspect: 1.6,inputAt: nil)
+        viewport.updateGizmo(camera: camera)
+        let handle = try XCTUnwrap(viewport.gizmo.handles.first)
+        let point = CGPoint(x: handle.start.x*0.2+handle.end.x*0.8,y: handle.start.y*0.2+handle.end.y*0.8)
+        XCTAssertTrue(viewport.hitTest(point) === viewport.gizmo)
+        session.input.shiftHeld = true
+        XCTAssertTrue(viewport.hitTest(point) === viewport)
+        XCTAssertFalse(viewport.gizmo.isDragging)
+        XCTAssertNil(editing.preview)
         await session.shutdown()
     }
 
@@ -363,10 +406,10 @@ import XCTest
         session.startSelecting()
     }
 
-    func press(at point: SIMD3<Double>) throws {
+    func press(at point: SIMD3<Double>,modifiers: NSEvent.ModifierFlags = []) throws {
         session.camera.position = point+SIMD3(0,4,0)
         session.camera.yaw = 0; session.camera.pitch = 90
-        viewport.mouseDown(with: try event(.leftMouseDown))
+        viewport.mouseDown(with: try event(.leftMouseDown,modifiers: modifiers))
     }
 
     func drag(at point: SIMD3<Double>) throws {
@@ -374,16 +417,16 @@ import XCTest
         viewport.mouseDragged(with: try event(.leftMouseDragged,x: 110))
     }
 
-    func release(at point: SIMD3<Double>) throws {
+    func release(at point: SIMD3<Double>,modifiers: NSEvent.ModifierFlags = []) throws {
         session.camera.position = point+SIMD3(4*tan(.pi/180),4,0)
         session.camera.yaw = 90; session.camera.pitch = 89
-        viewport.mouseUp(with: try event(.leftMouseUp))
+        viewport.mouseUp(with: try event(.leftMouseUp,modifiers: modifiers))
     }
 
     func close() { window.contentView = nil; window.close() }
 
-    private func event(_ type: NSEvent.EventType,x: Double = 100) throws -> NSEvent {
-        try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: x,y: 100),modifierFlags: [],timestamp: 1,
+    private func event(_ type: NSEvent.EventType,x: Double = 100,modifiers: NSEvent.ModifierFlags = []) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: x,y: 100),modifierFlags: modifiers,timestamp: 1,
             windowNumber: window.windowNumber,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
     }
 }
