@@ -32,12 +32,11 @@ struct SelectionInformationPanel: View {
     }
 
     @ViewBuilder var actions: some View {
-            if editing.selectionHasInventory || editing.selectionModel.selectionObject != nil {
-                IconActionButton(editing.selectionHasInventory ? "shippingbox" : "slider.horizontal.3",
-                                 title: editing.selectionHasInventory ? "Inventory" : "Block data",
+            if !editing.selectionHasInventory,editing.selectionModel.selectionObject != nil {
+                IconActionButton("slider.horizontal.3",title: "Block data",
                                  detail: "Open this object's shared data editor. Pending fields and inventory stay with the object; Apply changes accepts one undoable edit.",
                                  disabledReason: WorkspaceCommand.editData.disabledReason(in: session)) {
-                    session.openDataEditor(tab: editing.selectionHasInventory ? .inventory : .properties)
+                    session.openDataEditor(tab: .properties)
                 }.frame(width: Appearance.controlHeight)
             }
     }

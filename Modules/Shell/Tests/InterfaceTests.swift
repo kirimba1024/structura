@@ -780,7 +780,17 @@ import CoreText
             if preview || isolated { XCTAssertEqual(frames,initialFrames) }
             else { initialFrames = frames }
         }
+        @MainActor func inspectInspector(_ name: String,externalModel: Bool = false,inventory: Bool = true) async throws {
+            _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: 480,initialPage: .info,externalModel: externalModel).hoverHints(),size: CGSize(width: 320,height: 480),name: name,inspect: { host in
+                let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
+                XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count,1,name)
+                XCTAssertEqual(titles.filter { $0 == "Inventory" }.count,inventory ? 1 : 0,name)
+            })
+        }
         _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-common",inspect: { inspect($0,preview: false) })
+        for external in [false,true] {
+            try await inspectInspector("selection-inspector-one-action-\(external)",externalModel: external)
+        }
         editing.materialModel.blockIdentifier = "minecraft:stone"
         editing.propose(erase: false); await editing.waitForAction()
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
@@ -790,10 +800,26 @@ import CoreText
         let child = session,copy = try XCTUnwrap(child.editing)
         await copy.selectionModel.information.wait()
         _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-isolated",inspect: { inspect($0,preview: false,isolated: true) })
+        for external in [false,true] {
+            try await inspectInspector("isolated-inspector-one-action-\(external)",externalModel: external)
+        }
         child.showWorld()
         for height in [480.0,650.0] {
             _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: height).hoverHints(),size: CGSize(width: Appearance.panelWidth,height: height),name: "readable-inspector-\(Int(height))")
         }
+        editing.clear()
+        try await inspectInspector("inspector-frame-without-selection",inventory: false)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        for tool in [PointerTool.paint,.erase] {
+            session.choosePointerTool(tool)
+            XCTAssertEqual(session.selectedPointerTool,tool)
+            try await inspectInspector("inspector-frame-"+tool.rawValue,inventory: false)
+        }
+        session.choosePointerTool(.select)
+        editing.retainClipboard(fixture.value)
+        editing.paste(followCursor: false); await editing.previewWork.wait()
+        XCTAssertTrue(editing.preview?.isPlacement == true)
+        try await inspectInspector("inspector-frame-placement",inventory: false)
         await session.shutdown()
     }
 
@@ -937,7 +963,11 @@ import CoreText
         editing.select(entity)
         let size = CGSize(width: 320,height: 650)
         for page in [InspectorPage.model,.textures,.info,.position] {
-            let result = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),size: size,name: "horse-inspector-"+page.title)
+            let result = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),size: size,name: "horse-inspector-"+page.title,inspect: { host in
+                let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
+                XCTAssertEqual(titles.filter { $0 == "Equipment" }.count,1)
+                XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count,1)
+            })
             XCTAssertEqual(result,size)
         }
         editing.select(try XCTUnwrap(editing.documentBounds)); editing.projections.mode = .sides

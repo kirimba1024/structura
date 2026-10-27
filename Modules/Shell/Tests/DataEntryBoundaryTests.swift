@@ -183,15 +183,15 @@ import XCTest
         await session.shutdown()
     }
 
-    func testInformationAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput() async throws {
+    func testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
         editing.choose(point,extending: false); await editing.waitForSelection()
         XCTAssertTrue(editing.selectionHasInventory)
-        let info = try await layout(SelectionInformationPanel(editing: editing,session: session).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 240),name: "info-shared-inventory")
-        try assertAction("Inventory",in: info)
+        let inspector = try await layout(WorkspaceInspector(session: session,editing: editing,height: 480,initialPage: .info),size: CGSize(width: 320,height: 480),name: "inspector-shared-inventory")
+        try assertAction("Inventory",in: inspector)
         session.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.tab,.inventory)

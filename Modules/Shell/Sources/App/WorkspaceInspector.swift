@@ -37,7 +37,9 @@ struct WorkspaceInspector: View {
                 }
                 Spacer(minLength: 0)
                 if session.canOrbitScene,!externalModel {
-                    IconActionButton("viewfinder",title:"Frame selection · F",detail:"Fit the selected object in the scene.") { session.frameSelection() }
+                    if !hasFrameInContent {
+                        IconActionButton("viewfinder",title:"Frame selection · F",detail:"Fit the selected object in the scene.") { session.frameSelection() }
+                    }
                     IconActionButton("minus.magnifyingglass",title:"Zoom out",detail:"Move the camera farther from the structure.") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
                     IconActionButton("plus.magnifyingglass",title:"Zoom in",detail:"Move the camera closer to the structure.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
                 }
@@ -89,6 +91,11 @@ struct WorkspaceInspector: View {
 
         }.frame(width: Appearance.panelWidth,height: height).clipped().background(Appearance.paper)
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
+    }
+
+    private var hasFrameInContent: Bool {
+        guard session.editorMode != .paint,session.selectedPointerTool != .erase,editing.preview?.isPlacement != true,!editing.isStamping else { return false }
+        return session.scenePlayer.selected != nil || editing.selection != nil || editing.virtualStructure != nil
     }
 
     private var availablePages: [InspectorPage] {
