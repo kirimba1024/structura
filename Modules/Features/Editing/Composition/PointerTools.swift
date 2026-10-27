@@ -15,10 +15,12 @@ struct PointerTools: View {
         VStack(alignment: .leading,spacing: 4) {
             if settingsTool != .select {
                 if settingsTool == .paint,!editing.usesTerrainBrush {
-                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
-                    if let bounds = editing.editingBounds {
-                        PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 64)
-                            .disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+                    HStack(alignment: .top,spacing: 4) {
+                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                        if let bounds = editing.editingBounds {
+                            PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 56)
+                                .disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+                        }
                     }
                 }
                 if settingsTool == .erase {

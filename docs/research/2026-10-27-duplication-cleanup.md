@@ -110,6 +110,11 @@ footprint, Paste/Stamp и Apply → один Undo. После уточнения
 [итоговая проверка формы](../../build/dev/evidence/dup27-02/debug-result.json).
 Снимки и команды сохранены; окна и исходные миры не использовались.
 
+**Уточнение пользователя.** Высота build plane перенесена вправо от материала:
+настройки цилиндра занимают два ряда. На 320 pt ID и число помещаются вместе;
+проверка сравнивает положение нативных полей, кадр просмотрен.
+[1/1 Debug](../../build/dev/evidence/dup27-02-compact/debug-result.json).
+
 ## DUP27-03 — работа для NBT-фильтра, которого уже нет
 
 **Что подтверждено.** [NBTDataNavigation](../../Modules/Features/DataEditing/Composition/NBTDataNavigation.swift)

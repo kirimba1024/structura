@@ -1356,6 +1356,18 @@ import CoreText
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Brush shape") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Brush axis") })
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Brush height") })
+                if tool == .paint {
+                    @MainActor func fields(_ view: NSView) -> [NSTextField] {
+                        (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+                    }
+                    let material = try XCTUnwrap(fields(host).first { $0.placeholderString == "Name or ID" })
+                    let plane = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Build plane Y") == true })
+                    let planeField = try XCTUnwrap(fields(host).first { $0.stringValue == String(editing.buildPlaneY ?? editing.editingBounds!.lower.y) })
+                    let materialFrame = material.convert(material.bounds,to: host),planeFrame = planeField.convert(planeField.bounds,to: host)
+                    XCTAssertEqual(materialFrame.midY,planeFrame.midY,accuracy: 2)
+                    XCTAssertLessThanOrEqual(materialFrame.maxX,planeFrame.minX)
+                    XCTAssertTrue(host.bounds.contains(plane.convert(plane.bounds,to: host)))
+                }
             })
         }
         let equipment = "{id:'minecraft:zombie',HandItems:[{id:'minecraft:diamond_sword',count:1},{}],ArmorItems:[{},{},{},{id:'minecraft:diamond_helmet',count:1}]}"
