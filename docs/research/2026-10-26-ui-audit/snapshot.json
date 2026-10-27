@@ -1,0 +1,38 @@
+{
+  "kind": "static-ui-audit",
+  "created_at": "2026-10-26T11:22:41.450958+00:00",
+  "head": "afe8a08c0cd4ef7979f863d03ed5fd7dea380a87",
+  "branch": "main",
+  "runtime_checks_run": false,
+  "confidence": {
+    "UI26-01..08": "source trace; runtime acceptance pending",
+    "UI26-09": "focus-order risk; reproduction required"
+  },
+  "source_sha256": "a5df5da2d7659e3f5f1e8fc0e05450105e09813aa8dbd4d6f45e9ded2f85c9b7",
+  "files": {
+    "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "1ddc2429c8a721fa60c382fa1f0ca3373a492496e09553ddef2ac3a69edbbdea",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "8f526a5a041d0874ad8235cd7560258023b79d13b6491113e2a0d46bb20ff19b",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "6ccb2c146444299a5ba92d0dbc796d2b906323d32f5d71e2f6471798f2ec54c1",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "a27f58da7c9f6ec1e2f83b5d6c7593fd31de57428f9b358f27174e5fbf197a2b",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "3dbd872700f434bb9f59c05e0a1bc25bbc21ce281f27c604af1451932960e82f",
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "e1e87bd313a776f43161f72a5a687648d5b6c3a25b7be469d62697e0ed745e17",
+    "Modules/Features/DataEditing/Sources/InventorySlotSession.swift": "2902872582e4cde21205224e7219fcb750cb23af6c5f6126a567c10d68af4860",
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "27e5913bdba7509a20ebe9dedede2b77048ba22d42a0d761ec135aff6b2196b4",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "e0c7bcd6b0ae10e392819370259bd931225111b5be5c4d9b53aa4ab3222cb482",
+    "Modules/Features/Editing/Sources/EditingSaving.swift": "7496771112dbe1b76eefaad3d3f3897f6fd36a09b1adb513a79ce4f7341f5e4a",
+    "Modules/Features/Editing/Sources/EditingStatusModel.swift": "33b710adc7282e6896b35a7b3d9e3fb625556774dcdd9ea5b59513f81bfabc30",
+    "Modules/Features/Maps/Composition/MapCanvas.swift": "22c60c744246bb7adb8c552f4b45f38e66e8dcb42844cf5357588c1d7b809111",
+    "Modules/Features/Maps/Composition/MapEntityFilterPanel.swift": "679b9619b09817892b608ce3781104be55ee18ebe3618d85db156448eec93686",
+    "Modules/Features/Maps/Sources/MapSession.swift": "2d2cacda8ec9741dd77818a6b67a3ee667dcc3f715cbdaec0b7c7e124767078d",
+    "Modules/Shell/Sources/App/CameraCoordinates.swift": "4720823cc88723863d8fa6ac9a4a65225a21a0fee272c94117f909328d8c8f31",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "984d9e5ebc59b7e20cf0d822b4a043fac780af14e70514ed2fdf26f377faa4d6",
+    "Modules/Shell/Sources/App/ModelStudyWorkspace.swift": "bad0ac74399fde08f8f650f3970f0f970472c3b828a80c9d4180012d9c5349d2",
+    "Modules/Shell/Sources/App/ObjectIdentityHeader.swift": "6464ed50f35381017443919e47e6940c816728427826ce668dd9aa0d9dc2cfa9",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "77259bd9b48b5f1e5a764de034953f749014770e2fc34f4de5ff6e918220f709",
+    "Modules/Shell/Tests/InterfaceTests.swift": "2d09d98ed5d466c0d8b8238fa2bd035f4edb380bb26274f663e01d40cffa0828",
+    "Modules/Shell/Tests/NBTFieldSessionTests.swift": "9800535f4e81542456a29193fdc21508cf24355f35142b61d5ea7e7ebec8b1e2",
+    "Modules/UI/DataUI/Sources/CatalogPreview.swift": "565a3a33acad635bad1ded943fe69d576e69403ef36bec0dda891dffdd80ebfc",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "9a01ee883199f9f5ac8baee1f15f4cc853f55b8e82805dc39c53b0faed497f2c",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "cef8e4e03eb2ead0fd9fa998943e20d416478c17748e1d2f3cec7b2c49d90bea"
+  }
+}
