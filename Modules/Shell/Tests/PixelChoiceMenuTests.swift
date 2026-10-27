@@ -9,6 +9,26 @@ import SwiftUI
 import XCTest
 
 @MainActor final class PixelChoiceMenuTests: XCTestCase {
+    func testMenuCheckmarkFollowsNativeAndExternalWeatherChoices() async throws {
+        let values = ChoiceValues(selection: "World",options: ["World","Clear","Rain","Thunder"])
+        let host = NSHostingView(rootView: ChoiceView(values: values,label: { $0 }))
+        let button = try await popup(host)
+        button.selectItem(at: 2)
+        button.item(at: 0)?.state = .on; button.item(at: 2)?.state = .off
+        button.sendAction(button.action,to: button.target)
+        try await settle(host)
+        XCTAssertEqual(values.selection,"Rain")
+        XCTAssertEqual(button.titleOfSelectedItem,"Rain")
+        XCTAssertEqual(button.itemArray.map(\.state),[.off,.off,.on,.off])
+        values.selection = "Clear"
+        try await settle(host)
+        XCTAssertEqual(button.itemArray.map(\.state),[.off,.on,.off,.off])
+        values.options.reverse()
+        try await settle(host)
+        XCTAssertEqual(button.titleOfSelectedItem,"Clear")
+        XCTAssertEqual(button.itemArray.map(\.state),[.off,.off,.on,.off])
+    }
+
     func testEqualTitlesKeepBothValuesAndSelectionAfterReordering() async throws {
         let values = ChoiceValues(selection: "right",options: ["left","right"])
         let host = NSHostingView(rootView: ChoiceView(values: values,label: { _ in "Chest" }))

@@ -36,6 +36,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         }
         for (index,item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
         button.selectItem(at: selected ?? values.count)
+        button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
         button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
@@ -45,9 +46,10 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         package var selection: Binding<Value>
         package var values: [Value]
         package init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
-        @objc  package func choose(_ sender: NSPopUpButton) {
+        @objc  package func choose(_ sender: PixelPopUpButton) {
             guard sender.isEnabled,sender.selectedItem?.isEnabled == true,values.indices.contains(sender.indexOfSelectedItem) else { return }
             selection.wrappedValue = values[sender.indexOfSelectedItem]
+            sender.updateCheckmark()
         }
     }
     package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
@@ -65,6 +67,9 @@ extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String
 
 package final class PixelPopUpButton: NSPopUpButton {
     package override var intrinsicContentSize: NSSize { NSSize(width: 80,height: Appearance.controlHeight) }
+    package func updateCheckmark() {
+        for (index,item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
+    }
     package override func draw(_ dirtyRect: NSRect) {
         let context = NSGraphicsContext.current?.cgContext
         context?.saveGState()
