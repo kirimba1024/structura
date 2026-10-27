@@ -250,3 +250,4 @@
 | 0241 | [значок профиля принадлежит профилю](0241-player-header-keeps-its-own-icon.md) | — |
 | 0242 | [строительство не ограничено прежним размером структуры](0242-structure-building-space.md) | — |
 | 0243 | [Shift-click принадлежит выделению](0243-shift-selection-event.md) | — |
+| 0244 | [Непрерывный Paint парных блоков](0244-continuous-paired-paint.md) | — |

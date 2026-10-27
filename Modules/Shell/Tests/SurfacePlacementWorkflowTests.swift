@@ -110,6 +110,40 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testPairedBrushCanPassOverItsCompanionCellWithoutRejectingTheStroke() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 9,y: 1,z: 2)
+        let wall = BlockPosition(x: 8,y: 2,z: 2)
+        _ = try await editing.document.fill(BlockSelection(wall,wall),with: try BlockCatalog.resolve("stone"),id: UUID())
+        await editing.refreshStatus()
+        editing.choosePointerTool(.paint); editing.brushModel.placeBlocks = true
+        editing.setApplyImmediately(false)
+        let first = fixture.ray(9.5)
+        for identifier in ["acacia_door[facing=north]","sunflower","red_bed[facing=east]"] {
+            let vertical = !identifier.contains("_bed")
+            let other = point+(vertical ? SIMD3(0,1,0) : SIMD3(1,0,0))
+            let second = vertical ? BlockRay(origin: SIMD3(12,2.5,2.5),direction: SIMD3(-1,0,0)) : fixture.ray(10.5)
+            editing.chooseMaterial(identifier)
+            editing.beginStroke(first); await editing.waitForStroke()
+            editing.sampleStroke(second); await editing.waitForStroke()
+            editing.releaseStroke(); await editing.waitForStroke(); await editing.previewWork.wait()
+            let edit = try XCTUnwrap(editing.preview?.validatedEdits().first,editing.statusModel.actionError ?? editing.previewDetail)
+            XCTAssertEqual(edit.cells,[point,other])
+            XCTAssertEqual(edit.pairedPlacement,[point:other])
+            let before = editing.statusModel.history.cursor
+            editing.apply(); await editing.waitForAction()
+            XCTAssertEqual(editing.statusModel.history.cursor,before+1,editing.statusModel.message)
+            let value = try await editing.document.readSelection(BlockSelection(point,other))
+            XCTAssertEqual(value.state(.zero)?.name,"minecraft:"+identifier.split(separator: "[")[0])
+            editing.undo(); await editing.waitForAction()
+            let undone = try await editing.document.readSelection(BlockSelection(point,other))
+            XCTAssertTrue(undone.palette.allSatisfy(\.isAir))
+        }
+        await fixture.session.shutdown()
+    }
+
     func testOccupiedUpperHalfRefusesImmediatePaintWithoutAddingHistory() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

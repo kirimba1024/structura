@@ -93,7 +93,37 @@ final class PairedPlacementTests: XCTestCase {
         }
     }
 
-    func testOverlapExcludedCompanionAndCancellationRejectTheWholeExpansion() throws {
+    func testContinuousPairedStrokesCoverCompanionsInEitherDirection() throws {
+        let point = BlockPosition(x: -1, y: 15, z: -1)
+        for (identifier,offset) in [
+            ("oak_door",SIMD3(0,1,0)), ("sunflower",SIMD3(0,1,0)),
+            ("oak_door[half=upper]",SIMD3(0,-1,0)),
+            ("red_bed[facing=east]",SIMD3(1,0,0)), ("red_bed[facing=west]",SIMD3(-1,0,0)),
+            ("red_bed[facing=north]",SIMD3(0,0,-1)), ("red_bed[facing=south]",SIMD3(0,0,1)),
+            ("red_bed[part=head,facing=east]",SIMD3(-1,0,0))
+        ] {
+            for count in [2,3,4] {
+                let points = (0..<count).map { point+offset &* $0 }
+                var input = try paint(identifier,at: point)
+                input.selection = BlockSelection(points.first!,points.last!)
+                input.cells = Set(points)
+                let edit = try SurfacePlacement.addingPairs(to: input)
+                let covered = Set((0..<(count+count%2)).map { point+offset &* $0 })
+                XCTAssertEqual(edit.cells,covered,identifier)
+                XCTAssertEqual(edit.pairedPlacement.count,(count+1)/2,identifier)
+                for (anchor,other) in edit.pairedPlacement {
+                    XCTAssertEqual(other,anchor+offset)
+                    XCTAssertEqual(edit.pattern?.state(at: anchor,in: edit.selection),input.state)
+                }
+                input.cells = Set(points.reversed())
+                let reversed = try SurfacePlacement.addingPairs(to: input)
+                XCTAssertEqual(reversed.pairedPlacement,edit.pairedPlacement)
+                XCTAssertEqual(reversed.cells,edit.cells)
+            }
+        }
+    }
+
+    func testIncompatibleCompanionExcludedAreaAndCancellationRejectTheWholeExpansion() throws {
         let point = BlockPosition(x: 1, y: 1, z: 1)
         let other = BlockPosition(x: 1, y: 2, z: 1)
         let original = try paint("oak_door", at: point)
@@ -101,6 +131,10 @@ final class PairedPlacementTests: XCTestCase {
         var overlapping = original
         overlapping.selection = BlockSelection(point, other)
         overlapping.cells = [point, other]
+        overlapping.pattern = BlockPattern(entries: [.init(state: original.state,weight: 1)],seed: 0)
+        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("stone"),weight: 1)]
+        XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
+        overlapping.pattern?.overrides = [other: .init(state: try BlockCatalog.resolve("oak_door[facing=east]"),weight: 1)]
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: overlapping))
         XCTAssertThrowsError(try SurfacePlacement.addingPairs(to: original, check: { throw CancellationError() }))
         let edge = try paint("oak_door", at: BlockPosition(x: 0, y: 2047, z: 0))

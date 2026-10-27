@@ -26,16 +26,40 @@ extension SurfacePlacement {
         var edit = input
         var states: [BlockPosition: BlockPattern.Entry] = [:]
         var pairs: [BlockPosition: BlockPosition] = [:]
-        for point in anchors {
+        let requests = try anchors.map { point in
             try check()
             guard input.selection.contains(point), allowed(point) else { throw WorldError.invalid("Keep both halves inside the editable area") }
             let choice = input.pattern?.entry(at: point,in: input.selection) ?? .init(state: input.state,weight: 1)
-            states[point] = choice
-            guard let (other, partner) = try companion(of: choice.state, at: point, catalog: catalog) else { continue }
-            guard allowed(other) else { throw WorldError.invalid("Keep both halves inside the editable area") }
-            guard !anchors.contains(other), states[other] == nil else {
-                throw WorldError.invalid("Paired blocks overlap in this stroke. Use a smaller brush or leave room for the second half")
+            let partner = try companion(of: choice.state, at: point, catalog: catalog)
+            let offset = partner.map { SIMD3($0.0.x-point.x, $0.0.y-point.y, $0.0.z-point.z) } ?? .zero
+            return (point: point, choice: choice, partner: partner, order: point.x*offset.x+point.y*offset.y+point.z*offset.z)
+        }.sorted {
+            if $0.order != $1.order { return $0.order < $1.order }
+            if $0.point.x != $1.point.x { return $0.point.x < $1.point.x }
+            if $0.point.y != $1.point.y { return $0.point.y < $1.point.y }
+            return $0.point.z < $1.point.z
+        }
+        let indices = Dictionary(uniqueKeysWithValues: requests.enumerated().map { ($0.element.point, $0.offset) })
+        let overlap = WorldError.invalid("Paired blocks conflict in this stroke; no blocks were changed")
+        for request in requests {
+            try check()
+            let (point, choice, partner, _) = request
+            if let existing = states[point] {
+                guard existing.retainsWater == choice.retainsWater,
+                    existing.state == choice.state || existing.state == partner?.1
+                else { throw overlap }
+                continue
             }
+            states[point] = choice
+            guard let (other, partner) = partner else { continue }
+            guard allowed(other) else { throw WorldError.invalid("Keep both halves inside the editable area") }
+            if let index = indices[other] {
+                let requested = requests[index]
+                guard requested.choice.retainsWater == choice.retainsWater,
+                    requested.choice.state == partner || requested.partner?.1 == partner
+                else { throw overlap }
+            }
+            guard states[other] == nil else { throw overlap }
             pairs[point] = other
             states[other] = .init(state: partner,weight: 1,retainsWater: choice.retainsWater)
             edit.selection = edit.selection.union(BlockSelection(other, other))
