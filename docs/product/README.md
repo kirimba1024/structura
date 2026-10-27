@@ -17,6 +17,7 @@ Save/Undo текущей работы сохраняются. Живая при�
 | Move, Rotate, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; ручная приёмка / Editing, Document |
 | Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
+| Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | запланировано JIG27; реализация и игровая приёмка открыты |
 | Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
 
 Apply и Apply immediately принимают правки в память; Undo/Redo меняют текущий документ.
