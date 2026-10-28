@@ -66,6 +66,19 @@ package struct ProjectedMap: Sendable {
     package var known: Data? = nil
     package var unknownDepths: [SIMD2<Int32>]? = nil
 
+    package func resolvedSurface() -> Self {
+        guard let known,let first = known.firstIndex(of: 0) else { return self }
+        var pixels = pixels,depths = depths
+        pixels.withUnsafeMutableBytes { bytes in
+            let colors = bytes.bindMemory(to: UInt32.self)
+            for index in first..<known.count where known[index] == 0 {
+                colors[index] = 0
+                depths[index] = -1
+            }
+        }
+        return Self(pixels: pixels,depths: depths,known: known,unknownDepths: unknownDepths)
+    }
+
     package func occupiedHeight(in geometry: MapGeometry) -> WorldHeight? {
         guard geometry.projection.verticalAxis == 1,
               let first = depths.firstIndex(where: { $0 >= 0 }),

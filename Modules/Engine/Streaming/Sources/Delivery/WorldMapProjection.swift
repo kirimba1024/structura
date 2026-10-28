@@ -180,7 +180,7 @@ extension WorldMap {
         }
         guard !Task.isCancelled,ticket == self.ticket else { return }
         metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
-        let raster = result.raster
+        let raster = geometry.mode == .projection ? result.raster.resolvedSurface() : result.raster
         let profile = geometry.projection.verticalAxis == 1
             ? try? await compute.run { MapHeightProfile(raster,geometry: geometry) } : nil
         let extent = max(geometry.width,geometry.height)

@@ -60,7 +60,7 @@ extension MapTextureGrid {
             try check()
             for x in 0..<geometry.width {
                 let index = x+y*geometry.width,start = Int(map.depths[index])
-                guard start >= 0 else { continue }
+                guard start >= 0,map.known?[index] != 0 else { continue }
                 if let seed,let oldEnds = seed.grid.ends,oldEnds[index] >= 0,!knownPixelsOnly || seed.map.known?[index] != 0,
                    start == Int(seed.map.depths[index])+shift,Int(oldEnds[index])+shift < geometry.depth {
                     let oldID = Int(seed.grid.indices[index])
