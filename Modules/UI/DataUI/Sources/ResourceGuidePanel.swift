@@ -12,6 +12,7 @@ package struct ResourceReference: View {
     package let embedded: Bool
     package let entity: WorldEntity?
     package let failed: ((Error) -> Void)?
+    package let export: ((ResourceTexture) -> Void)?
     private let selectedDetails: AnyView?
     private let selectedActions: AnyView?
     @State private var preview = CatalogPreview()
@@ -29,8 +30,8 @@ package struct ResourceReference: View {
         let id: String
         let materials: Data?
     }
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil,selectedDetails: AnyView? = nil,selectedActions: AnyView? = nil) {
-        self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed; self.selectedDetails = selectedDetails; self.selectedActions = selectedActions
+    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil,selectedDetails: AnyView? = nil,selectedActions: AnyView? = nil) {
+        self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed; self.export = export; self.selectedDetails = selectedDetails; self.selectedActions = selectedActions
     }
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
@@ -55,7 +56,7 @@ package struct ResourceReference: View {
                 }
             }.frame(maxWidth: .infinity,alignment: .leading)
             if gallery {
-                ResourceTexturesPanel(states: entry.kinds.contains("block") ? [BlockState(name: entry.id,properties: [:])] : [],items: entry.kinds.contains("item") && !entry.kinds.contains("block") ? [entry.id] : [],entity: entity,materials: materials,failed: failed)
+                ResourceTexturesPanel(reference: entry,entity: entity,materials: materials,failed: failed,export: export)
             }
             if !embedded,let entity { ResourceEntityFacts(entity: entity) }
             ResourceGuideCard(entry: entry,showsSummary: false,recipes: recipes,drops: drops,materials: materials,showsLinks: false,showsBlockStates: !embedded)
@@ -173,11 +174,13 @@ private struct ResourceReferenceLinks: View {
 package struct ResourceGuidePanel: View {
     package let guide: ResourceGuide
     package let materials: MaterialLibrary?
+    package let failed: ((Error) -> Void)?
+    package let export: ((ResourceTexture) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var selected: String?
-    package init(guide: ResourceGuide,selected: String? = nil,materials: MaterialLibrary? = nil) {
-        self.guide = guide; self.materials = materials
+    package init(guide: ResourceGuide,selected: String? = nil,materials: MaterialLibrary? = nil,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil) {
+        self.guide = guide; self.materials = materials; self.failed = failed; self.export = export
         _selected = State(initialValue: selected)
     }
     private var matches: [ResourceGuide.Entry] {
@@ -210,7 +213,7 @@ package struct ResourceGuidePanel: View {
                 }.frame(width: 210)
                 ScrollView {
                     if let entry = guide.entry(selected ?? matches.first?.id ?? "") {
-                        ResourceReference(entry: entry,materials: materials)
+                        ResourceReference(entry: entry,materials: materials,failed: failed,export: export)
                     } else { Text("No matching resources").font(Appearance.note) }
                 }.frame(maxWidth: .infinity)
             }

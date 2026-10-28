@@ -9,7 +9,8 @@ import AppKit
 
     weak var window: NSWindow?
     private(set) var generation: UInt64 = 0
-    private let presenter: Presenter?
+    typealias ParentPresenter = @MainActor (NSWindow?,NSWindow,@escaping Completion) -> Void
+    private let presenter: ParentPresenter?
     private var pending: Pending?
 
     private final class Pending {
@@ -22,7 +23,12 @@ import AppKit
         }
     }
 
-    init(presenter: Presenter? = nil) { self.presenter = presenter }
+    init(presenter: Presenter? = nil) {
+        if let presenter { self.presenter = { _,sheet,completion in presenter(sheet,completion) } }
+        else { self.presenter = nil }
+    }
+
+    init(parentPresenter: @escaping ParentPresenter) { presenter = parentPresenter }
 
     func response(to alert: NSAlert) async -> NSApplication.ModalResponse {
         await present(alert.window) { window,completion in
@@ -31,7 +37,11 @@ import AppKit
     }
 
     func response(to panel: NSSavePanel) async -> NSApplication.ModalResponse {
-        await present(panel) { window,completion in
+        await response(to: panel,allowingAttachedSheet: false)
+    }
+
+    func response(to panel: NSSavePanel,allowingAttachedSheet: Bool) async -> NSApplication.ModalResponse {
+        await present(panel,allowingAttachedSheet: allowingAttachedSheet) { window,completion in
             panel.beginSheetModal(for: window,completionHandler: completion)
         }
     }
@@ -43,22 +53,25 @@ import AppKit
         finish(pending.id,response: .cancel)
     }
 
-    private func present(_ sheet: NSWindow,begin: Presenter) async -> NSApplication.ModalResponse {
+    private func present(_ sheet: NSWindow,allowingAttachedSheet: Bool = false,begin: Presenter) async -> NSApplication.ModalResponse {
         let id = UUID()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
-                guard !Task.isCancelled,pending == nil,window?.attachedSheet == nil,
-                      presenter != nil || window != nil else { continuation.resume(returning: .cancel); return }
+                let parent = allowingAttachedSheet ? window?.attachedSheet ?? window : window
+                guard !Task.isCancelled,pending == nil,parent?.attachedSheet == nil,
+                      presenter != nil || parent != nil else { continuation.resume(returning: .cancel); return }
                 pending = Pending(id: id,sheet: sheet,continuation: continuation)
                 let completion: Completion = { [self] response in finish(id,response: response) }
-                if let presenter { presenter(sheet,completion) }
-                else if let window {
-                    if let screen = window.screen,!window.styleMask.contains(.fullScreen) {
-                        let frame = WindowPlacement.constrained(window.frame,to: screen.visibleFrame)
-                        if frame != window.frame { window.setFrame(frame,display: true) }
+                if let presenter { presenter(parent,sheet,completion) }
+                else if let parent {
+                    if parent === window {
+                        if let screen = parent.screen,!parent.styleMask.contains(.fullScreen) {
+                            let frame = WindowPlacement.constrained(parent.frame,to: screen.visibleFrame)
+                            if frame != parent.frame { parent.setFrame(frame,display: true) }
+                        }
+                        parent.makeKeyAndOrderFront(nil)
                     }
-                    window.makeKeyAndOrderFront(nil)
-                    begin(window,completion)
+                    begin(parent,completion)
                 }
             }
         } onCancel: {

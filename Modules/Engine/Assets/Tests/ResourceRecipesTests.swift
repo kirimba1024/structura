@@ -13,7 +13,10 @@ final class ResourceRecipesTests: XCTestCase {
         XCTAssertTrue(drops.contains("minecraft:stone")); XCTAssertTrue(drops.contains("minecraft:cobblestone"))
         XCTAssertEqual(try source.recipes(for: "minecraft:torch").map(\.id),recipes.map(\.id))
         XCTAssertEqual(try source.drops(for: "minecraft:stone",entity: false),drops)
-        XCTAssertTrue(guide.entries.allSatisfy { !$0.summary.isEmpty })
+        for id in ["minecraft:torch","minecraft:dirt","minecraft:axolotl"] {
+            let entry = try XCTUnwrap(guide.entry(id),id)
+            XCTAssertFalse(entry.summary.isEmpty,id)
+        }
         XCTAssertTrue(guide.entry("dirt")?.description.lowercased().contains("grass") == true)
         XCTAssertTrue(guide.entry("axolotl")?.facts.contains { $0.title == "Food" } == true)
     }

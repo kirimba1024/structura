@@ -585,11 +585,11 @@ struct DocumentOpenFailure {
         }
     }
 
-    func chooseFile(_ panel: NSSavePanel) async -> URL? {
+    func chooseFile(_ panel: NSSavePanel,allowingAttachedSheet: Bool = false) async -> URL? {
         guard !closing,!exit.busy,!Task.isCancelled else { return nil }
         let ticket = generation
         releaseInput()
-        let response = await dialogs.response(to: panel)
+        let response = await dialogs.response(to: panel,allowingAttachedSheet: allowingAttachedSheet)
         guard ticket == generation,!closing,!exit.busy,!Task.isCancelled,response == .OK else { return nil }
         return panel.url
     }

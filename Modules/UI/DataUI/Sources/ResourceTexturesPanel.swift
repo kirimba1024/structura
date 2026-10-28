@@ -1,6 +1,8 @@
 import AppKit
 import Assets
 import Concurrency
+import Document
+import Minecraft
 import Meshing
 import PixelUI
 import WorldModel
@@ -12,12 +14,14 @@ package struct ResourceTexturesPanel: View {
         let states: [BlockState]
         let items: [String]
         let entity: WorldEntity?
+        let entityIdentifier: String?
         let materials: Data?
         let archives: [URL]
     }
     package let states: [BlockState]
     package let items: [String]
     package let entity: WorldEntity?
+    package let entityIdentifier: String?
     package let materials: MaterialLibrary?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
@@ -26,29 +30,53 @@ package struct ResourceTexturesPanel: View {
     @State private var loading = false
     @State private var requestID = UUID()
 
-    package init(states: [BlockState] = [],items: [String] = [],entity: WorldEntity? = nil,materials: MaterialLibrary?,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil) {
-        self.states = states; self.items = items; self.entity = entity; self.materials = materials; self.failed = failed; self.export = export
+    package init(states: [BlockState] = [],items: [String] = [],entity: WorldEntity? = nil,entityIdentifier: String? = nil,materials: MaterialLibrary?,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil) {
+        self.states = states; self.items = items; self.entity = entity; self.entityIdentifier = entityIdentifier; self.materials = materials; self.failed = failed; self.export = export
+    }
+
+    package init(reference entry: ResourceGuide.Entry,entity: WorldEntity? = nil,materials: MaterialLibrary?,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil) {
+        let block = entry.kinds.contains("block"),item = entry.kinds.contains("item") && !block
+        self.init(states: block ? [BlockState(name: entry.id,properties: [:])] : [],items: item ? [entry.id] : [],entity: entity,
+            entityIdentifier: !block && !item && entry.kinds.contains("entity") ? entry.id : nil,materials: materials,failed: failed,export: export)
+    }
+
+    package nonisolated static func read(states: [BlockState] = [],items: [String] = [],entity: WorldEntity? = nil,entityIdentifier: String? = nil,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> [ResourceTexture] {
+        try check()
+        guard !states.isEmpty || !items.isEmpty || entity != nil || entityIdentifier != nil else {
+            throw WorldError.invalid("Choose a block, item or entity to inspect its original textures.")
+        }
+        var names = Set<String>()
+        for state in states { try check(); names.formUnion(ResourceTextureNames.block(state,materials: materials)) }
+        for item in items { try check(); names.formUnion(ResourceTextureNames.item(item,materials: materials)) }
+        if let entity { names.formUnion(ResourceTextureNames.entity(entity,materials: materials)) }
+        else if let identifier = entityIdentifier {
+            let value = try IndividualTemplate.create(kind: .entity,identifier: identifier,dataVersion: MinecraftTarget.dataVersion).clipboard()
+            guard let sample = try WorldEntity.read(.list(type: 10,value.entities ?? [])).first else {
+                throw WorldError.invalid("Cannot determine a default texture variant for "+identifier+".")
+            }
+            let selected = ResourceTextureNames.entity(sample,materials: materials)
+            guard !selected.isEmpty else { throw WorldError.invalid("Default textures are unavailable for "+identifier+".") }
+            names.formUnion(selected)
+        }
+        return try ResourceTexture.load(names,archives: materials.sourceArchives,check: check)
     }
 
     package var body: some View {
         VStack(alignment: .leading, spacing: Appearance.grid*2) {
+            if entity == nil,entityIdentifier != nil { Text("Default variant").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
             if loading { ProgressView().controlSize(.small).accessibilityLabel("Reading original textures") }
             if !message.isEmpty { Text(message).font(Appearance.note).fixedSize(horizontal: false,vertical: true) }
             ForEach(textures) { texture in TextureInspector(texture: texture,export: export) }
         }.frame(maxWidth: .infinity,alignment: .leading)
-            .task(id: Request(states: states,items: items,entity: entity,materials: materials?.fingerprint,archives: materials?.sourceArchives ?? [])) {
+            .task(id: Request(states: states,items: items,entity: entity,entityIdentifier: entityIdentifier,materials: materials?.fingerprint,archives: materials?.sourceArchives ?? [])) {
                 let ticket = UUID(); requestID = ticket
                 textures = []; message = ""; loading = true
                 defer { if requestID == ticket { loading = false } }
                 guard let materials,!materials.sourceArchives.isEmpty else { message = "Choose a Minecraft client or resource pack to inspect its textures."; return }
                 do {
-                    let selectedStates = states,selectedItems = items,selectedEntity = entity
+                    let selectedStates = states,selectedItems = items,selectedEntity = entity,selectedIdentifier = entityIdentifier
                     let result = try await Self.pool.runCancellable { check in
-                        var names = Set<String>()
-                        for state in selectedStates { try check(); names.formUnion(ResourceTextureNames.block(state,materials: materials)) }
-                        for item in selectedItems { try check(); names.formUnion(ResourceTextureNames.item(item,materials: materials)) }
-                        if let entity = selectedEntity { names.formUnion(ResourceTextureNames.entity(entity,materials: materials)) }
-                        return try ResourceTexture.load(names,archives: materials.sourceArchives,check: check)
+                        try Self.read(states: selectedStates,items: selectedItems,entity: selectedEntity,entityIdentifier: selectedIdentifier,materials: materials,check: check)
                     }
                     try Task.checkCancellation()
                     textures = result

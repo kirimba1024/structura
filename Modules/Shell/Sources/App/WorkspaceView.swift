@@ -70,7 +70,7 @@ struct WorkspaceView: View {
                     if let editing = session.editing { NearbyObjectsPanel(session: session,editing: editing,search: editing.search) }
                 case .reference:
                     if let guide = session.editing?.exportMaterials?.guide {
-                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials)
+                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials,failed: { session.issues.report("Resource reference: "+$0.localizedDescription) },export: session.exportTexture)
                     }
                 } }.toggleStyle(PixelToggleStyle()).hoverHints()
             }
