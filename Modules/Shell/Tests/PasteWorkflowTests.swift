@@ -13,6 +13,34 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
+    func testFinishingDuplicationWithZeroOrTwoCopiesDoesNotPlaceAnotherOrChangeHistory() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let source = BlockSelection(.zero,.zero)
+        for copies in [0,2] {
+            editing.select(source)
+            session.copySelection(.stamp); await editing.waitForAction()
+            XCTAssertTrue(editing.isStamping)
+            for index in 0..<copies {
+                try editing.stamp(at: .init(x: 10+index,y: 2,z: 2)); await editing.waitForAction()
+            }
+            let history = await editing.document.history(),revision = await editing.document.revision
+            session.finishDuplication()
+            XCTAssertFalse(editing.isStamping)
+            XCTAssertNil(editing.preview)
+            XCTAssertEqual(session.editorMode,.select)
+            XCTAssertFalse(session.canBrushScene)
+            let after = await editing.document.history(),finished = await editing.document.revision
+            XCTAssertEqual(after.cursor,history.cursor)
+            XCTAssertEqual(after.entries.count,copies)
+            XCTAssertEqual(finished,revision)
+        }
+        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
+        await session.shutdown()
+    }
+
     func testPasteKeepsTheClipboardActiveForTheNextClickInsteadOfThePreviousBrush() async throws {
         for immediate in [false,true] {
             let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }

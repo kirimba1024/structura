@@ -50,7 +50,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search]
+        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search,.isolate]
         func choose(_ mode: WorkspaceEditorMode) {
             switch mode {
             case .select: session.choosePointerTool(.select)
@@ -58,6 +58,7 @@ import XCTest
             case .terrain: session.choosePointerTool(.paint,terrain: true)
             case .erase: session.choosePointerTool(.erase)
             case .search: session.openSearch()
+            case .isolate: session.isolateSelection()
             }
         }
         for from in modes {
@@ -65,7 +66,8 @@ import XCTest
                 choose(from); choose(to)
                 XCTAssertEqual(session.editorMode,to)
                 XCTAssertEqual(modes.filter { session.editorMode == $0 },[to])
-                XCTAssertEqual(session.canPickScene,to == .select)
+                XCTAssertEqual(session.canPickScene,to == .select || to == .isolate)
+                XCTAssertEqual(session.editing?.isolation != nil,to == .isolate)
                 XCTAssertEqual(session.canBrushScene,to == .paint || to == .terrain || to == .erase)
                 XCTAssertEqual(session.paintCatalogShown,to == .paint)
                 let revision = session.sceneInputRevision
@@ -94,6 +96,8 @@ import XCTest
         session.choosePointerTool(.paint)
         await session.editing?.isolationWork.wait()
         XCTAssertEqual(session.editorMode,.paint)
+        XCTAssertNil(editing.isolation)
+        XCTAssertNil(editing.isolatedTerrain)
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertNil(session.workshop.editor)
         XCTAssertFalse(editing.hasUnsavedChanges)

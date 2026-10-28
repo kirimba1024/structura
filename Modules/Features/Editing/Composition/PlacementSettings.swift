@@ -30,11 +30,6 @@ struct PlacementSettings: View {
                 PastePlacementOptions(editing: editing)
             }
             if editing.isStamping {
-                HStack {
-                    Text("Duplicate").font(Appearance.body)
-                    Spacer()
-                    IconActionButton("checkmark",title:"Done",detail:"Stop repeated placement. Previously accepted copies stay in the document and can be undone.") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
-                }
                 PixelIntegerField("Copy spacing",value: $placing.spacing,range: 1...512,detail: "Distance in blocks between repeated copies while dragging.").frame(width: 64)
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
                 Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)

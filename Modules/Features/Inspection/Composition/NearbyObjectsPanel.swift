@@ -17,7 +17,7 @@ struct NearbyObjectsPanel: View {
             HStack {
                 Text("Search").font(Appearance.title)
                 Spacer(minLength: 4)
-                SearchScopeActions(search: search,editing: editing,hasPlayers: session.players.world != nil)
+                SearchScopeActions(search: search,editing: editing)
                 IconActionButton("xmark",title: "Close search · Esc",detail: "Close this search panel. The current query and results remain available.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true,standalone: true)

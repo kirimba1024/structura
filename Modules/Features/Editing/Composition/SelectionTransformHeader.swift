@@ -10,28 +10,24 @@ struct SelectionTransformHeader: View {
     var body: some View {
         Group {
             if editing.preview?.placement?.clipboard.isEntityOnly != true,session.scenePlayer.selected != nil || editing.selectedEntity != nil {
-                EntityTransformPanel(session: session,compact: true,showsLabels: true)
+                EntityTransformPanel(session: session,compact: true)
             } else {
                 VStack(alignment: .leading,spacing: 4) {
-                    Text("Position").font(Appearance.note).frame(height: 16,alignment: .leading)
-                        .hoverHint("Position\nMove the selected contents. This keeps their shape and size.")
-                    HStack(spacing: 4) {
+                    if editing.preview?.placement.map({ $0.source == nil }) == true { HStack(spacing: 4) {
                         ForEach(BlockAxis.allCases,id: \.self) { axis in
                             if editing.preview?.placement?.clipboard.isEntityOnly == true {
                                 TextField("",value: entityCoordinate(axis),format: .number.precision(.fractionLength(0...3)))
                                     .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Position",detail: "Set this entity placement's position. Apply accepts the copy; Esc cancels it."))
                             } else { TextField("",value: coordinate(axis),formatter: Formatter.blockCoordinate)
-                                .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Position",detail: "Move the selected contents in whole blocks. Return finishes the move; Apply accepts a pending preview. Adjust selection boundaries in Selected blocks."))
+                                .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Placement destination",detail: "Move this copy in whole blocks. Apply accepts the placement; Esc cancels it."))
                                 .onSubmit { editing.blockTransform.finish(in: editing) }
                             }
                         }
-                    }
-                    Text("Rotation").font(Appearance.note).frame(height: 16,alignment: .leading)
-                        .hoverHint("Rotation\nTurn blocks in 90° steps around the colored world axes.")
+                    } } else { SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },compact: true) }
                     BlockRotationPanel(editing: editing,compact: true)
                 }
             }
-        }.frame(height: Appearance.controlHeight*2+32+Appearance.grid*3,alignment: .topLeading)
+        }.frame(minHeight: Appearance.controlHeight*2+Appearance.grid,alignment: .topLeading)
             .disabled(editing.busy || editing.fileBusy)
     }
 

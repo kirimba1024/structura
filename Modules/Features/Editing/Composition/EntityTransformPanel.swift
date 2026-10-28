@@ -8,13 +8,11 @@ import SwiftUI
 struct EntityTransformPanel: View {
     @Bindable var session: DocumentSession
     var compact = false
-    var showsLabels = false
 
     var body: some View {
         let transform = session.entityTransform
         VStack(alignment: .leading,spacing: 4) {
             if transform.pose(in: session) != nil {
-                if showsLabels { Text("Position").font(Appearance.note).frame(height: 16,alignment: .leading) }
                 HStack(spacing: 4) {
                     ForEach(0..<3) { axis in
                         TextField("",value: coordinate(axis),format: .number.precision(.fractionLength(0...3)))
@@ -22,7 +20,6 @@ struct EntityTransformPanel: View {
                             .onSubmit { transform.finishGesture(in: session) }
                     }
                 }
-                if showsLabels { Text("Rotation").font(Appearance.note).frame(height: 16,alignment: .leading) }
                 if compact,transform.attachment(in: session) == nil {
                     HStack(spacing: 4) {
                         TextField("",value: angle(1),format: .number.precision(.fractionLength(0...2)))
@@ -40,8 +37,8 @@ struct EntityTransformPanel: View {
                     HStack(spacing: 4) {
                         ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) },id: \.self) { axis in
                             HStack(spacing: 4) {
-                                IconActionButton("minus",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: -1,in: session) }
-                                IconActionButton("plus",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: 1,in: session) }
+                                IconActionButton("rotate.left",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: -1,in: session) }
+                                IconActionButton("rotate.right",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: 1,in: session) }
                             }.frame(maxWidth: .infinity)
                         }
                     }.buttonStyle(PixelButtonStyle(expands: true))

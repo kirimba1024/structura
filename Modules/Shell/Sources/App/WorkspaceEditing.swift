@@ -3,6 +3,12 @@ import Foundation
 import WorldModel
 
 extension DocumentSession {
+    func finishDuplication() {
+        guard canChangeEditorMode,editing?.isStamping == true else { return }
+        choosePointerTool(.select)
+        editing?.statusModel.message = "Duplication finished"
+    }
+
     func copySelection(_ intent: CopyIntent = .copy) {
         guard canChangeEditorMode,let editing,editing.selection != nil || editing.virtualStructure != nil else { return }
         if intent == .copy { editing.copy(); return }

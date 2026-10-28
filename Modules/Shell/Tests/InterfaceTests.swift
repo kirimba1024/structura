@@ -22,6 +22,72 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testRegionCornersStayInTheHeaderOnEveryPageAndQuarterTurnsFillTheRow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 650)
+        editing.select(.init(.init(x: 1,y: 1,z: 1),.init(x: 7,y: 3,z: 7)))
+        var coordinates: [CGRect]?
+        for page in InspectorPage.allCases {
+            _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),
+                size: size,name: "header-bounds-"+page.title,inspect: { host in
+                    let hints = self.reviewHintTargets(host)
+                    let fields = hints.filter { $0.accessibilityHelp()?.hasPrefix("Corner ") == true }
+                    XCTAssertEqual(fields.count,6)
+                    let frames = fields.map { $0.convert($0.bounds,to: host) }
+                    if let coordinates { XCTAssertEqual(frames,coordinates) } else { coordinates = frames }
+                    let copy = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Copy · ⌘C\n") == true })
+                    @MainActor func top(_ rect: CGRect) -> CGFloat { host.isFlipped ? rect.minY : host.bounds.height-rect.maxY }
+                    for frame in frames { XCTAssertLessThan(top(frame),top(copy.convert(copy.bounds,to: host))) }
+                    let turns = hints.filter { $0.accessibilityHelp()?.hasPrefix("Rotate ") == true && $0.accessibilityHelp()?.contains("90° around") == true }
+                    XCTAssertEqual(turns.count,6)
+                    let buttons = turns.map { $0.convert($0.bounds,to: host) }
+                    XCTAssertEqual(buttons.map(\.minX).min() ?? 0,8,accuracy: 0.5)
+                    XCTAssertEqual(buttons.map(\.maxX).max() ?? 0,312,accuracy: 0.5)
+                    for turn in turns { XCTAssertGreaterThan(turn.bounds.width,40); XCTAssertEqual(turn.bounds.height,28) }
+                })
+        }
+        await session.shutdown()
+    }
+
+    func testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 650)
+        session.openSearch()
+        editing.search.kinds = [.inventory]
+        _ = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .search).frame(width: size.width,height: size.height).hoverHints(),
+            size: size,name: "search-mode-hierarchy",inspect: { host in
+                let hints = self.reviewHintTargets(host)
+                let names = ["Select","Paint","Erase","Terrain","Search","Isolate selection"]
+                var row: [CGRect] = []
+                for (index,name) in names.enumerated() {
+                    let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true }
+                    XCTAssertEqual(matches.count,1,name)
+                    let target = try XCTUnwrap(matches.first),rect = target.convert(target.bounds,to: host)
+                    XCTAssertEqual(rect.minX,8+CGFloat(index)*32,accuracy: 0.5,name)
+                    XCTAssertEqual(rect.size,CGSize(width: 28,height: 28))
+                    row.append(rect)
+                }
+                @MainActor func top(_ rect: CGRect) -> CGFloat { host.isFlipped ? rect.minY : host.bounds.height-rect.maxY }
+                for name in ["In selection","Include saved player inventories","Close search · Esc"] {
+                    let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true })
+                    let rect = target.convert(target.bounds,to: host)
+                    let mode = try XCTUnwrap(row.first)
+                    XCTAssertGreaterThan(top(rect),top(mode)+mode.height)
+                    XCTAssertGreaterThanOrEqual(rect.minX,8)
+                    XCTAssertLessThanOrEqual(rect.maxX,312)
+                }
+                let inventory = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(ObjectSearchKind.inventory.rawValue+"\n") == true })
+                let players = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Include saved player inventories\n") == true })
+                XCTAssertEqual(inventory.convert(inventory.bounds,to: host).minY,players.convert(players.bounds,to: host).minY,accuracy: 0.5)
+                let structure = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("This structure\n") == true })
+                let selected = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("In selection\n") == true })
+                XCTAssertEqual(structure.convert(structure.bounds,to: host).minY,selected.convert(selected.bounds,to: host).minY,accuracy: 0.5)
+            })
+        await session.shutdown()
+    }
+
     func testCoveredControlsCannotWinHintsOrLeaveAVisibleHintBehind() async throws {
         let presenter = HoverHintPresenter()
         func content(covered: Bool) -> some View {
@@ -483,16 +549,17 @@ import CoreText
         }
     }
 
-    func testIsolatedContextRemainsVisibleThroughDataSearchPaintReturnAndReopeningAtBothWindowSizes() async throws {
+    func testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        session.isolateSelection(expanded: true); await editing.isolationWork.wait()
+        session.isolateSelection(); await editing.isolationWork.wait()
         let child = session,copy = try XCTUnwrap(child.editing)
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1480,height: 800)] {
             var contextFrame: CGRect?
+            var expectsReturn = true
             @MainActor func inspect(_ host: NSView) {
                 var contexts: [NSView] = [],returns: [NSView] = []
                 func visit(_ view: NSView) {
@@ -503,7 +570,7 @@ import CoreText
                     for child in view.subviews { visit(child) }
                 }
                 visit(host)
-                XCTAssertEqual(contexts.count,1); XCTAssertEqual(returns.count,1)
+                XCTAssertEqual(contexts.count,1); XCTAssertEqual(returns.count,expectsReturn ? 1 : 0)
                 if let context = contexts.first {
                     let frame = context.convert(context.bounds,to: host)
                     XCTAssertGreaterThan(frame.width,100)
@@ -515,8 +582,9 @@ import CoreText
                 }
             }
             for step in ["select","data","search","paint","reopened"] {
+                expectsReturn = step != "search" && step != "paint"
                 switch step {
-                case "select": child.choosePointerTool(.select)
+                case "select": child.isolateSelection(); await editing.isolationWork.wait()
                 case "data": child.openDataEditor(tab: .inventory); XCTAssertNotNil(child.dataEditor)
                 case "search":
                     child.escapeWorkspace(); await copy.waitForAction(); child.openSearch()
@@ -526,13 +594,14 @@ import CoreText
                     child.showWorld()
                     XCTAssertTrue(session.editing === editing)
                     child.choosePointerTool(.select)
-                    session.isolateSelection(expanded: true)
+                    session.isolateSelection()
                     await editing.isolationWork.wait()
                     XCTAssertNil(session.workshop.editor)
                 }
                 let name = "copy-context-\(Int(size.width))-"+step
                 _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: name,inspect: inspect)
                 XCTAssertTrue(child.editing === editing)
+                XCTAssertEqual(editing.isolation != nil,expectsReturn)
             }
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
@@ -759,7 +828,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let common: Set<String> = ["Move","Copy · ⌘C","Inventory","Fill or replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","Isolate selection","NBT","Export structure","Export 3D model","Delete selection"]
+        let common: Set<String> = ["Move","Copy · ⌘C","Inventory","Fill or replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
         var initialFrames: [String:CGRect] = [:]
         @MainActor func inspect(_ host: NSView,preview: Bool,isolated: Bool = false) {
             var frames: [String:CGRect] = [:]
@@ -955,7 +1024,7 @@ import CoreText
                     for child in view.subviews { inspect(child) }
                 }
                 inspect(host)
-                XCTAssertEqual(coordinates,3,shape.rawValue)
+                XCTAssertEqual(coordinates,6,shape.rawValue)
                 XCTAssertEqual(menus,1,shape.rawValue)
                 XCTAssertEqual(actions,1,shape.rawValue)
             })

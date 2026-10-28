@@ -39,6 +39,9 @@ struct WorkspaceInspector: View {
                 .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing,session: session,includesApply: false)
+                if editing.isStamping {
+                    IconActionButton("flag.checkered",title: "Finish duplication",detail: "End repeated placement and return to Select. Copies already placed stay in the document and can be undone.") { session.finishDuplication() }
+                }
                 if let region = editing.selectionModel.region,let a = region.selected.a {
                     IconActionButton("arrow.uturn.backward",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
                 }
@@ -65,7 +68,7 @@ struct WorkspaceInspector: View {
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
             }.frame(height: 28).padding(.horizontal,Appearance.panelPadding)
-            if editing.virtualStructure == nil,!editing.isStamping,session.editorMode == .select && editing.selection != nil || session.scenePlayer.selected != nil || editing.preview?.isPlacement == true {
+            if editing.virtualStructure == nil,!editing.isStamping,(session.editorMode == .select || session.editorMode == .isolate) && editing.selection != nil || session.scenePlayer.selected != nil || editing.preview?.isPlacement == true {
                 SelectionTransformHeader(editing: editing,session: session)
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
@@ -146,7 +149,7 @@ struct WorkspaceInspector: View {
                         selectedActions: AnyView(SelectionInformationPanel(editing: editing,session: session).actions))
                 } else { SelectionInformationPanel(editing: editing,session: session) }
             case .shape:
-                SelectionEditor(editing: editing,session: session,includesAnalysis: false)
+                SelectionEditor(editing: editing,session: session,includesAnalysis: false,showsBoundsCoordinates: false)
                 ClipboardPanel(editing: editing,session: session,showsActions: false)
                 SelectionEditor(editing: editing,session: session).analysisResults
             }
@@ -243,7 +246,7 @@ struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
     private enum Action: CaseIterable,Hashable {
-        case move,copy,inventory,fill,duplicate,paste,frame,isolate,nbt,exportStructure,exportModel,delete
+        case move,copy,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
@@ -258,8 +261,6 @@ struct SelectionActions: View {
             button("paintbrush.pointed",title: "Fill or replace blocks",detail: "Choose a material and prepare a fill or replacement for this selection. Opening the options does not change blocks.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil) { session.openTools(.blocks) }
         case .frame:
             button("camera.viewfinder",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
-        case .isolate:
-            button("cube.transparent",title: "Isolate selection",detail: "Inspect and edit the current selection in the same document. Undo and Save belong to its source.",reason: session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .inventory:
             button("shippingbox",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
         case .move:

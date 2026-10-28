@@ -82,7 +82,7 @@ enum WorkspaceDestination {
     case scene(PointerTool),map(MapProjection?),tools(ToolSection),data(DataEditorContext)
 }
 
-enum WorkspaceEditorMode { case select,paint,terrain,erase,search }
+enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate }
 
 extension DocumentSession {
     var showsScene: Bool { if case .scene = destination { !modelStudyShown } else { false } }
@@ -91,7 +91,7 @@ extension DocumentSession {
 
     var editorMode: WorkspaceEditorMode? {
         switch destination {
-        case .scene(.select): .select
+        case .scene(.select): editing?.isolation != nil || modelStudyShown ? .isolate : .select
         case .scene(.paint): editing?.usesTerrainBrush == true ? .terrain : .paint
         case .scene(.erase): .erase
         case .tools(.search): .search
@@ -104,7 +104,7 @@ extension DocumentSession {
     }
 
     var paintCatalogShown: Bool { editorMode == .paint }
-    var canPickScene: Bool { showsScene && editorMode == .select }
+    var canPickScene: Bool { showsScene && (editorMode == .select || editorMode == .isolate) }
     var canBrushScene: Bool {
         showsScene && (editorMode == .erase || editorMode == .terrain || editorMode == .paint && paletteTab == .blocks) && palettePrompt == nil &&
         !palettePlacement.running && editing?.preparingFile == false && editing?.isStamping == false && editing?.preview?.isPlacement != true
@@ -115,7 +115,7 @@ extension DocumentSession {
     func choosePointerTool(_ tool: PointerTool,terrain: Bool = false) {
         guard canChangeEditorMode,let editing else { return }
         revealSidePanels()
-        if selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
+        if editorMode != .isolate,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
         endEditorMode()
         editing.choosePointerTool(tool,terrain: terrain)
         showWorkspace(.scene(tool))
@@ -123,6 +123,7 @@ extension DocumentSession {
     }
 
     func endEditorMode() {
+        if editing?.isolation != nil || modelStudyShown { showWorld() }
         palettePlacement.cancel()
         freezePointerInput()
         _ = cancelGhost()

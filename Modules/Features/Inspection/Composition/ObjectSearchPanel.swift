@@ -35,7 +35,7 @@ struct ObjectSearchPanel: View {
                     HStack {
                         Text("Search")
                         Spacer(minLength: 4)
-                        SearchScopeActions(search: search,editing: editing,hasPlayers: session.players.world != nil)
+                        SearchScopeActions(search: search,editing: editing)
                     }
                 }
             }
@@ -62,12 +62,9 @@ struct ObjectSearchPanel: View {
                             else { search.kinds.insert(kind) }
                         }
                     }
-                    if editing.structure == nil {
-                        ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
-                            IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,
-                                detail: scope == .nearby ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
-                                selected: search.scope == scope,disabledReason: search.inSelection ? "Turn off In selection to change the search area." : nil) { search.scope = scope }
-                        }
+                    if search.kinds.contains(.inventory) {
+                        IconActionButton("person.crop.rectangle",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
+                            disabledReason: session.players.world == nil && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
                     }
                 }
                 PanelNote(search.resultQuery.isEmpty ? (search.inSelection ? "Search in selection" : editing.structure == nil ? "Search "+search.scope.rawValue.lowercased() : "Search this structure") : search.status)
@@ -203,16 +200,20 @@ extension DocumentSession {
 struct SearchScopeActions: View {
     @ObservedObject var search: ObjectSearchSession
     @Bindable var editing: EditingSession
-    let hasPlayers: Bool
 
     var body: some View {
         HStack(spacing: 4) {
-            IconActionButton("selection.pin.in.out",title: "In selection",detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.",selected: search.inSelection,
-                disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil) { search.inSelection.toggle() }
-            if search.kinds.contains(.inventory) {
-                IconActionButton("person.crop.rectangle",title: "Include saved player inventories",detail: "Include stored player inventory, equipment, nested containers and Ender chest items in inventory search.",selected: search.includesPlayers,
-                    disabledReason: !hasPlayers && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
+            if editing.structure == nil {
+                ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
+                    IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,
+                        detail: scope == .nearby ? "Search within 8 chunks of the camera." : "Search saved chunks in this dimension. Stop keeps the results found so far.",
+                        selected: !search.inSelection && search.scope == scope) { search.inSelection = false; search.scope = scope }
+                }
+            } else {
+                IconActionButton("cube",title: "This structure",detail: "Search throughout this structure.",selected: !search.inSelection) { search.inSelection = false }
             }
+            IconActionButton("selection.pin.in.out",title: "In selection",detail: "Search only inside the selected shape. Turn off to use the current world or structure scope.",selected: search.inSelection,
+                disabledReason: editing.selection == nil && !search.inSelection ? "Select a block or region first." : nil) { search.inSelection = true }
         }
     }
 }

@@ -40,21 +40,29 @@ struct ToolWorkspace: View {
 
     private var compactTools: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                if section == .search { PointerTools(editing: editing,session: session).buttons }
+            if section == .search {
+                PointerTools(editing: editing,session: session).buttons
+                    .padding(.horizontal,Appearance.panelPadding).padding(.vertical,Appearance.grid)
+            } else { HStack(spacing: 4) {
                 Text(section.rawValue)
                 Spacer(minLength: 4)
                 if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }
-                if section == .search { SearchScopeActions(search: editing.search,editing: editing,hasPlayers: session.players.world != nil) }
                 if section == .blocks || section == .objects { ApplyModeToggle(editing: editing,session: session) }
                 IconActionButton("xmark",title: "Close "+section.rawValue.lowercased()+" · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }
-            }.padding(8)
+            }.padding(8) }
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: maximumHeight) {
                 switch section {
                 case .diagnostics: CrashReportPanel(session: session,editing: editing)
                 case .search:
-                    ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,standalone: true,resultHeight: max(100,maximumHeight-220)).padding(8)
+                    VStack(alignment: .leading,spacing: Appearance.grid) {
+                        HStack(spacing: Appearance.grid) {
+                            SearchScopeActions(search: editing.search,editing: editing)
+                            Spacer(minLength: 0)
+                            IconActionButton("xmark",title: "Close search · Esc",detail: "Return to the scene. The query and results remain available.") { session.closeTools() }
+                        }
+                        ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,standalone: true,resultHeight: max(100,maximumHeight-252))
+                    }.padding(Appearance.panelPadding)
                 case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-52),showsHeader: false).padding(8)
                 default: EditingPanel(editing: editing,session: session,section: section)
                 }

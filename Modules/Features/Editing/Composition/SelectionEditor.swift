@@ -9,6 +9,7 @@ struct SelectionEditor: View {
     @Bindable var session: DocumentSession
     var includesBounds = true
     var includesAnalysis = true
+    var showsBoundsCoordinates = true
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
@@ -29,7 +30,7 @@ struct SelectionEditor: View {
             }
             Text("Resize the selected area; contents stay in place.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 .fixedSize(horizontal: false,vertical: true)
-            SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
+            SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },showsCoordinates: showsBoundsCoordinates)
             affectedBlocks
         }
     }
@@ -50,8 +51,8 @@ struct SelectionEditor: View {
                 IconActionButton("chart.bar",title: "Analyze selection",detail: "Count the selected materials and connected parts. This does not change any blocks.") { editing.analyzeSelection() }
                 IconActionButton("square.3.layers.3d",title: "Keep largest part",detail: "Preview keeping only the largest connected block part in this region. Entities stay unchanged. Review the result before Apply.") { editing.proposePreparation(largest: true) }
                 IconActionButton("line.3.horizontal.decrease",title: "Remove small parts",detail: "Preview removing connected parts smaller than 8 blocks. Diagonal neighbours connect. Apply accepts the cleanup; Undo restores it.") { editing.filterSmallParts() }
-                IconActionButton("wand.and.stars",title: "Prepare placement",detail: "Preview a placement-ready copy: replace bedrock and include air at door approaches. Review before Apply.") { editing.proposePreparation(largest: false) }
-                IconActionButton("doc.on.doc",title: "Copy placement-ready",detail: "Prepare this selection on the clipboard, replacing bedrock and including air at door approaches. The original stays unchanged. Paste previews it.") { editing.preparePlacementClipboard(trimOnly: false) }
+                IconActionButton("wand.and.stars",title: "Clean up selected blocks",detail: "Before reusing a build: replace bedrock with cobblestone, reconnect glass panes and iron bars, and add air in skipped enclosed spaces and door approaches so a later paste clears those spaces. Review the preview; Apply changes this selection and Undo restores it.") { editing.proposePreparation(largest: false) }
+                IconActionButton("doc.on.doc",title: "Copy with block cleanup",detail: "Copy and trim this build, replace bedrock with cobblestone, reconnect panes and bars, and keep air inside and at doorways. Skip exterior air so Paste preserves the surrounding terrain. The source stays unchanged.") { editing.preparePlacementClipboard(trimOnly: false) }
                 IconActionButton("crop",title: "Copy trimmed",detail: "Copy the selection without empty margins. The original stays unchanged. Paste places the trimmed copy.") { editing.preparePlacementClipboard(trimOnly: true) }
             }
             HStack(spacing: 4) {

@@ -53,7 +53,7 @@ struct WorkspaceDocumentContext: View {
                         if !subtitle.isEmpty { Text(subtitle).foregroundStyle(Appearance.secondaryInk) }
                     }.lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
                     Image(systemName: "info.circle")
-                }.frame(maxWidth: .infinity,alignment: .leading).contentShape(Rectangle())
+                }.frame(maxWidth: .infinity,alignment: .leading).frame(height: Self.height).contentShape(Rectangle())
             }.buttonStyle(.plain).hoverHint(title+"\n"+subtitle+"\n"+explanation)
                 .accessibilityLabel("Document context: "+title).accessibilityValue(subtitle).accessibilityHint(explanation)
                 .hintPopover(isPresented: $shown) { details }

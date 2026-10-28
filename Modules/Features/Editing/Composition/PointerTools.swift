@@ -103,12 +103,15 @@ struct PointerTools: View {
                 if let session {
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
+                    IconActionButton("cube.transparent",title: "Isolate selection",detail: "Inspect this selection on its own. Select, Paint, Erase, Terrain or Search returns to the source document.",selected: session.editorMode == .isolate,disabledReason: session.isolateSelectionUnavailable) { session.isolateSelection() }
+                        .accessibilityLabel("Isolate selection").accessibilityAddTraits(session.editorMode == .isolate ? .isSelected : [])
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity,alignment: .leading)
     }
 
     private func selected(_ tool: PointerTool) -> Bool {
-        (session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)) && (tool != .paint || !editing.usesTerrainBrush)
+        if session?.editorMode == .isolate { return false }
+        return (session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)) && (tool != .paint || !editing.usesTerrainBrush)
     }
 
 }
