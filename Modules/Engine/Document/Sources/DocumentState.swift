@@ -205,6 +205,7 @@ package struct DocumentView: Sendable {
         let base = baselines[input.address] ?? input
         let patches = pages[base.address] ?? [:]
         let lightValid = !invalidatesSavedLight(at: base.address)
+        let blocksChanged = patches.values.contains { $0.changedCells != nil }
         var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
         for (y,patch) in patches {
             sections[y] = patch.page
@@ -215,7 +216,7 @@ package struct DocumentView: Sendable {
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
             blockEntities: (quarantine[base.address]?.blockEntities ?? base.blockEntities).filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus,
             quarantined: quarantine[base.address].map(\.records) ?? base.quarantined,
-            light: lightValid ? base.light : nil,lightIssues: base.lightIssues,motionBlocking: patches.isEmpty ? base.motionBlocking : nil)
+            light: lightValid ? base.light : nil,lightIssues: base.lightIssues,motionBlocking: blocksChanged ? nil : base.motionBlocking)
     }
 
     package func key(_ original: Data,at address: ColumnAddress) -> Data {
@@ -237,7 +238,7 @@ package struct DocumentView: Sendable {
 
     package func invalidatesSavedLight(at address: ColumnAddress) -> Bool {
         guard !pages.isEmpty else { return false }
-        return ([address]+address.neighbors).contains { pages[$0]?.isEmpty == false }
+        return ([address]+address.neighbors).contains { pages[$0]?.values.contains(where: { $0.changedCells != nil }) == true }
     }
 
     package mutating func apply(_ changes: [PageChange],forward: Bool) throws {

@@ -101,7 +101,11 @@ final class SavedLightingDataTests: XCTestCase {
         let column = try AnvilReader.column(root(), address: address, sourceBytes: 100, fingerprint: 1)
         var view = DocumentView()
         XCTAssertEqual(view.column(column).light, column.light)
-        view.pages[address.offset(1, 0)] = [0: PagePatch(page: try XCTUnwrap(column.sections[0]), removedObjects: [])]
+        let original = try XCTUnwrap(column.sections[0])
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[0] = 1
+        let changed = SectionPage(y: 0, palette: [BlockState(name: "minecraft:stone", properties: [:]), .air], indices: indices)
+        view.pages[address.offset(1, 0)] = [0: PagePatch(page: changed, removedObjects: [], changedCells: changed.differences(from: original))]
         XCTAssertNil(view.column(column).light)
         view.pages.removeAll()
         XCTAssertEqual(view.column(column).light, column.light)
