@@ -13,6 +13,7 @@ package struct ResourceIcon: View {
     package let kind: String?
     package let materials: MaterialLibrary?
     package let entity: WorldEntity?
+    package let side: CGFloat
     @State private var image: CGImage?
     private var request: ResourceIconImages.Key {
         ResourceIconImages.Key(identifier: identifier,kind: kind,appearance: entity.flatMap { value in materials?.objects.flatMap { EntityIcons.key(value,models: $0) } } ?? "",materials: materials?.fingerprint ?? Data())
@@ -20,7 +21,7 @@ package struct ResourceIcon: View {
 
     package var body: some View {
         CatalogThumbnail(image: image,name: ObjectNames.display(identifier),kind: kind)
-            .frame(width: 24,height: 24).accessibilityHidden(true)
+            .frame(width: side,height: side).accessibilityHidden(true)
             .task(id: request) {
                 image = nil
                 guard let materials else { return }
@@ -31,8 +32,8 @@ package struct ResourceIcon: View {
             }
     }
 
-    package init(_ identifier: String,kind: String? = nil,materials: MaterialLibrary?,entity: WorldEntity? = nil) {
-        self.identifier = identifier; self.kind = kind; self.materials = materials; self.entity = entity
+    package init(_ identifier: String,kind: String? = nil,materials: MaterialLibrary?,entity: WorldEntity? = nil,side: CGFloat = 24) {
+        self.identifier = identifier; self.kind = kind; self.materials = materials; self.entity = entity; self.side = side
     }
 }
 
