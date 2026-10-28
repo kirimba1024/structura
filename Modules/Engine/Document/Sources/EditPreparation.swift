@@ -52,9 +52,10 @@ package enum EditPreparation {
                         throw WorldError.invalid("A quarantined block entity occupies this position. Review its record in Issues before adding block data")
                     }
                 }
-                let patch = PagePatch(page: change.page,
+                var patch = PagePatch(page: change.page,
                     removedObjects: Array(Set((previous?.removedObjects ?? [])+change.removedObjects)),
                     addedObjects: additions.isEmpty ? nil : additions)
+                patch.sourceDependencies = previous?.sourceDependencies
                 return PageChange(address: key,before: previous,after: patch)
             }
             for change in pages {

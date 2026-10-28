@@ -39,7 +39,8 @@ package struct BrushEditInput: Equatable, Sendable {
         if !overrides.isEmpty {
             var pattern = edit.pattern ?? BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
             let retainsWater = pattern.entries.first?.retainsWater ?? false
-            pattern.overrides = overrides.mapValues { .init(state: $0,weight: 1,retainsWater: retainsWater) }; edit.pattern = pattern
+            let fixedConnections = pattern.entries.first?.fixedConnections ?? []
+            pattern.overrides = overrides.mapValues { .init(state: $0,weight: 1,retainsWater: retainsWater,fixedConnections: fixedConnections) }; edit.pattern = pattern
         }
         edit.cells = cells
         edit.changesBlocks = !erase || eraseBlocks

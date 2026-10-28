@@ -1,0 +1,114 @@
+import Formats
+import WorldModel
+import Foundation
+
+package enum FenceConnections {
+    package struct Update: Sendable {
+        package let edits: [RegionEdit]
+        package let fences: Set<BlockPosition>
+        package let dependencies: Set<ColumnAddress>
+    }
+    package static let candidateLimit = 65_536
+    private static let sides = BlockDirection.horizontal
+
+    package static func columns(changed: [ColumnAddress: [Int: Data]], bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Set<ColumnAddress> {
+        try check()
+        var result = Set(changed.keys)
+        try cells(changed, check: check) { point in
+            let x = point.x & 15, z = point.z & 15
+            var offsets = [SIMD3<Int>]()
+            if x < 2 { offsets += [SIMD3(-1, 0, 0), SIMD3(-2, 0, 0)] }
+            if x > 13 { offsets += [SIMD3(1, 0, 0), SIMD3(2, 0, 0)] }
+            if z < 2 { offsets += [SIMD3(0, 0, -1), SIMD3(0, 0, -2)] }
+            if z > 13 { offsets += [SIMD3(0, 0, 1), SIMD3(0, 0, 2)] }
+            if (x == 0 || x == 15) && (z == 0 || z == 15) { offsets.append(SIMD3(x == 0 ? -1 : 1, 0, z == 0 ? -1 : 1)) }
+            for offset in offsets {
+                let next = point + offset
+                if bounds?.contains(next) != false { result.insert(next.column) }
+            }
+        }
+        return result
+    }
+
+    package static func corrections(in columns: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
+        bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Update {
+        try check()
+        func state(_ point: BlockPosition) -> BlockState? {
+            if bounds?.contains(point) == false { return .air }
+            guard let column = columns[point.column], column.isFullyGenerated else { return nil }
+            let value = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
+            return value.isOmitted ? nil : value
+        }
+        var hasFences = false
+        for column in columns.values { for section in column.sections.values {
+            try check()
+            if try section.palette.contains(where: { try JavaFenceConnections.isFence($0) }) { hasFences = true; break }
+        } }
+        guard hasFences else { return Update(edits: [], fences: [], dependencies: []) }
+        var candidates = Set<BlockPosition>()
+        try cells(changed, check: check) { point in
+            for candidate in [point] + sides.map({ point + $0.vector }) {
+                guard bounds?.contains(candidate) != false, let value = state(candidate), try JavaFenceConnections.isFence(value) else { continue }
+                candidates.insert(candidate)
+                guard candidates.count <= candidateLimit else {
+                    throw WorldError.invalid("Automatic fence connections cover up to \(candidateLimit.formatted()) fences. Use a smaller stroke")
+                }
+            }
+        }
+        var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:], dependencies = Set<ColumnAddress>()
+        for point in candidates.sorted(by: { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }) {
+            try check()
+            guard let original = state(point), let column = columns[point.column] else { continue }
+            dependencies.insert(point.column)
+            let changedHere = changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } ?? false
+            let object = column.blockEntities.first { $0.position == point }
+            let source = edits.reversed().first {
+                $0.updatesConnections && $0.selection.contains(point) && $0.cells?.contains(point) != false
+                    && $0.shape.contains(point, in: $0.selection, thickness: $0.thickness)
+                    && (changedHere || ($0.matching == nil || $0.matching == original) && $0.predicate.matches(original, at: point, object: object))
+            }
+            let fixed: Set<String>
+            if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] }
+            else { fixed = [] }
+            var properties = original.properties
+            for side in sides where !fixed.contains(side.rawValue) {
+                let name = side.rawValue, offset = side.vector
+                guard let neighbour = state(point + offset) else {
+                    throw WorldError.invalid("Fence connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
+                }
+                if bounds?.contains(point + offset) != false { dependencies.insert((point + offset).column) }
+                properties[name] = try JavaFenceConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion) ? "true" : "false"
+            }
+            let updated = BlockState(name: original.name, properties: properties)
+            guard updated != original else { continue }
+            let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
+            guard !records.contains(where: { $0.blockPosition == nil || $0.blockPosition == point }) else {
+                throw WorldError.invalid("A quarantined block record may occupy this fence. Review it in Issues before updating connections")
+            }
+            updates[point.column, default: [:]][point] = updated
+        }
+        let edits = updates.keys.sorted().map { address in
+            let values = updates[address]!, points = Array(values.keys), first = points[0]
+            let selection = points.dropFirst().reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
+            var pattern = BlockPattern(entries: [.init(state: values[first]!, weight: 1)], seed: 0)
+            pattern.overrides = values.mapValues { .init(state: $0, weight: 1) }
+            return RegionEdit(selection: selection, state: values[first]!, pattern: pattern, cells: Set(points))
+        }
+        return Update(edits: edits, fences: candidates, dependencies: dependencies)
+    }
+
+    private static func cells(_ changed: [ColumnAddress: [Int: Data]], check: @Sendable () throws -> Void,
+        visit: (BlockPosition) throws -> Void) throws {
+        for (address, sections) in changed { for (y, mask) in sections {
+            try check()
+            guard mask.count == 512 else { throw WorldError.invalid("Invalid fence neighbour update mask") }
+            for byte in mask.indices where mask[byte] != 0 {
+                if byte & 31 == 0 { try check() }
+                for bit in 0..<8 where mask[byte] & (1 << bit) != 0 {
+                    let cell = byte * 8 + bit
+                    try visit(BlockPosition(x: address.x * 16 + (cell & 15), y: y * 16 + (cell >> 8), z: address.z * 16 + ((cell >> 4) & 15)))
+                }
+            }
+        } }
+    }
+}

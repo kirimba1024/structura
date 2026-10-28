@@ -4,10 +4,12 @@ import Foundation
 package struct BlockPattern: Sendable {
     package struct Entry: Sendable { package let state: BlockState; package let weight: UInt64
         package let retainsWater: Bool
-        package init(state: BlockState, weight: UInt64,retainsWater: Bool = false) {
+        package let fixedConnections: Set<String>
+        package init(state: BlockState, weight: UInt64,retainsWater: Bool = false,fixedConnections: Set<String> = []) {
             self.state = state
             self.weight = weight
             self.retainsWater = retainsWater
+            self.fixedConnections = fixedConnections
         }}
     package let entries: [Entry]
     package let seed: UInt64

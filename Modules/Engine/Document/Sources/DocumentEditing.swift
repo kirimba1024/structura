@@ -114,7 +114,8 @@ extension WorldDocument {
             }
             return (placements,try EditPreparation.Inputs(edits: edits,placements: placements,check: check))
         }
-        var pages: [PageChange] = [],entityChanges: [EntityChange] = [],count = 0,sources: [ColumnAddress: Data] = [:]
+        var results: [ColumnAddress: PreparedColumnEdit] = [:], available: [ColumnAddress: DocumentSource] = [:]
+        var sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
         let validatesBlocks = self.context?.isWorld == true && edits.contains { $0.changesBlocks }
         for address in columns {
@@ -125,15 +126,94 @@ extension WorldDocument {
             try checkWriteVersion(source.column)
             if let expected = expectedSources[address],expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
+            available[address] = source
             if context != nil { captured[address] = source.column }
             let changed = try await compute.runCancellable { check in
                 let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
                 return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockRegistry: registry,check: check)
             }
-            pages += changed.pages; count += changed.count
-            if let entities = changed.entities { entityChanges.append(entities) }
+            results[address] = changed
         }
-        for address in (context ?? []).subtracting(columns).sorted() {
+        if edits.contains(where: \.updatesConnections) {
+            guard edits.count == 1, edits[0].clipboard == nil, edits[0].materialReplacement == nil else {
+                throw WorldError.invalid("Automatic fence connections need one plain Paint or Erase stroke")
+            }
+            let initialResults = results, initialSources = available, connectionBounds = grownBounds ?? originalBounds
+            let changedMasks = try await compute.runCancellable { check -> [ColumnAddress: [Int: Data]] in
+                var masks: [ColumnAddress: [Int: Data]] = [:]
+                for (address, result) in initialResults {
+                    let original = snapshot.column(initialSources[address]!.column)
+                    for page in result.pages {
+                        try check()
+                        if let mask = page.after.page.differences(from: original.sections[page.address.y]) {
+                            masks[address, default: [:]][page.address.y] = mask
+                        }
+                    }
+                }
+                return masks
+            }
+            let demand = try await compute.runCancellable { check in
+                try FenceConnections.columns(changed: changedMasks, bounds: connectionBounds, check: check)
+            }
+            for address in demand.subtracting(available.keys).sorted() {
+                try checkPreparation(id, revision: snapshot.revision)
+                guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address, version: $0.dataVersion) }) else { continue }
+                if let expected = expectedSources[address], expected != source.digest {
+                    throw WorldError.invalid("The source world changed; no blocks were changed")
+                }
+                available[address] = source
+                sources[address] = source.digest
+                if context != nil { captured[address] = source.column }
+            }
+            let connectionSources = available
+            let corrections = try await compute.runCancellable { check in
+                var after = snapshot
+                for result in initialResults.values { for page in result.pages {
+                    after.pages[page.address.column, default: [:]][page.address.y] = page.after
+                } }
+                let columns = connectionSources.mapValues { after.column($0.column) }
+                return try FenceConnections.corrections(in: columns, changed: changedMasks, edits: edits, bounds: connectionBounds, check: check)
+            }
+            if !corrections.edits.isEmpty {
+                let combined = edits + corrections.edits
+                _ = try EditLimits.validate(combined)
+                let combinedPlacements: [[NBT]] = placements + Array(repeating: [], count: corrections.edits.count)
+                let combinedInputs = try await compute.runCancellable { check in
+                    try EditPreparation.Inputs(edits: combined, placements: combinedPlacements, check: check)
+                }
+                for address in Set(corrections.edits.flatMap { $0.selection.columns }).sorted() {
+                    try checkPreparation(id, revision: snapshot.revision)
+                    let source = available[address]!
+                    try checkWriteVersion(source.column)
+                    let changed = try await compute.runCancellable { check in
+                        let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
+                        return try EditPreparation.column(source.column, view: snapshot, edits: combined, placements: combinedPlacements,
+                            inputs: combinedInputs, blockRegistry: registry, check: check)
+                    }
+                    results[address] = changed
+                }
+            }
+            if !corrections.dependencies.isEmpty {
+                let untagged = results
+                results = try await compute.runCancellable { check in
+                    let affectedPages = Set(corrections.fences.map { PageAddress(column: $0.column, y: $0.section) })
+                    return try untagged.mapValues { result in
+                        let tagged = try result.pages.map { page -> PageChange in
+                            try check()
+                            guard affectedPages.contains(page.address) else { return page }
+                            var patch = page.after
+                            patch.sourceDependencies = (patch.sourceDependencies ?? []).union(corrections.dependencies)
+                            return PageChange(address: page.address, before: page.before, after: patch)
+                        }
+                        return PreparedColumnEdit(pages: tagged, entities: result.entities, count: result.count)
+                    }
+                }
+            }
+        }
+        let ordered = results.keys.sorted().map { results[$0]! }
+        let pages = ordered.flatMap(\.pages), entityChanges = ordered.compactMap(\.entities)
+        let count = ordered.reduce(0) { $0 + $1.count }
+        for address in (context ?? []).subtracting(captured.keys).sorted() {
             try checkPreparation(id,revision: snapshot.revision)
             captured[address] = try await source(address)?.column
         }
@@ -187,7 +267,12 @@ extension WorldDocument {
         var sources = archive.sources
         sources.merge(prepared.sources) { _,new in new }
         let retained = Set(view.baselines.keys).union(view.digests.keys).union(view.created.keys)
-        let used = next.commands.reduce(into: retained) { $0.formUnion($1.columns) }
+        var used = next.commands.reduce(into: retained) { $0.formUnion($1.columns) }
+        for pages in view.pages.values { for patch in pages.values { used.formUnion(patch.sourceDependencies ?? []) } }
+        for command in next.commands { for page in command.pages {
+            used.formUnion(page.before?.sourceDependencies ?? [])
+            used.formUnion(page.after.sourceDependencies ?? [])
+        } }
         next.sources = sources.filter { used.contains($0.key) }
         var change = try await commit(next,command: command,id: id)
         change.placedEntityID = prepared.placedEntityID

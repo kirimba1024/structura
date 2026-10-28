@@ -1,0 +1,163 @@
+import Formats
+import Voxel
+import WorldModel
+import XCTest
+@testable import Document
+
+final class FencePlacementDocumentTests: XCTestCase {
+    private func document(_ states: [BlockPosition: BlockState], version: Int = 3955,
+        missing: Set<ColumnAddress> = [], bounds: BlockSelection? = nil) -> WorldDocument {
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for (address, entries) in Dictionary(grouping: states.keys, by: \.column) {
+            var sections: [Int: SectionPage] = [:]
+            for (y, points) in Dictionary(grouping: entries, by: \.section) {
+                var palette = [BlockState.air], indices = [UInt16](repeating: 0, count: 4096)
+                for point in points { palette.append(states[point]!); indices[point.index] = UInt16(palette.count - 1) }
+                sections[y] = SectionPage(y: y, palette: palette, indices: indices)
+            }
+            columns[address] = ChunkColumn(address: address, dataVersion: version, sections: sections, sourceBytes: 0, fingerprint: 0)
+        }
+        let captured = columns
+        return WorldDocument(world: URL(fileURLWithPath: "/in-memory/fence-" + UUID().uuidString), bounds: bounds) { address in
+            guard !missing.contains(address) else { return nil }
+            let column = captured[address] ?? ChunkColumn(address: address, dataVersion: version, sections: [:], sourceBytes: 0, fingerprint: 0)
+            return DocumentSource(column: column, digest: Data([1]))
+        }
+    }
+
+    private func paint(_ identifier: String, at point: BlockPosition) throws -> [RegionEdit] {
+        let choice = try SurfacePlacement.choice(identifier)
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state,
+            pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
+        return try EditProposal.edit(edit, label: "Paint fence", brush: true).validatedEdits()
+    }
+
+    func testPaintConnectsBothSidesAcrossNegativeChunkSeamsInOnePreparedUndo() async throws {
+        for version in [3700, 3837, 3955] {
+            let first = BlockPosition(x: -1, y: -1, z: 3), second = first + SIMD3(1, 0, 0)
+            let oak = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
+            let document = document([first: oak], version: version)
+            let prepared = try await document.prepareEdit(paint("spruce_fence", at: second), label: "Paint fence", context: [first.column, second.column])
+            XCTAssertEqual(prepared.after[first.column]?.sections[-1]?.state(15, 15, 3).properties["east"], "true")
+            XCTAssertEqual(prepared.after[second.column]?.sections[-1]?.state(0, 15, 3).properties["west"], "true")
+            XCTAssertEqual(prepared.after[first.column]?.sections[-1]?.state(15, 15, 3).properties["waterlogged"], "true")
+            let untouched = await document.status()
+            XCTAssertFalse(untouched.isDirty)
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+            _ = try await document.apply(prepared.edit, id: UUID())
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            for point in [first, second] {
+                let read = try await document.column(point.column)
+                let column = try XCTUnwrap(read)
+                XCTAssertEqual(column.sections, prepared.after[point.column]?.sections)
+            }
+            _ = try await document.undo(id: UUID())
+            let restoredRead = try await document.column(first.column)
+            let restored = try XCTUnwrap(restoredRead)
+            XCTAssertEqual(restored.sections[-1]?.state(15, 15, 3), oak)
+            _ = try await document.redo(id: UUID())
+            let redoneRead = try await document.column(second.column)
+            let redone = try XCTUnwrap(redoneRead)
+            XCTAssertEqual(redone.sections, prepared.after[second.column]?.sections)
+        }
+    }
+
+    func testEraseUpdatesTheExistingFenceAndPreservesItsWater() async throws {
+        let fence = BlockPosition(x: 15, y: 16, z: 4), support = fence + SIMD3(1, 0, 0)
+        let document = document([fence: try BlockCatalog.resolve("oak_fence[east=true,waterlogged=true]"), support: try BlockCatalog.resolve("stone")])
+        let edit = RegionEdit(selection: BlockSelection(support, support), state: .air, cells: [support])
+        let edits = try EditProposal.edit(edit, label: "Erase", brush: true).validatedEdits()
+        let prepared = try await document.prepareEdit(edits, label: "Erase", context: [fence.column, support.column])
+        let updated = try XCTUnwrap(prepared.after[fence.column]?.sections[1]?.state(15, 0, 4))
+        XCTAssertEqual(updated.properties["east"], "false")
+        XCTAssertEqual(updated.properties["waterlogged"], "true")
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+        _ = try await document.apply(prepared.edit, id: UUID())
+        _ = try await document.undo(id: UUID())
+        let originalRead = try await document.column(fence.column)
+        let original = try XCTUnwrap(originalRead)
+        XCTAssertEqual(original.sections[1]?.state(15, 0, 4).properties["east"], "true")
+    }
+
+    func testExplicitPaintConnectionsWinAndUnknownNeighboursRefuseAtomically() async throws {
+        let first = BlockPosition(x: 15, y: 0, z: 4), second = first + SIMD3(1, 0, 0)
+        let oak = try BlockCatalog.resolve("oak_fence")
+        let explicit = document([first: oak])
+        let prepared = try await explicit.prepareEdit(paint("spruce_fence[west=false]", at: second), label: "Explicit fence", context: [first.column, second.column])
+        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(15, 0, 4).properties["east"], "true")
+        XCTAssertEqual(prepared.after[second.column]?.sections[0]?.state(0, 0, 4).properties["west"], "false")
+        for unknown in [BlockState(name: "test:unknown", properties: [:]), BlockState.omitted] {
+            let support = second + SIMD3(0, 0, -1)
+            let blocked = document([first: oak, support: unknown])
+            do {
+                _ = try await blocked.prepareEdit(paint("spruce_fence", at: second), label: "Unknown neighbour")
+                XCTFail("Unknown neighbour became air or a guessed support")
+            } catch {}
+            let status = await blocked.status()
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(status.canUndo)
+        }
+        let missing = document([:], missing: [second.column])
+        do {
+            _ = try await missing.prepareEdit(paint("oak_fence", at: first), label: "Missing neighbour")
+            XCTFail("Unavailable neighbour column was guessed")
+        } catch {}
+        let status = await missing.status()
+        XCTAssertFalse(status.isDirty)
+    }
+
+    func testStructureBoundaryIsKnownAirAndDoesNotCreateOutsideEdits() async throws {
+        let point = BlockPosition(x: 0, y: 0, z: 0)
+        let doc = document([:], bounds: BlockSelection(point, point))
+        let prepared = try await doc.prepareEdit(paint("oak_fence", at: point), label: "Local fence", context: [point.column])
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
+        XCTAssertEqual(prepared.edit.command.columns, [point.column])
+        let value = try XCTUnwrap(prepared.after[point.column]?.sections[0]?.state(0, 0, 0))
+        for side in BlockDirection.horizontal { XCTAssertEqual(value.properties[side.rawValue], "false") }
+    }
+
+    func testLargeStraightStrokeCountsEachChangedFenceOnce() async throws {
+        let first = BlockPosition(x: 1, y: 0, z: 3), last = BlockPosition(x: 64, y: 0, z: 3)
+        let choice = try SurfacePlacement.choice("oak_fence")
+        let edit = RegionEdit(selection: BlockSelection(first, last), state: choice.state,
+            pattern: BlockPattern(entries: [choice], seed: 0))
+        let doc = document([:])
+        let prepared = try await doc.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Fence line")
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 64)
+        _ = try await doc.apply(prepared.edit, id: UUID())
+        let history = await doc.history()
+        XCTAssertEqual(history.entries.count, 1)
+        let value = try await doc.readSelection(BlockSelection(first, last))
+        for x in 0..<64 {
+            let state = try XCTUnwrap(value.state(BlockPosition(x: x, y: 0, z: 0)))
+            XCTAssertEqual(state.properties["west"], x == 0 ? "false" : "true")
+            XCTAssertEqual(state.properties["east"], x == 63 ? "false" : "true")
+        }
+    }
+
+    func testSeventeenWideStructuresLoadTheLastInsideNeighbourAtBothSignedSeams() async throws {
+        for (lower, painted, existing, direction) in [(0, 15, 16, "east"), (-17, -16, -17, "west")] {
+            let first = BlockPosition(x: painted, y: 0, z: 3), second = BlockPosition(x: existing, y: 0, z: 3)
+            let bounds = BlockSelection(.init(x: lower, y: 0, z: 0), .init(x: lower + 16, y: 0, z: 7))
+            let doc = document([second: try BlockCatalog.resolve("oak_fence")], bounds: bounds)
+            let prepared = try await doc.prepareEdit(paint("spruce_fence", at: first), label: "Boundary fence", context: Set(bounds.columns))
+            let value = try XCTUnwrap(prepared.after[first.column]?.sections[0]?.state(first.x & 15, 0, 3))
+            let neighbour = try XCTUnwrap(prepared.after[second.column]?.sections[0]?.state(second.x & 15, 0, 3))
+            XCTAssertEqual(value.properties[direction], "true")
+            XCTAssertEqual(neighbour.properties[direction == "east" ? "west" : "east"], "true")
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+            _ = try await doc.apply(prepared.edit, id: UUID())
+        }
+    }
+
+    func testExactFillKeepsSavedConnectionProperties() async throws {
+        let first = BlockPosition(x: 1, y: 0, z: 1), second = first + SIMD3(1, 0, 0)
+        let oak = try BlockCatalog.resolve("oak_fence")
+        let document = document([first: oak])
+        let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(second, second), state: oak)], label: "Exact Fill", context: [first.column])
+        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(1, 0, 1), oak)
+        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(2, 0, 1), oak)
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
+    }
+}

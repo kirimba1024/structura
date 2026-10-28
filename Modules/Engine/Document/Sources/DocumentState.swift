@@ -26,6 +26,7 @@ package struct PagePatch: Codable, Equatable, Sendable {
     package let removedObjects: [BlockPosition]
     package var addedObjects: [BlockEntity]? = nil
     package var changedCells: Data? = nil
+    package var sourceDependencies: Set<ColumnAddress>? = nil
 
     package static func == (lhs: Self,rhs: Self) -> Bool {
         lhs.page == rhs.page && lhs.removedObjects == rhs.removedObjects && lhs.addedObjects == rhs.addedObjects
