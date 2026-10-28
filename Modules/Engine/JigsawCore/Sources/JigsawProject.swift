@@ -164,7 +164,7 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         _ = validID(id, "Structure ID")
         let g = generation
         if let start = validID(g.startPool, "Start pool"), !poolIDs.contains(start) { problem("Choose a start pool from this project", "Start pool") }
-        if !g.startJigsawName.isEmpty { _ = validID(g.startJigsawName, "Start anchor") }
+        let startAnchor = g.startJigsawName.isEmpty ? nil : validID(g.startJigsawName, "Start anchor")
         _ = validID(g.biomeTag.hasPrefix("#") ? String(g.biomeTag.dropFirst()) : g.biomeTag, "Biome tag")
         if !(0...20).contains(g.depth) { problem("Depth must be between 0 and 20", "Generation") }
         if !g.maximumDistanceRange.contains(g.maximumDistance) {
@@ -213,19 +213,45 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         }
         let partLookup = Dictionary(parts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let poolLookup = Dictionary(pools.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        if let startAnchor, let start = try? JigsawID.canonical(g.startPool), let pool = poolLookup[start] {
+            if let aliases = g.structureExtras["pool_aliases"], aliases != .array([]) {
+                problem("Imported pool aliases may redirect the start pool; start anchor requires runtime validation", "Start anchor", warning: true)
+            } else {
+                if pool.elements.contains(where: { $0.opaque != nil }) {
+                    problem("Start anchor cannot be statically checked in an imported pool element", "Start anchor", warning: true)
+                }
+                if pool.elements.contains(where: { $0.opaque == nil && $0.template == nil }) {
+                    problem("An empty start-pool element skips generation before anchor lookup", "Start anchor", warning: true)
+                }
+                let templates = Set(pool.elements.filter { $0.opaque == nil }.compactMap(\.template).compactMap { try? JigsawID.canonical($0) })
+                for template in templates.sorted() {
+                    guard let part = partLookup[template] else { continue }
+                    if !part.connectors.contains(where: { (try? JigsawID.canonical($0.name)) == startAnchor }) {
+                        result.append(
+                            JigsawFinding(
+                                "Start anchor \(startAnchor) is missing from \(template) in start pool \(start); this element cannot generate",
+                                at: "Start anchor", part: template))
+                    }
+                }
+            }
+        }
         let targetNames = poolLookup.mapValues { pool in
-            Set(pool.elements.compactMap(\.template).compactMap { partLookup[$0] }.flatMap { $0.connectors.compactMap { try? JigsawID.canonical($0.name) } })
+            Set(pool.elements.compactMap(\.template).compactMap { partLookup[$0] }.flatMap { $0.connectors.map(\.name) })
         }
         for part in parts {
-            for c in part.connectors where c.pool != "minecraft:empty" {
-                guard let poolID = try? JigsawID.canonical(c.pool), poolLookup[poolID] != nil else {
+            for c in part.connectors {
+                let poolID = try? JigsawID.canonical(c.pool)
+                if poolID == "minecraft:empty" { continue }
+                guard let poolID, poolLookup[poolID] != nil else {
                     result.append(JigsawFinding("Missing connector pool: " + c.pool, at: part.id, part: part.id, point: c.point))
                     continue
                 }
-                if targetNames[poolID]?.contains((try? JigsawID.canonical(c.target)) ?? c.target) != true {
+                let names = targetNames[poolID] ?? []
+                if !names.contains(c.target) {
+                    let message = "No exact connector name matches target " + c.target + "; Minecraft compares saved name and target strings literally."
                     result.append(
                         JigsawFinding(
-                            "No connector name matches target " + c.target + "; a fallback or empty element may terminate here", at: part.id, warning: true,
+                            message + " A fallback or empty element may terminate here", at: part.id, warning: true,
                             part: part.id, point: c.point))
                 }
             }

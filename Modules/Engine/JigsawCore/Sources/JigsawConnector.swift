@@ -72,8 +72,8 @@ package struct JigsawConnector: Codable, Equatable, Sendable, Identifiable {
             fields = [:]
         }
         fields["id"] = .string("minecraft:jigsaw")
-        fields["name"] = .string(try JigsawID.canonical(name))
-        fields["target"] = .string(try JigsawID.canonical(target))
+        fields["name"] = .string(name)
+        fields["target"] = .string(target)
         fields["pool"] = .string(try JigsawID.canonical(pool))
         fields["joint"] = .string(joint)
         fields["final_state"] = .string(finalState)
@@ -87,7 +87,7 @@ package struct JigsawConnector: Codable, Equatable, Sendable, Identifiable {
     }
 
     package func matches(_ child: Self) -> Bool {
-        guard let target = try? JigsawID.canonical(target), let name = try? JigsawID.canonical(child.name), target == name else { return false }
+        guard target == child.name else { return false }
         let parent = orientation.split(separator: "_")
         let other = child.orientation.split(separator: "_")
         guard parent.count == 2, other.count == 2 else { return false }
