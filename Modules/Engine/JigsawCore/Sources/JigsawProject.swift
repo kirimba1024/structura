@@ -167,7 +167,12 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         if !g.startJigsawName.isEmpty { _ = validID(g.startJigsawName, "Start anchor") }
         _ = validID(g.biomeTag.hasPrefix("#") ? String(g.biomeTag.dropFirst()) : g.biomeTag, "Biome tag")
         if !(0...20).contains(g.depth) { problem("Depth must be between 0 and 20", "Generation") }
-        if !(1...128).contains(g.maximumDistance) { problem("Maximum distance must be between 1 and 128", "Generation") }
+        if !g.maximumDistanceRange.contains(g.maximumDistance) {
+            problem("Maximum distance must be between 1 and \(g.maximumDistanceRange.upperBound) for \(g.terrainAdaptation) terrain adaptation", "Generation")
+        }
+        if let expansion = g.structureExtras["use_expansion_hack"], expansion != .bool(false), expansion != .bool(true) {
+            problem("use_expansion_hack must be a boolean", "Generation")
+        }
         if !(1...4096).contains(g.spacing) || g.separation < 0 || g.separation >= g.spacing {
             problem("Spacing must exceed separation and be at most 4096", "Placement")
         }
@@ -288,6 +293,7 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         height["absolute"] = .integer(g.startHeight)
         structure["start_height"] = .object(height)
         structure["terrain_adaptation"] = .string(g.terrainAdaptation)
+        if structure["use_expansion_hack"] == nil { structure["use_expansion_hack"] = .bool(false) }
         if structure["step"] == nil { structure["step"] = .string("surface_structures") }
         if structure["spawn_overrides"] == nil { structure["spawn_overrides"] = .object([:]) }
         if !g.heightmap.isEmpty {

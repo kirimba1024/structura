@@ -128,6 +128,7 @@ package struct JigsawGeneration: Codable, Equatable, Sendable {
     package var structureSetExtras: [String: JigsawJSON]?
     package var startHeightExtras: [String: JigsawJSON]?
     package var naturalPlacement: Bool?
+    package var maximumDistanceRange: ClosedRange<Int> { 1...(terrainAdaptation == "none" ? 128 : 116) }
     package init() {}
 }
 

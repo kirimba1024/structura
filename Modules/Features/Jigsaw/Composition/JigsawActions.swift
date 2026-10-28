@@ -28,6 +28,7 @@ extension DocumentSession {
                 return
             }
         }
+        if editorMode == .jigsaw { return }
         choosePointerTool(.select)
         showScene()
         revealSidePanels()

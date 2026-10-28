@@ -105,11 +105,18 @@ import XCTest
         let connector = JigsawConnector(point: .zero)
         try workspace.readConnector(connector, revision: await editing.document.revision, part: "demo:start")
         workspace.connectorInput?.target = "demo:changed"
+        let revision = await editing.document.revision
         root.workshop.returnToDocument()
         XCTAssertFalse(root.workshop.active)
         root.showJigsaw()
         XCTAssertTrue(root.workshop.active)
         XCTAssertTrue(root.workshop.editor === child)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        XCTAssertTrue(child.editing === editing)
+        XCTAssertEqual(workspace.connectorInput?.target, "demo:changed")
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        let resumedRevision = await editing.document.revision
+        XCTAssertEqual(resumedRevision, revision)
         let closed = await child.confirmClose()
         XCTAssertFalse(closed)
         XCTAssertTrue(workspace.hasPendingInput)

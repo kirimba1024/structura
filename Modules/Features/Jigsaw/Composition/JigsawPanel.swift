@@ -246,7 +246,7 @@ struct JigsawPanel: View {
             PixelPicker(title: "Start pool", selection: generationField(\.startPool), values: ["minecraft:empty"] + project.pools.map(\.id), label: { $0 })
             field("Start anchor", text: generationField(\.startJigsawName))
             number("Depth", value: generationField(\.depth), range: 0...20)
-            number("Maximum distance", value: generationField(\.maximumDistance), range: 1...128)
+            number("Maximum distance", value: generationField(\.maximumDistance), range: project.generation.maximumDistanceRange)
             number("Start height", value: generationField(\.startHeight), range: -2032...2031)
             PixelPicker(
                 title: "Heightmap", selection: generationField(\.heightmap),
