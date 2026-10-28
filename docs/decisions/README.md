@@ -280,3 +280,4 @@
 | 0273 | [Данные новых блоков из клиента Java](0273-java-block-data-defaults.md) | — |
 | 0274 | [Соединения заборов в одной ручной правке](0274-painted-fence-connections.md) | — |
 | 0275 | [Совместимый свет после правки данных](0275-compatible-light-after-metadata-edits.md) | — |
+| 0276 | [Исходные текстуры из справочника](0276-reference-original-textures.md) | — |
