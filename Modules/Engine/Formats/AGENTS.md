@@ -21,6 +21,8 @@ Tests/Fixtures; expected не перегенерируется при сборк
 JavaBlockRegistry.Schema валидирует новые свойства для подтверждённых 3700/3837/3955;
 те же определения используются в JavaTranslation.upgrade, включая waterlogged.
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
+JavaBlockEntityDefaults владеет точными versioned NBT defaults из локальных клиентов; BlockFill создаёт их до Preview/Apply, Paste сохраняет явные данные.
+JavaFenceConnections хранит проверенные native-маски соединений забора по версии и форме соседа; неизвестная или зависимая от block data форма даёт явный отказ.
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
 StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).

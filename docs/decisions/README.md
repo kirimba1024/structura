@@ -276,3 +276,6 @@
 | 0269 | [Стартовый якорь и буквальные имена Jigsaw](0269-jigsaw-start-anchor-and-literal-names.md) | — |
 | 0270 | [Шесть сторон всего Isolate](0270-isolate-six-sides.md) | — |
 | 0271 | [Статичная иконка и вращающийся обзор в статье Wiki](0271-wiki-icon-and-rotating-overview.md) | — |
+| 0273 | [Данные новых блоков из клиента Java](0273-java-block-data-defaults.md) | — |
+| 0274 | [Соединения заборов в одной ручной правке](0274-painted-fence-connections.md) | — |
+| 0275 | [Совместимый свет после правки данных](0275-compatible-light-after-metadata-edits.md) | — |
