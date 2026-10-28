@@ -3,6 +3,7 @@ import Meshing
 import Assets
 import WorldModel
 import Foundation
+import simd
 
 package struct ProjectionLayers: OptionSet, Hashable, Codable, Sendable {
     package let rawValue: Int
@@ -51,15 +52,18 @@ package struct ProjectionSheet: Sendable {
     package let views: [ProjectionView]
     package let groundY: Int?
     package let cavernRadius: Double?
-    package init(views: [ProjectionView], groundY: Int?, cavernRadius: Double?) {
+    package let limitations: [String]
+    package init(views: [ProjectionView], groundY: Int?, cavernRadius: Double?, limitations: [String] = []) {
         self.views = views
         self.groundY = groundY
         self.cavernRadius = cavernRadius
+        self.limitations = limitations
     }
 }
 
 package enum SelectionProjections {
     package static let cellLimit = 1 << 24
+    package static let roomPixelLimit = 2_097_152
     package static let order: [MapProjection] = [.top,.north,.east,.bottom,.south,.west]
     package static let background = SIMD3<Double>(236,234,222)
     package static let styles: [(layer: ProjectionLayers,color: SIMD3<Double>,opacity: Double)] = [
@@ -71,18 +75,56 @@ package enum SelectionProjections {
         "terracotta": SIMD3(174,112,86),"metal": SIMD3(104,112,125),"light": SIMD3(244,187,68)
     ]
 
-    package static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,coloring: ProjectionColoring,layers: ProjectionLayers,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
+    package static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,coloring: ProjectionColoring,layers: ProjectionLayers,
+        scope: ProjectionScope = .selection,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
         try check()
         try value.validate()
-        if value.size == SIMD3(repeating: 1),let materials {
+        let includesEntities = scope == .structure && value.entities?.isEmpty == false
+        if value.size == SIMD3(repeating: 1),let materials,!includesEntities {
             return try blockTextures(value,origin: origin,materials: materials,check: check)
         }
         guard value.indices.count <= cellLimit else { throw WorldError.invalid("Projections cover up to \(cellLimit.formatted()) blocks; select a smaller area") }
+        let mesh: SurfaceMesh?
+        if includesEntities {
+            guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
+            guard value.indices.count <= SelectionModel.cellLimit else {
+                throw WorldError.invalid("Detailed room projections cover up to \(SelectionModel.cellLimit.formatted()) cells when entities are present.")
+            }
+            let built = try SurfaceMesh.build(value,materials: materials,check: check)
+            guard built.faces.count <= SelectionModel.faceLimit else {
+                throw WorldError.invalid("Detailed room projections exceed the geometry budget of \(SelectionModel.faceLimit.formatted()) faces.")
+            }
+            mesh = built
+        } else { mesh = nil }
         let padded = layers.isDisjoint(with: .volumes) ? nil : try StructureEnvelope.compute(value,check: check)
         try check()
         let offset = padded?.offset ?? .zero,size = padded?.size ?? value.size
         let low = BlockPosition(x: origin.x-offset.x,y: origin.y-offset.y,z: origin.z-offset.z)
-        let bounds = BlockSelection(low,BlockPosition(x: low.x+size.x-1,y: low.y+size.y-1,z: low.z+size.z-1))
+        var bounds = BlockSelection(low,BlockPosition(x: low.x+size.x-1,y: low.y+size.y-1,z: low.z+size.z-1))
+        if let extent = mesh?.bounds {
+            guard (0..<3).allSatisfy({ extent.lower[$0].isFinite && extent.upper[$0].isFinite
+                && abs(extent.lower[$0]) <= Float(CoordinateLimits.horizontal.upperBound)
+                && abs(extent.upper[$0]) <= Float(CoordinateLimits.horizontal.upperBound) }) else {
+                throw WorldError.invalid("The room contains invalid model bounds")
+            }
+            let first = SIMD3<Int>(Int(floor(extent.lower.x)),Int(floor(extent.lower.y)),Int(floor(extent.lower.z)))
+            let upper = SIMD3<Int>(Int(ceil(extent.upper.x)),Int(ceil(extent.upper.y)),Int(ceil(extent.upper.z)))
+            let last = SIMD3<Int>(max(first.x,upper.x-1),max(first.y,upper.y-1),max(first.z,upper.z-1))
+            bounds = bounds.union(BlockSelection(
+                BlockPosition(x: origin.x+first.x,y: origin.y+first.y,z: origin.z+first.z),
+                BlockPosition(x: origin.x+last.x,y: origin.y+last.y,z: origin.z+last.z)))
+        }
+        let dimensions = bounds.dimensions
+        let density = mesh == nil ? 1 : max(1,min(16,256/max(dimensions.x,dimensions.y,dimensions.z)))
+        if scope == .structure {
+            guard (0..<3).allSatisfy({ dimensions[$0] <= roomPixelLimit }) else {
+                throw WorldError.invalid("Six sides exceed the room image dimensions budget")
+            }
+            let samples = 2*(dimensions.x*dimensions.y+dimensions.x*dimensions.z+dimensions.y*dimensions.z)*density*density
+            guard samples <= roomPixelLimit else {
+                throw WorldError.invalid("Six sides exceed the \(roomPixelLimit.formatted()) pixel budget. Reduce the structure dimensions or turn off volume layers.")
+            }
+        }
         let planes = padded.map { envelope in
             styles.filter { layers.contains($0.layer) }.map { style -> (style: (layer: ProjectionLayers,color: SIMD3<Double>,opacity: Double),planes: [[Bool]]) in
                 let mask = style.layer == .cavern ? envelope.cavern : style.layer == .aura ? envelope.aura : envelope.envelope
@@ -93,9 +135,16 @@ package enum SelectionProjections {
         let ground = groundLevel.map { origin.y+$0 }
         let views = try order.map { projection in
             let geometry = MapGeometry(bounds: bounds,projection: projection,mode: .surface,plane: 0)
-            var canvas = [SIMD3<Double>](repeating: background,count: geometry.width*geometry.height)
-            var depths = [Int32](repeating: -1,count: canvas.count),colors: [UInt32: SIMD3<Double>] = [:]
-            for y in 0..<geometry.height {
+            let pixelWidth = geometry.width*density,pixelHeight = geometry.height*density
+            var canvas = [SIMD3<Double>](repeating: background,count: pixelWidth*pixelHeight)
+            var depths = [Int32](repeating: -1,count: geometry.width*geometry.height),colors: [UInt32: SIMD3<Double>] = [:]
+            if let mesh,let materials {
+                let image = try OrthographicRaster.selection(mesh,materials: materials,geometry: geometry,origin: origin,pixelsPerBlock: density)
+                for index in canvas.indices {
+                    let alpha = Double(image.pixels[index*4+3])/255
+                    canvas[index] = SIMD3(Double(image.pixels[index*4]),Double(image.pixels[index*4+1]),Double(image.pixels[index*4+2]))*alpha+background*(1-alpha)
+                }
+            } else { for y in 0..<geometry.height {
                 try check()
                 for x in 0..<geometry.width {
                 for depth in 0..<geometry.depth {
@@ -109,15 +158,20 @@ package enum SelectionProjections {
                     depths[x+y*geometry.width] = Int32(depth)
                     break
                 }
-            } }
+            } } }
             for (style,flat) in planes {
                 let plane = projected(flat,geometry: geometry,low: low,size: size)
-                for i in canvas.indices where plane[i] { canvas[i] = canvas[i]*(1-style.opacity)+style.color*style.opacity }
+                for y in 0..<pixelHeight { for x in 0..<pixelWidth where plane[x/density+(y/density)*geometry.width] {
+                    let index = x+y*pixelWidth
+                    canvas[index] = canvas[index]*(1-style.opacity)+style.color*style.opacity
+                } }
                 if style.layer == .envelope {
                     let width = geometry.width,height = geometry.height
                     for y in 0..<height { for x in 0..<width where plane[x+y*width] {
                         let inside = x > 0 && y > 0 && x < width-1 && y < height-1 && plane[x-1+y*width] && plane[x+1+y*width] && plane[x+(y-1)*width] && plane[x+(y+1)*width]
-                        if !inside { canvas[x+y*width] = style.color*0.8 }
+                        if !inside { for dy in 0..<density { for dx in 0..<density {
+                            canvas[x*density+dx+(y*density+dy)*pixelWidth] = style.color*0.8
+                        } } }
                     } }
                 }
             }
@@ -125,9 +179,9 @@ package enum SelectionProjections {
             for (i,color) in canvas.enumerated() {
                 for channel in 0..<3 { pixels[i*4+channel] = UInt8(min(255,max(0,color[channel])).rounded(.towardZero)) }
             }
-            return ProjectionView(geometry: geometry,pixels: pixels,depths: depths)
+            return ProjectionView(geometry: geometry,pixels: pixels,depths: depths,pixelsPerBlock: density)
         }
-        return ProjectionSheet(views: views,groundY: ground,cavernRadius: padded?.cavernRadius)
+        return ProjectionSheet(views: views,groundY: ground,cavernRadius: padded?.cavernRadius,limitations: mesh?.limitations ?? [])
     }
 
     private static func blockTextures(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,
@@ -184,6 +238,8 @@ package enum SelectionProjections {
         var plane = [Bool](repeating: false,count: geometry.width*geometry.height)
         for y in 0..<geometry.height { for x in 0..<geometry.width {
             let p = geometry.position(x: x,y: y,depth: 0),b = SIMD3(p.x-low.x,p.y-low.y,p.z-low.z)
+            guard (0..<size[geometry.projection.horizontalAxis]).contains(b[geometry.projection.horizontalAxis]),
+                (0..<size[geometry.projection.verticalAxis]).contains(b[geometry.projection.verticalAxis]) else { continue }
             plane[x+y*geometry.width] = switch geometry.projection.depthAxis {
             case 0: flat[0][b.z+b.y*size.z]
             case 1: flat[1][b.x+b.z*size.x]

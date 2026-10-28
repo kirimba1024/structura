@@ -75,7 +75,7 @@ package struct SurfaceMesh: Sendable {
             let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
             var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,check: check)
             if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: value.isEntityOnly,check: check) }
-            limitations.formUnion(packet.approximateStates)
+            limitations.formUnion(packet.approximateStates.union(packet.issues))
             let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
             for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
             for quad in packet.overlays {
@@ -104,7 +104,7 @@ package struct SurfaceMesh: Sendable {
             try check()
             return unpack(object,offset: offset,motions: packet.motions)
         }
-        return Self(faces: faces,limitations: packet.approximateStates.sorted())
+        return Self(faces: faces,limitations: packet.approximateStates.union(packet.issues).sorted())
     }
 
     package static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: [ModelQuad]) throws -> SurfaceFace {

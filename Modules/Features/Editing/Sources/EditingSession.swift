@@ -85,7 +85,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored package var brushHoverPoint: BlockPosition?
     @ObservationIgnored package var brushHoverSurface: SurfacePlacement.Surface?
     @ObservationIgnored package var brushHoverKey: BrushHoverKey?
-    package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
+    package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials; roomProjections?.materials = exportMaterials } }
     package var fragments: [FragmentItem] = []
     package var fragmentName = "Selection"
     package var fragmentTags = ""
@@ -204,6 +204,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let document: WorldDocument
     package let search: ObjectSearchSession
     package let projections: ProjectionSession
+    @ObservationIgnored var roomProjections: ProjectionSession?
     package let changed: @Sendable (DocumentChange) async -> Void
     let operations: EditingOperations
     @ObservationIgnored  package private(set) var clipboardTicket: UInt64 = 0
@@ -287,6 +288,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         currentView = presentation.view
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
+        refreshRoomProjections()
         if revisionChanged { statusModel.clearSavedMessage(); updateRotationAxes(); updateIsolationGeometry() }
         return state.revision
     }
@@ -898,6 +900,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         selectionModel.picking.cancel()
         search.cancel()
         projections.cancel()
+        roomProjections?.cancel()
         previewWork.cancel()
         rotationWork.cancel()
         operations.cancelPreparation()
@@ -927,6 +930,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         fileSelection.cancel()
         cancelFileChoice()
         cancelBackgroundWork()
+        roomProjections?.update(nil)
+        roomProjections = nil
     }
 
     package func acceptProposal(_ proposal: EditProposal) {

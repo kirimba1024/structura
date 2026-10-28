@@ -20,6 +20,10 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     }
 }
 
+package enum ProjectionScope: Equatable, Sendable {
+    case selection, structure
+}
+
 @MainActor  package final class ProjectionSession: ObservableObject {
     private struct ContentKey: Equatable {
         let request: Request
@@ -72,6 +76,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     @Published  package private(set) var composition: SelectionComposition?
     @Published  package private(set) var modelRevision = 0
     @Published  package private(set) var status = "Select an area to inspect it."
+    @Published package private(set) var failure: String?
+    package var cachedSheetCount: Int { sheets.count }
+    package var cachedSheetBytes: Int { sheets.reduce(0) { $0+$1.bytes } }
 
     package func modelFailed(_ error: Error,revision: Int) {
         guard modelRevision == revision else { return }
@@ -90,6 +97,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     package var orbit = ModelOrbit()
     @Published  package var rotationPaused = false
     private let document: WorldDocument
+    private let scope: ProjectionScope
     private let persist: @MainActor (PreviewSettings) -> Void
     private let pool = WorkPool(name: "Selection projections", count: 1)
     private var request: Request?
@@ -104,11 +112,14 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     private var modelBlockContent: BlockContent?
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
+    package var requestedBounds: BlockSelection? { request?.selection }
     package var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
     package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
-    package init(document: WorldDocument, settings: PreviewSettings = PreviewSettings(), persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }) {
+    package init(document: WorldDocument, settings: PreviewSettings = PreviewSettings(), scope: ProjectionScope = .selection,
+        persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }) {
         self.document = document
+        self.scope = scope
         self.persist = persist
         shown = settings.shown
         mode = .model
@@ -205,6 +216,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
 
     private func refresh() {
         work.cancel()
+        failure = nil
         guard let request else {
             running = false
             sheet = nil
@@ -254,7 +266,10 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             images = []
             if model != nil { publish(model: nil) }
             status =
-                "Selection too large for this preview: \(request.selection.volume.formatted()) blocks; limit \(limit.formatted()). Reduce the A/B bounds."
+                scope == .structure
+                ? "Isolate too large for six sides: \(request.selection.volume.formatted()) cells; limit \(limit.formatted()). Reduce the structure dimensions."
+                : "Selection too large for this preview: \(request.selection.volume.formatted()) blocks; limit \(limit.formatted()). Reduce the A/B bounds."
+            failure = status
             return
         }
         let document = document
@@ -263,6 +278,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let coloring = coloring
         let materials = materials
         let mode = mode
+        let scope = scope
         let virtualContent = virtualValue.map { CapturedSelection(revision: 0,value: $0,dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
@@ -305,10 +321,14 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 let readyKey = ContentKey(
                     request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
                     coloring: key.coloring)
-                let preview = Self.preview(content,excludingEntities: virtualContent == nil && request.entity == nil && request.selection.volume == 1)
+                let preview = Self.preview(content,excludingEntities: scope == .selection && virtualContent == nil && request.entity == nil && request.selection.volume == 1)
                 let composition = try await pool.runCancellable { check in try SelectionComposition(preview.value,check: check) }
                 guard work.accepts(ticket) else { return }
                 self.composition = composition
+                let entityOnly = entityOnly || scope == .structure && preview.value.isEntityOnly
+                if scope == .structure,!preview.value.isEntityOnly,composition.excluded > 0 {
+                    throw WorldError.invalid("Some Isolate blocks are unavailable. Six sides cannot show them as empty space.")
+                }
                 if mode != .sides {
                     guard let materials else { return }
                     let blockContent = entityOnly ? nil : Self.blockContent(preview,materials: materials.fingerprint)
@@ -332,10 +352,16 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 let sheet = try await pool.runCancellable { check in
                     if entityOnly {
                         guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
-                        return try EntityProjections.render(preview.value,origin: request.selection.lower,materials: materials,check: check)
+                        return try EntityProjections.render(preview.value,origin: request.selection.lower,materials: materials,
+                            preservingPose: preservesPose,pixelLimit: scope == .structure ? SelectionProjections.roomPixelLimit : nil,check: check)
+                    }
+                    if scope == .structure,composition.entities > 0 {
+                        guard composition.blocks <= SelectionModel.faceLimit / 6 else {
+                            throw WorldError.invalid("Detailed room projections with entities exceed the geometry budget of \(SelectionModel.faceLimit.formatted()) faces.")
+                        }
                     }
                     return try SelectionProjections.render(preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
-                        layers: layers, check: check)
+                        layers: layers, scope: scope, check: check)
                 }
                 let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                 guard current, work.accepts(ticket) else {
@@ -349,6 +375,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             } catch {
                 guard work.accepts(ticket) else { return }
                 status = error.localizedDescription
+                failure = status
             }
         }
     }
@@ -382,6 +409,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         var parts: [String] = []
         if let radius = sheet.cavernRadius { parts.append("Cavern radius \(radius.formatted())") }
         if let ground = sheet.groundY { parts.append("ground Y \(ground)") }
+        parts.append(contentsOf: sheet.limitations.map { "Model warning: " + $0 })
         return parts.joined(separator: " · ")
     }
 

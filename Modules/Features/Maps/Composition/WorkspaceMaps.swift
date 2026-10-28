@@ -18,13 +18,17 @@ struct WorkspaceMaps: View {
     let height: CGFloat
 
     var body: some View {
-        let layout = WorkspaceMapLayout(height: height)
-        VStack(spacing: 0) {
-            MapPanel(session: session,height: layout.surface)
-            ForEach(session.maps.crossSections,id: \.projection) { plane in
-                MapCrossSection(session: session,plane: plane,imageHeight: layout.slice)
-            }
-        }.frame(width: Appearance.panelWidth,height: height,alignment: .top).background(Appearance.paper)
-            .overlay(alignment: .leading) { Rectangle().fill(Appearance.muted).frame(width: 1) }
+        if session.isIsolatedWorkspace,let editing = session.editing,let projections = editing.roomProjectionSession() {
+            IsolateProjectionPanel(projections: projections,height: height,active: session.sidePanelsShown)
+        } else if !session.isIsolatedWorkspace {
+            let layout = WorkspaceMapLayout(height: height)
+            VStack(spacing: 0) {
+                MapPanel(session: session,height: layout.surface)
+                ForEach(session.maps.crossSections,id: \.projection) { plane in
+                    MapCrossSection(session: session,plane: plane,imageHeight: layout.slice)
+                }
+            }.frame(width: Appearance.panelWidth,height: height,alignment: .top).background(Appearance.paper)
+                .overlay(alignment: .leading) { Rectangle().fill(Appearance.muted).frame(width: 1) }
+        }
     }
 }

@@ -8,6 +8,10 @@ import Meshing
 import MapsCore
 import SwiftUI
 
+extension DocumentSession {
+    var sceneRightPanelWidth: CGFloat { scenePanelWidth }
+}
+
 struct WorkspaceOverlays: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
