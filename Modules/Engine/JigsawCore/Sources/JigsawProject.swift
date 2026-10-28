@@ -257,7 +257,8 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         try add("pack.mcmeta", JigsawJSON.object(metadata).data())
         for part in parts {
             try check()
-            try add(JigsawID.resourcePath(part.id, directory: "structure", extension: "nbt"), part.template)
+            let template = try part.template.starts(with: [0x1f, 0x8b]) ? part.template : Deflater.encode(part.template, gzip: true)
+            try add(JigsawID.resourcePath(part.id, directory: "structure", extension: "nbt"), template)
         }
         for pool in pools {
             try check()
