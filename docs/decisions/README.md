@@ -262,3 +262,17 @@
 | 0255 | [Предсказуемые инструменты и читаемый анализ](0255-predictable-inspector.md) | — |
 | 0256 | [Общая ориентация и признаки палитры](0256-shared-block-orientation.md) | — |
 | 0257 | [режимы, границы и действия мастерской](0257-workspace-mode-hierarchy.md) | — |
+| 0258 | [Порталы и источники их текстур](0258-portal-models-and-texture-sources.md) | — |
+| 0259 | [Isolate — самостоятельная структура](0259-independent-isolated-structure.md) | — |
+| 0260 | [Сборка дракона и цель перед неизвестным чанком](0260-dragon-assembly-and-known-ray-target.md) | — |
+| 0261 | [Панели выделения следуют задаче](0261-selection-pages-follow-the-task.md) | — |
+| 0262 | [Числовой перенос выбора одной клетки](0262-single-block-coordinate-selection.md) | — |
+| 0263 | [Обязательные поля и границы экспорта Jigsaw 1.21.1](0263-jigsaw-export-profile.md) | — |
+| 0264 | [Paint: направление новых блоков по профилю 1.21.1](0264-paint-placement-profile.md) | — |
+| 0265 | [Возврат Wiki и плотный статичный индекс](0265-wiki-navigation-and-static-grid.md) | — |
+| 0266 | [Клик карты требует видимого готового terrain](0266-map-click-requires-visible-terrain.md) | — |
+| 0267 | [GZIP шаблонов только при экспорте Jigsaw](0267-jigsaw-gzip-export.md) | — |
+| 0268 | [Projection не выдаёт дальний hit через неизвестную колонку за точный](0268-projection-does-not-see-through-unknown-columns.md) | — |
+| 0269 | [Стартовый якорь и буквальные имена Jigsaw](0269-jigsaw-start-anchor-and-literal-names.md) | — |
+| 0270 | [Шесть сторон всего Isolate](0270-isolate-six-sides.md) | — |
+| 0271 | [Статичная иконка и вращающийся обзор в статье Wiki](0271-wiki-icon-and-rotating-overview.md) | — |
