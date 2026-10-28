@@ -76,8 +76,8 @@ package enum SurfacePlacement {
             (.surface,["amethyst_cluster","end_rod","lightning_rod","shulker_box","wall_torch","redstone_wall_torch","wall_sign","wall_hanging_sign","wall_banner","wall_skull","wither_wall_skull","player_wall_head","piglinwallskull","ladder","coral_wall_fan","base_coral_wall_fan","trip_wire_hook"]),
             (.intoSurface,["cocoa"]),(.look,["observer"]),
             (.awayFromLook,["piston_base","dispenser","dropper","barrel","command"]),
-            (.heading,["stair","weathering_copper_stair","door","weathering_copper_door","bed","fence_gate","campfire","small_dripleaf","big_dripleaf","big_dripleaf_stem"]),
-            (.awayFromHeading,["chest","trapped_chest","ender_chest","furnace","blast_furnace","smoker","beehive","loom","lectern","stonecutter","carved_pumpkin","jack_o_lantern","glazed_terracotta","chiseled_book_shelf","repeater","comparator","end_portal_frame","calibrated_sculk_sensor","decorated_pot","vault"]),
+            (.heading,["stair","weathering_copper_stair","door","weathering_copper_door","bed","fence_gate","campfire","big_dripleaf_stem","calibrated_sculk_sensor","decorated_pot"]),
+            (.awayFromHeading,["chest","trapped_chest","ender_chest","furnace","blast_furnace","smoker","beehive","loom","lectern","stonecutter","carved_pumpkin","jack_o_lantern","glazed_terracotta","chiseled_book_shelf","repeater","comparator","end_portal_frame","small_dripleaf","big_dripleaf","vault"]),
             (.clockwiseHeading,["anvil"]),(.hopper,["hopper"]),(.attached,["button","lever","grindstone"]),(.bell,["bell"])
         ]
         return Dictionary(uniqueKeysWithValues: groups.flatMap { rule,types in types.map { ("minecraft:"+$0,rule) } })
@@ -132,7 +132,17 @@ package enum SurfacePlacement {
         let top = normal == .down || horizontal && surface.upper
         set("half",top ? "top" : "bottom")
         if definition.properties["type"]?.contains("double") == true { set("type",top ? "top" : "bottom") }
-        set("rotation",String(surface.rotation))
+        let skull = ["minecraft:skull","minecraft:player_head","minecraft:wither_skull"].contains(type)
+        set("rotation",String((surface.rotation+(skull ? 8 : 0)) & 15))
+        if ["minecraft:rail","minecraft:powered_rail","minecraft:detector_rail"].contains(type) {
+            set("shape",surface.heading == .east || surface.heading == .west ? "east_west" : "north_south")
+        }
+        if type == "minecraft:pointed_dripstone",!horizontal { set("vertical_direction",normal.rawValue) }
+        if type == "minecraft:crafter" {
+            let front = surface.direction.opposite
+            let top = front == .down ? surface.heading.opposite : front == .up ? surface.heading : .up
+            set("orientation",front.rawValue+"_"+top.rawValue)
+        }
         if ["minecraft:vine","minecraft:glow_lichen","minecraft:sculk_vein","minecraft:multiface","minecraft:resin_clump"].contains(type) {
             for direction in BlockDirection.allCases { set(direction.rawValue,direction == normal.opposite ? "true" : "false") }
         }

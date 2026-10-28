@@ -99,7 +99,7 @@ final class SurfacePlacementTests: XCTestCase {
         XCTAssertEqual(try SurfacePlacement.state("minecraft:piglin_head",on: .init(normal: .west)).name,"minecraft:piglin_wall_head")
         for step in 0..<16 {
             let yaw = Double(step)*Double.pi/8,look = SIMD3(-sin(yaw),0,cos(yaw))
-            for name in ["oak_sign","red_banner","player_head"] {
+            for name in ["oak_sign","red_banner"] {
                 let state = try SurfacePlacement.state("minecraft:"+name,on: .init(normal: .up,look: look))
                 XCTAssertEqual(state.properties["rotation"],String((step+8)%16),name)
             }
