@@ -116,7 +116,8 @@ package struct ResourceCatalogPage: Sendable {
                 }
                 for entry in content.entries {
                     try check()
-                    if let materials,let image = try? InventoryItemIcon.catalog(entry.id,kind: kind,materials: materials,models: requested.models) { pixels[entry.id] = image }
+                    let iconKind = kind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item")
+                    if let materials,let image = try? InventoryItemIcon.catalog(entry.id,kind: iconKind,materials: materials,models: requested.models) { pixels[entry.id] = image }
                 }
                 return (guide,content,pixels,groups)
             }

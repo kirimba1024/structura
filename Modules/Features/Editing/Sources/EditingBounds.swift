@@ -6,7 +6,9 @@ import Foundation
 extension EditingSession {
     package func setCornerCoordinate(_ value: Int,second: Bool,axis: BlockAxis) {
         guard let point = (second ? cornerB : cornerA) ?? cornerA else { return }
-        setCorner(point.replacing(axis,with: value),second: second)
+        let updated = point.replacing(axis,with: value)
+        if !second,cornerA == cornerB { select(BlockSelection(updated,updated)) }
+        else { setCorner(updated,second: second) }
     }
 
     package func shiftCorner(second: Bool,axis: BlockAxis,by amount: Int) {

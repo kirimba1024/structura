@@ -128,7 +128,7 @@ import XCTest
             browser.search = ""
             browser.category = CreativeResourceGroup.other.rawValue
             await browser.update()
-            XCTAssertEqual(browser.content?.total,entries.filter { $0.kinds.contains(kind) }.count)
+            XCTAssertEqual(browser.content?.total,entries.filter { $0.kinds.contains(kind) && CreativeResourceGroup.groups($0).contains(.other) }.count)
             XCTAssertTrue(browser.content?.entries.allSatisfy { CreativeResourceGroup.groups($0).contains(.other) } == true)
             browser.category = nil
             browser.search = "no-such-resource"

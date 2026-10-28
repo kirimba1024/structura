@@ -10,6 +10,8 @@ package struct ResourceBrowser: View {
     var showsHeader: Bool
     var embedded: Bool
     var canChoose: Bool
+    var showsNames: Bool
+    var allows3DPreviews: Bool
     @State private var hovered: String?
     @State private var preview = CatalogPreview()
     @AppStorage("catalog3dPreviews") private var models = false
@@ -17,14 +19,15 @@ package struct ResourceBrowser: View {
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
     private var columns: [GridItem] { Array(repeating: GridItem(.flexible(),spacing: 4),count: embedded ? 4 : 6) }
+    private var usesModels: Bool { allows3DPreviews && models }
 
     package var body: some View {
         content.frame(width: embedded ? nil : 416,height: embedded ? nil : showsHeader ? 496 : 456)
             .frame(maxWidth: embedded ? .infinity : nil,minHeight: embedded ? 0 : nil,maxHeight: embedded ? .infinity : nil)
             .font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
-            .task(id: models ? hovered : nil) { await preview.load(models ? hovered : nil,kind: browser.kind,materials: browser.materials,motion: !reduceMotion) }
-            .onChange(of: models,initial: true) { _,value in browser.models = value }
+            .task(id: usesModels ? hovered : nil) { await preview.load(usesModels ? hovered : nil,kind: browser.kind,materials: browser.materials,motion: !reduceMotion) }
+            .onChange(of: usesModels,initial: true) { _,value in browser.models = value }
             .onChange(of: browser.request) { _,_ in hovered = nil }
             .onAppear { if !embedded { searching = true } }
     }
@@ -37,12 +40,12 @@ package struct ResourceBrowser: View {
                 Spacer()
                 IconActionButton("xmark",title: "Close resources · Esc",detail: "Close this resource browser without choosing a different resource.") { dismiss() }.keyboardShortcut(.cancelAction)
             } }
-            TextField("Search names, IDs or categories",text: $browser.search)
-                .modifier(PixelTextFieldAppearance()).focused($searching)
-            HStack {
+            TextField("",text: $browser.search,prompt: Text("Search names, IDs or categories").foregroundStyle(Appearance.secondaryInk))
+                .modifier(PixelTextFieldAppearance()).focused($searching).accessibilityLabel("Search names, IDs or categories")
+            if allows3DPreviews { HStack {
                 PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
                 Spacer(minLength: 0)
-            }.font(Appearance.note).frame(height: Appearance.controlHeight)
+            }.font(Appearance.note).frame(height: Appearance.controlHeight) }
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     IconActionButton("square.grid.2x2",title: "All categories",detail: "Show every category in the current catalog. The selected material and document stay unchanged.",selected: browser.category == nil) { browser.category = nil }
@@ -64,9 +67,15 @@ package struct ResourceBrowser: View {
                             choose(entry)
                             if !embedded { dismiss() }
                         } label: {
-                            CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) ? nil : browser.images[entry.id],name: entry.name,
+                            VStack(spacing: 2) {
+                                if showsNames {
+                                    Text(entry.name).font(.system(size: 10)).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false,vertical: true)
+                                        .frame(maxWidth: .infinity).frame(height: 28,alignment: .top)
+                                }
+                                CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) ? nil : browser.images[entry.id],name: entry.name,
                                 frames: preview.identifier == entry.id ? preview.frames : [],kind: browser.kind)
-                                .frame(width: models ? 44 : 32,height: models ? 44 : 32).padding(6).frame(maxWidth: .infinity)
+                                    .frame(width: usesModels ? 44 : 32,height: usesModels ? 44 : 32)
+                            }.padding(showsNames ? 4 : 6).frame(maxWidth: .infinity)
                                 .background(entry.id == selected ? Appearance.highlight : Appearance.input)
                                 .border(entry.id == selected ? Appearance.accent : Appearance.muted,width: 1)
                                 .contentShape(Rectangle())
@@ -103,12 +112,14 @@ package struct ResourceBrowser: View {
     }
 
     package init(
-        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, embedded: Bool = false, canChoose: Bool = true, choose: @escaping (ResourceGuide.Entry) -> Void
+        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, embedded: Bool = false, canChoose: Bool = true,
+        showsNames: Bool = false,allows3DPreviews: Bool = true,choose: @escaping (ResourceGuide.Entry) -> Void
     ) {
         self.browser = browser
         self.selected = selected
         self.choose = choose
         self.showsHeader = showsHeader; self.embedded = embedded
         self.canChoose = canChoose
+        self.showsNames = showsNames; self.allows3DPreviews = allows3DPreviews
     }
 }

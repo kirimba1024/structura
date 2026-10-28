@@ -3,7 +3,9 @@ import Foundation
 
 package enum CreativeResourceGroup: String,CaseIterable,Sendable {
     case building = "Building Blocks",colored = "Colored Blocks",natural = "Natural Blocks"
-    case functional = "Functional Blocks",redstone = "Redstone Blocks",other = "Other",technical = "Technical"
+    case functional = "Functional Blocks",redstone = "Redstone Blocks"
+    case tools = "Tools & Utilities",combat = "Combat",food = "Food & Drinks",ingredients = "Ingredients",spawnEggs = "Spawn Eggs",creatures = "Creatures"
+    case other = "Other",technical = "Technical"
 
     package var icon: String {
         switch self {
@@ -12,14 +14,31 @@ package enum CreativeResourceGroup: String,CaseIterable,Sendable {
         case .natural: "minecraft:grass_block"
         case .functional: "minecraft:crafting_table"
         case .redstone: "minecraft:redstone_block"
+        case .tools: "minecraft:iron_pickaxe"
+        case .combat: "minecraft:iron_sword"
+        case .food: "minecraft:apple"
+        case .ingredients: "minecraft:iron_ingot"
+        case .spawnEggs: "minecraft:pig_spawn_egg"
+        case .creatures: "minecraft:cow"
         case .other: "minecraft:chest"
         case .technical: "minecraft:command_block"
         }
     }
 
     package static func groups(_ entry: ResourceGuide.Entry) -> Set<Self> {
-        guard entry.id.hasPrefix("minecraft:"),entry.kinds.contains("block") else { return [.other] }
+        guard entry.id.hasPrefix("minecraft:") else { return [.other] }
         let id = entry.id.minecraftPath,tags = Set(entry.tags.map(\.minecraftPath))
+        if !entry.kinds.contains("block") {
+            guard entry.kinds.contains("item") else { return entry.kinds.contains("entity") ? [.creatures] : [.other] }
+            if id.hasSuffix("_spawn_egg") { return [.spawnEggs] }
+            var groups = Set<Self>()
+            if foodItems.contains(id) || id == "potion" || id.hasSuffix("_potion") { groups.insert(.food) }
+            if ["_sword","_helmet","_chestplate","_leggings","_boots","_arrow"].contains(where: id.hasSuffix)
+                || combatItems.contains(id) || !tags.isDisjoint(with: ["swords","enchantable/armor","enchantable/bow","enchantable/crossbow"]) { groups.insert(.combat) }
+            if ["_pickaxe","_axe","_shovel","_hoe","_bucket","_boat","_raft","_minecart"].contains(where: id.hasSuffix)
+                || toolItems.contains(id) || !tags.isDisjoint(with: ["pickaxes","axes","shovels","hoes","boats","chest_boats"]) { groups.insert(.tools) }
+            return groups.isEmpty ? [.ingredients] : groups
+        }
         if technicalBlocks.contains(id) { return [.technical] }
         var result = Set<Self>()
         let colors = ["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"]
@@ -36,6 +55,9 @@ package enum CreativeResourceGroup: String,CaseIterable,Sendable {
         return result
     }
 
+    private static let toolItems: Set<String> = ["bucket","minecart","compass","recovery_compass","clock","map","filled_map","spyglass","fishing_rod","carrot_on_a_stick","warped_fungus_on_a_stick","flint_and_steel","fire_charge","shears","brush","lead","name_tag","saddle","elytra","firework_rocket","ender_pearl","ender_eye","bundle","writable_book","written_book","debug_stick"]
+    private static let combatItems: Set<String> = ["bow","crossbow","trident","mace","shield","arrow","spectral_arrow","tipped_arrow","totem_of_undying","wind_charge","snowball","egg","tnt_minecart"]
+    private static let foodItems: Set<String> = ["apple","golden_apple","enchanted_golden_apple","bread","potato","baked_potato","poisonous_potato","carrot","golden_carrot","beetroot","beetroot_soup","dried_kelp","sweet_berries","glow_berries","melon_slice","chorus_fruit","mushroom_stew","rabbit_stew","suspicious_stew","porkchop","cooked_porkchop","beef","cooked_beef","chicken","cooked_chicken","mutton","cooked_mutton","rabbit","cooked_rabbit","cod","cooked_cod","salmon","cooked_salmon","tropical_fish","pufferfish","rotten_flesh","spider_eye","cookie","pumpkin_pie","honey_bottle","milk_bucket"]
     private static let technicalBlocks: Set<String> = ["air","cave_air","void_air","barrier","light","structure_void","structure_block","jigsaw","command_block","chain_command_block","repeating_command_block","moving_piston","piston_head","nether_portal","end_portal","end_gateway","spawner","trial_spawner","vault","petrified_oak_slab"]
     private static let naturalBlocks: Set<String> = ["stone","granite","diorite","andesite","deepslate","tuff","calcite","dripstone_block","pointed_dripstone","grass_block","dirt","coarse_dirt","rooted_dirt","podzol","mycelium","mud","clay","gravel","sand","red_sand","sandstone","red_sandstone","snow","snow_block","powder_snow","ice","packed_ice","blue_ice","moss_block","moss_carpet","cactus","sugar_cane","bamboo","bamboo_sapling","dead_bush","short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","kelp","kelp_plant","vine","lily_pad","azalea","flowering_azalea","spore_blossom","pink_petals","dandelion","poppy","blue_orchid","allium","azure_bluet","oxeye_daisy","cornflower","lily_of_the_valley","sunflower","lilac","rose_bush","peony","wither_rose","torchflower","pitcher_plant","wheat","carrots","potatoes","beetroots","nether_wart","pumpkin","carved_pumpkin","melon","sweet_berry_bush","cocoa","netherrack","soul_sand","soul_soil","basalt","blackstone","end_stone","obsidian","crying_obsidian","magma_block","amethyst_block","budding_amethyst","amethyst_cluster","sculk","sculk_vein","sculk_catalyst","sponge","wet_sponge","water","lava","turtle_egg","frogspawn","sniffer_egg"]
     private static let functionalBlocks: Set<String> = ["crafting_table","furnace","blast_furnace","smoker","chest","trapped_chest","ender_chest","barrel","shulker_box","anvil","chipped_anvil","damaged_anvil","enchanting_table","brewing_stand","cauldron","water_cauldron","lava_cauldron","powder_snow_cauldron","composter","stonecutter","grindstone","smithing_table","cartography_table","fletching_table","loom","lectern","bookshelf","chiseled_bookshelf","decorated_pot","flower_pot","torch","wall_torch","lantern","campfire","candle","candle_cake","cake","ladder","scaffolding","bell","beacon","conduit","respawn_anchor","lodestone","end_portal_frame","bee_nest","beehive","jukebox"]
