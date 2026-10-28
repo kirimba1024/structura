@@ -5,6 +5,7 @@ import SwiftUI
 package struct MapScrollInput: NSViewRepresentable {
     package var enabled: Bool
     package var zoomOnly = false
+    package var exclusions: [CGRect] = []
     package var click: (@MainActor (CGPoint,CGSize,Int,NSEvent.ModifierFlags) -> Void)? = nil
     package let receive: @MainActor (MapScrollMotion,CGPoint,CGSize) -> Void
 
@@ -13,6 +14,7 @@ package struct MapScrollInput: NSViewRepresentable {
     package func updateNSView(_ view: Control,context: Context) {
         view.enabled = enabled
         view.zoomOnly = zoomOnly
+        view.exclusions = exclusions
         view.click = click
         view.receive = receive
     }
@@ -22,6 +24,7 @@ package struct MapScrollInput: NSViewRepresentable {
     package final class Control: NSView {
         package var enabled = false
         package var zoomOnly = false
+        package var exclusions: [CGRect] = []
         package var click: (@MainActor (CGPoint,CGSize,Int,NSEvent.ModifierFlags) -> Void)?
         package var receive: (@MainActor (MapScrollMotion,CGPoint,CGSize) -> Void)?
         private var monitor: Any?
@@ -41,7 +44,7 @@ package struct MapScrollInput: NSViewRepresentable {
                     mouseEvent(event,at: CGPoint(x: point.x-bounds.minX,y: point.y-bounds.minY))
                     return event
                 }
-                guard bounds.contains(point),let motion = MapInteraction.scroll(SIMD2(Double(event.scrollingDeltaX),Double(event.scrollingDeltaY)),
+                guard accepts(CGPoint(x: point.x-bounds.minX,y: point.y-bounds.minY)),let motion = MapInteraction.scroll(SIMD2(Double(event.scrollingDeltaX),Double(event.scrollingDeltaY)),
                     precise: event.hasPreciseScrollingDeltas,zoom: zoomOnly || event.modifierFlags.contains(.command)) else { return event }
                 receive?(motion,CGPoint(x: point.x-bounds.minX,y: point.y-bounds.minY),bounds.size)
                 return nil
@@ -52,17 +55,23 @@ package struct MapScrollInput: NSViewRepresentable {
             guard click != nil else { return }
             switch event.type {
             case .leftMouseDown:
-                pressed = MapInteraction.contains(point,size: bounds.size) ? point : nil
+                pressed = accepts(point) ? point : nil
             case .leftMouseDragged:
                 if let pressed,hypot(point.x-pressed.x,point.y-pressed.y) >= 4 { self.pressed = nil }
             case .leftMouseUp:
                 let start = pressed
                 pressed = nil
-                if let start,hypot(point.x-start.x,point.y-start.y) < 4,MapInteraction.contains(point,size: bounds.size) {
+                if let start,hypot(point.x-start.x,point.y-start.y) < 4,accepts(point) {
                     click?(point,bounds.size,event.clickCount,event.modifierFlags)
                 }
             default: break
             }
+        }
+
+        private func accepts(_ point: CGPoint) -> Bool {
+            MapInteraction.contains(point,size: bounds.size)
+                && visibleRect.contains(CGPoint(x: point.x+bounds.minX,y: point.y+bounds.minY))
+                && !exclusions.contains(where: { $0.contains(point) })
         }
 
         package func detach() {
@@ -71,10 +80,11 @@ package struct MapScrollInput: NSViewRepresentable {
             pressed = nil
         }
     }
-    package init(enabled: Bool, zoomOnly: Bool = false, click: (@MainActor (CGPoint,CGSize,Int,NSEvent.ModifierFlags) -> Void)? = nil, receive: @escaping @MainActor (MapScrollMotion,CGPoint,CGSize) -> Void) {
+    package init(enabled: Bool, zoomOnly: Bool = false, click: (@MainActor (CGPoint,CGSize,Int,NSEvent.ModifierFlags) -> Void)? = nil, exclusions: [CGRect] = [], receive: @escaping @MainActor (MapScrollMotion,CGPoint,CGSize) -> Void) {
         self.enabled = enabled
         self.zoomOnly = zoomOnly
         self.click = click
+        self.exclusions = exclusions
         self.receive = receive
     }
 }

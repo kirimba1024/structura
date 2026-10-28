@@ -52,8 +52,8 @@ struct MapCanvas: View {
                     if value > 0 { session.maps.setDetailResolution(value) }
                 }
                 .background(MapScrollInput(enabled: true,zoomOnly: !session.maps.shown,click: { point,size,count,_ in
-                    click(point,size: size,region: region,teleport: count > 1)
-                }) { motion,point,size in
+                    click(point,size: size,region: region,teleport: count > 1,excluding: exclusions)
+                },exclusions: exclusions) { motion,point,size in
                     session.maps.scroll(motion,size: size,projection: projection,anchor: SIMD2(point.x/size.width,point.y/size.height),frame: presentedFrame)
                 })
                 .simultaneousGesture(DragGesture(minimumDistance: 4).updating($translation) { value,state,_ in
@@ -103,9 +103,9 @@ struct MapCanvas: View {
         context.draw(Image(decorative: image,scale: 1).interpolation(.none),in: rect)
     }
 
-    private func click(_ point: CGPoint,size: CGSize,region: MapViewRegion,teleport: Bool) {
+    func click(_ point: CGPoint,size: CGSize,region: MapViewRegion,teleport: Bool,excluding exclusions: [CGRect] = []) {
         let frame = presentedFrame
-        guard MapInteraction.contains(point,size: size) else { return }
+        guard MapInteraction.contains(point,size: size),!exclusions.contains(where: { $0.contains(point) }) else { return }
         if !session.maps.shown,projection.depthAxis != 1,
            frame?.geometry?.mode != .projection,
            frame?.geometry?.plane != Int(floor(session.camera.position[projection.depthAxis])) { return }
@@ -117,14 +117,12 @@ struct MapCanvas: View {
         }
         let world = region.position(SIMD2(point.x/size.width,point.y/size.height))
         guard var position = try? BlockPosition.containing(world) else { return }
-        var exact = false
-        if let frame,compatible(frame) {
-            let unit = frame.coordinates(position)
-            if let known = session.maps.exactPosition(in: frame,x: unit.x,z: unit.y) {
-                position = known
-                exact = true
-            }
-        }
+        guard let frame,compatible(frame) else { return }
+        let unit = frame.coordinates(position)
+        guard frame.containsTerrain(x: unit.x,z: unit.y) else { return }
+        let known = session.maps.exactPosition(in: frame,x: unit.x,z: unit.y)
+        if let known { position = known }
+        let exact = known != nil
         session.mapClick(position,teleport: teleport,exact: exact,projection: projection)
     }
 

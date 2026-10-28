@@ -31,7 +31,7 @@ package enum MapInteraction {
     }
 
     package static func contains(_ point: CGPoint,size: CGSize) -> Bool {
-        valid(point: point,size: size) && point.x >= 0 && point.y >= 0 && point.x <= size.width && point.y <= size.height
+        valid(point: point,size: size) && point.x >= 0 && point.y >= 0 && point.x < size.width && point.y < size.height
     }
 
 

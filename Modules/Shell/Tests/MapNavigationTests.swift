@@ -48,7 +48,7 @@ import XCTest
         await fixture.overview.stop()
     }
 
-    func testTeleportCanGoToEmptyTerrainWithoutSelectingANonexistentBlock() async throws {
+    func testTeleportRequiresTerrainAndKeepsTheMapOpenAtAnEmptyPoint() async throws {
         let world = try makeNavigationWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
@@ -59,8 +59,8 @@ import XCTest
         session.openMap(.top)
         session.mapClick(BlockPosition(x: 40,y: 0,z: -40),teleport: true,exact: false,projection: .top)
         await session.maps.waitForPicking()
-        XCTAssertEqual(session.camera.position,SIMD3(40.5,75.25,-39.5))
-        XCTAssertFalse(session.maps.shown)
+        XCTAssertEqual(session.camera.position,SIMD3(1,75.25,1))
+        XCTAssertTrue(session.maps.shown)
         XCTAssertNil(session.editing?.selection)
         session.openMap(.top)
         session.mapClick(BlockPosition(x: 1,y: 100,z: 1),teleport: true,exact: false,projection: .top)

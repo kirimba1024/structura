@@ -696,6 +696,7 @@ struct DocumentOpenFailure {
     func mapClick(_ point: CGPoint,size: CGSize,teleport: Bool,frame: MapFrame? = nil) {
         guard let frame = frame ?? maps.frame,MapInteraction.contains(point,size: size) else { return }
         let x = point.x/size.width,z = point.y/size.height
+        guard frame.containsTerrain(x: x,z: z) else { return }
         let known = maps.exactPosition(in: frame,x: x,z: z)
         let p = known ?? frame.position(x: x,z: z)
         mapClick(p,teleport: teleport,exact: known != nil,projection: frame.geometry?.projection ?? .top)
@@ -709,7 +710,7 @@ struct DocumentOpenFailure {
             guard let self,let editing,self.editing === editing else { return }
             switch result {
             case .success(let point):
-                if teleport { goToMapPoint(point ?? p,exact: point != nil,projection: projection) }
+                if teleport,let point { goToMapPoint(point,exact: true,projection: projection) }
                 else if let point { mapClick(point,teleport: false,exact: true,projection: projection) }
                 else { details = "This map point has no exact blocks to select" }
             case .failure(let error):
@@ -717,7 +718,7 @@ struct DocumentOpenFailure {
                 if MapIssue(error) != nil { issues.report(details,code: "map.pick") }
             }
         }) { return }
-        if teleport { goToMapPoint(p,exact: exact,projection: projection) }
+        if teleport,exact { goToMapPoint(p,exact: true,projection: projection) }
         else if maps.shown,prepareMapSelection() {
             editing.selectMapPoint(p,exact: exact,extending: NSEvent.modifierFlags.contains(.shift))
         }

@@ -43,6 +43,17 @@ package struct MapFrame: Sendable {
     package func occupiedHeight(around position: SIMD3<Double>,span: Double) -> WorldHeight? {
         heightProfile?.height(around: position,span: span,region: region) ?? occupiedHeight
     }
+    package func containsTerrain(x: Double,z: Double) -> Bool {
+        guard x.isFinite,z.isFinite,x >= 0,x < 1,z >= 0,z < 1,width > 0,height > 0 else { return false }
+        let column = Int(x*Double(width)),row = Int(z*Double(height)),index = column+row*width
+        if let known,!known.indices.contains(index) || known[index] == 0 { return false }
+        if let depths {
+            guard depths.indices.contains(index),depths[index] >= 0 else { return false }
+            if let geometry,depths[index] >= geometry.depth { return false }
+        }
+        let pixel = (Int(x*Double(imageWidth))+Int(z*Double(imageHeight))*imageWidth)*4+3
+        return pixels.indices.contains(pixel) && pixels[pixel] != 0
+    }
     package func exactPosition(x: Double, z: Double) -> BlockPosition? {
         guard x.isFinite, z.isFinite, x >= 0, x < 1, z >= 0, z < 1,
               !isApproximate, let geometry, geometry.step == 1, let depths else { return nil }
