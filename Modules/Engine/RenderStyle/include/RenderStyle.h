@@ -234,6 +234,13 @@ static inline unsigned int RenderPositionX(unsigned int position) { return posit
 static inline int RenderPositionY(unsigned int position) { return (int)((position >> RenderPositionYShift) & RenderPositionYMask) - RenderPositionYBias; }
 static inline unsigned int RenderPositionZ(unsigned int position) { return position >> RenderPositionZShift; }
 
+static inline unsigned int RenderTerrainCorner(unsigned int surface,unsigned int vertexIndex) {
+    unsigned int index = (surface & RenderTerrainBackFace) != 0 ? (4u-vertexIndex) & 3u : vertexIndex;
+    unsigned int ao02 = ((surface >> RenderAmbientShift) & RenderAmbientMask)+((surface >> (RenderAmbientShift+RenderAmbientBits*2u)) & RenderAmbientMask);
+    unsigned int ao13 = ((surface >> (RenderAmbientShift+RenderAmbientBits)) & RenderAmbientMask)+((surface >> (RenderAmbientShift+RenderAmbientBits*3u)) & RenderAmbientMask);
+    return (index+(unsigned int)(ao02 < ao13)) & 3u;
+}
+
 static inline float RenderDaylightScale(unsigned int flags,unsigned int daylightLevel) {
     return (flags & RenderDaylightPreview) != 0 ? (float)daylightLevel/255.0f : 1.0f;
 }

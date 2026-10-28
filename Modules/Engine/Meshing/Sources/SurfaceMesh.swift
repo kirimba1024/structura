@@ -142,12 +142,14 @@ package struct SurfaceMesh: Sendable {
             points = [g.p0,g.p1,g.p2,g.p3].map { SIMD3($0.x,$0.y,$0.z) }
             uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
         } else if quad.shape == RenderLegacyWaterShape { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
-        if quad.surface & RenderTerrainBackFace != 0 { points.reverse(); uv.reverse() }
         let block = SIMD3(Float(RenderPositionX(quad.position)),Float(RenderPositionY(quad.position)),Float(RenderPositionZ(quad.position)))
         let kind = quad.surface >> RenderTerrainKindShift
         let alpha: Float = kind & RenderPreserveTextureAlpha != 0 ? 1 : kind & RenderMaterialKindMask == 2 ? 0.62 : 1
-        return SurfaceFace(points: points.map { $0+block+offset },uv: uv,texture: Int(quad.surface & RenderTextureMask),
-            color: color(quad.tint,shade: shade,alpha: alpha),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
+        let corners = (0..<4).map { Int(RenderTerrainCorner(quad.surface,UInt32($0))) }
+        var face = SurfaceFace(points: corners.map { points[$0]+block+offset },uv: corners.map { uv[$0] },texture: Int(quad.surface & RenderTextureMask),
+            color: color(quad.tint,shade: shade,alpha: alpha),ambient: corners.map { AmbientOcclusion.factor(quad.surface,corner: $0) })
+        face.singleSided = kind & RenderMaterialKindMask != 2
+        return face
     }
 
     package static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>,motions: [EntityPartMotion] = []) -> SurfaceFace {

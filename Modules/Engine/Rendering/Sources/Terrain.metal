@@ -43,10 +43,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     vertexID %= 4;
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
-    uint vertexIndex = (quad.surface & RenderTerrainBackFace) != 0 ? (4-vertexID) & 3 : vertexID;
-    uint ao02 = ((quad.surface >> RenderAmbientShift) & RenderAmbientMask)+((quad.surface >> (RenderAmbientShift+RenderAmbientBits*2)) & RenderAmbientMask);
-    uint ao13 = ((quad.surface >> (RenderAmbientShift+RenderAmbientBits)) & RenderAmbientMask)+((quad.surface >> (RenderAmbientShift+RenderAmbientBits*3)) & RenderAmbientMask);
-    uint corner = (vertexIndex+uint(ao02 < ao13)) & 3;
+    uint corner = RenderTerrainCorner(quad.surface,vertexID);
     float2 uv = corners[corner];
     uint face = (quad.surface >> RenderTerrainFaceShift) & RenderTerrainFaceMask;
     bool clipped = RenderIsFaceClip(quad.shape) != 0;
@@ -394,11 +391,13 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
 fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    constexpr sampler terrainSampler(coord::normalized,address::repeat,mag_filter::nearest,min_filter::nearest,mip_filter::linear);
     if (in.erase == RenderPreviewHidden) { discard_fragment(); }
     if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
-    float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
-    if (color.a < 0.1) { discard_fragment(); }
+    float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(terrainSampler,in.uv,animation[in.layer].x);
+    if (color.a < (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0 ? 0.5 : 0.1)) { discard_fragment(); }
     color *= in.color;
+    if (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0) { color.a = 1.0; }
     if (in.erase == RenderPreviewRemoved) {
         color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);
         color.a = 1;

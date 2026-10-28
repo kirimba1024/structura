@@ -45,13 +45,13 @@ package enum PreviewBlocks {
                 vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),mode+Float(face.overlay ? RenderPreviewOverlay : 0)),color: face.color(at: i)))
             }
         }
-        for (context,selected) in [(columns,changed),(cutout,cells.subtracting(changed))] {
+        for (context,selected,repairing) in [(columns,changed,false),(cutout,cells.subtracting(changed),true)] {
             for address in Set(selected.map(\.column)).sorted() {
                 try check()
                 guard var column = context[address] else { continue }
                 column.entities = []
                 let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in context[a].map { (a,$0) } })
-                var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,cells: selected,merge: false,check: check)
+                var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,cells: selected,surfaceContext: repairing ? columns : nil,check: check)
                 if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,cells: selected,check: check) }
                 let offset = SIMD3<Float>(Float(address.x*16-origin.x),Float(-origin.y),Float(address.z*16-origin.z))
                 func owner(_ packed: UInt32) -> BlockPosition {

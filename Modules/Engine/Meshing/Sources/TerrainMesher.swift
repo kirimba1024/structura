@@ -77,11 +77,11 @@ package enum TerrainMesher {
         let color: UInt32
     }
 
-    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks: RenderBlockCache? = nil,cells: Set<BlockPosition>? = nil,merge: Bool = true) -> TerrainPacket {
-        build(column,neighbors: neighbors,materials: materials,blocks: blocks,cells: cells,merge: merge,check: {})
+    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks: RenderBlockCache? = nil,cells: Set<BlockPosition>? = nil,merge: Bool = true,surfaceContext: [ColumnAddress:ChunkColumn]? = nil) -> TerrainPacket {
+        build(column,neighbors: neighbors,materials: materials,blocks: blocks,cells: cells,merge: merge,surfaceContext: surfaceContext,check: {})
     }
 
-    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil,cells selectedCells: Set<BlockPosition>? = nil,merge: Bool = true,check: @Sendable () throws -> Void) rethrows -> TerrainPacket {
+    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil,cells selectedCells: Set<BlockPosition>? = nil,merge: Bool = true,surfaceContext: [ColumnAddress:ChunkColumn]? = nil,check: @Sendable () throws -> Void) rethrows -> TerrainPacket {
         try check()
         let selectedRanges = selectedCells.map { points -> [Int: Range<Int>] in
             var ranges: [Int: Range<Int>] = [:]
@@ -102,7 +102,7 @@ package enum TerrainMesher {
         var blocks = [RenderBlock.air], states: [BlockState:UInt32] = [.air: 0]
         var prepared: [ColumnAddress:[Int:[UInt32]]] = [:]
         let columns = [column]+column.address.neighbors.sorted().compactMap { neighbors[$0] }
-        for input in columns {
+        func prepare(_ input: ChunkColumn,check: @Sendable () throws -> Void) rethrows -> [Int:[UInt32]] {
             try check()
             var pages: [Int:[UInt32]] = [:]
             for y in input.sections.keys.sorted() where requiredSections?.contains(y) != false {
@@ -126,8 +126,12 @@ package enum TerrainMesher {
                     return id
                 }
             }
-            prepared[input.address] = pages
+            return pages
         }
+        for input in columns { prepared[input.address] = try prepare(input,check: check) }
+        let surfaceColumns = surfaceContext.map { context in ([column.address]+column.address.neighbors.sorted()).compactMap { context[$0] } }
+        var surfacePalettes: [ColumnAddress:[Int:[UInt32]]] = [:]
+        for input in surfaceColumns ?? [] { surfacePalettes[input.address] = try prepare(input,check: check) }
         let occludes = blocks.map { $0.occlusion.allSatisfy { $0 == .full } }
         let fullFaces: [UInt8] = blocks.map { block in
             block.occlusion.enumerated().reduce(0) { mask,face in
@@ -154,21 +158,8 @@ package enum TerrainMesher {
             let palette = prepared[column.address]![sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             let sectionCells = cells[sy]!
-            var halo = [UInt32](repeating: 0,count: SectionHalo.cells)
-            for input in columns {
-                try check()
-                let dx = (input.address.x-column.address.x)*ChunkLayout.side, dz = (input.address.z-column.address.z)*ChunkLayout.side
-                let xRange = max(0,-1-dx)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dx), zRange = max(0,-1-dz)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dz)
-                for sourceY in (sy-1)...(sy+1) {
-                    guard let source = input.sections[sourceY] else { continue }
-                    let dy = (sourceY-sy)*ChunkLayout.side, lookup = prepared[input.address]![sourceY]!
-                    let centerCells = input.address == column.address ? cells[sourceY] : nil
-                    for y in max(0,-1-dy)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dy) { for z in zRange { for x in xRange {
-                        let index = x+z*ChunkLayout.side+y*ChunkLayout.layer
-                        halo[(x+dx+1)+(z+dz+1)*SectionHalo.side+(y+dy+1)*SectionHalo.layer] = centerCells?[index] ?? lookup[Int(source.indices[index])]
-                    } } }
-                }
-            }
+            let halo = try buildHalo(section: sy,address: column.address,columns: columns,palettes: prepared,center: cells,check: check)
+            let surfaceHalo = try surfaceColumns.map { try buildHalo(section: sy,address: column.address,columns: $0,palettes: surfacePalettes,check: check) } ?? halo
             if palette.allSatisfy({ blocks[Int($0)].contained && occludes[Int($0)] }) {
                 var covered = true
                 for a in 1...ChunkLayout.side { for b in 1...ChunkLayout.side {
@@ -219,7 +210,7 @@ package enum TerrainMesher {
                             (block.kind == .translucent && joins[Int(otherID)] == joins[Int(id)] && other.boundary[face^1].contains(coverage))
                     }
                     func appendBack(_ quad: TerrainQuad,face: Int,coverage: FaceMask) {
-                        let other = blocks[Int(halo[center+offsets[face]])]
+                        let other = blocks[Int(surfaceHalo[center+offsets[face]])]
                         let covered = other.doubleSidedBoundary[face^1].union(other.occlusion[face^1])
                         guard !covered.contains(coverage) else { return }
                         if quad.shape == 0,coverage == .full,!covered.isEmpty {
@@ -248,7 +239,7 @@ package enum TerrainMesher {
                         if pure { continue }
                     }
                     func ambient(_ face: Int,corners: SIMD4<UInt8> = SIMD4(0,1,2,3)) -> UInt32 {
-                        block.kind != .translucent ? AmbientOcclusion.packed(face: face,center: center,halo: halo,solid: occludes,corners: corners) : 0
+                        block.kind != .translucent ? AmbientOcclusion.packed(face: face,center: center,halo: surfaceHalo,solid: occludes,corners: corners) : 0
                     }
                     if let material = block.fallback {
                         if material.isCross {
@@ -316,6 +307,25 @@ package enum TerrainMesher {
             packet.issues.insert("Chunk \(column.address.x), \(column.address.z): \(records.count.formatted()) saved records are quarantined. Healthy terrain remains available; their original NBT is preserved. Review nearby records in Issues.")
         }
         return packet
+    }
+
+    private static func buildHalo(section sy: Int,address: ColumnAddress,columns: [ChunkColumn],palettes: [ColumnAddress:[Int:[UInt32]]],center: [Int:[UInt32]]? = nil,check: @Sendable () throws -> Void) rethrows -> [UInt32] {
+        var halo = [UInt32](repeating: 0,count: SectionHalo.cells)
+        for input in columns {
+            try check()
+            let dx = (input.address.x-address.x)*ChunkLayout.side,dz = (input.address.z-address.z)*ChunkLayout.side
+            let xRange = max(0,-1-dx)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dx),zRange = max(0,-1-dz)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dz)
+            for sourceY in (sy-1)...(sy+1) {
+                guard let source = input.sections[sourceY] else { continue }
+                let dy = (sourceY-sy)*ChunkLayout.side,lookup = palettes[input.address]![sourceY]!
+                let centerCells = input.address == address ? center?[sourceY] : nil
+                for y in max(0,-1-dy)..<min(ChunkLayout.side,ChunkLayout.side+SectionHalo.border-dy) { for z in zRange { for x in xRange {
+                    let index = x+z*ChunkLayout.side+y*ChunkLayout.layer
+                    halo[(x+dx+1)+(z+dz+1)*SectionHalo.side+(y+dy+1)*SectionHalo.layer] = centerCells?[index] ?? lookup[Int(source.indices[index])]
+                } } }
+            }
+        }
+        return halo
     }
 
     package static func seed(x: Int,y: Int,z: Int) -> UInt64 {

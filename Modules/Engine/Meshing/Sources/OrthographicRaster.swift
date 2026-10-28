@@ -58,6 +58,9 @@ package enum OrthographicRaster {
 
     private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,cullBackfaces: Bool = false,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
         var pixels = [UInt8](repeating: 0,count: width*height*4),depth = [Float](repeating: .infinity,count: width*height)
+        let origin = project(.zero)
+        let x = project(SIMD3(1,0,0))-origin,y = project(SIMD3(0,1,0))-origin,z = project(SIMD3(0,0,1))-origin
+        let winding: Float = simd_dot(simd_cross(x,y),z) < 0 ? -1 : 1
         let ordered = mesh.faces.sorted {
             if ($0.color.w < 1) != ($1.color.w < 1) { return $0.color.w >= 1 }
             if $0.overlay != $1.overlay { return !$0.overlay }
@@ -83,7 +86,7 @@ package enum OrthographicRaster {
                 let a = projected[triangle[0]],b = projected[triangle[1]],c = projected[triangle[2]]
                 let area = (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
                 guard area.isFinite else { throw WorldError.invalid("Projection geometry exceeds its numeric range") }
-                if abs(area) < 0.00001 || (face.singleSided || cullBackfaces && face.texture >= 0 && face.color.w >= 1) && area >= 0 { continue }
+                if abs(area) < 0.00001 || (face.singleSided || cullBackfaces && face.texture >= 0 && face.color.w >= 1) && area*winding >= 0 { continue }
                 let x0 = Int(max(0,min(Float(width),floor(min(a.x,b.x,c.x))))),x1 = Int(min(Float(width-1),max(-1,ceil(max(a.x,b.x,c.x)))))
                 let y0 = Int(max(0,min(Float(height),floor(min(a.y,b.y,c.y))))),y1 = Int(min(Float(height-1),max(-1,ceil(max(a.y,b.y,c.y)))))
                 guard x0 <= x1,y0 <= y1 else { continue }
