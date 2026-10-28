@@ -116,22 +116,6 @@ extension SurfacePlacement {
         }
     }
 
-    package static func pairedObjects(_ edit: RegionEdit) throws -> [BlockEntity] {
-        guard !edit.pairedPlacement.isEmpty else { return [] }
-        let catalog = try BlockCatalog.shared.get()
-        return edit.pairedPlacement.flatMap { anchor, other in
-            [anchor, other].compactMap { point -> BlockEntity? in
-                let state = edit.pattern?.state(at: point, in: edit.selection) ?? edit.state
-                guard catalog.blocks[state.name]?.type == "minecraft:bed" else { return nil }
-                return BlockEntity(
-                    position: point,
-                    data: .compound([
-                        "id": .string("minecraft:bed"), "x": .int(Int32(point.x)), "y": .int(Int32(point.y)), "z": .int(Int32(point.z)),
-                    ]))
-            }
-        }
-    }
-
     private static func companion(of state: BlockState, at point: BlockPosition, catalog: BlockCatalog) throws -> (BlockPosition, BlockState)? {
         let type = catalog.blocks[state.name]?.type
         var properties = state.properties

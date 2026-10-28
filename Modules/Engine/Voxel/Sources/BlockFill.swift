@@ -34,11 +34,6 @@ package enum BlockFill {
             let moved = try object.translated(by: edit.selection.lower,dataVersion: edit.clipboard?.dataVersion),point = moved.position
             columns[point.column,default: [:]][point.section,default: [:]][point] = moved
         }
-        for object in try SurfacePlacement.pairedObjects(edit) {
-            try check()
-            let point = object.position
-            columns[point.column,default: [:]][point.section,default: [:]][point] = object
-        }
         return columns
     }
 
@@ -80,13 +75,14 @@ package enum BlockFill {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position,$0) })
         }
         let retainsWater = edit.pattern?.entries.contains(where: \.retainsWater) == true || edit.pattern?.overrides?.values.contains(where: \.retainsWater) == true
-        let records = edit.materialReplacement == nil && !retainsWater ? [] : (column.quarantined ?? []).filter {
+        let records = (column.quarantined ?? []).filter {
             $0.folder == "region" && $0.path.last != "Entities"
         }
         if edit.materialReplacement != nil,records.contains(where: { $0.blockPosition == nil }) {
             throw WorldError.invalid("A quarantined block record has an unknown position. Review it in Issues before replacing materials in this chunk")
         }
-        let unknownWaterRecord = retainsWater && records.contains { $0.blockPosition == nil }
+        let unknownBlockRecord = records.contains { $0.blockPosition == nil }
+        let unknownWaterRecord = retainsWater && unknownBlockRecord
         let protected = Set(records.compactMap(\.blockPosition))
         var changes: [SectionEdit] = []
         let acceptsEveryState: Bool
@@ -103,7 +99,7 @@ package enum BlockFill {
             let pasted = pastedSections[sy] ?? [:],existing = existingSections[sy] ?? [:]
             let y0 = max(0,selection.lower.y-sy*16),y1 = min(15,selection.upper.y-sy*16)
             if wholeSections && y0 == 0 && y1 == 15 {
-                if let change = try replacingPalette(in: base,edit: edit,objects: existing,registry: registry,protected: protected) { changes.append(change) }
+                if let change = try replacingPalette(in: base,address: address,edit: edit,objects: existing,registry: registry,editVersion: column.dataVersion,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check) { changes.append(change) }
                 continue
             }
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()
@@ -174,18 +170,21 @@ package enum BlockFill {
                 indices[i] = remap[old]!
             }
             changes.append(try sectionEdit(page: SectionPage(y: sy,palette: compact,indices: indices),from: base,changed: changed,
-                objects: existing,pasted: pasted,materialVersion: edit.materialReplacement.map { _ in column.dataVersion },protected: protected))
+                address: address,objects: existing,pasted: pasted,materialVersion: edit.materialReplacement.map { _ in column.dataVersion },
+                defaultsVersion: edit.clipboard == nil ? column.dataVersion : nil,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check))
         }
         return changes
     }
 
-    private static func replacingPalette(in base: SectionPage,edit: RegionEdit,objects: [BlockPosition: BlockEntity],
-                                         registry: JavaBlockRegistry.Schema?,protected: Set<BlockPosition>) throws -> SectionEdit? {
+    private static func replacingPalette(in base: SectionPage,address: ColumnAddress,edit: RegionEdit,objects: [BlockPosition: BlockEntity],
+                                         registry: JavaBlockRegistry.Schema?,editVersion: Int,protected: Set<BlockPosition>,unknownBlockRecord: Bool,
+                                         check: @Sendable () throws -> Void) throws -> SectionEdit? {
         var targets = [UInt16?](repeating: nil,count: base.palette.count)
         var replaces = [Bool](repeating: false,count: base.palette.count)
         var palette: [BlockState] = [],lookup: [BlockState: UInt16] = [:]
         var indices: [UInt16]?,changed = Set<Int>()
         for (i,id) in base.indices.enumerated() {
+            if i & 511 == 0 { try check() }
             let source = Int(id),target: UInt16
             if let cached = targets[source] { target = cached }
             else {
@@ -207,8 +206,9 @@ package enum BlockFill {
         }
         guard !changed.isEmpty else { return nil }
         let page = SectionPage(y: base.y,palette: palette,indices: indices.map(SectionIndices.init) ?? base.indices)
-        return try sectionEdit(page: page,from: base,changed: changed,objects: objects,pasted: [:],
-            materialVersion: edit.materialReplacement == nil ? nil : registry?.dataVersion,protected: protected)
+        return try sectionEdit(page: page,from: base,changed: changed,address: address,objects: objects,pasted: [:],
+            materialVersion: edit.materialReplacement == nil ? nil : registry?.dataVersion,defaultsVersion: editVersion,
+            protected: protected,unknownBlockRecord: unknownBlockRecord,check: check)
     }
 
     private static func replacement(of source: BlockState,edit: RegionEdit,registry: JavaBlockRegistry.Schema?) throws -> BlockState {
@@ -217,10 +217,11 @@ package enum BlockFill {
         return try registry.replacingMaterial(of: source,with: target)
     }
 
-    private static func sectionEdit(page: SectionPage,from base: SectionPage,changed: Set<Int>,objects: [BlockPosition: BlockEntity],
-                                    pasted: [BlockPosition: BlockEntity],materialVersion: Int?,protected: Set<BlockPosition>) throws -> SectionEdit {
+    private static func sectionEdit(page: SectionPage,from base: SectionPage,changed: Set<Int>,address: ColumnAddress,objects: [BlockPosition: BlockEntity],
+                                    pasted: [BlockPosition: BlockEntity],materialVersion: Int?,defaultsVersion: Int?,protected: Set<BlockPosition>,
+                                    unknownBlockRecord: Bool,check: @Sendable () throws -> Void) throws -> SectionEdit {
         let removed = objects.values.filter { changed.contains($0.position.index) }
-        let additions: [BlockEntity]
+        var additions: [BlockEntity]
         if let materialVersion {
             guard !protected.contains(where: { $0.section == page.y && changed.contains($0.index) }) else {
                 throw WorldError.invalid("A quarantined block record is inside the replacement. Review it in Issues before replacing its material")
@@ -232,6 +233,31 @@ package enum BlockFill {
             }
             additions = removed
         } else { additions = pasted.values.filter { changed.contains($0.position.index) } }
+        if let defaultsVersion {
+            let supplied = Set(additions.map(\.position))
+            var templates: [UInt16: NBT] = [:], resolved = Set<UInt16>()
+            for (offset,index) in changed.sorted().enumerated() {
+                if offset & 511 == 0 { try check() }
+                let point = BlockPosition(x: address.x*16+index%16,y: page.y*16+index/256,z: address.z*16+(index/16)%16)
+                guard !supplied.contains(point) else { continue }
+                let id = page.indices[index], state = page.palette[Int(id)]
+                if materialVersion == nil, let original = objects[point], base.palette[Int(base.indices[index])].name == state.name {
+                    additions.append(original)
+                    continue
+                }
+                if resolved.insert(id).inserted {
+                    templates[id] = try JavaBlockEntityDefaults.data(for: state,dataVersion: defaultsVersion)
+                }
+                guard let data = templates[id] else { continue }
+                guard !unknownBlockRecord,!protected.contains(point) else {
+                    throw WorldError.invalid("A quarantined block record may occupy this position. Review it in Issues before creating block data")
+                }
+                guard Int32(exactly: point.x) != nil,Int32(exactly: point.y) != nil,Int32(exactly: point.z) != nil else {
+                    throw WorldError.invalid("Block data coordinates are outside the supported range")
+                }
+                additions.append(BlockEntity(position: point,data: data).moved(to: point))
+            }
+        }
         return SectionEdit(page: page,changedCells: changed,removedObjects: removed.map(\.position),addedObjects: additions)
     }
 }

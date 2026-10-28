@@ -28,7 +28,10 @@ final class PairedPlacementTests: XCTestCase {
             XCTAssertEqual(edit.pattern?.state(at: point, in: edit.selection), original.state)
             XCTAssertEqual(edit.pattern?.state(at: other, in: edit.selection), try BlockCatalog.resolve(expected))
             XCTAssertEqual(original.cells, [point])
-            let objects = try SurfacePlacement.pairedObjects(edit)
+            let objects = try Set(edit.cells!.map(\.column)).flatMap { address in
+                let source = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
+                return try BlockFill.changes(in: source,edit: edit).flatMap(\.addedObjects)
+            }
             if identifier.contains("_bed") {
                 XCTAssertEqual(Set(objects.map(\.position)), [point, other])
                 for object in objects {
@@ -79,7 +82,8 @@ final class PairedPlacementTests: XCTestCase {
                 XCTAssertEqual(
                     edit.pattern?.state(at: other, in: edit.selection),
                     try BlockCatalog.resolve(name + "[half=" + (half == "lower" ? "upper" : "lower") + "]"))
-                XCTAssertTrue(try SurfacePlacement.pairedObjects(edit).isEmpty)
+                let source = ChunkColumn(address: point.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
+                XCTAssertTrue(try BlockFill.changes(in: source,edit: edit).flatMap(\.addedObjects).isEmpty)
                 for version in [3700, 3837, 3955] {
                     let empty = ChunkColumn(address: point.column, dataVersion: version, sections: [:], sourceBytes: 0, fingerprint: 0)
                     XCTAssertEqual(try BlockFill.changes(in: empty, edit: edit).reduce(0) { $0 + $1.changedCells.count }, 2)

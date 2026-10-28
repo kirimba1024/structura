@@ -94,7 +94,15 @@ final class MaterialFillTests: XCTestCase {
             for masked in [false, true] {
                 let change = try XCTUnwrap(BlockFill.changes(in: source, edit: edit(target, source: old.name, masked: masked)).first)
                 XCTAssertEqual(change.removedObjects, [point])
-                XCTAssertEqual(change.addedObjects, [object])
+                XCTAssertEqual(change.addedObjects.filter { $0.position == point }, [object])
+                XCTAssertEqual(change.addedObjects.count,4096)
+                for created in change.addedObjects where created.position != point {
+                    XCTAssertEqual(created.data["id"],fields["id"])
+                    XCTAssertNil(created.data["mod:foreign"])
+                    XCTAssertEqual(created.data["x"],.int(Int32(created.position.x)))
+                    XCTAssertEqual(created.data["y"],.int(Int32(created.position.y)))
+                    XCTAssertEqual(created.data["z"],.int(Int32(created.position.z)))
+                }
                 let state = change.page.palette[Int(change.page.indices[point.index])]
                 XCTAssertEqual(state.name, "minecraft:" + target)
                 XCTAssertEqual(state.properties, old.properties)
