@@ -3,17 +3,17 @@ import PixelUI
 import SwiftUI
 
 struct ActionBar: View {
-    static let width = Appearance.controlHeight*3+Appearance.grid*2
+    static let width = Appearance.controlHeight*3+Appearance.grid*4
     @Bindable var session: DocumentSession
 
     var body: some View {
         PlayerActionBar(players: session.players) {
-            HStack(spacing: Appearance.grid) {
+            PixelActionGroup {
                 commandButton(session.activeDataContext == nil ? EditorCommand.primary(in: session) : .undo)
                 commandButton(.redo)
                 commandButton(.save)
             }.buttonStyle(PixelButtonStyle(expands: true)).font(Appearance.note)
-                .frame(width: Self.width,height: Appearance.controlHeight)
+                .frame(width: Self.width)
         }
     }
 

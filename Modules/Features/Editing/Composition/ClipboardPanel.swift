@@ -17,13 +17,13 @@ struct ClipboardPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            if showsActions { HStack(spacing: 4) {
+            if showsActions { PixelActionGroup {
                 IconActionButton("doc.on.doc",title: "Copy · ⌘C",detail: "Keep the current selection on the clipboard. The original stays unchanged.",enabled: editing.selection != nil || editing.virtualStructure != nil) { session.copySelection() }
                 IconActionButton("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",enabled: editing.clipboard != nil) { session.pasteClipboard() }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                     IconActionButton("selection.pin.in.out",title:"Restore selection",detail:"Select the original copied area again. This does not paste or change blocks.") { session.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
                     IconActionButton("arrow.uturn.backward",title:"Paste at original position",detail:"Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",disabledReason: editing.originalPasteUnavailable) { session.pasteClipboard(atOriginalPosition: true) }
@@ -34,7 +34,7 @@ struct ClipboardPanel: View {
                     }
                     PlacementSettings(editing: editing).transforms
                     Text(editing.pasteOptions.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         IconActionButton("doc.on.clipboard",title:"Paste with options",detail:"Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options.") { session.pasteClipboard(usingOptions: true) }.disabled(editing.preview != nil || editing.isStamping)
                         IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open clipboard copy count, step and destination filter. Opening the form does not change the document.") { optionsShown = true }.disabled(editing.isStamping)
                             .hintPopover(isPresented: $optionsShown) { PasteOptionsEditor(editing: editing) { optionsShown = false } }
@@ -75,7 +75,7 @@ struct PasteOptionsEditor: View {
             TextField("All destination blocks",text: $options.filter).modifier(PixelTextFieldAppearance())
                 .hoverHint("Destination filter\nLimit which existing destination blocks can change. This does not choose materials from the copy. Copies and Step do not affect Duplicate.")
             if let error { PanelNote(error) }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("checkmark",title:editing.preview == nil ? "Use options" : "Update preview",detail:"Validate these clipboard placement options and update the preview. The document changes only when placement is accepted.") {
                     do { try editing.updatePasteOptions(options); dismiss() }
                     catch { self.error = error.localizedDescription; editing.fail(error) }

@@ -22,7 +22,7 @@ struct NearbyObjectsPanel: View {
             }
             ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true,standalone: true)
             PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
-            HStack {
+            PixelActionGroup {
                 IconActionButton("location",title: "Go to nearest result",detail: "Move the camera to the first result, ordered by distance from the camera. Document data stays unchanged.",
                     disabledReason: search.stale ? "Search again for current results." : search.result?.matches.isEmpty != false ? "Find at least one matching object first." : nil) {
                     if let match = search.result?.matches.first {

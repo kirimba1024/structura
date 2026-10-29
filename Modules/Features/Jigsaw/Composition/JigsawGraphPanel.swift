@@ -21,11 +21,11 @@ struct JigsawGraphPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !workspace.showsStart {
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 ActionIcon("point.3.connected.trianglepath.dotted").frame(width: 28, height: 28).hoverHint(
                     "Connection graph\nParts are cyan volumes; pools are amber diamonds. Arrows show direction, dashed links are fallback or empty endings, dotted cyan links are static connector matches."
                 ).accessibilityLabel("Connection graph")
-                Spacer(minLength: 0)
+
                 IconActionButton(
                     "scope", title: "Focus neighbours", detail: "Show the selected part or pool and its direct links. Select a node or connector first.",
                     enabled: workspace.graphSelection != nil, selected: workspace.graphNeighboursOnly
@@ -149,7 +149,7 @@ struct JigsawGraphPanel: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(contextTitle).font(Appearance.body).lineLimit(1).textSelection(.enabled).hoverHint(contextTitle)
                 .frame(maxWidth: .infinity, alignment: .leading).frame(height: 24)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("square.grid.3x3", title: "Arrange graph", detail: "Restore the automatic node arrangement. Project data stays unchanged.") {
                     workspace.graphOffsets = [:]
                     workspace.fitGraph()
@@ -164,7 +164,7 @@ struct JigsawGraphPanel: View {
                 PanelHelp(
                     "Drag empty space to orbit; pinch or use the magnifiers to zoom. Drag a node to arrange it. Select a part to edit it, a pin to edit its connector, or a weighted link to adjust the pool. Cyan volumes are parts; amber diamonds are pools; flags are empty endings. Arrows show direction; dashed links are fallback or endings; dots show static matches. Save stores project data; node positions and the viewing angle stay in this session."
                 )
-                Spacer(minLength: 0)
+
                 count("cube.fill", workspace.project?.parts.count ?? 0, "Structure parts")
                 count("square.stack.3d.up.fill", workspace.project?.pools.count ?? 0, "Template pools")
                 count("arrow.triangle.branch", workspace.graph?.edges.count ?? 0, "Directed links")

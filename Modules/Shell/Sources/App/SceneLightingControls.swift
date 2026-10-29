@@ -42,7 +42,7 @@ struct SceneLightingControls: View {
             Slider(value: Binding(get: { Double(time) },set: { setTime(Int($0.rounded())) }),in: 0...23999)
                 .tint(Appearance.accent).accessibilityLabel("Time of day").accessibilityValue(DaylightPreview(time: time).clock)
                 .disabled(isEditor)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 preset("Dawn","sunrise",0)
                 preset("Noon","sun.max",6000)
                 preset("Dusk","sunset",12000)

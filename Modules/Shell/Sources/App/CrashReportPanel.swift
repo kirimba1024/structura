@@ -24,7 +24,7 @@ struct CrashReportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("folder",title:"Open report…",detail:"Choose a Minecraft crash report to inspect. Reading it does not change world files.") { open() }
                 IconActionButton(running ? "stop.fill" : "magnifyingglass",title: running ? "Stop report search" : "Find report locations",detail: "Read coordinate clues from the crash report. This does not change the current world.") { running ? stop() : parse() }
                 Toggle("Use current dimension",isOn: $useCurrentDimension).font(Appearance.note)
@@ -41,7 +41,7 @@ struct CrashReportPanel: View {
                     if let identity = hint.identity { Text(identity).textSelection(.enabled) }
                     if let uuid = hint.uuid { Text(uuid.uuidString).font(Appearance.note).textSelection(.enabled) }
                     Text(hint.excerpt).font(.system(size: 11,design: .monospaced)).textSelection(.enabled)
-                    HStack {
+                    PixelActionGroup {
                         IconActionButton("location",title:"Go to",detail:"Move the camera to this reported position. The current world contents stay unchanged.") { session.goToObject(hint.position.vector+0.5) }.disabled(!available(hint))
                         IconActionButton("magnifyingglass",title:"Inspect current object",detail:"Inspect the currently saved object at this reported position. Reading the report does not apply changes.") { inspect(hint) }.disabled(!available(hint) || editing.busy || editing.fileBusy || editing.preview != nil)
                     }

@@ -19,7 +19,7 @@ struct GroundLayerPanel: View {
                     ActionIcon("arrow.right").frame(width: 28,height: 28).hoverHint("Replacement material\nUse this block for matching cells inside the height range.")
                     ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement],materials: editing.exportMaterials,kind: "block")
                 }
-                HStack {
+                PixelActionGroup {
                     IconActionButton("arrow.triangle.2.circlepath",title:"Replace layer",detail:"Replace matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: false) }
                     IconActionButton("eraser",title:"Erase layer",detail:"Erase matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: true) }
                 }.buttonStyle(PixelButtonStyle(expands: true))

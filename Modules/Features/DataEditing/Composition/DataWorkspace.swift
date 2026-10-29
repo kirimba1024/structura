@@ -216,7 +216,7 @@ struct DataWorkspace: View {
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(reason: busy ? "Wait for the current edit or file operation to finish" : nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
-            actions.padding(8).frame(height: 44)
+            actions.padding(8)
             feedbackView.padding(.horizontal,8).frame(height: 20,alignment: .topLeading)
         }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -241,7 +241,7 @@ struct DataWorkspace: View {
     private var inventoryContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             if context.target == .player {
-                HStack(spacing: 8) {
+                PixelActionGroup {
                     ForEach(InventoryTab.allCases,id: \.self) { key in
                         Button(key == .ender ? "Ender chest" : "Inventory") { inventoryKey = key }
                             .buttonStyle(PixelButtonStyle(selected: inventoryKey == key))
@@ -254,8 +254,7 @@ struct DataWorkspace: View {
                             session.openPlayerDataEditor(focusPath: [.key("equipment")],tab: .fields)
                         }.frame(width: Appearance.controlHeight)
                     }
-                    Spacer(minLength: 0)
-                }.font(Appearance.note).frame(height: 28)
+                }.font(Appearance.note)
                 InventoryGridPanel(
                     text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
                     acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
@@ -273,7 +272,7 @@ struct DataWorkspace: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             if context.target == .player {
                 IconActionButton("square.and.arrow.down",hint: EditorCommand.save.hint(in: session),
                                  disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.save.disabledReason(in: session),action: savePlayer).frame(width: Appearance.controlHeight)
@@ -291,7 +290,7 @@ struct DataWorkspace: View {
                     session.rejectDataEditorChanges(context)
                 }
             }
-            Spacer(minLength: 0)
+
         }.font(Appearance.note)
     }
 

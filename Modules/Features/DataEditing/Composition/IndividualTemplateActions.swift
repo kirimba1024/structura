@@ -9,11 +9,11 @@ struct IndividualTemplateActions: View {
     let draft: IndividualDraft
 
     var body: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             IconActionButton("arrow.clockwise",title: "Update preview",detail: "Validate this template's properties, inventory and quantity, then refresh its model. The document stays unchanged.",enabled: !individual.busy && editing.preview == nil) {
                 individual.refresh(in: session)
             }.frame(width: Appearance.controlHeight)
-            Spacer(minLength: 0)
+
             place(in: session,target: .current)
             if editing.structure == nil {
                 if let copy = session.applicationRoot.workshop.editor {
@@ -26,7 +26,7 @@ struct IndividualTemplateActions: View {
             } else if session !== session.applicationRoot,session.applicationRoot.editing?.structure == nil {
                 place(in: session.applicationRoot,target: .world)
             }
-        }.padding(8).frame(height: 44)
+        }.padding(8)
             .disabled(individual.draft !== draft || session.toolWorkspace != .individual || individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
     }
 

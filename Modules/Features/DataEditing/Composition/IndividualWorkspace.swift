@@ -14,21 +14,22 @@ struct IndividualWorkspace: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
                 IconActionButton("square.grid.2x2",title: "Browse individuals",detail: "Choose a block, entity, item or saved player. Pending input stays with its original object.",selected: catalogShown) { catalogShown.toggle() }.frame(width: Appearance.controlHeight)
                 if individual.draft != nil {
                     IconActionButton("trash",title: "Discard template",detail: "Discard this template and its pending fields. Placed objects stay in their destination document.",enabled: !individual.busy) { individual.discardTemplate(in: session) }.frame(width: Appearance.controlHeight)
                 }
-                Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
-                    .frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight)
-                    .hoverHint(individual.message).textSelection(.enabled)
                 IconActionButton("slider.horizontal.3",title: "Edit properties",detail: "Open this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.",selected: individual.editorShown,disabledReason: individual.hasContent ? nil : "Choose an object from the catalog or select one in the scene") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.frame(width: Appearance.controlHeight)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { ActionIcon("xmark") }
                         .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
                 }
-            }.padding(8).frame(height: 48)
+            }.padding(8)
+            if !individual.message.isEmpty { Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight)
+                .hoverHint(individual.message).textSelection(.enabled) }
+
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if !catalogShown,let identity = individual.identity(in: session) {
                 ObjectIdentityHeader(identity: identity,source: individual.context?.source(in: session) ?? individual.source,
@@ -112,13 +113,12 @@ struct IndividualWorkspace: View {
     }
 
     private var individualActions: some View {
-            HStack(spacing: Appearance.grid) {
+            PixelActionGroup {
                 if individual.isLive(in: session),individual.kind != .player {
                     if individual.kind == .block { IconActionButton("eyedropper",title: "Use this block for painting",detail: "Choose this block and its states as the paint material. This does not change the selected block.") { individual.useSelectedBlock(in: session) }.frame(width: Appearance.controlHeight) }
                     if individual.canEditCopy(in: session) { IconActionButton("square.and.pencil",title: "Edit a copy",detail: "Create an independent template with this object's current data. Placing the template adds a copy to the destination document.") { individual.editCopy(in: session) }.frame(width: Appearance.controlHeight) }
                 }
-                Spacer(minLength: 0)
-            }.padding(8).frame(height: Appearance.controlHeight+Appearance.panelPadding*2)
+            }.padding(8)
                 .disabled(reason: individual.busy || editing.busy || editing.fileBusy ? "Wait for the current edit or file operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
     }
 

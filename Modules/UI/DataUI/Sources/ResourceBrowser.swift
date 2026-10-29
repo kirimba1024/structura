@@ -48,23 +48,21 @@ package struct ResourceBrowser: View {
             if let notice = browser.catalogNotice {
                 Text(notice).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
             }
-            if allows3DPreviews { HStack {
+            if allows3DPreviews { PixelActionGroup {
                 PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
-                Spacer(minLength: 0)
-            }.font(Appearance.note).frame(height: Appearance.controlHeight) }
-            ScrollView(.horizontal) {
-                HStack(spacing: 4) {
+            }.font(Appearance.note) }
+            PixelActionGroup {
                     IconActionButton("square.grid.2x2",title: "All categories",detail: "Show every category in the current catalog. The selected material and document stay unchanged.",selected: browser.category == nil) { browser.category = nil }
                     ForEach(browser.content?.categories ?? []) { category in
                         Button { browser.category = category.id } label: {
                             if let image = browser.groupImages[category.id] {
                                 CatalogThumbnail(image: image,name: category.name).frame(width: 24,height: 24)
                             } else { Text(category.name).font(.system(size: 9)) }
-                        }.buttonStyle(PixelButtonStyle(selected: browser.category == category.id))
+                        }.buttonStyle(PixelButtonStyle(expands: true,selected: browser.category == category.id,horizontalPadding: 0))
+                            .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
                             .hoverHint(category.name+" · \(category.count)").accessibilityLabel(category.name)
                     }
-                }
-            }.scrollIndicators(.hidden).frame(height: 28)
+            }
             ScrollView {
                 LazyVGrid(columns: columns,spacing: 4) {
                     ForEach(browser.content?.entries ?? []) { entry in

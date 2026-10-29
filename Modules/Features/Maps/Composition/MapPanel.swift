@@ -37,13 +37,8 @@ struct MapWorkspace: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { modes; MapEntityFilterPanel(session: session); Spacer(minLength: 4); navigation }
-                VStack(spacing: 4) {
-                    HStack { modes; Spacer(minLength: 0) }
-                    HStack { MapEntityFilterPanel(session: session); Spacer(minLength: 0); navigation }
-                }
-            }.buttonStyle(PixelButtonStyle(expands: true)).padding(8)
+            PixelActionLayout { modes; MapEntityFilterPanel(session: session); navigation }
+                .frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).padding(8)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { planeControls; Spacer(minLength: 0); displayControls }
                     .fixedSize(horizontal: true,vertical: false)
@@ -127,7 +122,7 @@ struct MapWorkspace: View {
     }
 
     private var modes: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
                 IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
@@ -135,16 +130,16 @@ struct MapWorkspace: View {
                     detail: mode == .surface ? "Show the top surface of the terrain." : mode == .slice ? "Show exactly one block layer. Choose its plane and coordinate below." : mode == .projection ? "Show the first visible block surface from the chosen plane. Change its coordinate to cut into the terrain." : "Show an angled map. Drag to pan, zoom and double-click terrain to teleport.",
                     selected: session.maps.mode == mode) { session.maps.chooseMode(mode) }
             }
-        }.fixedSize()
+        }
     }
 
     private var navigation: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show twice as much map without moving the camera.") { session.maps.zoom(0.5) }
             IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show the map at twice the scale without moving the camera.") { session.maps.zoom(2) }
             IconActionButton("camera",title: "Center map on camera",detail: "Move the map to the camera without changing zoom or document data.") { session.maps.centerOnCamera() }
             IconActionButton("viewfinder",title: "Fit local map",detail: "Show the current 32-chunk radius.",disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil) { session.maps.fitWorld() }
-        }.fixedSize()
+        }
     }
 
 }

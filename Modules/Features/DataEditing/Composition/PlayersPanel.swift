@@ -39,11 +39,11 @@ struct PlayersPanel: View {
                     }
                 }.frame(width: 170)
                 VStack(alignment: .leading,spacing: 8) {
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this saved profile in the shared data editor. Its properties, movement, backup tools and complete typed NBT stay together.",enabled: players.selected != nil) { session.openPlayerDataEditor() }.frame(width: Appearance.controlHeight)
                         IconActionButton("shippingbox",title: "Player inventory",detail: "Open this profile's inventory and Ender chest in the shared data editor. Pending slot input is preserved.",enabled: players.selected != nil) { session.openPlayerDataEditor(tab: .inventory) }.frame(width: Appearance.controlHeight)
                         IconActionButton("location",title: "Go to player",detail: "Move the camera to this player's saved position and dimension. The saved player stays in place.",enabled: players.selected?.position != nil) { if let player = players.selected { session.goToPlayer(player) } }.frame(width: Appearance.controlHeight)
-                        Spacer(minLength: 0)
+
                         IconActionButton("square.and.arrow.down",title: "Save player",detail: "Validate and write only the selected profile and its pending inventory. Document edits and other profiles stay separate.",disabledReason: players.saveRestriction(for: players.selected)) { session.requestPlayerSaveData() }.frame(width: Appearance.controlHeight)
                     }
                     ContentSizedScrollView(maximumHeight: 320) {

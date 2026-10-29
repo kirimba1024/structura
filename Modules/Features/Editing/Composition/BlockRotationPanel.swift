@@ -10,17 +10,16 @@ struct BlockRotationPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            if !compact { HStack(spacing: 4) {
-                Spacer(minLength: 0)
+            if !compact { PixelActionGroup {
                 IconActionButton("arrow.counterclockwise",title: "Reset rotation",detail: "Return the selection to its starting rotation in this document. Undo restores its previous state; Save writes the document.") { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) }
                 PanelHelp("Rotation is relative to the selection, around world axes. Use the ±90° buttons in the scene, the controls below, or R / Shift-R around Y. An axis is unavailable when some selected blocks cannot turn around it.")
             } }
-            HStack(spacing: 4) {
+            PixelActionGroup(columns: 6) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
-                    HStack(spacing: Appearance.grid) {
+                    Group {
                         turnButton(axis,-1)
                         turnButton(axis,1)
-                    }.frame(maxWidth: .infinity)
+                    }
                     .disabled(!editing.rotationAxes.contains(axis))
                     .hoverHint(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
                 }
@@ -30,10 +29,7 @@ struct BlockRotationPanel: View {
 
     private func turnButton(_ axis: BlockAxis,_ quarters: Int) -> some View {
         let value = quarters < 0 ? "−90°" : "+90°",title = "Rotate "+value+" around "+axis.rawValue
-        return Button { turn(axis,quarters) } label: { Text(value).font(Appearance.note).monospacedDigit() }
-            .buttonStyle(PixelButtonStyle(expands: true,horizontalPadding: 2,borderColor: Appearance.axes[axis.index]))
-            .hoverHint(title+"\nTurn the selection one quarter turn around world "+axis.rawValue+". Undo restores its previous state.",priority: 1)
-            .accessibilityLabel(title)
+        return IconActionButton(quarters < 0 ? "rotate.left" : "rotate.right",title: title,detail: "Turn the selection one quarter turn around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { turn(axis,quarters) }
     }
 
     private func turn(_ axis: BlockAxis,_ quarters: Int) {

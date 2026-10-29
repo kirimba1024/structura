@@ -52,7 +52,7 @@ struct HistoryPanel: View {
             .frame(maxHeight: fillsSpace ? .infinity : nil)
             .onChange(of: history.cursor) { _,_ in chosen = nil }
             .onChange(of: history.entries) { _,_ in chosen = nil }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 let target = chosen ?? history.cursor
                 IconActionButton("clock.arrow.circlepath",title: target == history.cursor ? "Restore chosen state" : title(target: target,cursor: history.cursor),
                     detail: "Choose a history row, then restore that state. Later rows remain available until the next edit. Save writes the resulting accepted contents.",

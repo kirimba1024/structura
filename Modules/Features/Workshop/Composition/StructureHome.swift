@@ -12,7 +12,7 @@ struct StructureHome: View {
                 Spacer(minLength: 4)
                 IconActionButton("xmark",title: "Close structures · Esc",detail: "Return to the active document. Accepted changes and pending input are kept.") { session.closeTools() }
             }
-            HStack(spacing: Appearance.grid) {
+            PixelActionGroup {
                 IconActionButton("plus",title: "New structure",detail: "Create an empty structure. Choose a file on its first Save.") { session.applicationRoot.workshop.createEmpty() }
                 IconActionButton("folder",title: "Open structure",detail: "Edit a structure file as a separate document. Place in world starts a copy only when you choose it explicitly.") { session.applicationRoot.workshop.openFile() }
                 IconActionButton("square.grid.2x2",title: "Structure collection",detail: "Browse a folder of structures, filter and review them, then open one in the workshop.") { session.workshop.browseCollection() }

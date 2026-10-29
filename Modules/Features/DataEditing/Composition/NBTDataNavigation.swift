@@ -7,18 +7,9 @@ struct NBTDataNavigation: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) {
-                    ForEach(DataEditorTab.allCases,id: \.self) { value in button(value) }
-                    help
-                }.fixedSize()
-                HStack(alignment: .top,spacing: 4) {
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) { button(.properties); button(.inventory) }
-                        HStack(spacing: 4) { button(.fields); button(.nbt) }
-                    }
-                    help
-                }
+            PixelActionGroup {
+                ForEach(DataEditorTab.allCases,id: \.self) { value in button(value) }
+                help
             }.font(Appearance.note)
 
         }.padding(8).fixedSize(horizontal: false,vertical: true)
@@ -27,9 +18,19 @@ struct NBTDataNavigation: View {
     private var help: some View { PanelHelp([guidance,details].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
 
     private func button(_ value: DataEditorTab) -> some View {
-        Button { tab = value } label: { Text(value == .nbt ? "Raw NBT" : value.rawValue).fixedSize() }
+        Button { tab = value } label: { ActionIcon(symbol(value)) }
             .buttonStyle(PixelButtonStyle(expands: true,selected: tab == value))
-            .hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
+            .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+            .accessibilityLabel(value == .nbt ? "Raw NBT" : value.rawValue).hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
+    }
+
+    private func symbol(_ value: DataEditorTab) -> String {
+        switch value {
+        case .properties: "slider.horizontal.3"
+        case .inventory: "shippingbox"
+        case .fields: "list.bullet"
+        case .nbt: "curlybraces"
+        }
     }
 
     private func hint(_ value: DataEditorTab) -> String {

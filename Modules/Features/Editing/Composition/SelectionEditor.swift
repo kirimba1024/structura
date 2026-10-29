@@ -21,7 +21,7 @@ struct SelectionEditor: View {
 
     private var cleanupSection: some View {
         VStack(alignment: .leading,spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(Appearance.controlHeight),spacing: 4),count: 4),alignment: .leading,spacing: 4) {
+            PixelActionGroup(columns: 4) {
                 IconActionButton("square.3.layers.3d",title: "Keep largest part",detail: "Preview keeping only the largest connected block part in this region. Entities stay unchanged. Review the result before Apply.") { editing.proposePreparation(largest: true) }
                 IconActionButton("line.3.horizontal.decrease",title: "Remove small parts",detail: "Preview removing connected parts smaller than 8 blocks. Diagonal neighbours connect. Apply accepts the cleanup; Undo restores it.") { editing.filterSmallParts() }
                 IconActionButton("wand.and.stars",title: "Clean up selected blocks",detail: "Before reusing a build: replace bedrock with cobblestone, reconnect glass panes and iron bars, and add air in skipped enclosed spaces and door approaches so a later paste clears those spaces. Review the preview; Apply changes this selection and Undo restores it.") { editing.proposePreparation(largest: false) }

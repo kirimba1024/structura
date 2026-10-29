@@ -59,7 +59,7 @@ struct LoadingStatusBar: View {
                                     HStack { Text(stage.title); Spacer(); Text(OperationTime.format(stage.seconds)) }.font(Appearance.note)
                                 }
                             }
-                            HStack {
+                            PixelActionGroup {
                                 IconActionButton("xmark",title:"Cancel opening",detail:"Cancel the current document opening. The previous document remains available.") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
                                 IconActionButton("arrow.clockwise",title:"Retry terrain",detail:"Retry reading unavailable terrain columns. Accepted document edits stay unchanged.") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
                             }

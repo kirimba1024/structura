@@ -114,7 +114,7 @@ package struct NBTTreePanel: View {
         let id = input.field?.id,feedback = input.field?.feedback ?? ""
         Text("\(row.pathText) · \(NBTOutline.typeName(row.tag))").font(Appearance.note).lineLimit(2).textSelection(.enabled)
         if row.editable {
-            HStack {
+            PixelActionGroup {
                 valueEditor(row)
                 IconActionButton("checkmark",title:"Set field",detail:"Validate this value and update the current draft.") { set(row,id: id) }.disabled(writing != nil)
             }

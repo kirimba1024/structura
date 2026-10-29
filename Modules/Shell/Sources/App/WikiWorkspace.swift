@@ -93,7 +93,7 @@ struct WikiWorkspace: View {
         @Bindable var wiki = session.wiki
         VStack(alignment: .leading,spacing: 0) {
             PointerTools(editing: editing,session: session).buttons.padding(.horizontal,8).padding(.vertical,4)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("list.bullet",title: "Wiki index",detail: "Browse the local resource reference.") { wiki.showIndex() }
                 IconActionButton("arrow.up.right.square",title: "Open current wiki article on the web",detail: "Open Minecraft Wiki in the browser for more details and current information.",disabledReason: wiki.webURL(in: editing.exportMaterials?.guide) == nil ? "Choose a resource with a wiki article first" : nil) {
                     wiki.browse(guide: editing.exportMaterials?.guide) { NSWorkspace.shared.open($0) }
@@ -103,7 +103,7 @@ struct WikiWorkspace: View {
                         .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read Minecraft source")
                         .hoverHint("Minecraft source\nOpen the source for this local description in the browser.")
                 }
-                Spacer(minLength: 0)
+
                 IconActionButton("arrow.backward",title: "Back · Esc",detail: "Return to the previous local reference or resource index.",
                     disabledReason: wiki.canGoBack ? nil : "Already at the Wiki index. Esc returns to Select.") { wiki.goBack() }
             }.padding(.horizontal,8)

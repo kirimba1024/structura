@@ -34,12 +34,12 @@ struct EntityTransformPanel: View {
                         IconActionButton("grid",title: "Snap movement and facing",detail: "Snap feet to block centers and rotation to 15° steps; Shift uses 5°.",selected: transform.snap) { transform.snap.toggle() }
                     }
                 } else if let attachment = transform.attachment(in: session) {
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         ForEach(BlockAxis.allCases.filter { attachment.axes.contains($0) },id: \.self) { axis in
-                            HStack(spacing: 4) {
+                            Group {
                                 IconActionButton("rotate.left",title: "Rotate −90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn backwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: -1,in: session) }
                                 IconActionButton("rotate.right",title: "Rotate +90° around "+axis.rawValue,detail: "Turn the attached object one quarter turn forwards around world "+axis.rawValue+". Undo restores its previous state.",borderColor: Appearance.axes[axis.index]) { transform.turn(axis,quarters: 1,in: session) }
-                            }.frame(maxWidth: .infinity)
+                            }
                         }
                     }.buttonStyle(PixelButtonStyle(expands: true))
                     .hoverHint("Attached object rotation\nTurn around a world axis. Attached objects move in whole blocks.")
@@ -52,7 +52,7 @@ struct EntityTransformPanel: View {
                     }
                 }
                 if !compact,transform.attachment(in: session) == nil {
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         if transform.supportsPitch(in: session) {
                             IconActionButton("camera",title: "Look at camera",detail: "Turn toward the camera.") { transform.look(at: session.camera.position,in: session) }
                             IconActionButton("scope",title: "Look at point",detail: "Choose a block or creature to aim at. Esc cancels the choice.") {

@@ -75,14 +75,13 @@ struct WorkspaceOverlays: View {
     @ViewBuilder private func panelContents(height: CGFloat) -> some View {
         if let context = session.dataEditor {
             VStack(spacing: 0) {
-                HStack {
+                PixelActionGroup {
                     IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Close the data editor. Pending input stays with its object; accepted edits stay in the document.") { session.closeDataEditor() }.frame(width: 28)
-                    Spacer(minLength: 0)
                 }.padding(.horizontal,8).frame(height: 36)
                 DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
             }
         } else if let section = session.toolWorkspace {
-            ToolWorkspace(session: session,editing: editing,section: section,maximumHeight: max(1,height-45))
+            ToolWorkspace(session: session,editing: editing,section: section,maximumHeight: max(1,height-ToolWorkspace.headerHeight(for: section)-1))
         } else {
             WorkspaceInspector(session: session,editing: editing,height: height,showsDocumentContext: false)
         }
@@ -95,8 +94,9 @@ struct WorkspaceOverlays: View {
 
 struct SceneModeControls: View {
     @Bindable var session: DocumentSession
-    var body: some View {
-        HStack(spacing: 4) {
+    var body: some View { PixelActionGroup { controls } }
+    @ViewBuilder var controls: some View {
+        Group {
             if !session.isLocalWorkspace {
                 IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
                 IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)

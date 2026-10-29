@@ -24,7 +24,7 @@ struct EditingPanel: View {
                 else { IconActionButton("cursorarrow",title:"Select blocks",detail:"Choose a block or region in the scene to fill, replace or erase. Opening selection does not change blocks.") { session.choosePointerTool(.select) } }
             } else if section == .objects {
                 VStack(alignment: .leading,spacing: 8) {
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         ForEach(editing.selectedEntity == nil ? [WorkspaceCommand.players,.editData,.editEntities] : [.players,.editData],id: \.self) { command in
                             IconActionButton(command == .players ? "person" : "curlybraces",hint: command.hint,disabledReason: command.disabledReason(in: session)) { command.perform(in: session) }
                         }
@@ -41,7 +41,7 @@ struct EditingPanel: View {
             else {
                 VStack(alignment: .leading,spacing: 4) {
                     DocumentChangedFilesPanel(editing: editing,players: session.players)
-                    HStack(spacing: 4) {
+                    PixelActionGroup {
                         IconActionButton("square.and.arrow.down",title:"Import…",detail:"Choose a structure file, then place its copy in Paint. The source file stays unchanged.") { session.importClipboard() }
                         IconActionButton("square.and.arrow.up",title:"Export structure…",detail:"Export the selected contents to a separate Minecraft structure file. The source document stays unchanged.") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                         IconActionButton("shippingbox.and.arrow.backward",title:"Export 3D model…",detail:"Export this selection's geometry and textures for another 3D application. The source document stays unchanged.") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
@@ -95,7 +95,7 @@ struct EditingPanel: View {
                     IconActionButton("square",title:"Plane",detail:"Select connected blocks in the chosen axis plane. This changes only the selection.") { editing.selectConnected(planar: true) }
                     PixelPicker(title: "Plane axis",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 64)
                 }
-                HStack {
+                PixelActionGroup {
                     IconActionButton("square.3.layers.3d",title:"Surface",detail:"Select the highest block in each column. This changes only the selection.") { editing.selectSurface() }
                     IconActionButton("arrow.up.to.line",title:"Above",detail:"Select the empty cell above the highest block of each column. This changes only the selection.") { editing.selectSurface(above: true) }
                     IconActionButton("sun.max",title:"Exposed",detail:"Select blocks with at least one side next to air. This changes only the selection.") { editing.selectExposed() }
@@ -113,7 +113,7 @@ struct EditingPanel: View {
                     PixelPicker(title: "Material distribution",selection: $editing[dynamicMember: \.materialModel.gradient],values: ["Random","X","Y","Z"],label: { $0 })
                     TextField("",value: $editing[dynamicMember: \.materialModel.mixtureSeed],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).frame(width: 72).hoverHint("Mixture seed\nUse the same number to repeat a random material distribution.")
                 }
-                HStack {
+                PixelActionGroup {
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         IconActionButton("minus",title: "Nudge −1 on "+axis.rawValue,detail: "Move the selected contents one block backwards along "+axis.rawValue+". Undo restores the previous position.") { editing.nudge(axis,amount: -1) }
                         IconActionButton("plus",title: "Nudge +1 on "+axis.rawValue,detail: "Move the selected contents one block forwards along "+axis.rawValue+". Undo restores the previous position.") { editing.nudge(axis,amount: 1) }

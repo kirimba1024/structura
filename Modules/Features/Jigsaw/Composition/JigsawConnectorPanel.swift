@@ -23,7 +23,7 @@ struct JigsawConnectorPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Connector").font(Appearance.body)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton(
                     "eyedropper", title: "Read selected connector",
                     detail: "Read the block at corner A. A regular block starts new connector fields without changing the document."

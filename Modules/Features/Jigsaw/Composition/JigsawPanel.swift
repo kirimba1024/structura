@@ -26,7 +26,7 @@ struct JigsawPanel: View {
                 Spacer(minLength: 0)
                 if workspace.project != nil { Text(workspace.hasPendingInput ? "Unapplied" : workspace.isDirty ? "Unsaved" : "Saved").font(Appearance.note) }
             }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("doc.badge.plus", title: "New jigsaw project", detail: "Create a project with parts, pools and generation rules.") {
                     session.showNewJigsawProject()
                 }
@@ -65,7 +65,7 @@ struct JigsawPanel: View {
                 }
             }
             if !workspace.error.isEmpty { PanelNote(workspace.error).foregroundStyle(.red).textSelection(.enabled) }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 ForEach(JigsawSection.allCases, id: \.self) { item in
                     IconActionButton(
                         symbol(item), title: item.rawValue, detail: "Show jigsaw " + item.rawValue.lowercased(), selected: workspace.section == item
@@ -75,7 +75,7 @@ struct JigsawPanel: View {
                 }
             }
             if session.editsJigsawPart, let editing = session.editing {
-                HStack(spacing: 4) {
+                PixelActionGroup {
                     ForEach(PointerTool.allCases, id: \.self) { tool in
                         IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",
                                          title: tool == .select ? "Select in part" : tool == .paint ? "Build in part" : "Erase in part",
@@ -84,7 +84,8 @@ struct JigsawPanel: View {
                     IconActionButton("camera.viewfinder", title: "Fit part · F", detail: "Frame this part or its selected connector in the 3D room.") { session.frameSelection() }
                     IconActionButton("arrow.uturn.backward", title: "Undo part edit", detail: "Undo the last accepted edit in this part.", enabled: EditorCommand.undo.enabled(in: session)) { EditorCommand.undo.perform(in: session) }
                     IconActionButton("arrow.uturn.forward", title: "Redo part edit", detail: "Restore this part's undone edit.", enabled: EditorCommand.redo.enabled(in: session)) { EditorCommand.redo.perform(in: session) }
-                    Spacer(minLength: 0)
+                }
+                PixelActionGroup {
                     ApplyModeToggle(editing: editing, session: session, includesApply: false)
                     ApplyModeToggle(editing: editing, session: session).apply
                     IconActionButton("xmark", hint: EditorCommand.cancel.hint(in: session), disabledReason: EditorCommand.cancel.disabledReason(in: session)) { EditorCommand.cancel.perform(in: session) }
@@ -130,7 +131,7 @@ struct JigsawPanel: View {
     private func parts(_ project: JigsawProject) -> some View {
         LazyVStack(alignment: .leading, spacing: 4) {
             field("Structure name", text: $workspace.newPartName)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("plus", title: "Capture selection as a part", detail: "Copy this cuboid into the project and edit its independent template.") {
                     session.captureNamedJigsawPart()
                 }.disabled(busy)
@@ -198,7 +199,7 @@ struct JigsawPanel: View {
                         .buttonStyle(PixelButtonStyle(expands: true, selected: workspace.selectedElement == element.id))
                     }
                 }
-                HStack(spacing: 4) {
+                PixelActionGroup {
                     IconActionButton("plus", title: "Add pool element", detail: "Add a weighted template, then edit it below.") {
                         var updated = pool
                         let element = JigsawPoolElement(template: project.parts.first?.id)
@@ -281,7 +282,7 @@ struct JigsawPanel: View {
                 Text(id).font(Appearance.note).textSelection(.enabled)
                 TextEditor(text: $workspace.processorInputText).font(Appearance.note).frame(minHeight: 220).scrollContentBackground(.hidden)
                     .background(Appearance.paper).border(Appearance.muted).disabled(busy)
-                HStack(spacing: 4) {
+                PixelActionGroup {
                     IconActionButton(
                         "checkmark", title: "Apply processor fields", detail: "Check JSON and accept this list in memory. Save writes the project."
                     ) { workspace.applyProcessor() }

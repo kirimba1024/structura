@@ -46,7 +46,7 @@ struct JigsawTestPanel: View {
                 workspace.runtimeMode == .natural
                     ? "Locate a naturally generated start near this origin, load its area and verify its saved pieces. This does not measure spawn frequency."
                     : "Place the configured structure with Minecraft. This checks assembly and placement; it does not check natural spawn frequency.")
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("play", title: "Run Minecraft test", detail: "Snapshot the project and run one isolated local server.") {
                     session.testJigsaw()
                 }

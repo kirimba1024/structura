@@ -48,9 +48,9 @@ struct ModelStudyWorkspace: View {
                 VStack(spacing: 0) {
                     WorkspaceDocumentContext(session: session,editing: editing,showsReturn: false)
                     if let context = session.dataEditor {
-                        HStack {
+                        PixelActionGroup {
                             IconActionButton("arrow.left",title: "Back to inspector",detail: "Keep pending input with this object and return to its inspector.") { session.closeDataEditor() }
-                            Spacer(minLength: 0)
+
                         }.padding(8)
                         DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
                     } else {

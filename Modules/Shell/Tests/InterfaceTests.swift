@@ -69,7 +69,7 @@ import CoreText
         await session.shutdown()
     }
 
-    func testRegionCornersStayInTheHeaderOnEveryPageAndQuarterTurnsFillTheRow() async throws {
+    func testRegionCornersStayInTheHeaderAndQuarterTurnsUseCenteredCells() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 650)
@@ -89,9 +89,9 @@ import CoreText
                     let turns = hints.filter { $0.accessibilityHelp()?.hasPrefix("Rotate ") == true && $0.accessibilityHelp()?.contains("90° around") == true }
                     XCTAssertEqual(turns.count,6)
                     let buttons = turns.map { $0.convert($0.bounds,to: host) }
-                    XCTAssertEqual(buttons.map(\.minX).min() ?? 0,8,accuracy: 0.5)
-                    XCTAssertEqual(buttons.map(\.maxX).max() ?? 0,312,accuracy: 0.5)
-                    for turn in turns { XCTAssertGreaterThan(turn.bounds.width,40); XCTAssertEqual(turn.bounds.height,28) }
+                    XCTAssertEqual(buttons.map(\.minX).min() ?? 0,66,accuracy: 0.5)
+                    XCTAssertEqual(buttons.map(\.maxX).max() ?? 0,254,accuracy: 0.5)
+                    for turn in turns { XCTAssertEqual(turn.bounds.width,28); XCTAssertEqual(turn.bounds.height,28) }
                 })
         }
         await session.shutdown()
@@ -112,7 +112,7 @@ import CoreText
                     let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true }
                     XCTAssertEqual(matches.count,1,name)
                     let target = try XCTUnwrap(matches.first),rect = target.convert(target.bounds,to: host)
-                    XCTAssertEqual(rect.minX,8+CGFloat(index)*32,accuracy: 0.5,name)
+                    XCTAssertEqual(rect.minX,(size.width-(CGFloat(names.count)*32-4))/2+CGFloat(index)*32,accuracy: 0.5,name)
                     XCTAssertEqual(rect.size,CGSize(width: 28,height: 28))
                     row.append(rect)
                 }
@@ -238,17 +238,23 @@ import CoreText
         let frame: NBT = .compound(["id":.string("minecraft:item_frame"),"UUID":.ints([1,2,3,4]),"Facing":.byte(5),"ItemRotation":.byte(2),"TileX":.int(2),"TileY":.int(3),"TileZ":.int(2),"Pos":.list(type: 6,[.double(2.03125),.double(3.5),.double(2.5)])])
         editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10,[frame])).first)); session.entityTransform.reset()
         metrics["attachment_height"] = try layout(EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),name: "audit-attached-pose").height
-        _ = try await loadedLayout(EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),size: CGSize(width: 248,height: 76),name: "audit-attached-pose",inspect: { host in
+        _ = try await loadedLayout(EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),size: CGSize(width: 248,height: 84),name: "audit-attached-pose",inspect: { host in
             let targets = self.reviewHintTargets(host)
+            var turns: [CGRect] = []
             for axis in AxisPresentation.names {
                 @MainActor func rect(_ prefix: String) throws -> CGRect {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true })
                     return target.convert(target.bounds,to: host)
                 }
                 let field = try rect("Position · "+axis),minus = try rect("Rotate −90° around "+axis+"\n"),plus = try rect("Rotate +90° around "+axis+"\n")
-                XCTAssertEqual((minus.midX+plus.midX)/2,field.midX,accuracy: 1,axis)
+                XCTAssertEqual(field.width,(248-24)/3,accuracy: 1,axis)
+                XCTAssertEqual(minus.width,28,accuracy: 0.1,axis)
+                XCTAssertEqual(plus.width,28,accuracy: 0.1,axis)
+                turns += [minus,plus]
                 XCTAssertEqual(minus.minY,plus.minY,accuracy: 1,axis)
             }
+            XCTAssertEqual((turns[0].minX+turns[5].maxX)/2,124,accuracy: 1)
+            for pair in zip(turns,turns.dropFirst()) { XCTAssertEqual(pair.1.minX-pair.0.maxX,4,accuracy: 1) }
         })
         editing.clear()
         for (index,id) in ["stone","dirt","oak_planks","glass","cobblestone","sand"].enumerated() {
@@ -339,7 +345,7 @@ import CoreText
             XCTAssertFalse(apply.accessibilityHelp()?.contains("Unavailable:") == true)
         })
         editing.cancel()
-        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing),size: CGSize(width: 1000,height: 28),name: "save-toolbar-without-apply",inspect: { host in
+        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing),size: CGSize(width: 1000,height: 36),name: "save-toolbar-without-apply",inspect: { host in
             XCTAssertFalse(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             XCTAssertTrue(self.reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
         })
@@ -413,6 +419,36 @@ import CoreText
                     })
             }
         }
+        await session.shutdown()
+    }
+
+    func testCompactFootersCenterOnlyTheirActions() async throws {
+        let fixture = try EditorFeedbackFixture();defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        @MainActor func check<V: View>(_ view: V,width: CGFloat,height: CGFloat,prefixes: [String],name: String) async throws {
+            _ = try await loadedLayout(view.hoverHints(),size: CGSize(width: width,height: height),name: name,inspect: { host in
+                let hints = self.reviewHintTargets(host)
+                let frames = try prefixes.map { prefix in
+                    let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true },prefix)
+                    return target.convert(target.bounds,to: host)
+                }
+                XCTAssertEqual((frames.first!.minX+frames.last!.maxX)/2,width/2,accuracy: 0.1)
+                for frame in frames { XCTAssertEqual(frame.width,28,accuracy: 0.1);XCTAssertTrue(host.bounds.contains(frame)) }
+                for pair in zip(frames,frames.dropFirst()) { XCTAssertEqual(pair.1.minX-pair.0.maxX,4,accuracy: 0.1) }
+            })
+        }
+        try await check(PendingNBTDraftsPanel(session: session,drafts: editing.objectModel.drafts),width: 560,height: 320,prefixes: ["Done\n"],name: "footer-pending")
+        try await check(IssuesSheet(log: session.issues),width: 560,height: 520,prefixes: ["Copy details\n","Clear list\n","Close\n"],name: "footer-issues")
+        try await check(GoToSheet(session: session),width: 400,height: 300,prefixes: ["Cancel\n","Go\n"],name: "footer-go-to")
+        try await check(ControlsSheet(),width: 560,height: 500,prefixes: ["Done\n"],name: "footer-controls")
+        let text = "{Health:20f,Foreign:99L}",input = NBTPropertiesInputSession()
+        await input.refresh(text,dataVersion: 3955)
+        let property = try XCTUnwrap(input.fields.first)
+        input.edit(property.text+"1",property: property)
+        XCTAssertTrue(input.hasChanges)
+        try await check(NBTPropertiesPanel(text: .constant(text),input: input,dataVersion: 3955),width: 320,height: 240,prefixes: ["Reset fields\n"],name: "footer-reset-fields")
+        XCTAssertTrue(input.hasChanges)
         await session.shutdown()
     }
 
@@ -895,19 +931,19 @@ import CoreText
                 XCTAssertEqual(titles.filter { $0 == "Inventory" }.count,inventory ? 1 : 0,name)
             })
         }
-        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-common",inspect: { inspect($0,preview: false) })
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 68),name: "selection-actions-common",inspect: { inspect($0,preview: false) })
         for external in [false,true] {
             try await inspectInspector("selection-inspector-one-action-\(external)",externalModel: external)
         }
         editing.materialModel.blockIdentifier = "minecraft:stone"
         editing.propose(erase: false); await editing.waitForAction()
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
-        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-preview",inspect: { inspect($0,preview: true) })
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 68),name: "selection-actions-preview",inspect: { inspect($0,preview: true) })
         editing.cancel(); await editing.settleCurrentAction()
         session.isolateSelection(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
         await copy.selectionModel.information.wait()
-        _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-isolated",inspect: { inspect($0,preview: false,isolated: true) })
+        _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 68),name: "selection-actions-isolated",inspect: { inspect($0,preview: false,isolated: true) })
         for external in [false,true] {
             try await inspectInspector("isolated-inspector-one-action-\(external)",externalModel: external)
         }
@@ -943,12 +979,12 @@ import CoreText
             _ = editing.objectModel.drafts.install(.block(.init(x: x,y: 0,z: 0)),revision: editing.documentRevision,text: "{}",reload: false)
             editing.objectModel.drafts.blockText = "{Custom: \(x)}"
         }
-        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing).frame(width: 1040,height: 28).hoverHints(),size: CGSize(width: 1040,height: 28),name: "save-scope-scene")
+        _ = try await loadedLayout(WorkspaceToolbar(session: session,editing: editing).frame(width: 1040,height: 36).hoverHints(),size: CGSize(width: 1040,height: 36),name: "save-scope-scene")
         session.openModelStudy()
         _ = try await loadedLayout(ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "save-scope-model-study")
         session.openPlayerDataEditor()
         let host = NSHostingView(rootView: ActionBar(session: session).hoverHints())
-        host.frame = CGRect(x: 0,y: 0,width: ActionBar.width,height: Appearance.controlHeight)
+        host.frame = CGRect(x: 0,y: 0,width: ActionBar.width,height: Appearance.controlHeight+Appearance.grid*2)
         for clean in [true,false] {
             session.players.text = try SNBT.encode(clean ? player.player.player : player.updated)
             host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
@@ -1395,7 +1431,7 @@ import CoreText
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),building = try XCTUnwrap(child.editing)
         let builderSize = CGSize(width: 320,height: 650)
-        let dockSize = CGSize(width: Appearance.minimumWorkspaceWidth, height: 28)
+        let dockSize = CGSize(width: Appearance.minimumWorkspaceWidth, height: 36)
         var modeFrames: [CGRect] = []
         for immediate in [true,false] {
             building.setApplyImmediately(immediate)
@@ -1892,11 +1928,11 @@ import CoreText
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         session.openTools(.files)
         let empty = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-empty")
-        XCTAssertEqual(empty.width,320); XCTAssertLessThan(empty.height,240,"All fragment fields remain visible")
+        XCTAssertEqual(empty.width,320); XCTAssertLessThan(empty.height,256,"All fragment fields remain visible with framed actions")
         _ = try await loadedLayout(WorkspaceOverlays(session: session,editing: editing),size: CGSize(width: 1040,height: 480),name: "files-compact-over-scene")
         editing.statusModel.savedFiles = (0..<80).map { SavedFileChange(file: fixture.root.appendingPathComponent("region/r.\($0).0.mca")) }
         let populated = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .files,maximumHeight: 340),size: CGSize(width: 320,height: 420),name: "files-compact-many")
-        XCTAssertGreaterThan(populated.height,empty.height+80); XCTAssertLessThanOrEqual(populated.height,385)
+        XCTAssertGreaterThan(populated.height,empty.height+80); XCTAssertLessThanOrEqual(populated.height,393)
         session.escapeWorkspace()
         XCTAssertTrue(session.showsScene); XCTAssertTrue(session.editing === editing)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -2204,7 +2240,7 @@ import CoreText
         }
         editing.brushModel.pointerTool = .select
         let dock = try layout(ActionBar(session: session),name: "player-actions")
-        XCTAssertEqual(dock,CGSize(width: ActionBar.width,height: Appearance.controlHeight))
+        XCTAssertEqual(dock,CGSize(width: ActionBar.width,height: Appearance.controlHeight+Appearance.grid*2))
         _ = try layout(NBTTreePanel(text: .constant(try SNBT.encode(data)),expanded: true,fillsSpace: true,focusPath: [.key("SelectedItemSlot")],player: true,worker: editing.files).frame(width: 680,height: 452),name: "player-fields")
         await session.shutdown()
     }
@@ -2222,9 +2258,12 @@ import CoreText
         host.frame = NSRect(origin: .zero,size: size)
         host.layoutSubtreeIfNeeded()
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds,to: bitmap)
-            try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+            for scale in [1.0,2.0] {
+                let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(host.bounds.width*scale),pixelsHigh: Int(host.bounds.height*scale),bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
+                bitmap.size = host.bounds.size
+                host.cacheDisplay(in: host.bounds,to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+"-\(Int(scale))x.png"))
+            }
         }
         return size
     }
@@ -2286,9 +2325,12 @@ import CoreText
         host.layoutSubtreeIfNeeded()
         try inspect(host)
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds,to: bitmap)
-            try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+            for scale in [1.0,2.0] {
+                let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(host.bounds.width*scale),pixelsHigh: Int(host.bounds.height*scale),bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
+                bitmap.size = host.bounds.size
+                host.cacheDisplay(in: host.bounds,to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+"-\(Int(scale))x.png"))
+            }
         }
         return host.fittingSize
     }
@@ -2393,7 +2435,7 @@ import CoreText
             XCTAssertEqual(try layout(ToolWorkspace(session: session,editing: editing,section: section).frame(width: 1040,height: 640),name: "tools-workspace-"+section.rawValue.lowercased()),CGSize(width: 1040,height: 640))
         }
 
-        XCTAssertEqual(try layout(WorkspaceToolbar(session: session,editing: editing).frame(width: 680),name: "floating-toolbar-680"),CGSize(width: 680,height: 28))
+        XCTAssertEqual(try layout(WorkspaceToolbar(session: session,editing: editing).frame(width: 680),name: "floating-toolbar-680"),CGSize(width: 680,height: 36))
         for size in [CGSize(width: 1040,height: 340),CGSize(width: 1512,height: 850)] {
             let suffix = String(Int(size.width))
             let empty = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),name: "workspace-"+suffix)

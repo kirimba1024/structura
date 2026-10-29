@@ -19,7 +19,7 @@ struct PlacementSettings: View {
                 transforms
             }
             if editing.preview?.isPlacement == true || editing.isStamping {
-                HStack(spacing: 12) {
+                PixelActionGroup {
                     PixelIconToggle("cube",title: "Place blocks",detail: "Include blocks and their saved data in this copy.",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
                         .disabled(editing.busy || !editing.placement.creatures).hoverHint("Blocks, including chests and other block data")
                     PixelIconToggle("pawprint",title: "Place entities",detail: "Include creatures, vehicles, dropped items and passengers in this copy.",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
@@ -94,12 +94,12 @@ private struct PastePlacementOptions: View {
         VStack(alignment: .leading,spacing: 4) {
             Text(editing.pasteOptions.summary).font(Appearance.note).lineLimit(2)
                 .frame(height: 28,alignment: .topLeading).hoverHint("Current paste options\n"+editing.pasteOptions.summary)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 PixelIconToggle("square.dashed",title: "Include air",detail: "Clear destination blocks where the copied area contains air.",isOn: Binding(get: { editing.preview?.placement?.includeAir ?? editing.pasteOptions.includeAir },set: { value in
                     var options = editing.pasteOptions; options.includeAir = value
                     do { try editing.updatePasteOptions(options) } catch { editing.fail(error) }
                 })).disabled(editing.preview?.placement?.blocks != true)
-                Spacer(minLength: 0)
+
                 IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
                     .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
                 Button { editing.resetPasteOptions() } label: { ActionIcon("arrow.counterclockwise") }

@@ -40,14 +40,14 @@ struct PlayerSupportPanel: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             IconActionButton("move.3d",title: "Move player",detail: "Choose a destination in a fixed form, then accept it in this profile's memory. Save player writes the profile.",enabled: !readOnly) { expanded.toggle() }.frame(width: Appearance.controlHeight)
                 .hintPopover(isPresented: $expanded) { controls.padding(8).frame(width: 304).background(Appearance.paper).font(Appearance.note) }
             IconActionButton("location",title: "Go to last death",detail: "Move the camera to the saved death location and open its dimension.\n"+deathNote,disabledReason: death == nil ? deathNote : nil) { Task { await session.goToLastDeath(id: id) } }.frame(width: Appearance.controlHeight)
             IconActionButton("clock.arrow.circlepath",title: "Restore items from backup",detail: "Choose a player file, world folder or ZIP with the same DataVersion. Replaces these items in the draft; Undo is available. Save player writes the profile.",enabled: !readOnly) {
                 session.restorePlayerInventory(id: id)
             }.frame(width: Appearance.controlHeight)
-            Spacer(minLength: 0)
+
         }.font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading).disabled(unavailable)
             .task(id: text) { await refresh() }
     }
@@ -63,7 +63,7 @@ struct PlayerSupportPanel: View {
                         .modifier(PixelTextFieldAppearance(axis: axis,title: "Destination",detail: "Set the player's destination in the selected dimension. Apply move accepts it in memory; Save player writes the profile."))
                 }
             }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("camera",title: "Use camera",detail: "Fill the destination from the current camera position and dimension. The player stays unchanged until Apply move.") { setDestination(PlayerDestination(position: session.camera.position, dimension: session.dimensionID)) }.frame(width: Appearance.controlHeight)
                 IconActionButton("arrow.uturn.backward",title: "Use last death",detail: "Fill the destination from this player's saved last death location. The player stays unchanged until Apply move.",disabledReason: death == nil ? deathNote : nil) { if let death { setDestination(death) } }.frame(width: Appearance.controlHeight)
                 IconActionButton("checkmark",title: "Apply move",detail: "Change the profile's position and dimension in memory. Undo is available; Save player writes it.",enabled: !readOnly) { move() }.frame(width: Appearance.controlHeight)

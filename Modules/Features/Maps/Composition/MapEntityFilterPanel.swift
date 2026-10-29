@@ -11,7 +11,7 @@ struct MapEntityFilterPanel: View {
     private var maps: MapSession { session.maps }
 
     var body: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             ForEach(MapEntityFilter.groups,id: \.self) { family in
                 IconActionButton(symbol(family),title: family.rawValue,detail: "Show or hide this group on the map. Groups combine; every group selected shows all entities.",selected: maps.entityFilter.families.contains(family)) {
                     maps.entityFilter.toggle(family)
@@ -31,7 +31,7 @@ struct MapEntityFilterPanel: View {
                     IconActionButton("xmark",title: "Clear exact ID",detail: "Return to the currently selected entity groups.") { maps.entityFilter.identifier = ""; entity = ""; choosing = false }
                 }.padding(8).frame(width: 320).background(Appearance.paper)
             }
-        }.fixedSize().font(Appearance.body)
+        }.font(Appearance.body)
     }
 
     private func symbol(_ family: CreatureFamily) -> String {

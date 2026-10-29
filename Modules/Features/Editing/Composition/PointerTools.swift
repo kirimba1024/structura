@@ -68,7 +68,7 @@ struct PointerTools: View {
     }
 
     var buttons: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
                     IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",title: tool.rawValue,
                         detail: tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",

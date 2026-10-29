@@ -91,7 +91,7 @@ package struct ResourceReference: View {
     }
 
     private var referenceActions: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             if !embedded { IconActionButton("square.grid.2x2",title: "Textures",detail: "Inspect the original resource images.",selected: gallery,disabledReason: materials == nil ? "Load Minecraft resources first." : nil) { gallery.toggle() } }
             ResourceReferenceLinks(entry: entry)
             IconActionButton("doc.on.doc",title: "Copy resource ID",detail: entry.id) {

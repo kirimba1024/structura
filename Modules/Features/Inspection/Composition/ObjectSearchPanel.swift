@@ -51,7 +51,7 @@ struct ObjectSearchPanel: View {
                         detail: search.running ? "Stop reading more data and keep the results found so far, marked as partial." : "Search the selected categories by name, ID or UUID in "+(search.inSelection ? "the selection." : editing.structure == nil ? "the chosen world area." : "this structure."),
                         disabledReason: !search.running && search.kinds.isEmpty ? "Choose at least one search category." : nil) { search.running ? search.cancel() : find() }
                 }
-                HStack(spacing: 4) {
+                PixelActionGroup {
                     ForEach(ObjectSearchKind.allCases,id: \.self) { kind in
                         let selected = kind == .all ? search.kinds.count == ObjectSearchKind.selectable.count : search.kinds.contains(kind)
                         IconActionButton(symbol(kind),title: kind.rawValue,
@@ -106,7 +106,7 @@ struct ObjectSearchPanel: View {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
                 if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
                 if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
-                HStack {
+                PixelActionGroup {
                     IconActionButton("location",title: "Go to result",detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",disabledReason: search.stale ? "Search again for current results." : nil) { go(match) }
                     IconActionButton("cursorarrow",title: "Select result",detail: "Select this object in the active document without changing its data.",
                         disabledReason: search.stale ? "Search again for current results." : match.playerID != nil ? "Use Inspect result to open this saved player profile." : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil) {
@@ -202,7 +202,7 @@ struct SearchScopeActions: View {
     @Bindable var editing: EditingSession
 
     var body: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             if editing.structure == nil {
                 ForEach(ObjectSearchScope.allCases,id: \.self) { scope in
                     IconActionButton(scope == .nearby ? "location.circle" : "globe",title: scope.rawValue,

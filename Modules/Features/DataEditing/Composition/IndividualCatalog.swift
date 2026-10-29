@@ -65,12 +65,10 @@ struct IndividualCatalog: View {
                     else { submitted = searchKey }
                 }
                 IconActionButton("xmark",title: "Clear search",detail: "Clear the search text and show this category again. The current template and its pending input are kept.",enabled: !individual.search.isEmpty) { _ = searchInput.receive("",typing: false); individual.search = ""; submitted = nil }.frame(width: Appearance.controlHeight)
-
             }
-            HStack {
+            PixelActionGroup {
                 PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
-                Spacer(minLength: 0)
-            }.font(Appearance.note).frame(height: Appearance.controlHeight)
+            }.font(Appearance.note)
             ScrollView {
                 LazyVStack(alignment: .leading,spacing: 4) {
                     if individual.catalogKind == .player { playerRows }

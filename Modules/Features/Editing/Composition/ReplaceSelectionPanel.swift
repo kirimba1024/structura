@@ -49,7 +49,7 @@ struct ReplaceSelectionPanel: View {
                         .accessibilityLabel("Replace with Air").hoverHint("Air\nClear matching blocks in the selected area.")
                 }
             }.disabled(reason: unavailable)
-            HStack(spacing: Appearance.grid) {
+            PixelActionGroup {
                 Button("Replace") {
                     editing.proposeReplacement()
                     if editing.preview != nil || editing.busy { session.replacementShown = false }
@@ -57,7 +57,7 @@ struct ReplaceSelectionPanel: View {
                     .accessibilityLabel("Replace selected blocks")
                     .hoverHint(editing.brushModel.applyImmediately ? "Replace selected blocks\nApply this replacement immediately. Undo restores the previous contents; Save writes the file." : "Replace selected blocks\nPrepare this replacement for review. Use the common Apply or Cancel controls; Undo restores an accepted replacement.")
                 IconActionButton("slider.horizontal.3",title: "Advanced replacement settings",detail: "Edit block states, matching rules, conditions, mixtures and selection options.",selected: advanced) { advanced.toggle() }
-            }.padding(Appearance.grid).border(Appearance.muted,width: 1).frame(maxWidth: .infinity)
+            }
             if advanced {
                 ScrollView { EditingPanel(editing: editing,session: session,section: .blocks) }.frame(height: 320)
             }

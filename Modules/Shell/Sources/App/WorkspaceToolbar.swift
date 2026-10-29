@@ -11,7 +11,7 @@ struct WorkspaceToolbar: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            ToolbarFlow {
+            PixelActionLayout {
                 sceneControls
                 ActionBar(session: session)
                 if !session.isLocalWorkspace,editing.structure == nil,!session.dimensions.isEmpty {
@@ -29,40 +29,14 @@ struct WorkspaceToolbar: View {
     }
 
     private var sceneControls: some View {
-        HStack(spacing: 4) {
+        PixelActionGroup {
             if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil && !session.isLocalWorkspace {
                 let title = session.returnDocumentTitle
                 IconActionButton("arrow.uturn.backward",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
             }
             if !session.isLocalWorkspace { SceneLightingControls(session: session) }
-            SceneModeControls(session: session)
+            SceneModeControls(session: session).controls
         }
     }
 
-}
-
-struct ToolbarFlow: Layout {
-    var spacing: CGFloat = 4
-
-    func sizeThatFits(proposal: ProposedViewSize,subviews: Subviews,cache: inout ()) -> CGSize {
-        let frames = frames(width: proposal.width ?? .greatestFiniteMagnitude,subviews: subviews)
-        return CGSize(width: proposal.width ?? frames.map(\.maxX).max() ?? 0,height: frames.map(\.maxY).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect,proposal: ProposedViewSize,subviews: Subviews,cache: inout ()) {
-        for (view,frame) in zip(subviews,frames(width: bounds.width,subviews: subviews)) {
-            view.place(at: CGPoint(x: bounds.minX+frame.minX,y: bounds.minY+frame.minY),anchor: .topLeading,proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func frames(width: CGFloat,subviews: Subviews) -> [CGRect] {
-        var x: CGFloat = 0,y: CGFloat = 0,rowHeight: CGFloat = 0
-        return subviews.map { view in
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0,x+size.width > width { x = 0; y += rowHeight+spacing; rowHeight = 0 }
-            let frame = CGRect(x: x,y: y,width: size.width,height: size.height)
-            x += size.width+spacing; rowHeight = max(rowHeight,size.height)
-            return frame
-        }
-    }
 }

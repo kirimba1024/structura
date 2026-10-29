@@ -35,8 +35,7 @@ struct GoToSheet: View {
                 }
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false,vertical: true) }
-            HStack {
-                Spacer()
+            PixelActionGroup {
                 IconActionButton("xmark",title:"Cancel",detail:"Close the destination form and keep the current camera and document.") { dismiss() }.keyboardShortcut(.cancelAction)
                 IconActionButton("location",title:"Go",detail:"Move the camera to the entered destination. This does not move or edit world objects.") { go() }.keyboardShortcut(.defaultAction)
             }
@@ -108,8 +107,7 @@ struct ControlsSheet: View {
                 }.frame(maxWidth: .infinity,alignment: .leading)
             }.frame(height: 300)
             PanelNote("Keys follow their position on the keyboard, so they also work with other input languages.")
-            HStack {
-                Spacer()
+            PixelActionGroup {
                 IconActionButton("xmark",title:"Done",detail:"Close the controls reference and return to the editor. Data stays unchanged.") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }

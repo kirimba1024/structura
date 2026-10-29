@@ -21,7 +21,7 @@ struct QuarantineRecordsPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text(summary).font(Appearance.note)
-            if review.canGoBack || review.canGoForward { HStack {
+            if review.canGoBack || review.canGoForward { PixelActionGroup {
                 IconActionButton("chevron.left",title:"Previous records",detail:"Show the previous page of unreadable records. World data stays unchanged.",disabledReason: review.canGoBack ? nil : "This is the first page") { review.previousPage() }
                 IconActionButton("chevron.right",title:"Next records",detail:"Show the next page of unreadable records. World data stays unchanged.",disabledReason: review.canGoForward ? nil : "This is the last page") { review.nextPage() }
             } }

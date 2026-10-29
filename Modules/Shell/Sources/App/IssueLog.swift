@@ -184,7 +184,7 @@ struct IssuesSheet: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Issues").font(Appearance.title)
-            if recordCount > 0 { HStack {
+            if recordCount > 0 { PixelActionGroup {
                 IconActionButton("list.bullet",title: "Recent issues",detail: "Show recent errors and recovery details for this session.",selected: !recordsShown) { recordsShown = false }
                 IconActionButton("exclamationmark.triangle",title: "Unreadable records · \(recordCount)",detail: "Review preserved raw records that could not be decoded. Reading them does not change world files.",selected: recordsShown) { recordsShown = true }
                     .hoverHint("Unreadable saved records\nThese records are kept unchanged because their contents could not be interpreted safely. Inspect them only when you need to diagnose that area; normal editing can continue.")
@@ -199,9 +199,8 @@ struct IssuesSheet: View {
             }
             .frame(height: 220).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
             }
-            HStack {
+            PixelActionGroup {
                 IconActionButton("doc.on.doc",title:"Copy details",detail:"Copy the visible issue details for inspection or sharing. The issue list and document stay unchanged.") { log.copyDetails() }.disabled(log.issues.isEmpty)
-                Spacer()
                 IconActionButton("trash",title:"Clear list",detail:"Clear this session's issue list and close it. World contents and quarantined records stay unchanged.") { log.clear(); dismiss() }.disabled(log.issues.isEmpty)
                 IconActionButton("xmark",title:"Close",detail:"Close Issues and return to the editor. The recorded issues remain available.") { dismiss() }.keyboardShortcut(.defaultAction)
             }

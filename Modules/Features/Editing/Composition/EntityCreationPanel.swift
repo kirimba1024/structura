@@ -42,7 +42,7 @@ struct EntityCreationPanel: View {
                             .modifier(PixelTextFieldAppearance(axis: axis,title: "Position",detail: "Set the new object's position in the active document. Structures use local coordinates; worlds use world coordinates. Decimal values are supported. The document changes only after the addition is accepted."))
                     }
                 }
-                HStack(spacing: Appearance.grid) {
+                PixelActionGroup {
                     IconActionButton("plus",title: editing.brushModel.applyImmediately ? "Add object" : "Preview addition",detail: "Add this object at the specified position. Custom NBT supplies additional fields. Undo reverses an accepted addition.",disabledReason: countFailure,action: add)
                     IconActionButton("selection.pin.in.out",title: "Use selection",detail: "Fill the position from the selected region. This does not add or move an object.",disabledReason: editing.selection == nil ? "Select a block or region first" : nil) { useSelection() }.frame(width: Appearance.controlHeight)
                     IconActionButton("camera",title: "Use camera",detail: "Fill the position from the current camera. This does not add or move an object.") { position = session.camera.position }.frame(width: Appearance.controlHeight)

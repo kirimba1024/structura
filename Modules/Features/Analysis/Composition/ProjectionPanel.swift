@@ -6,7 +6,7 @@ struct ProjectionPanel: View {
     static let width = Appearance.panelWidth
     static let defaultPreviewHeight: CGFloat = 200
     static let noteHeight: CGFloat = 36
-    static let height = Appearance.panelPadding*2+Appearance.controlHeight+defaultPreviewHeight+noteHeight+Appearance.grid*2
+    static let height = Appearance.panelPadding*2+Appearance.controlHeight+defaultPreviewHeight+noteHeight+Appearance.grid*4
     @ObservedObject var projections: ProjectionSession
     let session: DocumentSession
     var panelWidth: CGFloat = Self.width
@@ -19,11 +19,7 @@ struct ProjectionPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: Appearance.grid) {
             if showsHeader {
-                HStack(spacing: Appearance.grid) {
-                    Text("3D preview").font(Appearance.note).lineLimit(1)
-                    Spacer(minLength: 0)
-                    controls
-                }.frame(height: Appearance.controlHeight)
+                PixelActionGroup { controls }
             }
             ZStack {
                 if projections.model != nil { SelectionModelView(session: session,projections: projections,allowsRotation: allowsRotation) }
@@ -56,7 +52,7 @@ struct ProjectionPanel: View {
     }
 
     private var panelHeight: CGFloat {
-        Appearance.panelPadding*2+previewHeight+(showsHeader ? Appearance.controlHeight+Appearance.grid : 0)+(compact ? 0 : Self.noteHeight+Appearance.grid)
+        Appearance.panelPadding*2+previewHeight+(showsHeader ? Appearance.controlHeight+Appearance.grid*3 : 0)+(compact ? 0 : Self.noteHeight+Appearance.grid)
     }
 }
 
@@ -69,7 +65,7 @@ struct ProjectionControls: View {
     let compact: Bool
 
     var body: some View {
-        HStack(spacing: Appearance.grid) {
+        PixelActionLayout {
             if panelWidth <= ProjectionPanel.width,allowsExpansion {
                 Button {
                     projections.rotationPaused = true

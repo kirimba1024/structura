@@ -54,7 +54,7 @@ struct ScenePalette: View {
                 Spacer(minLength: 0)
                 IconActionButton("xmark",title: "Close palette · Esc",detail: "Return to Select in this document. Closing the catalog does not add its selected resource.") { session.choosePointerTool(.select) }
             }.padding(.horizontal,12).padding(.top,8) }
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
                     IconActionButton(value == .blocks ? "cube" : value == .entities ? "pawprint" : value == .items ? "shippingbox" : "sparkles",title: value.rawValue,
                         detail: value == .blocks ? "Choose a block to paint the active document." : value == .entities ? "Choose an entity to place in the active document." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview.",

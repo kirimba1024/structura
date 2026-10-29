@@ -100,8 +100,7 @@ struct PendingNBTDraftsPanel: View {
                     if drafts.pending.isEmpty && !players.hasUnsavedChanges { PanelNote("No pending object input or unsaved player profiles.") }
                 }
             }.frame(maxHeight: .infinity)
-            HStack {
-                Spacer()
+            PixelActionGroup {
                 IconActionButton("checkmark",title: "Done",detail: "Close this review. All remaining pending object and profile input is kept.") { dismiss() }.frame(width: Appearance.controlHeight).keyboardShortcut(.defaultAction)
             }
         }.padding(20).frame(width: 560,height: 320).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

@@ -43,7 +43,6 @@ struct WorkspaceView: View {
                         OpeningProgressNotice(session: session).frame(width: 360).padding(16)
                     }
                 }
-
             }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
             .overlay(alignment: .top) {
@@ -79,7 +78,7 @@ struct OpeningFailureNotice: View {
                     .frame(width: 28).accessibilityLabel("Dismiss opening error").hoverHint("Dismiss opening error\nKeep the current document and return to work.")
             }
             Text(failure.message).font(Appearance.note).lineLimit(5).textSelection(.enabled).hoverHint(failure.message)
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 IconActionButton("arrow.clockwise",title:"Retry",detail:"Retry opening the document that failed. The previous document remains available if opening fails again.") { session.retryOpening() }
                 IconActionButton("folder",title:"Browse…",detail:"Choose another world or structure to open. The previous document stays available until opening succeeds.") { session.chooseWorld() }.accessibilityLabel("Choose another file")
                 IconActionButton("exclamationmark.triangle",title:"Details",detail:"Open Issues for the reason opening failed and available recovery details.") { session.sheet = .issues }

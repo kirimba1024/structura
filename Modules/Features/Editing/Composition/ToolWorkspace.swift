@@ -36,6 +36,10 @@ struct ToolWorkspace: View {
     let section: ToolSection
     var maximumHeight: CGFloat = 420
 
+    static func headerHeight(for section: ToolSection) -> CGFloat {
+        Appearance.controlHeight+Appearance.grid*2+(section == .search ? Appearance.grid*2 : Appearance.panelPadding*2)
+    }
+
     var body: some View {
         if section == .individual { IndividualWorkspace(session: session,editing: editing,individual: session.individual) }
         else if section == .blocks { ReplaceSelectionPanel(session: session,editing: editing) }
@@ -50,27 +54,32 @@ struct ToolWorkspace: View {
             if section == .search {
                 PointerTools(editing: editing,session: session).buttons
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,Appearance.grid)
-            } else { HStack(spacing: 4) {
-                Text(section.rawValue)
-                Spacer(minLength: 4)
-                if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }
-                if section == .blocks || section == .objects { ApplyModeToggle(editing: editing,session: session) }
-                IconActionButton("xmark",title: "Close "+section.rawValue.lowercased()+" · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }
-            }.padding(8) }
+            } else {
+                PixelActionGroup {
+                    if section == .blocks || section == .objects {
+                        ApplyModeToggle(editing: editing,session: session,includesApply: false)
+                        ApplyModeToggle(editing: editing,session: session).apply
+                    } else {
+                        Text(section.rawValue).lineLimit(1)
+                        if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }
+                    }
+                    IconActionButton("xmark",title: "Close "+section.rawValue.lowercased()+" · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }
+                }.padding(Appearance.panelPadding)
+            }
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: maximumHeight) {
                 switch section {
                 case .diagnostics: CrashReportPanel(session: session,editing: editing)
                 case .search:
                     VStack(alignment: .leading,spacing: Appearance.grid) {
-                        HStack(spacing: Appearance.grid) {
+                        PixelActionGroup {
                             SearchScopeActions(search: editing.search,editing: editing)
-                            Spacer(minLength: 0)
+
                             IconActionButton("xmark",title: "Close search · Esc",detail: "Return to the scene. The query and results remain available.") { session.closeTools() }
                         }
                         ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,standalone: true,resultHeight: max(100,maximumHeight-252))
                     }.padding(Appearance.panelPadding)
-                case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-52),showsHeader: false).padding(8)
+                case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-Appearance.controlHeight-Appearance.grid*3-Appearance.panelPadding*2),showsHeader: false).padding(8)
                 default: EditingPanel(editing: editing,session: session,section: section)
                 }
             }

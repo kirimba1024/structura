@@ -11,7 +11,7 @@ struct IsolateToolsPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
+            PixelActionGroup {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
                     IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",
                         title: tool == .select ? "Select in isolation" : tool == .paint ? "Build in isolation" : "Erase in isolation",
@@ -20,7 +20,7 @@ struct IsolateToolsPanel: View {
                 }
             }
             if let entity = editing.selectedEntity {
-                HStack(spacing: 4) {
+                PixelActionGroup {
                     IconActionButton("figure.stand",title: "Still",detail: "Inspect the saved pose without animation.",selected: session.modelPlayback.clip == .still) { session.modelPlayback.select(.still) }
                     IconActionButton("waveform.path",title: "Idle animation",detail: "Preview this model's idle motion. Saved entity fields stay unchanged.",enabled: !reduceMotion && editing.isolatedTerrain?.hasAnimatedEntities == true,selected: session.modelPlayback.clip == .idle) { session.modelPlayback.select(.idle) }
                     IconActionButton("bolt.heart",title: "Hurt reaction",detail: "Preview a damage tilt and red flash without changing health or saved fields.",enabled: !reduceMotion && (ResourceKnowledge.entity(entity).health != nil || ResourceKnowledge.entity(entity).maximumHealth != nil),selected: session.modelPlayback.clip == .hurt) { session.modelPlayback.select(.hurt) }
