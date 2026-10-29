@@ -324,3 +324,4 @@
 | 0317 | [Paint/Erase соединяет половины сундуков](0317-painted-double-chest-connections.md) | принято 30.10.2026 — INTEGRITY28-09. Debug/Release: по 484 core и 181 editor; ASan: 11; один optional skip/config, quick прошёл. |
 | 0319 | [Namespace блоковых ресурсов из пака](0319-namespaced-block-resources.md) | принято 30.10.2026 — Claude G1; Debug/Release и ресурсные пределы проверены. |
 | 0321 | [Один владелец Save и поколение проекта](0321-single-save-owner.md) | принято 30.10.2026 — Claude G5; адреса Save и Debug/Release проверены. |
+| 0322 | [Одна правка на границах координат](0322-translated-edit-boundary-contract.md) | принято 30.10.2026 — contracts:C4; Debug/Release по 8 проверок, без пропусков, quick прошёл. |

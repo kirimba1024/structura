@@ -15,21 +15,21 @@ final class EditContractDriver {
         self.domain = domain
         world = try makeTestWorld()
         var columns: [ColumnAddress: Data] = [:]
-        for x in -1...0 {
-            for z in -1...0 {
-                let sections: [NBT] = (-1...0).map { y in
-                    .compound([
-                        "Y": .byte(Int8(y)),
-                        "block_states": .compound(["palette": .list(type: 10, [.compound(["Name": .string("minecraft:air")])])]),
-                        "biomes": .compound(["palette": .list(type: 8, [.string("minecraft:plains")])]),
-                    ])
-                }
-                columns[.init(x: x, z: z)] = try NBTWriter.encode(
-                    .compound([
-                        "DataVersion": .int(3955), "xPos": .int(Int32(x)), "zPos": .int(Int32(z)),
-                        "Status": .string("minecraft:full"), "sections": .list(type: 10, sections), "block_entities": .list(type: 10, []),
-                    ]))
+        let lower = BlockPosition(x: domain.origin.x, y: domain.origin.y, z: domain.origin.z)
+        let upper = lower + SIMD3(domain.size.x - 1, domain.size.y - 1, domain.size.z - 1)
+        for address in BlockSelection(lower, upper).columns {
+            let sections: [NBT] = (lower.section...upper.section).map { y in
+                .compound([
+                    "Y": .byte(Int8(y)),
+                    "block_states": .compound(["palette": .list(type: 10, [.compound(["Name": .string("minecraft:air")])])]),
+                    "biomes": .compound(["palette": .list(type: 8, [.string("minecraft:plains")])]),
+                ])
             }
+            columns[address] = try NBTWriter.encode(
+                .compound([
+                    "DataVersion": .int(3955), "xPos": .int(Int32(address.x)), "zPos": .int(Int32(address.z)),
+                    "Status": .string("minecraft:full"), "sections": .list(type: 10, sections), "block_entities": .list(type: 10, []),
+                ]))
         }
         try AnvilWriter.write(columns, to: world.appendingPathComponent("region"))
         let backing = DocumentPersistence.world(world)

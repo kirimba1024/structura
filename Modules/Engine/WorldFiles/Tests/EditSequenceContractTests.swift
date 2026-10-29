@@ -114,6 +114,62 @@ final class EditSequenceContractTests: XCTestCase {
     func testSequenceSeed3955() async throws { try await run(seed: 3955) }
     func testSequenceSeedA17E() async throws { try await run(seed: 0xA17E) }
 
+    func testCoordinateSeamsKeepEditHistoryAndSavedContentTranslationInvariant() async throws {
+        var control: [ContractObservation] = []
+        for (boundary, y) in [(0, 15), (-16, -1), (16, -1), (512, 15)] {
+            let origin = ContractCell(x: boundary - 2, y: y, z: boundary - 2)
+            let domain = ContractBox(origin: origin, size: .init(x: 8, y: 4, z: 8))
+            let driver = try EditContractDriver(domain: domain)
+            defer { driver.remove() }
+            var model = ReferenceEdits(domain)
+            func point(_ x: Int, _ y: Int, _ z: Int) -> ContractCell {
+                .init(x: origin.x + x, y: origin.y + y, z: origin.z + z)
+            }
+            let source = ContractBox(origin: point(1, 0, 1), size: .init(x: 2, y: 2, z: 3))
+            let actions: [ContractAction] = [
+                .fill(source, states[1]),
+                .fill(.init(origin: point(1, 1, 2), size: .init(x: 1, y: 1, z: 1)), states[3]),
+                .replace(source, states[1], states[2]),
+                .move(source, point(4, 1, 4)),
+                .undo, .redo, .save, .undo, .save, .redo, .save, .reopen,
+            ]
+            for (step, action) in actions.enumerated() {
+                let context = "boundary \(boundary), Y \(y), step \(step): \(action)"
+                do { try await driver.perform(action) } catch {
+                    XCTFail("\(context): \(error)")
+                    return
+                }
+                model.apply(action)
+                let actual = try await driver.observe()
+                for (name, observed, expected) in [("memory", actual.cells, model.cells), ("disk", actual.disk, model.saved)] {
+                    for cell in domain.cells where observed[cell] != expected[cell] {
+                        XCTFail("\(context), \(name) cell \(cell): expected \(expected[cell] ?? "missing"), got \(observed[cell] ?? "missing")")
+                        return
+                    }
+                }
+                XCTAssertEqual(actual.canUndo, model.cursor > 0, context)
+                XCTAssertEqual(actual.canRedo, model.cursor + 1 < model.history.count, context)
+                XCTAssertEqual(actual.dirty, model.cells != model.saved, context)
+                func relative(_ cells: [ContractCell: String]) -> [ContractCell: String] {
+                    Dictionary(uniqueKeysWithValues: cells.map { cell, state in
+                        (ContractCell(x: cell.x - origin.x, y: cell.y - origin.y, z: cell.z - origin.z), state)
+                    })
+                }
+                let normalized = ContractObservation(cells: relative(actual.cells), disk: relative(actual.disk),
+                    canUndo: actual.canUndo, canRedo: actual.canRedo, dirty: actual.dirty)
+                if boundary == 0 { control.append(normalized) }
+                else {
+                    let expected = control[step]
+                    XCTAssertEqual(normalized.cells, expected.cells, context)
+                    XCTAssertEqual(normalized.disk, expected.disk, context)
+                    XCTAssertEqual(normalized.canUndo, expected.canUndo, context)
+                    XCTAssertEqual(normalized.canRedo, expected.canRedo, context)
+                    XCTAssertEqual(normalized.dirty, expected.dirty, context)
+                }
+            }
+        }
+    }
+
     private func run(seed: UInt64) async throws {
         let driver = try EditContractDriver(domain: domain)
         defer { driver.remove() }

@@ -797,11 +797,11 @@ Save 10 000 сущностей около 95 ms. Это не новая откр
 
 Цель contracts — небольшой набор понятных свойств, сохраняющих смысл при смене
 алгоритмов и владельцев. Ядро: базовая защита C1/C2/C6/C12 и расширения
-C4/C5/C3/C7/C8/C10; порядок — в [plan.md](plan.md). C9/C11/C13–C17 описывают
+C5/C3/C7/C8/C10; [C4 принят](decisions/0322-translated-edit-boundary-contract.md), порядок — в [plan.md](plan.md). C9/C11/C13–C17 описывают
 следующие идеи; наличие идеи не означает найденный пробел или дефект.
 Перед реализацией сверить существующие проверки и добавить только недостающий случай.
-Текущая база — [contracts](dev/contracts.md); этот раздел описывает будущие расширения,
-а не выполненные прогоны. Отдельного тестового фреймворка или внешних зависимостей не нужно.
+Текущая база — [contracts](dev/contracts.md); принятые расширения отмечены ниже,
+остальные остаются условиями будущих проверок. Отдельного тестового фреймворка или внешних зависимостей не нужно.
 
 ### Почему выбрано это ядро
 
@@ -830,7 +830,7 @@ C4/C5/C3/C7/C8/C10; порядок — в [plan.md](plan.md). C9/C11/C13–C17 �
 | C1 / Document, WorldFiles | Правка → Undo возвращает исходное содержимое; Redo возвращает изменённое; Save/reopen возвращает сохранённое. Apply/Undo/Redo не меняют файлы. Дополнить блоковые последовательности небольшими случаями направленных блоков, контейнера и сущности с typed NBT, сохранив простой независимый эталон. | [EditSequenceContractTests](../Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift), [ExplicitSavingTests](../Modules/Shell/Tests/ExplicitSavingTests.swift) |
 | C2 / WorldFiles, Formats | Локальная правка сохраняет незатронутые клетки, чужие поля и типы NBT, соседние payload и файлы. Разрешённые изменения heightmaps/light/ticks/POI проверяются отдельно. Расширять независимое чтение только новыми случаями; сравнение через собственный Swift-декодер не заменяет независимый эталон. | [world_contracts.py](../tools/world_contracts.py), [WorldSavePreservationTests](../Modules/Engine/WorldFiles/Tests/WorldSavePreservationTests.swift) |
 | C3 / Maps, Streaming | Карта после Edit → Undo → Redo и вытеснения кэша равна полному пересчёту из тех же актуальных данных: пиксели, глубина и маска известности. Провести цепочку от принятой правки через доставку изменений, чтобы проверить и инвалидирование; после каждого шага сравнить готовый результат. | [MapRasterCacheTests](../Modules/Shell/Tests/MapRasterCacheTests.swift), [MapReuseTests](../Modules/Shell/Tests/MapReuseTests.swift) |
-| C4 / Document, Voxel, WorldFiles | Один небольшой сценарий Fill/Replace/Move → Undo/Redo → Save/reopen одинаков после переноса через границы: X/Z −17/−16, −1/0, 15/16, 511/512 и Y −1/0, 15/16 в допустимой высоте. Сравнивать координаты относительно начала; окружение и контекст должны быть эквивалентны. Использовать разреженные маленькие fixtures, без большого мира и полного декартова произведения случаев. | [EditContractDriver](../Modules/Engine/WorldFiles/Tests/EditContractDriver.swift), [CoordinateBoundaryTests](../Modules/Engine/Voxel/Tests/CoordinateBoundaryTests.swift) |
+| C4 / Document, Voxel, WorldFiles | Один небольшой сценарий Fill/Replace/Move → Undo/Redo → Save/reopen одинаков после переноса через границы: X/Z −17/−16, −1/0, 15/16, 511/512 и Y −1/0, 15/16 в допустимой высоте. Сравнивать координаты относительно начала; окружение и контекст должны быть эквивалентны. Использовать разреженные маленькие fixtures, без большого мира и полного декартова произведения случаев. | [EditContractDriver](../Modules/Engine/WorldFiles/Tests/EditContractDriver.swift), [CoordinateBoundaryTests](../Modules/Engine/Voxel/Tests/CoordinateBoundaryTests.swift); [0322 принято](decisions/0322-translated-edit-boundary-contract.md): четыре переноса, 12 шагов, Debug/Release по 8 проверок. |
 | C5 / DataEditing, Shell | Для A → B и A → B → A старый успех или отказ не меняет новое состояние A/B, пользовательский ввод, loading и Issues. Возвращение к тому же ID не разрешает старый ответ. Повторить для выбранного следующего потребителя: Open, поиск, Preview или карта. Завершения управляются gates, без sleep. | [LatestProfileContractTests](../Modules/Features/DataEditing/Tests/LatestProfileContractTests.swift), [ProfileContractDriver](../Modules/Features/DataEditing/Tests/ProfileContractDriver.swift) |
 | C6 / WorldFiles, FileIO | Ошибка Save → повтор даёт то же сохранённое содержимое, что успешный контрольный прогон, сохраняя UUID, чужой NBT и доступность Undo. Между попытками допустима предусмотренная частичная запись; нельзя требовать атомарности всего мира. Обрыв процесса остаётся отдельным admin:T3. | [MultiFileSaveFailureTests](../Modules/Engine/WorldFiles/Tests/MultiFileSaveFailureTests.swift), [SaveRetryTests](../Modules/Shell/Tests/SaveRetryTests.swift) |
 
@@ -1433,7 +1433,7 @@ C3, карты Debug/Release и соответствующий маршрут R1
 
 <a id="queue-contracts"></a>
 
-**contracts — ядро долговечных проверок / Document, WorldFiles, DataEditing, Maps, Shell.** Сохранять базу C1/C2/C6/C12: Undo/Save, чужие данные, повтор после сбоя и полный отказ недопустимой правки. Расширять по порядку C4 → C5 → C3 → C7 → C8 → C10: границы, поздние ответы, карта против полного пересчёта, чтение без изменений, эквивалентные палитры, пустая правка без потери Redo. Приоритет — риск потери данных, охват и малая цена на существующих fixtures/drivers. [Обоснование, условия и следующие идеи C9/C11/C13–C17](codex-plan-2026-10-11.md#810-долгоживущие-проверки-поведения); один недостающий случай за конечный блок.
+**contracts — ядро долговечных проверок / Document, WorldFiles, DataEditing, Maps, Shell.** Сохранять базу C1/C2/C6/C12: Undo/Save, чужие данные, повтор после сбоя и полный отказ недопустимой правки. [C4 принят](decisions/0322-translated-edit-boundary-contract.md). Расширять по порядку C5 → C3 → C7 → C8 → C10: поздние ответы, карта против полного пересчёта, чтение без изменений, эквивалентные палитры, пустая правка без потери Redo. Приоритет — риск потери данных, охват и малая цена на существующих fixtures/drivers. [Обоснование, условия и следующие идеи C9/C11/C13–C17](codex-plan-2026-10-11.md#810-долгоживущие-проверки-поведения); один недостающий случай за конечный блок.
 
 <a id="queue-maintenance"></a>
 

@@ -1,0 +1,180 @@
+{
+  "id": "contracts:C4",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0322-translated-edit-boundary-contract.md",
+  "parent": "1a7bc47b8656847cce417379b3ca01e81190a465",
+  "source_sha256": "3205d0d5b1612a741c91c16975f70276f4231b2b29cebccba9a6b9a5b720275a",
+  "owned_sha256": {
+    "Modules/Engine/WorldFiles/Tests/EditContractDriver.swift": "76014d120a7e1585008adf3f84ef26be8e02fd0a69565193345aee09bea8c811",
+    "Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift": "00c0997c8d06d8ced43c0dc76066d3614011d0cd110c9ea3c99941afdff2a2eb"
+  },
+  "cases": [
+    {
+      "xz_boundary": -16,
+      "source_y": -1
+    },
+    {
+      "xz_boundary": 0,
+      "source_y": 15
+    },
+    {
+      "xz_boundary": 16,
+      "source_y": -1
+    },
+    {
+      "xz_boundary": 512,
+      "source_y": 15
+    }
+  ],
+  "domain_size": [
+    8,
+    4,
+    8
+  ],
+  "steps_per_case": 12,
+  "validation": {
+    "command": "0322 C4 translated edit contracts Debug Release",
+    "status": "passed",
+    "pid": 92041,
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "VoxelTests\\.CoordinateBoundaryTests|WorldFilesTests\\.EditSequenceContractTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828/debug-package-tests.log",
+        "pid": 92047,
+        "seconds": 57.763,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "VoxelTests\\.CoordinateBoundaryTests|WorldFilesTests\\.EditSequenceContractTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828/release-package-tests.log",
+        "pid": 93587,
+        "seconds": 143.045,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828/architecture.log",
+        "pid": 94832,
+        "seconds": 5.205,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828/module-map.log",
+        "pid": 94840,
+        "seconds": 0.148,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/build/dev/reviews/coordinate-contract-0322-20261030/source/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828/tool-tests.log",
+        "pid": 94842,
+        "seconds": 10.391,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261029T233946.164888Z",
+    "source_sha256": "3205d0d5b1612a741c91c16975f70276f4231b2b29cebccba9a6b9a5b720275a",
+    "directory": "<PROJECT>/build/dev/runs/20261029T233946.164888Z-b25828",
+    "head": "72c26badd689d18bbede369314a2818050d70ed7",
+    "git_status": " M AGENTS.md\n M Modules/Engine/AtlasCore/AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/WorldFiles/Tests/EditContractDriver.swift\n M Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/DataWorkspace.swift\n M Modules/Features/DataEditing/Composition/IndividualCatalog.swift\n M Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/NBTDataNavigation.swift\n M Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift\n M Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift\n M Modules/Features/DataEditing/Composition/PlayersPanel.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Composition/EntityCreationPanel.swift\n M Modules/Features/Editing/Composition/EntityTransformPanel.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/HistoryPanel.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/PointerTools.swift\n M Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift\n M Modules/Features/Editing/Composition/SelectionEditor.swift\n M Modules/Features/Editing/Composition/ToolWorkspace.swift\n M Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawActions.swift\n M Modules/Features/Jigsaw/Composition/JigsawConnectorPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawTestPanel.swift\n M Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift\n M Modules/Features/Maps/AGENTS.md\n M Modules/Features/Maps/Composition/MapEntityFilterPanel.swift\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Features/Workshop/Composition/StructureHome.swift\n M Modules/Package.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/CrashReportPanel.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/QuarantineRecordsPanel.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/ScenePalette.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceToolbar.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\n M Modules/UI/DataUI/Sources/NBTTreePanel.swift\n M Modules/UI/DataUI/Sources/ResourceBrowser.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M docs/decisions/README.md\n M docs/proposals/README.md\n M tools/atlas-measure.py\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/PixelActionGroupTests.swift\n?? Modules/Shell/Tests/WorldAtlasWorkflowTests.swift\n?? Modules/UI/PixelUI/Sources/PixelActionGroup.swift\n?? docs/decisions/0322-translated-edit-boundary-contract.md\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n",
+    "sources_unchanged": true,
+    "seconds": 216.806,
+    "exit_code": 0
+  },
+  "review": {
+    "status": "reviewed before execution",
+    "source_sha256": "3205d0d5b1612a741c91c16975f70276f4231b2b29cebccba9a6b9a5b720275a",
+    "checks": [
+      "Original -4..3 X/Z,-2..1 Y driver domain maps to exactly the same four columns/two sections as before",
+      "Non-symmetric 2x2x3 source and one gold cell distinguish axes and Move contents",
+      "Four cases explicitly cross every requested X/Z seam and both Y seams",
+      "All 256 cells in memory and disk are checked after all 12 steps",
+      "Simple reference history remains independent of palette/index/digest code",
+      "Normalized complete traces compare all four equivalent environments",
+      "Existing three 131-action seeds run against the generalized driver",
+      "Only test fixtures and tests change; no product source or test-runner group expansion"
+    ],
+    "unresolved_findings": []
+  },
+  "limits": [
+    "Synthetic temporary worlds, DataVersion 3955",
+    "No full coordinate cartesian product or performance claim",
+    "Test coverage of existing operations; product source is unchanged"
+  ],
+  "raw": {
+    "path": "measurements/coordinate-edit-contract-2026-10-30.raw.zip",
+    "sha256": "a3f20053d2ab5b714be10a2e59b07a30d346a51bd2d04da3fec858f2df60c2f8",
+    "bytes": 83535
+  }
+}
