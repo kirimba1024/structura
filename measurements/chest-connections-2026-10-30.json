@@ -1,0 +1,559 @@
+{
+  "id": "INTEGRITY28-09 double chest",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0317-painted-double-chest-connections.md",
+  "parent": "cbba3a5450c95b892d78c390d19d1db43aa5e36a",
+  "owned_sha256": {
+    "Modules/Engine/Formats/Sources/JavaChestConnections.swift": "097ac9232305391db0f9f7afcfbb8075f985be1896ea17c12a56e15971deebec",
+    "Modules/Engine/Formats/Tests/JavaChestConnectionTests.swift": "4cf85b3c7411a88d82a4dfa5b436818385370c05b5f03ad1259bd2d2279bbf90",
+    "Modules/Engine/Formats/Tests/Fixtures/NativeChestShapes.json.gz": "654036eeffb87c4ef8b7aa51c90698adcc68dfb50304cea911a702bcfd45c113",
+    "Modules/Engine/Voxel/Sources/ChestConnections.swift": "fbd383ebbb84d13aca5f262197bfef9e1ea274c8272c17442943809a2ba24d78",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "5430ba91bfeb6bf8435b7550bb084d734a18e6b2dacd2dd577d817affc6c9fc1",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "f291e4629e2f66a13fbaaf17ba358abd3d9668a0527dfab6193a3243d334fed7",
+    "Modules/Engine/Document/Tests/ChestPlacementDocumentTests.swift": "e52428f664aec7328bd2af226945f834c44229f421d6589df40ced58e0df68aa",
+    "tools/minecraft/ExtractChestShapes.java": "e89000489dc4598f2090619a66bffdefdb6bfe2f2b4c871d26861c3986ec33f5",
+    "tools/minecraft/extract-chest-shapes.py": "391bf5c14e16cf3bedcf7a50dffa4b170af48950cf2583907bd42e1c743ee531",
+    "Modules/Engine/WorldFiles/Tests/ChestConnectionSaveTests.swift": "7baab61b762edb739ea43d7f120733809962eded5ac0aeff54c96fd9674c8f3a",
+    "Modules/Shell/Tests/DoubleChestPreviewTests.swift": "4c5cefdcb015a6e1d2863adf2eb6dbde1d2390e3bd29a21cf23784c90e1327d5",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "d9154b0d748392ddcfc0f24234695e25f5701cc5560ef018eee2c6deba4e2b02"
+  },
+  "source_sha256": "8808d8a705bbf7e8f9c30fd792710b58cf68cb76171105f51bdc8183b03fa568",
+  "native": {
+    "records": [
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javac",
+          "--add-exports",
+          "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+          "-d",
+          "<LOCAL>/structura-chest-shapes-vjfn3x9g",
+          "<PROJECT>/tools/minecraft/ExtractChestShapes.java"
+        ],
+        "pid": 62966,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/investigations/2026-10-30-double-chest/native-1/compile.log"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--add-exports",
+          "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-chest-shapes-vjfn3x9g:<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+          "dev.structura.tools.ExtractChestShapes",
+          "aa,ahi,cwq,cws,djh,hx,cte,ash,n"
+        ],
+        "pid": 62967,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/investigations/2026-10-30-double-chest/native-1/1.20.4.log"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--add-exports",
+          "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-chest-shapes-vjfn3x9g:<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractChestShapes",
+          "aa,alh,dfa,dfc,dsd,iz,dbo,awp,l"
+        ],
+        "pid": 62990,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/investigations/2026-10-30-double-chest/native-1/1.20.5.log"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--add-exports",
+          "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-chest-shapes-vjfn3x9g:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractChestShapes",
+          "ab,akt,dfy,dga,dtc,jd,dcl,awe,l"
+        ],
+        "pid": 63000,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/investigations/2026-10-30-double-chest/native-1/1.21.1.log"
+      }
+    ],
+    "inputs": {
+      "1.20.4": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar",
+        "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838"
+      },
+      "1.20.5": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar",
+        "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510"
+      },
+      "1.21.1": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+      }
+    },
+    "game_or_server_started": false,
+    "downloads": false,
+    "world_read": false,
+    "status": "passed",
+    "bytes": 1597,
+    "sha256": "654036eeffb87c4ef8b7aa51c90698adcc68dfb50304cea911a702bcfd45c113"
+  },
+  "native_cases": 56160,
+  "validation": {
+    "standalone_repair": {
+      "run": "20261029T230416.722024Z-5a5a51",
+      "source_sha256": "d9b13b30cd6005eda4c42f3a819e57e8bf386820828b36bef8ff86e0726bf0e2",
+      "passed": 26,
+      "status": "passed",
+      "superseded_by_wall_cap_fix": true
+    },
+    "debug_release": {
+      "command": "0318 compact action groups final",
+      "status": "passed",
+      "pid": 79903,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/debug-package-tests.log",
+          "pid": 79909,
+          "seconds": 144.661,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 485,
+            "passedTests": 484,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/DataEntryBoundaryTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/DoubleChestPreviewTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolateIndependenceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/MinecraftJigsawUITests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/PixelActionGroupTests",
+            "-only-testing:StructuraTests/ReviewRegressionTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/debug-tests.log",
+          "pid": 80265,
+          "seconds": 265.145,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 181,
+            "passedTests": 181,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/release-package-tests.log",
+          "pid": 81231,
+          "seconds": 184.236,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 485,
+            "passedTests": 484,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/DataEntryBoundaryTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/DoubleChestPreviewTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/IsolateIndependenceTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/MinecraftJigsawUITests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/PixelActionGroupTests",
+            "-only-testing:StructuraTests/ReviewRegressionTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/WorkspaceCommandFeedbackTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/release-tests.log",
+          "pid": 82399,
+          "seconds": 472.906,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 181,
+            "passedTests": 181,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/architecture.log",
+          "pid": 84239,
+          "seconds": 5.03,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/module-map.log",
+          "pid": 84247,
+          "seconds": 0.129,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680/tool-tests.log",
+          "pid": 84249,
+          "seconds": 10.413,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261029T230823.146104Z",
+      "source_sha256": "8808d8a705bbf7e8f9c30fd792710b58cf68cb76171105f51bdc8183b03fa568",
+      "directory": "<PROJECT>/build/dev/runs/20261029T230823.146104Z-6e9680",
+      "head": "cbba3a5450c95b892d78c390d19d1db43aa5e36a",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentEditing.swift\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/DataWorkspace.swift\n M Modules/Features/DataEditing/Composition/IndividualCatalog.swift\n M Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/NBTDataNavigation.swift\n M Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift\n M Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift\n M Modules/Features/DataEditing/Composition/PlayersPanel.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Composition/EntityCreationPanel.swift\n M Modules/Features/Editing/Composition/EntityTransformPanel.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/HistoryPanel.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/PointerTools.swift\n M Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift\n M Modules/Features/Editing/Composition/SelectionEditor.swift\n M Modules/Features/Editing/Composition/ToolWorkspace.swift\n M Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawConnectorPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawTestPanel.swift\n M Modules/Features/Maps/Composition/MapEntityFilterPanel.swift\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Features/Workshop/Composition/StructureHome.swift\n M Modules/Shell/Sources/App/CrashReportPanel.swift\n M Modules/Shell/Sources/App/EditorCommand.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/QuarantineRecordsPanel.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/ScenePalette.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceToolbar.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\n M Modules/UI/DataUI/Sources/NBTTreePanel.swift\n M Modules/UI/DataUI/Sources/ResourceBrowser.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n?? Modules/Engine/Document/Tests/ChestPlacementDocumentTests.swift\n?? Modules/Engine/Formats/Sources/JavaChestConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeChestShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaChestConnectionTests.swift\n?? Modules/Engine/Voxel/Sources/ChestConnections.swift\n?? Modules/Engine/WorldFiles/Tests/ChestConnectionSaveTests.swift\n?? Modules/Shell/Tests/DoubleChestPreviewTests.swift\n?? Modules/Shell/Tests/PixelActionGroupTests.swift\n?? Modules/Shell/Tests/SaveOwnerRoutingTests.swift\n?? Modules/UI/PixelUI/Sources/PixelActionGroup.swift\n?? tools/minecraft/ExtractChestShapes.java\n?? tools/minecraft/extract-chest-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 1082.827,
+      "exit_code": 0
+    },
+    "asan": {
+      "command": "0317 double chest joint ASan",
+      "status": "passed",
+      "pid": 87272,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|WorldFilesTests\\.ChestConnectionSaveTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T232916.724615Z-8b618d/package-tests.log",
+          "pid": 87282,
+          "seconds": 16.297,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T232916.724615Z-8b618d/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DoubleChestPreviewTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T232916.724615Z-8b618d/tests.log",
+          "pid": 87442,
+          "seconds": 15.71,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T232916.724615Z",
+      "source_sha256": "73ffedbd22c0ad0455e9e3a64c4f1eec076e5ecaba017bbbd55b8e9b7b459d0d",
+      "directory": "<PROJECT>/build/dev/runs/20261029T232916.724615Z-8b618d",
+      "head": "cbba3a5450c95b892d78c390d19d1db43aa5e36a",
+      "git_status": " M AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/Document/AGENTS.md\n M Modules/Engine/Document/Sources/DocumentEditing.swift\n M Modules/Engine/Formats/AGENTS.md\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/DataWorkspace.swift\n M Modules/Features/DataEditing/Composition/IndividualCatalog.swift\n M Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/NBTDataNavigation.swift\n M Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift\n M Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift\n M Modules/Features/DataEditing/Composition/PlayersPanel.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Composition/EntityCreationPanel.swift\n M Modules/Features/Editing/Composition/EntityTransformPanel.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/HistoryPanel.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/PointerTools.swift\n M Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift\n M Modules/Features/Editing/Composition/SelectionEditor.swift\n M Modules/Features/Editing/Composition/ToolWorkspace.swift\n M Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawConnectorPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawTestPanel.swift\n M Modules/Features/Maps/Composition/MapEntityFilterPanel.swift\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Features/Workshop/Composition/StructureHome.swift\n M Modules/Package.swift\n M Modules/Shell/Sources/App/CrashReportPanel.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/EditorCommand.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/QuarantineRecordsPanel.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/ScenePalette.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceToolbar.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\n M Modules/UI/DataUI/Sources/NBTTreePanel.swift\n M Modules/UI/DataUI/Sources/ResourceBrowser.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/save-and-export.md\n M docs/proposals/README.md\n M docs/research/2026-10-28-claude-followup.md\n?? Modules/Engine/Document/Tests/ChestPlacementDocumentTests.swift\n?? Modules/Engine/Formats/Sources/JavaChestConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeChestShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaChestConnectionTests.swift\n?? Modules/Engine/Voxel/Sources/ChestConnections.swift\n?? Modules/Engine/WorldFiles/Tests/ChestConnectionSaveTests.swift\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/DoubleChestPreviewTests.swift\n?? Modules/Shell/Tests/PixelActionGroupTests.swift\n?? Modules/Shell/Tests/SaveOwnerRoutingTests.swift\n?? Modules/UI/PixelUI/Sources/PixelActionGroup.swift\n?? docs/decisions/0317-painted-double-chest-connections.md\n?? docs/decisions/0321-single-save-owner.md\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n?? tools/minecraft/ExtractChestShapes.java\n?? tools/minecraft/extract-chest-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 32.25,
+      "exit_code": 0
+    },
+    "changed_asan": {
+      "command": "0317 double chest joint ASan",
+      "status": "changed",
+      "pid": 84869,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ChestPlacementDocumentTests|FormatsTests\\.JavaChestConnectionTests|WorldFilesTests\\.ChestConnectionSaveTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T232702.659120Z-6d44ef/package-tests.log",
+          "pid": 84875,
+          "seconds": 56.249,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/compact-action-groups-0318-20261030/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T232702.659120Z-6d44ef/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DoubleChestPreviewTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T232702.659120Z-6d44ef/tests.log",
+          "pid": 86408,
+          "seconds": 59.543,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T232702.659120Z",
+      "source_sha256": "8808d8a705bbf7e8f9c30fd792710b58cf68cb76171105f51bdc8183b03fa568",
+      "directory": "<PROJECT>/build/dev/runs/20261029T232702.659120Z-6d44ef",
+      "head": "cbba3a5450c95b892d78c390d19d1db43aa5e36a",
+      "git_status": " M AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/Document/Sources/DocumentEditing.swift\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/DataWorkspace.swift\n M Modules/Features/DataEditing/Composition/IndividualCatalog.swift\n M Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/NBTDataNavigation.swift\n M Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift\n M Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift\n M Modules/Features/DataEditing/Composition/PlayersPanel.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Composition/EntityCreationPanel.swift\n M Modules/Features/Editing/Composition/EntityTransformPanel.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/HistoryPanel.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/PointerTools.swift\n M Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift\n M Modules/Features/Editing/Composition/SelectionEditor.swift\n M Modules/Features/Editing/Composition/ToolWorkspace.swift\n M Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawConnectorPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawTestPanel.swift\n M Modules/Features/Maps/Composition/MapEntityFilterPanel.swift\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Features/Workshop/Composition/StructureHome.swift\n M Modules/Package.swift\n M Modules/Shell/Sources/App/CrashReportPanel.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/EditorCommand.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/QuarantineRecordsPanel.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/ScenePalette.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceToolbar.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift\n M Modules/UI/DataUI/Sources/NBTTreePanel.swift\n M Modules/UI/DataUI/Sources/ResourceBrowser.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M docs/decisions/README.md\n M docs/product/editing.md\n M docs/proposals/README.md\n?? Modules/Engine/Document/Tests/ChestPlacementDocumentTests.swift\n?? Modules/Engine/Formats/Sources/JavaChestConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeChestShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaChestConnectionTests.swift\n?? Modules/Engine/Voxel/Sources/ChestConnections.swift\n?? Modules/Engine/WorldFiles/Tests/ChestConnectionSaveTests.swift\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/DoubleChestPreviewTests.swift\n?? Modules/Shell/Tests/PixelActionGroupTests.swift\n?? Modules/Shell/Tests/SaveOwnerRoutingTests.swift\n?? Modules/UI/PixelUI/Sources/PixelActionGroup.swift\n?? docs/decisions/0317-painted-double-chest-connections.md\n?? docs/decisions/0321-single-save-owner.md\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n?? tools/minecraft/ExtractChestShapes.java\n?? tools/minecraft/extract-chest-shapes.py\n",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/WorkspaceSheets.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift"
+      ],
+      "reason": "Sources changed during the run; results do not verify the current snapshot.",
+      "seconds": 116.103,
+      "exit_code": 1
+    },
+    "owned_sources_unchanged_across_runs": true,
+    "asan_snapshot_delta_from_debug_release": [
+      "Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift",
+      "Modules/Shell/Sources/App/IssueLog.swift",
+      "Modules/Shell/Sources/App/WorkspaceSheets.swift",
+      "Modules/Shell/Tests/InterfaceTests.swift",
+      "Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift"
+    ],
+    "asan_repeat_reason": "The previous ASan run passed all 11 tests but was rejected because peer UI source changed during the run; 8b618d repeated on a frozen snapshot"
+  },
+  "limits": [
+    "Only 3700/3837/3955 automatic topology; unsupported standalone structures retain chosen states under 0297",
+    "No server ticks or merged 54-slot inventory editor",
+    "No performance claim; correctness fixtures only"
+  ],
+  "review": [
+    "Compared placement/update with 56160 independent native cases",
+    "Preserved 0297 unsupported standalone contract and added adjacent-chest regression",
+    "Native horizontal masks prove paired chest cap changes; chest corrections now precede dependent walls and circuits, with chunk-crossing cap test",
+    "Scoped diff reviewed; no GUI, downloads, server ticks, external dependencies or user-world writes"
+  ],
+  "asan_source_sha256": "73ffedbd22c0ad0455e9e3a64c4f1eec076e5ecaba017bbbd55b8e9b7b459d0d",
+  "failures_and_repairs": [
+    {
+      "run": "a43035",
+      "cause": "Test helper used Paint air rather than actual Erase water retention",
+      "change": "Corrected only test helpers"
+    },
+    {
+      "run": "3529aa",
+      "cause": "Automatic chest gate rejected unsupported standalone structures protected by 0297",
+      "change": "Explicit standalone context keeps exact chosen states and NBT; worlds remain strict"
+    },
+    {
+      "review": "native wall cap",
+      "cause": "Paired chest cap affects wall height below the old half",
+      "change": "Compute chest corrections before dependent walls/circuits; added three-version seam regression"
+    }
+  ],
+  "raw": {
+    "path": "measurements/chest-connections-2026-10-30.raw.zip",
+    "bytes": 588422,
+    "sha256": "a633b7e63f75ce836d9a4f2df4dfa42f1584caeefd0724e4126850164d108bc5"
+  }
+}

@@ -174,7 +174,8 @@ extension WorldDocument {
                 } }
                 let columns = connectionSources.mapValues { after.column($0.column) }
                 let before = connectionSources.mapValues { snapshot.column($0.column) }
-                return try HorizontalConnections.corrections(in: columns, before: before, changed: changedMasks, edits: edits, bounds: connectionBounds, check: check)
+                return try HorizontalConnections.corrections(in: columns, before: before, changed: changedMasks, edits: edits,
+                    bounds: connectionBounds, allowsUnverifiedChests: !requiresVerifiedBlockData, check: check)
             }
             if !corrections.edits.isEmpty {
                 let combined = edits + corrections.edits

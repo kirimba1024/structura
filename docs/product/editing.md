@@ -72,6 +72,11 @@ side/up/none редстоун-пыли, подъём/спуск и подклю�
 Явные shape/стороны, вода и power/powered сохраняются. Изменённый второй конец
 виден до Apply, весь результат отменяется одним Undo. Exact Fill/Replace/Paste
 сохраняют заданные состояния. [Правила и границы](../decisions/0313-painted-rail-redstone-connections.md).
+Paint соединяет два обычных или два trapped сундука с одинаковым facing;
+третий остаётся отдельно. Обе половины видны в Preview и отменяются одним Undo.
+Erase оставляет соседнюю половину single, сохраняя её воду и содержимое.
+Инвентари половин не сливаются; явный type и точные операции сохраняются.
+[Версии и правила](../decisions/0317-painted-double-chest-connections.md).
 Общий Apply immediately выбирает применение после отпускания одним Undo либо
 preview → Apply. Select и Paint/Erase используют разные маршруты клика.
 Delete следует тому же режиму: Preview ждёт Apply, Immediate принимает удаление.
