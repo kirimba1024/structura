@@ -8,7 +8,7 @@ extension SurfacePlacement {
         let type = try BlockCatalog.shared.get().blocks[state.name]?.type
         let doubleSlab = state.properties["type"] == "double" && (type == "minecraft:slab" || type == "minecraft:weathering_copper_slab")
         let retainsWater = state.properties["waterlogged"] != nil && explicit.properties["waterlogged"] == nil && !doubleSlab
-        return BlockPattern.Entry(state: state, weight: 1, retainsWater: retainsWater,fixedConnections: Set(explicit.properties.keys).intersection(BlockDirection.horizontal.map(\.rawValue) + ["up"]))
+        return BlockPattern.Entry(state: state, weight: 1, retainsWater: retainsWater,fixedConnections: Set(explicit.properties.keys).intersection(BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"]))
     }
 
     package static func waterState(_ choice: BlockPattern.Entry, replacing source: BlockState, dataVersion: Int) throws -> BlockState {

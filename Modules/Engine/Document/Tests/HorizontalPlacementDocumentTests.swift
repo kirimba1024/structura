@@ -5,6 +5,118 @@ import XCTest
 @testable import Document
 
 final class HorizontalPlacementDocumentTests: XCTestCase {
+    private func preparedState(_ prepared: DocumentEditPreparation, at point: BlockPosition) throws -> BlockState {
+        try XCTUnwrap(prepared.after[point.column]?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15))
+    }
+
+    func testAllStairCornersFollowFacingHalfAndMixedMaterialsInPreview() async throws {
+        let point = BlockPosition(x: 15, y: -1, z: 5)
+        for half in ["bottom", "top"] {
+            for facing in BlockDirection.horizontal {
+                for (offset, shape) in [(facing, "outer"), (facing.opposite, "inner")] {
+                    for (turn, suffix) in [(-1, "left"), (1, "right")] {
+                        let neighbour = point + offset.vector
+                        let identifier = "stone_stairs[facing=" + facing.rotatedY(turn).rawValue + ",half=" + half + "]"
+                        let doc = document([neighbour: try BlockCatalog.resolve(identifier)])
+                        let prepared = try await doc.prepareEdit(paint("oak_stairs[facing=" + facing.rawValue + ",half=" + half + "]", at: point), label: "Stair corner", context: [])
+                        XCTAssertEqual(try preparedState(prepared, at: point).properties["shape"], shape + "_" + suffix)
+                        let status = await doc.status()
+                        XCTAssertFalse(status.isDirty)
+                    }
+                }
+            }
+        }
+    }
+
+    func testErasingTheStairCornerAcrossSignedSeamsIsOneUndoAndPreservesWater() async throws {
+        for version in [3700, 3837, 3955] {
+            for x in [-1, 15] {
+                let point = BlockPosition(x: x, y: -1, z: 5), neighbour = point + BlockDirection.east.vector
+                let original = try BlockCatalog.resolve("oak_stairs[facing=east,shape=outer_left,waterlogged=true]")
+                let other = try BlockCatalog.resolve("brick_stairs[facing=north]")
+                let doc = document([point: original, neighbour: other], version: version)
+                let prepared = try await doc.prepareEdit(paint("air", at: neighbour), label: "Erase stair corner", context: [])
+                var expected = original.properties
+                expected["shape"] = "straight"
+                XCTAssertEqual(try preparedState(prepared, at: point), BlockState(name: original.name, properties: expected))
+                XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+                _ = try await doc.apply(prepared.edit, id: UUID())
+                let history = await doc.history()
+                XCTAssertEqual(history.entries.count, 1)
+                _ = try await doc.undo(id: UUID())
+                let restored = try await doc.column(point.column)
+                XCTAssertEqual(restored?.sections[-1]?.state(x & 15, 15, 5), original)
+                _ = try await doc.redo(id: UUID())
+                let redone = try await doc.column(point.column)
+                XCTAssertEqual(redone?.sections[-1]?.state(x & 15, 15, 5).properties["shape"], "straight")
+            }
+        }
+    }
+
+    func testRemovingTheSideBlockerRecomputesTheSavedStairShape() async throws {
+        let point = BlockPosition(x: 0, y: 0, z: 0), blocker = point + BlockDirection.east.vector
+        let stair = try BlockCatalog.resolve("oak_stairs[facing=north]")
+        let doc = document([point: stair, blocker: stair, point + BlockDirection.north.vector: try BlockCatalog.resolve("brick_stairs[facing=west]")])
+        let prepared = try await doc.prepareEdit(paint("air", at: blocker), label: "Remove stair blocker", context: [])
+        XCTAssertEqual(try preparedState(prepared, at: point).properties["shape"], "outer_left")
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+    }
+
+    func testStairShapeUpdatesReachFencePaneAndWallBeyondTheStroke() async throws {
+        let point = BlockPosition(x: 0, y: -1, z: 0), neighbour = point + BlockDirection.west.vector
+        let target = point + BlockDirection.south.vector
+        for identifier in ["oak_fence", "glass_pane", "cobblestone_wall"] {
+            let original = try BlockCatalog.resolve(identifier + "[waterlogged=true]")
+            let doc = document([point: try BlockCatalog.resolve("oak_stairs[facing=north]"), neighbour: original])
+            let prepared = try await doc.prepareEdit(paint("brick_stairs[facing=west]", at: target), label: "Stair and support", context: [])
+            XCTAssertEqual(try preparedState(prepared, at: point).properties["shape"], "inner_left")
+            XCTAssertEqual(try preparedState(prepared, at: neighbour).properties["east"], identifier.hasSuffix("_wall") ? "low" : "true")
+            XCTAssertEqual(try preparedState(prepared, at: neighbour).properties["waterlogged"], "true")
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 3)
+            _ = try await doc.apply(prepared.edit, id: UUID())
+            _ = try await doc.undo(id: UUID())
+            let restored = try await doc.column(neighbour.column)
+            XCTAssertEqual(restored?.sections[-1]?.state(15, 15, 0), original)
+        }
+    }
+
+    func testExplicitStairShapeAndExactFillKeepTheirSelectedProperties() async throws {
+        let point = BlockPosition(x: 0, y: 0, z: 0), front = point + BlockDirection.north.vector
+        let doc = document([front: .omitted])
+        let identifier = "oak_stairs[facing=north,shape=inner_right,waterlogged=true]"
+        let prepared = try await doc.prepareEdit(paint(identifier, at: point), label: "Explicit stair", context: [])
+        XCTAssertEqual(try preparedState(prepared, at: point), try BlockCatalog.resolve(identifier))
+        let exact = document([front: try BlockCatalog.resolve("brick_stairs[facing=west]")])
+        let state = try BlockCatalog.resolve("oak_stairs[facing=north]")
+        let filled = try await exact.prepareEdit([RegionEdit(selection: BlockSelection(point, point), state: state)], label: "Exact Fill", context: [])
+        XCTAssertEqual(try preparedState(filled, at: point), state)
+        XCTAssertEqual(filled.edit.command.changedBlocks, 1)
+    }
+
+    func testUnknownStairNeighbourRefusesWithoutChangingTheDocument() async throws {
+        let point = BlockPosition(x: 0, y: 0, z: 0), front = point + BlockDirection.north.vector
+        for unknown in [BlockState.omitted, BlockState(name: "test:unknown", properties: [:])] {
+            let doc = document([front: unknown])
+            do {
+                _ = try await doc.prepareEdit(paint("oak_stairs[facing=north]", at: point), label: "Unknown corner", context: [])
+                XCTFail("Unknown neighbour was guessed")
+            } catch {}
+            let status = await doc.status()
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(status.canUndo)
+        }
+    }
+
+    func testStairBoundaryUsesKnownAirAndOppositeHalvesDoNotConnect() async throws {
+        let point = BlockPosition(x: 0, y: 0, z: 0)
+        let isolated = document([:], bounds: BlockSelection(point, point))
+        let prepared = try await isolated.prepareEdit(paint("oak_stairs[facing=north]", at: point), label: "Local stair", context: [])
+        XCTAssertEqual(try preparedState(prepared, at: point).properties["shape"], "straight")
+        XCTAssertEqual(prepared.edit.command.columns, [point.column])
+        let mixed = document([point + BlockDirection.north.vector: try BlockCatalog.resolve("brick_stairs[facing=west,half=top]")])
+        let mismatch = try await mixed.prepareEdit(paint("oak_stairs[facing=north,half=bottom]", at: point), label: "Different half", context: [])
+        XCTAssertEqual(try preparedState(mismatch, at: point).properties["shape"], "straight")
+    }
     private func document(_ states: [BlockPosition: BlockState], version: Int = 3955,
         missing: Set<ColumnAddress> = [], bounds: BlockSelection? = nil) -> WorldDocument {
         var columns: [ColumnAddress: ChunkColumn] = [:]

@@ -62,6 +62,10 @@ Paint/Erase обновляют соединения заборов, стекля
 У стен высота low/tall и стойка следуют верхнему блоку; изменение верхней стены
 обновляет нижние в той же команде. Явные стороны/up сохраняются;
 [native-правила и границы стен](../decisions/0307-painted-wall-connections.md).
+Paint/Erase пересчитывают inner/outer углы ступеней по facing/half и нужным соседям;
+явный shape сохраняется. Готовая форма обновляет зависимые соединения заборов,
+панелей и стен в том же Preview/Apply/Undo. Exact Fill/Replace/Paste сохраняют
+заданные состояния. [Native-правила углов](../decisions/0309-painted-stair-corners.md).
 Общий Apply immediately выбирает применение после отпускания одним Undo либо
 preview → Apply. Select и Paint/Erase используют разные маршруты клика.
 Delete следует тому же режиму: Preview ждёт Apply, Immediate принимает удаление.

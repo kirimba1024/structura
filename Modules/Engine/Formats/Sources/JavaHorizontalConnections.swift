@@ -11,6 +11,7 @@ package enum JavaHorizontalConnections {
         let wooden: Set<String>
         let panes: Set<String>
         let walls: Set<String>
+        let stairs: Set<String>
     }
     private static let profiles: Result<[Int: Profile], Error> = Result {
         guard let file = Bundle.module.url(forResource: "JavaHorizontalConnections.json", withExtension: "gz") else {
@@ -21,8 +22,8 @@ package enum JavaHorizontalConnections {
         var result: [Int: Profile] = [:]
         for (key, profile) in decoded {
             guard let version = Int(key), !profile.blocks.isEmpty,
-                !profile.wooden.isEmpty, !profile.panes.isEmpty, !profile.walls.isEmpty,
-                profile.wooden.union(profile.panes).union(profile.walls).allSatisfy({ profile.blocks[$0] != nil }),
+                !profile.wooden.isEmpty, !profile.panes.isEmpty, !profile.walls.isEmpty, !profile.stairs.isEmpty,
+                profile.wooden.union(profile.panes).union(profile.walls).union(profile.stairs).allSatisfy({ profile.blocks[$0] != nil }),
                 profile.blocks.values.allSatisfy({ (0...0x7FFFFFFFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0x7FFFFFFFFF).contains($0) } })
             else { throw WorldError.invalid("Verified block connection data are invalid") }
             result[version] = profile
@@ -39,6 +40,18 @@ package enum JavaHorizontalConnections {
     package static func isWall(_ state: BlockState) throws -> Bool {
         guard state.name.hasSuffix("_wall") else { return false }
         return try profiles.get().values.contains { $0.walls.contains(state.name) }
+    }
+
+    package static func isStair(_ state: BlockState) throws -> Bool {
+        guard state.name.hasSuffix("_stairs") else { return false }
+        return try profiles.get().values.contains { $0.stairs.contains(state.name) }
+    }
+
+    package static func stairKinds(dataVersion: Int) throws -> Set<String> {
+        guard let profile = try profiles.get()[dataVersion] else {
+            throw WorldError.invalid("Automatic stair shapes are not verified for DataVersion \(dataVersion). Use an explicit shape instead")
+        }
+        return profile.stairs
     }
 
     package static func connects(_ block: BlockState, to neighbour: BlockState, direction: BlockDirection, dataVersion: Int) throws -> Bool {

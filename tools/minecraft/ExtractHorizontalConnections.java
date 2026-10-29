@@ -115,13 +115,15 @@ public final class ExtractHorizontalConnections {
         }
         if (straight == null) throw new IllegalStateException("Native straight wall unavailable");
         StringJoiner cases = new StringJoiner(",", "[", "]");
-        StringJoiner result = new StringJoiner(",", "{", "}"), panes = new StringJoiner(",", "[", "]");
+        Object stair = blocks.get("minecraft:oak_stairs");
+        StringJoiner result = new StringJoiner(",", "{", "}"), panes = new StringJoiner(",", "[", "]"), stairs = new StringJoiner(",", "[", "]");
         int count = 0;
         for (var entry : blocks.entrySet()) {
             Object value = entry.getValue(), defaultState = block.getMethod("o").invoke(value);
             Object definition = block.getMethod(classes[8]).invoke(value);
             List<?> states = (List<?>) definition.getClass().getMethod("a").invoke(definition);
             if (bars.getClass().isInstance(value)) panes.add(quote(entry.getKey()));
+            if (stair.getClass().isInstance(value)) stairs.add(quote(entry.getKey()));
             Map<String, Long> masks = new TreeMap<>();
             long defaultMask = -1;
             for (Object candidate : states) {
@@ -177,7 +179,7 @@ public final class ExtractHorizontalConnections {
             result.add(quote(entry.getKey()) + ":{\"mask\":" + defaultMask + ",\"variants\":" + variants + "}");
         }
         Class.forName(classes[1]).getMethod("a", String.class).invoke(null,
-            "HORIZONTAL_PROFILE={\"states\":" + count + ",\"blocks\":" + result + ",\"panes\":" + panes + "}");
+            "HORIZONTAL_PROFILE={\"states\":" + count + ",\"blocks\":" + result + ",\"panes\":" + panes + ",\"stairs\":" + stairs + "}");
         Class.forName(classes[1]).getMethod("a", String.class).invoke(null, "WALL_CASES=" + cases);
     }
 }

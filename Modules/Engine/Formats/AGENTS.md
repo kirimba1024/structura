@@ -23,6 +23,7 @@ JavaBlockRegistry.Schema валидирует новые свойства для
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
 JavaBlockEntityDefaults владеет точными versioned NBT defaults из локальных клиентов; BlockFill создаёт их до Preview/Apply, Paste сохраняет явные данные.
 JavaHorizontalConnections хранит native-маски заборов/панелей/решёток/стен по версии и форме опоры; стены учитывают верхний блок и стойку. Неизвестный или зависимый от контекста результат даёт явный отказ.
+JavaStairConnections задаёт native inner/outer углы по facing/half и нужным соседям, сохраняя остальные свойства; неизвестный тип опоры даёт отказ.
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
 StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).

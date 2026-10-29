@@ -2,15 +2,65 @@ import Analysis
 import Editing
 import Assets
 import Document
+import Formats
 import Meshing
 import Voxel
 import WorldModel
 import Rendering
+import TestSupport
 import XCTest
 import simd
 @testable import Shell
 
+private actor StairPreviewCapture {
+    var geometry: PreviewGeometry?
+    func store(_ value: PreviewGeometry?) { geometry = value }
+}
+
 @MainActor final class BrushPreviewWorkflowTests: XCTestCase {
+    func testNativeStairCornerAndSupportAreVisibleBeforeApply() async throws {
+        let origin = BlockPosition(x: 14,y: 0,z: 0),stair = origin+BlockDirection.east.vector
+        let target = stair+BlockDirection.south.vector
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),
+            palette: [.air,try BlockCatalog.resolve("oak_stairs[facing=north]"),try BlockCatalog.resolve("oak_fence")],indices: [2,1,0,0],objects: [])
+        let columns = try ClipboardColumns.build(value,at: origin)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory-stair-preview/"+UUID().uuidString)) { address in
+            DocumentSource(column: columns[address] ?? ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let capture = StairPreviewCapture()
+        let editing = EditingSession(document: document,showPreview: { geometry in
+            await capture.store(geometry)
+            return nil
+        }) { _ in }
+        editing.exportMaterials = try TestResources.java1211Materials()
+        let choice = try SurfacePlacement.choice("brick_stairs[facing=west]")
+        let edit = RegionEdit(selection: BlockSelection(target,target),state: choice.state,pattern: BlockPattern(entries: [choice],seed: 0),cells: [target])
+        editing.preview = .edit(edit,brush: true)
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.previewFailure,editing.previewDetail)
+        XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("3 blocks") == true,editing.previewDetail)
+        let captured = await capture.geometry
+        let geometry = try XCTUnwrap(captured)
+        XCTAssertTrue(Set(geometry.replacedBlocks).isSuperset(of: [origin,stair,target]))
+        let arm = geometry.vertices.contains { vertex in
+            let point = vertex.position
+            return abs(point.x) < 0.000001 && abs(point.z+0.4375) < 0.000001 && abs(point.y-0.375) < 0.000001
+        }
+        XCTAssertTrue(arm,"The connected east rail must be visible before Apply")
+        let before = await document.status()
+        XCTAssertFalse(before.isDirty)
+        editing.apply(); await editing.waitForAction()
+        let after = try await document.column(stair.column)
+        XCTAssertEqual(after?.sections[0]?.state(15,0,0).properties["shape"],"inner_left")
+        XCTAssertEqual(after?.sections[0]?.state(14,0,0).properties["east"],"true")
+        editing.undo(); await editing.waitForAction()
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count,1)
+        let restored = try await document.column(stair.column)
+        XCTAssertEqual(restored?.sections[0]?.state(15,0,0).properties["shape"],"straight")
+        await editing.finish()
+    }
+
     func testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials() async throws {
         let bounds = BlockSelection(.zero,.init(x: 7,y: 6,z: 10))
         XCTAssertEqual(bounds.volume,616)

@@ -73,7 +73,7 @@ def main():
                 profile["walls"] = walls
                 cases = json.loads(next(line for line in text.splitlines() if line.startswith("WALL_CASES=")).split("=", 1)[1])
                 (evidence / (version + "-wall-cases.json")).write_text(json.dumps(cases, separators=(",", ":")) + "\n")
-                if not profile["blocks"] or not profile["panes"] or profile["states"] <= len(profile["blocks"]):
+                if not profile["blocks"] or not profile["panes"] or not profile["stairs"] or profile["states"] <= len(profile["blocks"]):
                     raise ValueError("The client did not enumerate its block states")
                 for rule in profile["blocks"].values():
                     if any(not 0 <= value <= 0x7FFFFFFFFF for value in [rule["mask"], *rule["variants"].values()]):
