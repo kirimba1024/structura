@@ -1,4 +1,5 @@
 import Concurrency
+import Minecraft
 import WorldModel
 import RenderStyle
 import Foundation
@@ -60,9 +61,10 @@ package final class BlockModelLoader {
             try progress(LoadingStep(title: "Block models",completed: index,total: states.count))
             guard let raw = try data(path) else { continue }
             let state = try JSONDecoder().decode(ModelState.self,from: raw)
-            let parts = path.split(separator: "/")
-            guard parts.count == 4 else { throw WorldError.invalid("Invalid blockstate path: \(path)") }
-            let name = String(parts[1])+":"+String(parts[3].dropLast(5))
+            guard let identifier = BlockResource.identifier(path,category: "blockstates",suffix: ".json") else {
+                throw WorldError.invalid("Invalid blockstate path: \(path)")
+            }
+            let name = identifier.identifier
             if let variants = state.variants {
                 guard state.multipart == nil else { throw WorldError.invalid("Blockstate has both variants and multipart") }
                 rules[name] = try variants.keys.sorted {
@@ -137,10 +139,9 @@ package final class BlockModelLoader {
             name = next.sprite
             forced = forced || next.forceTranslucent
         }
-        let parts = name.split(separator: ":",maxSplits: 1)
-        guard parts.count == 1 || parts[0] == "minecraft" else { return (0,false) }
-        let path = String(parts.last ?? "")
-        let layer = layers[path.hasPrefix("block/") ? String(path.dropFirst(6)) : path] ?? 0
+        let identifier = ResourceIdentifier(name)
+        let path = identifier.path.hasPrefix("block/") ? String(identifier.path.dropFirst(6)) : identifier.path
+        let layer = layers[BlockResource.layerKey(ResourceIdentifier(identifier.namespace+":"+path))] ?? 0
         return (layer,forced || translucent.contains(layer))
     }
 

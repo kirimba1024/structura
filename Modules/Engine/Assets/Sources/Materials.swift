@@ -112,8 +112,9 @@ package struct MaterialLibrary: Sendable {
         let archive = try ZipArchive(url: jar,packs: packs)
         let version = try MinecraftClient.resourceVersion(archive) ?? MinecraftClient.preferredVersion
         let creativeCatalog = try CreativeCatalog.load(archive,version: version)
-        let prefix = "assets/minecraft/textures/block/"
-        let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
+        let names = archive.entries.keys.compactMap { path in
+            BlockResource.identifier(path,category: "textures/block",suffix: ".png").map { (path,$0) }
+        }.sorted { $0.0 < $1.0 }
         var missing = [UInt8](repeating: 255, count: TexturePixels.byteCount)
         for z in 0..<TexturePixels.side { for x in 0..<TexturePixels.side {
             let i = (x+TexturePixels.side*z)*4
@@ -124,9 +125,9 @@ package struct MaterialLibrary: Sendable {
         guard names.count < textureLayerLimit else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
         var animations: [TextureAnimation] = []
         var resourceIssues: [String] = []
-        for (index,name) in names.enumerated() {
+        for (index,entry) in names.enumerated() {
             try progress(LoadingStep(title: "Block textures",completed: index,total: names.count))
-            let key = String(name.dropFirst(prefix.count).dropLast(4))
+            let (name,identifier) = entry,key = BlockResource.layerKey(identifier)
             do {
                 guard let png = try archive.read(name) else { throw WorldError.invalid("Block texture is missing") }
                 let decoded = try BlockTextureLoader.load(png,metadata: archive.read(name+".mcmeta"),name: key,base: textures.count)
@@ -156,7 +157,7 @@ package struct MaterialLibrary: Sendable {
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
         let translucent = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).contains { (1..<255).contains(textures[i].rgba[$0]) } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque,translucent: translucent) { try archive.read($0) }
-        let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") },progress: progress)
+        let models = try loader.load(states: archive.entries.keys.filter { BlockResource.identifier($0,category: "blockstates",suffix: ".json") != nil },progress: progress)
         let objects = try ObjectModels.load(archive,additionalTextures: portalTextures,progress: progress)
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)

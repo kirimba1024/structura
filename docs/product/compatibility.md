@@ -20,6 +20,11 @@
 наличие блока в данных не гарантирует точную модель в выбранном клиенте.
 [MinecraftClient](../../Modules/Engine/Assets/Sources/MinecraftClient.swift).
 
+Стандартные JSON blockstates/модели и блоковые PNG из ресурсных паков сохраняют
+свой namespace, вложенные пути, наследование и анимационные metadata.
+Совпадение чужого имени с vanilla не подменяет текстуру; все namespace делят
+общий предел массива текстур. [Проверенный маршрут](../decisions/0319-namespaced-block-resources.md).
+
 Конверсия в Java 1.21.1/3955 общая для GUI и batch. Старое object/creature NBT
 автоматически не обновляется; strict отклоняет неподтверждённый перевод.
 Sponge 1 без DataVersion требует явной исходной версии при convert.

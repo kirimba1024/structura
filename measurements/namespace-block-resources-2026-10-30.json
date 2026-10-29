@@ -1,0 +1,23 @@
+{
+  "samples" : [
+    {
+      "milliseconds" : [
+        893.60579167259857,
+        878.31800000276417,
+        883.07541667018086
+      ],
+      "packs" : 0,
+      "texture_layers" : 1538
+    },
+    {
+      "milliseconds" : [
+        879.44237500778399,
+        876.14995831972919,
+        868.97087498800829
+      ],
+      "packs" : 1,
+      "texture_layers" : 1541
+    }
+  ],
+  "scope" : "Local 1.21.1 resource load; three descriptive samples per case; no document I\/O, window or GPU"
+}
