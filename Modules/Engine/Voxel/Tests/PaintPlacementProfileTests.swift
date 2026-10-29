@@ -77,6 +77,36 @@ final class PaintPlacementProfileTests: XCTestCase {
         }
     }
 
+    func testWallDripstoneUsesTheOppositeVerticalLookAndKeepsExplicitDirection() throws {
+        let cases: [(SIMD3<Double>,String)] = [(SIMD3(1,0.01,0),"down"),(SIMD3(1,-0.01,0),"up"),
+            (SIMD3(0,2,-1),"down"),(SIMD3(0,-2,-1),"up"),(SIMD3(-1,0,0),"up"),(SIMD3(0,-0.0,1),"up")]
+        for normal in [BlockDirection.north,.south,.east,.west] {
+            for (look,expected) in cases {
+                let surface = SurfacePlacement.Surface(normal: normal,look: look)
+                let state = try SurfacePlacement.state("pointed_dripstone",on: surface)
+                XCTAssertEqual(state.properties["vertical_direction"],expected)
+                XCTAssertEqual(state.properties["thickness"],"tip")
+                XCTAssertEqual(state.properties["waterlogged"],"false")
+                for direction in ["up","down"] {
+                    let explicit = "pointed_dripstone[vertical_direction=\(direction),thickness=frustum,waterlogged=true]"
+                    XCTAssertEqual(try SurfacePlacement.state(explicit,on: surface),try BlockCatalog.resolve(explicit))
+                }
+            }
+        }
+    }
+
+    func testSurfaceIdentityDistinguishesShallowVerticalLookWithoutDependingOnItsMagnitude() {
+        let upward = SurfacePlacement.Surface(normal: .east,look: SIMD3(-1,0.01,0))
+        let downward = SurfacePlacement.Surface(normal: .east,look: SIMD3(-1,-0.01,0))
+        XCTAssertEqual(upward.heading,downward.heading)
+        XCTAssertEqual(upward.direction,downward.direction)
+        XCTAssertEqual(upward.rotation,downward.rotation)
+        XCTAssertNotEqual(upward,downward)
+        XCTAssertEqual(upward,.init(normal: .east,look: SIMD3(-2,0.02,0)))
+        XCTAssertEqual(downward,.init(normal: .east,look: SIMD3(-1,-0.2,0)))
+        XCTAssertEqual(downward,.init(normal: .east,look: SIMD3(-1,0,0)))
+    }
+
     func testCrafterUsesAllTwelveFrontAndTopOrientationsIncludingVerticalTwist() throws {
         let cases: [(SIMD3<Double>, String)] = [
             (SIMD3(0, 0, -1), "south_up"), (SIMD3(1, 0, 0), "west_up"),

@@ -1,0 +1,281 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-06",
+  "verdict": "accepted",
+  "source": {
+    "phase": "fixed direction and surface identity",
+    "source": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source",
+    "parent": "fe8689d9da3c3977cde0daaaf9acabf34fc89c41",
+    "sha256": "61cccb0f5471f4dbb6667324e4f0e9278b18653c03dc6e7c43b5d4c8eb5398dd",
+    "overlay": {
+      "Modules/Engine/Voxel/Tests/PaintPlacementProfileTests.swift": "4f9e5859b4c1b40b77a5574ad7c1174c6f286cd68314b264f4edcc79f45bae25",
+      "Modules/Shell/Tests/PaintPlacementWorkflowTests.swift": "09af223493b5cf2e15a555227803ef280996631873ad6853a52d14a75f63080e",
+      "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "c90ddaf48e93e2a141cd7d1be7bab2b918178db9b049cc6b0773f2c0a615ec14"
+    },
+    "previous_accepted_snapshot": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/accepted-git-snapshot.json",
+    "red_run": "20261029T144920.997286Z-ea1d9f",
+    "refinement": {
+      "run": "20261029T145333.777802Z-513868",
+      "reason": "Existing floor-surface jitter coalescing must stay equal; include vertical look sign only on horizontal hit normals."
+    }
+  },
+  "run": "build/dev/runs/20261029T145616.268965Z-05ce83",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 168,
+      "skipped": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/debug-package-tests.log",
+          "pid": 48656,
+          "seconds": 15.922,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 110,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/EditingToolStateTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/PaintPlacementWorkflowTests",
+            "-only-testing:StructuraTests/PointerLifetimeTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/debug-tests.log",
+          "pid": 49090,
+          "seconds": 22.849,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 58,
+            "passedTests": 58,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 168,
+      "skipped": 0,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "VoxelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/release-package-tests.log",
+          "pid": 49130,
+          "seconds": 150.006,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 110,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/EditingToolStateTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/PaintPlacementWorkflowTests",
+            "-only-testing:StructuraTests/PointerLifetimeTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/release-tests.log",
+          "pid": 49614,
+          "seconds": 332.413,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 58,
+            "passedTests": 58,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "native": {
+    "command": [
+      "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/javap",
+      "-p",
+      "-c",
+      "-classpath",
+      "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+      "cyd"
+    ],
+    "pid": 40842,
+    "exit_code": 0,
+    "log": "<PROJECT>/build/dev/reviews/dripstone-wall-look-rev29-06-20261029/native-context.txt",
+    "existing_placement_bytecode": "build/investigations/2026-10-28-paint-placement-profile/dlq.txt:497..541",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "direction": {
+      "command": [
+        "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/javap",
+        "-p",
+        "-c",
+        "-classpath",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "ji"
+      ],
+      "pid": 40933,
+      "exit_code": 0,
+      "log": "build/dev/reviews/dripstone-wall-look-rev29-06-20261029/native-direction.txt"
+    },
+    "client_sha256_rechecked": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+  },
+  "behavior": "On a wall, looking upward selects down; downward or horizontal selects up. Explicit properties and floor/ceiling placement stay unchanged. Only wall surface identity includes nearest vertical look.",
+  "coverage": [
+    "four wall normals; steep/shallow up/down and signed-zero horizontal tie; explicit direction/thickness/water unchanged",
+    "near-horizon surface identity changes while same-sign magnitude and existing floor jitter coalescing stay equal",
+    "three hover changes at the same point/revision; Preview/Apply/one Undo/Redo and unchanged source bytes"
+  ],
+  "red_run": "20261029T144920.997286Z-ea1d9f",
+  "red_failed_methods": 2,
+  "refinements": [
+    {
+      "run": "20261029T145230.088298Z-a95eb4",
+      "kind": "orchestration",
+      "reason": "Editing has no separate test target; no tests executed. Replaced by explicit existing classes."
+    },
+    {
+      "run": "20261029T145333.777802Z-513868",
+      "kind": "real regression caught by broad tests",
+      "reason": "Original global identity change broke existing floor jitter equality. Restricted it to horizontal normals."
+    }
+  ],
+  "quick": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/architecture.log",
+      "pid": 49764,
+      "seconds": 5.027,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/module-map.log",
+      "pid": 49771,
+      "seconds": 0.113,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T145616.268965Z-05ce83/tool-tests.log",
+      "pid": 49774,
+      "seconds": 10.461,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "limitations": [
+    "Support selection, thickness and neighbour updates remain INTEGRITY28-09. No game/window was launched."
+  ],
+  "raw": "dripstone-wall-direction-2026-10-29.raw.zip"
+}

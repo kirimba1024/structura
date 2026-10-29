@@ -195,3 +195,12 @@ inconclusive; общий perf-вердикт сохранён. Точный ис
 Debug/Release по 476 passed, по 2 skipped, quick прошёл.
 [Доказательства](../../measurements/bulk-fill-default-data-2026-10-29.json).
 Следующий результат — REV29-06, направление dripstone на стене.
+
+## Исполнение REV29-06 — 29.10, Codex
+
+[0300](../decisions/0300-wall-dripstone-look-direction.md): боковой dripstone
+учитывает вертикальный взгляд, Surface identity обновляет wall hover через горизонт.
+Floor/ceiling, explicit properties и floor jitter coalescing сохранены. Две регрессии
+воспроизведены до исправления. Debug/Release по 168 passed, по 0 skipped,
+quick прошёл. [Доказательства](../../measurements/dripstone-wall-direction-2026-10-29.json).
+Все шесть REV29 обработаны; пределы perf05 и серверного окружения сохранены явно.

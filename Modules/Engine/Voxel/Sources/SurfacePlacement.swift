@@ -59,12 +59,15 @@ package enum SurfacePlacement {
         package var direction: BlockDirection {
             abs(look.y) > max(abs(look.x),abs(look.z)) ? look.y > 0 ? .up : .down : heading
         }
+        package var vertical: BlockDirection { look.y > 0 ? .up : .down }
         package var rotation: Int {
             guard look.x.isFinite,look.z.isFinite else { return 0 }
             return Int(floor((atan2(-look.x,look.z)*180/Double.pi+180)/22.5+0.5)) & 15
         }
         package static func == (lhs: Self,rhs: Self) -> Bool {
-            lhs.normal == rhs.normal && lhs.upper == rhs.upper && lhs.heading == rhs.heading && lhs.direction == rhs.direction && lhs.rotation == rhs.rotation
+            lhs.normal == rhs.normal && lhs.upper == rhs.upper && lhs.heading == rhs.heading &&
+                lhs.direction == rhs.direction && lhs.rotation == rhs.rotation &&
+                (lhs.normal == .up || lhs.normal == .down || lhs.vertical == rhs.vertical)
         }
     }
 
@@ -137,7 +140,9 @@ package enum SurfacePlacement {
         if ["minecraft:rail","minecraft:powered_rail","minecraft:detector_rail"].contains(type) {
             set("shape",surface.heading == .east || surface.heading == .west ? "east_west" : "north_south")
         }
-        if type == "minecraft:pointed_dripstone",!horizontal { set("vertical_direction",normal.rawValue) }
+        if type == "minecraft:pointed_dripstone" {
+            set("vertical_direction",horizontal ? surface.vertical.opposite.rawValue : normal.rawValue)
+        }
         if type == "minecraft:crafter" {
             let front = surface.direction.opposite
             let top = front == .down ? surface.heading.opposite : front == .up ? surface.heading : .up
