@@ -292,6 +292,7 @@
 | 0285 | [Сохранённый блок в руках эндермена](0285-native-saved-enderman-carry.md) | — |
 | 0286 | [Понятный визуальный старт Jigsaw](0286-jigsaw-visual-start-and-names.md) | — |
 | 0287 | [Цветные ручки повторения паттерна](0287-axis-pattern-expansion.md) | — |
+| 0288 | [Центрированные компактные группы действий](0288-centered-compact-action-groups.md) | — |
 | 0289 | [Возврат в Isolate и локальная камера](0289-isolate-room-resume-and-camera.md) | — |
 | 0290 | [Рисование скопированной структурой](0290-continuous-structure-stamping.md) | — |
 | 0291 | [жидкость под нависающим блоком](0291-height-aware-fluid-ceilings.md) | — |
