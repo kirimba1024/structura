@@ -50,26 +50,7 @@ struct PointerTools: View {
     }
 
     var terrainSettings: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
-                PixelPicker(title: "Terrain footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square])
-                    .frame(width: 112)
-                if editing.brushModel.brushOperation == .level {
-                    PixelIntegerField("Target height",value: $editing[dynamicMember: \.brushModel.terrainTargetY],range: editing.height.minimum...editing.height.maximum-1,detail: "Height to reach with the Level brush.").frame(width: 64)
-                    PixelPicker(title: "Level mode",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases).frame(maxWidth: .infinity)
-                } else {
-                    PixelIntegerField(editing.brushModel.brushOperation == .smooth ? "Maximum height change" : "Height change",value: $editing[dynamicMember: \.brushModel.terrainAmount],range: 1...16,detail: "Maximum change in blocks for one stroke. Smooth approaches the middle height of the surrounding 3 × 3 columns.").frame(width: 64)
-                    Spacer(minLength: 0)
-                }
-            }
-            HStack(spacing: 4) {
-                PixelIconToggle("sparkles",title: "Automatic subsoil",detail: "Choose fill material from the terrain. Turn off to specify a block.",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
-                PixelIconToggle("move.3d",title: "Move with terrain",detail: "Move supported blocks and creatures together. Connected objects move whole; blocked moves are skipped. When off, occupied columns are skipped.",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain])
-                if !editing.brushModel.terrainFill.isEmpty {
-                    ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill],materials: editing.exportMaterials,kind: "block")
-                }
-            }
-        }
+        TerrainBrushPanel(editing: editing)
     }
 
     private var settingsTool: PointerTool { session?.selectedPointerTool ?? editing.brushModel.pointerTool }
@@ -96,22 +77,34 @@ struct PointerTools: View {
                         else { editing.choosePointerTool(tool) }
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
                 }
-                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: editing.usesTerrainBrush) {
+                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) {
                     if let session { session.choosePointerTool(.paint,terrain: true) }
                     else { editing.choosePointerTool(.paint,terrain: true) }
-                }.accessibilityLabel("Terrain").accessibilityAddTraits(editing.usesTerrainBrush ? .isSelected : [])
+                }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
                 if let session {
+                    IconActionButton("paintbrush.pointed",title: "Fill",detail: "Fill or replace blocks in a selected area. Preview the change before applying it.",selected: session.editorMode == .fill) { session.openFill() }
+                        .accessibilityLabel("Fill").accessibilityAddTraits(session.editorMode == .fill ? .isSelected : [])
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
-                    IconActionButton("cube.transparent",title: "Isolate selection",detail: "Inspect this selection on its own. Select, Paint, Erase, Terrain or Search returns to the source document.",selected: session.editorMode == .isolate,disabledReason: session.isolateSelectionUnavailable) { session.isolateSelection() }
-                        .accessibilityLabel("Isolate selection").accessibilityAddTraits(session.editorMode == .isolate ? .isSelected : [])
+                    IconActionButton("cube.transparent",title: "Isolate",detail: "Edit an independent local structure. Other main modes return to the source document.",selected: session.editorMode == .isolate,disabledReason: session.isolateSelectionUnavailable) { session.isolateSelection() }
+                        .accessibilityLabel("Isolate").accessibilityAddTraits(session.editorMode == .isolate ? .isSelected : [])
+                    IconActionButton("puzzlepiece.extension",title: "Jigsaw",detail: "Build a structure pack from parts, connectors and pools.",selected: session.editorMode == .jigsaw) { session.showJigsaw() }
+                        .accessibilityLabel("Jigsaw").accessibilityAddTraits(session.editorMode == .jigsaw ? .isSelected : [])
+                    IconActionButton("book",title: "Wiki",detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",selected: session.editorMode == .wiki) { session.openWiki() }
+                        .accessibilityLabel("Wiki").accessibilityAddTraits(session.editorMode == .wiki ? .isSelected : [])
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity,alignment: .leading)
     }
 
     private func selected(_ tool: PointerTool) -> Bool {
-        if session?.editorMode == .isolate { return false }
-        return (session.map { $0.selectedPointerTool == tool } ?? (editing.brushModel.pointerTool == tool && !editing.isStamping)) && (tool != .paint || !editing.usesTerrainBrush)
+        if let session {
+            switch tool {
+            case .select: return session.editorMode == .select
+            case .paint: return session.editorMode == .paint
+            case .erase: return session.editorMode == .erase
+            }
+        }
+        return editing.brushModel.pointerTool == tool && !editing.isStamping && (tool != .paint || !editing.usesTerrainBrush)
     }
 
 }

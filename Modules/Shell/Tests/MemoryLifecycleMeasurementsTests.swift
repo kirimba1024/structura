@@ -31,15 +31,18 @@ import Synchronization
             editing.select(BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 14,y: 14,z: 14)))
             let history = editing.statusModel.history,camera = AsyncTestCheckpoint(session.cameraPresentation)
             var rows: [[String:Any]] = []
-            for _ in 0..<3 { _ = try await isolationCycle(session,editing: editing,texture: texture) }
+            for _ in 0..<3 { _ = try await isolationCycle(session,editing: editing,texture: texture,temporaryDirectory: world) }
             let (result,observation) = await ProcessMemory.observing { @MainActor in
                 for index in 0..<20 {
-                    let returned = try await self.isolationCycle(session,editing: editing,texture: texture)
+                    let returned = try await self.isolationCycle(session,editing: editing,texture: texture,temporaryDirectory: world)
                     guard session.editing === editing,editing.document === document,editing.statusModel.history == history,
                           session.cameraPresentation == camera.value,editing.isolation == nil else { throw WorldError.invalid("Isolation changed its source, history or return camera") }
                     var row = try await self.snapshot(session,index: index,returnMilliseconds: returned.milliseconds)
                     row["isolated_geometry_bytes"] = returned.isolatedBytes
                     row["device_allocated_at_isolation"] = returned.deviceBytes as Any? ?? NSNull()
+                    row["capture_ready_ms"] = returned.captureMilliseconds
+                    row["temporary_structure_save_ms"] = returned.saveMilliseconds
+                    row["previous_copy_released"] = returned.releasedPrevious
                     rows.append(row)
                 }
                 try await Task.sleep(for: .milliseconds(250))
@@ -87,20 +90,49 @@ import Synchronization
         } catch { await session.shutdown(drainRendering: false); throw error }
     }
 
-    private func isolationCycle(_ session: DocumentSession,editing: EditingSession,texture: any MTLTexture) async throws -> (milliseconds: Double,isolatedBytes: Int,deviceBytes: Int?) {
-        session.isolateSelection(); await editing.isolationWork.wait()
-        guard editing.isolatedTerrain != nil else { throw WorldError.invalid("Isolated geometry did not become ready") }
-        let isolatedBytes = try XCTUnwrap(editing.isolatedTerrain?.byteCount)
-        let deviceBytes = session.device.map { Int($0.currentAllocatedSize) }
+    private func isolationCycle(_ session: DocumentSession,editing: EditingSession,texture: any MTLTexture,temporaryDirectory: URL) async throws ->
+        (milliseconds: Double,isolatedBytes: Int,deviceBytes: Int?,captureMilliseconds: Double,saveMilliseconds: Double,releasedPrevious: Bool) {
+        weak var previous = session.workshop.editor
+        weak var previousEditing = previous?.editing
+        weak var previousRenderer = previous?.renderer
+        let captureStarted = ProcessInfo.processInfo.systemUptime
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        guard child.isIsolatedWorkspace,copy.document !== editing.document,child.renderer !== session.renderer,
+              copy.isolatedTerrain != nil,copy.isNewStructure else { throw WorldError.invalid("Isolation did not prepare an independent editor and renderer") }
+        let captureMilliseconds = (ProcessInfo.processInfo.systemUptime-captureStarted)*1000
+        let releasedDeadline = ProcessInfo.processInfo.systemUptime+5
+        while (previous != nil || previousEditing != nil || previousRenderer != nil),ProcessInfo.processInfo.systemUptime < releasedDeadline {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        guard previous == nil,previousEditing == nil,previousRenderer == nil else { throw WorldError.invalid("Previous isolated editor or renderer remained after replacement") }
+        let isolatedBytes = try XCTUnwrap(copy.isolatedTerrain?.byteCount),childTexture = try self.texture(child)
+        let deviceBytes = child.device.map { Int($0.currentAllocatedSize) }
         try await settle(session,texture: texture)
-        session.openMap(.north); await session.maps.waitUntilIdle()
-        guard session.maps.shown,session.maps.frame != nil else { throw WorldError.invalid("Map did not become ready") }
-        session.escapeWorkspace()
+        let coordinator = try XCTUnwrap(session.coordinator),paused = await coordinator.statistics()
+        try await settle(child,texture: childTexture)
+        let saveStarted = ProcessInfo.processInfo.systemUptime
+        let destination = temporaryDirectory.appendingPathComponent("memory-isolation-"+UUID().uuidString+".nbt")
+        try await copy.saveAccepted(refreshView: false,destination: destination)
+        let saveMilliseconds = (ProcessInfo.processInfo.systemUptime-saveStarted)*1000
+        guard !copy.hasUnsavedChanges,!copy.isNewStructure,
+              try StructureFormat.read(destination).state(.init(x: 1,y: 1,z: 1))?.name == "minecraft:glass" else {
+            throw WorldError.invalid("The isolated copy was not saved to its temporary destination")
+        }
+        let stillPaused = await coordinator.statistics()
+        guard stillPaused.active == 0,stillPaused.products.meshBuilds == paused.products.meshBuilds,stillPaused.readCount == paused.readCount else {
+            throw WorldError.invalid("The hidden source continued terrain work during independent isolation")
+        }
         let started = ProcessInfo.processInfo.systemUptime
-        session.showWorld()
+        child.showWorld()
+        guard session.workshop.activeEditor == nil,session.workshop.editor === child,copy.isolation != nil,
+              session.editing === editing,editing.isolatedTerrain == nil else { throw WorldError.invalid("Return lost the isolated copy or changed its source") }
+        session.openMap(.north); await session.maps.waitUntilIdle()
+        guard session.maps.shown,session.maps.frame != nil else { throw WorldError.invalid("The source map did not become ready after isolation") }
+        session.escapeWorkspace()
         try await settle(session,texture: texture)
-        guard editing.isolatedTerrain == nil else { throw WorldError.invalid("Isolation geometry remained after return") }
-        return ((ProcessInfo.processInfo.systemUptime-started)*1000,isolatedBytes,deviceBytes)
+        guard !session.maps.shown,editing.isolatedTerrain == nil else { throw WorldError.invalid("Return did not restore the source scene") }
+        return ((ProcessInfo.processInfo.systemUptime-started)*1000,isolatedBytes,deviceBytes,captureMilliseconds,saveMilliseconds,true)
     }
 
     private func alternateCycle(_ session: DocumentSession,first: URL,second: URL,materials: MaterialLibrary,texture: any MTLTexture) async throws {
@@ -129,7 +161,8 @@ import Synchronization
             let status = await coordinator.statistics()
             if status.active == 0 {
                 guard status.failed == 0,status.errors.isEmpty else { throw WorldError.invalid("Terrain drain failed: "+status.errors.joined(separator: "; ")) }
-                if editing.isolation != nil || status.loaded+status.missing == status.requested { break }
+                let hidden = session.workshop.activeEditor.map { $0 !== session } ?? false
+                if hidden || editing.isolation != nil || status.loaded+status.missing == status.requested { break }
             }
             guard ProcessInfo.processInfo.systemUptime < deadline else { throw WorldError.invalid("Terrain drain timed out: \(status.loaded) loaded, \(status.missing) missing, \(status.requested) requested, \(status.active) active") }
             try await Task.sleep(for: .milliseconds(5))
@@ -182,8 +215,12 @@ import Synchronization
             "process_id":ProcessInfo.processInfo.processIdentifier,"os":ProcessInfo.processInfo.operatingSystemVersionString,
             "thermal_state_after":ProcessInfo.processInfo.thermalState.rawValue,"viewport":[128,128],"configuration":"Release"]
         report["working_set"] = name == "isolation-map-return"
-            ? "One 16x16x16 stone section, one accepted glass edit, 14x14x14 isolation; Undo/Redo and source bytes checked"
+            ? "One 16x16x16 section, one source glass edit and 14x14x14 independent capture; each copy explicitly saved to a temporary file before replacement; previous editor and renderer release checked, one saved copy retained; source Undo/Redo and bytes checked"
             : "Two 43x22x28 structures with chest and two entities; 40 successful opens and 20 immediate cancellations after warmup; prior editor/renderer release checked"
+        if name == "isolation-map-return" {
+            report["ready_scope"] = "Return from the independent copy, prepare the source north map, then restore and drain the source scene"
+            report["save_scope"] = "Explicit temporary structure Save is measured separately from capture and return; included in process-memory observation"
+        }
         switch result { case .success: report["status"] = "complete"; case .failure(let error): report["status"] = "failed"; report["reason"] = error.localizedDescription }
         try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent(name+".json"),options: .atomic)
     }

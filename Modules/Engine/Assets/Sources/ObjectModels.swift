@@ -51,7 +51,7 @@ package struct ObjectModels: Sendable {
     package var itemTextures: [String:[String]] = [:]
     package var villagerHats: [String:VillagerHat] = [:]
 
-    package static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
+    package static func load(_ archive: ZipArchive,additionalTextures: [TexturePixels] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
         guard let path = AssetsResources.bundle.url(forResource: "ObjectModels",withExtension: "json") else {
             throw WorldError.invalid("Object model catalog is missing")
@@ -59,7 +59,7 @@ package struct ObjectModels: Sendable {
         let data = try Data(contentsOf: path), catalog = try JSONDecoder().decode(Catalog.self,from: data)
         let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
         let exactModels = version == catalog.version
-        var atlas = try ObjectAtlas.load(archive,progress: progress)
+        var atlas = try ObjectAtlas.load(archive,additionalTextures: additionalTextures,progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         let loadedIcons = try ObjectIcons.load(archive,progress: progress)
@@ -82,6 +82,7 @@ package struct ObjectModels: Sendable {
             hash.update(data: Data(icon.pixels))
         }
         var blocks = exactModels ? catalog.blocks : [:]
+        blocks.removeValue(forKey: "piston_head")
         if let single = blocks["ender_chest"]?["type=single"] { blocks["ender_chest"] = ["":single] }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
         for (name,variants) in blocks {

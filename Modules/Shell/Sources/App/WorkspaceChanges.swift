@@ -44,11 +44,11 @@ import SwiftUI
         switch self {
         case .document(let owner,let editing):
             guard owner.editing === editing else { return nil }
-            if owner.isWorkshop { if root.workshop.editor === owner { root.workshop.resume() } }
+            if owner.isWorkshop { root.workshop.resume(owner) }
             else { root.workshop.activeEditor?.showWorld(); owner.showScene() }
             if editing.objectModel.drafts.isDirty { owner.reviewNBTDrafts() }
         case .player(let owner,let player):
-            if owner.isWorkshop { if root.workshop.editor === owner { root.workshop.resume() } }
+            if owner.isWorkshop { root.workshop.resume(owner) }
             else { root.workshop.activeEditor?.showWorld() }
             return owner.reviewPlayerDraft(player.id,expectedSheet: nil)
         case .template(let draft):

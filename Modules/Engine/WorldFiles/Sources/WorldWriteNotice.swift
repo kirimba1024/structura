@@ -3,17 +3,14 @@ import Foundation
 
 package struct WorldWriteNotice: Sendable {
     package static let interval: TimeInterval = 300
-    package static let status = "Recent world writes · Stop the server and synchronize this copy before saving · See Issues"
     package let files: [URL]
     package let issues: [FileReadIssue]
     package let saveNotice: String?
 
     package var message: String? {
         guard !files.isEmpty else { return nil }
-        return "World files were recently modified (within 5 minutes) or have a future timestamp. A server may still be writing. "
-            + "Stop the server and synchronize this copy before saving. A local session.lock cannot detect a remote server. "
-            + "This check covers level.dat and regions within \(TerrainRange.blocks) blocks of the opening position.\n"
-            + files.map(\.path).joined(separator: "\n")
+        return "World files changed in the last \(Int(Self.interval/60)) minutes or have future dates. "
+            + "If this copy is open in Minecraft or a server, close it before saving."
     }
 
     package static func read(_ directory: WorldDirectory,position: SIMD3<Double>,now: Date = Date()) -> Self {

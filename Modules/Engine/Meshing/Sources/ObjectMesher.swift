@@ -128,6 +128,9 @@ package struct ObjectMesher {
                     let points = vertices.map { point(SIMD3($0[0],$0[1],$0[2])) }
                     return ObjectQuad(points: points,uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken").motion(motionIndex(motion))
                 }
+                if kind == "ender_dragon",let hierarchy,let geometry = DragonModel.geometry(hierarchy,phase: entity.data["DragonPhase"]?.integer) {
+                    return geometry.map { quad($0,motion: nil) }
+                }
                 if needsPose,let hierarchy {
                     return ArticulatedModel.geometry(hierarchy,data: entity.data,only: only,hiddenParts: hidesHead ? ["head","hat"] : [],animate: animate).map { quad($0.vertices,motion: $0.motion) }
                 }

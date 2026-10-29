@@ -21,12 +21,12 @@ def run(command, directory, log, records):
         code = process.wait()
     records.append({"command": command, "pid": process.pid, "exit_code": code, "log": str(log)})
     if code:
-        raise RuntimeError(f"Local fence profile extraction failed; see {log}")
+        raise RuntimeError(f"Local block connection profile extraction failed; see {log}")
     return log.read_text()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Extract fence connection masks from installed Java clients without downloads or a game launch")
+    parser = argparse.ArgumentParser(description="Extract horizontal block connection masks from installed Java clients without downloads or a game launch")
     parser.add_argument("--minecraft", type=Path, default=Path.home() / "Library/Application Support/minecraft")
     parser.add_argument("--java-bin", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -37,9 +37,9 @@ def main():
     report = {"records": [], "inputs": {}, "profiles": {}, "game_or_server_started": False, "world_read": False}
     profiles = {}
     try:
-        with tempfile.TemporaryDirectory(prefix="structura-fence-profile-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="structura-horizontal-profile-") as temporary:
             directory = Path(temporary)
-            source = Path(__file__).with_name("ExtractFenceConnections.java").resolve()
+            source = Path(__file__).with_name("ExtractHorizontalConnections.java").resolve()
             run([str(args.java_bin.resolve() / "javac"), "-d", str(directory), str(source)], directory,
                 evidence / "compile.log", report["records"])
             for version, (data_version, classes) in CONFIGS.items():
@@ -60,15 +60,15 @@ def main():
                              for item in metadata["libraries"] if "artifact" in item.get("downloads", {})]
                 classpath = os.pathsep.join(map(str, [directory, jar.resolve(), *[p.resolve() for p in libraries if p.is_file()]]))
                 text = run([str(args.java_bin.resolve() / "java"), "-Djava.awt.headless=true", "-cp", classpath,
-                            "dev.structura.tools.ExtractFenceConnections", classes, ",".join(wooden)], directory,
+                            "dev.structura.tools.ExtractHorizontalConnections", classes, ",".join(wooden)], directory,
                            evidence / (version + ".log"), report["records"])
-                marker = next(line for line in text.splitlines() if line.startswith("FENCE_PROFILE="))
+                marker = next(line for line in text.splitlines() if line.startswith("HORIZONTAL_PROFILE="))
                 profile = json.loads(marker.split("=", 1)[1])
                 profile["wooden"] = wooden
-                if not profile["blocks"] or profile["states"] <= len(profile["blocks"]):
+                if not profile["blocks"] or not profile["panes"] or profile["states"] <= len(profile["blocks"]):
                     raise ValueError("The client did not enumerate its block states")
                 for rule in profile["blocks"].values():
-                    if any(not 0 <= value <= 65535 for value in [rule["mask"], *rule["variants"].values()]):
+                    if any(not 0 <= value <= 0xFFFFFF for value in [rule["mask"], *rule["variants"].values()]):
                         raise ValueError("A connection mask exceeds its verified layout")
                 profiles[str(data_version)] = profile
                 report["profiles"][version] = {"states": profile["states"], "blocks": len(profile["blocks"])}

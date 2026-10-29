@@ -54,22 +54,29 @@ import XCTest
         let namedFile = fixture.root.appendingPathComponent("source — Structura.nbt")
         try originalFile.write(to: namedFile)
         fixture.session.open(namedFile); await fixture.session.waitForOpening()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        let point = BlockPosition(x: 5,y: 1,z: 5)
+        let parent = fixture.session,individual = parent.individual
+        var session = parent,editing = try XCTUnwrap(parent.editing)
+        var point = BlockPosition(x: 5,y: 1,z: 5)
         editing.choose(point,extending: false)
         await editing.waitForSelection()
         if surface == .individual {
             session.openIndividual(); await individual.waitUntilIdle(); individual.editorShown = true
         } else {
-            if surface == .expanded { session.openModelStudy() }
+            if surface == .expanded {
+                session.openModelStudy(); await parent.workshop.waitUntilReady()
+                session = try XCTUnwrap(parent.workshop.activeEditor)
+                editing = try XCTUnwrap(session.editing)
+                point = .zero
+            }
             session.openDataEditor(tab: .inventory)
         }
         await editing.waitForAction()
         let context = try XCTUnwrap(session.activeDataContext)
-        if surface == .expanded { XCTAssertTrue(session.modelStudyShown) }
-        XCTAssertEqual(session.documentName,namedFile.lastPathComponent)
-        XCTAssertEqual(session.title,namedFile.lastPathComponent+" — Structura")
-        XCTAssertEqual(context.source(in: session),"Structure · "+namedFile.lastPathComponent)
+        if surface == .expanded { XCTAssertTrue(session.isIsolatedWorkspace); XCTAssertNotNil(editing.isolation) }
+        let name = surface == .expanded ? "Isolated selection.nbt" : namedFile.lastPathComponent
+        XCTAssertEqual(session.documentName,name)
+        XCTAssertEqual(session.title,name+" — Structura")
+        XCTAssertEqual(context.source(in: session),"Structure · "+name)
         let inspected = editing.objectModel.objectNBT
         XCTAssertFalse(inspected.isEmpty,"\(surface): wait for the inspected block NBT before copying")
         let stack = try NBTPath(components: [.key("count")]).replacing(in: stored,with: .int(1))
@@ -85,8 +92,8 @@ import XCTest
         await slot.waitUntilIdle(); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft,slot.message)
         let source = try XCTUnwrap(editing.objectModel.drafts.current(.block(point))).text
-        XCTAssertTrue(draft.source.contains(namedFile.lastPathComponent)); XCTAssertTrue(draft.source.hasSuffix("Items[0]"))
-        XCTAssertTrue(draft.source.contains("5, 1, 5"))
+        XCTAssertTrue(draft.source.contains(name)); XCTAssertTrue(draft.source.hasSuffix("Items[0]"))
+        XCTAssertTrue(draft.source.contains("\(point.x), \(point.y), \(point.z)"))
         XCTAssertEqual(try SNBT.decode(source)["Items"]?.items.first?["count"],.int(7))
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertNil(individual.context)
@@ -106,7 +113,7 @@ import XCTest
         XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text,source)
         XCTAssertEqual(try Data(contentsOf: fixture.file),originalFile)
         XCTAssertEqual(try Data(contentsOf: namedFile),originalFile)
-        await session.shutdown()
+        await parent.shutdown()
     }
 
     func testPlayerEnderItemCopyOpensIndividualWithoutSavingTheProfile() async throws {

@@ -21,36 +21,36 @@ struct WorkspaceOverlays: View {
             let compassSize: CGFloat = 112
             ZStack {
                 ViewportHost(session: session)
-                if session.lookMode { Crosshair().allowsHitTesting(false) }
+                if session.lookMode,!session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session,editing: editing)
                 JigsawConnectorOverlay(session: session,editing: editing)
                 HStack(alignment: .top,spacing: 0) {
-                    if session.toolWorkspace?.usesCompactPanel == true {
-                        leftPanel(height: geometry.size.height).frame(width: Appearance.panelWidth).background(Appearance.paper).clipped()
-                    } else {
-                        leftPanel(height: geometry.size.height)
-                            .frame(width: Appearance.panelWidth,height: geometry.size.height).clipped().background(Appearance.paper)
-                    }
+                    leftPanel(height: geometry.size.height)
+                        .frame(width: Appearance.panelWidth,height: geometry.size.height,alignment: .top).clipped().background(Appearance.paper)
                     Spacer(minLength: 0)
-                    WorkspaceMaps(session: session,height: geometry.size.height)
+                    if session.editsJigsawPart,session.application.jigsaw.shown {
+                        JigsawGraphPanel(session: session).frame(width: Appearance.panelWidth,height: geometry.size.height)
+                    } else { WorkspaceMaps(session: session,height: geometry.size.height) }
                 }.opacity(session.sidePanelsShown ? 1 : 0)
                     .hoverHintsEnabled(session.sidePanelsShown && !session.maps.shown)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
-                    CameraCoordinates(session: session).frame(width: min(240,max(compassSize,geometry.size.width-session.scenePanelWidth*2-16)))
+                    if !session.isLocalWorkspace {
+                        CameraCoordinates(session: session).frame(width: min(240,max(compassSize,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-16)))
+                    }
                 }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
-                    .padding(.trailing,session.scenePanelWidth+8).padding(.top,8)
+                    .padding(.trailing,session.sceneRightPanelWidth+8).padding(.top,8)
                 WorkspaceToolbar(session: session,editing: editing)
-                    .frame(width: max(1,geometry.size.width-session.scenePanelWidth*2-compassSize-24),alignment: .leading)
+                    .frame(width: max(1,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-compassSize-24),alignment: .leading)
                     .fixedSize(horizontal: false,vertical: true)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottom)
-                        .padding(.horizontal,session.scenePanelWidth+8).padding(.bottom,44).allowsHitTesting(false)
+                        .padding(.leading,session.scenePanelWidth+8).padding(.trailing,session.sceneRightPanelWidth+8).padding(.bottom,44).allowsHitTesting(false)
                 }
             }.clipped()
 
@@ -69,6 +69,7 @@ struct WorkspaceOverlays: View {
         VStack(spacing: 0) {
             WorkspaceDocumentContext(session: session,editing: editing)
             panelContents(height: max(1,height-WorkspaceDocumentContext.height))
+            if session.toolWorkspace?.usesCompactPanel == true { Spacer(minLength: 0) }
         }
     }
 
@@ -97,9 +98,11 @@ struct SceneModeControls: View {
     @Bindable var session: DocumentSession
     var body: some View {
         HStack(spacing: 4) {
-            IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
-            IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)
-            IconActionButton("sidebar.left",title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",detail: "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",selected: !session.sidePanelsShown) { session.toggleSidePanels() }.frame(width: 28)
+            if !session.isLocalWorkspace {
+                IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
+                IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)
+            }
+            IconActionButton("sidebar.left",title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",detail: session.isLocalWorkspace ? "Use the full room width, or restore the local inspector. The camera and pending input stay in place." : "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",selected: !session.sidePanelsShown) { session.toggleSidePanels() }.frame(width: 28)
         }
     }
 }

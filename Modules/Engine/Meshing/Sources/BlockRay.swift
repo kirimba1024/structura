@@ -53,6 +53,7 @@ package struct BlockRay: Sendable {
     package func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {
         let traced = try await trace(read: read,stopAtUnknown: true)
         var columns = traced.columns,visited = Set(columns.keys)
+        var ownerFailure: WorldError?
         let owners: [ColumnAddress]
         if let entityColumns { owners = entityColumns(self,traced.distance) }
         else {
@@ -62,10 +63,14 @@ package struct BlockRay: Sendable {
         }
         for address in owners where visited.insert(address).inserted {
             try Task.checkCancellation()
-            if let column = try await read(address) { columns[address] = column }
+            do {
+                if let column = try await read(address) { columns[address] = column }
+            } catch WorldError.notGenerated { ownerFailure = .notGenerated }
         }
         let candidates = columns.keys.sorted().flatMap { columns[$0]!.entities }+additionalEntities
-        if let intersection = try await entityIntersection(in: candidates,limit: traced.distance) { return .entity(intersection.entity) }
+        if let intersection = try await entityIntersection(in: candidates,limit: traced.distance),
+           (traced.failure == nil || intersection.distance < traced.distance) { return .entity(intersection.entity) }
+        if let failure = traced.failure ?? ownerFailure { throw failure }
         return traced.hit.map { .block($0) }
     }
 
@@ -90,8 +95,10 @@ package struct BlockRay: Sendable {
         let hit: Hit?
         let columns: [ColumnAddress: ChunkColumn]
         let distance: Double
-        init(_ hit: Hit?,_ columns: [ColumnAddress: ChunkColumn],_ distance: Double) {
+        let failure: WorldError?
+        init(_ hit: Hit?,_ columns: [ColumnAddress: ChunkColumn],_ distance: Double,failure: WorldError? = nil) {
             self.hit = hit; self.columns = columns; self.distance = distance
+            self.failure = failure
         }
     }
 
@@ -113,11 +120,16 @@ package struct BlockRay: Sendable {
             if !inside,enteredBounds { return Trace(fluid,columns,entered) }
             if inside { enteredBounds = true }
             if inside,columns[p.column] == nil {
-                guard let column = try await read(p.column) else {
-                    if stopAtUnknown || stopsAtUnavailable { return Trace(fluid,columns,entered) }
-                    throw WorldError.invalid("The selected ray reaches an unavailable column")
+                do {
+                    guard let column = try await read(p.column) else {
+                        if stopAtUnknown || stopsAtUnavailable { return Trace(fluid,columns,entered) }
+                        throw WorldError.invalid("The selected ray reaches an unavailable column")
+                    }
+                    columns[p.column] = column
+                } catch WorldError.notGenerated {
+                    guard stopAtUnknown else { throw WorldError.notGenerated }
+                    return Trace(fluid,columns,entered,failure: .notGenerated)
                 }
-                columns[p.column] = column
             }
             if inside,let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]

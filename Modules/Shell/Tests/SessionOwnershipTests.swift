@@ -19,6 +19,22 @@ import WorldModel
         XCTAssertNil(application)
     }
 
+    func testApplicationDoesNotRetainIndependentIsolationBesideItsSource() throws {
+        var root: DocumentSession? = DocumentSession(options: try LaunchOptions([]))
+        var source: DocumentSession? = DocumentSession(options: try LaunchOptions([]),application: root!.application)
+        var isolated: DocumentSession? = DocumentSession(options: try LaunchOptions([]),application: root!.application)
+        weak var sourceReference = source
+        weak var isolatedReference = isolated
+        weak var application = root?.application
+        root?.workshopDocument = source
+        root?.isolatedDocument = isolated
+        XCTAssertEqual(root?.workshop.documents.count,2)
+        source = nil; isolated = nil; root = nil
+        XCTAssertNil(sourceReference)
+        XCTAssertNil(isolatedReference)
+        XCTAssertNil(application)
+    }
+
     func testReplacingTheCurrentStructureReleasesThePreviousEditor() async throws {
         var owner: DocumentSession? = DocumentSession(options: try LaunchOptions(["--no-cache"]))
         var previous: DocumentSession? = DocumentSession(options: try LaunchOptions([]),application: owner!.application)

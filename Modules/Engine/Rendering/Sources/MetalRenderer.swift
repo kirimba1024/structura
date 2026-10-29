@@ -15,6 +15,7 @@ import Synchronization
 package struct IsolatedTerrain: @unchecked Sendable {
     fileprivate let geometry: [ColumnAddress: MetalRenderer.Geometry]
     package let byteCount: Int
+    package let hasAnimatedEntities: Bool
 }
 
 package struct DrawableFrame: @unchecked Sendable {
@@ -43,6 +44,9 @@ package struct DrawableFrame: @unchecked Sendable {
     package var biome: String?
     package var time: Double?
     package var effectTime: Double?
+    package var animatedEntities = false
+    package var entityTime: Double?
+    package var hurtProgress: Float?
     package var visibleArea: SIMD4<Int>?
     package var requestedAt: Double?
     package var callbackAt: Double?
@@ -133,6 +137,7 @@ package actor MetalRenderer: TerrainDestination {
         let translucent: (buffer: any MTLBuffer, count: Int)?
         let overlays: (buffer: any MTLBuffer, count: Int)?
         let objects: (buffer: any MTLBuffer, count: Int)?
+        let motions: (buffer: any MTLBuffer,count: Int)?
         let entityRanges: [EntityMeshRange]
         var previewObjectRanges: [Range<Int>]?
         let margin: Float
@@ -182,6 +187,8 @@ package actor MetalRenderer: TerrainDestination {
     private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
     private let objectTexture: any MTLTexture
+    private let portalSky: any MTLTexture
+    private let portalSurface: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
     private let atmosphere: AtmosphereRenderer
@@ -190,6 +197,7 @@ package actor MetalRenderer: TerrainDestination {
     private let animationBuffers: [any MTLBuffer]
     private let animations: [TextureAnimation]
     private let animationBase: [SIMD4<UInt32>]
+    private let portalLayers: [Int]
     private let animationStart: Double
     private let modelMargin: Float
     private let models: any MTLBuffer
@@ -309,9 +317,12 @@ package actor MetalRenderer: TerrainDestination {
         }
         animations = materials.animations; animationStart = openedAt
         animationBase = materials.textures.enumerated().map { index,texture in
-            SIMD4(UInt32(index),UInt32(index),0,["lava_still","lava_flow"].contains(texture.name) ? 1 : 0)
+            let kind: UInt32 = texture.name == PortalResources.textureName ? RenderPortalTexture :
+                texture.name == PortalResources.gatewayTextureName ? RenderGatewayTexture : ["lava_still","lava_flow"].contains(texture.name) ? 1 : 0
+            return SIMD4(UInt32(index),UInt32(index),0,kind)
         }
         let base = animationBase
+        portalLayers = base.indices.filter { base[$0].w == RenderPortalTexture || base[$0].w == RenderGatewayTexture }
         guard animations.allSatisfy({ base.indices.contains($0.base) }) else { throw WorldError.invalid("Invalid texture animation references") }
         func animationBuffer() throws -> any MTLBuffer {
             guard let buffer = device.makeBuffer(length: max(1,base.count)*MemoryLayout<SIMD4<UInt32>>.stride,options: .storageModeShared) else {
@@ -329,6 +340,7 @@ package actor MetalRenderer: TerrainDestination {
         let resources = try materialStore?.resources(device: device,materials: materials) ?? RenderMaterials(device: device,materials: materials)
         materialResources = resources
         texture = resources.texture; objectTexture = resources.objectTexture
+        portalSky = resources.portalSky; portalSurface = resources.portalSurface
         models = resources.models; modelMargin = resources.modelMargin
         metrics = FrameMetrics(openedAt: openedAt,mode: diagnostics)
     }
@@ -390,7 +402,7 @@ package actor MetalRenderer: TerrainDestination {
         try Task.checkCancellation()
         guard !stopped else { throw CancellationError() }
         guard size <= min(128 << 20,max(0,byteLimit-bytes)) else { throw WorldError.invalid("Isolate exceeds the available GPU memory; select a smaller volume") }
-        return IsolatedTerrain(geometry: ready,byteCount: size)
+        return IsolatedTerrain(geometry: ready,byteCount: size,hasAnimatedEntities: packets.contains { !$0.motions.isEmpty })
     }
 
     private func beginResourcePreparation() async {
@@ -429,11 +441,12 @@ package actor MetalRenderer: TerrainDestination {
 
     private nonisolated func upload(_ packet: TerrainPacket) throws -> Geometry {
         guard packet.effects.count <= EntityEffect.columnLimit,packet.effects.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid effect previews") }
+        guard packet.motions.count <= Int(RenderMotionLimit),packet.motions.allSatisfy(\.valid),packet.objects.allSatisfy({ Int($0.material.y >> RenderObjectMotionShift) <= packet.motions.count }) else { throw WorldError.invalid("Invalid isolated entity motion") }
         let margin = packet.objects.reduce(modelMargin) { margin,quad in
             quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
         }
         return try Geometry(opaque: geometryBuffer(packet.opaque),translucent: geometryBuffer(packet.translucent),overlays: geometryBuffer(packet.overlays),
-            objects: geometryBuffer(packet.objects),entityRanges: packet.entityRanges,previewObjectRanges: nil,
+            objects: geometryBuffer(packet.objects),motions: geometryBuffer(packet.motions),entityRanges: packet.entityRanges,previewObjectRanges: nil,
             margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.missingSavedLight,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: geometryBuffer(packet.weather),effects: packet.effects)
     }
 
@@ -488,12 +501,17 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func updateAnimation(_ buffer: any MTLBuffer,at time: Double,enabled: Bool) {
-        guard !animations.isEmpty else { return }
+        guard !animations.isEmpty || !portalLayers.isEmpty else { return }
         let frames = buffer.contents().bindMemory(to: SIMD4<UInt32>.self,capacity: animationBase.count)
         for animation in animations {
             var value = enabled ? animation.sample(at: time-animationStart) : animationBase[animation.base]
             value.w = animationBase[animation.base].w
             frames[animation.base] = value
+        }
+        for layer in portalLayers {
+            var value = animationBase[layer]
+            value.z = enabled && time.isFinite ? Float(max(0,time-animationStart).truncatingRemainder(dividingBy: 1200)/1200).bitPattern : 0
+            frames[layer] = value
         }
     }
 
@@ -531,6 +549,7 @@ package actor MetalRenderer: TerrainDestination {
         let phase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
         let animationFlags = frame.animatedEntities && modelMotions != nil ? RenderEntityAnimation : 0
         var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,0),flags: animationFlags,animationPhase: phase)
+        camera.viewport = SIMD4(Float(frame.texture.width),Float(frame.texture.height),0,0)
         let reaction = ModelReaction(progress: frame.hurtProgress)
         camera.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
         camera.modelPivot = SIMD4(frame.center,0)
@@ -542,6 +561,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBytes(&origin,length: MemoryLayout<SIMD4<Float>>.stride,index: 2)
         encoder.setVertexBuffer(modelMotions ?? models,offset: 0,index: 3)
         encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
+        encoder.setFragmentTexture(portalSky,index: 5); encoder.setFragmentTexture(portalSurface,index: 6)
         var drawCalls = 0,vertices = 0
         for (part,blend,overlay) in [(model?.opaque,false,false),(model?.overlays,false,true),(model?.translucent,true,false)] {
             guard let part else { continue }
@@ -705,6 +725,14 @@ package actor MetalRenderer: TerrainDestination {
         let sy = camera.orthographicSpan.map { 2/$0 } ?? 1/CameraSnapshot.tangent
         let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16)),gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))
         var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,0),clip: submission.clip,clip2: submission.clip2,fog: submission.fog,flags: submission.view.shaderFlags | (parallel ? RenderOrthographicProjection : 0),daylightLevel: submission.view.daylightLevel,gridOffset: SIMD2(gridX,gridZ))
+        if let isolation = submission.isolation {
+            let time = submission.entityTime ?? 0
+            frame.animationPhase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
+            if submission.animatedEntities { frame.flags |= RenderEntityAnimation }
+            let reaction = ModelReaction(progress: submission.hurtProgress)
+            frame.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
+            frame.modelPivot = SIMD4(SIMD3<Float>((isolation.lower.vector+isolation.upper.vector+1)/2-camera.position),0)
+        }
         frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)
         if let bounds = submission.isolation,submission.isolatedTerrain == nil {
             frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position)-0.001,0)
@@ -770,6 +798,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.popDebugGroup()
         stage(.sky)
         encoder.setFragmentTexture(texture,index: 0)
+        encoder.setFragmentTexture(portalSky,index: 5); encoder.setFragmentTexture(portalSurface,index: 6)
         encoder.setFragmentBuffer(animationBuffers[slot],offset: 0,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         let mask = preview?.mask
@@ -817,6 +846,7 @@ package actor MetalRenderer: TerrainDestination {
             for column in transparent ? Array(ordered.reversed()) : ordered {
                 let address = column.address,geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : transparent ? geometry.translucent : geometry.opaque else { continue }
+                encoder.setVertexBuffer(objects ? geometry.motions?.buffer ?? models : models,offset: 0,index: 3)
                 let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || submission.view.showsCreatures)
                 if currentCompact != columnCompact {
                     encoder.setRenderPipelineState(objects ? columnCompact ? compactObjectPipeline : objectPipeline : transparent ? columnCompact ? compactWater : waterPipeline : columnCompact ? compactOpaque : opaquePipeline)
@@ -849,12 +879,14 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         if let previewGeometry = preview {
             encoder.setRenderPipelineState(previewPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
+            var previewCamera = frame
+            previewCamera.modelReaction = .zero
+            previewCamera.flags &= ~RenderEntityAnimation
             if let rotation = submission.previewRotation {
                 let center = rotation.center-camera.position
-                var rotated = frame
-                rotated.previewRotation = SIMD4(Float(center.x),Float(center.z),Float(cos(rotation.radians)),Float(sin(rotation.radians)))
-                encoder.setVertexBytes(&rotated,length: MemoryLayout<CameraFrame>.stride,index: 1)
+                previewCamera.previewRotation = SIMD4(Float(center.x),Float(center.z),Float(cos(rotation.radians)),Float(sin(rotation.radians)))
             }
+            encoder.setVertexBytes(&previewCamera,length: MemoryLayout<CameraFrame>.stride,index: 1)
             var origin = SIMD4(SIMD3<Float>(previewGeometry.origin.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: MemoryLayout<SIMD4<Float>>.stride,index: 2)
             encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
@@ -865,7 +897,7 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count)
             }
             encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
-            if submission.previewRotation != nil { encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1) }
+            encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         }
 
         stage(.preview)

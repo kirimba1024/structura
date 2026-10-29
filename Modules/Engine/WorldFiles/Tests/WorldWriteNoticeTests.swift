@@ -30,7 +30,7 @@ final class WorldWriteNoticeTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: level),Data([1,2,3]))
     }
 
-    func testRecentAndFutureTimestampsWarnAtTheFiveMinuteBoundary() throws {
+    func testRecentAndFutureTimestampsInformWithoutBlockingSaveAtTheFiveMinuteBoundary() throws {
         let world = try fixture(); defer { try? FileManager.default.removeItem(at: world) }
         let level = world.appendingPathComponent("level.dat")
         for offset in [-WorldWriteNotice.interval,0,3600] {
@@ -38,8 +38,11 @@ final class WorldWriteNoticeTests: XCTestCase {
             let notice = WorldWriteNotice.read(try WorldDirectory(world),position: SIMD3(8,80,8),now: now)
             XCTAssertEqual(notice.files,[level])
             XCTAssertTrue(notice.issues.isEmpty)
-            XCTAssertTrue(try XCTUnwrap(notice.message).contains("before saving"))
-            XCTAssertTrue(try XCTUnwrap(notice.message).contains("remote server"))
+            XCTAssertNil(notice.saveNotice)
+            let message = try XCTUnwrap(notice.message)
+            XCTAssertTrue(message.contains("If this copy is open"))
+            XCTAssertTrue(message.contains("before saving"))
+            XCTAssertFalse(message.contains(level.path))
         }
     }
 

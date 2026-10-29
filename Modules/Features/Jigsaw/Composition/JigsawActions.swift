@@ -17,22 +17,15 @@ extension DocumentSession {
     }
 
     func showJigsaw() {
+        guard canChangeEditorMode else { return }
         let workspace = application.jigsaw
         if workspace.processorInputText != workspace.processorOriginalText {
             workspace.section = .processors
         } else if workspace.connectorInput != workspace.connectorOriginal {
             workspace.section = .parts
-            if let child = workshop.editor, child !== self, child.editsJigsawPart, child.jigsawPartID == workspace.connectorPart {
-                workshop.resume()
-                child.showJigsaw()
-                return
-            }
         }
-        if editorMode == .jigsaw { return }
-        choosePointerTool(.select)
-        showScene()
-        revealSidePanels()
-        application.jigsaw.shown = true
+        if workshop.isJigsawRoom { return }
+        workshop.showJigsaw(from: self)
     }
 
     func newJigsawProject(id: String, example: Bool = false) {
@@ -79,7 +72,8 @@ extension DocumentSession {
     }
 
     func captureJigsawSelection(id: String) {
-        guard let editing, !application.jigsaw.busy, !application.jigsawCommandBusy, application.jigsaw.project != nil else { return }
+        let source = workshop.isJigsawRoom ? workshop.jigsawReturnDocument : self
+        guard let editing = source?.editing, !application.jigsaw.busy, !application.jigsawCommandBusy, application.jigsaw.project != nil else { return }
         guard !application.jigsaw.hasPendingInput else {
             application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields first"))
             return
@@ -123,7 +117,7 @@ extension DocumentSession {
     func editJigsawPart(_ id: String, point: BlockPosition? = nil) {
         runJigsawCommand {
             try await self.editJigsawPartNow(id)
-            if let point, let child = self.workshop.editor, child.jigsawPartID == id {
+            if let point, let child = self.applicationRoot.jigsawDocument, child.jigsawPartID == id {
                 let origin = child.editing?.documentBounds?.lower ?? .zero
                 let position = BlockPosition(x: origin.x + point.x, y: origin.y + point.y, z: origin.z + point.z)
                 child.editing?.select(BlockSelection(position, position))
@@ -152,27 +146,27 @@ extension DocumentSession {
         }
     }
 
-    private func editJigsawPartNow(_ id: String) async throws {
+    func editJigsawPartNow(_ id: String) async throws {
         let workspace = application.jigsaw
         let project = workspace.identifier
         guard let part = workspace.project?.parts.first(where: { $0.id == id }), let editing else { return }
-        if let child = workshop.editor, child.editsJigsawPart, child.jigsawPartID == id {
-            workshop.resume()
-            child.showJigsaw()
+        if let child = applicationRoot.jigsawDocument, child.editsJigsawPart, child.jigsawPartID == id {
+            workshop.showJigsaw(from: self)
             return
         }
         guard !workspace.hasPendingInput else { throw WorldError.invalid("Apply or discard pending jigsaw fields before changing parts") }
         let file = try await editing.files.run { try JigsawProjectFiles.editingFile(part) }
         do {
             guard workspace.identifier == project, !closing else { throw CancellationError() }
-            try await workshop.openForEditing(file)
-            guard let child = workshop.editor, child.editing?.structure?.file == file, workspace.identifier == project else {
+            try await workshop.openJigsawPart(file)
+            guard let child = applicationRoot.jigsawDocument, child.editing?.structure?.file == file, workspace.identifier == project else {
                 try? await editing.files.run { try JigsawProjectFiles.removeEditingFile(file) }
                 return
             }
             child.jigsawPartID = id
             child.jigsawProjectID = project
             workspace.selectedPart = id
+            workspace.graphSelection = "part:" + id
             workspace.discardInput()
             workspace.shown = true
             child.revealSidePanels()
@@ -217,7 +211,7 @@ extension DocumentSession {
     func synchronizeJigsawPart(saveDocument: Bool = false) async throws {
         let workspace = application.jigsaw
         guard !workspace.hasPendingInput else { throw WorldError.invalid("Apply or discard pending jigsaw fields first") }
-        guard let child = workshop.editor, child.editsJigsawPart, let id = child.jigsawPartID, let editing = child.editing else { return }
+        guard let child = applicationRoot.jigsawDocument, child.editsJigsawPart, let id = child.jigsawPartID, let editing = child.editing else { return }
         let project = workspace.identifier
         guard editing.preview == nil, !editing.objectModel.drafts.isDirty else { throw WorldError.invalid("Apply or cancel this part's pending changes first") }
         await editing.settleAcceptedChanges()
@@ -319,10 +313,10 @@ extension DocumentSession {
             application.jigsaw.report(WorldError.invalid("Apply or discard pending jigsaw fields before changing projects"))
             return false
         }
-        guard application.jigsaw.isDirty || workshop.editor?.editsJigsawPart == true && workshop.editor?.editing?.hasUnsavedChanges == true else { return true }
+        guard application.jigsaw.isDirty || applicationRoot.jigsawDocument?.editing?.hasUnsavedChanges == true else { return true }
         let project = application.jigsaw.identifier
         let revision = application.jigsaw.revision
-        let child = workshop.editor
+        let child = applicationRoot.jigsawDocument
         await child?.editing?.settleCurrentAction()
         let partRevision = await child?.editing?.document.revision
         let alert = NSAlert()
@@ -332,7 +326,7 @@ extension DocumentSession {
         alert.addButton(withTitle: "Don't Save")
         alert.addButton(withTitle: "Cancel")
         let response = await dialogs.response(to: alert)
-        guard application.jigsaw.identifier == project, application.jigsaw.revision == revision, workshop.editor === child,
+        guard application.jigsaw.identifier == project, application.jigsaw.revision == revision, applicationRoot.jigsawDocument === child,
             await child?.editing?.document.revision == partRevision
         else {
             application.jigsaw.report(WorldError.invalid("The project or part changed during confirmation; review the changes and try again"))
@@ -353,15 +347,16 @@ extension DocumentSession {
     }
 
     private func finishJigsawReplacement(_ previous: UUID) async {
-        guard application.jigsaw.identifier != previous, let child = workshop.editor, child.jigsawProjectID == previous else { return }
+        guard application.jigsaw.identifier != previous else { return }
         let root = applicationRoot
-        workshop.returnToDocument()
-        await child.shutdown()
-        if root.workshopDocument === child { root.workshopDocument = nil }
-        root.showJigsaw()
+        if let child = root.jigsawDocument, child.jigsawProjectID == previous {
+            root.jigsawDocument = nil
+            await child.shutdown()
+        }
+        workshop.showJigsaw(from: self)
     }
 
-    private func runJigsawCommand(_ work: @escaping @MainActor () async throws -> Void) {
+    func runJigsawCommand(_ work: @escaping @MainActor () async throws -> Void) {
         guard !application.jigsawCommandBusy, !application.jigsaw.busy else { return }
         application.jigsawCommandBusy = true
         application.jigsawCommandTask = Task { [self] in

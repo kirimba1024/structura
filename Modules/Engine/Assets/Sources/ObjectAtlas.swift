@@ -54,7 +54,7 @@ package struct ObjectAtlas: Sendable {
         return (tile.origin + (normalized ? point*tile.size : point)) / SIMD2(Float(width),Float(height))
     }
 
-    package static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
+    package static func load(_ archive: ZipArchive,additionalTextures: [TexturePixels] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         struct Image { let name: String; let image: CGImage }
         let prefix = "assets/minecraft/textures/"
         let names = archive.entries.keys.filter { name in
@@ -83,6 +83,12 @@ package struct ObjectAtlas: Sendable {
         try progress(LoadingStep(title: "Object textures",completed: names.count,total: names.count))
         try progress(LoadingStep(title: "Texture palettes"))
         images += try PaletteTextures.images(archive).map { Image(name: $0.0,image: $0.1) }
+        for texture in additionalTextures {
+            guard let image = PixelImage.rgba(Data(texture.rgba),width: TexturePixels.side,height: TexturePixels.side) else {
+                throw WorldError.invalid("Invalid additional object texture: "+texture.name)
+            }
+            images.append(Image(name: "block/"+texture.name,image: image))
+        }
         guard Set(images.map(\.name)).count == images.count else { throw WorldError.invalid("Duplicate object atlas texture name") }
         images.sort { $0.image.height == $1.image.height ? $0.name < $1.name : $0.image.height > $1.image.height }
         let width = 2048

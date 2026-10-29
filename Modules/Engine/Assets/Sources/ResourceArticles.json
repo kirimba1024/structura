@@ -24,6 +24,32 @@
     ],
     "source":"https://www.minecraft.net/en-us/article/axolotl"
   },
+  "minecraft:enderman": {
+    "summary":"A teleporting creature found in the Overworld, Nether and End.",
+    "facts":[
+      {"title":"Eye contact","text":"Staring at its face or attacking it can make it hostile."},
+      {"title":"Pursuit","text":"It can teleport and persistently chase a player it has become angry with."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/meet-enderman"
+  },
+  "minecraft:piglin": {
+    "summary":"A Nether inhabitant that barters with gold and guards nearby treasure.",
+    "facts":[
+      {"title":"Gold armor","text":"Wear gold armor to avoid its usual hostility toward players."},
+      {"title":"Bartering","text":"Give an adult piglin a gold ingot to receive a random item in return."},
+      {"title":"Provocation","text":"Opening nearby chests or mining gold can still provoke an attack."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/meet-piglins"
+  },
+  "minecraft:ender_dragon": {
+    "summary":"The flying boss of the End's central island, fought among obsidian towers.",
+    "facts":[
+      {"title":"Crystal healing","text":"End crystals on the towers heal it. Destroy them before focusing on the dragon."},
+      {"title":"At the central portal","text":"Arrows do not hurt it while perched there; switch to a melee weapon."},
+      {"title":"After the fight","text":"Defeating it opens a route back to the Overworld and a gateway toward the outer islands."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/ender-dragon"
+  },
   "minecraft:torch": {
     "summary":"A dependable early light source, crafted from a stick and coal or charcoal. Torches stand on floors or attach to walls; Paint chooses the appropriate saved block variant for the surface.",
     "facts":[

@@ -1,0 +1,150 @@
+import Assets
+import DataUI
+import Editing
+import Observation
+import PixelUI
+import SwiftUI
+import AppKit
+
+@MainActor @Observable final class WikiSession {
+    private(set) var entryID: String?
+    private(set) var selectedTitle: String?
+    private(set) var index: ResourceBrowserSession?
+    private struct Page: Equatable { let id: String?; let title: String? }
+    private var history: [Page] = []
+    var canGoBack: Bool { !history.isEmpty }
+
+    func prepareIndex(materials: MaterialLibrary?) {
+        guard index == nil || index?.materials?.fingerprint != materials?.fingerprint else { return }
+        index = ResourceBrowserSession(materials: materials,kind: nil)
+    }
+
+    func open(_ entry: ResourceGuide.Entry) {
+        navigate(to: Page(id: entry.id,title: entry.name))
+    }
+
+    func open(title: String,guide: ResourceGuide?) {
+        let target = title.lowercased()
+        if let entry = guide?.entries.first(where: { entry in
+            entry.name.lowercased() == target || entry.wiki.flatMap(WikiArticle.title(from:))?.lowercased() == target
+        }) { open(entry) }
+        else { navigate(to: Page(id: nil,title: title)) }
+    }
+
+    func showIndex() { history = []; entryID = nil; selectedTitle = nil }
+
+    @discardableResult func goBack() -> Bool {
+        guard let previous = history.popLast() else { return false }
+        entryID = previous.id; selectedTitle = previous.title
+        return true
+    }
+
+    private func navigate(to page: Page) {
+        let current = Page(id: entryID,title: selectedTitle)
+        guard current != page else { return }
+        history.append(current)
+        entryID = page.id; selectedTitle = page.title
+    }
+
+    func webURL(in guide: ResourceGuide?) -> URL? {
+        guard let selectedTitle else { return nil }
+        if let entryID { return guide?.entry(entryID)?.wiki }
+        return WikiArticle.source(selectedTitle)
+    }
+
+    func browse(guide: ResourceGuide?,open: (URL) -> Void) {
+        if let url = webURL(in: guide) { open(url) }
+    }
+}
+
+extension DocumentSession {
+    func openWiki(_ identifier: String? = nil) {
+        if let source = leaveIsolatedWorkspaceForMainMode() { source.openWiki(identifier); return }
+        guard canChangeEditorMode,let editing else { return }
+        if toolWorkspace != .wiki {
+            endEditorMode()
+            editing.choosePointerTool(.select)
+            openTools(.wiki)
+        }
+        if let identifier,let entry = editing.exportMaterials?.guide?.entry(identifier) { wiki.open(entry) }
+    }
+
+    @discardableResult func openWikiURL(_ url: URL) -> Bool {
+        guard let title = WikiArticle.title(from: url) else { return false }
+        if let source = leaveIsolatedWorkspaceForMainMode() { return source.openWikiURL(url) }
+        guard canChangeEditorMode else {
+            editing?.statusModel.showActionError("Wait for the current operation before opening Wiki")
+            return true
+        }
+        openWiki()
+        wiki.open(title: title,guide: editing?.exportMaterials?.guide)
+        return true
+    }
+}
+
+struct WikiWorkspace: View {
+    @Bindable var session: DocumentSession
+    @Bindable var editing: EditingSession
+    let height: CGFloat
+
+    private var entry: ResourceGuide.Entry? { editing.exportMaterials?.guide?.entry(session.wiki.entryID ?? "") }
+
+    var body: some View {
+        @Bindable var wiki = session.wiki
+        VStack(alignment: .leading,spacing: 0) {
+            PointerTools(editing: editing,session: session).buttons.padding(.horizontal,8).padding(.vertical,4)
+            HStack(spacing: 4) {
+                IconActionButton("list.bullet",title: "Wiki index",detail: "Browse the local resource reference.") { wiki.showIndex() }
+                IconActionButton("arrow.up.right.square",title: "Open current wiki article on the web",detail: "Open Minecraft Wiki in the browser for more details and current information.",disabledReason: wiki.webURL(in: editing.exportMaterials?.guide) == nil ? "Choose a resource with a wiki article first" : nil) {
+                    wiki.browse(guide: editing.exportMaterials?.guide) { NSWorkspace.shared.open($0) }
+                }
+                if let source = entry?.source {
+                    Link(destination: source) { Image(systemName: "link").frame(width: 20,height: 20) }
+                        .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read Minecraft source")
+                        .hoverHint("Minecraft source\nOpen the source for this local description in the browser.")
+                }
+                Spacer(minLength: 0)
+                IconActionButton("arrow.backward",title: "Back · Esc",detail: "Return to the previous local reference or resource index.",
+                    disabledReason: wiki.canGoBack ? nil : "Already at the Wiki index. Esc returns to Select.") { wiki.goBack() }
+            }.padding(.horizontal,8)
+            if wiki.selectedTitle == nil {
+                if let browser = wiki.index {
+                    ResourceBrowser(browser: browser,selected: "",showsHeader: false,embedded: true,showsNames: true,allows3DPreviews: false) { wiki.open($0) }
+                } else { Text("Loading local resources…").font(Appearance.note).padding(8).frame(maxHeight: .infinity,alignment: .topLeading) }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading,spacing: 10) {
+                        if let entry { WikiLocalReference(entry: entry,materials: editing.exportMaterials).id(entry.id) }
+                        else { Text("The local reference for "+(wiki.selectedTitle ?? "this resource")+" is being prepared.").font(Appearance.note) }
+                    }.padding(8).frame(maxWidth: .infinity,alignment: .leading)
+                }.frame(maxHeight: .infinity)
+            }
+            Text("Local reference · Full wiki in preparation").font(Appearance.note).foregroundStyle(Appearance.secondaryInk).padding(8)
+        }.frame(width: Appearance.panelWidth,height: height,alignment: .topLeading).background(Appearance.paper)
+            .task(id: editing.exportMaterials?.fingerprint) { wiki.prepareIndex(materials: editing.exportMaterials) }
+    }
+}
+
+private struct WikiLocalReference: View {
+    let entry: ResourceGuide.Entry
+    let materials: MaterialLibrary?
+    @State private var preview = CatalogPreview()
+
+    private var reference: ResourceGuide.Entry {
+        ResourceGuide.Entry(id: entry.id,name: entry.name,kinds: entry.kinds,
+            description: entry.description.isEmpty ? entry.groupDescription ?? "The detailed reference for this resource is being prepared." : entry.description,
+            tags: [],properties: [:],facts: Array(entry.facts.prefix(6)),source: entry.source)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 10) {
+            Text(entry.name).font(Appearance.body).fixedSize(horizontal: false,vertical: true).hoverHint(entry.id)
+            HStack(alignment: .top,spacing: 8) {
+                ResourceReferencePreview(entry: entry,materials: materials,preview: preview)
+                Text(reference.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true).textSelection(.enabled)
+                    .frame(maxWidth: .infinity,alignment: .leading)
+            }
+            ResourceGuideCard(entry: reference,showsSummary: false,materials: materials,showsLinks: false,showsBlockStates: false)
+        }.frame(maxWidth: .infinity,alignment: .leading)
+    }
+}

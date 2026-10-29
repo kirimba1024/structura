@@ -1,4 +1,5 @@
 import Assets
+import Formats
 import Meshing
 import TestSupport
 import WorldModel
@@ -19,5 +20,53 @@ final class ResourceTextureNamesTests: XCTestCase {
             XCTAssertEqual(try ResourceTexture.load(textures,archives: materials.sourceArchives).count,textures.count)
         }
         XCTAssertTrue(ResourceTextureNames.block(BlockState(name: "foreign:stone",properties: [:]),materials: materials).isEmpty)
+    }
+
+    func testPortalAndGatewayOriginalTexturesLoadForAJava1211RegionWithOrdinaryBlocks() throws {
+        try verifyPortalTextures(TestResources.java1211Materials(),surface: "entity/end_portal")
+    }
+
+    func testModernPortalTexturesUseTheActualNestedClientPath() throws {
+        let jar = MinecraftClient.jar("26.3")
+        guard FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Minecraft 26.3 resources are not installed") }
+        try verifyPortalTextures(MaterialLibrary.load(from: jar),surface: "entity/end_portal/end_portal")
+    }
+
+    private func verifyPortalTextures(_ materials: MaterialLibrary,surface: String) throws {
+        let expected: Set<String> = ["minecraft:environment/end_sky","minecraft:"+surface]
+        let portals = try XCTUnwrap(materials.portals)
+        XCTAssertEqual(portals.surfaceTextureName,surface)
+        XCTAssertEqual(portals.originalTextureNames,expected)
+        let states = ["minecraft:end_portal","minecraft:end_gateway"].map { BlockState(name: $0,properties: [:]) }
+        for state in states {
+            let names = ResourceTextureNames.block(state,materials: materials)
+            XCTAssertEqual(names,expected,state.identifier)
+            XCTAssertFalse(names.contains { $0.contains("structura/") },state.identifier)
+            let textures = try ResourceTexture.load(names,archives: materials.sourceArchives)
+            XCTAssertEqual(textures.count,2,state.identifier)
+            try verifyOriginalPNGs(textures,names: expected,materials: materials)
+        }
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let mixedNames = (states+[stone]).reduce(into: Set<String>()) { names,state in
+            names.formUnion(ResourceTextureNames.block(state,materials: materials))
+        }
+        let mixedExpected = expected.union(["minecraft:block/stone"])
+        XCTAssertEqual(mixedNames,mixedExpected)
+        let textures = try ResourceTexture.load(mixedNames,archives: materials.sourceArchives)
+        XCTAssertEqual(textures.count,3)
+        try verifyOriginalPNGs(textures,names: mixedExpected,materials: materials)
+    }
+
+    private func verifyOriginalPNGs(_ textures: [ResourceTexture],names: Set<String>,materials: MaterialLibrary) throws {
+        let paths = Set(names.map { "assets/minecraft/textures/"+String($0.dropFirst("minecraft:".count))+".png" })
+        XCTAssertEqual(Set(textures.map(\.id)),paths)
+        let archive = try ZipArchive(url: XCTUnwrap(materials.sourceArchives.first),packs: Array(materials.sourceArchives.dropFirst()))
+        for texture in textures {
+            let original = try XCTUnwrap(archive.read(texture.id))
+            XCTAssertEqual(texture.png,original,texture.id)
+            XCTAssertEqual(Array(texture.png.prefix(8)),[137,80,78,71,13,10,26,10],texture.id)
+            XCTAssertGreaterThan(texture.image.width,0); XCTAssertGreaterThan(texture.image.height,0)
+            XCTAssertEqual(texture.pixels.count,texture.image.width*texture.image.height*4,texture.id)
+        }
     }
 }

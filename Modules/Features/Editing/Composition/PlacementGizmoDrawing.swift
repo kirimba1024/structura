@@ -229,7 +229,7 @@ extension PlacementGizmo {
 
     private func drawHandles() {
         for handle in handles {
-            let active = hoveredHandle && hoveredAxis == handle.axis
+            let active = hoveredHandle && !hoveredExpansion && hoveredAxis == handle.axis
             let color = active ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[handle.axis])
             let dx = handle.end.x-handle.start.x,dy = handle.end.y-handle.start.y,length = hypot(dx,dy)
             guard length > GizmoMetrics.arrowHeadLength else { continue }
@@ -245,6 +245,14 @@ extension PlacementGizmo {
             NSColor(calibratedWhite: 0.08,alpha: 1).setStroke(); arrow.lineWidth = GizmoMetrics.outlineWidth; arrow.stroke()
             let bevel = NSBezierPath(); bevel.move(to: point(neck,0)); bevel.line(to: handle.end); bevel.line(to: point(neck,head)); bevel.close()
             NSColor.white.withAlphaComponent(0.3).setFill(); bevel.fill()
+        }
+        for handle in handles {
+            guard let point = handle.expansion else { continue }
+            let selected = (hoveredExpansion && hoveredAxis == handle.axis) || isExpanding && hoveredAxis == handle.axis
+            let circle = NSBezierPath(ovalIn: CGRect(x: point.x-GizmoMetrics.expansionRadius,y: point.y-GizmoMetrics.expansionRadius,width: GizmoMetrics.expansionRadius*2,height: GizmoMetrics.expansionRadius*2))
+            (selected ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[handle.axis])).setFill(); circle.fill()
+            NSColor(calibratedWhite: 0.08,alpha: 1).setStroke(); circle.lineWidth = GizmoMetrics.outlineWidth*2; circle.stroke()
+            NSColor.white.withAlphaComponent(0.5).setFill(); NSBezierPath(ovalIn: CGRect(x: point.x-3,y: point.y+1,width: 4,height: 4)).fill()
         }
     }
 }

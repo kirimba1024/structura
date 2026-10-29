@@ -80,7 +80,7 @@ extension EditingSession {
     package func resizeSelection(a: BlockPosition,b: BlockPosition) {
         guard preview == nil,selectedEntity == nil,selectedCells == nil else { return }
         if setSelection(a: a,b: b) {
-            if isolation != nil { isolation = BlockSelection(a,b) }
+            if isolation != nil,isolationTracksSelection { isolation = BlockSelection(a,b) }
             statusModel.message = "Selection resized · Blocks are unchanged"
         }
     }

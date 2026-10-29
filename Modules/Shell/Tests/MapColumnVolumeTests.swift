@@ -40,6 +40,32 @@ final class MapColumnVolumeTests: XCTestCase {
         XCTAssertEqual(restored.biomes?.mapValues(\.indices),original.biomes?.mapValues(\.indices))
     }
 
+    func testSavedLightFailuresAndHeightmapSurviveMapRetentionWithoutInventingLight() throws {
+        let address = ColumnAddress(x: 0,z: 0),heights = (0..<256).map { $0%40+3 }
+        var words = [UInt64](repeating: 0,count: 37)
+        for (index,height) in heights.enumerated() { words[index/7] |= UInt64(height) << (index%7*9) }
+        let root: NBT = .compound(["DataVersion":.int(3955),"xPos":.int(0),"zPos":.int(0),"yPos":.int(0),
+            "Status":.string("minecraft:full"),"isLightOn":.byte(1),"Heightmaps":.compound(["MOTION_BLOCKING":.longs(words)]),
+            "sections":.list(type: 10,[
+                .compound(["Y":.byte(0),"block_states":.compound(["palette":.list(type: 10,[.compound(["Name":.string("minecraft:end_stone")])])]),
+                    "BlockLight":.bytes(Data(repeating: 0x33,count: 2048))]),
+                .compound(["Y":.byte(1),"SkyLight":.bytes(Data([1]))])])])
+        let original = try AnvilReader.column(root,address: address,sourceBytes: 17_000,fingerprint: 42)
+        let volume = MapColumnVolume(original),restored = volume.column()
+        XCTAssertEqual(restored,original)
+        XCTAssertEqual(restored.motionBlocking,heights)
+        XCTAssertEqual(restored.savedLight(x: 8,y: 8,z: 8),3)
+        XCTAssertNil(restored.savedLight(x: 8,y: 16,z: 8))
+        XCTAssertFalse(restored.lightIssues?.isEmpty ?? true)
+        XCTAssertGreaterThanOrEqual(volume.byteCount,2048+heights.count*MemoryLayout<Int>.stride)
+        let withoutSource = try AnvilReader.column(root,address: address,sourceBytes: 0,fingerprint: 42)
+        XCTAssertEqual(volume.byteCount,MapColumnVolume(withoutSource).byteCount)
+        var unknown = withoutSource; unknown.light = nil; unknown.lightIssues = nil
+        XCTAssertNil(MapColumnVolume(unknown).column().savedLight(x: 8,y: 16,z: 8))
+        unknown.light = [:]
+        XCTAssertEqual(MapColumnVolume(unknown).column().savedLight(x: 8,y: 16,z: 8),0)
+    }
+
     func testCacheBudgetReplacementAndCenterDiscardStaleVolumes() {
         let address = ColumnAddress(x: 0,z: 0)
         let first = MapColumnVolume(ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0))
@@ -73,7 +99,7 @@ final class MapColumnVolumeTests: XCTestCase {
         let before = await store.statistics(),volumes = await store.cartographyStatistics()
         for _ in 0..<3 {
             let columns = try await store.cartographyColumns([address])
-            XCTAssertEqual(columns[address]?.sections,original.sections)
+            XCTAssertEqual(columns[address],original)
         }
         let after = await store.statistics(),final = await store.cartographyStatistics()
         XCTAssertEqual(before.reads,after.reads)

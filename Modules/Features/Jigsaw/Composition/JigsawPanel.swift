@@ -3,6 +3,7 @@ import Jigsaw
 import JigsawCore
 import PixelUI
 import SwiftUI
+import Voxel
 import WorldModel
 
 struct JigsawPanel: View {
@@ -12,10 +13,7 @@ struct JigsawPanel: View {
     @State private var partID = "my_structures:room"
     @State private var poolID = "my_structures:rooms"
     @State private var processorID = "my_structures:weathering"
-    @State private var poolSelection: String?
-    @State private var elementSelection: UUID?
     @State private var modResources = false
-    @State private var creating = false
 
     init(session: DocumentSession) {
         self.session = session
@@ -27,16 +25,12 @@ struct JigsawPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 4) {
-                IconActionButton("arrow.backward", title: "Return to inspector", detail: "Keep the project and return to the scene inspector.") {
-                    workspace.shown = false
-                }
-                Text("Jigsaw").font(Appearance.body)
                 Spacer(minLength: 0)
                 if workspace.project != nil { Text(workspace.hasPendingInput ? "Unapplied" : workspace.isDirty ? "Unsaved" : "Saved").font(Appearance.note) }
             }
             HStack(spacing: 4) {
                 IconActionButton("doc.badge.plus", title: "New jigsaw project", detail: "Create a project with parts, pools and generation rules.") {
-                    creating = true
+                    workspace.creatingProject = true
                 }
                 IconActionButton("folder", title: "Open jigsaw project…", detail: "Open a .structurajigsaw file.") { session.openJigsawProject() }
                 IconActionButton(
@@ -47,7 +41,7 @@ struct JigsawPanel: View {
                     "square.and.arrow.down", title: "Save jigsaw project…", detail: "Save parts, pools and generation settings to the project file."
                 ) { session.saveJigsawProject() }
                 .disabled(
-                    workspace.project == nil || !workspace.isDirty && session.applicationRoot.workshop.editor?.editing?.hasUnsavedChanges != true
+                    workspace.project == nil || !workspace.isDirty && session.applicationRoot.jigsawDocument?.editing?.hasUnsavedChanges != true
                         || workspace.hasPendingInput)
                 IconActionButton("checkmark.circle", title: "Check project", detail: "Validate references and connector data without simulating Minecraft.") {
                     workspace.checkProject()
@@ -57,6 +51,7 @@ struct JigsawPanel: View {
                 }.disabled(!workspace.canUndo)
                 IconActionButton("arrow.uturn.forward", title: "Redo project change", detail: "Redo project settings.") { workspace.redo() }.disabled(
                     !workspace.canRedo)
+                PanelHelp("Create or open a project, then capture the source selection or import a template. Parts, pools, processors and generation settings belong to this project. Checks are static; Minecraft testing is a separate step.")
             }.disabled(busy)
             if workspace.busy {
                 HStack {
@@ -78,18 +73,34 @@ struct JigsawPanel: View {
                     }
                 }
             }
+            if session.editsJigsawPart, let editing = session.editing {
+                HStack(spacing: 4) {
+                    ForEach(PointerTool.allCases, id: \.self) { tool in
+                        IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",
+                                         title: tool == .select ? "Select in part" : tool == .paint ? "Build in part" : "Erase in part",
+                                         detail: "Edit only this jigsaw part. The source document stays unchanged.", selected: session.selectedPointerTool == tool) { session.chooseJigsawTool(tool) }
+                    }
+                    IconActionButton("camera.viewfinder", title: "Fit part · F", detail: "Frame this part or its selected connector in the 3D room.") { session.frameSelection() }
+                    IconActionButton("arrow.uturn.backward", title: "Undo part edit", detail: "Undo the last accepted edit in this part.", enabled: EditorCommand.undo.enabled(in: session)) { EditorCommand.undo.perform(in: session) }
+                    IconActionButton("arrow.uturn.forward", title: "Redo part edit", detail: "Restore this part's undone edit.", enabled: EditorCommand.redo.enabled(in: session)) { EditorCommand.redo.perform(in: session) }
+                    Spacer(minLength: 0)
+                    ApplyModeToggle(editing: editing, session: session, includesApply: false)
+                    ApplyModeToggle(editing: editing, session: session).apply
+                    IconActionButton("xmark", hint: EditorCommand.cancel.hint(in: session), disabledReason: EditorCommand.cancel.disabledReason(in: session)) { EditorCommand.cancel.perform(in: session) }
+                }
+                if session.selectedPointerTool != .select { PointerTools(editing: editing, session: session) }
+            }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
-                    if creating || workspace.project == nil {
+                    if workspace.creatingProject || workspace.project == nil {
                         field("New project ID", text: $projectID)
-                        Button("Create empty project") { session.newJigsawProject(id: projectID) }.buttonStyle(PixelButtonStyle(expands: true)).disabled(busy)
-                        Button("Create five-room example") { session.newJigsawProject(id: projectID, example: true) }.buttonStyle(
-                            PixelButtonStyle(expands: true)
-                        ).disabled(busy)
-                        if workspace.project != nil {
-                            IconActionButton("xmark", title: "Keep current project", detail: "Cancel this new-project form.") { creating = false }
+                        HStack(spacing: 4) {
+                            IconActionButton("checkmark", title: "Create empty project", detail: "Create a new project with this resource ID.") { session.newJigsawProject(id: projectID) }.disabled(busy)
+                            IconActionButton("rectangle.3.group", title: "Create five-room example", detail: "Start with five connected rooms, two pools and an empty ending.") { session.newJigsawProject(id: projectID, example: true) }.disabled(busy)
                         }
-                        PanelNote("Create a project, then capture a selected cuboid or import a template.")
+                        if workspace.project != nil {
+                            IconActionButton("xmark", title: "Keep current project", detail: "Cancel this new-project form.") { workspace.creatingProject = false }
+                        }
                     } else if let project = workspace.project {
                         Text(project.id).font(Appearance.body).textSelection(.enabled)
                         switch workspace.section {
@@ -115,14 +126,12 @@ struct JigsawPanel: View {
             }
         }.font(Appearance.body).padding(8).background(Appearance.paper)
             .onChange(of: workspace.identifier, initial: true) { _, _ in
-                creating = false
+                workspace.creatingProject = false
                 projectID = workspace.project?.id ?? "my_structures:main"
                 let namespace = projectID.split(separator: ":").first.map(String.init) ?? "my_structures"
                 partID = namespace + ":room"
                 poolID = namespace + ":rooms"
                 processorID = namespace + ":weathering"
-                poolSelection = workspace.project?.pools.first?.id
-                elementSelection = nil
             }
     }
 
@@ -148,7 +157,7 @@ struct JigsawPanel: View {
                 rows(project.parts.count) {
                     ForEach(project.parts) { part in
                         Button {
-                            workspace.selectedPart = part.id
+                            session.editJigsawPart(part.id)
                         } label: {
                             HStack {
                                 Text(part.id).lineLimit(1)
@@ -176,25 +185,25 @@ struct JigsawPanel: View {
                     var value = project
                     value.pools.append(JigsawPool(id: id, elements: [JigsawPoolElement(template: nil)]))
                     workspace.update(value, label: "Added pool " + id)
-                    poolSelection = id
+                    workspace.selectedPool = id
                 } catch { workspace.report(error) }
             }
             rows(project.pools.count) {
                 ForEach(project.pools) { pool in
                     Button(pool.id) {
-                        poolSelection = pool.id
-                        elementSelection = nil
-                    }.buttonStyle(PixelButtonStyle(expands: true, selected: poolSelection == pool.id))
+                        workspace.selectedPool = pool.id
+                        workspace.selectedElement = nil
+                    }.buttonStyle(PixelButtonStyle(expands: true, selected: workspace.selectedPool == pool.id))
                 }
             }
-            if let pool = project.pools.first(where: { $0.id == poolSelection }) {
+            if let pool = project.pools.first(where: { $0.id == workspace.selectedPool }) {
                 field("Fallback", text: poolField(pool.id, \.fallback))
                 rows(pool.elements.count) {
                     ForEach(pool.elements) { element in
                         Button("\(element.weight) × \(element.opaque == nil ? element.template ?? "Empty" : "Imported element")") {
-                            elementSelection = element.id
+                            workspace.selectedElement = element.id
                         }
-                        .buttonStyle(PixelButtonStyle(expands: true, selected: elementSelection == element.id))
+                        .buttonStyle(PixelButtonStyle(expands: true, selected: workspace.selectedElement == element.id))
                     }
                 }
                 HStack(spacing: 4) {
@@ -203,16 +212,16 @@ struct JigsawPanel: View {
                         let element = JigsawPoolElement(template: project.parts.first?.id)
                         updated.elements.append(element)
                         storePool(updated)
-                        elementSelection = element.id
+                        workspace.selectedElement = element.id
                     }
                     IconActionButton("trash", title: "Remove pool element", detail: "Remove the selected weighted element. Project Undo restores it.") {
                         var updated = pool
-                        updated.elements.removeAll { $0.id == elementSelection }
+                        updated.elements.removeAll { $0.id == workspace.selectedElement }
                         storePool(updated)
-                        elementSelection = nil
-                    }.disabled(elementSelection == nil)
+                        workspace.selectedElement = nil
+                    }.disabled(workspace.selectedElement == nil)
                 }
-                if let element = pool.elements.first(where: { $0.id == elementSelection }) {
+                if let element = pool.elements.first(where: { $0.id == workspace.selectedElement }) {
                     if element.opaque != nil {
                         PanelNote("This imported element is preserved unchanged. Editing this type requires a matching editor profile.")
                     } else {
@@ -295,7 +304,7 @@ struct JigsawPanel: View {
 
     private var checks: some View {
         LazyVStack(alignment: .leading, spacing: 4) {
-            PanelNote("Static checks do not simulate Minecraft. External resources require the matching runtime.")
+            PanelHelp("Static checks do not simulate Minecraft. External resources require the matching runtime.")
             ForEach(workspace.findings) { finding in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(finding.location).font(Appearance.note)
@@ -360,7 +369,7 @@ struct JigsawPanel: View {
         switch section {
         case .parts: "cube"
         case .pools: "square.stack.3d.up"
-        case .generation: "mountain.2"
+        case .generation: "tree"
         case .processors: "slider.horizontal.3"
         case .checks: "checkmark.circle"
         case .test: "play"

@@ -4,16 +4,18 @@ import Meshing
 import SwiftUI
 
 enum ToolSection: String,CaseIterable {
-    case blocks = "Blocks",objects = "Objects",search = "Search",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics"
+    case blocks = "Blocks",objects = "Objects",search = "Search",wiki = "Wiki",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics"
     var usesCompactPanel: Bool { self != .individual && self != .structure }
 }
 
 extension DocumentSession {
     func openTools(_ section: ToolSection) {
+        if section == .blocks { openFill(); return }
         showWorkspace(.tools(section))
     }
 
     func openSearch() {
+        if let source = leaveIsolatedWorkspaceForMainMode() { source.openSearch(); return }
         guard WorkspaceCommand.findObjects.enabled(in: self), let editing else { return }
         if toolWorkspace == .search { return }
         endEditorMode()
@@ -33,6 +35,8 @@ struct ToolWorkspace: View {
 
     var body: some View {
         if section == .individual { IndividualWorkspace(session: session,editing: editing,individual: session.individual) }
+        else if section == .blocks { FillWorkspace(session: session,editing: editing,height: maximumHeight) }
+        else if section == .wiki { WikiWorkspace(session: session,editing: editing,height: maximumHeight) }
         else if section == .structures { StructureHome(session: session) }
         else if section == .structure { selectionWorkspace }
         else { compactTools }

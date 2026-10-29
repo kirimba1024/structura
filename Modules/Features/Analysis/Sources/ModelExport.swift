@@ -83,7 +83,8 @@ package enum ModelExport {
         case .stl:
             try writeSTL(surface(),to: staged)
         case .usdz,.glb,.obj:
-            let mesh = try surface(),textures = try ExportImages.textures(materials,used: Set(mesh.faces.map(\.texture)))
+            let mesh = try surface()
+            let textures = try ExportImages.textures(materials,used: Set(mesh.faces.map(\.texture)),pixelScale: format == .usdz ? 16 : 1)
             guard mesh.faces.allSatisfy({ textures[$0.texture] != nil }) else { throw WorldError.invalid("Export texture is unavailable") }
             if format == .usdz { try writeUSDZ(mesh,textures: textures,work: staging,to: staged) }
             else if format == .glb { try SceneExport.glb(mesh,textures: textures,to: staged) }

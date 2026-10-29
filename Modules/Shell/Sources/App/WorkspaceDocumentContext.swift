@@ -5,10 +5,11 @@ import SwiftUI
 extension DocumentSession {
     var documentContextTitle: String { editing.map { documentContextTitle(for: $0) } ?? "No document" }
     func documentContextTitle(for editing: EditingSession) -> String {
+        if let part = jigsawPartID { return "Jigsaw part · " + part }
         return (editing.structure == nil ? "World · " : "Structure · ")+(documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
     }
-    var returnDocumentTitle: String { "Return to "+((editing?.isolation != nil ? documentName : applicationRoot.documentName) ?? "document") }
-    var returnDocumentDetail: String { "Return to the document view. Accepted changes and history stay with their source. Unfinished placement is cancelled." }
+    var returnDocumentTitle: String { "Return to "+((workshop.isJigsawRoom ? workshop.jigsawReturnDocument?.documentName : isIsolatedWorkspace ? workshop.isolationReturnDocument?.documentName : editing?.isolation != nil ? documentName : applicationRoot.documentName) ?? "document") }
+    var returnDocumentDetail: String { workshop.isJigsawRoom ? "Return to the previous document. The jigsaw project and its part keep their own edits." : isIsolatedWorkspace ? "Return to the source document. This independent structure keeps its own changes. Use Place in world to copy it back." : "Return to the document view. Accepted changes and history stay with their source. Unfinished placement is cancelled." }
 }
 
 struct WorkspaceDocumentContext: View {
@@ -21,6 +22,7 @@ struct WorkspaceDocumentContext: View {
     var title: String { session.documentContextTitle(for: editing) }
 
     var subtitle: String {
+        if session.isIsolatedWorkspace { return "Independent structure · Local coordinates" }
         if editing.isolation != nil { return "Isolated selection · Same document" }
         if editing.structure != nil {
             if editing.isNewStructure { return "New structure" }
@@ -31,6 +33,7 @@ struct WorkspaceDocumentContext: View {
     }
 
     var explanation: String {
+        if session.editsJigsawPart { return "Edits belong to this project's independent part. Save jigsaw project stores the part, pools and generation settings together. The source world and Isolate keep their own data and history." }
         if let restriction = editing.saveRestriction { return restriction }
         if editing.structure != nil {
             if session.isWorkshop {

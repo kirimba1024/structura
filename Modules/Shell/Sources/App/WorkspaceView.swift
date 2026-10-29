@@ -24,13 +24,16 @@ struct WorkspaceView: View {
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
                     Group {
-                        if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
+                        if session.workshop.isJigsawRoom,session.application.jigsaw.graphExpanded || !session.editsJigsawPart { JigsawRoomView(session: session) }
+                        else if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
                         else { WorkspaceOverlays(session: session,editing: editing) }
                     }.hoverHintsEnabled(!session.maps.shown)
-                    switch session.destination {
-                    case .scene: EmptyView()
-                    case .map: MapWorkspace(session: session)
-                    case .tools,.data: EmptyView()
+                    if !session.workshop.isJigsawRoom {
+                        switch session.destination {
+                        case .scene: EmptyView()
+                        case .map: MapWorkspace(session: session)
+                        case .tools,.data: EmptyView()
+                        }
                     }
                 } else {
                     ViewportHost(session: session)
@@ -49,6 +52,7 @@ struct WorkspaceView: View {
                 }
             }
             .hoverHints()
+            .environment(\.openURL,OpenURLAction { url in session.openWikiURL(url) ? .handled : .systemAction })
             .onExitCommand {
                 let opening = session.workshop.opening ?? session
                 if opening.openingStage != nil { opening.cancelOpening() }

@@ -13,37 +13,55 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IndividualWorkflowTests: XCTestCase {
-    func testSelectionIsolationUsesTheSameSourceAndUndoWithoutChoosingASaveLocation() async throws {
+    func testSelectionIsolationUsesIndependentLocalUndoWithoutChoosingASaveLocation() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,parent = try XCTUnwrap(session.editing)
         let selection = BlockSelection(.init(x: 4,y: 0,z: 4),.init(x: 6,y: 2,z: 6))
-        parent.select(selection)
+        parent.select(selection); await parent.waitForSelection()
         let original = try await parent.document.readSelection(SelectionRequest(selection: selection))
-        let disk = try Data(contentsOf: fixture.file)
+        let disk = try Data(contentsOf: fixture.file),revision = parent.documentRevision,history = await parent.document.history(),camera = session.cameraPresentation
         session.openTools(.structure)
         session.workshop.editSelected()
-        await session.editing?.isolationWork.wait()
-        let child = session,editing = try XCTUnwrap(child.editing,child.details)
-        XCTAssertTrue(editing === parent)
-        child.choosePointerTool(.select)
-        let point = selection.lower
-        editing.choose(point,extending: false)
+        await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),editing = try XCTUnwrap(child.editing,child.details)
+        XCTAssertFalse(editing === parent)
+        XCTAssertFalse(editing.document === parent.document)
+        XCTAssertTrue(child.isIsolatedWorkspace)
+        XCTAssertTrue(editing.isNewStructure)
+        let bounds = BlockSelection(.zero,.init(x: 2,y: 2,z: 2)),point = BlockPosition.zero
+        XCTAssertEqual(editing.documentBounds,bounds)
+        let placeholder = try XCTUnwrap(editing.structure).file
+        XCTAssertFalse(FileManager.default.fileExists(atPath: placeholder.path))
+        child.chooseIsolateTool(.select)
+        editing.choose(point,extending: false); await editing.waitForSelection()
         XCTAssertEqual(editing.selection,BlockSelection(point,point))
-        let changed = try await editing.document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: UUID())
-        await editing.changed(changed)
+        editing.perform { document,id in
+            try await document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: id)
+        }
+        await editing.waitForAction()
         let changedColumn = try await editing.document.column(point.column)
         XCTAssertEqual(changedColumn?.sections[0]?.state(point.x,point.y,point.z).name,"minecraft:glass")
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
         editing.undo(); await editing.waitForAction()
-        let copy = try await editing.document.readSelection(SelectionRequest(selection: selection))
+        let copy = try await editing.document.readSelection(SelectionRequest(selection: bounds))
         XCTAssertEqual(copy.value.indices.map { copy.value.palette[Int($0)] },original.value.indices.map { original.value.palette[Int($0)] })
         XCTAssertEqual(copy.value.objects,original.value.objects)
+        XCTAssertEqual(copy.value.entities,original.value.entities)
         let unchanged = try await parent.document.readSelection(SelectionRequest(selection: selection))
         XCTAssertEqual(unchanged.value.indices.map { unchanged.value.palette[Int($0)] },original.value.indices.map { original.value.palette[Int($0)] })
         XCTAssertEqual(unchanged.value.objects,original.value.objects)
         XCTAssertEqual(unchanged.value.entities,original.value.entities)
+        XCTAssertEqual(parent.documentRevision,revision)
+        XCTAssertEqual(parent.statusModel.history,history)
+        XCTAssertFalse(parent.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file),disk)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: placeholder.path))
+        child.showWorld()
+        XCTAssertNil(session.workshop.activeEditor)
+        XCTAssertTrue(session.workshop.editor === child)
+        XCTAssertEqual(session.cameraPresentation,camera)
         await session.shutdown()
     }
     func testLateEditCopyKeepsNewerSourceNBTInsteadOfCreatingAnOldTemplate() async throws {

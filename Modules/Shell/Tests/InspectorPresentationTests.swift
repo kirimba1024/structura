@@ -23,7 +23,7 @@ import CoreText
         let copy = try frame("Copy · ⌘C",in: host)
         XCTAssertEqual(copy.minX,40,accuracy: 0.5)
         editing.brushModel.applyImmediately = true
-        editing.fail(WorldError.invalid("A deliberately long placement error that must stay in the scene HUD"))
+        editing.fail(WorldError.invalid("A deliberately long placement error that remains available in Issues"))
         try await settle(host)
         XCTAssertEqual(try frame("Apply · Return",in: host),apply)
         XCTAssertEqual(try frame("Copy · ⌘C",in: host),copy)
@@ -40,8 +40,9 @@ import CoreText
         let host = makeHost(WorkspaceInspector(session: session,editing: editing,height: 720))
         try await settle(host)
         let turn = try frame("Rotate +90° around Y",in: host),model = try frame("3D preview",in: host)
-        XCTAssertLessThan(try frame("Position",in: host).minY,try frame("Position · X",in: host).minY)
-        XCTAssertLessThan(try frame("Rotation",in: host).minY,turn.minY)
+        let bounds = try frame("Corner B",in: host,exact: false)
+        XCTAssertLessThan(bounds.maxY,turn.minY)
+        XCTAssertFalse(hints(host).contains { ["Position","Rotation"].contains($0.accessibilityHelp() ?? "") })
         for _ in 0..<3 {
             editing.blockTransform.rotate(around: .y,quarters: 1,from: editing.blockTransform.rotation,in: editing)
             editing.blockTransform.finish(in: editing)
@@ -67,12 +68,15 @@ import CoreText
         editing.brushModel.brushOperation = .smooth
         let terrain = makeHost(WorkspaceInspector(session: session,editing: editing,height: 720))
         try await settle(terrain)
-        XCTAssertNotNil(try? frame("Terrain operation · Smooth",in: terrain))
-        let footprint = try frame("Terrain footprint · Disk",in: terrain)
+        let smooth = try frame("Smooth",in: terrain),footprint = try frame("Disk",in: terrain)
+        XCTAssertEqual(smooth.minY,footprint.minY,accuracy: 0.5)
+        for title in ["Raise","Lower","Level","Smooth","Disk","Square"] {
+            XCTAssertEqual(try frame(title,in: terrain).size,CGSize(width: Appearance.controlHeight,height: Appearance.controlHeight))
+        }
         for operation in BrushOperation.allCases where operation != .paint {
             editing.brushModel.brushOperation = operation
             try await settle(terrain)
-            XCTAssertEqual(try frame("Terrain footprint · Disk",in: terrain),footprint)
+            XCTAssertEqual(try frame("Disk",in: terrain),footprint)
         }
         editing.brushModel.brushOperation = .smooth
         try snapshot(terrain,name: "inspector-terrain")
@@ -94,17 +98,17 @@ import CoreText
         await scenario.fixture.open()
         let session = scenario.fixture.session,editing = try XCTUnwrap(session.editing)
         editing.select(try XCTUnwrap(editing.documentBounds))
-        let host = makeHost(WorkspaceInspector(session: session,editing: editing,height: 1100,initialPage: .shape),height: 1100)
+        let host = makeHost(WorkspaceInspector(session: session,editing: editing,height: 1100,initialPage: .analysis),height: 1100)
         try await settle(host)
-        let radius = try frame("Shape radius",in: host,exact: false),clipboard = try frame("Paste",in: host,exact: false)
+        let analyze = try frame("Analyze selection",in: host),clipboard = try frame("Copy trimmed",in: host)
         editing.analyzeSelection(); await editing.waitForDataChange()
         let result = try XCTUnwrap(editing.currentAnalysis)
         XCTAssertEqual(result.analysis.structure.occupiedCells,35)
         XCTAssertEqual(result.materials.map(\.count),[27,8])
         XCTAssertEqual(result.analysis.connectedComponents,2)
         try await settle(host)
-        XCTAssertEqual(try frame("Shape radius",in: host,exact: false),radius)
-        XCTAssertEqual(try frame("Paste",in: host,exact: false),clipboard)
+        XCTAssertEqual(try frame("Analyze selection",in: host),analyze)
+        XCTAssertEqual(try frame("Copy trimmed",in: host),clipboard)
         try snapshot(host,name: "inspector-analysis")
         let report = makeHost(SelectionAnalysisPanel(result: result,materials: editing.exportMaterials).padding(8),height: 860)
         try await settle(report)
@@ -113,7 +117,7 @@ import CoreText
     }
 
     func testNewSymbolsHaveNativeImages() {
-        for name in ["camera.viewfinder","person.crop.rectangle","mountain.2","door.left.hand.closed"] {
+        for name in ["camera.viewfinder","person.crop.rectangle","mountain.2","tree","door.left.hand.closed"] {
             XCTAssertNotNil(NSImage(systemSymbolName: name,accessibilityDescription: nil),name)
         }
     }

@@ -134,7 +134,8 @@ package struct BlockModels: Sendable {
     package func groups(for state: BlockState) -> [ModelGroup]? {
         guard let entries = rules[state.name] else { return nil }
         let matches = entries.filter { $0.condition.matches(state.properties) }.map(\.group)
-        return matches.isEmpty ? nil : multipart.contains(state.name) ? matches : [matches[0]]
+        if multipart.contains(state.name) { return matches }
+        return matches.first.map { [$0] }
     }
     package init(rules: [String:[ModelRule]], multipart: Set<String>, quads: [ModelQuad], fingerprint: Data) {
         self.rules = rules
@@ -164,10 +165,17 @@ package struct RenderBlock: Sendable {
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air; return
         }
+        let modelGroups = materials.models?.groups(for: state)
+        let emptyPlant = state.name == "minecraft:pitcher_crop" && state.properties["half"] == "upper" &&
+            ["0","1","2"].contains(state.properties["age"] ?? "")
+        if !["minecraft:water","minecraft:bubble_column","minecraft:lava"].contains(state.name),let modelGroups,
+           modelGroups.allSatisfy({ $0.choices.allSatisfy { $0.model.faces.isEmpty && (!$0.model.missing || emptyPlant) } }) {
+            self = .air; return
+        }
         let material = materials.material(state)
         kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
         if !water, state.name != "minecraft:lava",
-           let groups = materials.models?.groups(for: state), groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
+           let groups = modelGroups, groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
             self.groups = groups; fallback = nil
             contained = groups.allSatisfy { $0.choices.allSatisfy { $0.model.contained } }
             var opaque = Array(repeating: FaceMask(),count: 6), bounds = opaque

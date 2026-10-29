@@ -11,10 +11,14 @@ package enum ResourceTextureNames {
         } else { resolved = state }
         let faces = materials.models?.groups(for: resolved)?.flatMap { $0.choices.flatMap { $0.model.faces } } ?? []
         let layers = faces.isEmpty ? materials.material(resolved).faces.map(Int.init) : faces.map { Int($0.texture) }
-        var names = Set(layers.compactMap { layer -> String? in
-            guard materials.textures.indices.contains(layer), materials.textures[layer].name != "missing" else { return nil }
-            let id = ResourceIdentifier(materials.textures[layer].name)
-            return id.namespace + ":block/" + id.path
+        var names = Set(layers.flatMap { layer -> [String] in
+            guard materials.textures.indices.contains(layer), materials.textures[layer].name != "missing" else { return [] }
+            let name = materials.textures[layer].name
+            if name == PortalResources.textureName || name == PortalResources.gatewayTextureName {
+                return materials.portals.map { Array($0.originalTextureNames) } ?? []
+            }
+            let id = ResourceIdentifier(name)
+            return [id.namespace + ":block/" + id.path]
         })
         if let objects = materials.objects, let faces = objects.blocks[state.name.minecraftPath]?[objects.key(resolved)] {
             names.formUnion(faces.map(\.texture))

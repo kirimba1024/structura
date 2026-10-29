@@ -131,7 +131,7 @@ import SwiftUI
         frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
         frame.requestedAt = time
         let nextDrawn = (revision,orbit,size,animation,projections.mode)
-        Task {
+        Task { [self] in
             defer { submitting = false }
             do {
                 if install { try await renderer.setModel(model,revision: UInt64(revision)) }

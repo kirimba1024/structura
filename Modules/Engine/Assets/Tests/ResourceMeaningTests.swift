@@ -7,6 +7,43 @@ import Assets
 import XCTest
 
 final class ResourceMeaningTests: XCTestCase {
+    func testUnknownEntitySummaryIsEmptyAndThreeEditedReferencesComeFromBundledArticles() throws {
+        let unknown = ResourceGuide.Entry(id: "example:creature",name: "Unknown Creature",kinds: ["entity"],description: "",tags: [],properties: [:])
+        XCTAssertTrue(unknown.summary.isEmpty)
+        let archive = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.enderman":"Enderman","entity.minecraft.piglin":"Piglin","entity.minecraft.ender_dragon":"Ender Dragon"}"#.utf8))])
+        let guide = try ResourceGuide.load(archive)
+        for id in ["minecraft:enderman","minecraft:piglin","minecraft:ender_dragon"] {
+            let entry = try XCTUnwrap(guide.entry(id))
+            XCTAssertFalse(entry.summary.isEmpty,id)
+            XCTAssertTrue((2...4).contains(entry.facts.count),id)
+            XCTAssertEqual(entry.source?.host,"www.minecraft.net")
+            XCTAssertFalse(entry.facts.contains { $0.text.contains("placed in the world") },id)
+        }
+    }
+
+    func testSavedEntityHealthKeepsPointsAndOnlyReadsAnActualMaximumAttribute() throws {
+        func entity(_ attributes: [String:NBT] = [:]) throws -> WorldEntity {
+            let fields: [String:NBT] = ["id":.string("minecraft:enderman"),"Health":.float(40),
+                "Pos":.list(type: 6,[.double(0),.double(0),.double(0)])]
+            return try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(fields.merging(attributes) { _,new in new })])).first)
+        }
+        let original = try entity(),read = ResourceKnowledge.entity(original)
+        XCTAssertEqual(read.health,40); XCTAssertNil(read.maximumHealth)
+        XCTAssertEqual(read.facts.filter { $0.title == "Health" }.map(\.text),["40 HP"])
+        for (key,value) in [
+            ("Attributes",NBT.list(type: 10,[.compound(["Name":.string("minecraft:generic.max_health"),"Base":.double(60)])])),
+            ("attributes",NBT.list(type: 10,[.compound(["id":.string("minecraft:max_health"),"base":.double(60)])]))] {
+            let selected = try entity([key:value]),before = selected.data
+            let facts = ResourceKnowledge.entity(selected)
+            XCTAssertEqual(facts.maximumHealth,60)
+            XCTAssertEqual(facts.facts.filter { $0.title == "Health" }.map(\.text),["40 HP"])
+            XCTAssertEqual(selected.data,before)
+        }
+        let invalid = try entity(["Health":.float(-1)])
+        XCTAssertNil(ResourceKnowledge.entity(invalid).health)
+    }
+
     func testEmptyBlockCatalogStartsWithCommonMaterialsAndSearchKeepsExactNamespace() throws {
         let guide = try ResourceGuide.catalog.get()
         XCTAssertEqual(guide.search("",kind: "block",limit: 5).map(\.id),["minecraft:stone","minecraft:dirt","minecraft:grass_block","minecraft:cobblestone","minecraft:oak_planks"])

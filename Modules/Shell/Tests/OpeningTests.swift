@@ -75,7 +75,7 @@ final class OpeningTests: XCTestCase {
         await workspace.retire().value
     }
 
-    @MainActor func testRecentlyWrittenRegionWarnsBeforeSavingWithoutPreventingOpening() async throws {
+    @MainActor func testRecentlyWrittenRegionDoesNotInventAnIssueOrBlockSaving() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
@@ -91,8 +91,9 @@ final class OpeningTests: XCTestCase {
         await session.shutdown()
         XCTAssertNotNil(editing,session.details)
         XCTAssertFalse(editing?.statusModel.isDirty ?? true)
-        XCTAssertTrue(issues.contains { $0.contains("recently modified") && $0.contains("r.0.0.mca") && $0.contains("server") },issues.joined(separator: "\n"))
-        XCTAssertTrue(editing?.statusModel.fileMessage.contains("before saving") ?? false)
+        XCTAssertFalse(issues.contains { $0.contains("World files changed") || $0.contains("recently modified") },issues.joined(separator: "\n"))
+        XCTAssertTrue(editing?.statusModel.fileMessage.isEmpty ?? false)
+        XCTAssertNil(editing?.statusModel.saveNotice)
     }
 
     @MainActor func testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld() async throws {

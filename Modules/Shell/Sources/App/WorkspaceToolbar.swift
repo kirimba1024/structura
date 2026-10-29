@@ -14,7 +14,7 @@ struct WorkspaceToolbar: View {
             ToolbarFlow {
                 sceneControls
                 ActionBar(session: session)
-                if editing.structure == nil,!session.dimensions.isEmpty {
+                if !session.isLocalWorkspace,editing.structure == nil,!session.dimensions.isEmpty {
                     PixelPicker(title: "Dimension",selection: Binding(get: { session.dimensionID },set: { id in
                         if id != session.dimensionID,let dimension = session.dimensions.first(where: { $0.id == id }) { session.chooseShortcut(dimension.storage) }
                     }),values: session.dimensions.map(\.id),label: { id in session.dimensions.first(where: { $0.id == id })?.name ?? id })
@@ -25,38 +25,18 @@ struct WorkspaceToolbar: View {
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues) { session.sheet = .issues }
             }
-            if let message = notice {
-                Text(message).modifier(SceneReadoutAppearance()).lineLimit(3)
-                    .hoverHint(message).accessibilityLabel(message)
-            }
         }.font(Appearance.note)
     }
 
-    private var notice: String? { editing.statusModel.actionError ?? editing.saveNotice }
-
     private var sceneControls: some View {
         HStack(spacing: 4) {
-            if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil {
+            if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil && !session.isLocalWorkspace {
                 let title = session.returnDocumentTitle
                 IconActionButton("arrow.uturn.backward",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
             }
-            SceneLightingControls(session: session)
+            if !session.isLocalWorkspace { SceneLightingControls(session: session) }
             SceneModeControls(session: session)
-            IconActionButton("puzzlepiece.extension", title: "Jigsaw project", detail: "Capture structure parts, edit connectors and pools, and export Minecraft world generation data.", selected: session.application.jigsaw.shown) { session.showJigsaw() }
         }
-    }
-
-    var statusText: String {
-        if editing.preview != nil,let reason = EditorCommand.apply.disabledReason(in: session) { return "Cannot apply: "+reason }
-        if let message = notice ?? editing.statusModel.savedMessage { return message }
-        if let section = session.toolWorkspace { return section.rawValue }
-        if session.dataEditor != nil { return session.selectionIdentity?.title ?? "Data" }
-        if editing.preview != nil { return editing.previewDetail }
-        if editing.isStamping { return editing.placementName }
-        if session.selectedPointerTool == .paint {
-            return session.paletteTab == .blocks ? ObjectNames.display(editing.materialModel.blockIdentifier) : session.paletteTab.rawValue
-        }
-        return editing.selectionSummary
     }
 
 }

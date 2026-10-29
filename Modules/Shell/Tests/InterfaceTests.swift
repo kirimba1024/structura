@@ -22,6 +22,47 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testSearchKeepsPaperBehindTheWholeLeftPanel() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,size = CGSize(width: 1040,height: 650)
+        session.openSearch()
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "search-full-paper",inspect: { host in
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds,to: bitmap)
+            let scale = CGFloat(bitmap.pixelsWide)/size.width
+            for y in [400,500,600] {
+                let color = try XCTUnwrap(bitmap.colorAt(x: Int(40*scale),y: Int(CGFloat(y)*scale))?.usingColorSpace(.sRGB))
+                XCTAssertGreaterThan(color.redComponent,0.8)
+                XCTAssertGreaterThan(color.greenComponent,0.8)
+            }
+        })
+        await session.shutdown()
+    }
+
+    func testFillStartsWithOneMaterialAndKeepsAdvancedCommandsBehindTheirOwnEntry() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.select(.init(.zero,.init(x: 2,y: 0,z: 2)))
+        session.openFill()
+        let revision = await editing.document.revision
+        _ = try await loadedLayout(FillWorkspace(session: session,editing: editing,height: 650).hoverHints(),size: CGSize(width: 320,height: 650),name: "fill-simple",inspect: { host in
+            let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Advanced fill settings\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Pick material at A\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Preview fill\n") })
+            XCTAssertFalse(hints.contains { $0.hasPrefix("Mixture seed\n") })
+            XCTAssertFalse(hints.contains { $0.hasPrefix("Extrude\n") })
+        })
+        XCTAssertNil(editing.preview)
+        let after = await editing.document.revision
+        XCTAssertEqual(after,revision)
+        editing.sampleBlock(); await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.message.contains("at A · 0, 0, 0"))
+        await session.shutdown()
+    }
+
     func testRegionCornersStayInTheHeaderOnEveryPageAndQuarterTurnsFillTheRow() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -59,7 +100,7 @@ import CoreText
         _ = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .search).frame(width: size.width,height: size.height).hoverHints(),
             size: size,name: "search-mode-hierarchy",inspect: { host in
                 let hints = self.reviewHintTargets(host)
-                let names = ["Select","Paint","Erase","Terrain","Search","Isolate selection"]
+                let names = ["Select","Paint","Erase","Terrain","Fill","Search","Isolate","Jigsaw","Wiki"]
                 var row: [CGRect] = []
                 for (index,name) in names.enumerated() {
                     let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true }
@@ -459,8 +500,8 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        session.isolateSelection(); await editing.isolationWork.wait()
-        let child = session
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor)
         child.showWorld()
         session.players.world = player.world
         await session.players.reload(); await session.players.choose(player.player.id)
@@ -472,7 +513,7 @@ import CoreText
         }
         session.showScene()
         XCTAssertFalse(editing.hasUnsavedChanges)
-        XCTAssertEqual(session.application.pendingChanges.count,2,session.application.pendingChanges.map { $0.title+" · "+$0.detail }.joined(separator: "\n"))
+        XCTAssertEqual(session.application.pendingChanges.count,3,session.application.pendingChanges.map { $0.title+" · "+$0.detail }.joined(separator: "\n"))
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
                 name: "pending-owners-\(Int(size.width))",inspect: { host in
@@ -555,58 +596,44 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        session.isolateSelection(); await editing.isolationWork.wait()
-        let child = session,copy = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1480,height: 800)] {
             var contextFrame: CGRect?
-            var expectsReturn = true
-            @MainActor func inspect(_ host: NSView) {
-                var contexts: [NSView] = [],returns: [NSView] = []
-                func visit(_ view: NSView) {
-                    if let target = view as? HoverHintTarget,let help = target.accessibilityHelp() {
-                        if help.hasPrefix("Structure · source.nbt\n") { contexts.append(view) }
-                        if help.hasPrefix("Return to source.nbt\n") || help.hasPrefix("Return to source · Esc\n") { returns.append(view) }
-                    }
-                    for child in view.subviews { visit(child) }
-                }
-                visit(host)
-                XCTAssertEqual(contexts.count,1); XCTAssertEqual(returns.count,expectsReturn ? 1 : 0)
-                if let context = contexts.first {
-                    let frame = context.convert(context.bounds,to: host)
-                    XCTAssertGreaterThan(frame.width,100)
-                    if let contextFrame {
-                        XCTAssertEqual(frame.minY,contextFrame.minY,accuracy: 0.5)
-                        XCTAssertEqual(frame.height,contextFrame.height,accuracy: 0.5)
-                    }
-                    else { contextFrame = frame }
-                }
-            }
-            for step in ["select","data","search","paint","reopened"] {
-                expectsReturn = step != "search" && step != "paint"
+            for step in ["select","data","search","paint","resumed"] {
+                let isolated = step != "search" && step != "paint"
                 switch step {
-                case "select": child.isolateSelection(); await editing.isolationWork.wait()
+                case "select": session.workshop.resume(); child.chooseIsolateTool(.select)
                 case "data": child.openDataEditor(tab: .inventory); XCTAssertNotNil(child.dataEditor)
-                case "search":
-                    child.escapeWorkspace(); await copy.waitForAction(); child.openSearch()
-                    XCTAssertEqual(child.toolWorkspace,.search)
-                case "paint": child.choosePaletteTab(.blocks)
-                default:
-                    child.showWorld()
-                    XCTAssertTrue(session.editing === editing)
-                    child.choosePointerTool(.select)
-                    session.isolateSelection()
-                    await editing.isolationWork.wait()
-                    XCTAssertNil(session.workshop.editor)
+                case "search": child.escapeWorkspace(); await copy.waitForAction(); child.openSearch()
+                case "paint": session.choosePaletteTab(.blocks)
+                default: session.workshop.resume()
                 }
-                let name = "copy-context-\(Int(size.width))-"+step
-                _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: name,inspect: inspect)
-                XCTAssertTrue(child.editing === editing)
-                XCTAssertEqual(editing.isolation != nil,expectsReturn)
+                let active = session.workshop.activeEditor ?? session
+                let title = active.documentContextTitle
+                _ = try await loadedLayout(WorkspaceView(session: active).frame(width: size.width,height: size.height),size: size,
+                    name: "copy-context-\(Int(size.width))-"+step,inspect: { host in
+                        let targets = self.reviewHintTargets(host)
+                        let contexts = targets.filter { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true }
+                        let returns = targets.filter { $0.accessibilityHelp()?.hasPrefix("Return to source.nbt\n") == true }
+                        XCTAssertEqual(contexts.count,1)
+                        XCTAssertEqual(returns.count,isolated ? 1 : 0)
+                        if let context = contexts.first {
+                            let frame = context.convert(context.bounds,to: host)
+                            XCTAssertGreaterThan(frame.width,100)
+                            if let contextFrame { XCTAssertEqual(frame.minY,contextFrame.minY,accuracy: 0.5); XCTAssertEqual(frame.height,contextFrame.height,accuracy: 0.5) }
+                            else { contextFrame = frame }
+                        }
+                    })
+                XCTAssertEqual(active.isIsolatedWorkspace,isolated)
+                XCTAssertTrue(child.editing === copy)
+                XCTAssertTrue(session.editing === editing)
+                XCTAssertFalse(copy.document === editing.document)
             }
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
-        let sourceHistory = await editing.document.history(),copyHistory = await copy.document.history()
-        XCTAssertTrue(sourceHistory.entries.isEmpty); XCTAssertTrue(copyHistory.entries.isEmpty)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(copy.statusModel.history.entries.isEmpty)
         await session.shutdown()
     }
 
@@ -615,21 +642,22 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.select(BlockSelection(.zero,.init(x: 2,y: 1,z: 2)))
-        session.isolateSelection(); await editing.isolationWork.wait()
-        let child = session,copy = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
         let size = CGSize(width: 1040,height: 480)
         XCTAssertEqual(child.selectedPointerTool,.select)
         _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-select-minimum")
-        child.choosePointerTool(.paint)
-        XCTAssertEqual(child.selectedPointerTool,.paint)
+        child.chooseIsolateTool(.paint)
+        XCTAssertEqual(child.editorMode,.isolate)
         XCTAssertTrue(copy.brushModel.placeBlocks)
         _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-paint-place-minimum")
-        child.choosePaletteTab(.entities)
-        XCTAssertEqual(child.selectedPointerTool,.paint)
-        _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-entity-palette-minimum")
-        child.choosePointerTool(.select)
-        XCTAssertEqual(child.selectedPointerTool,.select)
-        XCTAssertNil(child.palettePrompt)
+        child.choosePointerTool(.paint)
+        XCTAssertNil(session.workshop.activeEditor)
+        session.choosePaletteTab(.entities)
+        XCTAssertEqual(session.selectedPointerTool,.paint)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "world-entity-palette-minimum")
+        session.choosePointerTool(.select)
+        XCTAssertNil(session.palettePrompt)
         await session.shutdown()
     }
 
@@ -671,10 +699,11 @@ import CoreText
         editing.mirrorAxis = .y
         editing.transform(mirror: true); await editing.waitForAction()
         let refusal = try XCTUnwrap(editing.statusModel.actionError)
-        XCTAssertEqual(WorkspaceToolbar(session: session,editing: editing).statusText,refusal)
+        XCTAssertTrue(session.issues.issues.contains { $0.text.contains(refusal) })
         _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "mirror-vertical-visible-refusal-minimum",inspect: { host in
-            let reason = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp() == refusal })
-            XCTAssertGreaterThan(reason.visibleRect.height,10)
+            let targets = self.reviewHintTargets(host)
+            XCTAssertFalse(targets.contains { $0.accessibilityHelp() == refusal })
+            XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues ·") == true })
         })
         XCTAssertEqual(editing.saveNotice,saveWarning)
         editing.mirrorAxis = .x
@@ -802,12 +831,12 @@ import CoreText
         XCTAssertEqual(original.subtitle,"")
         _ = try await loadedLayout(original.details,size: CGSize(width: 320,height: 340),name: "document-context-original")
         editing.select(try XCTUnwrap(editing.documentBounds))
-        session.isolateSelection(); await editing.isolationWork.wait()
-        let child = session,draft = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),draft = try XCTUnwrap(child.editing)
         _ = try await loadedLayout(WorkspaceInspector(session: child,editing: draft,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
         let copy = WorkspaceDocumentContext(session: child,editing: draft)
-        XCTAssertEqual(copy.title,"Structure · source.nbt")
-        XCTAssertEqual(copy.subtitle,"Isolated selection · Same document")
+        XCTAssertEqual(copy.title,"Structure · Isolated selection.nbt")
+        XCTAssertEqual(copy.subtitle,"Independent structure · Local coordinates")
         XCTAssertTrue(copy.explanation.contains("this structure"))
         _ = try await loadedLayout(copy.details,size: CGSize(width: 320,height: 380),name: "document-context-draft")
         session.workshop.returnToDocument()
@@ -828,7 +857,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let common: Set<String> = ["Move","Copy · ⌘C","Inventory","Fill or replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
+        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Inventory","Fill or replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
         var initialFrames: [String:CGRect] = [:]
         @MainActor func inspect(_ host: NSView,preview: Bool,isolated: Bool = false) {
             var frames: [String:CGRect] = [:]
@@ -846,6 +875,10 @@ import CoreText
             }
             visit(host)
             XCTAssertEqual(Set(frames.keys),common)
+            if let copy = frames["Copy · ⌘C"],let trimmed = frames["Copy trimmed"] {
+                XCTAssertEqual(copy.minY,trimmed.minY,accuracy: 0.5)
+                XCTAssertEqual(copy.maxX+Appearance.grid,trimmed.minX,accuracy: 0.5)
+            }
             if preview || isolated { XCTAssertEqual(frames,initialFrames) }
             else { initialFrames = frames }
         }
@@ -865,8 +898,8 @@ import CoreText
         XCTAssertNotNil(editing.preview,editing.statusModel.message)
         _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-preview",inspect: { inspect($0,preview: true) })
         editing.cancel(); await editing.settleCurrentAction()
-        session.isolateSelection(); await editing.isolationWork.wait()
-        let child = session,copy = try XCTUnwrap(child.editing)
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
         await copy.selectionModel.information.wait()
         _ = try await loadedLayout(SelectionActions(editing: copy,session: child).hoverHints(),size: CGSize(width: width,height: 60),name: "selection-actions-isolated",inspect: { inspect($0,preview: false,isolated: true) })
         for external in [false,true] {
@@ -961,7 +994,7 @@ import CoreText
         await session.shutdown()
     }
 
-    func testAnalyzeFollowsTheSelectionInTheShapeInspector() async throws {
+    func testAnalyzeFollowsTheSelectionInItsOwnInspectorPage() async throws {
         let scenario = try SelectionAnalysisScenario(); defer { scenario.fixture.remove() }
         await scenario.fixture.open()
         let session = scenario.fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 650)
@@ -969,7 +1002,7 @@ import CoreText
         editing.analyzeSelection(); await editing.waitForDataChange()
         XCTAssertTrue(try XCTUnwrap(editing.currentAnalysis).summary.contains("stone 8"))
         var host: NSView?
-        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .analysis).hoverHints(),
             size: size,name: "analyze-a-eight-stone",inspect: { view in
                 host = view
                 let analyze = try XCTUnwrap(self.reviewHintTargets(view).first { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
@@ -997,7 +1030,7 @@ import CoreText
         try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
     }
 
-    func testThickSelectionShapesKeepCoordinatesAndActionsInsideTheInspector() async throws {
+    func testAdvancedFillMasksStayCompactAndSeparateFromSelect() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: Appearance.panelWidth,height: 650)
@@ -1005,30 +1038,46 @@ import CoreText
         editing.selectionModel.thickness = 16
         for shape in SelectionShape.allCases {
             editing.selectionModel.shape = shape
-            _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),size: size,name: "selection-shape-"+shape.rawValue.lowercased(),inspect: { host in
-                var coordinates = 0,menus = 0,actions = 0
+            _ = try await loadedLayout(SelectionMaskPanel(editing: editing).padding(8).hoverHints(),size: CGSize(width: size.width,height: 130),name: "advanced-fill-mask-"+shape.rawValue.lowercased(),inspect: { host in
+                var menus = 0
                 @MainActor func inspect(_ view: NSView) {
                     let editable = (view as? NSTextField)?.isEditable == true
-                    let coordinate = (view as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Corner ") == true
                     let menu = (view as? NSPopUpButton)?.titleOfSelectedItem == shape.rawValue
-                    let action = (view as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Copy trimmed\n") == true
-                    if editable || coordinate || menu || action {
+                    if editable || menu {
                         let rect = view.convert(view.bounds,to: host)
                         XCTAssertGreaterThanOrEqual(rect.minX,7.5,shape.rawValue)
                         XCTAssertLessThanOrEqual(rect.maxX,size.width-7.5,shape.rawValue)
                         XCTAssertGreaterThan(rect.width,20,shape.rawValue)
-                        if coordinate { coordinates += 1 }
                         if menu { menus += 1 }
-                        if action { actions += 1 }
                     }
                     for child in view.subviews { inspect(child) }
                 }
                 inspect(host)
-                XCTAssertEqual(coordinates,6,shape.rawValue)
                 XCTAssertEqual(menus,1,shape.rawValue)
-                XCTAssertEqual(actions,1,shape.rawValue)
             })
         }
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .analysis).hoverHints(),size: size,name: "select-analysis-without-selected-blocks",inspect: { host in
+            let targets = self.reviewHintTargets(host)
+            let titles = targets.compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
+            XCTAssertFalse(titles.contains("Selected blocks"))
+            XCTAssertFalse(titles.contains("Step (blocks)"))
+            XCTAssertFalse(titles.contains("Shape radius"))
+            XCTAssertFalse(titles.contains("Keep largest part"))
+            XCTAssertFalse(titles.contains("Structure cleanup"))
+            let info = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true })
+            let analysis = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Detailed analysis\n") == true })
+            let a = info.convert(info.bounds,to: host),b = analysis.convert(analysis.bounds,to: host)
+            XCTAssertEqual(a.minY,b.minY,accuracy: 0.5)
+            XCTAssertEqual(a.maxX+4,b.minX,accuracy: 0.5)
+        })
+        session.isolateSelection(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        _ = try await loadedLayout(WorkspaceInspector(session: child,editing: copy,height: size.height,initialPage: .cleanup).hoverHints(),size: size,name: "isolated-structure-cleanup",inspect: { host in
+            let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
+            for title in ["Keep largest part","Remove small parts","Clean up selected blocks","Copy with block cleanup"] { XCTAssertTrue(titles.contains(title),title) }
+            XCTAssertFalse(titles.contains("Selected blocks"))
+            XCTAssertFalse(titles.contains("Step (blocks)"))
+        })
         await session.shutdown()
     }
 
@@ -1048,7 +1097,7 @@ import CoreText
             XCTAssertEqual(result,size)
         }
         editing.select(try XCTUnwrap(editing.documentBounds)); editing.projections.mode = .sides
-        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),size: size,name: "inspector-page-fallback",afterLayout: {
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .analysis).hoverHints(),size: size,name: "inspector-page-fallback",afterLayout: {
             editing.select(entity)
             try await Task.sleep(for: .milliseconds(200))
             XCTAssertEqual(editing.projections.mode,.model)
@@ -1252,31 +1301,41 @@ import CoreText
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session, editing = try XCTUnwrap(session.editing), materials = try TestResources.materials()
+        let root = fixture.session, original = try XCTUnwrap(root.editing), materials = try TestResources.materials()
+        var session = root,editing = original
         let point = BlockPosition(x: 5, y: 1, z: 5)
         editing.choose(point, extending: false)
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory)
         await editing.waitForAction()
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let sourceDraft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
         let size = CGSize(width: 1040, height: 480)
         let empty = try await loadedLayout(
             WorkspaceView(session: session).frame(width: size.width, height: size.height),
             size: size, name: "inventory-choose-empty-item")
         XCTAssertEqual(empty, size)
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
-        session.openModelStudy(); session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
-        XCTAssertTrue(session.modelStudyShown)
+        session.openModelStudy(); await root.workshop.waitUntilReady()
+        session = try XCTUnwrap(root.workshop.activeEditor)
+        editing = try XCTUnwrap(session.editing)
+        editing.choose(.zero,extending: false); await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        XCTAssertTrue(session.isIsolatedWorkspace)
+        XCTAssertFalse(session.modelStudyShown); XCTAssertNotNil(editing.isolation)
+        XCTAssertNil(original.isolation)
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(.zero)))
+        XCTAssertNotEqual(draft.id,sourceDraft.id)
         let context = try XCTUnwrap(session.dataEditor)
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
         input.item = "minecraft:stone"
         input.count = 64
         let pending = try await loadedLayout(
-            ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections).frame(width: size.width, height: size.height),
+            WorkspaceView(session: session).frame(width: size.width, height: size.height),
             size: size, name: "inventory-chosen-item-before-save")
         XCTAssertEqual(pending, size)
         XCTAssertNotNil(editing.preview)
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(original.objectModel.drafts.isDirty)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         XCTAssertEqual(input.item, "minecraft:stone")
         XCTAssertEqual(input.count, 64)
@@ -1301,7 +1360,7 @@ import CoreText
         let catalogue = try await loadedLayout(
             ResourceBrowser(browser: browser, selected: "minecraft:stone", choose: { _ in }), size: browserSize, name: "inventory-item-catalogue")
         XCTAssertEqual(catalogue, browserSize)
-        await session.shutdown()
+        await root.shutdown()
     }
 
     func testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace() async throws {
@@ -1523,8 +1582,10 @@ import CoreText
         editing.setApplyImmediately(false)
         editing.brushModel.brushSize = 3; editing.brushModel.terrainTargetY = 2
         var actionFrames: [[CGRect]] = []
-        @MainActor func popups(_ view: NSView) -> [PixelPopUpButton] {
-            (view as? PixelPopUpButton).map { [$0] } ?? view.subviews.flatMap(popups)
+        @MainActor func numberControls(_ view: NSView) -> [NSControl] {
+            if let field = view as? NSTextField,field.isEditable { return [field] }
+            if let stepper = view as? NSStepper { return [stepper] }
+            return view.subviews.flatMap(numberControls)
         }
         @MainActor func hints(_ view: NSView) -> [HoverHintTarget] {
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
@@ -1534,15 +1595,22 @@ import CoreText
             editing.brushModel.brushOperation = operation
             let name = operation.rawValue.lowercased()
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name,inspect: { host in
-                let menus = popups(host).filter { $0.itemTitles == BrushOperation.allCases.filter { $0 != .paint }.map(\.rawValue) }
-                XCTAssertEqual(menus.count,operation == .paint ? 0 : 1)
-                if let menu = menus.first {
-                    XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
-                    XCTAssertTrue(menu.isEnabled)
-                    XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds,to: host)))
-                }
                 let targets = hints(host)
-                XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(operation == .paint ? "Brush size\n" : "Terrain size\n") == true }.count,1)
+                for title in ["Raise","Lower","Level","Smooth","Disk","Square"] {
+                    let buttons = targets.filter { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true }
+                    XCTAssertEqual(buttons.count,operation == .paint ? 0 : 1,title)
+                    for button in buttons {
+                        XCTAssertEqual(button.bounds.size,CGSize(width: Appearance.controlHeight,height: Appearance.controlHeight))
+                        XCTAssertTrue(host.bounds.contains(button.convert(button.bounds,to: host)))
+                    }
+                }
+                if operation == .paint {
+                    XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count,1)
+                } else {
+                    for title in ["Brush radius",operation == .level ? "Target height" : "Height change"] {
+                        XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title+" · ") == true }.count,1,title)
+                    }
+                }
                 XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true },operation == .paint)
                 XCTAssertEqual(session.editorMode,operation == .paint ? .paint : .terrain)
             })
@@ -1553,9 +1621,9 @@ import CoreText
             XCTAssertNotNil(editing.preview,editing.statusModel.message)
             XCTAssertTrue(EditorCommand.apply.enabled(in: session),editing.previewDetail)
             _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "brush-operation-"+name+"-preview",inspect: { host in
-                let menu = try XCTUnwrap(popups(host).first { $0.itemTitles == BrushOperation.allCases.filter { $0 != .paint }.map(\.rawValue) })
-                XCTAssertEqual(menu.titleOfSelectedItem,operation.rawValue)
-                XCTAssertFalse(menu.isEnabled)
+                let controls = numberControls(host).filter { $0.convert($0.bounds,to: host).midX < Appearance.panelWidth }
+                XCTAssertEqual(controls.count,4)
+                XCTAssertTrue(controls.allSatisfy { !$0.isEnabled })
                 let apply = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
                 XCTAssertEqual(apply.count,1)
                 actionFrames.append(apply.map { $0.convert($0.bounds,to: host) })

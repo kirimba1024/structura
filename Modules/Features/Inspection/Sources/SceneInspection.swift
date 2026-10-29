@@ -61,6 +61,11 @@ import Observation
                     guard work.accepts(ticket) else { return }
                     guard pendingRay == nil else { continue }
                     clearTarget()
+                } catch WorldError.notGenerated {
+                    guard work.accepts(ticket) else { return }
+                    guard pendingRay == nil else { continue }
+                    clearTarget()
+                    label = "Minecraft has not finished generating this area"
                 } catch {
                     guard work.accepts(ticket) else { return }
                     guard pendingRay == nil else { continue }

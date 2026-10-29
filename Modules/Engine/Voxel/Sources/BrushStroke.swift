@@ -28,13 +28,27 @@ package struct BrushStroke {
         let steps = max(1,abs(delta.x),abs(delta.y),abs(delta.z))
         guard steps <= 512 else { throw WorldError.invalid("The brush moved too far; finish this stroke first") }
         var additions = Set<BlockPosition>()
+        let footprint = steps > 2 ? Set(offsets) : nil
+        var frontiers: [SIMD3<Int>:[SIMD3<Int>]] = [:]
+        var previousCenter: SIMD3<Int>?
         for step in 0...steps {
             try check()
             let center = SIMD3(start.x,start.y,start.z) &+ SIMD3(
                 Int((Double(delta.x*step)/Double(steps)).rounded()),
                 Int((Double(delta.y*step)/Double(steps)).rounded()),
                 Int((Double(delta.z*step)/Double(steps)).rounded()))
-            for offset in offsets {
+            if let previousCenter,previousCenter == center { continue }
+            let candidates: [SIMD3<Int>]
+            if let previousCenter,let footprint {
+                let movement = center &- previousCenter
+                if let frontier = frontiers[movement] { candidates = frontier }
+                else {
+                    let frontier = offsets.filter { !footprint.contains($0 &+ movement) }
+                    frontiers[movement] = frontier; candidates = frontier
+                }
+            } else { candidates = offsets }
+            previousCenter = center
+            for offset in candidates {
                 let p = BlockPosition(x: center.x+offset.x,y: center.y+offset.y,z: center.z+offset.z)
                 guard (height.minimum..<height.maximum).contains(p.y) else { continue }
                 guard limit?.contains(p) ?? true else { continue }

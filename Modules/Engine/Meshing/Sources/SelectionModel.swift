@@ -44,7 +44,7 @@ package struct SelectionModel: Sendable {
         let bounds = mesh.bounds ?? (lower: SIMD3<Float>.zero,upper: fallback)
         return Self(opaque: opaque,translucent: translucent,center: (bounds.lower+bounds.upper)/2,
             radius: max(0.25,simd_length(bounds.upper-bounds.lower)/2),faces: mesh.faces.count,
-            hasAnimatedTextures: mesh.faces.contains { face in materials.animations.contains { $0.base == face.texture } },overlays: overlays,motions: motions)
+            hasAnimatedTextures: mesh.faces.contains { materials.isAnimatedTexture($0.texture) },overlays: overlays,motions: motions)
     }
     package init(opaque: [PreviewVertex], translucent: [PreviewVertex], center: SIMD3<Float>, radius: Float, faces: Int, hasAnimatedTextures: Bool = false, overlays: [PreviewVertex] = [],motions: [EntityPartMotion] = []) {
         self.opaque = opaque

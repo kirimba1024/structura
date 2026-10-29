@@ -13,6 +13,29 @@ import simd
 @testable import Shell
 
 @MainActor final class GestureCompletionTests: XCTestCase {
+    func testCancelledExpansionCannotPublishAfterItsSelectionReadFinishes() async throws {
+        for replaceSelection in [false,true] {
+            let began = expectation(description: "Expansion source held"),gate = GestureReadGate(began: began)
+            let fixture = try GestureInputFixture(gate: gate); defer { fixture.remove() }
+            fixture.editing.choose(.init(x: 18,y: 1,z: 2),extending: false)
+            fixture.editing.blockTransform.expand(along: .x,by: 3,in: fixture.editing)
+            fixture.editing.blockTransform.finish(in: fixture.editing,immediately: true)
+            await fulfillment(of: [began],timeout: 3)
+            let waiting = expectation(description: "Expansion drain started")
+            let drain = Task { waiting.fulfill(); await fixture.editing.blockTransform.waitUntilIdle() }
+            await fulfillment(of: [waiting],timeout: 3)
+            if replaceSelection { fixture.editing.choose(.init(x: 2,y: 1,z: 2),extending: false) }
+            else { fixture.editing.cancel() }
+            await gate.release()
+            await drain.value
+            await fixture.editing.blockTransform.waitUntilIdle(); await fixture.editing.previewWork.wait()
+            XCTAssertNil(fixture.editing.preview)
+            let status = await fixture.document.status()
+            XCTAssertFalse(status.canUndo); XCTAssertFalse(status.isDirty)
+            await fixture.editing.finish()
+        }
+    }
+
     func testPendingEntityPreviewKeepsTheModelGizmoAndOutlineAtOnePose() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

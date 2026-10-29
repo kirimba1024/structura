@@ -19,6 +19,7 @@ import Observation
         var rotation: GridRotation?
         var turns: Int?
         var anchored = false
+        var expansion: SIMD2<Int>?
     }
     private let input = InputQueue<Motion>()
     private var desired = Motion()
@@ -60,10 +61,15 @@ import Observation
     package func rotate(to rotation: GridRotation,in editing: EditingSession) {
         update(rotation: rotation,anchored: true,in: editing)
     }
+    package func expand(along axis: BlockAxis,by distance: Int,in editing: EditingSession) {
+        update(expansion: SIMD2(axis.index,distance),in: editing)
+    }
 
-    private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,in editing: EditingSession) {
-        guard !editing.busy,!editing.retired,editing.selectedEntity == nil || editing.preview?.placement?.clipboard.isEntityOnly == false,
+    private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,expansion: SIMD2<Int>? = nil,in editing: EditingSession) {
+        guard !editing.busy,!editing.retired,expansion != nil || editing.selectedEntity == nil || editing.preview?.placement?.clipboard.isEntityOnly == false,
               !released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
+        if expansion != nil,desired.expansion == nil,editing.preview != nil { return }
+        if expansion != nil,editing.fileBusy { return }
         if let reason = editing.selectionCaptureUnavailable { editing.statusModel.showActionError(reason); return }
         if editing.preview == nil,!input.running { cancel() }
         if let position {
@@ -72,11 +78,12 @@ import Observation
         if let rotation { desired.rotation = rotation }
         if let anchored { desired.anchored = anchored }
         if let turns { desired.turns = turns }
-        editing.statusModel.message = position != nil ? "Preparing move…" : "Preparing rotation…"
+        if let expansion { desired.expansion = expansion }
+        editing.statusModel.message = expansion != nil ? "Preparing expansion…" : position != nil ? "Preparing move…" : "Preparing rotation…"
         input.send(desired) { [self,weak editing] motion,_,ticket in
             guard let editing,!editing.busy,!editing.retired else { return }
             let issues = editing.issues
-            let activity = issues?.beginActivity(command: motion.position == nil ? "Rotate" : "Move",screen: editing.structure == nil ? "World" : "Structure",revision: editing.documentRevision)
+            let activity = issues?.beginActivity(command: motion.expansion != nil ? "Expand" : motion.position == nil ? "Rotate" : "Move",screen: editing.structure == nil ? "World" : "Structure",revision: editing.documentRevision)
             defer { issues?.endActivity(activity) }
             do {
                 let currentRevision = await editing.document.revision
@@ -88,14 +95,31 @@ import Observation
                     original = placed; candidate = placed; revision = currentRevision
                 }
                 if original == nil {
-                    guard let request = editing.selectionRequest,request.entity == nil else { return }
-                    let captured = try await editing.document.readSelection(request)
-                    guard input.accepts(ticket),captured.revision == currentRevision,editing.selectionRequest == request,!editing.retired else { return }
-                    original = PlacementPlan(clipboard: captured.value,origin: request.selection.lower,source: request,
-                        blocks: editing.placement.blocks,creatures: editing.placement.creatures)
+                    guard let request = editing.selectionRequest,request.entity == nil || motion.expansion != nil else { return }
+                    if motion.expansion != nil,let virtual = editing.virtualStructure {
+                        original = PlacementPlan(clipboard: virtual.value,origin: virtual.origin ?? request.selection.lower,
+                            blocks: !virtual.value.isEntityOnly,creatures: true)
+                    } else {
+                        let captured = try await editing.document.readSelection(request)
+                        guard input.accepts(ticket),captured.revision == currentRevision,editing.selectionRequest == request,!editing.retired else { return }
+                        original = PlacementPlan(clipboard: captured.value,origin: request.selection.lower,source: request,
+                            blocks: request.entity == nil && (motion.expansion != nil || editing.placement.blocks),creatures: motion.expansion != nil || request.entity != nil || editing.placement.creatures)
+                    }
                     candidate = original; revision = currentRevision
                 }
                 guard let original,var placed = candidate else { return }
+                if let expansion = motion.expansion {
+                    let repeated = try await editing.previewPool.runCancellable { check in
+                        try check()
+                        return try PatternExpansion.placement(from: original,along: BlockAxis.allCases[expansion.x],by: expansion.y)
+                    }
+                    guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
+                    candidate = repeated; failed = false
+                    editing.placement.freezePlacement()
+                    editing.preview = repeated.map(EditProposal.placement)
+                    editing.statusModel.message = repeated.map { "Expand · \($0.repeatCount) copies · Release to finish" } ?? "Expand · Drag farther to repeat the pattern"
+                    return
+                }
                 let nextRotation = motion.rotation ?? self.rotation
                 let nextTurns = motion.turns ?? self.turns
                 if nextRotation != self.rotation {
@@ -148,7 +172,12 @@ import Observation
 
     private func accept(in editing: EditingSession,immediately: Bool) {
         released = false
-        guard !failed else { return }
+        guard !failed else { if desired.expansion != nil { cancel() }; return }
+        if desired.expansion != nil {
+            if immediately,candidate?.actionLabel == "Expand",editing.preview?.placement?.actionLabel == "Expand" { editing.apply() }
+            cancel()
+            return
+        }
         if original?.source != nil,candidate?.origin == original?.origin,rotation == .identity { editing.preview = nil; cancel(); return }
         if immediately,original?.source != nil,editing.preview?.isPlacement == true { editing.apply(); cancel() }
     }

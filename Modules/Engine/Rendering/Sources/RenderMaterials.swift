@@ -32,6 +32,8 @@ package final class RenderMaterialStore: Sendable {
 package final class RenderMaterials: @unchecked Sendable {
     let texture: any MTLTexture
     let objectTexture: any MTLTexture
+    let portalSky: any MTLTexture
+    let portalSurface: any MTLTexture
     let models: any MTLBuffer
     let modelMargin: Float
 
@@ -71,6 +73,18 @@ package final class RenderMaterials: @unchecked Sendable {
             }
         }
         self.objectTexture = objectTexture
+        func portalTexture(_ image: EnvironmentImage?) throws -> any MTLTexture {
+            guard let image else { return objectTexture }
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,width: image.width,height: image.height,mipmapped: false)
+            descriptor.storageMode = .shared; descriptor.usage = .shaderRead
+            guard let texture = device.makeTexture(descriptor: descriptor) else { throw WorldError.invalid("Metal portal texture allocation failed") }
+            image.pixels.withUnsafeBytes {
+                texture.replace(region: MTLRegionMake2D(0,0,image.width,image.height),mipmapLevel: 0,withBytes: $0.baseAddress!,bytesPerRow: image.width*4)
+            }
+            return texture
+        }
+        portalSky = try portalTexture(materials.portals?.sky)
+        portalSurface = try portalTexture(materials.portals?.surface)
         let shapes = materials.models?.quads ?? []
         guard let models = device.makeBuffer(length: max(1, shapes.count) * MemoryLayout<ModelQuad>.stride, options: .storageModeShared) else {
             throw WorldError.invalid("Metal model allocation failed")

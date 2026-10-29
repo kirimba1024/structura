@@ -30,8 +30,7 @@ package enum ResourceKnowledge {
         }
         var facts: [Fact] = []
         if let health {
-            let text = String(format: "%g",health)+(maximum.map { String(format: " / %g",$0) } ?? "")+" health points · "+String(format: "%g",health/2)+" hearts"
-            facts.append(Fact(title: "This creature's health",text: text))
+            facts.append(Fact(title: "Health",text: String(format: "%g HP",health)))
         }
         if let age = data["Age"]?.integer { facts.append(Fact(title: "Saved age",text: age < 0 && entity.id != "minecraft:item" ? "Baby · \(age.magnitude) growth ticks remaining" : "\(age) ticks")) }
         if data["IsBaby"]?.integer == 1 { facts.append(Fact(title: "Life stage",text: "Baby")) }
@@ -47,7 +46,7 @@ package enum ResourceKnowledge {
     }
 
     static func summary(name: String,kinds: Set<String>,properties: [String:[String]]) -> String {
-        if kinds.contains("entity") { return "A creature or object placed in the world." }
+        if kinds.contains("entity") { return "" }
         if kinds.contains("block") {
             if !properties.isEmpty {
                 let states = properties.keys.sorted().prefix(4).map { $0.replacingOccurrences(of: "_",with: " ") }.joined(separator: ", ")

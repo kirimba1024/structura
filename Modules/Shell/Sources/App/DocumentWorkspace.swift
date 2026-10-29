@@ -28,6 +28,7 @@ import Metal
     private let changed: @MainActor () -> Void
     private var connected = false
     private var ready = false
+    private let isolatedWorkspace: Bool
     private var active = true
     private var retirement: Task<Void,Never>?
 
@@ -53,7 +54,7 @@ import Metal
 
     static func open(source: DocumentOpening,content: DocumentContent,prepareMaterials: @MainActor () async throws -> MaterialLibrary,
                      device: any MTLDevice,openedAt: Double,materialStore: RenderMaterialStore? = nil,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
-                     progress: @MainActor (LoadingStep) -> Void,
+                     isolatedWorkspace: Bool = false,progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
         try Task.checkCancellation()
         progress(LoadingStep(title: "Loading textures and models"))
@@ -68,7 +69,7 @@ import Metal
             let coordinator = TerrainCoordinator(world: source.world,materials: materials,renderer: renderer,cache: cache,
                 store: content.store,documentView: await content.document.snapshot(),publish: publish)
             return DocumentWorkspace(source: source,content: content,materials: materials,renderer: renderer,coordinator: coordinator,
-                                     maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,changed: changed)
+                                     maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,isolatedWorkspace: isolatedWorkspace,changed: changed)
         } catch {
             await renderer.finish()
             throw error
@@ -78,20 +79,21 @@ import Metal
     private var store: WorldStore { content.store }
 
     private init(source: DocumentOpening,content: DocumentContent,materials: MaterialLibrary,renderer: MetalRenderer,coordinator: TerrainCoordinator,
-                 maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,changed: @escaping @MainActor () -> Void) {
+                 maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,isolatedWorkspace: Bool,changed: @escaping @MainActor () -> Void) {
         self.source = source; self.content = content; self.materials = materials; self.renderer = renderer; self.coordinator = coordinator
         self.maps = maps; self.preferences = preferences; self.issues = issues; self.changed = changed
         self.dialogs = dialogs
+        self.isolatedWorkspace = isolatedWorkspace
     }
 
     func connect(clipboard: BlockClipboard?) async throws {
         guard active else { throw CancellationError() }
         connected = true
         await entityShapes.connect(materials)
-        await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds) { [weak self] issue in
+        if !isolatedWorkspace { await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds) { [weak self] issue in
             guard let self,self.active else { return }
             self.issues.report(issue.description,code: "map.preparation")
-        }
+        } }
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
         editing.retainClipboard(clipboard)
@@ -105,7 +107,7 @@ import Metal
         guard active else { return }
         await coordinator.invalidate(change)
         guard active else { return }
-        await maps.documentChanged(change)
+        if !isolatedWorkspace { await maps.documentChanged(change) }
         guard active else { return }
         changed()
     }

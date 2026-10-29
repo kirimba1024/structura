@@ -151,6 +151,39 @@ import simd
         }
     }
 
+    func testLargeBrushStrokesKeepExactMasksAndRefuseAtomically() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),pool = WorkPool(name: "Measured large brush",count: 1)
+        for (radius,length,diagonal,refused) in [(1,256,false,false),(8,256,false,false),(16,256,false,false),(16,512,true,true)] {
+            let start = BlockPosition(x: -17,y: 32,z: -33)
+            let end = BlockPosition(x: start.x+length,y: start.y,z: start.z+(diagonal ? length : 0))
+            let name = "brush-large-r\(radius)-\(diagonal ? "diagonal" : "straight")-\(length)"
+            let input = Data("box r\(radius); start=-17,32,-33; length=\(length); diagonal=\(diagonal); atomic-refusal=\(refused); v1".utf8)
+            try await benchmark.measure(name,fixture: input,units: length,budget: 5000,viewport: "none-cpu-worker",
+                resources: .init(residentBytes: 4*1024*1024,footprintBytes: 4*1024*1024),operation: { () async throws -> (BrushStroke,BrushStroke,Bool) in
+                    try await pool.runCancellable { check in
+                        var stroke = BrushStroke(radius: radius,round: false)
+                        try stroke.append(start,check: check)
+                        let initial = stroke
+                        do { try stroke.append(end,check: check); return (stroke,initial,false) }
+                        catch WorldError.invalid { return (stroke,initial,true) }
+                    }
+                },verify: { result in
+                    XCTAssertEqual(result.2,refused)
+                    if refused {
+                        XCTAssertEqual(result.0.cells,result.1.cells)
+                        XCTAssertEqual(result.0.last,result.1.last)
+                        XCTAssertEqual(result.0.bounds,result.1.bounds)
+                    } else {
+                        let bounds = BlockSelection(start-BlockPosition(x: radius,y: radius,z: radius),end+BlockPosition(x: radius,y: radius,z: radius))
+                        XCTAssertEqual(result.0.last,end)
+                        XCTAssertEqual(result.0.bounds,bounds)
+                        XCTAssertEqual(result.0.cells.count,bounds.volume)
+                        XCTAssertTrue(result.0.cells.allSatisfy(bounds.contains))
+                    }
+                })
+        }
+    }
+
     func testGroundLayersAndTerrainBrushAcrossScales() async throws {
         let benchmark = try ScenarioBenchmark(test: self)
         for width in [16,32,64] {

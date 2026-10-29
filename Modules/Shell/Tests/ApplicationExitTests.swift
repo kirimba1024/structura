@@ -182,9 +182,12 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let root = fixture.session,original = try XCTUnwrap(root.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        let sourceBytes = try Data(contentsOf: fixture.file),sourceDocument = original.document
         original.choose(point,extending: false); await original.waitForSelection()
-        root.isolateSelection(); await root.editing?.isolationWork.wait()
-        let child = root,editing = try XCTUnwrap(child.editing)
+        root.isolateSelection(); await root.workshop.waitUntilReady()
+        let child = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(child.editing)
+        XCTAssertTrue(child.isIsolatedWorkspace); XCTAssertFalse(editing.document === sourceDocument)
+        editing.choose(.zero,extending: false); await editing.waitForSelection()
         child.openDataEditor(tab: .inventory); await editing.waitForDataChange()
         let context = try XCTUnwrap(child.dataEditor)
         editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .long(123)))
@@ -202,13 +205,57 @@ import XCTest
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         XCTAssertTrue(original.statusModel.history.entries.isEmpty)
         child.showWorld()
+        XCTAssertNil(root.workshop.activeEditor)
+        XCTAssertTrue(root.editing === original); XCTAssertTrue(original.document === sourceDocument)
         let entry = try XCTUnwrap(root.application.pendingChanges.first)
         entry.review(in: root)
-        XCTAssertNil(child.editing?.isolation)
+        XCTAssertTrue(root.workshop.activeEditor === child)
+        XCTAssertNotNil(child.editing?.isolation)
         XCTAssertEqual(child.sheet,.drafts)
         XCTAssertEqual(editing.objectModel.objectNBT,input)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertTrue(original.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),sourceBytes)
         await root.shutdown()
+    }
+
+    func testCapturedStructureFirstSaveCancelKeepsBothOwnersUntilSaveOrExplicitDiscard() async throws {
+        for save in [false,true] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            await fixture.open()
+            let root = fixture.session,original = try XCTUnwrap(root.editing),sourceBytes = try Data(contentsOf: fixture.file)
+            let point = BlockPosition(x: 5,y: 1,z: 5)
+            original.choose(point,extending: false); await original.waitForSelection()
+            root.isolateSelection(); await root.workshop.waitUntilReady()
+            let child = try XCTUnwrap(root.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+            let captureFile = try XCTUnwrap(copy.structure).file,destination = fixture.root.appendingPathComponent("Isolated.nbt")
+            XCTAssertFalse(copy.document === original.document)
+            copy.perform { document,id in try await document.fill(BlockSelection(.zero,.zero),with: ExitScenario.gold,id: id) }
+            await copy.waitForAction()
+            var terminations = 0
+            root.exit.terminate = { terminations += 1 }
+            root.exit.request(); root.exit.saveFiles(); await root.exit.waitForSaving()
+            XCTAssertEqual(terminations,0); XCTAssertFalse(root.closing); XCTAssertFalse(child.closing)
+            XCTAssertEqual(child.sheet,.exit); XCTAssertTrue(root.exit.error.isEmpty)
+            XCTAssertTrue(copy.isNewStructure); XCTAssertTrue(copy.hasUnsavedChanges)
+            XCTAssertEqual(copy.statusModel.history.entries.count,1)
+            XCTAssertTrue(root.editing === original); XCTAssertTrue(root.workshop.activeEditor === child)
+            root.exit.continueEditing()
+            if save {
+                try await copy.saveAccepted(refreshView: false,destination: destination)
+                root.exit.quit(save: true); await root.exit.waitForSaving()
+                XCTAssertEqual(try StructureFormat.read(destination).state(.zero),ExitScenario.gold)
+                XCTAssertFalse(copy.isNewStructure); XCTAssertFalse(copy.hasUnsavedChanges)
+            } else {
+                root.exit.quit(save: false)
+                XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+            }
+            XCTAssertEqual(terminations,1)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: captureFile.path))
+            XCTAssertEqual(try Data(contentsOf: fixture.file),sourceBytes)
+            XCTAssertTrue(original.statusModel.history.entries.isEmpty)
+            await root.shutdown()
+        }
     }
 
     func testPendingCopyAndProfileStayDiscoverableFromACleanWorldAndReviewKeepsTheirOwners() async throws {

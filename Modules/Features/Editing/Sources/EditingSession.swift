@@ -104,6 +104,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?
+    package var isolationTracksSelection = true
     package var isolationEntity: WorldEntity? {
         didSet {
             guard let isolation,isolationEntity != oldValue else { return }
@@ -320,7 +321,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     private func selectionChanged() {
         virtualStructure = nil
-        if isolation != nil {
+        if isolation != nil,isolationTracksSelection {
             isolationEntity = selectedEntity
             isolation = selection
         }
@@ -732,6 +733,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             try await Self.material(at: p,document: document,id: id)
         } receive: { state in
             self.adoptMaterial(state)
+            self.statusModel.message = "Picked \(ObjectNames.display(state.name)) at A · \(p.x), \(p.y), \(p.z)"
         }
     }
 

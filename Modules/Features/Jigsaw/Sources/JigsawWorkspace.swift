@@ -27,6 +27,17 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     package private(set) var revision: UInt64 = 0
     package private(set) var identifier = UUID()
     package var selectedPart: String?
+    package var selectedPool: String?
+    package var selectedElement: UUID?
+    package var graphSelection: String?
+    package var graphNeighboursOnly = false
+    package var graphExpanded = false
+    package var creatingProject = false
+    package var graphCamera = JigsawGraphCamera()
+    package var graphOffsets: [String: SIMD3<Double>] = [:]
+    package private(set) var graph: JigsawGraph?
+    package private(set) var graphRevision: UInt64?
+    @ObservationIgnored private let graphWork = LatestTask()
     package var shown = false
     package var section = JigsawSection.parts
     package var runtimeJava: URL?
@@ -252,6 +263,14 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     }
 
     private func install(_ value: JigsawProject, file: URL? = nil, digest: Data? = nil, persisted: Bool = false, findings: [JigsawFinding], label: String) {
+        graphWork.cancel()
+        graph = nil
+        graphRevision = nil
+        graphSelection = nil
+        graphOffsets = [:]
+        graphCamera = JigsawGraphCamera()
+        selectedPool = value.pools.first?.id
+        selectedElement = nil
         project = value
         saved = persisted ? value : nil
         self.file = file
@@ -300,6 +319,42 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         try value.put(part)
         if value != project { commit(value, label: "Updated " + part.id, history: false) }
         selectedPart = part.id
+    }
+
+    package func refreshGraph() {
+        guard let project, graphRevision != revision else { return }
+        let generation = identifier, revision = revision
+        graphWork.start { [weak self] ticket in
+            guard let self else { return }
+            do {
+                let value = try await worker.runCancellable { check in try JigsawGraph(project, check: check) }
+                guard graphWork.accepts(ticket), identifier == generation, self.revision == revision else { return }
+                graph = value
+                graphRevision = revision
+                graphOffsets = graphOffsets.filter { key, _ in value.nodes.contains { $0.id == key } }
+                if let selected = graphSelection, !value.nodes.contains(where: { $0.id == selected }), !value.edges.contains(where: { $0.id == selected }) { graphSelection = nil }
+            } catch is CancellationError {} catch {
+                guard graphWork.accepts(ticket), identifier == generation, self.revision == revision else { return }
+                report(error)
+            }
+        }
+    }
+
+    package func waitForGraph() async { await graphWork.wait() }
+
+    package func fitGraph() {
+        graphCamera = JigsawGraphCamera()
+        guard let graph, !graph.nodes.isEmpty else { return }
+        let selectedEdge = graph.edges.first { $0.id == graphSelection }
+        let focus = selectedEdge.map { Set([$0.from, $0.to]) } ?? Set([graphSelection].compactMap { $0 })
+        let neighbours = Set(graph.edges.filter { focus.contains($0.from) || focus.contains($0.to) }.flatMap { [$0.from, $0.to] }).union(focus)
+        let nodes = graphNeighboursOnly && !neighbours.isEmpty ? graph.nodes.filter { neighbours.contains($0.id) } : graph.nodes
+        let points = nodes.map { $0.center + (graphOffsets[$0.id] ?? .zero) }
+        let low = points.reduce(SIMD3<Double>(repeating: .infinity)) { SIMD3(min($0.x, $1.x), min($0.y, $1.y), min($0.z, $1.z)) }
+        let high = points.reduce(SIMD3<Double>(repeating: -.infinity)) { SIMD3(max($0.x, $1.x), max($0.y, $1.y), max($0.z, $1.z)) }
+        graphCamera.center = (low + high) / 2
+        let d = high - low
+        graphCamera.radius = max(16, sqrt(d.x * d.x + d.y * d.y + d.z * d.z) / 2 + 8)
     }
 
     package func save(to destination: URL? = nil) {

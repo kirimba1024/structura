@@ -2,10 +2,10 @@ import Formats
 import WorldModel
 import Foundation
 
-package enum FenceConnections {
+package enum HorizontalConnections {
     package struct Update: Sendable {
         package let edits: [RegionEdit]
-        package let fences: Set<BlockPosition>
+        package let blocks: Set<BlockPosition>
         package let dependencies: Set<ColumnAddress>
     }
     package static let candidateLimit = 65_536
@@ -39,19 +39,19 @@ package enum FenceConnections {
             let value = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
             return value.isOmitted ? nil : value
         }
-        var hasFences = false
+        var hasConnections = false
         for column in columns.values { for section in column.sections.values {
             try check()
-            if try section.palette.contains(where: { try JavaFenceConnections.isFence($0) }) { hasFences = true; break }
+            if try section.palette.contains(where: { try JavaHorizontalConnections.isConnectable($0) }) { hasConnections = true; break }
         } }
-        guard hasFences else { return Update(edits: [], fences: [], dependencies: []) }
+        guard hasConnections else { return Update(edits: [], blocks: [], dependencies: []) }
         var candidates = Set<BlockPosition>()
         try cells(changed, check: check) { point in
             for candidate in [point] + sides.map({ point + $0.vector }) {
-                guard bounds?.contains(candidate) != false, let value = state(candidate), try JavaFenceConnections.isFence(value) else { continue }
+                guard bounds?.contains(candidate) != false, let value = state(candidate), try JavaHorizontalConnections.isConnectable(value) else { continue }
                 candidates.insert(candidate)
                 guard candidates.count <= candidateLimit else {
-                    throw WorldError.invalid("Automatic fence connections cover up to \(candidateLimit.formatted()) fences. Use a smaller stroke")
+                    throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
                 }
             }
         }
@@ -74,16 +74,16 @@ package enum FenceConnections {
             for side in sides where !fixed.contains(side.rawValue) {
                 let name = side.rawValue, offset = side.vector
                 guard let neighbour = state(point + offset) else {
-                    throw WorldError.invalid("Fence connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
+                    throw WorldError.invalid("Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
                 }
                 if bounds?.contains(point + offset) != false { dependencies.insert((point + offset).column) }
-                properties[name] = try JavaFenceConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion) ? "true" : "false"
+                properties[name] = try JavaHorizontalConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion) ? "true" : "false"
             }
             let updated = BlockState(name: original.name, properties: properties)
             guard updated != original else { continue }
             let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
             guard !records.contains(where: { $0.blockPosition == nil || $0.blockPosition == point }) else {
-                throw WorldError.invalid("A quarantined block record may occupy this fence. Review it in Issues before updating connections")
+                throw WorldError.invalid("A quarantined block record may occupy this block. Review it in Issues before updating connections")
             }
             updates[point.column, default: [:]][point] = updated
         }
@@ -94,14 +94,14 @@ package enum FenceConnections {
             pattern.overrides = values.mapValues { .init(state: $0, weight: 1) }
             return RegionEdit(selection: selection, state: values[first]!, pattern: pattern, cells: Set(points))
         }
-        return Update(edits: edits, fences: candidates, dependencies: dependencies)
+        return Update(edits: edits, blocks: candidates, dependencies: dependencies)
     }
 
     private static func cells(_ changed: [ColumnAddress: [Int: Data]], check: @Sendable () throws -> Void,
         visit: (BlockPosition) throws -> Void) throws {
         for (address, sections) in changed { for (y, mask) in sections {
             try check()
-            guard mask.count == 512 else { throw WorldError.invalid("Invalid fence neighbour update mask") }
+            guard mask.count == 512 else { throw WorldError.invalid("Invalid block neighbour update mask") }
             for byte in mask.indices where mask[byte] != 0 {
                 if byte & 31 == 0 { try check() }
                 for bit in 0..<8 where mask[byte] & (1 << bit) != 0 {

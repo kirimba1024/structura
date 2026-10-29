@@ -58,13 +58,15 @@ package struct MaterialLibrary: Sendable {
     package let resourceIssues: [String]
     package let atmosphere: AtmosphereResources
     package let sourceArchives: [URL]
+    package let portals: PortalResources?
 
     package init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
-         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = []) {
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = [],portals: PortalResources? = nil) {
         self.guide = guide
         self.sourceArchives = sourceArchives
         self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])+atmosphere.issues
         self.atmosphere = atmosphere
+        self.portals = portals
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
@@ -77,7 +79,7 @@ package struct MaterialLibrary: Sendable {
             return rgb/max(1,count)
         }
         var hash = SHA256()
-        hash.update(data: Data("namespace-exact-materials-and-modern-block-models-2".utf8))
+        hash.update(data: Data("namespace-exact-materials-portals-and-empty-models-3".utf8))
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
@@ -86,6 +88,13 @@ package struct MaterialLibrary: Sendable {
         if let models { hash.update(data: models.fingerprint) }
         if let objects { hash.update(data: objects.fingerprint) }
         if let biomes { for key in biomes.entries.keys.sorted() { hash.update(data: Data("\(key):\(biomes.entries[key]!)".utf8)) } }
+        if let portals {
+            hash.update(data: Data(portals.originalTextureNames.sorted().joined(separator: "\0").utf8))
+            for image in [portals.sky,portals.surface] {
+                hash.update(data: Data("portal:\(image.width):\(image.height)\0".utf8))
+                hash.update(data: Data(image.pixels))
+            }
+        }
         for key in atmosphere.biomes.keys.sorted() {
             let biome = atmosphere.biomes[key]!
             hash.update(data: Data("weather:\(key):\(biome.temperature):\(biome.precipitation):\(biome.frozen)".utf8))
@@ -127,15 +136,31 @@ package struct MaterialLibrary: Sendable {
             guard textures.count <= textureLayerLimit else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
         }
         try progress(LoadingStep(title: "Block textures",completed: names.count,total: names.count))
+        let portals: PortalResources?
+        do { portals = try PortalResources.load(archive) }
+        catch { portals = nil; resourceIssues.append(error.localizedDescription) }
+        let portalTextures = portals?.textures ?? []
+        if !portalTextures.isEmpty {
+            for texture in portalTextures {
+                layers[texture.name] = UInt16(textures.count)
+                textures.append(texture)
+            }
+            guard textures.count <= textureLayerLimit else { throw WorldError.invalid("Portal textures exceed the Metal texture-array capacity") }
+        }
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
         let translucent = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).contains { (1..<255).contains(textures[i].rgba[$0]) } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque,translucent: translucent) { try archive.read($0) }
         let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") },progress: progress)
-        let objects = try ObjectModels.load(archive,progress: progress)
+        let objects = try ObjectModels.load(archive,additionalTextures: portalTextures,progress: progress)
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs)
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs,portals: portals)
+    }
+
+    package func isAnimatedTexture(_ layer: Int) -> Bool {
+        animations.contains { $0.base == layer } || portals != nil &&
+            (layers[PortalResources.textureName].map(Int.init) == layer || layers[PortalResources.gatewayTextureName].map(Int.init) == layer)
     }
 
     package func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {

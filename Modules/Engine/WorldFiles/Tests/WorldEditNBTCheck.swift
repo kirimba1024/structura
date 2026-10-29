@@ -4,7 +4,8 @@ import WorldModel
 import XCTest
 
 enum WorldEditNBTCheck {
-    static func verify(_ fixture: SaveWorldFixture, states: [(BlockPosition, BlockState)], version: Int) throws {
+    static func verify(_ fixture: SaveWorldFixture, states: [(BlockPosition, BlockState)], version: Int, columns: [ColumnAddress: NBT]? = nil) throws {
+        let originals = columns ?? fixture.original.filter { $0.key == SaveWorldFixture.first || $0.key == SaveWorldFixture.neighbor }
         let reference = fixture.world.appendingPathComponent("expected-pairs.nbt")
         let root: NBT = .compound([
             "version": .int(Int32(version)), "foreign": SaveWorldFixture.typed,
@@ -18,10 +19,10 @@ enum WorldEditNBTCheck {
                 }),
             "columns": .list(
                 type: 10,
-                try [SaveWorldFixture.first, SaveWorldFixture.neighbor].map { address in
+                try originals.keys.sorted().map { address in
                     .compound([
                         "x": .int(Int32(address.x)), "z": .int(Int32(address.z)),
-                        "objects": try XCTUnwrap(fixture.original[address]?["block_entities"]),
+                        "objects": try XCTUnwrap(originals[address]?["block_entities"]),
                     ])
                 }),
         ])

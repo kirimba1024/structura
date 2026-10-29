@@ -83,11 +83,12 @@ enum WorkspaceDestination {
     case scene(PointerTool),map(MapProjection?),tools(ToolSection),data(DataEditorContext)
 }
 
-enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate }
+enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate,jigsaw,wiki,fill }
 
 extension DocumentSession {
     var showsScene: Bool {
         guard workshop.documentCommandRestriction == nil else { return false }
+        if workshop.isJigsawRoom,workshop.activeEditor == nil { return false }
         if case .scene = destination { return !modelStudyShown }
         return false
     }
@@ -95,11 +96,18 @@ extension DocumentSession {
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
 
     var editorMode: WorkspaceEditorMode? {
-        switch destination {
-        case .scene(.select): editing?.isolation != nil || modelStudyShown ? .isolate : .select
+        if workshop.isJigsawRoom,workshop.activeEditor == nil { return .jigsaw }
+        if case .scene = destination {
+            if application.jigsaw.shown { return .jigsaw }
+            if isIsolatedWorkspace || editing?.isolation != nil || modelStudyShown { return .isolate }
+        }
+        return switch destination {
+        case .scene(.select): .select
         case .scene(.paint): editing?.usesTerrainBrush == true ? .terrain : .paint
         case .scene(.erase): .erase
         case .tools(.search): .search
+        case .tools(.wiki): .wiki
+        case .tools(.blocks): .fill
         default: nil
         }
     }
@@ -109,18 +117,19 @@ extension DocumentSession {
     }
 
     var paintCatalogShown: Bool { editorMode == .paint }
-    var canPickScene: Bool { showsScene && (editorMode == .select || editorMode == .isolate) }
+    var canPickScene: Bool { showsScene && (!workshop.isJigsawRoom || editsJigsawPart) && selectedPointerTool == .select }
     var canBrushScene: Bool {
-        showsScene && (editorMode == .erase || editorMode == .terrain || editorMode == .paint && paletteTab == .blocks) && palettePrompt == nil &&
+        showsScene && (!workshop.isJigsawRoom || editsJigsawPart) && (selectedPointerTool == .erase || selectedPointerTool == .paint && (editing?.isolation != nil || editing?.usesTerrainBrush == true || paletteTab == .blocks)) && palettePrompt == nil &&
         !palettePlacement.running && editing?.preparingFile == false && editing?.isStamping == false && editing?.preview?.isPlacement != true
     }
-    var canManipulateScene: Bool { showsScene && palettePrompt == nil && (canPickScene || editorMode == .paint && editing?.preview?.isPlacement == true) && editing?.isStamping == false }
+    var canManipulateScene: Bool { showsScene && palettePrompt == nil && (canPickScene || selectedPointerTool == .paint && editing?.preview?.isPlacement == true) && editing?.isStamping == false }
     var canChangeEditorMode: Bool { canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == nil && editing?.busy == false && editing?.fileBusy == false }
 
     func choosePointerTool(_ tool: PointerTool,terrain: Bool = false) {
+        if let source = leaveIsolatedWorkspaceForMainMode() { source.choosePointerTool(tool,terrain: terrain); return }
         guard canChangeEditorMode,let editing else { return }
         revealSidePanels()
-        if editorMode != .isolate,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
+        if !workshop.capturingIsolation,editorMode != .isolate,editorMode != .jigsaw,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
         endEditorMode()
         editing.choosePointerTool(tool,terrain: terrain)
         showWorkspace(.scene(tool))
@@ -128,7 +137,9 @@ extension DocumentSession {
     }
 
     func endEditorMode() {
-        if editing?.isolation != nil || modelStudyShown { showWorld() }
+        workshop.cancelIsolationCapture()
+        application.jigsaw.shown = editsJigsawPart && workshop.isJigsawRoom
+        if !isIsolatedWorkspace,(editing?.isolation != nil || modelStudyShown) { showWorld() }
         palettePlacement.cancel()
         freezePointerInput()
         _ = cancelGhost()
@@ -153,6 +164,7 @@ extension DocumentSession {
 
     func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
+        if workshop.capturingIsolation { workshop.cancelIsolationCapture(); return }
         if lightingShown { lightingShown = false; return }
         if palettePlacement.running { palettePlacement.cancel(); return }
         if let context = activeDataContext,context.target != .player,let editing,
@@ -165,11 +177,18 @@ extension DocumentSession {
         }
         switch destination {
         case .data: closeDataEditor()
+        case .tools(.wiki): if !wiki.goBack() { choosePointerTool(.select) }
         case .tools: closeTools()
         case .map: toggleMap()
         case .scene:
             if cancelGhost() { return }
-            if selectedPointerTool != .select { choosePointerTool(.select); return }
+            if selectedPointerTool != .select {
+                if editsJigsawPart { chooseJigsawTool(.select) }
+                else if isIsolatedWorkspace { chooseIsolateTool(.select) }
+                else { choosePointerTool(.select) }
+                return
+            }
+            if application.jigsaw.shown { workshop.returnToDocument(); return }
             if isWorkshop || editing?.isolation != nil { showWorld(); return }
             if editing?.focusRegion() == true { return }
             if hasSelection { clearSelection(); return }

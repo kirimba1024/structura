@@ -8,6 +8,11 @@ import SwiftUI
 extension DocumentSession {
     func openModelStudy() {
         guard canNavigateWorkspace,let editing else { return }
+        if isIsolatedWorkspace { showScene(); frameSelection(); return }
+        if editing.selectionRequest != nil || editing.virtualStructure != nil {
+            isolateSelection()
+            return
+        }
         showScene()
         releaseInput()
         editing.projections.preservesEntityPose = true

@@ -23,10 +23,12 @@ import simd
         package let axis: Int
         package let start: CGPoint
         package let end: CGPoint
-        package init(axis: Int, start: CGPoint, end: CGPoint) {
+        package let expansion: CGPoint?
+        package init(axis: Int, start: CGPoint, end: CGPoint,expansion: CGPoint? = nil) {
             self.axis = axis
             self.start = start
             self.end = end
+            self.expansion = expansion
         }
     }
     package struct RingDrag {
@@ -55,6 +57,7 @@ import simd
         package var angles: SIMD2<Double>
     }
     package var move: ((SIMD3<Double>) -> Void)?
+    package var expand: ((BlockAxis,Int) -> Void)?
     package var started: (() -> Void)?
     package var finished: (() -> Void)?
     package var cancelled: (() -> Void)?
@@ -65,6 +68,7 @@ import simd
     package private(set) var handles: [Handle] = []
     package private(set) var hoveredAxis: Int?
     package private(set) var hoveredHandle = false
+    package private(set) var hoveredExpansion = false
     package private(set) var ringDrag: RingDrag?
     package private(set) var quarterTurns: [QuarterTurn] = []
     package private(set) var hoveredTurn: QuarterTurn?
@@ -76,7 +80,8 @@ import simd
     private var isEntity = false
     private var changed = false
     private var origin: SIMD3<Double>?
-    private var dragging: (handle: Handle,origin: SIMD3<Double>,constraint: ConstraintDrag,projection: GizmoProjection)?
+    private var dragging: (handle: Handle,origin: SIMD3<Double>,constraint: ConstraintDrag,projection: GizmoProjection,expansion: Bool)?
+    package var isExpanding: Bool { dragging?.expansion == true }
     package private(set) var pressedTurn: QuarterTurn?
     private var tracking: NSTrackingArea?
     private var target: Target?
@@ -100,6 +105,7 @@ import simd
         let box: OutlineBox?
         let axes: Set<BlockAxis>
         let controls: CGRect?
+        let canExpand: Bool
     }
     private var layoutKey: LayoutKey?
     package var rotationTitleRect: CGRect? {
@@ -112,11 +118,11 @@ import simd
     package var isDragging: Bool { dragging != nil || ringDrag != nil || lookDrag != nil || pressedTurn != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,selection: BlockSelection?,sourceSelection: BlockSelection? = nil,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false) {
+    package func update(camera: CameraSnapshot,selection: BlockSelection?,sourceSelection: BlockSelection? = nil,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,canExpand: Bool = false) {
         if self.target != target { cancelGesture(); self.target = target; layoutKey = nil }
-        guard ringDrag == nil,lookDrag == nil,pressedTurn == nil else { return }
+        guard ringDrag == nil,lookDrag == nil,pressedTurn == nil,!isExpanding else { return }
         let key = LayoutKey(position: camera.position,forward: camera.forward,aspect: camera.aspect,span: camera.orthographicSpan,bounds: bounds,
-            selection: selection,source: sourceSelection,pose: pose,pitch: pitch,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds)
+            selection: selection,source: sourceSelection,pose: pose,pitch: pitch,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds,canExpand: canExpand)
         guard layoutKey != key else { return }
         layoutKey = key
         snapping = snap; isEntity = pose != nil
@@ -139,7 +145,8 @@ import simd
             center = pivot ?? selection.lower.vector+GridRotation.identity.pivot(size: selection.dimensions)
             extent = simd_length(SIMD3<Double>(selection.dimensions))/2
         } else { center = origin; extent = 0 }
-        projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch,axes: rotationAxes,lookOrigin: lookOrigin,discrete: discrete,controlBounds: controlBounds)
+        let reach = GizmoMetrics.arrowLength+(canExpand ? GizmoMetrics.expansionGap*3+GizmoMetrics.expansionRadius : 0)
+        projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch,axes: rotationAxes,lookOrigin: lookOrigin,discrete: discrete,controlBounds: controlBounds,handleReach: reach)
         guard let projection else { handles = []; quarterTurns = []; hoveredTurn = nil; needsDisplay = true; return }
         if !projection.rings.contains(where: { $0.axis == hoveredAxis }) { hoveredAxis = nil }
         let area = (controlBounds ?? bounds).insetBy(dx: GizmoMetrics.margin,dy: GizmoMetrics.margin)
@@ -152,7 +159,17 @@ import simd
             guard let a = projection.project(anchor),let b = projection.project(anchor+vector*0.01) else { continue }
             let dx = b.x-a.x,dy = b.y-a.y,length = hypot(dx,dy)
             guard length > 0.01 else { continue }
-            placed.append(Handle(axis: axis,start: a,end: CGPoint(x: a.x+dx/length*GizmoMetrics.arrowLength,y: a.y+dy/length*GizmoMetrics.arrowLength)))
+            let expansion = canExpand ? (1...3).lazy.map { offset in
+                let distance = GizmoMetrics.arrowLength+GizmoMetrics.expansionGap*CGFloat(offset)
+                return CGPoint(x: a.x+dx/length*distance,y: a.y+dy/length*distance)
+            }.first { point in
+                area.insetBy(dx: GizmoMetrics.expansionRadius,dy: GizmoMetrics.expansionRadius).contains(point)
+                    && !placed.compactMap(\.expansion).contains { hypot($0.x-point.x,$0.y-point.y) < Self.handleHitRadius*2+2 }
+                    && projection.look?.rect.insetBy(dx: -Self.handleHitRadius,dy: -Self.handleHitRadius).contains(point) != true
+            } : nil
+            let end = expansion.map { CGPoint(x: $0.x-dx/length*GizmoMetrics.expansionGap,y: $0.y-dy/length*GizmoMetrics.expansionGap) }
+                ?? CGPoint(x: a.x+dx/length*GizmoMetrics.arrowLength,y: a.y+dy/length*GizmoMetrics.arrowLength)
+            placed.append(Handle(axis: axis,start: a,end: end,expansion: expansion))
         }
         handles = placed
         quarterTurns = []
@@ -160,7 +177,8 @@ import simd
         if !axes.isEmpty,let anchor = projection.project(center) {
             let cell = GizmoMetrics.cell,label = GizmoMetrics.axisLabelWidth
             let size = CGSize(width: label+cell*2,height: cell*CGFloat(axes.count)+GizmoMetrics.rotationTitleHeight)
-            let gap = GizmoMetrics.arrowLength+GizmoMetrics.margin
+            let occupied = handles.compactMap { handle in handle.expansion.map { hypot($0.x-handle.start.x,$0.y-handle.start.y)+GizmoMetrics.expansionRadius } }.max() ?? GizmoMetrics.arrowLength
+            let gap = occupied+GizmoMetrics.margin
             let candidates = [CGPoint(x: anchor.x+gap,y: anchor.y-size.height/2),CGPoint(x: anchor.x-gap-size.width,y: anchor.y-size.height/2),
                               CGPoint(x: anchor.x-size.width/2,y: anchor.y+gap),CGPoint(x: anchor.x-size.width/2,y: anchor.y-gap-size.height)]
             var sourceBounds = CGRect.null
@@ -194,21 +212,23 @@ import simd
         guard !isDragging else { return }
         let point = convert(event.locationInWindow,from: nil)
         let turn = quarter(at: point),look = lookHit(point)
-        let movement = turn == nil && !look ? handle(at: point) : nil
+        let expansion = turn == nil && !look ? expansion(at: point) : nil
+        let movement = expansion ?? (turn == nil && !look ? handle(at: point) : nil)
         let next = movement?.axis ?? turn?.axis.index ?? ring(at: point)?.ring.axis
         let tip = next.map { axis in
-            movement != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag the arrow along its world axis. Release for one undoable move." : "Change facing\nDrag the disc to turn the creature. Shift uses 5° steps."
+            expansion != nil ? "Expand along "+["X","Y","Z"][axis]+"\nDrag the circle to repeat the selected pattern in either direction. Esc cancels. Release for one undoable expansion." : movement != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag the arrow along its world axis. Release for one undoable move." : "Change facing\nDrag the disc to turn the creature. Shift uses 5° steps."
         }
         toolTip = turn.map { "Rotate "+$0.axis.rawValue.uppercased()+($0.quarters > 0 ? " +90°" : " −90°")+" around the world axis\nClick for one undoable quarter turn. The outline shows the resulting bounds. R / Shift-R turns around Y." } ?? (look ? "Head tilt\nDrag this control up or down to tilt the head. The body keeps its facing; use the disc at the feet to turn it." : tip)
         let handle = movement != nil
-        if next != hoveredAxis || handle != hoveredHandle || turn != hoveredTurn || look != lookHovered { hoveredAxis = next; hoveredHandle = handle; hoveredTurn = turn; lookHovered = look; needsDisplay = true }
+        if next != hoveredAxis || handle != hoveredHandle || (expansion != nil) != hoveredExpansion || turn != hoveredTurn || look != lookHovered { hoveredAxis = next; hoveredHandle = handle; hoveredExpansion = expansion != nil; hoveredTurn = turn; lookHovered = look; needsDisplay = true }
     }
     package override func mouseExited(with event: NSEvent) {
         toolTip = nil
-        if !isDragging,hoveredAxis != nil || hoveredTurn != nil || lookHovered { hoveredAxis = nil; hoveredHandle = false; hoveredTurn = nil; lookHovered = false; needsDisplay = true }
+        if !isDragging,hoveredAxis != nil || hoveredTurn != nil || lookHovered { hoveredAxis = nil; hoveredHandle = false; hoveredExpansion = false; hoveredTurn = nil; lookHovered = false; needsDisplay = true }
     }
     package override func resetCursorRects() {
         for handle in handles { addCursorRect(CGRect(x: min(handle.start.x,handle.end.x),y: min(handle.start.y,handle.end.y),width: abs(handle.end.x-handle.start.x),height: abs(handle.end.y-handle.start.y)).insetBy(dx: -Self.handleHitRadius,dy: -Self.handleHitRadius),cursor: .openHand) }
+        for point in handles.compactMap(\.expansion) { addCursorRect(CGRect(x: point.x-Self.handleHitRadius,y: point.y-Self.handleHitRadius,width: Self.handleHitRadius*2,height: Self.handleHitRadius*2),cursor: .openHand) }
         if let look = projection?.look { addCursorRect(look.rect,cursor: .resizeUpDown) }
         for turn in quarterTurns { addCursorRect(turn.rect,cursor: .pointingHand) }
         for ring in projection?.rings ?? [] where ring.continuous {
@@ -222,6 +242,10 @@ import simd
 
     private func handleTipDistance(_ point: CGPoint) -> CGFloat {
         handles.map { hypot($0.end.x-point.x,$0.end.y-point.y) }.min() ?? .infinity
+    }
+    private func expansion(at point: CGPoint) -> Handle? {
+        handles.filter { $0.expansion.map { hypot($0.x-point.x,$0.y-point.y) <= Self.handleHitRadius } == true }
+            .min { hypot($0.expansion!.x-point.x,$0.expansion!.y-point.y) < hypot($1.expansion!.x-point.x,$1.expansion!.y-point.y) }
     }
 
     private func handle(at point: CGPoint) -> Handle? {
@@ -238,7 +262,7 @@ import simd
     }
     package override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point,from: superview)
-        return quarter(at: local) != nil || lookHit(local) || handle(at: local) != nil || ring(at: local) != nil ? self : nil
+        return quarter(at: local) != nil || lookHit(local) || expansion(at: local) != nil || handle(at: local) != nil || ring(at: local) != nil ? self : nil
     }
     private func grabber(at point: CGPoint) -> GizmoProjection.Ring? {
         let nearest = projection?.rings.filter(\.continuous).min { hypot($0.grabber.x-point.x,$0.grabber.y-point.y) < hypot($1.grabber.x-point.x,$1.grabber.y-point.y) }
@@ -281,7 +305,8 @@ import simd
             lookDrag = LookDrag(start: point,initial: rotation,angles: rotation)
             started?(); needsDisplay = true; return
         }
-        if handle(at: point) == nil,let hit = ring(at: point),let projection {
+        let expansion = expansion(at: point)
+        if expansion == nil,handle(at: point) == nil,let hit = ring(at: point),let projection {
             let gesture = RotationGesture(plane: hit.ring.plane,ray: projection.ray(at: point),point: SIMD2(Double(point.x),Double(point.y)),
                 tangent: projection.tangent(of: hit.ring,at: hit.angle),fallbackScale: 80)
             ringDrag = RingDrag(ring: hit.ring,rotation: rotation,startAngle: hit.angle,gesture: gesture)
@@ -289,12 +314,14 @@ import simd
             NSCursor.closedHand.set()
             return
         }
-        guard let handle = handle(at: point),let origin,let projection else { return }
+        guard let handle = expansion ?? handle(at: point),let origin,let projection else { return }
         let ray = projection.ray(at: point)
         let anchor = movementCenter ?? projection.center
         let facing = projection.camera.orthographicSpan == nil ? projection.camera.position-anchor : -SIMD3<Double>(projection.camera.forward)
         guard let constraint = ConstraintDrag(anchor: anchor,axes: [handle.axis],facing: facing,rayOrigin: ray.origin,rayDirection: ray.direction) else { return }
-        dragging = (handle,origin,constraint,projection); started?()
+        dragging = (handle,origin,constraint,projection,expansion != nil)
+        hoveredAxis = handle.axis; hoveredExpansion = expansion != nil; hoveredHandle = true
+        started?(); needsDisplay = true
     }
     package override func mouseDragged(with event: NSEvent) {
         guard acceptsTarget?(target) ?? true else { cancelGesture(); return }
@@ -335,8 +362,14 @@ import simd
         guard let drag = dragging else { return }
         let ray = drag.projection.ray(at: point)
         guard let displacement = drag.constraint.offset(origin: ray.origin,direction: ray.direction) else { return }
-        let offset = max(-512,min(512,displacement[drag.handle.axis]))
+        let limit = drag.expansion ? Double(WorldLimits.horizontal.upperBound) : 512
+        let offset = max(-limit,min(limit,displacement[drag.handle.axis]))
         guard changed || abs(offset) > 1e-9 else { return }
+        if drag.expansion {
+            changed = true; translationDelta = offset.rounded()
+            expand?(BlockAxis.allCases[drag.handle.axis],Int(offset.rounded())); needsDisplay = true
+            return
+        }
         var position = drag.origin; position[drag.handle.axis] += snapping ? offset.rounded() : offset
         if position != drag.origin || changed { changed = true; translationDelta = position[drag.handle.axis]-drag.origin[drag.handle.axis]; move?(position); needsDisplay = true }
     }
@@ -358,7 +391,7 @@ import simd
     @discardableResult package func cancelGesture() -> Bool {
         let gesture = isDragging
         let active = gesture || hoveredAxis != nil || hoveredTurn != nil || lookHovered
-        dragging = nil; ringDrag = nil; pressedTurn = nil; lookDrag = nil; translationDelta = nil; changed = false; hoveredAxis = nil; hoveredHandle = false; hoveredTurn = nil; lookHovered = false; toolTip = nil
+        dragging = nil; ringDrag = nil; pressedTurn = nil; lookDrag = nil; translationDelta = nil; changed = false; hoveredAxis = nil; hoveredHandle = false; hoveredExpansion = false; hoveredTurn = nil; lookHovered = false; toolTip = nil
         if gesture,acceptsTarget?(target) ?? true { cancelled?() }
         if active { needsDisplay = true }
         return gesture

@@ -1,5 +1,6 @@
 import TestSupport
 import Editing
+import Inspection
 import Voxel
 import Meshing
 import MapsCore
@@ -112,6 +113,79 @@ final class InspectionWorkflowTests: XCTestCase {
         XCTAssertEqual(hit.position.x,2)
     }
 
+    @MainActor func testUnfinishedTerrainClearsThePreviousTargetWithoutFillingIssuesOrBecomingAir() async throws {
+        let fixture = try TerrainFailureScenario(); defer { fixture.remove() }
+        let store = WorldStore(world: fixture.world)
+        let document = WorldDocument(world: fixture.world) { try await store.documentSource($0) }
+        let issues = IssueLog(directory: nil),inspection = SceneInspection()
+        inspection.issues = issues; inspection.connect(document)
+        inspection.update(BlockRay(origin: SIMD3(481.5,20,0.5),direction: SIMD3(0,-1,0)),entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertNotNil(inspection.block)
+        let point = TerrainFailureScenario.unfinished
+        let ray = BlockRay(origin: SIMD3(Double(point.x*16)+0.5,20,Double(point.z*16)+0.5),direction: SIMD3(0,-1,0))
+        for _ in 0..<3 {
+            inspection.update(ray,entities: false); await inspection.waitUntilIdle()
+            XCTAssertEqual(inspection.label,"Minecraft has not finished generating this area")
+            XCTAssertNil(inspection.block); XCTAssertNil(inspection.entity); XCTAssertNil(inspection.outline)
+        }
+        XCTAssertTrue(issues.issues.isEmpty,issues.details)
+        do { _ = try await document.column(point); XCTFail("Unfinished data must not become an empty column") }
+        catch WorldError.notGenerated {}
+        let history = await document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+    }
+
+    @MainActor func testClearedInspectionRejectsALateUnfinishedTerrainStatus() async throws {
+        let began = expectation(description: "Read started"),waiting = expectation(description: "Waiting for the original inspection")
+        let gate = InspectionReadGate(began: began),issues = IssueLog(directory: nil),inspection = SceneInspection()
+        inspection.issues = issues
+        inspection.connect(WorldDocument(world: URL(fileURLWithPath: "/in-memory/unfinished-hover")) { _ in
+            await gate.wait()
+            throw WorldError.notGenerated
+        })
+        inspection.update(BlockRay(origin: SIMD3(1.5,20,1.5),direction: SIMD3(0,-1,0)),entities: false)
+        await fulfillment(of: [began],timeout: 3)
+        let completion = Task {
+            waiting.fulfill()
+            await inspection.waitUntilIdle()
+        }
+        await fulfillment(of: [waiting],timeout: 3)
+        inspection.clear(); await gate.release()
+        await completion.value
+        XCTAssertTrue(inspection.label.isEmpty)
+        XCTAssertNil(inspection.block); XCTAssertNil(inspection.outline)
+        XCTAssertTrue(issues.issues.isEmpty)
+    }
+
+    @MainActor func testRecentWorldFilesStayOutOfIssuesAndRepeatOpensAndDimensionsKeepOneInformationRecord() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(20),"SpawnZ":.int(8)])])
+        let metadata = world.appendingPathComponent("level.dat")
+        try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: metadata)
+        try FileManager.default.setAttributes([.modificationDate:Date().addingTimeInterval(-3600)],ofItemAtPath: metadata.path)
+        let nether = world.appendingPathComponent("DIM-1")
+        try FileManager.default.createDirectory(at: nether.appendingPathComponent("region"),withIntermediateDirectories: true)
+        let logs = world.appendingPathComponent("logs"),issues = IssueLog(directory: logs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]),issues: issues)
+        let materials = try TestResources.materials()
+        for directory in [world,nether,world] {
+            session.open(directory,preparedMaterials: materials); await session.waitForOpening()
+            let editing = try XCTUnwrap(session.editing,session.details)
+            XCTAssertTrue(editing.statusModel.fileMessage.isEmpty,editing.statusModel.fileMessage)
+            XCTAssertNil(editing.statusModel.saveNotice)
+            XCTAssertFalse(issues.issues.contains { $0.text.contains("World files changed") })
+        }
+        await session.shutdown(); await issues.journal?.waitUntilIdle()
+        let records = try String(contentsOf: logs.appendingPathComponent("actions.jsonl"),encoding: .utf8).split(separator: "\n")
+            .map { try XCTUnwrap(JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String:String]) }
+            .filter { $0["label"] == "Recent world files" }
+        XCTAssertEqual(records.count,1)
+        XCTAssertEqual(records.first?["status"],"information")
+        XCTAssertEqual(records.first?["world"],world.standardizedFileURL.path)
+        XCTAssertTrue(records.first?["files"]?.contains("r.0.0.mca") == true)
+    }
+
     @MainActor func testPlayerGoToAndInventorySavePreserveUnknownPlayerAndWorldData() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
@@ -142,6 +216,25 @@ final class InspectionWorkflowTests: XCTestCase {
         XCTAssertEqual(reopened.player["CustomPlayer"],.long(42))
         XCTAssertEqual(try InventoryEditing.items(reopened.player,key: "Inventory").first?["count"],.int(12))
         XCTAssertThrowsError(try PlayerStorage.save(saved,updated))
+    }
+}
+
+private actor InspectionReadGate {
+    let began: XCTestExpectation
+    private var released = false
+    private var waiter: CheckedContinuation<Void,Never>?
+
+    init(began: XCTestExpectation) { self.began = began }
+
+    func wait() async {
+        began.fulfill()
+        guard !released else { return }
+        await withCheckedContinuation { waiter = $0 }
+    }
+
+    func release() {
+        released = true
+        waiter?.resume(); waiter = nil
     }
 }
 

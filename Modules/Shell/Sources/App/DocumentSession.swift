@@ -59,6 +59,8 @@ struct DocumentOpenFailure {
     let application: AppSession
     var jigsawPartID: String?
     var jigsawProjectID: UUID?
+    var isIsolatedWorkspace = false
+    var isLocalWorkspace: Bool { isIsolatedWorkspace || jigsawProjectID != nil }
     var issues: IssueLog { application.issues }
     var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
@@ -115,6 +117,7 @@ struct DocumentOpenFailure {
     private(set) var terrainErrors = 0
     @ObservationIgnored private var terrainMessages = Set<String>()
     @ObservationIgnored private var terrainIssues = Set<String>()
+    @ObservationIgnored private var recentWriteNoticeWorld: URL?
     var showsBounds = true
     let players: PlayerSession
     let scenePlayer = ScenePlayerSession()
@@ -122,6 +125,7 @@ struct DocumentOpenFailure {
     let entityTransform = EntityTransformSession()
     let playerData = LatestTask()
     let inspection = SceneInspection()
+    let wiki = WikiSession()
     let environment = CameraEnvironment()
     var hoverLabel: String { inspection.label }
     var hoverBlock: BlockPosition? { inspection.block }
@@ -163,6 +167,8 @@ struct DocumentOpenFailure {
     var workshop: StructureWorkshop { application.workshop }
     var individual: IndividualSession { application.individual }
     var workshopDocument: DocumentSession?
+    var isolatedDocument: DocumentSession?
+    var jigsawDocument: DocumentSession?
     var isolationCamera: FlightCamera?
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
@@ -223,7 +229,9 @@ struct DocumentOpenFailure {
         updateMap(force: true)
     }
 
-    func sceneControlBounds(_ bounds: CGRect) -> CGRect { bounds.insetBy(dx: scenePanelWidth+8,dy: 8) }
+    func sceneControlBounds(_ bounds: CGRect) -> CGRect {
+        CGRect(x: bounds.minX+scenePanelWidth+8,y: bounds.minY+8,width: max(1,bounds.width-scenePanelWidth-sceneRightPanelWidth-16),height: max(1,bounds.height-16))
+    }
 
     func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false,preparedStructure: StructureSource? = nil) {
         guard !closing,!exit.busy else { return }
@@ -272,7 +280,7 @@ struct DocumentOpenFailure {
                         guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
                         return try await application.resources.load(from: assets,packs: packs,using: setup) { loading.update($0) }
                     },device: device,openedAt: timestamp,materialStore: application.renderMaterials,
-                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { step in
+                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,isolatedWorkspace: isLocalWorkspace,progress: { step in
                         guard self.generation == ticket,!self.closing else { return }
                         self.openingStage = step.title+"…"
                         loading.update(step)
@@ -351,10 +359,15 @@ struct DocumentOpenFailure {
                 }
                 if let notice = source.writeNotice {
                     for issue in notice.issues { issues.report(issue.description,code: "world.recent_write_check") }
+                    let root = (source.profileWorld ?? source.world).standardizedFileURL
                     if let message = notice.message {
-                        issues.report(message,code: "world.recent_write")
-                        editing.statusModel.fileMessage = WorldWriteNotice.status
-                    }
+                        if recentWriteNoticeWorld != root {
+                            recentWriteNoticeWorld = root
+                            issues.action("Recent world files",status: "information",started: ProcessInfo.processInfo.systemUptime,
+                                details: ["world":root.path,"reason":message,"files":notice.files.map(\.path).joined(separator: "\n"),
+                                    "radius":String(TerrainRange.blocks)])
+                        }
+                    } else if recentWriteNoticeWorld != root { recentWriteNoticeWorld = nil }
                 }
                 for issue in materials.resourceIssues { issues.report(issue) }
                 if !source.dimensionID.isEmpty,materials.atmosphere.dimensions[source.dimensionID] == nil,DimensionAtmosphere.builtin(source.dimensionID).sky == .unknown {
@@ -688,7 +701,7 @@ struct DocumentOpenFailure {
     }
 
     func updateMap(force: Bool = false) {
-        guard !closing else { return }
+        guard !closing,!isLocalWorkspace,!workshop.isJigsawRoom else { return }
         let sideVisible = sidePanelsShown && !maps.shown
         maps.update(position: camera.position,sideVisible: sideVisible,force: force)
     }
@@ -761,6 +774,15 @@ struct DocumentOpenFailure {
 
     func showWorkspace(_ destination: WorkspaceDestination) {
         guard canNavigateWorkspace else { return }
+        if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
+        if toolWorkspace == .blocks {
+            switch destination {
+            case .tools(.blocks): break
+            default:
+                editing?.selectionModel.shape = .box
+                editing?.selectionModel.thickness = 1
+            }
+        }
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
         if toolWorkspace == .individual {
@@ -800,7 +822,7 @@ struct DocumentOpenFailure {
     }
 
     func toggleMap() {
-        guard canNavigateWorkspace else { return }
+        guard canNavigateWorkspace,!isLocalWorkspace,!workshop.isJigsawRoom else { return }
         if case .map = destination { showScene() }
         else {
             if dataEditor != nil,editing?.busy == true { editing?.cancel() }
@@ -809,6 +831,7 @@ struct DocumentOpenFailure {
     }
 
     func openMap(_ projection: MapProjection) {
+        guard !isLocalWorkspace,!workshop.isJigsawRoom else { return }
         showWorkspace(.map(projection))
     }
 
@@ -824,7 +847,7 @@ struct DocumentOpenFailure {
         guard let editing else { return }
         let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
         let searchGeneration = editing.search.generation,revision = editing.documentRevision
-        let aspect = max(1,sceneViewportSize.width-scenePanelWidth*2)/max(1,sceneViewportSize.height)
+        let aspect = max(1,sceneViewportSize.width-scenePanelWidth-sceneRightPanelWidth)/max(1,sceneViewportSize.height)
         let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
         framingMessage = "Finding a clear view…"
         framing.start { [weak self,weak editing] ticket in

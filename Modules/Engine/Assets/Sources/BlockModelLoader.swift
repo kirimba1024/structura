@@ -81,6 +81,14 @@ package final class BlockModelLoader {
                 rules[name] = try parts.map { try ModelRule(condition: $0.when ?? .all([]),group: group($0.apply)) }
             } else { throw WorldError.invalid("Blockstate has no variants or multipart") }
         }
+        for name in ["minecraft:end_portal","minecraft:end_gateway"] {
+            guard let texture = layers[PortalResources.textureName(for: name)],let entries = rules[name],
+                  entries.allSatisfy({ $0.group.choices.allSatisfy { $0.model.faces.isEmpty } }),
+                  let portal = PortalBlockModels.make(name: name,texture: texture,offset: quads.count) else { continue }
+            quads += portal.quads
+            rules[name] = [ModelRule(condition: .all([]),group: ModelGroup(choices: [ModelChoice(model: portal.model,weight: 1)],totalWeight: 1))]
+            multipart.remove(name)
+        }
         try progress(LoadingStep(title: "Block models",completed: states.count,total: states.count))
         return BlockModels(rules: rules,multipart: multipart,quads: quads,fingerprint: Data(fingerprint.finalize()))
     }
@@ -122,9 +130,10 @@ package final class BlockModelLoader {
 
     private func texture(_ name: String,textures: [String:ModelTexture]) throws -> (layer: UInt16,translucent: Bool) {
         var name = name, seen = Set<String>(),forced = false
-        while name.hasPrefix("#") {
-            guard seen.insert(name).inserted, seen.count < 32 else { throw WorldError.invalid("Cyclic model texture reference") }
-            guard let next = textures[String(name.dropFirst())] else { return (0,false) }
+        while name.hasPrefix("#") || textures[name] != nil {
+            let key = name.hasPrefix("#") ? String(name.dropFirst()) : name
+            guard seen.insert(key).inserted, seen.count < 32 else { throw WorldError.invalid("Cyclic model texture reference") }
+            guard let next = textures[key] else { return (0,false) }
             name = next.sprite
             forced = forced || next.forceTranslucent
         }
@@ -212,7 +221,8 @@ package final class BlockModelLoader {
             faces[index].overlay = true
             faces[index].doubleSided = false
         }
-        let result = BakedModel(faces: faces,boundary: boundary,occlusion: occlusion,missing: faces.isEmpty || faces.contains { $0.texture == 0 },contained: contained)
+        let result = BakedModel(faces: faces,boundary: boundary,occlusion: occlusion,
+            missing: (faces.isEmpty && source.elements == nil) || faces.contains { $0.texture == 0 },contained: contained)
         baked[key] = result
         return result
     }

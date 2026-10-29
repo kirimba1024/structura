@@ -67,6 +67,10 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func title(in session: DocumentSession) -> String {
+        if session.workshop.isJigsawRoom,!session.editsJigsawPart {
+            if self == .save { return "Save jigsaw project" }
+            if self == .undo || self == .redo { return title + " project change" }
+        }
         if self == .save,case .player = session.saveOwner { return "Save player" }
         if self == .save,session.editsJigsawPart || session.application.jigsaw.shown && session.application.jigsaw.project != nil { return "Save jigsaw project" }
         if self == .apply,let context = session.activeDataContext,context.target != .player,session.editing?.preview == nil { return "Apply" }
@@ -93,6 +97,7 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func hint(in session: DocumentSession) -> String {
+        if session.workshop.isJigsawRoom,!session.editsJigsawPart,self == .undo || self == .redo { return title(in: session) + "\nRestore project settings. Source document history stays unchanged." }
         if self == .save,case .player = session.saveOwner {
             return "Save player · ⌘S\nValidate and save this player's fields, inventory and position."
         }
@@ -109,7 +114,8 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor static func primary(in session: DocumentSession) -> Self {
-        session.entityTransform.hasPlayerPreview ? .cancel : session.editing.map { primary(in: $0) } ?? .undo
+        if session.workshop.isJigsawRoom,!session.editsJigsawPart { return .undo }
+        return session.entityTransform.hasPlayerPreview ? .cancel : session.editing.map { primary(in: $0) } ?? .undo
     }
 
     @MainActor func enabled(in editing: EditingSession?) -> Bool { disabledReason(in: editing) == nil }
@@ -157,6 +163,17 @@ enum EditorCommand: CaseIterable, Hashable {
         if session.closing { return "This document is closing" }
         if session.openingStage != nil { return "Wait for the document to finish opening" }
         if session.exit.busy || session.sheet == .exit { return "Finish the pending close or save decision first" }
+        if session.workshop.isJigsawRoom,!session.editsJigsawPart {
+            let workspace = session.application.jigsaw
+            if workspace.busy || session.application.jigsawCommandBusy { return "Wait for the jigsaw operation to finish" }
+            if workspace.hasPendingInput { return "Apply or discard pending jigsaw fields first" }
+            switch self {
+            case .undo: return workspace.canUndo ? nil : "There is no project change to undo"
+            case .redo: return workspace.canRedo ? nil : "There is no project change to redo"
+            case .save: return workspace.project == nil ? "Create or open a jigsaw project first" : !workspace.isDirty ? "All project changes are saved" : nil
+            default: return "Open a jigsaw part to edit its contents"
+            }
+        }
         if self == .save,case .player(let id) = session.saveOwner {
             guard let editing = session.editing else { return "Open a world or structure first" }
             if editing.retired { return "This document is no longer active" }
@@ -202,6 +219,15 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
+        if session.workshop.isJigsawRoom,!session.editsJigsawPart {
+            switch self {
+            case .undo: session.application.jigsaw.undo()
+            case .redo: session.application.jigsaw.redo()
+            case .save: session.saveJigsawProject()
+            default: break
+            }
+            return
+        }
         if self == .save,case .player = session.saveOwner {
             session.saveCurrentPlayer()
             return

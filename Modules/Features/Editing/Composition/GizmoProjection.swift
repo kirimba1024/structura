@@ -14,6 +14,8 @@ package enum GizmoMetrics {
     package static let shaftWidth: CGFloat = 3
     package static let outlineWidth: CGFloat = 1.25
     package static let hitRadius = arrowHeadWidth/2 + Appearance.grid
+    package static let expansionRadius: CGFloat = 7
+    package static let expansionGap = expansionRadius+Appearance.grid
     package static let margin = Appearance.grid*3
     package static let cell = Appearance.controlHeight
     package static let rotationTitleHeight = Appearance.grid*4
@@ -59,7 +61,7 @@ package struct GizmoProjection {
     }
     package let look: Look?
 
-    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,controlBounds: CGRect? = nil) {
+    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = BlockAxis.all,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,controlBounds: CGRect? = nil,handleReach: CGFloat = GizmoMetrics.arrowLength) {
         self.camera = camera; self.bounds = bounds; self.center = center
         let controls = controlBounds ?? bounds
         guard !controls.isNull,!controls.isInfinite,controls.width > GizmoMetrics.margin*2,controls.height > GizmoMetrics.margin*2,
@@ -95,8 +97,8 @@ package struct GizmoProjection {
             if let anchor = Self.project(origin,camera: camera,bounds: bounds) {
                 let area = (controlBounds ?? bounds).insetBy(dx: GizmoMetrics.margin,dy: GizmoMetrics.margin)
                 let size = GizmoMetrics.headSize
-                let right = projected.x+GizmoMetrics.arrowLength+GizmoMetrics.margin
-                let x = right+size.width <= area.maxX ? right : projected.x-GizmoMetrics.arrowLength-GizmoMetrics.margin-size.width
+                let right = projected.x+handleReach+GizmoMetrics.margin
+                let x = right+size.width <= area.maxX ? right : projected.x-handleReach-GizmoMetrics.margin-size.width
                 let point = CGPoint(x: max(area.minX,min(area.maxX-size.width,x))+size.width/2,
                                     y: max(area.minY+size.height/2,min(area.maxY-size.height/2,anchor.y+size.height)))
                 look = Look(anchor: anchor,point: point)

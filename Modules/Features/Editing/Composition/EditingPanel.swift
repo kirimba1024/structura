@@ -58,6 +58,7 @@ struct EditingPanel: View {
 
     private var blockSection: some View {
         VStack(alignment: .leading,spacing: 4) {
+            SelectionMaskPanel(editing: editing)
             HStack(spacing: 4) {
                 Text("Block").frame(width: 64,alignment: .leading)
                 ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)

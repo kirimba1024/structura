@@ -54,7 +54,7 @@ final class BrushStrokeTests: XCTestCase {
         let checks = Mutex(0)
         XCTAssertThrowsError(try stroke.append(.init(x: 8,y: 0,z: 4),check: {
             let count = checks.withLock { $0 += 1; return $0 }
-            if count == 3 { throw CancellationError() }
+            if count == 7 { throw CancellationError() }
         })) { XCTAssertTrue($0 is CancellationError) }
         XCTAssertEqual(stroke.cells,cells); XCTAssertEqual(stroke.last,last); XCTAssertEqual(stroke.bounds,bounds)
         XCTAssertThrowsError(try stroke.append(.init(x: 513,y: 0,z: 0)))
@@ -69,6 +69,35 @@ final class BrushStrokeTests: XCTestCase {
             XCTAssertThrowsError(try invalid.append(.zero))
             XCTAssertTrue(invalid.cells.isEmpty); XCTAssertNil(invalid.last); XCTAssertNil(invalid.bounds)
         }
+    }
+
+    func testLargeStraightStrokeContainsTheEntireExpectedVolume() throws {
+        let start = BlockPosition(x: -17,y: 32,z: -33),end = BlockPosition(x: 239,y: 32,z: -33)
+        var stroke = BrushStroke(settings: BrushSettings(radius: 16,shape: .box))
+        try stroke.append(start); try stroke.append(end)
+        let expected = BlockSelection(.init(x: -33,y: 16,z: -49),.init(x: 255,y: 48,z: -17))
+        XCTAssertEqual(stroke.last,end)
+        XCTAssertEqual(stroke.bounds,expected)
+        XCTAssertEqual(stroke.cells.count,314_721)
+        XCTAssertTrue(stroke.cells.allSatisfy(expected.contains))
+    }
+
+    func testLongInterpolationAfterExpandingTheLimitMatchesFullStamping() throws {
+        let start = BlockPosition(x: -8,y: -2,z: -8),end = BlockPosition(x: 8,y: 2,z: 8)
+        let height = WorldHeight(minimum: -3,height: 7)
+        for shape in BrushShape.allCases { for axis in BlockAxis.allCases {
+            let settings = BrushSettings(radius: 8,shape: shape,axis: axis,height: 5)
+            var stroke = BrushStroke(settings: settings,height: height),expected = Set<BlockPosition>()
+            stroke.limit = BlockSelection(start,start)
+            try stroke.append(start)
+            stamp(from: nil,to: start,offsets: offsets(settings),height: height,limit: stroke.limit,into: &expected)
+            stroke.limit = nil
+            try stroke.append(end)
+            stamp(from: start,to: end,offsets: offsets(settings),height: height,limit: nil,into: &expected)
+            XCTAssertEqual(stroke.cells,expected,"\(shape) \(axis)")
+            XCTAssertEqual(stroke.bounds,bounds(expected))
+            XCTAssertEqual(stroke.last,end)
+        } }
     }
 
     private func offsets(_ settings: BrushSettings) -> [SIMD3<Int>] {

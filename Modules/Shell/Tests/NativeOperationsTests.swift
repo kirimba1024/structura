@@ -10,6 +10,7 @@ import WorldFiles
 @testable import WorldModel
 import XCTest
 import ModelIO
+import ImageIO
 @testable import Shell
 
 final class NativeOperationsTests: XCTestCase {
@@ -199,6 +200,41 @@ final class NativeOperationsTests: XCTestCase {
         XCTAssertThrowsError(try BatchRequest(["publish","--input","a.nbt","--output","b"]))
         XCTAssertThrowsError(try BatchRequest(["export","--input","a.nbt","--output","b.glb","--formats","complete"]))
     }
+    func testUSDZEnlargesPixelTexturesWhileOBJAndGLBKeepNativeImages() throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let colors: [[UInt8]] = [[255,0,0,255],[0,255,0,128],[0,0,255,255],[0,0,0,0]]
+        let pixels = (0..<256).flatMap { colors[($0%16+($0/16)*3)%colors.count] }
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: pixels)],layers: ["stone":0])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: [])
+        func export(_ format: String) throws -> URL {
+            let file = folder.appendingPathComponent("Pixels."+format)
+            _ = try ModelExport.write(value,materials: materials,to: file,strict: false,replacing: false)
+            return file
+        }
+        func check(_ data: Data,scale: Int) throws {
+            let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData,nil))
+            let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source,0,nil)),actual = try XCTUnwrap(TexturePixel.rgba(image))
+            XCTAssertEqual(image.width,16*scale); XCTAssertEqual(image.height,16*scale)
+            for y in 0..<image.height { for x in 0..<image.width {
+                let offset = (x/scale+y/scale*16)*4,target = (x+y*image.width)*4
+                guard actual[target..<target+4].elementsEqual(pixels[offset..<offset+4]) else { return XCTFail("Different pixel at \(x), \(y)") }
+            } }
+        }
+        let usdz = try export("usdz"),archive = try ZipArchive(url: usdz)
+        try check(XCTUnwrap(archive.read("texture-0.png")),scale: 16)
+        XCTAssertGreaterThan(MDLAsset(url: usdz).count,0)
+        let obj = try export("obj")
+        try check(Data(contentsOf: ModelExport.Companions(obj).textures.appendingPathComponent("texture-0.png")),scale: 1)
+        let glb = try Data(contentsOf: export("glb"))
+        func integer(_ offset: Int) -> Int { (0..<4).reduce(0) { $0 | Int(glb[offset+$1]) << ($1*8) } }
+        let length = integer(12),json = try XCTUnwrap(JSONSerialization.jsonObject(with: glb.subdata(in: 20..<20+length)) as? [String: Any])
+        let images = try XCTUnwrap(json["images"] as? [[String: Any]]),views = try XCTUnwrap(json["bufferViews"] as? [[String: Any]])
+        let view = views[try XCTUnwrap(images.first?["bufferView"] as? Int)],offset = 28+length+(view["byteOffset"] as? Int ?? 0)
+        try check(glb.subdata(in: offset..<offset+(try XCTUnwrap(view["byteLength"] as? Int))),scale: 1)
+        let sampler = try XCTUnwrap((json["samplers"] as? [[String: Int]])?.first)
+        XCTAssertEqual(sampler["magFilter"],9728); XCTAssertEqual(sampler["minFilter"],9728)
+    }
+
     func testBatchEditsCopyAndLeavesInputUnchanged() async throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let input = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("filled.nbt")

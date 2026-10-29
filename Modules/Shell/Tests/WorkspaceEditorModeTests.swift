@@ -50,39 +50,49 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search,.isolate]
-        func choose(_ mode: WorkspaceEditorMode) {
+        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.fill,.search,.isolate,.jigsaw,.wiki]
+        func choose(_ mode: WorkspaceEditorMode) async {
+            let active = session.workshop.activeEditor ?? session
+            guard active.canChangeEditorMode else { return }
             switch mode {
-            case .select: session.choosePointerTool(.select)
-            case .paint: session.choosePointerTool(.paint)
-            case .terrain: session.choosePointerTool(.paint,terrain: true)
-            case .erase: session.choosePointerTool(.erase)
-            case .search: session.openSearch()
-            case .isolate: session.isolateSelection()
+            case .select: active.choosePointerTool(.select)
+            case .paint: active.choosePointerTool(.paint)
+            case .terrain: active.choosePointerTool(.paint,terrain: true)
+            case .erase: active.choosePointerTool(.erase)
+            case .search: active.openSearch()
+            case .isolate:
+                if active.isIsolatedWorkspace { return }
+                if let isolated = session.isolatedDocument { session.workshop.resume(isolated) }
+                else { active.isolateSelection(); await session.workshop.waitUntilReady() }
+            case .fill: active.openFill()
+            case .jigsaw: active.showJigsaw()
+            case .wiki: active.openWiki()
             }
         }
         for from in modes {
             for to in modes {
-                choose(from); choose(to)
-                XCTAssertEqual(session.editorMode,to)
-                XCTAssertEqual(modes.filter { session.editorMode == $0 },[to])
-                XCTAssertEqual(session.canPickScene,to == .select || to == .isolate)
-                XCTAssertEqual(session.editing?.isolation != nil,to == .isolate)
-                XCTAssertEqual(session.canBrushScene,to == .paint || to == .terrain || to == .erase)
-                XCTAssertEqual(session.paintCatalogShown,to == .paint)
-                let revision = session.sceneInputRevision
-                choose(to)
-                XCTAssertEqual(session.sceneInputRevision,revision,"The active tab must not restart its input")
+                await choose(from); await choose(to)
+                let active = session.workshop.activeEditor ?? session
+                XCTAssertEqual(active.editorMode,to,"\(from) → \(to)")
+                XCTAssertEqual(modes.filter { active.editorMode == $0 },[to])
+                XCTAssertEqual(active.canPickScene,to == .select || to == .isolate || to == .jigsaw && active.editsJigsawPart)
+                XCTAssertEqual(active.isIsolatedWorkspace,to == .isolate)
+                XCTAssertEqual(active.canBrushScene,to == .paint || to == .terrain || to == .erase)
+                XCTAssertEqual(active.paintCatalogShown,to == .paint)
+                let revision = active.sceneInputRevision
+                await choose(to)
+                XCTAssertEqual(active.sceneInputRevision,revision,"The active tab must not restart its input")
             }
         }
         for from in modes {
-            choose(from)
-            session.sheet = .goTo
-            for to in modes { choose(to); XCTAssertEqual(session.editorMode,from) }
-            session.choosePaletteTab(.items)
-            XCTAssertEqual(session.editorMode,from)
-            XCTAssertEqual(session.paletteTab,.blocks)
-            session.sheet = nil
+            await choose(from)
+            let active = session.workshop.activeEditor ?? session
+            active.sheet = .goTo
+            for to in modes { await choose(to); XCTAssertEqual(active.editorMode,from) }
+            active.choosePaletteTab(.items)
+            XCTAssertEqual(active.editorMode,from)
+            XCTAssertEqual(active.paletteTab,.blocks)
+            active.sheet = nil
         }
         await session.shutdown()
     }
@@ -94,7 +104,7 @@ import XCTest
         editing.select(BlockSelection(.zero,.init(x: 2,y: 0,z: 2)))
         session.isolateSelection()
         session.choosePointerTool(.paint)
-        await session.editing?.isolationWork.wait()
+        await session.workshop.waitUntilReady()
         XCTAssertEqual(session.editorMode,.paint)
         XCTAssertNil(editing.isolation)
         XCTAssertNil(editing.isolatedTerrain)
@@ -266,8 +276,8 @@ import XCTest
         await fixture.open()
         let root = fixture.session,original = try XCTUnwrap(root.editing)
         original.select(BlockSelection(.zero,.init(x: 2,y: 0,z: 2)))
-        root.isolateSelection(); await root.editing?.isolationWork.wait()
-        let session = root,editing = try XCTUnwrap(session.editing)
+        root.isolateSelection(); await root.workshop.waitUntilReady()
+        let session = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(session.editing)
         let selected = editing.selection
         let window = ModeTestWindow(contentRect: CGRect(x: 0,y: 0,width: 1040,height: 650),styleMask: [.borderless],backing: .buffered,defer: false)
         window.isReleasedWhenClosed = false
@@ -281,14 +291,14 @@ import XCTest
                 windowNumber: window.windowNumber,context: nil,eventNumber: 1,clickCount: 1,pressure: 0))
         }
         viewport.mouseDown(with: try mouse(.leftMouseDown))
-        session.choosePointerTool(.paint)
-        session.choosePointerTool(.select)
+        session.chooseIsolateTool(.paint)
+        session.chooseIsolateTool(.select)
         viewport.updateInput()
         XCTAssertTrue(session.input.canSelect)
         viewport.mouseUp(with: try mouse(.leftMouseUp))
         await editing.waitForSelection()
         XCTAssertEqual(editing.selection,selected)
-        XCTAssertEqual(session.editorMode,.select)
+        XCTAssertEqual(session.editorMode,.isolate)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         window.contentView = nil; window.close()

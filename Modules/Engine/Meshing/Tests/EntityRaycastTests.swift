@@ -2,6 +2,7 @@ import Assets
 import Foundation
 import Meshing
 import Synchronization
+import Voxel
 import WorldModel
 import XCTest
 
@@ -68,6 +69,95 @@ final class EntityRaycastTests: XCTestCase {
         let ray = BlockRay(origin: SIMD3(-5e-14,0.5,-1),direction: SIMD3(1e-13,0,1),entityShape: { _ in shape })
         let selected = try await ray.entityIntersection(in: [value],limit: 2)
         XCTAssertEqual(selected?.entity,value)
+    }
+
+    func testKnownEntityBeforeUnfinishedTerrainRemainsSelectableAfterNeighborReads() async throws {
+        let value = try entity("example",fields: [:]),owner = ColumnAddress(x: 0,z: 0),shape = Self.surface(at: 4)
+        let far = ColumnAddress(x: 0,z: 2),side = ColumnAddress(x: 1,z: 0)
+        for unfinished in [far,side] {
+            var ray = BlockRay(origin: SIMD3(0.5,0.5,-4),direction: SIMD3(0,0,1),entityShape: { _ in shape })
+            ray.maximumDistance = 64
+            let read: @Sendable (ColumnAddress) async throws -> ChunkColumn? = { address in
+                if address == unfinished { throw WorldError.notGenerated }
+                return Self.column(address,entities: address == owner ? [value] : [])
+            }
+            let target = try await ray.target(read: read)
+            guard case .entity(let selected) = target else { XCTFail("Unfinished column \(unfinished) hid a known entity"); continue }
+            XCTAssertEqual(selected,value)
+            if unfinished == far {
+                do { _ = try await ray.hit(read: read); XCTFail("Block-only inspection must preserve the unfinished-terrain refusal") }
+                catch WorldError.notGenerated {}
+            }
+        }
+    }
+
+    func testUnfinishedTerrainStillThrowsForMissingEntitiesEmptyBoundsAndHitsBeyondItsBoundary() async throws {
+        let value = try entity("example",fields: [:]),owner = ColumnAddress(x: 0,z: 0)
+        let hollow = EntityShape(origin: .zero,lower: SIMD3(-1,0,4),upper: SIMD3(2,1,4),faces: [
+            [SIMD3(-1,0,4),SIMD3(-0.5,0,4),SIMD3(-0.5,1,4),SIMD3(-1,1,4)],
+            [SIMD3(1.5,0,4),SIMD3(2,0,4),SIMD3(2,1,4),SIMD3(1.5,1,4)]],lines: [])
+        let cases: [(ColumnAddress,[WorldEntity],EntityShape)] = [
+            (.init(x: 0,z: 2),[],Self.surface(at: 4)),(.init(x: 1,z: 0),[],Self.surface(at: 4)),
+            (.init(x: 0,z: 2),[value],hollow),(.init(x: 1,z: 0),[value],hollow),
+            (.init(x: 0,z: 1),[value],Self.surface(at: 40)),(.init(x: 0,z: 1),[value],Self.surface(at: 16)),
+            (.init(x: 0,z: -1),[value],Self.surface(at: 4))]
+        for (unfinished,entities,shape) in cases {
+            var ray = BlockRay(origin: SIMD3(0.5,0.5,-4),direction: SIMD3(0,0,1),entityShape: { _ in shape })
+            ray.maximumDistance = 64
+            do {
+                _ = try await ray.target { address in
+                    if address == unfinished { throw WorldError.notGenerated }
+                    return Self.column(address,entities: address == owner ? entities : [])
+                }
+                XCTFail("Unfinished terrain became a valid miss at \(unfinished)")
+            } catch WorldError.notGenerated {}
+        }
+    }
+
+    func testStoneStillOccludesAnEntityWhenUnfinishedTerrainIsFartherAway() async throws {
+        let value = try entity("example",fields: [:]),owner = ColumnAddress(x: 0,z: 0),shape = Self.surface(at: 4)
+        let stone = BlockPosition(x: 0,y: 0,z: 2),unfinished = ColumnAddress(x: 0,z: 2)
+        var ray = BlockRay(origin: SIMD3(0.5,0.5,-4),direction: SIMD3(0,0,1),entityShape: { _ in shape })
+        ray.maximumDistance = 64
+        let target = try await ray.target { address in
+            if address == unfinished { throw WorldError.notGenerated }
+            return Self.column(address,entities: address == owner ? [value] : [],stone: address == owner ? stone : nil)
+        }
+        guard case .block(let hit) = target else { return XCTFail("The stone in front must occlude the entity") }
+        XCTAssertEqual(hit.position,stone)
+    }
+
+    func testCorruptionAndCancellationBehindAKnownEntityStillPropagate() async throws {
+        let value = try entity("example",fields: [:]),owner = ColumnAddress(x: 0,z: 0),shape = Self.surface(at: 4)
+        for cancelled in [false,true] {
+            var ray = BlockRay(origin: SIMD3(0.5,0.5,-4),direction: SIMD3(0,0,1),entityShape: { _ in shape })
+            ray.maximumDistance = 64
+            do {
+                _ = try await ray.target { address in
+                    if address == ColumnAddress(x: 0,z: 2) {
+                        if cancelled { throw CancellationError() }
+                        throw WorldError.invalid("Damaged chunk data")
+                    }
+                    return Self.column(address,entities: address == owner ? [value] : [])
+                }
+                XCTFail("The read failure was hidden by an entity")
+            } catch is CancellationError { XCTAssertTrue(cancelled) }
+            catch WorldError.invalid(let message) { XCTAssertFalse(cancelled); XCTAssertEqual(message,"Damaged chunk data") }
+        }
+    }
+
+    private static func surface(at z: Float) -> EntityShape {
+        EntityShape(origin: .zero,lower: SIMD3(0,0,Double(z)),upper: SIMD3(1,1,Double(z)),faces: [
+            [SIMD3(0,0,z),SIMD3(1,0,z),SIMD3(1,1,z),SIMD3(0,1,z)]],lines: [])
+    }
+
+    private static func column(_ address: ColumnAddress,entities: [WorldEntity],stone: BlockPosition? = nil) -> ChunkColumn {
+        var sections: [Int:SectionPage] = [:]
+        if let stone {
+            var indices = [UInt16](repeating: 0,count: 4096); indices[stone.index] = 1
+            sections[stone.section] = SectionPage(y: stone.section,palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)
+        }
+        return ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0,entities: entities)
     }
 
     private func entity(_ name: String,fields: [String:NBT]) throws -> WorldEntity {

@@ -1,0 +1,160 @@
+import AppKit
+import Editing
+import Meshing
+import PixelUI
+import Rendering
+import SwiftUI
+import Voxel
+import WorldModel
+import XCTest
+import simd
+@testable import Shell
+
+@MainActor final class TerrainWorkspaceTests: XCTestCase {
+    func testTerrainHoverUsesTheViewportRayAndDrawsTheChosenFootprintWithoutASelection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.clear(); session.choosePointerTool(.paint,terrain: true)
+        XCTAssertEqual(session.editorMode,.terrain); XCTAssertNil(editing.selection)
+        let renderer = try XCTUnwrap(session.renderer),materials = try XCTUnwrap(editing.exportMaterials)
+        let loaded = try await editing.document.column(.init(x: 0,z: 0))
+        let column = try XCTUnwrap(loaded)
+        _ = await renderer.retain([column.address],revision: 1)
+        _ = try await renderer.install([TerrainMesher.build(column,neighbors: [:],materials: materials)],documentRevision: 1)
+        let texture = try SceneCapture.texture(in: session,width: 256,height: 256)
+        let camera = CameraSnapshot(position: SIMD3(8.5,9,9),forward: simd_normalize(SIMD3(0,-1,-1)),aspect: 1,inputAt: nil)
+        session.camera.position = SIMD3(8.5,5,3.5)
+        session.camera.yaw = 0; session.camera.pitch = 90
+        let mouse = TerrainViewportFixture(session: session); defer { mouse.close() }
+        var counts: [Int] = []
+        for radius in [0,2] {
+            editing.brushModel.brushRadius = radius
+            editing.brushModel.terrainShape = .disk
+            XCTAssertTrue(session.cursorMode); XCTAssertTrue(session.canBrushScene)
+            XCTAssertTrue(mouse.window.isKeyWindow)
+            mouse.viewport.updateHover(at: NSPoint(x: 100,y: 100))
+            await session.inspection.waitUntilIdle()
+            XCTAssertEqual(session.inspection.block,.init(x: 8,y: 0,z: 3),session.inspection.label)
+            XCTAssertEqual(editing.brushHoverPoint,.init(x: 8,y: 0,z: 3))
+            var frame = mouse.viewport.sceneFrame(texture: texture,camera: camera)
+            let brush = try XCTUnwrap(frame.brush)
+            XCTAssertEqual(brush.center,.init(x: 8,y: 0,z: 3))
+            XCTAssertEqual(brush.settings.radius,radius); XCTAssertEqual(brush.settings.shape,.disk)
+            XCTAssertNil(frame.selection); XCTAssertNil(editing.preview)
+            await renderer.prepareBrush(brush.settings)
+            frame.view.clouds = false; frame.view.distanceFog = false; frame.view.fluidFog = false; frame.view.animatedTextures = false
+            frame.time = 0; frame.bounds = nil; frame.guides = nil; frame.hover = nil
+            let visible = try await SceneCapture.pixels(frame,in: session)
+            frame.brush = nil
+            let base = try await SceneCapture.pixels(frame,in: session)
+            let changed = stride(from: 0,to: visible.count,by: 4).filter { Array(visible[$0..<$0+4]) != Array(base[$0..<$0+4]) }
+            XCTAssertGreaterThan(changed.count,20,"The actual terrain footprint must draw over the ground")
+            counts.append(changed.count)
+        }
+        XCTAssertGreaterThan(counts[1],counts[0]*2,"Radius two must visibly cover more ground than the single-column brush")
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testTerrainMouseStrokePreviewsBeforeApplyAndKeepsOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.clear(); session.choosePointerTool(.paint,terrain: true)
+        editing.brushModel.brushRadius = 2; editing.brushModel.terrainShape = .disk
+        editing.brushModel.terrainAmount = 2; editing.setApplyImmediately(false)
+        let mouse = TerrainViewportFixture(session: session); defer { mouse.close() }
+        mouse.aim(at: SIMD3(8.5,1,3.5))
+        mouse.viewport.mouseDown(with: try mouse.event(.leftMouseDown))
+        mouse.viewport.mouseUp(with: try mouse.event(.leftMouseUp))
+        await editing.waitForStroke(); await editing.waitForAction(); await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview); XCTAssertNotNil(editing.presentedPreview?.render)
+        XCTAssertNil(editing.selection)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let before = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(before?.sections[0]?.state(8,2,3),.air)
+        editing.apply(); await editing.waitForAction()
+        let raised = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(raised?.sections[0]?.state(8,2,3).name,"minecraft:stone")
+        XCTAssertEqual(raised?.sections[0]?.state(10,2,3).name,"minecraft:stone")
+        XCTAssertEqual(raised?.sections[0]?.state(10,2,5),.air)
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(restored?.sections[0]?.state(8,2,3),.air)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    func testTerrainControlsKeepOperationsShapesAndTypedSteppersCompact() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        fixture.session.choosePointerTool(.paint,terrain: true)
+        for operation in [BrushOperation.raise,.level] {
+            editing.brushModel.brushOperation = operation
+            let host = NSHostingView(rootView: TerrainBrushPanel(editing: editing).padding(8).frame(width: 320,height: 200,alignment: .topLeading).hoverHints())
+            host.frame = NSRect(x: 0,y: 0,width: 320,height: 200)
+            host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(150)); host.layoutSubtreeIfNeeded()
+            let hints = targets(host)
+            for name in ["Raise","Lower","Level","Smooth","Disk","Square"] {
+                let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true })
+                XCTAssertEqual(target.bounds.size,CGSize(width: 28,height: 28))
+                let rect = target.convert(target.bounds,to: host)
+                XCTAssertGreaterThanOrEqual(rect.minX,8); XCTAssertLessThanOrEqual(rect.maxX,312)
+            }
+            let fields = descendants(host).compactMap { $0 as? NSTextField }
+            let steppers = descendants(host).compactMap { $0 as? NSStepper }
+            XCTAssertEqual(fields.count,2); XCTAssertEqual(steppers.count,2)
+            for name in ["Brush radius",operation == .level ? "Target height" : "Height change"] {
+                let fieldHint = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+" · ") == true }
+                XCTAssertEqual(fieldHint.count,1,name)
+                XCTAssertEqual(fieldHint.first?.bounds.height,Appearance.controlHeight)
+            }
+            for field in fields { XCTAssertFalse(field.isHidden); XCTAssertTrue(field.isEditable) }
+            if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds,to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent("terrain-"+operation.rawValue+".png"))
+            }
+        }
+        await fixture.session.shutdown()
+    }
+
+    private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
+    private func targets(_ view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
+}
+
+@MainActor private final class TerrainViewportFixture {
+    let session: DocumentSession
+    let window: NSWindow
+    let viewport: MetalViewport
+
+    init(session: DocumentSession) {
+        self.session = session
+        window = TerrainTestWindow(contentRect: CGRect(x: 0,y: 0,width: 200,height: 200),styleMask: [.borderless],backing: .buffered,defer: false)
+        window.isReleasedWhenClosed = false
+        viewport = MetalViewport(session: session); window.contentView = viewport
+        viewport.frame = CGRect(x: 0,y: 0,width: 200,height: 200)
+        window.makeFirstResponder(viewport); session.startSelecting()
+    }
+
+    func aim(at point: SIMD3<Double>) {
+        session.camera.position = point+SIMD3(0,4,0)
+        session.camera.yaw = 0; session.camera.pitch = 90
+    }
+
+    func event(_ type: NSEvent.EventType) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: 100,y: 100),modifierFlags: [],timestamp: 1,
+            windowNumber: window.windowNumber,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+    }
+
+    func close() { window.contentView = nil; window.close() }
+}
+
+@MainActor private final class TerrainTestWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var mouseLocationOutsideOfEventStream: NSPoint { NSPoint(x: 100,y: 100) }
+}

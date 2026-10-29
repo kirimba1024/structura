@@ -25,6 +25,10 @@ final class TerrainLightingLookupTests: XCTestCase {
         dark.light = [0:SavedLightSection(sky: nil,block: nil)]
         let savedZero = TerrainLighting.halo(column: dark,neighbors: [:],section: 0)
         XCTAssertEqual(savedZero[1+SectionHalo.side+SectionHalo.layer],256)
+        dark.light = [:]
+        for y in [-97,352] { XCTAssertEqual(dark.savedLight(x: 7,y: y,z: 11),0) }
+        dark.lightIssues = ["Missing light section"]
+        for y in [-97,352] { XCTAssertNil(dark.savedLight(x: 7,y: y,z: 11)) }
     }
 
     func testPointSamplesPreserveMissingLightAndNearestUpperSectionRules() {
@@ -124,6 +128,6 @@ private struct LightLookupFixture {
         if let value = light[section] { return value.sample(index+(y & 15)*256) }
         guard column.lightIssues?.isEmpty != false else { return nil }
         if let above = light.keys.filter({ $0 > section }).min(),let value = light[above] { return value.sample(index)&0xf0 }
-        return light.values.contains(where: { $0.sky != nil }) ? 0xf0 : nil
+        return light.values.contains(where: { $0.sky != nil }) ? 0xf0 : 0
     }
 }

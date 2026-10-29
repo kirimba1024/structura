@@ -131,12 +131,30 @@ bool previewReplaces(float3 point,const device int4 *slots,uint size) {
     return false;
 }
 
-fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+float4 portalColor(float2 position,constant CameraFrame &camera,uint4 frames,texture2d<float> sky,texture2d<float> surface) {
+    constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    float2 uv = position/max(camera.viewport.xy,float2(1));
+    uv.y = 1-uv.y;
+    RenderPoint tint = RenderPortalColor(0);
+    float3 color = sky.sample(pixelSampler,uv).rgb*float3(tint.x,tint.y,tint.z);
+    uint layers = frames.w == RenderGatewayTexture ? RenderGatewayLayers : RenderPortalLayers;
+    for (uint layer=0;layer<layers;layer++) {
+        float2 coordinates = RenderPortalCoordinates(uv.x,uv.y,layer+1,as_type<float>(frames.z));
+        tint = RenderPortalColor(layer);
+        color += surface.sample(pixelSampler,coordinates).rgb*float3(tint.x,tint.y,tint.z);
+    }
+    return float4(color,1);
+}
+
+fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],
+    texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],
+    const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
     if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     uint4 frames = animation[in.material & 65535];
-    float4 color = tiles.sample(pixelSampler,in.uv,frames.x);
-    if (frames.z != 0) {
+    bool portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
+    float4 color = portal ? portalColor(in.position.xy,camera,frames,portalSky,portalSurface) : tiles.sample(pixelSampler,in.uv,frames.x);
+    if (!portal && frames.z != 0) {
         float4 next = tiles.sample(pixelSampler,in.uv,frames.y);
         color = mix(color,next,as_type<float>(frames.z));
     }
@@ -155,15 +173,32 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
 
 typedef RenderObjectQuad ObjectQuad;
 
+float3 animatedEntityPoint(float3 point,uint index,const device PartMotion *motions,constant CameraFrame &camera) {
+    if (index == 0 || (camera.flags & RenderEntityAnimation) == 0) { return point; }
+    PartMotion motion = motions[index-1];
+    float phase = float(camera.animationPhase)*(6.28318530718/65535.0);
+    float angle = sin(phase)*motion.axis.w,c = cos(angle),s = sin(angle);
+    float3 v = point-motion.pivot.xyz,axis = motion.axis.xyz;
+    return motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
+}
+
+float3 reactedEntityPoint(float3 point,constant CameraFrame &camera) {
+    float2 offset = point.xy-camera.modelPivot.xy;
+    float c = cos(camera.modelReaction.x),s = sin(camera.modelReaction.x);
+    point.xy = camera.modelPivot.xy+float2(offset.x*c-offset.y*s,offset.x*s+offset.y*c);
+    return point;
+}
+
 vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
+    constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
     uint instance = vertexID / 4;
     vertexID %= 4;
     ObjectQuad quad = quads[instance];
     uint index = vertexID, tint = quad.material.x;
     float4 point = quad.geometry.positions[index];
-    float3 relative = point.xyz + origin.xyz;
+    float3 relative = animatedEntityPoint(point.xyz,quad.material.y >> RenderObjectMotionShift,motions,camera)+origin.xyz;
+    if ((quad.material.z & RenderObjectCreature) != 0 && camera.modelReaction.x != 0) { relative = reactedEntityPoint(relative,camera); }
     RasterVertex out;
     out.position = projectPoint(relative,camera);
     uint shading = camera.flags;
@@ -180,7 +215,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     if (usesMasking) { out.maskPoint = (quad.material.z & RenderObjectCreature) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
     if (usesGrid) { out.gridCoordinate = float2(0); }
     out.uv = quad.geometry.uvs[index];
-    out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19);
+    out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19) | ((quad.material.z & RenderObjectCreature) << 20);
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
     float3 light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
@@ -195,6 +230,7 @@ fragment float4 objectFragment(RasterFragment in [[stage_in]],bool frontFacing [
     float4 color = atlas.sample(pixelSampler,in.uv);
     if (color.a < 0.5) { discard_fragment(); }
     color.rgb *= in.tintFog.rgb;
+    if ((in.material & (1 << 20)) != 0) { color.rgb = mix(color.rgb,float3(1.0,0.15,0.15),camera.modelReaction.y); }
     if (camera.fog.w > 0) { color.rgb = mix(color.rgb,camera.fog.rgb,saturate(in.tintFog.w)); }
     return float4(color.rgb,1);
 }
@@ -280,18 +316,8 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     PreviewInput input = vertices[id];
     float3 point = input.position.xyz;
     uint motionIndex = uint(input.texture.w) >> RenderPreviewMotionShift;
-    if (motionIndex != 0 && (camera.flags & RenderEntityAnimation) != 0) {
-        PartMotion motion = motions[motionIndex-1];
-        float phase = float(camera.animationPhase)*(6.28318530718/65535.0);
-        float angle = sin(phase)*motion.axis.w,c = cos(angle),s = sin(angle);
-        float3 v = point-motion.pivot.xyz,axis = motion.axis.xyz;
-        point = motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
-    }
-    if (camera.modelReaction.x != 0) {
-        float2 offset = point.xy-camera.modelPivot.xy;
-        float c = cos(camera.modelReaction.x),s = sin(camera.modelReaction.x);
-        point.xy = camera.modelPivot.xy+float2(offset.x*c-offset.y*s,offset.x*s+offset.y*c);
-    }
+    point = animatedEntityPoint(point,motionIndex,motions,camera);
+    if (camera.modelReaction.x != 0) { point = reactedEntityPoint(point,camera); }
     float3 relative = point+origin.xyz;
     if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
         float2 offset = relative.xz-camera.previewRotation.xy;
@@ -313,18 +339,22 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     return out;
 }
 
-fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],constant CameraFrame &camera [[buffer(1)]],texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
+fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],constant CameraFrame &camera [[buffer(1)]],
+    texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],
+    texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],const device uint4 *animation [[buffer(0)]]) {
     if ((in.singleSided != 0 || in.layer >= 0 && in.color.a >= 1.0) && !frontFacing) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     float4 color;
+    bool portal = false;
     if (in.layer < 0) { color = objects.sample(pixelSampler,in.uv); }
     else {
         uint4 frames = animation[in.layer];
-        color = tiles.sample(pixelSampler,in.uv,frames.x);
-        if (frames.z != 0) { color = mix(color,tiles.sample(pixelSampler,in.uv,frames.y),as_type<float>(frames.z)); }
+        portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
+        color = portal ? portalColor(in.position.xy,camera,frames,portalSky,portalSurface) : tiles.sample(pixelSampler,in.uv,frames.x);
+        if (!portal && frames.z != 0) { color = mix(color,tiles.sample(pixelSampler,in.uv,frames.y),as_type<float>(frames.z)); }
     }
     if (color.a < (in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
-    color.rgb *= in.color.rgb;
+    if (!portal) { color.rgb *= in.color.rgb; }
     color.rgb = mix(color.rgb,float3(1.0,0.15,0.15),camera.modelReaction.y);
     color.a = in.color.a < 1.0 ? min(color.a,in.color.a) : 1.0;
     return color;
@@ -389,15 +419,26 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
 }
 
 fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],
-    texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
+    texture2d<float> objects [[texture(1)]],texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],
+    const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     constexpr sampler terrainSampler(coord::normalized,address::repeat,mag_filter::nearest,min_filter::nearest,mip_filter::linear);
     if (in.erase == RenderPreviewHidden) { discard_fragment(); }
     if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
-    float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(terrainSampler,in.uv,animation[in.layer].x);
+    float4 color;
+    bool portal = false;
+    if (in.layer < 0) { color = objects.sample(pixelSampler,in.uv); }
+    else {
+        uint4 frames = animation[in.layer];
+        portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
+        color = portal ? portalColor(in.position.xy,camera,frames,portalSky,portalSurface) : tiles.sample(terrainSampler,in.uv,frames.x);
+    }
     if (color.a < (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0 ? 0.5 : 0.1)) { discard_fragment(); }
-    color *= in.color;
-    if (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0) { color.a = 1.0; }
+    if (portal) { color.a *= in.color.a; }
+    else {
+        color *= in.color;
+        if (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0) { color.a = 1.0; }
+    }
     if (in.erase == RenderPreviewRemoved) {
         color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);
         color.a = 1;

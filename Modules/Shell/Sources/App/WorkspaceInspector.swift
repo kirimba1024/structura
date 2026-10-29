@@ -24,19 +24,17 @@ struct WorkspaceInspector: View {
         _page = State(initialValue: initialPage)
     }
 
-    var body: some View {
-        Group {
-            if session.application.jigsaw.shown {
-                JigsawPanel(session: session).frame(width: Appearance.panelWidth, height: height)
-            } else { inspectorBody }
-        }
-    }
+    var body: some View { inspectorBody }
 
     private var inspectorBody: some View {
         VStack(alignment: .leading,spacing: 0) {
             if showsDocumentContext { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: !externalModel) }
             PointerTools(editing: editing,session: session).buttons
                 .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
+            if session.editorMode == .jigsaw {
+                JigsawPanel(session: session).frame(maxHeight: .infinity)
+            } else {
+            if session.isIsolatedWorkspace { IsolateToolsPanel(session: session,editing: editing).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing,session: session,includesApply: false)
                 if editing.isStamping {
@@ -61,7 +59,10 @@ struct WorkspaceInspector: View {
                 ApplyModeToggle(editing: editing,session: session).apply
                 Button {
                     if editing.preview != nil || session.entityTransform.hasPlayerPreview { EditorCommand.cancel.perform(in: session) }
-                    else if session.selectedPointerTool != .select { session.choosePointerTool(.select) }
+                    else if session.selectedPointerTool != .select {
+                        if session.isIsolatedWorkspace { session.chooseIsolateTool(.select) }
+                        else { session.choosePointerTool(.select) }
+                    }
                     else { session.clearSelection() }
                 } label: { Image(systemName: "xmark") }
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
@@ -72,7 +73,11 @@ struct WorkspaceInspector: View {
                 SelectionTransformHeader(editing: editing,session: session)
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
-            if session.editorMode == .paint {
+            if session.isIsolatedWorkspace,session.selectedPointerTool == .paint {
+                ScrollView {
+                    PointerTools(editing: editing,session: session).padding(Appearance.panelPadding)
+                }.frame(maxHeight: .infinity)
+            } else if session.editorMode == .paint {
                 paintPanel
             } else if session.editorMode == .terrain {
                 terrainPanel
@@ -100,6 +105,7 @@ struct WorkspaceInspector: View {
                     }.frame(width: Appearance.panelContentWidth,alignment: .leading).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
                 }.frame(maxHeight: .infinity).clipped()
             }
+            }
 
         }.frame(width: Appearance.panelWidth,height: height).clipped().background(Appearance.paper)
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
@@ -114,7 +120,10 @@ struct WorkspaceInspector: View {
 
     private var availablePages: [InspectorPage] {
         var pages: [InspectorPage] = [.model,.textures,.info]
-        if editing.selectedEntity == nil,session.scenePlayer.selected == nil,editing.virtualStructure == nil { pages.append(.shape) }
+        if editing.selectedEntity == nil,session.scenePlayer.selected == nil,editing.virtualStructure == nil {
+            pages.append(.analysis)
+            if session.isIsolatedWorkspace { pages.append(.cleanup) }
+        }
         return pages
     }
 
@@ -148,13 +157,18 @@ struct WorkspaceInspector: View {
                         selectedDetails: AnyView(SelectionInformationPanel(editing: editing,session: session,showsIdentifier: false,showsKnownFacts: false,showsActions: false)),
                         selectedActions: AnyView(SelectionInformationPanel(editing: editing,session: session).actions))
                 } else { SelectionInformationPanel(editing: editing,session: session) }
-            case .shape:
-                SelectionEditor(editing: editing,session: session,includesAnalysis: false,showsBoundsCoordinates: false)
-                ClipboardPanel(editing: editing,session: session,showsActions: false)
-                SelectionEditor(editing: editing,session: session).analysisResults
+            case .analysis:
+                HStack {
+                    IconActionButton("arrow.clockwise",title: "Analyze selection",detail: "Refresh material counts, connected parts and enclosed spaces. No blocks change.") { editing.analyzeSelection() }
+                    Spacer(minLength: 0)
+                }
+                if let result = editing.currentAnalysis { SelectionAnalysisPanel(result: result,materials: editing.exportMaterials) }
+            case .cleanup:
+                SelectionEditor(editing: editing,session: session)
             }
         }.onChange(of: activePage,initial: true) { _,value in
             if value == .model { editing.projections.mode = .model }
+            if value == .analysis,editing.currentAnalysis == nil { editing.analyzeSelection() }
         }
     }
 
@@ -206,12 +220,7 @@ struct WorkspaceInspector: View {
 
     private var terrainPanel: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack(spacing: 4) {
-                PixelPicker(title: "Terrain operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases.filter { $0 != .paint })
-                Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
-                    .hoverHint("Terrain size\nSet the footprint radius of the ground brush in blocks.")
-            }.frame(height: Appearance.controlHeight)
-            PointerTools(editing: editing,session: session).terrainSettings
+            TerrainBrushPanel(editing: editing)
             Spacer(minLength: 0)
         }.padding(Appearance.panelPadding)
             .disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.brushModel.strokeActive)
@@ -246,7 +255,7 @@ struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
     private enum Action: CaseIterable,Hashable {
-        case move,copy,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
+        case move,copy,copyTrimmed,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
@@ -270,6 +279,8 @@ struct SelectionActions: View {
             }
         case .copy:
             button("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",reason: editing.selectionCaptureUnavailable) { session.copySelection() }
+        case .copyTrimmed:
+            button("crop",title: "Copy trimmed",detail: "Copy the selected build without empty margins. The source stays unchanged; Paste places the trimmed copy.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable) { editing.preparePlacementClipboard(trimOnly: true) }
         case .duplicate:
             button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.",reason: editing.selectionCaptureUnavailable) { session.copySelection(.stamp) }
         case .paste:

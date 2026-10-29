@@ -172,7 +172,7 @@ package struct AnvilReader: Sendable {
         }
         return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
             entities: entities.values,blockEntities: objects.values,biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text,
-            quarantined: records.isEmpty ? nil : records,light: lights.isEmpty ? nil : lights,
+            quarantined: records.isEmpty ? nil : records,light: lights.isEmpty && (body["isLightOn"]?.integer != 1 || !lightIssues.isEmpty) ? nil : lights,
             lightIssues: lightIssues.isEmpty ? nil : lightIssues,motionBlocking: readHeightmap(body,version: Int(version)))
     }
 

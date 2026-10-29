@@ -138,6 +138,10 @@ STRUCTURA_CONSTANT unsigned int RenderPositionYMask = (1u << RenderPositionYBits
 STRUCTURA_CONSTANT int RenderPositionYBias = 2048;
 STRUCTURA_CONSTANT unsigned int RenderTextureBits = 16u;
 STRUCTURA_CONSTANT unsigned int RenderTextureMask = (1u << RenderTextureBits) - 1u;
+STRUCTURA_CONSTANT unsigned int RenderPortalTexture = 2u;
+STRUCTURA_CONSTANT unsigned int RenderGatewayTexture = 3u;
+STRUCTURA_CONSTANT unsigned int RenderPortalLayers = 15u;
+STRUCTURA_CONSTANT unsigned int RenderGatewayLayers = 16u;
 STRUCTURA_CONSTANT unsigned int RenderTerrainFaceShift = RenderTextureBits;
 STRUCTURA_CONSTANT unsigned int RenderTerrainFaceBits = 3u;
 STRUCTURA_CONSTANT unsigned int RenderTerrainFaceMask = (1u << RenderTerrainFaceBits) - 1u;
@@ -267,6 +271,29 @@ static inline float RenderNormalShade(float x,float y,float z) {
 #endif
 
 typedef struct { float x; float y; float z; } RenderPoint;
+
+static inline RenderPoint RenderPortalColor(unsigned int layer) {
+    const float colors[16][3] = {
+        {0.022087f,0.098399f,0.110818f},{0.011892f,0.095924f,0.089485f},{0.027636f,0.101689f,0.100326f},{0.046564f,0.109883f,0.114838f},
+        {0.064901f,0.117696f,0.097189f},{0.063761f,0.086895f,0.123646f},{0.084817f,0.111994f,0.166380f},{0.097489f,0.154120f,0.091064f},
+        {0.106152f,0.131144f,0.195191f},{0.097721f,0.110188f,0.187229f},{0.133516f,0.138278f,0.148582f},{0.070006f,0.243332f,0.235792f},
+        {0.196766f,0.142899f,0.214696f},{0.047281f,0.315338f,0.321970f},{0.204675f,0.390010f,0.302066f},{0.080955f,0.314821f,0.661491f}
+    };
+    unsigned int index = layer < 16u ? layer : 0u;
+    RenderPoint color;
+    color.x = colors[index][0]; color.y = colors[index][1]; color.z = colors[index][2];
+    return color;
+}
+
+static inline RenderFloat2 RenderPortalCoordinates(float x,float y,unsigned int layer,float time) {
+    float value = (float)layer;
+    float angle = (value*value*4321.0f+value*9.0f)*2.0f*0.017453292519943295f;
+    float c = STRUCTURA_COS(angle),s = STRUCTURA_SIN(angle),scale = 4.5f-value/4.0f;
+    RenderFloat2 coordinates;
+    coordinates.x = (x*c-y*s)*scale+8.5f/value+0.25f;
+    coordinates.y = (x*s+y*c)*scale+(2.0f+value/1.5f)*time*0.75f+0.25f;
+    return coordinates;
+}
 
 static inline RenderPoint RenderEffectPosition(unsigned int kind,unsigned int particle,float radius,float time) {
     float seed = (float)particle*0.61803399f;

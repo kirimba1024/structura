@@ -97,25 +97,8 @@ struct JigsawConnectorPanel: View {
     }
 
     private func readSelected() {
-        guard let point = editing.cornerA, !editing.busy else { return }
-        guard !workspace.hasPendingInput else {
-            workspace.report(WorldError.invalid("Apply or discard the current connector fields first"))
-            return
-        }
-        guard let part = session.jigsawPartID else { return }
-        let files = editing.files
-        editing.prepareAction("Read jigsaw connector") { document, _ in
-            let snapshot = try await document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
-            let value = try await files.run {
-                guard let state = snapshot.value.state(.zero) else { throw WorldError.invalid("This cell is omitted") }
-                return try JigsawConnector(
-                    point: point, state: state.name == "minecraft:jigsaw" ? state : BlockState(name: "minecraft:jigsaw", properties: [:]),
-                    data: state.name == "minecraft:jigsaw" ? snapshot.value.objects.first?.data : nil)
-            }
-            return (value, snapshot.revision)
-        } receive: { value in
-            try workspace.readConnector(value.0, revision: value.1, part: part)
-        }
+        guard let point = editing.cornerA else { return }
+        session.readJigsawConnector(at: point)
     }
 
     private func input<T>(_ key: WritableKeyPath<JigsawConnector, T>) -> Binding<T> {

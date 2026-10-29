@@ -57,6 +57,6 @@ extension ChunkColumn {
             above = key
         }
         if let above,let section = light[above] { return .inherited(section) }
-        return light.values.contains(where: { $0.sky != nil }) ? .sky : nil
+        return light.values.contains(where: { $0.sky != nil }) ? .sky : .section(SavedLightSection(sky: nil,block: nil))
     }
 }

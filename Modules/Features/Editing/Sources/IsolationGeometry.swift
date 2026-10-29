@@ -65,7 +65,7 @@ extension EditingSession {
                         try check()
                         let column = visible[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in visible[a].map { (a,$0) } })
                         var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,check: check)
-                        if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,check: check) }
+                        if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: true,check: check) }
                         faces += packet.opaque.count+packet.translucent.count+packet.overlays.count+packet.objects.count
                         guard faces <= SelectionModel.faceLimit else { throw WorldError.invalid("Isolate supports up to \(SelectionModel.faceLimit.formatted()) faces; select a smaller volume") }
                         packets.append(packet)

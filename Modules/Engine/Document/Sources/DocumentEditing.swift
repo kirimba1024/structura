@@ -136,7 +136,7 @@ extension WorldDocument {
         }
         if edits.contains(where: \.updatesConnections) {
             guard edits.count == 1, edits[0].clipboard == nil, edits[0].materialReplacement == nil else {
-                throw WorldError.invalid("Automatic fence connections need one plain Paint or Erase stroke")
+                throw WorldError.invalid("Automatic block connections need one plain Paint or Erase stroke")
             }
             let initialResults = results, initialSources = available, connectionBounds = grownBounds ?? originalBounds
             let changedMasks = try await compute.runCancellable { check -> [ColumnAddress: [Int: Data]] in
@@ -153,7 +153,7 @@ extension WorldDocument {
                 return masks
             }
             let demand = try await compute.runCancellable { check in
-                try FenceConnections.columns(changed: changedMasks, bounds: connectionBounds, check: check)
+                try HorizontalConnections.columns(changed: changedMasks, bounds: connectionBounds, check: check)
             }
             for address in demand.subtracting(available.keys).sorted() {
                 try checkPreparation(id, revision: snapshot.revision)
@@ -172,7 +172,7 @@ extension WorldDocument {
                     after.pages[page.address.column, default: [:]][page.address.y] = page.after
                 } }
                 let columns = connectionSources.mapValues { after.column($0.column) }
-                return try FenceConnections.corrections(in: columns, changed: changedMasks, edits: edits, bounds: connectionBounds, check: check)
+                return try HorizontalConnections.corrections(in: columns, changed: changedMasks, edits: edits, bounds: connectionBounds, check: check)
             }
             if !corrections.edits.isEmpty {
                 let combined = edits + corrections.edits
@@ -196,7 +196,7 @@ extension WorldDocument {
             if !corrections.dependencies.isEmpty {
                 let untagged = results
                 results = try await compute.runCancellable { check in
-                    let affectedPages = Set(corrections.fences.map { PageAddress(column: $0.column, y: $0.section) })
+                    let affectedPages = Set(corrections.blocks.map { PageAddress(column: $0.column, y: $0.section) })
                     return try untagged.mapValues { result in
                         let tagged = try result.pages.map { page -> PageChange in
                             try check()

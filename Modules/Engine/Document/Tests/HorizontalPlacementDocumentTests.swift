@@ -4,7 +4,7 @@ import WorldModel
 import XCTest
 @testable import Document
 
-final class FencePlacementDocumentTests: XCTestCase {
+final class HorizontalPlacementDocumentTests: XCTestCase {
     private func document(_ states: [BlockPosition: BlockState], version: Int = 3955,
         missing: Set<ColumnAddress> = [], bounds: BlockSelection? = nil) -> WorldDocument {
         var columns: [ColumnAddress: ChunkColumn] = [:]
@@ -29,7 +29,7 @@ final class FencePlacementDocumentTests: XCTestCase {
         let choice = try SurfacePlacement.choice(identifier)
         let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state,
             pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
-        return try EditProposal.edit(edit, label: "Paint fence", brush: true).validatedEdits()
+        return try EditProposal.edit(edit, label: "Paint", brush: true).validatedEdits()
     }
 
     func testPaintConnectsBothSidesAcrossNegativeChunkSeamsInOnePreparedUndo() async throws {
@@ -153,11 +153,86 @@ final class FencePlacementDocumentTests: XCTestCase {
 
     func testExactFillKeepsSavedConnectionProperties() async throws {
         let first = BlockPosition(x: 1, y: 0, z: 1), second = first + SIMD3(1, 0, 0)
-        let oak = try BlockCatalog.resolve("oak_fence")
-        let document = document([first: oak])
-        let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(second, second), state: oak)], label: "Exact Fill", context: [first.column])
-        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(1, 0, 1), oak)
-        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(2, 0, 1), oak)
-        XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
+        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+            let state = try BlockCatalog.resolve(identifier)
+            let document = document([first: state])
+            let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(second, second), state: state)], label: "Exact Fill", context: [first.column])
+            XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(1, 0, 1), state)
+            XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(2, 0, 1), state)
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
+        }
+    }
+
+    func testPaintConnectsMixedPanesAcrossChunkSeamsAndEraseRestoresWaterInOneUndo() async throws {
+        for version in [3700, 3837, 3955] {
+            let first = BlockPosition(x: -1, y: -1, z: 3), second = first + SIMD3(1, 0, 0)
+            let pane = try BlockCatalog.resolve("blue_stained_glass_pane[waterlogged=true]")
+            let document = document([first: pane], version: version)
+            let prepared = try await document.prepareEdit(paint("iron_bars", at: second), label: "Paint bars", context: [first.column, second.column])
+            XCTAssertEqual(prepared.after[first.column]?.sections[-1]?.state(15, 15, 3).properties["east"], "true")
+            XCTAssertEqual(prepared.after[second.column]?.sections[-1]?.state(0, 15, 3).properties["west"], "true")
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+            _ = try await document.apply(prepared.edit, id: UUID())
+            let erase = RegionEdit(selection: BlockSelection(first, first), state: .air,
+                pattern: BlockPattern(entries: [.init(state: .air, weight: 1, retainsWater: true)], seed: 0), cells: [first])
+            let removed = try await document.prepareEdit(EditProposal.edit(erase, brush: true).validatedEdits(), label: "Erase pane", context: [first.column, second.column])
+            XCTAssertEqual(removed.after[first.column]?.sections[-1]?.state(15, 15, 3).name, "minecraft:water")
+            XCTAssertEqual(removed.after[second.column]?.sections[-1]?.state(0, 15, 3).properties["west"], "false")
+            XCTAssertEqual(removed.edit.command.changedBlocks, 2)
+            _ = try await document.apply(removed.edit, id: UUID())
+            _ = try await document.undo(id: UUID())
+            let restored = try await document.column(first.column)
+            XCTAssertEqual(restored?.sections, prepared.after[first.column]?.sections)
+            _ = try await document.redo(id: UUID())
+            let redone = try await document.column(second.column)
+            XCTAssertEqual(redone?.sections, removed.after[second.column]?.sections)
+        }
+    }
+
+    func testPaneExplicitPropertiesWinAndUnknownNeighboursRefuseTheWholeStroke() async throws {
+        let first = BlockPosition(x: 15, y: 0, z: 4), second = first + SIMD3(1, 0, 0)
+        let pane = try BlockCatalog.resolve("glass_pane[waterlogged=true]")
+        let doc = document([first: pane])
+        let prepared = try await doc.prepareEdit(paint("iron_bars[west=false]", at: second), label: "Explicit bars", context: [first.column, second.column])
+        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(15, 0, 4).properties["east"], "true")
+        XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(15, 0, 4).properties["waterlogged"], "true")
+        XCTAssertEqual(prepared.after[second.column]?.sections[0]?.state(0, 0, 4).properties["west"], "false")
+        for unknown in [BlockState(name: "test:unknown", properties: [:]), BlockState.omitted, try BlockCatalog.resolve("shulker_box")] {
+            let blocked = document([first: pane, second + SIMD3(0, 0, -1): unknown])
+            do {
+                _ = try await blocked.prepareEdit(paint("iron_bars", at: second), label: "Unknown neighbour")
+                XCTFail("A pane connection was guessed")
+            } catch { XCTAssertTrue(error.localizedDescription.contains("connection"), error.localizedDescription) }
+            let status = await blocked.status()
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(status.canUndo)
+            let read = try await blocked.column(first.column)
+            XCTAssertEqual(read?.sections[0]?.state(15, 0, 4), pane)
+        }
+        let missing = document([first: pane], missing: [second.column])
+        do {
+            _ = try await missing.prepareEdit(paint("iron_bars", at: first), label: "Missing neighbour")
+            XCTFail("An unavailable pane neighbour became air")
+        } catch {}
+        let status = await missing.status()
+        XCTAssertFalse(status.isDirty)
+    }
+
+    func testPaneStructureEdgesStayLocalAndLoadInsideNeighboursAtBothSignedSeams() async throws {
+        let origin = BlockPosition.zero
+        let local = document([:], bounds: BlockSelection(origin, origin))
+        let placed = try await local.prepareEdit(paint("iron_bars", at: origin), label: "Local bars", context: [origin.column])
+        XCTAssertEqual(placed.edit.command.columns, [origin.column])
+        let state = try XCTUnwrap(placed.after[origin.column]?.sections[0]?.state(0, 0, 0))
+        for side in BlockDirection.horizontal { XCTAssertEqual(state.properties[side.rawValue], "false") }
+        for (lower, painted, existing, direction) in [(0, 15, 16, "east"), (-17, -16, -17, "west")] {
+            let first = BlockPosition(x: painted, y: 0, z: 3), second = BlockPosition(x: existing, y: 0, z: 3)
+            let bounds = BlockSelection(.init(x: lower, y: 0, z: 0), .init(x: lower + 16, y: 0, z: 7))
+            let doc = document([second: try BlockCatalog.resolve("glass_pane")], bounds: bounds)
+            let prepared = try await doc.prepareEdit(paint("iron_bars", at: first), label: "Boundary pane", context: Set(bounds.columns))
+            XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(first.x & 15, 0, 3).properties[direction], "true")
+            XCTAssertEqual(prepared.after[second.column]?.sections[0]?.state(second.x & 15, 0, 3).properties[direction == "east" ? "west" : "east"], "true")
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+        }
     }
 }
