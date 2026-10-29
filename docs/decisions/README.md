@@ -305,3 +305,4 @@
 | 0298 | [Сохранённый сон лисы выбирает native-текстуру](0298-native-sleeping-fox-textures.md) | принято 29.10.2026 — REV29-02; Debug/Release по 170 passed и одному optional skip. |
 | 0299 | [Большая правка не ищет отсутствующие block data по клеткам](0299-bulk-fill-default-data-work.md) | принято 29.10.2026 — REV29-05; Debug/Release по 476 passed, по 2 skipped; latency Fill/Erase улучшена, общий perf inconclusive. |
 | 0300 | [Dripstone на стене учитывает вертикальный взгляд](0300-wall-dripstone-look-direction.md) | принято 29.10.2026 — REV29-06; Debug/Release по 168 passed, по 0 skipped. |
+| 0303 | [Выбор экземпляра из его заголовка](0303-inspector-instance-source-navigation.md) | принято 29.10.2026 — UI29-01; Debug/Release по 41 passed, 0 skipped; четыре offscreen-кадра 304 pt в 1×/2×. |

@@ -31,7 +31,10 @@ struct IndividualWorkspace: View {
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if !catalogShown,let identity = individual.identity(in: session) {
-                ObjectIdentityHeader(identity: identity,source: individual.context?.source(in: session) ?? individual.source)
+                ObjectIdentityHeader(identity: identity,source: individual.context?.source(in: session) ?? individual.source,
+                    identifier: individual.identifier,materials: editing.exportMaterials,entity: editing.selectedEntity ?? session.scenePlayer.selectedEntity,
+                    activate: individual.instance.map { target in { frame in session.activateInstance(target,frame: frame) } },
+                    unavailable: individual.instance?.unavailable ?? (individual.instance == nil ? "A catalog template has no placed instance." : nil))
             }
             VStack(spacing: 0) {
                 if catalogShown || !individual.hasContent {

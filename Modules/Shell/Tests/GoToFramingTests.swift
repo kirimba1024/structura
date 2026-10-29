@@ -96,15 +96,32 @@ import simd
     func testOnlyTheLatestTargetCanMoveTheCameraAndMissingTerrainIsExplained() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(32,16,32)); defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,latest = SIMD3<Double>(24.5,3.5,24.5)
+        let session = fixture.session
+        await verifyLatestTarget(in: session)
+        let world = try missingTerrainWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        await verifyMissingTerrain(in: session,world: world)
+        await session.shutdown()
+    }
+
+    private func verifyLatestTarget(in session: DocumentSession) async {
+        let latest = SIMD3<Double>(24.5,3.5,24.5)
         let first = session.goToObject(SIMD3(8.5,3.5,8.5)),second = session.goToObject(latest)
         await first?.value; await second?.value
         let direction = simd_normalize(latest-session.camera.position)
         XCTAssertGreaterThan(simd_dot(direction,SIMD3<Double>(session.camera.forward)),0.999)
         XCTAssertNil(session.framingMessage)
+    }
+
+    private func missingTerrainWorld() throws -> URL {
         let world = try makeTestWorld()
-        defer { try? FileManager.default.removeItem(at: world) }
-        try Deflater.encode(NBTWriter.encode(.compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        do {
+            try Deflater.encode(NBTWriter.encode(.compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+            return world
+        } catch { try? FileManager.default.removeItem(at: world); throw error }
+    }
+
+    private func verifyMissingTerrain(in session: DocumentSession,world: URL) async {
         session.open(world,preparedMaterials: session.editing?.exportMaterials); await session.waitForOpening()
         XCTAssertNil(session.openingFailure,session.details)
         XCTAssertNotNil(session.editing?.worldDataVersion,session.details)
@@ -116,6 +133,5 @@ import simd
         await session.goToObject(SIMD3(2000.5,3.5,2000.5))?.value
         XCTAssertEqual(session.camera.position,previous)
         XCTAssertTrue(session.framingMessage?.contains("No clear view") == true)
-        await session.shutdown()
     }
 }

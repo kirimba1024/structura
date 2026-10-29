@@ -142,7 +142,10 @@ struct WorkspaceInspector: View {
                 if activePage == .model,!externalModel { preview.controls }
             }
             if let identity = session.selectionIdentity {
-                ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,materials: editing.exportMaterials,entity: inspectedEntity)
+                let instance = InspectedInstance(in: session)
+                ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,materials: editing.exportMaterials,entity: inspectedEntity,
+                    activate: instance.map { target in { frame in session.activateInstance(target,frame: frame) } },
+                    unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil))
             }
             switch activePage {
             case .model: if !externalModel { preview }

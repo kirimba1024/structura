@@ -52,6 +52,7 @@ enum IndividualPlacementTarget { case current,world,structure }
     var editorTab = DataEditorTab.properties
     private(set) var draft: IndividualDraft?
     private(set) var context: DataEditorContext?
+    private(set) var instance: InspectedInstance?
     private(set) var source = "Catalog"
     private(set) var identifier = ""
     private(set) var name = "Choose an individual"
@@ -116,7 +117,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func browse(in session: DocumentSession) {
         editorShown = false
-        cancel(); context = nil; owner = nil
+        cancel(); context = nil; owner = nil; instance = nil
         if let draft { show(draft,in: session) }
         else { source = "Catalog"; identifier = ""; name = "Choose an individual"; session.editing?.projections.update(nil) }
     }
@@ -127,6 +128,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         cancel()
         editorShown = false
         owner = editing; draft = nil
+        instance = InspectedInstance(in: session)
         message = ""
         source = session.documentContextTitle
         if let player = session.scenePlayer.selected {
@@ -182,7 +184,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     private func show(_ draft: IndividualDraft,in session: DocumentSession) {
         guard self.draft === draft || canReplaceTemplate else { return }
-        self.draft = draft; context = nil; owner = nil
+        self.draft = draft; context = nil; owner = nil; instance = nil
         kind = draft.value.kind; source = draft.source; name = draft.name; identifier = draft.identifier; message = draft.message
         draft.clearPreview()
         session.editing?.projections.update(nil)
@@ -207,7 +209,7 @@ enum IndividualPlacementTarget { case current,world,structure }
 
     func discardTemplate(in session: DocumentSession) {
         guard !busy,session.toolWorkspace == .individual else { return }
-        cancel(); draft = nil; context = nil; owner = nil
+        cancel(); draft = nil; context = nil; owner = nil; instance = nil
         source = "Catalog"; identifier = ""; name = "Choose an individual"; message = "Template discarded"
         session.editing?.projections.update(nil)
     }
@@ -323,6 +325,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                 return
             }
             draft = nil; kind = .player; owner = editing
+            instance = InspectedInstance(in: session,player: player)
             name = player.name; identifier = "minecraft:player"
             source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent
             context = DataEditorContext(target: .player,title: name,playerID: id)
