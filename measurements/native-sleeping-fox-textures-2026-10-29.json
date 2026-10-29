@@ -1,0 +1,627 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-02",
+  "verdict": "accepted",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source",
+    "parent": "adfe7083944c08c8cca821d986f3e5c3fe30fd78",
+    "sha256": "a94bb9d71f304fdb4dcf82473ae532c9c77edf7248869399cb09685c0dc61e40",
+    "overlay": {
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "f95372e05ec69414f599e4b41da86873669521dbca6559c20aaa89d539bb0bdc",
+      "Modules/Engine/Meshing/Tests/FoxAppearanceTests.swift": "4753c1371580e87fccca5a11d7af52933475d6309a798ef305aefa83b0b9a957",
+      "Modules/Shell/Tests/FoxAppearanceRenderingTests.swift": "6922fb233eed7e0f6d1ea3905205aa6ef2a81a2dae479c3bc1075f1f93fe02a0",
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": "f8993962bad6b77c9cf64d2070856d03a027aa0443ea77a6e96f04b2db71224d"
+    },
+    "adopted_peer_scope": {
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": "e06e5c8a6465956c12ffa7a6636b266e148950aa4c179115ee0966b41c295897",
+      "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "723457184b1c4a814fc8b234d66e36c5ed1bdf01a038cf4ba2c8463b2d6435c0",
+      "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "bb3da17f10bde18a845dcd4967dce314f74f3a81d49369e48ceb687a5c2c4e6c",
+      "Modules/Engine/Meshing/Sources/EndermanPose.swift": "5869f15de6c3ee645e5177bc5c14b03570a57a4d46e8e02a65a8481d0022b5e4",
+      "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "cd61d9c5f3e41204bbaeedfc858a87a74ae664059def3a3b6c5b7b33ebcf9034",
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeSavedAnimalPoses.json": "e490a81e214cfe78d38567fbb01a5e1847d1787d3ca1470140db0f85b7be5726",
+      "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift": "0b6db8a986094f2000e6e057b7f391b75612c68dc1e4fb3076dc0a890abedc46",
+      "Modules/Engine/Meshing/Tests/EndermanCarriedBlockTests.swift": "858519c3329a205263a9be6ca2538af9418dfdd5c08173d0d49018b3d1465b71",
+      "Modules/Shell/Tests/SavedAnimalPoseRenderingTests.swift": "efc8bd9e6eee340701d5653ad6e6a53bff457014a4aea49bc4eaf6ba50296b63",
+      "tools/README.md": "8763c5625f1c9a54bc3a47ea4b5ecb228142b2773c2c4aef0250785ba1c7376b",
+      "tools/minecraft/ExtractSavedPoses.java": "b368784868cb351c24208b16aaabcbff4faf1fc4a09a7c9fb98c94a8bfba6e3d",
+      "tools/minecraft/extract-saved-poses.py": "d5eda0e58f7726786c8cc03d52fb72e5923f575346b3e8a87a73be68c47181c3"
+    },
+    "adopted_peer_source": "<PROJECT>/build/dev/reviews/structure-workflows-20261029/source",
+    "shared_checkout_previous_snapshot": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/git-snapshot.json",
+    "original_cache_bump_pending_peer_commit": false,
+    "published_peer_tip": "2717f5f35929b125189ed7a5e43933bcf2e07bfa",
+    "published_enderman_commit": "ea3d42dbd5c5f1f60c30927114036af3a8422b1f",
+    "own_override": "ObjectModels fingerprint21 to22 after the accepted peer push; other adopted blobs unchanged",
+    "broad_source_sha256": "eb2ec09de1a90a6383ab2917d8276fdc05bc5bd43930e6a15545da37b180c354",
+    "test_only_camera_repair": {
+      "path": "Modules/Shell/Tests/FoxAppearanceRenderingTests.swift",
+      "reason": "The native sleeping head faces away from the first camera; show its face for visual eye-texture review. Production and package tests unchanged.",
+      "previous_capture_run": "20261029T131933.872296Z-baa1e9",
+      "previous_snapshot": "<PROJECT>/build/dev/reviews/fox-sleep-texture-rev29-02-20261029/attempts/back-view/snapshot.json"
+    }
+  },
+  "run": "build/dev/runs/20261029T130900.911235Z-bef226",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 170,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|MeshingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/debug-package-tests.log",
+          "pid": 35050,
+          "seconds": 132.272,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 146,
+            "passedTests": 145,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/debug/debug.xcresult",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/debug-tests.log",
+          "pid": 35979,
+          "seconds": 33.734,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 170,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|MeshingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/release-package-tests.log",
+          "pid": 36225,
+          "seconds": 166.82,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 146,
+            "passedTests": 145,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/release/release.xcresult",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/release-tests.log",
+          "pid": 36727,
+          "seconds": 284.656,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "native": {
+    "command": [
+      "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/javap",
+      "-p",
+      "-c",
+      "-classpath",
+      "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+      "gkr"
+    ],
+    "pid": 20078,
+    "exit_code": 0,
+    "log": "build/dev/reviews/fox-sleep-texture-rev29-02-20261029/native-fox-renderer.txt",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "textures": {
+      "assets/minecraft/textures/entity/fox/fox.png": {
+        "bytes": 526,
+        "sha256": "417aaa17f7dfc3457022cdb767a8bf93445319923393c0b9f8922e325c643532"
+      },
+      "assets/minecraft/textures/entity/fox/fox_sleep.png": {
+        "bytes": 529,
+        "sha256": "8d1e2fb30f087b29e7cc672c7e3258c79baf16f5697310c481e2d6b8bc359c79"
+      },
+      "assets/minecraft/textures/entity/fox/snow_fox.png": {
+        "bytes": 515,
+        "sha256": "ec8df55639e0f724573e5ebb83310747c0ab99cf3210b244dc381a6534e655d8"
+      },
+      "assets/minecraft/textures/entity/fox/snow_fox_sleep.png": {
+        "bytes": 516,
+        "sha256": "3cd97c03982a957c035cc9fb1171a3884fcc67a6813eab8db955cf61c0ee8dab"
+      }
+    }
+  },
+  "coverage": [
+    "36 native texture selection cases: red/snow, missing/zero/set Sleeping, adult/baby, sitting/crouching flags",
+    "eight deterministic offscreen frames per configuration; red/snow, adult/baby, awake/sleep; exact NBT unchanged",
+    "Assets/Meshing and related model inspection/entity preview/saved-pose regression classes"
+  ],
+  "frames": {
+    "debug": {
+      "fox-red-age-24000-awake.png": "11e2550d15d5911bb38c2447c222483f29a3f1afd2872f8b2a1bb2036e52a14a",
+      "fox-red-age-24000-sleep.png": "ae7193087c90126d438a946a1c60360ba4838f5a4bf0156b6e6895884203ff69",
+      "fox-red-age0-awake.png": "4fb5318e9ff603ba45c77958b43e2d851af28fcd60ca5852a9fd6f8d4794f839",
+      "fox-red-age0-sleep.png": "9157c8b86a5144e61e4d6b7c9cb8409f481017b9f03394bbe2ae1078b4251687",
+      "fox-snow-age-24000-awake.png": "f633d3cfc1735c9359305dc071ae26497ccf0b48de9f29c17e2e69c83d3dbb9e",
+      "fox-snow-age-24000-sleep.png": "eb6c0d20ef43da82762bfe6dd7d841a7266743c9b419606f203c3c33ffde4ca2",
+      "fox-snow-age0-awake.png": "19e18d6834f231d9f315f58595cd9734d7d24da163444c69bb6d2fc16f0d2ffb",
+      "fox-snow-age0-sleep.png": "9538463b57636f6ddc432bf7cab8c6e38cca5af3d168cae2ac787866baa05c97"
+    },
+    "release": {
+      "fox-red-age-24000-awake.png": "11e2550d15d5911bb38c2447c222483f29a3f1afd2872f8b2a1bb2036e52a14a",
+      "fox-red-age-24000-sleep.png": "eee1d418f447903a5776d4b1d4a7182f886fbde9755ea74445ed3db371a51e05",
+      "fox-red-age0-awake.png": "4fb5318e9ff603ba45c77958b43e2d851af28fcd60ca5852a9fd6f8d4794f839",
+      "fox-red-age0-sleep.png": "9157c8b86a5144e61e4d6b7c9cb8409f481017b9f03394bbe2ae1078b4251687",
+      "fox-snow-age-24000-awake.png": "f633d3cfc1735c9359305dc071ae26497ccf0b48de9f29c17e2e69c83d3dbb9e",
+      "fox-snow-age-24000-sleep.png": "866c3908bd07894199cc78e71895ca05ab27f548e4c40dfc5ddc148983c48289",
+      "fox-snow-age0-awake.png": "19e18d6834f231d9f315f58595cd9734d7d24da163444c69bb6d2fc16f0d2ffb",
+      "fox-snow-age0-sleep.png": "9538463b57636f6ddc432bf7cab8c6e38cca5af3d168cae2ac787866baa05c97"
+    }
+  },
+  "frame_comparison": {
+    "command": [
+      "python3",
+      "<PROJECT>/build/dev/reviews/fox-sleep-texture-rev29-02-20261029/compare-frames.py"
+    ],
+    "pid": 37654,
+    "frames": {
+      "fox-red-age-24000-awake.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "adceab08af8b089798b323f832e7fb5401bafb2cb56287e5a05dc7d4bed57cde",
+        "release_pixel_sha256": "adceab08af8b089798b323f832e7fb5401bafb2cb56287e5a05dc7d4bed57cde"
+      },
+      "fox-red-age-24000-sleep.png": {
+        "png_identical": false,
+        "different_pixels": 1,
+        "differences": [
+          {
+            "x": 130,
+            "y": 150,
+            "debug": [
+              229,
+              224,
+              224,
+              255
+            ],
+            "release": [
+              207,
+              194,
+              189,
+              255
+            ]
+          }
+        ],
+        "max_channel_delta": 35,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "c4cd84467ae3404ea5da655c94da7ec62007e7492c4f97421f9ef97af5a1f930",
+        "release_pixel_sha256": "acb3be21421a5b7af40159cb5bd08507f4a1c6610695badbbd256d982232147f"
+      },
+      "fox-red-age0-awake.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "4c7ed36a3cbec03c3913df1ccdacc8798f2a0dc857a80759185cf1a1006d0dbf",
+        "release_pixel_sha256": "4c7ed36a3cbec03c3913df1ccdacc8798f2a0dc857a80759185cf1a1006d0dbf"
+      },
+      "fox-red-age0-sleep.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "647706d0b3d20672b0bfcf744a40fe22f7e462302535791548740a0d828ad79b",
+        "release_pixel_sha256": "647706d0b3d20672b0bfcf744a40fe22f7e462302535791548740a0d828ad79b"
+      },
+      "fox-snow-age-24000-awake.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "fccf4a160dc0ec255f82495126b7ef94cdf68f4513b0c84f5c5099875b40e9f4",
+        "release_pixel_sha256": "fccf4a160dc0ec255f82495126b7ef94cdf68f4513b0c84f5c5099875b40e9f4"
+      },
+      "fox-snow-age-24000-sleep.png": {
+        "png_identical": false,
+        "different_pixels": 1,
+        "differences": [
+          {
+            "x": 130,
+            "y": 150,
+            "debug": [
+              145,
+              171,
+              167,
+              255
+            ],
+            "release": [
+              222,
+              222,
+              210,
+              255
+            ]
+          }
+        ],
+        "max_channel_delta": 77,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "53b197605a79bf8959ab1b10431dcf12cd05e27f732b87641fd508348698ff1c",
+        "release_pixel_sha256": "903a386d9c2d67b2dd52c0a58947c9885e59dbc8cd9aeb1f87fa5116f2b054bc"
+      },
+      "fox-snow-age0-awake.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "01e344e22a065b36137bfba2c361103a217fbd26b14a8204efd97089692967d9",
+        "release_pixel_sha256": "01e344e22a065b36137bfba2c361103a217fbd26b14a8204efd97089692967d9"
+      },
+      "fox-snow-age0-sleep.png": {
+        "png_identical": true,
+        "different_pixels": 0,
+        "differences": [],
+        "max_channel_delta": 0,
+        "dimensions": [
+          256,
+          256
+        ],
+        "channels": 4,
+        "debug_pixel_sha256": "81bb679de13cf0dda48d46ebeb0d739747ec84f9983b587cded89122c60b4949",
+        "release_pixel_sha256": "81bb679de13cf0dda48d46ebeb0d739747ec84f9983b587cded89122c60b4949"
+      }
+    }
+  },
+  "visual_review": {
+    "accepted": true,
+    "reviewer": "Codex via local offscreen image inspection",
+    "source_sha256": "a94bb9d71f304fdb4dcf82473ae532c9c77edf7248869399cb09685c0dc61e40",
+    "configuration": "Debug",
+    "dimensions": [
+      256,
+      256
+    ],
+    "files": {
+      "fox-red-age-24000-awake.png": "11e2550d15d5911bb38c2447c222483f29a3f1afd2872f8b2a1bb2036e52a14a",
+      "fox-red-age-24000-sleep.png": "ae7193087c90126d438a946a1c60360ba4838f5a4bf0156b6e6895884203ff69",
+      "fox-red-age0-awake.png": "4fb5318e9ff603ba45c77958b43e2d851af28fcd60ca5852a9fd6f8d4794f839",
+      "fox-red-age0-sleep.png": "9157c8b86a5144e61e4d6b7c9cb8409f481017b9f03394bbe2ae1078b4251687",
+      "fox-snow-age-24000-awake.png": "f633d3cfc1735c9359305dc071ae26497ccf0b48de9f29c17e2e69c83d3dbb9e",
+      "fox-snow-age-24000-sleep.png": "eb6c0d20ef43da82762bfe6dd7d841a7266743c9b419606f203c3c33ffde4ca2",
+      "fox-snow-age0-awake.png": "19e18d6834f231d9f315f58595cd9734d7d24da163444c69bb6d2fc16f0d2ffb",
+      "fox-snow-age0-sleep.png": "9538463b57636f6ddc432bf7cab8c6e38cca5af3d168cae2ac787866baa05c97"
+    },
+    "observations": [
+      "All eight final views inspected: red/snow, adult/baby, awake/sleep.",
+      "Face-facing sleep camera shows closed eyes and native curled pose; awake textures show open eyes.",
+      "Both colour variants and juvenile proportions remain distinct; no clipping or empty model in these frames."
+    ],
+    "previous_camera": "Back view did not expose the sleeping face; corrected only the offscreen test direction.",
+    "release_review": {
+      "viewed": [
+        "fox-red-age-24000-sleep.png",
+        "fox-snow-age-24000-sleep.png"
+      ],
+      "byte_identical_frames": 6,
+      "differing_frames": {
+        "fox-red-age-24000-sleep.png": [
+          {
+            "x": 130,
+            "y": 150,
+            "debug": [
+              229,
+              224,
+              224,
+              255
+            ],
+            "release": [
+              207,
+              194,
+              189,
+              255
+            ]
+          }
+        ],
+        "fox-snow-age-24000-sleep.png": [
+          {
+            "x": 130,
+            "y": 150,
+            "debug": [
+              145,
+              171,
+              167,
+              255
+            ],
+            "release": [
+              222,
+              222,
+              210,
+              255
+            ]
+          }
+        ]
+      },
+      "accepted": true,
+      "observations": [
+        "Both Release juvenile sleep images visually inspected. The differing pixel (130,150) is below the eye region on the light lower part of the model; eyes remain closed in both builds.",
+        "Exact selection of native sleep atlas entries is independently asserted by the unit matrix. This does not claim all eight PNGs are byte identical."
+      ]
+    }
+  },
+  "capture_run": "build/dev/runs/20261029T132618.312085Z-f43cd1",
+  "capture_repair": {
+    "reason": "Forward TEST_RUNNER_ for PNG output, then use a face-facing camera for the native sleeping head.",
+    "scope": "Only the offscreen test camera changed after the broad series; final child ran that one test Debug/Release.",
+    "test_only_camera": {
+      "path": "Modules/Shell/Tests/FoxAppearanceRenderingTests.swift",
+      "reason": "The native sleeping head faces away from the first camera; show its face for visual eye-texture review. Production and package tests unchanged.",
+      "previous_capture_run": "20261029T131933.872296Z-baa1e9",
+      "previous_snapshot": "<PROJECT>/build/dev/reviews/fox-sleep-texture-rev29-02-20261029/attempts/back-view/snapshot.json"
+    },
+    "report": {
+      "command": "REV29-02 missing PNG artifacts: one offscreen test Debug/Release",
+      "status": "passed",
+      "pid": 37525,
+      "steps": [
+        {
+          "name": "debug-capture-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T132618.312085Z-f43cd1/debug/debug.xcresult",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T132618.312085Z-f43cd1/debug-capture-tests.log",
+          "pid": 37528,
+          "seconds": 11.508,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-capture-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T132618.312085Z-f43cd1/release/release.xcresult",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T132618.312085Z-f43cd1/release-capture-tests.log",
+          "pid": 37561,
+          "seconds": 83.462,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T132618.312085Z",
+      "source_sha256": "a94bb9d71f304fdb4dcf82473ae532c9c77edf7248869399cb09685c0dc61e40",
+      "directory": "<PROJECT>/build/dev/runs/20261029T132618.312085Z-f43cd1",
+      "head": "adfe7083944c08c8cca821d986f3e5c3fe30fd78",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Engine/Meshing/Tests/Fixtures/NativeSavedAnimalPoses.json\n M Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift\n M Modules/Shell/Tests/SavedAnimalPoseRenderingTests.swift\n M tools/README.md\n M tools/minecraft/ExtractSavedPoses.java\n M tools/minecraft/extract-saved-poses.py\n?? Modules/Engine/Meshing/Sources/EndermanPose.swift\n?? Modules/Engine/Meshing/Tests/EndermanCarriedBlockTests.swift\n?? Modules/Engine/Meshing/Tests/FoxAppearanceTests.swift\n?? Modules/Shell/Tests/FoxAppearanceRenderingTests.swift\n",
+      "sources_unchanged": true,
+      "seconds": 95.319,
+      "exit_code": 0
+    }
+  },
+  "quick": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/architecture.log",
+      "pid": 36868,
+      "seconds": 4.895,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/module-map.log",
+      "pid": 36873,
+      "seconds": 0.13,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T130900.911235Z-bef226/tool-tests.log",
+      "pid": 36874,
+      "seconds": 10.198,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "limitations": [
+    "Native resource/model reference is the installed Java 1.21.1 client; no game/window was launched.",
+    "Six Debug/Release PNGs are byte identical; each juvenile sleep frame differs in one pixel (130,150) below the eyes. Both Release frames were visually inspected."
+  ],
+  "raw": "native-sleeping-fox-textures-2026-10-29.raw.zip"
+}

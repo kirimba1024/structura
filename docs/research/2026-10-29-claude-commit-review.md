@@ -175,3 +175,12 @@ NBT не меняются. Debug/Release по 474 passed и одному optiona
 Двенадцать структур трёх форматов прошли Preview/Apply/Undo/Redo/Save/reopen.
 [Доказательства](../../measurements/structure-block-data-versions-2026-10-29.json).
 Следующий результат — REV29-02, текстура сна лисы.
+
+## Исполнение REV29-02 — 29.10, Codex
+
+[0298](../decisions/0298-native-sleeping-fox-textures.md): Sleeping=1 выбирает
+родные fox_sleep/snow_fox_sleep, fingerprint 22 обновляет кэш после Enderman21.
+Debug/Release по 170 passed и одному optional skip, quick прошёл; восемь
+offscreen-кадров на конфигурацию осмотрены, сравнение PNG сохранено.
+[Доказательства](../../measurements/native-sleeping-fox-textures-2026-10-29.json).
+Следующий конечный результат — REV29-05, измерение Fill/Erase.
