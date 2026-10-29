@@ -1,0 +1,7577 @@
+{
+  "minecraft": "1.21.1",
+  "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+  "blocks": {
+    "minecraft:acacia_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:acacia_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:acacia_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:acacia_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:acacia_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:activator_rail": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:air": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:allium": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:amethyst_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:amethyst_cluster": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:ancient_debris": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:andesite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:andesite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:andesite_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:andesite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:anvil": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:attached_melon_stem": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:attached_pumpkin_stem": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:azalea_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:azalea": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:azure_bluet": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bamboo_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bamboo_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_mosaic_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_mosaic_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_mosaic": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bamboo_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bamboo_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bamboo": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:barrel": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:barrier": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:basalt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:beacon": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bedrock": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bee_nest": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:beehive": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:beetroots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bell": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:big_dripleaf_stem": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:big_dripleaf": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:birch_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:birch_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:birch_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:birch_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:birch_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:black_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:black_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:black_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:black_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blackstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blackstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blackstone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blackstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blast_furnace": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:blue_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_ice": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_orchid": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:blue_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:blue_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:blue_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:blue_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bone_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bookshelf": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brain_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brain_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brain_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brain_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brewing_stand": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brown_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_mushroom_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_mushroom": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:brown_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:brown_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:brown_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:brown_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bubble_column": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:bubble_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:bubble_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bubble_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:bubble_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:budding_amethyst": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cactus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:calcite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:calibrated_sculk_sensor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:campfire": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:carrots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cartography_table": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:carved_pumpkin": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cauldron": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cave_air": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cave_vines_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cave_vines": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:chain_command_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chain": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cherry_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cherry_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cherry_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cherry_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chest": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chipped_anvil": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_bookshelf": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_nether_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_polished_blackstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_quartz_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_red_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_tuff_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chiseled_tuff": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:chorus_flower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:chorus_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:clay": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:coal_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:coal_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:coarse_dirt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobbled_deepslate_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobbled_deepslate_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobbled_deepslate_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobbled_deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobblestone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobblestone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobblestone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobblestone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cobweb": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cocoa": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:command_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:comparator": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:composter": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:conduit": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:copper_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:copper_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cornflower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cracked_deepslate_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cracked_deepslate_tiles": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cracked_nether_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cracked_polished_blackstone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cracked_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crafter": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crafting_table": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:creeper_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:creeper_wall_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:crimson_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_fungus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:crimson_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_hyphae": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_nylium": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_roots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:crimson_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_stem": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:crimson_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crimson_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:crying_obsidian": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_red_sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_red_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cut_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:cyan_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:cyan_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:cyan_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:cyan_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:damaged_anvil": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dandelion": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dark_oak_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dark_oak_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dark_oak_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dark_oak_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_oak_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_prismarine_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_prismarine_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dark_prismarine": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:daylight_detector": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_brain_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_brain_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_brain_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_brain_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_bubble_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_bubble_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_bubble_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_bubble_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_fire_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_fire_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_fire_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_fire_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_horn_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_horn_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_horn_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_horn_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_tube_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dead_tube_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_tube_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:dead_tube_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:decorated_pot": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_coal_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_copper_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_diamond_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_emerald_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_gold_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_iron_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_lapis_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_redstone_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_tile_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_tile_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_tile_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate_tiles": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:detector_rail": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:diamond_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:diamond_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:diorite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:diorite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:diorite_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:diorite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dirt_path": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dirt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dispenser": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dragon_egg": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dragon_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dragon_wall_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dried_kelp_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dripstone_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:dropper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:emerald_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:emerald_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:enchanting_table": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_gateway": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_portal_frame": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_portal": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_rod": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:end_stone_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_stone_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_stone_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:end_stone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:ender_chest": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:exposed_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:exposed_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:exposed_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:exposed_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:farmland": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:fern": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:fire_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:fire_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:fire_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:fire_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:fire": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:fletching_table": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:flower_pot": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:flowering_azalea_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:flowering_azalea": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:frogspawn": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:frosted_ice": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:furnace": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gilded_blackstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:glass_pane": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:glass": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:glow_lichen": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:glowstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gold_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gold_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:granite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:granite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:granite_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:granite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:grass_block": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gravel": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:gray_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:gray_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:gray_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:gray_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:green_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:green_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:green_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:green_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:grindstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:hanging_roots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:hay_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:heavy_core": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:heavy_weighted_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:honey_block": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:honeycomb_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:hopper": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:horn_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:horn_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:horn_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:horn_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:ice": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:infested_chiseled_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_cobblestone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_cracked_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_mossy_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:infested_stone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:iron_bars": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:iron_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:iron_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:iron_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:iron_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:jack_o_lantern": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jigsaw": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jukebox": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:jungle_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:jungle_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:jungle_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:jungle_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:kelp_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:kelp": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:ladder": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lantern": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lapis_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lapis_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:large_amethyst_bud": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:large_fern": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lava_cauldron": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lava": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lectern": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lever": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:light_blue_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:light_blue_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:light_blue_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_blue_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:light_gray_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:light_gray_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:light_gray_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_gray_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:light_weighted_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lightning_rod": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:light": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lilac": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lily_of_the_valley": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lily_pad": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lime_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:lime_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:lime_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:lime_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lime_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:lodestone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:loom": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:magenta_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:magenta_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:magenta_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magenta_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:magma_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:mangrove_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_propagule": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:mangrove_roots": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:mangrove_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mangrove_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:medium_amethyst_bud": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:melon_stem": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:melon": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:moss_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:moss_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_cobblestone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_cobblestone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_cobblestone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_cobblestone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_stone_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_stone_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_stone_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mossy_stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:moving_piston": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mud_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mud_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mud_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mud_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:muddy_mangrove_roots": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mud": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mushroom_stem": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:mycelium": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_brick_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_gold_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_portal": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:nether_quartz_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_sprouts": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:nether_wart_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:nether_wart": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:netherite_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:netherrack": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:note_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oak_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oak_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oak_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oak_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:observer": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:obsidian": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:ochre_froglight": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:orange_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:orange_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:orange_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:orange_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:orange_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxeye_daisy": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oxidized_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxidized_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxidized_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oxidized_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oxidized_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:oxidized_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxidized_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxidized_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:oxidized_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:packed_ice": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:packed_mud": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pearlescent_froglight": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:peony": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:petrified_oak_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:piglin_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:piglin_wall_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:pink_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_petals": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:pink_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:pink_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:pink_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:pink_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pink_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:piston_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:piston": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pitcher_crop": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:pitcher_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:player_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:player_wall_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:podzol": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pointed_dripstone": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:polished_andesite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_andesite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_andesite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_basalt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_blackstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_deepslate_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_deepslate_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_deepslate_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_diorite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_diorite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_diorite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_granite_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_granite_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_granite": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_tuff_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_tuff_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_tuff_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:polished_tuff": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:poppy": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potatoes": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_acacia_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_allium": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_azalea_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_azure_bluet": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_bamboo": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_birch_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_blue_orchid": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_brown_mushroom": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_cactus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_cherry_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_cornflower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_crimson_fungus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_crimson_roots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_dandelion": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_dark_oak_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_dead_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_fern": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_flowering_azalea_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_jungle_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_lily_of_the_valley": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_mangrove_propagule": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_oak_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_orange_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_oxeye_daisy": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_pink_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_poppy": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_red_mushroom": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_red_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_spruce_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_torchflower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_warped_fungus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_warped_roots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_white_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:potted_wither_rose": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:powder_snow_cauldron": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:powder_snow": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:powered_rail": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:prismarine_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:prismarine": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:pumpkin_stem": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:pumpkin": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:purple_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:purple_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:purple_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purple_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purpur_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purpur_pillar": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purpur_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:purpur_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:quartz_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:quartz_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:quartz_pillar": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:quartz_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:quartz_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:rail": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:raw_copper_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:raw_gold_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:raw_iron_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:red_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_mushroom_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_mushroom": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:red_nether_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_nether_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_nether_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_nether_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_sandstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_sandstone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_sand": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:red_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:red_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:red_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:red_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:redstone_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:redstone_lamp": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:redstone_ore": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:redstone_torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:redstone_wall_torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:redstone_wire": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:reinforced_deepslate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:repeater": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:repeating_command_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:respawn_anchor": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:rooted_dirt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:rose_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sandstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sandstone_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sand": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:scaffolding": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sculk_catalyst": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sculk_sensor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sculk_shrieker": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sculk_vein": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sculk": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sea_lantern": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sea_pickle": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:seagrass": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:short_grass": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:shroomlight": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:skeleton_skull": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:skeleton_wall_skull": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:slime_block": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:small_amethyst_bud": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:small_dripleaf": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:smithing_table": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smoker": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_basalt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_quartz_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_quartz_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_quartz": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_red_sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_red_sandstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_red_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_sandstone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_sandstone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_sandstone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_stone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:smooth_stone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sniffer_egg": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:snow_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:snow": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:soul_campfire": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:soul_fire": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:soul_lantern": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:soul_sand": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:soul_soil": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:soul_torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:soul_wall_torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:spawner": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sponge": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spore_blossom": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:spruce_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:spruce_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_leaves": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_sapling": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:spruce_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:spruce_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:spruce_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sticky_piston": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stone_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stonecutter": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:stone": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_acacia_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_acacia_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_bamboo_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_birch_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_birch_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_cherry_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_cherry_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_crimson_hyphae": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_crimson_stem": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_dark_oak_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_dark_oak_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_jungle_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_jungle_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_mangrove_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_mangrove_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_oak_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_oak_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_spruce_log": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_spruce_wood": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_warped_hyphae": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:stripped_warped_stem": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:structure_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:structure_void": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sugar_cane": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:sunflower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:suspicious_gravel": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:suspicious_sand": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:sweet_berry_bush": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tall_grass": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tall_seagrass": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:target": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tinted_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:tnt": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:torchflower_crop": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:torchflower": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:trapped_chest": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:trial_spawner": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tripwire_hook": {
+      "layer": "cutout_mipped",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tripwire": {
+      "layer": "tripwire",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:tube_coral_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tube_coral_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tube_coral_wall_fan": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tube_coral": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:tuff_brick_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_brick_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_brick_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_bricks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff_wall": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:tuff": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:turtle_egg": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:twisting_vines_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:twisting_vines": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:vault": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:verdant_froglight": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:vine": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:void_air": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:wall_torch": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:warped_button": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:warped_fence_gate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_fence": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_fungus": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:warped_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_hyphae": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_nylium": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_planks": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_pressure_plate": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_roots": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:warped_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_stem": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:warped_wall_hanging_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_wall_sign": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:warped_wart_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:water_cauldron": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:water": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_copper_block": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_exposed_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_oxidized_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:waxed_weathered_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_chiseled_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_copper_bulb": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_copper_door": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:weathered_copper_grate": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:weathered_copper_trapdoor": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:weathered_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_cut_copper_slab": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_cut_copper_stairs": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weathered_cut_copper": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:weeping_vines_plant": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:weeping_vines": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:wet_sponge": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:wheat": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:white_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:white_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:white_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:white_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_tulip": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:white_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:white_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:wither_rose": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:wither_skeleton_skull": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:wither_skeleton_wall_skull": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_bed": {
+      "layer": "cutout",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": false,
+      "blending": false
+    },
+    "minecraft:yellow_candle_cake": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_candle": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_carpet": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_concrete_powder": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_concrete": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_glazed_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_shulker_box": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_stained_glass_pane": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:yellow_stained_glass": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "minecraft:yellow_terracotta": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_wall_banner": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:yellow_wool": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:zombie_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    },
+    "minecraft:zombie_wall_head": {
+      "layer": "solid",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": false
+    }
+  },
+  "crystal": {
+    "layer": "entity_cutout_no_cull",
+    "cull_backfaces": false,
+    "depth_write": true,
+    "mipmap": false,
+    "blending": false
+  },
+  "fluids": {
+    "epk$b@77a074b4": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    },
+    "epk$a@28da7d11": {
+      "layer": "translucent",
+      "cull_backfaces": true,
+      "depth_write": true,
+      "mipmap": true,
+      "blending": true
+    }
+  },
+  "skip_rendering": [
+    {
+      "pair": [
+        "oak_leaves",
+        "oak_leaves"
+      ],
+      "directions": {
+        "down": false,
+        "up": false,
+        "north": false,
+        "south": false,
+        "west": false,
+        "east": false
+      }
+    },
+    {
+      "pair": [
+        "oak_leaves",
+        "birch_leaves"
+      ],
+      "directions": {
+        "down": false,
+        "up": false,
+        "north": false,
+        "south": false,
+        "west": false,
+        "east": false
+      }
+    },
+    {
+      "pair": [
+        "oak_leaves",
+        "stone"
+      ],
+      "directions": {
+        "down": false,
+        "up": false,
+        "north": false,
+        "south": false,
+        "west": false,
+        "east": false
+      }
+    },
+    {
+      "pair": [
+        "glass",
+        "glass"
+      ],
+      "directions": {
+        "down": true,
+        "up": true,
+        "north": true,
+        "south": true,
+        "west": true,
+        "east": true
+      }
+    },
+    {
+      "pair": [
+        "red_stained_glass",
+        "blue_stained_glass"
+      ],
+      "directions": {
+        "down": false,
+        "up": false,
+        "north": false,
+        "south": false,
+        "west": false,
+        "east": false
+      }
+    },
+    {
+      "pair": [
+        "slime_block",
+        "slime_block"
+      ],
+      "directions": {
+        "down": true,
+        "up": true,
+        "north": true,
+        "south": true,
+        "west": true,
+        "east": true
+      }
+    },
+    {
+      "pair": [
+        "honey_block",
+        "honey_block"
+      ],
+      "directions": {
+        "down": true,
+        "up": true,
+        "north": true,
+        "south": true,
+        "west": true,
+        "east": true
+      }
+    },
+    {
+      "pair": [
+        "frosted_ice",
+        "frosted_ice"
+      ],
+      "directions": {
+        "down": true,
+        "up": true,
+        "north": true,
+        "south": true,
+        "west": true,
+        "east": true
+      }
+    },
+    {
+      "pair": [
+        "mangrove_roots",
+        "mangrove_roots"
+      ],
+      "directions": {
+        "down": true,
+        "up": true,
+        "north": false,
+        "south": false,
+        "west": false,
+        "east": false
+      }
+    }
+  ]
+}

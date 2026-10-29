@@ -1,0 +1,311 @@
+Compiled from "SourceFile"
+public class chz extends bsr {
+  private static final ajw<java.util.Optional<jd>> c;
+
+  private static final ajw<java.lang.Boolean> d;
+
+  public int b;
+
+  public chz(bsx<? extends chz>, dcw);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokespecial #35                 // Method bsr."<init>":(Lbsx;Ldcw;)V
+       6: aload_0
+       7: iconst_1
+       8: putfield      #39                 // Field J:Z
+      11: aload_0
+      12: aload_0
+      13: getfield      #43                 // Field ah:Layw;
+      16: ldc           #44                 // int 100000
+      18: invokeinterface #49,  2           // InterfaceMethod ayw.a:(I)I
+      23: putfield      #51                 // Field b:I
+      26: return
+
+  public chz(dcw, double, double, double);
+    Code:
+       0: aload_0
+       1: getstatic     #64                 // Field bsx.E:Lbsx;
+       4: aload_1
+       5: invokespecial #65                 // Method "<init>":(Lbsx;Ldcw;)V
+       8: aload_0
+       9: dload_2
+      10: dload         4
+      12: dload         6
+      14: invokevirtual #69                 // Method a_:(DDD)V
+      17: return
+
+  protected bsr$b bc();
+    Code:
+       0: getstatic     #77                 // Field bsr$b.a:Lbsr$b;
+       3: areturn
+
+  protected void a(aka$a);
+    Code:
+       0: aload_1
+       1: getstatic     #80                 // Field c:Lajw;
+       4: invokestatic  #86                 // Method java/util/Optional.empty:()Ljava/util/Optional;
+       7: invokevirtual #89                 // Method aka$a.a:(Lajw;Ljava/lang/Object;)Laka$a;
+      10: pop
+      11: aload_1
+      12: getstatic     #91                 // Field d:Lajw;
+      15: iconst_1
+      16: invokestatic  #97                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      19: invokevirtual #89                 // Method aka$a.a:(Lajw;Ljava/lang/Object;)Laka$a;
+      22: pop
+      23: return
+
+  public void l();
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #51                 // Field b:I
+       5: iconst_1
+       6: iadd
+       7: putfield      #51                 // Field b:I
+      10: aload_0
+      11: invokevirtual #103                // Method aT:()V
+      14: aload_0
+      15: invokevirtual #106                // Method bP:()V
+      18: aload_0
+      19: invokevirtual #110                // Method dO:()Ldcw;
+      22: instanceof    #112                // class aqu
+      25: ifeq          77
+      28: aload_0
+      29: invokevirtual #116                // Method do:()Ljd;
+      32: astore_1
+      33: aload_0
+      34: invokevirtual #110                // Method dO:()Ldcw;
+      37: checkcast     #112                // class aqu
+      40: invokevirtual #119                // Method aqu.D:()Ldxb;
+      43: ifnull        77
+      46: aload_0
+      47: invokevirtual #110                // Method dO:()Ldcw;
+      50: aload_1
+      51: invokevirtual #122                // Method dcw.a_:(Ljd;)Ldtc;
+      54: invokevirtual #128                // Method dtc.i:()Z
+      57: ifeq          77
+      60: aload_0
+      61: invokevirtual #110                // Method dO:()Ldcw;
+      64: aload_1
+      65: aload_0
+      66: invokevirtual #110                // Method dO:()Ldcw;
+      69: aload_1
+      70: invokestatic  #133                // Method dfl.a:(Ldcc;Ljd;)Ldtc;
+      73: invokevirtual #136                // Method dcw.b:(Ljd;Ldtc;)Z
+      76: pop
+      77: return
+
+  protected void b(ub);
+    Code:
+       0: aload_0
+       1: invokevirtual #141                // Method p:()Ljd;
+       4: ifnull        21
+       7: aload_1
+       8: ldc           #143                // String beam_target
+      10: aload_0
+      11: invokevirtual #141                // Method p:()Ljd;
+      14: invokestatic  #148                // Method uq.a:(Ljd;)Luy;
+      17: invokevirtual #153                // Method ub.a:(Ljava/lang/String;Luy;)Luy;
+      20: pop
+      21: aload_1
+      22: ldc           #155                // String ShowBottom
+      24: aload_0
+      25: invokevirtual #158                // Method s:()Z
+      28: invokevirtual #161                // Method ub.a:(Ljava/lang/String;Z)V
+      31: return
+
+  protected void a(ub);
+    Code:
+       0: aload_1
+       1: ldc           #143                // String beam_target
+       3: invokestatic  #165                // Method uq.a:(Lub;Ljava/lang/String;)Ljava/util/Optional;
+       6: aload_0
+       7: invokedynamic #183,  0            // InvokeDynamic #0:accept:(Lchz;)Ljava/util/function/Consumer;
+      12: invokevirtual #187                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      15: aload_1
+      16: ldc           #155                // String ShowBottom
+      18: iconst_1
+      19: invokevirtual #190                // Method ub.b:(Ljava/lang/String;I)Z
+      22: ifeq          35
+      25: aload_0
+      26: aload_1
+      27: ldc           #155                // String ShowBottom
+      29: invokevirtual #194                // Method ub.q:(Ljava/lang/String;)Z
+      32: invokevirtual #197                // Method a:(Z)V
+      35: return
+
+  public boolean bA();
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  public boolean a(brk, float);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #202                // Method b:(Lbrk;)Z
+       5: ifeq          10
+       8: iconst_0
+       9: ireturn
+      10: aload_1
+      11: invokevirtual #207                // Method brk.d:()Lbsr;
+      14: instanceof    #209                // class cia
+      17: ifeq          22
+      20: iconst_0
+      21: ireturn
+      22: aload_0
+      23: invokevirtual #212                // Method dJ:()Z
+      26: ifne          114
+      29: aload_0
+      30: invokevirtual #110                // Method dO:()Ldcw;
+      33: getfield      #215                // Field dcw.B:Z
+      36: ifne          114
+      39: aload_0
+      40: getstatic     #218                // Field bsr$c.a:Lbsr$c;
+      43: invokevirtual #221                // Method a:(Lbsr$c;)V
+      46: aload_1
+      47: getstatic     #226                // Field awg.l:Lawu;
+      50: invokevirtual #229                // Method brk.a:(Lawu;)Z
+      53: ifne          109
+      56: aload_1
+      57: invokevirtual #207                // Method brk.d:()Lbsr;
+      60: ifnull        78
+      63: aload_0
+      64: invokevirtual #233                // Method dP:()Lbrl;
+      67: aload_0
+      68: aload_1
+      69: invokevirtual #207                // Method brk.d:()Lbsr;
+      72: invokevirtual #238                // Method brl.d:(Lbsr;Lbsr;)Lbrk;
+      75: goto          79
+      78: aconst_null
+      79: astore_3
+      80: aload_0
+      81: invokevirtual #110                // Method dO:()Ldcw;
+      84: aload_0
+      85: aload_3
+      86: aconst_null
+      87: aload_0
+      88: invokevirtual #242                // Method dt:()D
+      91: aload_0
+      92: invokevirtual #245                // Method dv:()D
+      95: aload_0
+      96: invokevirtual #248                // Method dz:()D
+      99: ldc           #249                // float 6.0f
+     101: iconst_0
+     102: getstatic     #252                // Field dcw$a.b:Ldcw$a;
+     105: invokevirtual #255                // Method dcw.a:(Lbsr;Lbrk;Ldcp;DDDFZLdcw$a;)Ldco;
+     108: pop
+     109: aload_0
+     110: aload_1
+     111: invokevirtual #258                // Method a:(Lbrk;)V
+     114: iconst_1
+     115: ireturn
+
+  public void ap();
+    Code:
+       0: aload_0
+       1: aload_0
+       2: invokevirtual #233                // Method dP:()Lbrl;
+       5: invokevirtual #265                // Method brl.o:()Lbrk;
+       8: invokevirtual #258                // Method a:(Lbrk;)V
+      11: aload_0
+      12: invokespecial #267                // Method bsr.ap:()V
+      15: return
+
+  private void a(brk);
+    Code:
+       0: aload_0
+       1: invokevirtual #110                // Method dO:()Ldcw;
+       4: instanceof    #112                // class aqu
+       7: ifeq          31
+      10: aload_0
+      11: invokevirtual #110                // Method dO:()Ldcw;
+      14: checkcast     #112                // class aqu
+      17: invokevirtual #119                // Method aqu.D:()Ldxb;
+      20: astore_2
+      21: aload_2
+      22: ifnull        31
+      25: aload_2
+      26: aload_0
+      27: aload_1
+      28: invokevirtual #272                // Method dxb.a:(Lchz;Lbrk;)V
+      31: return
+
+  public void a(jd);
+    Code:
+       0: aload_0
+       1: invokevirtual #278                // Method ar:()Laka;
+       4: getstatic     #80                 // Field c:Lajw;
+       7: aload_1
+       8: invokestatic  #282                // Method java/util/Optional.ofNullable:(Ljava/lang/Object;)Ljava/util/Optional;
+      11: invokevirtual #285                // Method aka.a:(Lajw;Ljava/lang/Object;)V
+      14: return
+
+  public jd p();
+    Code:
+       0: aload_0
+       1: invokevirtual #278                // Method ar:()Laka;
+       4: getstatic     #80                 // Field c:Lajw;
+       7: invokevirtual #288                // Method aka.a:(Lajw;)Ljava/lang/Object;
+      10: checkcast     #82                 // class java/util/Optional
+      13: aconst_null
+      14: invokevirtual #292                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+      17: checkcast     #294                // class jd
+      20: areturn
+
+  public void a(boolean);
+    Code:
+       0: aload_0
+       1: invokevirtual #278                // Method ar:()Laka;
+       4: getstatic     #91                 // Field d:Lajw;
+       7: iload_1
+       8: invokestatic  #97                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      11: invokevirtual #285                // Method aka.a:(Lajw;Ljava/lang/Object;)V
+      14: return
+
+  public boolean s();
+    Code:
+       0: aload_0
+       1: invokevirtual #278                // Method ar:()Laka;
+       4: getstatic     #91                 // Field d:Lajw;
+       7: invokevirtual #288                // Method aka.a:(Lajw;)Ljava/lang/Object;
+      10: checkcast     #93                 // class java/lang/Boolean
+      13: invokevirtual #297                // Method java/lang/Boolean.booleanValue:()Z
+      16: ireturn
+
+  public boolean a(double);
+    Code:
+       0: aload_0
+       1: dload_1
+       2: invokespecial #300                // Method bsr.a:(D)Z
+       5: ifne          15
+       8: aload_0
+       9: invokevirtual #141                // Method p:()Ljd;
+      12: ifnull        19
+      15: iconst_1
+      16: goto          20
+      19: iconst_0
+      20: ireturn
+
+  public cuq dB();
+    Code:
+       0: new           #304                // class cuq
+       3: dup
+       4: getstatic     #310                // Field cut.vf:Lcul;
+       7: invokespecial #313                // Method cuq."<init>":(Ldcv;)V
+      10: areturn
+
+  static {};
+    Code:
+       0: ldc           #2                  // class chz
+       2: getstatic     #319                // Field ajy.p:Lajx;
+       5: invokestatic  #322                // Method aka.a:(Ljava/lang/Class;Lajx;)Lajw;
+       8: putstatic     #80                 // Field c:Lajw;
+      11: ldc           #2                  // class chz
+      13: getstatic     #325                // Field ajy.k:Lajx;
+      16: invokestatic  #322                // Method aka.a:(Ljava/lang/Class;Lajx;)Lajw;
+      19: putstatic     #91                 // Field d:Lajw;
+      22: return
+}

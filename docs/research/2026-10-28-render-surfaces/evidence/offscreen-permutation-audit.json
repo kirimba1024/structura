@@ -1,0 +1,2776 @@
+[
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            7
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            1,
+            13
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            7,
+            13
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            6,
+            12
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            8,
+            14
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            9,
+            15
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            10,
+            16
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            11,
+            17
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        }
+      ],
+      "opposite_facing_pairs" : 0,
+      "same_facing_pairs" : 8
+    },
+    "faces" : 18,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 108,
+    "opposite_facing_exact_pairs" : 0,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 6,
+    "sample" : "end_crystal",
+    "single_sided" : 18,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 591,
+        "direction" : 0,
+        "strongly_different_pixels" : 591
+      },
+      {
+        "different_pixels" : 591,
+        "direction" : 1,
+        "strongly_different_pixels" : 591
+      },
+      {
+        "different_pixels" : 393,
+        "direction" : 2,
+        "strongly_different_pixels" : 393
+      },
+      {
+        "different_pixels" : 791,
+        "direction" : 3,
+        "strongly_different_pixels" : 791
+      },
+      {
+        "different_pixels" : 283,
+        "direction" : 4,
+        "strongly_different_pixels" : 283
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            42,
+            49
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            42,
+            55
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            42,
+            61
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            49,
+            55
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            49,
+            61
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            55,
+            61
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            9,
+            21
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            7,
+            19
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            1,
+            13
+          ],
+          "projected_area" : 0.15625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            5,
+            17
+          ],
+          "projected_area" : 0.1171875,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            10,
+            22
+          ],
+          "projected_area" : 0.25,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            4,
+            16
+          ],
+          "projected_area" : 0.046875029802322388,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            66,
+            72
+          ],
+          "projected_area" : 0.5625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            66,
+            78
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            72,
+            78
+          ],
+          "projected_area" : 0.09765625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            3,
+            15
+          ],
+          "projected_area" : 0.1171875,
+          "same_facing" : true
+        }
+      ],
+      "opposite_facing_pairs" : 12,
+      "same_facing_pairs" : 24
+    },
+    "faces" : 84,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 504,
+    "opposite_facing_exact_pairs" : 3,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 12,
+    "sample" : "breeze",
+    "single_sided" : 84,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            13,
+            18
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            9,
+            17
+          ],
+          "projected_area" : 0.03125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            7,
+            19
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            3,
+            24
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            36
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            46
+          ],
+          "projected_area" : 0.09375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            26,
+            40
+          ],
+          "projected_area" : 0.05859375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            32
+          ],
+          "projected_area" : 0.09375,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 7,
+      "same_facing_pairs" : 1
+    },
+    "faces" : 48,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 288,
+    "opposite_facing_exact_pairs" : 1,
+    "opposite_pairs_with_two_sided_face" : 1,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "chicken",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            3,
+            27
+          ],
+          "projected_area" : 0.02734375,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            18,
+            19
+          ],
+          "projected_area" : 0.24609375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            66,
+            67
+          ],
+          "projected_area" : 0.10937502980232239,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            29
+          ],
+          "projected_area" : 0.02734375,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            24,
+            31
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            24,
+            37
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            6,
+            7
+          ],
+          "projected_area" : 0.24609375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            6,
+            12
+          ],
+          "projected_area" : 0.074374973773956299,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            6,
+            25
+          ],
+          "projected_area" : 0.24609375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            6,
+            42
+          ],
+          "projected_area" : 0.005859375,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            6,
+            54
+          ],
+          "projected_area" : 0.005859375,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            6,
+            72
+          ],
+          "projected_area" : 0.01171875,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            6,
+            84
+          ],
+          "projected_area" : 0.01171875,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            7,
+            12
+          ],
+          "projected_area" : 0.074374988675117493,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            7,
+            25
+          ],
+          "projected_area" : 0.24609375,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            7,
+            42
+          ],
+          "projected_area" : 0.005859375,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 24,
+      "same_facing_pairs" : 16
+    },
+    "faces" : 96,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 576,
+    "opposite_facing_exact_pairs" : 8,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 1,
+    "sample" : "frog",
+    "single_sided" : 96,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 28
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            3,
+            12
+          ],
+          "projected_area" : 0.046875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            18
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            24
+          ],
+          "projected_area" : 0.046875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            30
+          ],
+          "projected_area" : 0.03515625,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 4,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 72,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 432,
+    "opposite_facing_exact_pairs" : 0,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "sheep",
+    "single_sided" : 72,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+
+      ],
+      "opposite_facing_pairs" : 0,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 24,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 144,
+    "opposite_facing_exact_pairs" : 0,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "slime",
+    "single_sided" : 24,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            9,
+            17
+          ],
+          "projected_area" : 0.046874985098838806,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            18
+          ],
+          "projected_area" : 0.0625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            24
+          ],
+          "projected_area" : 0.046875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            30
+          ],
+          "projected_area" : 0.0625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            36
+          ],
+          "projected_area" : 0.046875,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 5,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 42,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 252,
+    "opposite_facing_exact_pairs" : 0,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "pig",
+    "single_sided" : 42,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            0,
+            37
+          ],
+          "projected_area" : 0.0234375,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            9,
+            11
+          ],
+          "projected_area" : 0.023437503725290298,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            15,
+            17
+          ],
+          "projected_area" : 0.0546875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            15,
+            45
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            15,
+            47
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            17,
+            45
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            17,
+            47
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            21,
+            23
+          ],
+          "projected_area" : 0.1875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            21,
+            45
+          ],
+          "projected_area" : 0.001953125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            21,
+            47
+          ],
+          "projected_area" : 0.001953125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            23,
+            45
+          ],
+          "projected_area" : 0.001953125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            23,
+            47
+          ],
+          "projected_area" : 0.001953125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            27,
+            29
+          ],
+          "projected_area" : 0.0546875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            27,
+            51
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            27,
+            53
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            29,
+            51
+          ],
+          "projected_area" : 0.0078125,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 16,
+      "same_facing_pairs" : 8
+    },
+    "faces" : 54,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 324,
+    "opposite_facing_exact_pairs" : 7,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "bat",
+    "single_sided" : 54,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 28
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            39,
+            105
+          ],
+          "projected_area" : 0.38828295469284058,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            40,
+            106
+          ],
+          "projected_area" : 0.38828292489051819,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            38,
+            104
+          ],
+          "projected_area" : 0.38828295469284058,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            10,
+            16
+          ],
+          "projected_area" : 0.062500014901161194,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            10,
+            22
+          ],
+          "projected_area" : 0.077095389366149902,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            10,
+            76
+          ],
+          "projected_area" : 0.125,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            10,
+            82
+          ],
+          "projected_area" : 0.062500014901161194,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            10,
+            88
+          ],
+          "projected_area" : 0.077095389366149902,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            16,
+            22
+          ],
+          "projected_area" : 0.017271474003791809,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            16,
+            76
+          ],
+          "projected_area" : 0.0625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            16,
+            82
+          ],
+          "projected_area" : 0.0625,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            16,
+            88
+          ],
+          "projected_area" : 0.017271474003791809,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            22,
+            76
+          ],
+          "projected_area" : 0.077095389366149902,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            22,
+            82
+          ],
+          "projected_area" : 0.017271488904953003,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            22,
+            88
+          ],
+          "projected_area" : 0.28124994039535522,
+          "same_facing" : true
+        },
+        {
+          "faces" : [
+            34,
+            100
+          ],
+          "projected_area" : 0.31249988079071045,
+          "same_facing" : true
+        }
+      ],
+      "opposite_facing_pairs" : 36,
+      "same_facing_pairs" : 74
+    },
+    "faces" : 132,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 792,
+    "opposite_facing_exact_pairs" : 4,
+    "opposite_pairs_with_two_sided_face" : 0,
+    "same_facing_exact_pairs" : 66,
+    "sample" : "villager",
+    "single_sided" : 132,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 368,
+        "direction" : 0,
+        "strongly_different_pixels" : 368
+      },
+      {
+        "different_pixels" : 777,
+        "direction" : 1,
+        "strongly_different_pixels" : 777
+      },
+      {
+        "different_pixels" : 339,
+        "direction" : 2,
+        "strongly_different_pixels" : 339
+      },
+      {
+        "different_pixels" : 196,
+        "direction" : 3,
+        "strongly_different_pixels" : 196
+      },
+      {
+        "different_pixels" : 638,
+        "direction" : 4,
+        "strongly_different_pixels" : 638
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            4,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            7
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 6,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 12,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 72,
+    "opposite_facing_exact_pairs" : 6,
+    "opposite_pairs_with_two_sided_face" : 6,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-single",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            7
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            9
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            8
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            12,
+            13
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            10
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 7,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 14,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 84,
+    "opposite_facing_exact_pairs" : 7,
+    "opposite_pairs_with_two_sided_face" : 7,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-pair",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            7
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            13,
+            18
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            15,
+            20
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            14,
+            19
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            12,
+            17
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            16,
+            21
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 11,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 22,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 132,
+    "opposite_facing_exact_pairs" : 11,
+    "opposite_pairs_with_two_sided_face" : 11,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "mixed-leaves",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            7
+          ],
+          "projected_area" : 0.875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            12
+          ],
+          "projected_area" : 0.125,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 7,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 18,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 108,
+    "opposite_facing_exact_pairs" : 5,
+    "opposite_pairs_with_two_sided_face" : 5,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-snow-one",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            5
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            7
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 5,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 16,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 96,
+    "opposite_facing_exact_pairs" : 5,
+    "opposite_pairs_with_two_sided_face" : 5,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-snow-eight",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            7
+          ],
+          "projected_area" : 0.5,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            12
+          ],
+          "projected_area" : 0.5,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 7,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 18,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 108,
+    "opposite_facing_exact_pairs" : 5,
+    "opposite_pairs_with_two_sided_face" : 5,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-slab",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            7
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 6,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 17,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 66,
+    "opposite_facing_exact_pairs" : 6,
+    "opposite_pairs_with_two_sided_face" : 6,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-glass",
+    "single_sided" : 0,
+    "translucent_vertices" : 36,
+    "views" : [
+      {
+        "different_pixels" : 330,
+        "direction" : 0,
+        "strongly_different_pixels" : 228
+      },
+      {
+        "different_pixels" : 216,
+        "direction" : 1,
+        "strongly_different_pixels" : 185
+      },
+      {
+        "different_pixels" : 189,
+        "direction" : 2,
+        "strongly_different_pixels" : 117
+      },
+      {
+        "different_pixels" : 192,
+        "direction" : 3,
+        "strongly_different_pixels" : 120
+      },
+      {
+        "different_pixels" : 345,
+        "direction" : 4,
+        "strongly_different_pixels" : 293
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            11
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            7
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            9
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            3,
+            8
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            10
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 6,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 17,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 102,
+    "opposite_facing_exact_pairs" : 6,
+    "opposite_pairs_with_two_sided_face" : 6,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "leaf-stained-glass",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            2,
+            12
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 1,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 20,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 120,
+    "opposite_facing_exact_pairs" : 1,
+    "opposite_pairs_with_two_sided_face" : 1,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "slime-pair",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            2,
+            12
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 1,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 20,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 120,
+    "opposite_facing_exact_pairs" : 1,
+    "opposite_pairs_with_two_sided_face" : 1,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "honey-pair",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 1,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 8,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 48,
+    "opposite_facing_exact_pairs" : 1,
+    "opposite_pairs_with_two_sided_face" : 1,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "frosted-ice-pair",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            1,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 1,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 12,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 72,
+    "opposite_facing_exact_pairs" : 1,
+    "opposite_pairs_with_two_sided_face" : 1,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "glass-colors",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            12,
+            13
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            8,
+            9
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            10,
+            11
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            6,
+            7
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 4,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 14,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 84,
+    "opposite_facing_exact_pairs" : 4,
+    "opposite_pairs_with_two_sided_face" : 4,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "hanging-sign",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            12,
+            13
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            18,
+            19
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            16,
+            17
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            14,
+            15
+          ],
+          "projected_area" : 0.049718469381332397,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 4,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 20,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 120,
+    "opposite_facing_exact_pairs" : 4,
+    "opposite_pairs_with_two_sided_face" : 4,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "wall-hanging-sign",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            6,
+            7
+          ],
+          "projected_area" : 0.765625,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            5
+          ],
+          "projected_area" : 0.765625,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 2,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 20,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 120,
+    "opposite_facing_exact_pairs" : 2,
+    "opposite_pairs_with_two_sided_face" : 2,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "decorated-pot",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 298,
+        "direction" : 0,
+        "strongly_different_pixels" : 298
+      },
+      {
+        "different_pixels" : 298,
+        "direction" : 1,
+        "strongly_different_pixels" : 298
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 1638,
+        "direction" : 3,
+        "strongly_different_pixels" : 1638
+      },
+      {
+        "different_pixels" : 1257,
+        "direction" : 4,
+        "strongly_different_pixels" : 1257
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            5,
+            9
+          ],
+          "projected_area" : 0.75,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            7
+          ],
+          "projected_area" : 0.75,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            8
+          ],
+          "projected_area" : 0.75,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            6
+          ],
+          "projected_area" : 0.75,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 4,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 10,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 60,
+    "opposite_facing_exact_pairs" : 4,
+    "opposite_pairs_with_two_sided_face" : 4,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "enchanting-table",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            7,
+            10
+          ],
+          "projected_area" : 0.98132801055908203,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            12,
+            19
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            8,
+            16
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            4,
+            15
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            11,
+            18
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            0,
+            3
+          ],
+          "projected_area" : 0.98132807016372681,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            14
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            13
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            6
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            9,
+            17
+          ],
+          "projected_area" : 0.6875,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 10,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 26,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 156,
+    "opposite_facing_exact_pairs" : 10,
+    "opposite_pairs_with_two_sided_face" : 10,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "azalea-stone",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  },
+  {
+    "coplanar_positive_area" : {
+      "examples" : [
+        {
+          "faces" : [
+            7,
+            20
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            2,
+            17
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            11,
+            23
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            36,
+            44
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            15,
+            26
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            30,
+            40
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            5,
+            18
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            12,
+            24
+          ],
+          "projected_area" : 2,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            1,
+            4
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            8,
+            21
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            34,
+            43
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            29,
+            39
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            10,
+            13
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            35,
+            37
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            14,
+            25
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        },
+        {
+          "faces" : [
+            38,
+            45
+          ],
+          "projected_area" : 1,
+          "same_facing" : false
+        }
+      ],
+      "opposite_facing_pairs" : 23,
+      "same_facing_pairs" : 0
+    },
+    "faces" : 46,
+    "limitations" : [
+
+    ],
+    "opaque_vertices" : 276,
+    "opposite_facing_exact_pairs" : 23,
+    "opposite_pairs_with_two_sided_face" : 23,
+    "same_facing_exact_pairs" : 0,
+    "sample" : "roots-pair",
+    "single_sided" : 0,
+    "translucent_vertices" : 0,
+    "views" : [
+      {
+        "different_pixels" : 0,
+        "direction" : 0,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 1,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 2,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 3,
+        "strongly_different_pixels" : 0
+      },
+      {
+        "different_pixels" : 0,
+        "direction" : 4,
+        "strongly_different_pixels" : 0
+      }
+    ],
+    "zero_area" : 0
+  }
+]

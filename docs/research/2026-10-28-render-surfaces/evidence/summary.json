@@ -1,0 +1,6876 @@
+{
+  "minecraft": "1.21.1",
+  "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+  "baseline_head": "e18107dbaba384c900b2d5ce0b43c05b9a0cb20f",
+  "working_copy_was_dirty": true,
+  "research_only": true,
+  "scope": {
+    "block_definitions": 1060,
+    "legal_block_states_tested": 26684,
+    "raw_native_layers_scanned": 261,
+    "legacy_special_block_types_scanned": 134,
+    "default_entity_meshes_scanned": 90,
+    "model_scenes": 27,
+    "world_scenes": 16,
+    "model_view_pairs": 135,
+    "world_view_pairs": 80,
+    "gpu_frames": 430,
+    "viewport": [
+      320,
+      240
+    ],
+    "strong_pixel_difference": "maximum absolute delta in a BGRA RGB channel exceeds 8/255",
+    "directions": [
+      [
+        0.8,
+        0.4,
+        1
+      ],
+      [
+        -0.8,
+        0.4,
+        -1
+      ],
+      [
+        1,
+        0.08,
+        0.17
+      ],
+      [
+        0.15,
+        1,
+        0.35
+      ],
+      [
+        0.3,
+        -0.7,
+        1
+      ]
+    ]
+  },
+  "runs": [
+    {
+      "command": "test DepthArtifactProbe",
+      "status": "passed",
+      "pid": 32710,
+      "source_sha256": "00b393f32ce082ce10908fa2373fa4d2f28ded9d45651c2c56462501dac6902e",
+      "directory": "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T104938.620479Z-2ae37c",
+      "sources_unchanged": true,
+      "seconds": 23.901,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T104938.620479Z-2ae37c/debug.xcresult",
+            "-only-testing:StructuraTests/DepthArtifactProbe",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T104938.620479Z-2ae37c/tests.log",
+          "pid": 32727,
+          "seconds": 23.7,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test DepthBlockStateProbe",
+      "status": "passed",
+      "pid": 33605,
+      "source_sha256": "6e66a403dba0422dcd9ae62d6f984fa5e24648454642efda44c648ef6a56be6b",
+      "directory": "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T105521.197431Z-506b5d",
+      "sources_unchanged": true,
+      "seconds": 10.91,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T105521.197431Z-506b5d/debug.xcresult",
+            "-only-testing:StructuraTests/DepthBlockStateProbe",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/runs/20261028T105521.197431Z-506b5d/tests.log",
+          "pid": 33622,
+          "seconds": 10.728,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "material_policy_outliers": [
+    {
+      "block": "minecraft:frogspawn",
+      "double_sided_model_faces": 0,
+      "faces_in_model_choices": 2,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "frogspawn"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 2,
+      "vanilla_layer": "cutout"
+    },
+    {
+      "block": "minecraft:frosted_ice",
+      "double_sided_model_faces": 6,
+      "faces_in_model_choices": 6,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "frosted_ice_0"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 6,
+      "vanilla_layer": "translucent"
+    },
+    {
+      "block": "minecraft:glass",
+      "double_sided_model_faces": 6,
+      "faces_in_model_choices": 6,
+      "fallback": false,
+      "fractional_alpha_textures": [],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 2,
+      "translucent_model_faces": 6,
+      "vanilla_layer": "cutout"
+    },
+    {
+      "block": "minecraft:glass_pane",
+      "double_sided_model_faces": 6,
+      "faces_in_model_choices": 6,
+      "fallback": false,
+      "fractional_alpha_textures": [],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 2,
+      "translucent_model_faces": 6,
+      "vanilla_layer": "cutout_mipped"
+    },
+    {
+      "block": "minecraft:honey_block",
+      "double_sided_model_faces": 12,
+      "faces_in_model_choices": 12,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "honey_block_bottom",
+        "honey_block_side",
+        "honey_block_top"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 12,
+      "vanilla_layer": "translucent"
+    },
+    {
+      "block": "minecraft:nether_portal",
+      "double_sided_model_faces": 2,
+      "faces_in_model_choices": 2,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "nether_portal"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 2,
+      "vanilla_layer": "translucent"
+    },
+    {
+      "block": "minecraft:potted_crimson_roots",
+      "double_sided_model_faces": 21,
+      "faces_in_model_choices": 26,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "crimson_roots_pot"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 4,
+      "vanilla_layer": "cutout"
+    },
+    {
+      "block": "minecraft:slime_block",
+      "double_sided_model_faces": 12,
+      "faces_in_model_choices": 12,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "slime_block"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 12,
+      "vanilla_layer": "translucent"
+    },
+    {
+      "block": "minecraft:water_cauldron",
+      "double_sided_model_faces": 13,
+      "faces_in_model_choices": 59,
+      "fallback": false,
+      "fractional_alpha_textures": [
+        "water_still"
+      ],
+      "object_model": false,
+      "overlay_faces": 0,
+      "structura_kind": 0,
+      "translucent_model_faces": 1,
+      "vanilla_layer": "solid"
+    }
+  ],
+  "texture_alpha": {
+    "acacia_leaves": {
+      "0": 108,
+      "255": 148
+    },
+    "azalea_leaves": {
+      "0": 59,
+      "255": 197
+    },
+    "bamboo_large_leaves": {
+      "0": 70,
+      "255": 186
+    },
+    "bamboo_small_leaves": {
+      "0": 173,
+      "255": 83
+    },
+    "birch_leaves": {
+      "0": 112,
+      "255": 144
+    },
+    "cherry_leaves": {
+      "0": 40,
+      "255": 216
+    },
+    "dark_oak_leaves": {
+      "0": 77,
+      "255": 179
+    },
+    "flowering_azalea_leaves": {
+      "0": 51,
+      "255": 205
+    },
+    "glass": {
+      "0": 191,
+      "255": 65
+    },
+    "honey_block_bottom": {
+      "129": 256
+    },
+    "jungle_leaves": {
+      "0": 78,
+      "255": 178
+    },
+    "mangrove_leaves": {
+      "0": 44,
+      "255": 212
+    },
+    "oak_leaves": {
+      "0": 84,
+      "255": 172
+    },
+    "slime_block": {
+      "180": 256
+    },
+    "spruce_leaves": {
+      "0": 96,
+      "255": 160
+    }
+  },
+  "entity_metrics": {
+    "allay": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              32,
+              34
+            ],
+            "projected_area": 0.15625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              20,
+              22
+            ],
+            "projected_area": 0.15625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              37
+            ],
+            "projected_area": 0.007579684257507324,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              37
+            ],
+            "projected_area": 0.007579624652862549,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 8
+    },
+    "armadillo": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              36
+            ],
+            "projected_area": 0.3125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              37,
+              43
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              37,
+              49
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              37,
+              55
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              37,
+              61
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              9,
+              39
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              29
+            ],
+            "projected_area": 0.03554091602563858,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              23
+            ],
+            "projected_area": 0.0355408750474453,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 6
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 8
+    },
+    "armor_stand": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              7,
+              24
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              36
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              51
+            ],
+            "projected_area": 3.409385681152344e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              45,
+              51
+            ],
+            "projected_area": 3.409385681152344e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              25,
+              48
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              37,
+              48
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              35,
+              53
+            ],
+            "projected_area": 3.409385681152344e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              47,
+              53
+            ],
+            "projected_area": 3.409385681152344e-05,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 4
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "axolotl": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              23,
+              35
+            ],
+            "projected_area": 1.5616416931152344e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              35
+            ],
+            "projected_area": 1.564621925354004e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              21,
+              33
+            ],
+            "projected_area": 1.5616416931152344e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              33
+            ],
+            "projected_area": 1.564621925354004e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              8,
+              10
+            ],
+            "projected_area": 0.1757812649011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              62,
+              64
+            ],
+            "projected_area": 0.234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 4
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 8
+    },
+    "bat": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              37
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              11
+            ],
+            "projected_area": 0.0234375037252903,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              17
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              45
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              15,
+              47
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              17,
+              45
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              17,
+              47
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              21,
+              23
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              45
+            ],
+            "projected_area": 0.001953125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.001953125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              23,
+              45
+            ],
+            "projected_area": 0.001953125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              23,
+              47
+            ],
+            "projected_area": 0.001953125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              29
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              27,
+              51
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              53
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              29,
+              51
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 16,
+        "same_facing_pairs": 8
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 7,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 28
+    },
+    "bee": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              23
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              45,
+              47
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              35
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              5
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              28
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 16
+    },
+    "blaze": {
+      "coplanar_positive_area": {
+        "examples": [],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 0
+      },
+      "faces": 78,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 78,
+      "zero_area": 0
+    },
+    "boat": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              20
+            ],
+            "projected_area": 0.023437486961483955,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              40
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              56
+            ],
+            "projected_area": 0.18749995529651642,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              58
+            ],
+            "projected_area": 0.1874999701976776,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              32
+            ],
+            "projected_area": 0.038311917334795,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              46,
+              52
+            ],
+            "projected_area": 0.0383119136095047,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              21,
+              55
+            ],
+            "projected_area": 0.3281249403953552,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              39,
+              54
+            ],
+            "projected_area": 0.3281249701976776,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 2
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "bogged": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              4,
+              58
+            ],
+            "projected_area": 0.09375005960464478,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              39,
+              41
+            ],
+            "projected_area": 0.0662912130355835,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              27,
+              29
+            ],
+            "projected_area": 0.06629133224487305,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              51,
+              53
+            ],
+            "projected_area": 0.06629133224487305,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              23
+            ],
+            "projected_area": 0.0662912130355835,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              60
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              72
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              35
+            ],
+            "projected_area": 0.0662912130355835,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              45,
+              47
+            ],
+            "projected_area": 0.06629133224487305,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              70
+            ],
+            "projected_area": 0.09375004470348358,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 11,
+        "same_facing_pairs": 0
+      },
+      "faces": 78,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 6,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 78,
+      "zero_area": 24
+    },
+    "breeze": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              4,
+              16
+            ],
+            "projected_area": 0.04687502980232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              7,
+              19
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              1,
+              13
+            ],
+            "projected_area": 0.15625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              3,
+              15
+            ],
+            "projected_area": 0.1171875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              8,
+              20
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              18
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              2,
+              14
+            ],
+            "projected_area": 0.04687502980232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              11,
+              23
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              66,
+              72
+            ],
+            "projected_area": 0.5625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              66,
+              78
+            ],
+            "projected_area": 0.09765625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              72,
+              78
+            ],
+            "projected_area": 0.09765625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              48,
+              54
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              48,
+              60
+            ],
+            "projected_area": 0.09765625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              48,
+              67
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              48,
+              73
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 12,
+        "same_facing_pairs": 24
+      },
+      "faces": 84,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 3,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 12,
+      "single_sided": 84,
+      "zero_area": 0
+    },
+    "camel": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              15,
+              23
+            ],
+            "projected_area": 0.09765625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              28,
+              34
+            ],
+            "projected_area": 0.0027735233306884766,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              62,
+              64
+            ],
+            "projected_area": 0.4101563096046448,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              32
+            ],
+            "projected_area": 0.0027735233306884766,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              74,
+              76
+            ],
+            "projected_area": 0.4101563096046448,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              93,
+              99
+            ],
+            "projected_area": 0.002773463726043701,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              30,
+              36
+            ],
+            "projected_area": 0.0019921958446502686,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              111
+            ],
+            "projected_area": 0.10546880960464478,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              5,
+              113
+            ],
+            "projected_area": 0.10546875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              111,
+              113
+            ],
+            "projected_area": 0.1640625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              13
+            ],
+            "projected_area": 0.19140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              27,
+              33
+            ],
+            "projected_area": 0.0027735233306884766,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              69,
+              71
+            ],
+            "projected_area": 0.19140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              95,
+              101
+            ],
+            "projected_area": 0.0027735233306884766,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              85
+            ],
+            "projected_area": 0.38671875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 8,
+        "same_facing_pairs": 7
+      },
+      "faces": 138,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 138,
+      "zero_area": 16
+    },
+    "cat": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              25
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              11
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "cave_spider": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              23,
+              39
+            ],
+            "projected_area": 0.06125001981854439,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              47,
+              63
+            ],
+            "projected_area": 0.061250001192092896,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              29
+            ],
+            "projected_area": 0.0076562389731407166,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              46,
+              58
+            ],
+            "projected_area": 0.0038281381130218506,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              52,
+              64
+            ],
+            "projected_area": 0.003828108310699463,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              58,
+              64
+            ],
+            "projected_area": 0.0038281381130218506,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              35
+            ],
+            "projected_area": 0.06125001609325409,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              51,
+              59
+            ],
+            "projected_area": 0.061250001192092896,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              30
+            ],
+            "projected_area": 0.030624985694885254,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              24,
+              36
+            ],
+            "projected_area": 0.030625000596046448,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              30,
+              36
+            ],
+            "projected_area": 0.030624985694885254,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              42,
+              54
+            ],
+            "projected_area": 0.030624955892562866,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              48,
+              60
+            ],
+            "projected_area": 0.03062501549720764,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              54,
+              60
+            ],
+            "projected_area": 0.030624955892562866,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              22,
+              34
+            ],
+            "projected_area": 0.0038281381130218506,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              28,
+              40
+            ],
+            "projected_area": 0.003828108310699463,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 24
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "chest_boat": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              17
+            ],
+            "projected_area": 0.2812499403953552,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              38
+            ],
+            "projected_area": 0.023437486961483955,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              58
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              74
+            ],
+            "projected_area": 0.18749995529651642,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              17,
+              74
+            ],
+            "projected_area": 0.1406249850988388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              33,
+              76
+            ],
+            "projected_area": 0.1874999701976776,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              29
+            ],
+            "projected_area": 0.023437485098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              29
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              44,
+              50
+            ],
+            "projected_area": 0.038311917334795,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              64,
+              70
+            ],
+            "projected_area": 0.0383119136095047,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              39,
+              73
+            ],
+            "projected_area": 0.3281249403953552,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              13
+            ],
+            "projected_area": 0.5624998807907104,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              57,
+              72
+            ],
+            "projected_area": 0.3281249701976776,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 11,
+        "same_facing_pairs": 3
+      },
+      "faces": 78,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 78,
+      "zero_area": 0
+    },
+    "chicken": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              13,
+              18
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.03125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              3,
+              24
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              36
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              46
+            ],
+            "projected_area": 0.09375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              40
+            ],
+            "projected_area": 0.05859375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              32
+            ],
+            "projected_area": 0.09375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 7,
+        "same_facing_pairs": 1
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 1,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 0,
+      "zero_area": 0
+    },
+    "cod": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              32,
+              34
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              38,
+              40
+            ],
+            "projected_area": 0.023437492549419403,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              23
+            ],
+            "projected_area": 0.023437492549419403,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              25
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              11
+            ],
+            "projected_area": 0.031249992549419403,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              13
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 5,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 16
+    },
+    "cow": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              14,
+              22
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              26
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              11
+            ],
+            "projected_area": 0.09375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              30
+            ],
+            "projected_area": 0.06249997764825821,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              36
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              42
+            ],
+            "projected_area": 0.06249997764825821,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              52
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              17
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              38
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 10,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "creeper": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              7
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              28
+            ],
+            "projected_area": 0.09375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              20,
+              34
+            ],
+            "projected_area": 0.0937500149011612,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 36,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 36,
+      "zero_area": 0
+    },
+    "dolphin": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              15,
+              23
+            ],
+            "projected_area": 0.015624992549419403,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              17
+            ],
+            "projected_area": 0.21875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 48,
+      "zero_area": 0
+    },
+    "donkey": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.06765824556350708,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.09472154825925827,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "drowned": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              25,
+              37
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              39
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.062499985098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              36
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              41
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 4
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "elder_guardian": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              19
+            ],
+            "projected_area": 3.106405735015869,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              16
+            ],
+            "projected_area": 3.106405735015869,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              10
+            ],
+            "projected_area": 3.10640549659729,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 3.106405735015869,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              124,
+              130
+            ],
+            "projected_area": 0.12943339347839355,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 1
+      },
+      "faces": 132,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 132,
+      "zero_area": 0
+    },
+    "end_crystal": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              12
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              8,
+              14
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              9,
+              15
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              11,
+              17
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              1,
+              7
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              1,
+              13
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              7,
+              13
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 8
+      },
+      "faces": 18,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 6,
+      "single_sided": 18,
+      "zero_area": 0
+    },
+    "ender_dragon": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              342,
+              349
+            ],
+            "projected_area": 0.045764923095703125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              366,
+              373
+            ],
+            "projected_area": 0.04598188400268555,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              30,
+              37
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              30,
+              49
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              108,
+              109
+            ],
+            "projected_area": 12.132394790649414,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              282,
+              289
+            ],
+            "projected_area": 0.04679405689239502,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              162,
+              169
+            ],
+            "projected_area": 0.04684877395629883,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              138,
+              145
+            ],
+            "projected_area": 0.04644441604614258,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              130,
+              142
+            ],
+            "projected_area": 0.0007183551788330078,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              142,
+              154
+            ],
+            "projected_area": 0.001959085464477539,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              154,
+              166
+            ],
+            "projected_area": 0.002777099609375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              166,
+              178
+            ],
+            "projected_area": 0.0030574798583984375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              248,
+              260
+            ],
+            "projected_area": 0.0010395050048828125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              260,
+              296
+            ],
+            "projected_area": 0.0018391609191894531,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              272,
+              284
+            ],
+            "projected_area": 0.0022611618041992188,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              272,
+              380
+            ],
+            "projected_area": 0.0022735595703125,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 28,
+        "same_facing_pairs": 30
+      },
+      "faces": 390,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 390,
+      "zero_area": 16
+    },
+    "enderman": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              4,
+              16
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              22
+            ],
+            "projected_area": 0.09374988079071045,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              14
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              2,
+              34
+            ],
+            "projected_area": 0.09374988079071045,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              34
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 2
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "endermite": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              11,
+              15
+            ],
+            "projected_area": 0.0351562537252903,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              17,
+              21
+            ],
+            "projected_area": 0.007812498137354851,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              5,
+              9
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 24,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 24,
+      "zero_area": 0
+    },
+    "evoker": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              47
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              54
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              8
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              52,
+              58
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "evoker_fangs": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              6
+            ],
+            "projected_area": 0.1093749850988388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              12
+            ],
+            "projected_area": 0.109375,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 2
+      },
+      "faces": 18,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 18,
+      "zero_area": 0
+    },
+    "fox": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              15,
+              29
+            ],
+            "projected_area": 0.031093746423721313,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              31
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "frog": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              27
+            ],
+            "projected_area": 0.02734375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              18,
+              19
+            ],
+            "projected_area": 0.24609375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              66,
+              67
+            ],
+            "projected_area": 0.10937502980232239,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              5,
+              29
+            ],
+            "projected_area": 0.02734375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              24,
+              31
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              37
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              7
+            ],
+            "projected_area": 0.24609375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              12
+            ],
+            "projected_area": 0.0743749737739563,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              25
+            ],
+            "projected_area": 0.24609375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              42
+            ],
+            "projected_area": 0.005859375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              54
+            ],
+            "projected_area": 0.005859375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              72
+            ],
+            "projected_area": 0.01171875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              84
+            ],
+            "projected_area": 0.01171875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              7,
+              12
+            ],
+            "projected_area": 0.07437498867511749,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              25
+            ],
+            "projected_area": 0.24609375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              7,
+              42
+            ],
+            "projected_area": 0.005859375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 24,
+        "same_facing_pairs": 16
+      },
+      "faces": 96,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 8,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 1,
+      "single_sided": 96,
+      "zero_area": 28
+    },
+    "ghast": {
+      "coplanar_positive_area": {
+        "examples": [],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 0
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "giant": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 4.5,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              27,
+              39
+            ],
+            "projected_area": 0.3375002145767212,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 2.250000238418579,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 2.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              36
+            ],
+            "projected_area": 0.11249992251396179,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              41
+            ],
+            "projected_area": 0.3375002145767212,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              25,
+              37
+            ],
+            "projected_area": 0.1124998927116394,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 4
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "glow_squid": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              14,
+              40
+            ],
+            "projected_area": 0.007812492549419403,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              38
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 2
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "goat": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              16,
+              38
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              54
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              66
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              28
+            ],
+            "projected_area": 0.1367187798023224,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              22,
+              40
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 4
+    },
+    "guardian": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              19
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              10
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              16
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              124,
+              130
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 1
+      },
+      "faces": 132,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 132,
+      "zero_area": 0
+    },
+    "hoglin": {
+      "coplanar_positive_area": {
+        "examples": [],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 0
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "horse": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.09472154825925827,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.06765824556350708,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "husk": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              25,
+              37
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              39
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.062499985098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              36
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              41
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 4
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "illusioner": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              47
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              54
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              8
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              52,
+              58
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "iron_golem": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              40
+            ],
+            "projected_area": 0.2812500298023224,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              23
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              26
+            ],
+            "projected_area": 0.28125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.203125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 0
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 48,
+      "zero_area": 0
+    },
+    "llama": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              25
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "magma_cube": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              7,
+              12
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              19,
+              24
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              31,
+              36
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              31,
+              49
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              36,
+              49
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              6
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              25,
+              30
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              37,
+              42
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              13,
+              18
+            ],
+            "projected_area": 0.25,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 7,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "mooshroom": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              14,
+              22
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              26
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              11
+            ],
+            "projected_area": 0.09375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              30
+            ],
+            "projected_area": 0.06249997764825821,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              36
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              42
+            ],
+            "projected_area": 0.06249997764825821,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              52
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              17
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              38
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 10,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "mule": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.06765824556350708,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.09472154825925827,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "ocelot": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              25
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              11
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "panda": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              7
+            ],
+            "projected_area": 0.050781212747097015,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              11,
+              33
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              45
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.13671875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 1
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "parrot": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              50
+            ],
+            "projected_area": 9.765848517417908e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              44
+            ],
+            "projected_area": 0.0019531026482582092,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              31
+            ],
+            "projected_area": 0.015624992549419403,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              31
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              20
+            ],
+            "projected_area": 0.00034181028604507446,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              40
+            ],
+            "projected_area": 9.765848517417908e-05,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              8,
+              58
+            ],
+            "projected_area": 0.0019531026482582092,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.00034181028604507446,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              28
+            ],
+            "projected_area": 0.07812502235174179,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 4
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 4
+    },
+    "phantom": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              15
+            ],
+            "projected_area": 0.000779956579208374,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              3,
+              27
+            ],
+            "projected_area": 0.0007799863815307617,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              15,
+              21
+            ],
+            "projected_area": 0.00019498774781823158,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              33
+            ],
+            "projected_area": 0.00019502639770507812,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              17
+            ],
+            "projected_area": 0.000779956579208374,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              29
+            ],
+            "projected_area": 0.0007799863815307617,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              39
+            ],
+            "projected_area": 0.023320436477661133,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              17,
+              23
+            ],
+            "projected_area": 0.00019498774781823158,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              35
+            ],
+            "projected_area": 0.00019496679306030273,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              41,
+              45
+            ],
+            "projected_area": 0.0038867592811584473,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 8
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 48,
+      "zero_area": 0
+    },
+    "pig": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              18
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              24
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              30
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              36
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.046874985098838806,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "piglin": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              57,
+              75
+            ],
+            "projected_area": 0.008789077401161194,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              81
+            ],
+            "projected_area": 0.02441404014825821,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              99
+            ],
+            "projected_area": 0.008789047598838806,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              105
+            ],
+            "projected_area": 0.024414002895355225,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              81
+            ],
+            "projected_area": 0.0007812529802322388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              99
+            ],
+            "projected_area": 0.03417971730232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              99,
+              105
+            ],
+            "projected_area": 0.0007812380790710449,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              2,
+              88
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              73,
+              97
+            ],
+            "projected_area": 0.012304693460464478,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              71,
+              95
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              28,
+              32
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              54,
+              78
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              54,
+              102
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              62
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              6
+            ],
+            "projected_area": 0.03125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 15,
+        "same_facing_pairs": 28
+      },
+      "faces": 108,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 108,
+      "zero_area": 0
+    },
+    "piglin_brute": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              57,
+              75
+            ],
+            "projected_area": 0.008789077401161194,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              81
+            ],
+            "projected_area": 0.02441404014825821,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              99
+            ],
+            "projected_area": 0.008789047598838806,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              105
+            ],
+            "projected_area": 0.024414002895355225,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              81
+            ],
+            "projected_area": 0.0007812529802322388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              99
+            ],
+            "projected_area": 0.03417971730232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              99,
+              105
+            ],
+            "projected_area": 0.0007812380790710449,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              2,
+              88
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              73,
+              97
+            ],
+            "projected_area": 0.012304693460464478,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              71,
+              95
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              28,
+              32
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              54,
+              78
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              54,
+              102
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              62
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              6
+            ],
+            "projected_area": 0.03125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 15,
+        "same_facing_pairs": 28
+      },
+      "faces": 108,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 108,
+      "zero_area": 0
+    },
+    "pillager": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              47
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              54
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              8
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              52,
+              58
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "player": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              23,
+              41
+            ],
+            "projected_area": 0.008789077401161194,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              23,
+              47
+            ],
+            "projected_area": 0.024414032697677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              23,
+              65
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              23,
+              71
+            ],
+            "projected_area": 0.024414002895355225,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              41,
+              47
+            ],
+            "projected_area": 0.0007812529802322388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              41,
+              65
+            ],
+            "projected_area": 0.03417971730232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              65,
+              71
+            ],
+            "projected_area": 0.0007812380790710449,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              26
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              31,
+              55
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              33,
+              57
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              30
+            ],
+            "projected_area": 0.062499985098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              54
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              30,
+              54
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              37,
+              61
+            ],
+            "projected_area": 0.012304693460464478,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              36,
+              60
+            ],
+            "projected_area": 0.012304693460464478,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 24
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "polar_bear": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              7
+            ],
+            "projected_area": 0.4687499701976776,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              23
+            ],
+            "projected_area": 0.05859377980232239,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "pufferfish": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              13
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              25
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              1
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              30,
+              31
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 36,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 3,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 36,
+      "zero_area": 12
+    },
+    "rabbit": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              6,
+              13
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              43
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "ravager": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              41,
+              51
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              6
+            ],
+            "projected_area": 0.84375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              32,
+              50
+            ],
+            "projected_area": 0.12499997019767761,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              32,
+              58
+            ],
+            "projected_area": 0.10521799325942993,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              34,
+              46
+            ],
+            "projected_area": 0.10521799325942993,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              34,
+              52
+            ],
+            "projected_area": 0.12499997019767761,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 2
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "salmon": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              21,
+              35
+            ],
+            "projected_area": 0.031249985098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              42,
+              43
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              10
+            ],
+            "projected_area": 0.1171875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              16
+            ],
+            "projected_area": 0.03125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              26
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              14,
+              28
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              26
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              28
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              26,
+              28
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              36,
+              37
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              23
+            ],
+            "projected_area": 0.05859375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 6,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 48,
+      "zero_area": 20
+    },
+    "sheep": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              3,
+              12
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              18
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              24
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              30
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "shulker": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              14
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              16
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              3,
+              15
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              17
+            ],
+            "projected_area": 0.25,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 4
+      },
+      "faces": 18,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 18,
+      "zero_area": 0
+    },
+    "silverfish": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              1,
+              31
+            ],
+            "projected_area": 0.0703125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              7,
+              43
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              13,
+              19
+            ],
+            "projected_area": 0.005859375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              13,
+              25
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              23,
+              27
+            ],
+            "projected_area": 0.02343750186264515,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              29
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              33
+            ],
+            "projected_area": 0.09375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              33
+            ],
+            "projected_area": 0.046875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              47
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              11,
+              51
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              47,
+              51
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              41
+            ],
+            "projected_area": 0.03515625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              45
+            ],
+            "projected_area": 0.015625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              41,
+              45
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              5,
+              35
+            ],
+            "projected_area": 0.09375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              39
+            ],
+            "projected_area": 0.0351562537252903,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 10,
+        "same_facing_pairs": 8
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "skeleton": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              34
+            ],
+            "projected_area": 0.09375004470348358,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              22
+            ],
+            "projected_area": 0.09375005960464478,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "skeleton_horse": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.09472154825925827,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.06765824556350708,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "slime": {
+      "coplanar_positive_area": {
+        "examples": [],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 0
+      },
+      "faces": 24,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 24,
+      "zero_area": 0
+    },
+    "sniffer": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              36,
+              43
+            ],
+            "projected_area": 0.45703125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              13
+            ],
+            "projected_area": 3.90625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              25
+            ],
+            "projected_area": 0.55859375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 90,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 3,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 90,
+      "zero_area": 8
+    },
+    "snow_golem": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              25
+            ],
+            "projected_area": 0.31640625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 1,
+        "same_facing_pairs": 0
+      },
+      "faces": 30,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 30,
+      "zero_area": 0
+    },
+    "spider": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              27,
+              35
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              51,
+              59
+            ],
+            "projected_area": 0.12499994039535522,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              23,
+              39
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              47,
+              63
+            ],
+            "projected_area": 0.12499994039535522,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              17
+            ],
+            "projected_area": 0.140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              44,
+              56
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              50,
+              62
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              56,
+              62
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              20,
+              32
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              26,
+              38
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              32,
+              38
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              9
+            ],
+            "projected_area": 0.140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              29
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              9,
+              53
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              22
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              28
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 16,
+        "same_facing_pairs": 24
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "squid": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              14,
+              40
+            ],
+            "projected_area": 0.007812492549419403,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              38
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 2
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "stray": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              34
+            ],
+            "projected_area": 0.09375004470348358,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              22
+            ],
+            "projected_area": 0.09375005960464478,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "strider": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              13
+            ],
+            "projected_area": 0.6797308325767517,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              7
+            ],
+            "projected_area": 0.704769492149353,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              30,
+              31
+            ],
+            "projected_area": 0.6797308325767517,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              25
+            ],
+            "projected_area": 0.704769492149353,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              19
+            ],
+            "projected_area": 0.5745334029197693,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              36,
+              37
+            ],
+            "projected_area": 0.5745334029197693,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 6,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 6,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 24
+    },
+    "tadpole": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              8,
+              10
+            ],
+            "projected_area": 0.0546875,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 1,
+        "same_facing_pairs": 0
+      },
+      "faces": 12,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 12,
+      "zero_area": 4
+    },
+    "trader_llama": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              12,
+              25
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "trident": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              7
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              16
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              19
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              28
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 0
+      },
+      "faces": 30,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 30,
+      "zero_area": 0
+    },
+    "tropical_fish": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              9,
+              11
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              20,
+              22
+            ],
+            "projected_area": 0.0703125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              28
+            ],
+            "projected_area": 0.0703125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              17
+            ],
+            "projected_area": 0.011048540472984314,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 4,
+        "same_facing_pairs": 0
+      },
+      "faces": 30,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 30,
+      "zero_area": 16
+    },
+    "turtle": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              9,
+              17
+            ],
+            "projected_area": 0.6328123807907104,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              23
+            ],
+            "projected_area": 0.0703125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              23
+            ],
+            "projected_area": 0.0468750074505806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              33
+            ],
+            "projected_area": 0.015624997206032276,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              45
+            ],
+            "projected_area": 0.015625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              11
+            ],
+            "projected_area": 0.7734373807907104,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              24
+            ],
+            "projected_area": 0.0878906100988388,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              3,
+              36
+            ],
+            "projected_area": 0.0878906100988388,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              24
+            ],
+            "projected_area": 0.009765613824129105,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              11,
+              36
+            ],
+            "projected_area": 0.009765625,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 8,
+        "same_facing_pairs": 2
+      },
+      "faces": 48,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 48,
+      "zero_area": 0
+    },
+    "vex": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              37
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              32,
+              34
+            ],
+            "projected_area": 0.15625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              20,
+              22
+            ],
+            "projected_area": 0.15625,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 8
+    },
+    "villager": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              39,
+              105
+            ],
+            "projected_area": 0.3882829546928406,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              40,
+              106
+            ],
+            "projected_area": 0.3882829248905182,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              38,
+              104
+            ],
+            "projected_area": 0.3882829546928406,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              76
+            ],
+            "projected_area": 0.125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              82
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              88
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              76
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              82
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              88
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              22,
+              76
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              22,
+              82
+            ],
+            "projected_area": 0.017271488904953003,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              22,
+              88
+            ],
+            "projected_area": 0.2812499403953552,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              34,
+              100
+            ],
+            "projected_area": 0.31249988079071045,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 36,
+        "same_facing_pairs": 74
+      },
+      "faces": 132,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 66,
+      "single_sided": 132,
+      "zero_area": 0
+    },
+    "vindicator": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              47
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              48
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              54
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              8
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              8,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              52,
+              58
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 0
+    },
+    "wandering_trader": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              33,
+              53
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              54
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              60
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              14
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              58,
+              64
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 9,
+        "same_facing_pairs": 2
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "warden": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              2,
+              40
+            ],
+            "projected_area": 0.6562498807907104,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              40,
+              56
+            ],
+            "projected_area": 0.1640625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              15,
+              17
+            ],
+            "projected_area": 1,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              23
+            ],
+            "projected_area": 1,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              7
+            ],
+            "projected_area": 0.5625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              26
+            ],
+            "projected_area": 0.65625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              26,
+              52
+            ],
+            "projected_area": 0.1640625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              48
+            ],
+            "projected_area": 0.140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              54
+            ],
+            "projected_area": 0.140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              35
+            ],
+            "projected_area": 0.7382811307907104,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              45,
+              47
+            ],
+            "projected_area": 0.7382810115814209,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 11,
+        "same_facing_pairs": 0
+      },
+      "faces": 60,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 60,
+      "zero_area": 16
+    },
+    "wind_charge": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              7,
+              13
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              12
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 2
+      },
+      "faces": 18,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 18,
+      "zero_area": 0
+    },
+    "witch": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              4,
+              14
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              20
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              14,
+              20
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              16
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              10,
+              22
+            ],
+            "projected_area": 0.0770953893661499,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              16,
+              22
+            ],
+            "projected_area": 0.01727147400379181,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              18,
+              31
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              69,
+              77
+            ],
+            "projected_area": 0.0009765625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              78
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              84
+            ],
+            "projected_area": 0.0625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              82,
+              88
+            ],
+            "projected_area": 0.1874999850988388,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              33,
+              71
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 10,
+        "same_facing_pairs": 2
+      },
+      "faces": 90,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 1,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 90,
+      "zero_area": 0
+    },
+    "wither": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              16,
+              52
+            ],
+            "projected_area": 0.011426299810409546,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              14,
+              50
+            ],
+            "projected_area": 0.011426299810409546,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 2
+      },
+      "faces": 54,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 54,
+      "zero_area": 0
+    },
+    "wither_skeleton": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.18000000715255737,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              4,
+              22
+            ],
+            "projected_area": 0.13500002026557922,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.02250000834465027,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.022499993443489075,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              2,
+              34
+            ],
+            "projected_area": 0.13500000536441803,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 5,
+        "same_facing_pairs": 0
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "wolf": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              17,
+              60
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              23,
+              60
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              61
+            ],
+            "projected_area": 0.140625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              7,
+              25
+            ],
+            "projected_area": 0.01171875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              6,
+              13
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              6,
+              19
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              33
+            ],
+            "projected_area": 0.00390625,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              11,
+              45
+            ],
+            "projected_area": 0.003906235098838806,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 7,
+        "same_facing_pairs": 1
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "zoglin": {
+      "coplanar_positive_area": {
+        "examples": [],
+        "opposite_facing_pairs": 0,
+        "same_facing_pairs": 0
+      },
+      "faces": 66,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 66,
+      "zero_area": 0
+    },
+    "zombie": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              25,
+              37
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              39
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              24
+            ],
+            "projected_area": 0.062499985098838806,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              1,
+              36
+            ],
+            "projected_area": 0.0625000149011612,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              24,
+              36
+            ],
+            "projected_area": 0.0031249970197677612,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              29,
+              41
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 3,
+        "same_facing_pairs": 4
+      },
+      "faces": 42,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 42,
+      "zero_area": 0
+    },
+    "zombie_horse": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              12,
+              19
+            ],
+            "projected_area": 0.09472154825925827,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              21,
+              47
+            ],
+            "projected_area": 0.06765824556350708,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 2,
+        "same_facing_pairs": 0
+      },
+      "faces": 72,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 0,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 72,
+      "zero_area": 0
+    },
+    "zombie_villager": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              38,
+              98
+            ],
+            "projected_area": 0.18563121557235718,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              16,
+              76
+            ],
+            "projected_area": 0.38671863079071045,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              10,
+              70
+            ],
+            "projected_area": 0.478945255279541,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              12,
+              72
+            ],
+            "projected_area": 0.31640625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              5,
+              65
+            ],
+            "projected_area": 0.375,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              64
+            ],
+            "projected_area": 0.2812499403953552,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              28,
+              88
+            ],
+            "projected_area": 0.31249988079071045,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              44,
+              104
+            ],
+            "projected_area": 0.1875,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              35
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              27,
+              87
+            ],
+            "projected_area": 0.31249988079071045,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              27,
+              95
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              35,
+              87
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              35,
+              95
+            ],
+            "projected_area": 0.03125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              87,
+              95
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              19,
+              79
+            ],
+            "projected_area": 0.0625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              23,
+              83
+            ],
+            "projected_area": 1,
+            "same_facing": true
+          }
+        ],
+        "opposite_facing_pairs": 20,
+        "same_facing_pairs": 60
+      },
+      "faces": 120,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 4,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 60,
+      "single_sided": 120,
+      "zero_area": 0
+    },
+    "zombified_piglin": {
+      "coplanar_positive_area": {
+        "examples": [
+          {
+            "faces": [
+              57,
+              75
+            ],
+            "projected_area": 0.008789077401161194,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              81
+            ],
+            "projected_area": 0.02441404014825821,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              99
+            ],
+            "projected_area": 0.008789047598838806,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              57,
+              105
+            ],
+            "projected_area": 0.024414002895355225,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              81
+            ],
+            "projected_area": 0.0007812529802322388,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              75,
+              99
+            ],
+            "projected_area": 0.03417971730232239,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              99,
+              105
+            ],
+            "projected_area": 0.0007812380790710449,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              2,
+              88
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              73,
+              97
+            ],
+            "projected_area": 0.012304693460464478,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              71,
+              95
+            ],
+            "projected_area": 0.009375035762786865,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              28,
+              32
+            ],
+            "projected_area": 0.0078125,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              54,
+              78
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              54,
+              102
+            ],
+            "projected_area": 0.0087890625,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              4,
+              62
+            ],
+            "projected_area": 0.1875,
+            "same_facing": false
+          },
+          {
+            "faces": [
+              0,
+              6
+            ],
+            "projected_area": 0.03125,
+            "same_facing": true
+          },
+          {
+            "faces": [
+              0,
+              13
+            ],
+            "projected_area": 0.0234375,
+            "same_facing": false
+          }
+        ],
+        "opposite_facing_pairs": 15,
+        "same_facing_pairs": 28
+      },
+      "faces": 108,
+      "limitations": [],
+      "opposite_facing_exact_pairs": 2,
+      "opposite_pairs_with_two_sided_face": 0,
+      "same_facing_exact_pairs": 0,
+      "single_sided": 108,
+      "zero_area": 0
+    }
+  },
+  "model_order_max_strong_pixels": {
+    "end_crystal": 791,
+    "breeze": 0,
+    "chicken": 0,
+    "frog": 0,
+    "sheep": 0,
+    "slime": 0,
+    "pig": 0,
+    "bat": 0,
+    "villager": 777,
+    "leaf-single": 0,
+    "leaf-pair": 0,
+    "mixed-leaves": 0,
+    "leaf-snow-one": 0,
+    "leaf-snow-eight": 0,
+    "leaf-slab": 0,
+    "leaf-glass": 293,
+    "leaf-stained-glass": 0,
+    "slime-pair": 0,
+    "honey-pair": 0,
+    "frosted-ice-pair": 0,
+    "glass-colors": 0,
+    "hanging-sign": 0,
+    "wall-hanging-sign": 0,
+    "decorated-pot": 1638,
+    "enchanting-table": 0,
+    "azalea-stone": 0,
+    "roots-pair": 0
+  },
+  "world_order_max_strong_pixels": [
+    {
+      "sample": "leaf-pair",
+      "crosses_chunk": false,
+      "opaque_quads": 22,
+      "translucent_quads": 0,
+      "max_strong_pixels": 0
+    },
+    {
+      "sample": "leaf-pair",
+      "crosses_chunk": true,
+      "opaque_quads": 22,
+      "translucent_quads": 0,
+      "max_strong_pixels": 0
+    },
+    {
+      "sample": "mixed-leaves",
+      "crosses_chunk": false,
+      "opaque_quads": 22,
+      "translucent_quads": 0,
+      "max_strong_pixels": 0
+    },
+    {
+      "sample": "mixed-leaves",
+      "crosses_chunk": true,
+      "opaque_quads": 22,
+      "translucent_quads": 0,
+      "max_strong_pixels": 0
+    },
+    {
+      "sample": "leaf-glass",
+      "crosses_chunk": false,
+      "opaque_quads": 11,
+      "translucent_quads": 6,
+      "max_strong_pixels": 188
+    },
+    {
+      "sample": "leaf-glass",
+      "crosses_chunk": true,
+      "opaque_quads": 11,
+      "translucent_quads": 6,
+      "max_strong_pixels": 188
+    },
+    {
+      "sample": "leaf-stained-glass",
+      "crosses_chunk": false,
+      "opaque_quads": 11,
+      "translucent_quads": 6,
+      "max_strong_pixels": 143
+    },
+    {
+      "sample": "leaf-stained-glass",
+      "crosses_chunk": true,
+      "opaque_quads": 11,
+      "translucent_quads": 6,
+      "max_strong_pixels": 143
+    },
+    {
+      "sample": "slime-pair",
+      "crosses_chunk": false,
+      "opaque_quads": 0,
+      "translucent_quads": 24,
+      "max_strong_pixels": 2415
+    },
+    {
+      "sample": "slime-pair",
+      "crosses_chunk": true,
+      "opaque_quads": 0,
+      "translucent_quads": 24,
+      "max_strong_pixels": 2384
+    },
+    {
+      "sample": "honey-pair",
+      "crosses_chunk": false,
+      "opaque_quads": 0,
+      "translucent_quads": 24,
+      "max_strong_pixels": 2858
+    },
+    {
+      "sample": "honey-pair",
+      "crosses_chunk": true,
+      "opaque_quads": 0,
+      "translucent_quads": 24,
+      "max_strong_pixels": 2825
+    },
+    {
+      "sample": "glass-colors",
+      "crosses_chunk": false,
+      "opaque_quads": 0,
+      "translucent_quads": 12,
+      "max_strong_pixels": 1153
+    },
+    {
+      "sample": "glass-colors",
+      "crosses_chunk": true,
+      "opaque_quads": 0,
+      "translucent_quads": 12,
+      "max_strong_pixels": 324
+    },
+    {
+      "sample": "frosted-ice-pair",
+      "crosses_chunk": false,
+      "opaque_quads": 0,
+      "translucent_quads": 12,
+      "max_strong_pixels": 2998
+    },
+    {
+      "sample": "frosted-ice-pair",
+      "crosses_chunk": true,
+      "opaque_quads": 0,
+      "translucent_quads": 12,
+      "max_strong_pixels": 2977
+    }
+  ],
+  "limitations": [
+    "The block-state suite checks known geometry, textures, empty states and piston variants; it does not prove all state pairs render correctly.",
+    "A passing capture harness means the measurements completed, not that its images are correct.",
+    "Global face reversal is a valid sensitivity probe, but intentionally layered clothing must preserve its semantic layer order.",
+    "Only five static views and the vanilla resource set are covered by these pixel captures.",
+    "This research does not implement renderer fixes or certify current production sources modified by other chats."
+  ]
+}

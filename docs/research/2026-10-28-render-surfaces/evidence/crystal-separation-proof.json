@@ -1,0 +1,40 @@
+{
+  "scope": "Native 1.21.1 crystal body transforms for every animation phase; excludes raster edge ties, arbitrary replacement geometry and depth precision outside the supported view range",
+  "assumptions": [
+    "All three cubes have a common center",
+    "Rotations preserve cube center and edge length",
+    "Three body edge lengths are 1,.875,.765625",
+    "Native bob f = (u*u+u)*.4-1.4 with u=sin(age*.2)/2+.5; center_y=2+f",
+    "Base spans y=-1..-.5"
+  ],
+  "edge_lengths": [
+    1.0,
+    0.875,
+    0.765625
+  ],
+  "parallel_face_signed_offsets_from_center": [
+    [
+      0.5,
+      -0.5
+    ],
+    [
+      0.4375,
+      -0.4375
+    ],
+    [
+      0.3828125,
+      -0.3828125
+    ]
+  ],
+  "minimum_gap_between_parallel_faces_of_different_body_cubes": 0.0546875,
+  "center_y_range": [
+    0.6,
+    1.4
+  ],
+  "outer_circumsphere_radius": 0.8660254037844386,
+  "minimum_body_vertex_y_bound": -0.2660254037844386,
+  "minimum_base_to_body_clearance_bound": 0.23397459621556138,
+  "conclusion": "Different cube face planes cannot coincide: for parallel normals their signed distance from the same center differs. Base and body do not meet even under the circumsphere bound. This is geometry reasoning, not a GPU frame result.",
+  "renderer_evidence_sha256": "1fb0cd86a27c73f8c61f1cf0f119f4ec1e52223ec3abeac0673ce1d1da876b4e",
+  "native_captures_sha256": "e87cc312184ac613711330d27d09b6221a0050d87d1cbefa08ab0283bd0659d9"
+}

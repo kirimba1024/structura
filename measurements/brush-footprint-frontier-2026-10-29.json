@@ -1,0 +1,529 @@
+{
+  "purpose": "R1/M3 large-brush exact mask preparation and atomic refusal on the existing interactive preview worker",
+  "comparison": {
+    "collection": "<PROJECT>/build/dev/reviews/brush-r1-20261029/paired-5e8aa9c5",
+    "status": "passed",
+    "independent_processes": 40,
+    "cases": {
+      "brush-large-r1-straight-256": {
+        "status": "passed",
+        "before_ms": 0.5149166681803763,
+        "after_ms": 0.3703541660797782,
+        "saved_ms": 0.14456250210059807,
+        "ratio": 0.7192506845593944,
+        "checks": {
+          "latency": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.5149166681803763,
+            "after_median": 0.3703541660797782,
+            "change_interval_95": [
+              -0.29657358513536136,
+              -0.2638236089872362
+            ],
+            "allowed_change": 0.388412363318446
+          },
+          "cpu": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.5409999999999968,
+            "after_median": 0.3985000000000056,
+            "change_interval_95": [
+              -0.28942486085344243,
+              -0.23579545454546091
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "rss": {
+            "status": "passed",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 35684352.0,
+            "after_median": 35831808.0,
+            "change_interval_95": [
+              0.003211745813259892,
+              0.005055147058823595
+            ],
+            "allowed_change": 0.11753902662993572,
+            "absolute_allowance": 4194304
+          },
+          "footprint": {
+            "status": "passed",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 9380536.0,
+            "after_median": 9405112.0,
+            "change_interval_95": [
+              -0.0034780039178491373,
+              0.008771276126453786
+            ],
+            "allowed_change": 0.44712839436893587,
+            "absolute_allowance": 4194304
+          }
+        }
+      },
+      "brush-large-r16-diagonal-512": {
+        "status": "passed",
+        "before_ms": 695.9649791679112,
+        "after_ms": 91.26514583476819,
+        "saved_ms": 604.699833333143,
+        "ratio": 0.1311346814373963,
+        "checks": {
+          "latency": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 695.9649791679112,
+            "after_median": 91.26514583476819,
+            "change_interval_95": [
+              -0.8700546944500734,
+              -0.8681359770328483
+            ],
+            "allowed_change": 0.0
+          },
+          "cpu": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 696.223,
+            "after_median": 91.27499999999998,
+            "change_interval_95": [
+              -0.8700624282032638,
+              -0.8681423200171519
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "rss": {
+            "status": "passed",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 179257344.0,
+            "after_median": 179388416.0,
+            "change_interval_95": [
+              -0.012004693564401148,
+              0.0009142439202778352
+            ],
+            "allowed_change": 0.023398226853121287,
+            "absolute_allowance": 4194304
+          },
+          "footprint": {
+            "status": "passed",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 151339836.0,
+            "after_median": 151331632.0,
+            "change_interval_95": [
+              -0.014885632146867334,
+              0.00043322629950171
+            ],
+            "allowed_change": 0.02771447433047304,
+            "absolute_allowance": 4194304
+          }
+        },
+        "minimum_benefit_50_ms": true
+      },
+      "brush-large-r16-straight-256": {
+        "status": "passed",
+        "before_ms": 335.72495833504945,
+        "after_ms": 46.909666671126615,
+        "saved_ms": 288.81529166392284,
+        "ratio": 0.13972647998458113,
+        "checks": {
+          "latency": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 335.72495833504945,
+            "after_median": 46.909666671126615,
+            "change_interval_95": [
+              -0.8619789013334624,
+              -0.8588019271915265
+            ],
+            "allowed_change": 0.0
+          },
+          "cpu": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 335.7305,
+            "after_median": 46.930499999999995,
+            "change_interval_95": [
+              -0.8619008911636936,
+              -0.8587008474041298
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "rss": {
+            "status": "passed",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 103104512.0,
+            "after_median": 103276544.0,
+            "change_interval_95": [
+              0.0009527590313616052,
+              0.0019071837253654689
+            ],
+            "allowed_change": 0.040680120769108534,
+            "absolute_allowance": 4194304
+          },
+          "footprint": {
+            "status": "passed",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 75252480.0,
+            "after_median": 75277056.0,
+            "change_interval_95": [
+              -0.0009793141529113036,
+              0.001307461040044311
+            ],
+            "allowed_change": 0.05573642224149955,
+            "absolute_allowance": 4194304
+          }
+        },
+        "minimum_benefit_50_ms": true
+      },
+      "brush-large-r8-straight-256": {
+        "status": "passed",
+        "before_ms": 46.18495833710767,
+        "after_ms": 10.920083332166541,
+        "saved_ms": 35.26487500494113,
+        "ratio": 0.236442420332178,
+        "checks": {
+          "latency": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 46.18495833710767,
+            "after_median": 10.920083332166541,
+            "change_interval_95": [
+              -0.770509332273457,
+              -0.7601625849729163
+            ],
+            "allowed_change": 0.0
+          },
+          "cpu": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 46.1615,
+            "after_median": 10.957,
+            "change_interval_95": [
+              -0.7698833737838012,
+              -0.7595780242679457
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "rss": {
+            "status": "passed",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 52838400.0,
+            "after_median": 53264384.0,
+            "change_interval_95": [
+              0.0071317829457364645,
+              0.008682170542635648
+            ],
+            "allowed_change": 0.07937984496124031,
+            "absolute_allowance": 4194304
+          },
+          "footprint": {
+            "status": "passed",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 24945360.0,
+            "after_median": 25240272.0,
+            "change_interval_95": [
+              0.009192118220283874,
+              0.013819935951691953
+            ],
+            "allowed_change": 0.16813964601032017,
+            "absolute_allowance": 4194304
+          }
+        }
+      }
+    }
+  },
+  "variants": {
+    "baseline": {
+      "variant": "baseline",
+      "source_root": "<PROJECT>/build/dev/reviews/brush-r1-20261029/baseline/source",
+      "source_sha256": "21d9740a63d40377a6e7a097c40d7d60f8ea4ccff0852c56fbb870fee0dccffa",
+      "build_report": "<PROJECT>/build/dev/runs/20261029T084242.949517Z-bdf9c2/run.json",
+      "products": "<PROJECT>/build/dev/reviews/brush-r1-20261029/baseline/products",
+      "xctestrun": "<PROJECT>/build/dev/reviews/brush-r1-20261029/baseline/products/StructuraPerformance_macosx27.0-arm64.xctestrun",
+      "binary_sha256": "10d37092fdf679a083924f17e324f778a50976afca40a8d3d2f2ea1d8d1a0e8b",
+      "binary_uuid": "UUID: local-id-f14546a236b9 (arm64) <PROJECT>/build/dev/reviews/brush-r1-20261029/baseline/products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "scheme": "StructuraPerformance",
+      "debugger": false,
+      "sanitizers": false,
+      "coverage": false,
+      "main_thread_checker_injection": false,
+      "branch_unchanged": true
+    },
+    "candidate": {
+      "variant": "candidate",
+      "source_root": "<PROJECT>/build/dev/reviews/brush-r1-20261029/candidate/source",
+      "source_sha256": "2988e8e51d2f905e46cdf823e6a3d1be8d2243f2eb4b9e61242f1a6ad5aaa610",
+      "build_report": "<PROJECT>/build/dev/runs/20261029T085122.840450Z-962500/run.json",
+      "products": "<PROJECT>/build/dev/reviews/brush-r1-20261029/candidate/products",
+      "xctestrun": "<PROJECT>/build/dev/reviews/brush-r1-20261029/candidate/products/StructuraPerformance_macosx27.0-arm64.xctestrun",
+      "binary_sha256": "bfbfc433ff9172571e00f852f0bbb0f9b9452c6b78b6fd64e4abbfc9b759977a",
+      "binary_uuid": "UUID: local-id-3e54ac69a4a7 (arm64) <PROJECT>/build/dev/reviews/brush-r1-20261029/candidate/products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "scheme": "StructuraPerformance",
+      "debugger": false,
+      "sanitizers": false,
+      "coverage": false,
+      "main_thread_checker_injection": false,
+      "branch_unchanged": true
+    }
+  },
+  "acceptance": {
+    "scenario": "Existing interactive preview worker: exact large brush stamp interpolation and atomic refusal",
+    "sizes": [
+      "box r1 straight 256",
+      "box r8 straight 256",
+      "box r16 straight 256",
+      "box r16 diagonal 512 rejected"
+    ],
+    "implementation_candidate": "Reuse the exact footprint frontier for repeated interpolation deltas within one append; retain full first stamp, height/selection clipping, final validation and atomic publication",
+    "required_benefit_ms": 50,
+    "required_benefit_scope": "Both large r16 actions, assessed after an initial baseline and before changing production code",
+    "small_r1_allowed_extra_ms": 0.2,
+    "cpu_allowed_extra_ms": 0.2,
+    "retained_rss_allowance_bytes": 4194304,
+    "retained_footprint_allowance_bytes": 4194304,
+    "preserved": [
+      "exact footprint including changed limits",
+      "final point",
+      "negative coordinates",
+      "atomic Cancel/refusal",
+      "one accepted stroke remains one Undo",
+      "existing preview worker and latest-only cancellation"
+    ],
+    "comparison": "20 matched independent XCTest processes per variant, alternating baseline/candidate; existing tools/performance.py assessments",
+    "scope_limit": "This CPU action does not establish a whole R512 presentation-latency verdict",
+    "fixture_correction": {
+      "run": "build/dev/runs/20261029T082853.933218Z-782175/run.json",
+      "reason": "r16/448 has 93 chunk columns and must be rejected by the existing 64-column edit limit; r16/256 has 57 columns and is the valid large mask. No production code or limit changed."
+    }
+  },
+  "validation": {
+    "report": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/run.json",
+    "source_sha256": "2988e8e51d2f905e46cdf823e6a3d1be8d2243f2eb4b9e61242f1a6ad5aaa610",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "status": "passed",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "VoxelTests"
+        ],
+        "pid": 65760,
+        "seconds": 9.926,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 106,
+          "passedTests": 106,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/debug-package-tests.log"
+      },
+      {
+        "name": "debug-tests",
+        "status": "passed",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/debug/debug.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/InteractionWorkflowTests",
+          "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+          "test"
+        ],
+        "pid": 65884,
+        "seconds": 17.418,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 21,
+          "passedTests": 21,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/debug-tests.log"
+      },
+      {
+        "name": "release-package-tests",
+        "status": "passed",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "VoxelTests"
+        ],
+        "pid": 65976,
+        "seconds": 27.674,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 106,
+          "passedTests": 106,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/release-package-tests.log"
+      },
+      {
+        "name": "release-tests",
+        "status": "passed",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/release/release.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/InteractionWorkflowTests",
+          "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+          "test"
+        ],
+        "pid": 66424,
+        "seconds": 5.283,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 21,
+          "passedTests": 21,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/release-tests.log"
+      },
+      {
+        "name": "asan-package-tests",
+        "status": "passed",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "VoxelTests",
+          "--sanitize",
+          "address"
+        ],
+        "pid": 66460,
+        "seconds": 51.256,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 106,
+          "passedTests": 106,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/asan-package-tests.log"
+      },
+      {
+        "name": "asan-tests",
+        "status": "passed",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/asan/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/InteractionWorkflowTests",
+          "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+          "test"
+        ],
+        "pid": 67363,
+        "seconds": 37.94,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 21,
+          "passedTests": 21,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261029T090130.965698Z-115d9a/asan-tests.log"
+      }
+    ]
+  },
+  "limits": [
+    "CPU worker action including first stamp; no native window, GPU presentation, Save or whole R512 route measured",
+    "RSS/footprint are snapshots around the ready CPU result, not exact allocation peaks",
+    "Original edit volume/64-column and stroke-cell limits are preserved"
+  ],
+  "excluded_attempts": {
+    "20261029T082853.933218Z-782175": "New fixture wrongly expected r16/448 across 93 columns to be accepted; corrected to r16/256 across 57 columns before production changed"
+  },
+  "raw_archive": "brush-footprint-frontier-2026-10-29-raw.zip"
+}

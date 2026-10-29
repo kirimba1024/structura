@@ -218,10 +218,10 @@
 | 0209 | [Общие неизменяемые GPU-материалы](0209-shared-gpu-materials.md) | — |
 | 0210 | [Reject проверяет исходный ввод и экран](0210-safe-data-rejection.md) | — |
 | 0211 | [Сквозная привязка паузы к кадру](0211-exact-frame-timeline.md) | — |
-| 0212 | [No-draft как принятый продуктовый канон](0212-no-draft-product-contract.md) | — |
+| 0212 | [No-draft как принятый продуктовый канон](0212-no-draft-product-contract.md) | запрет каталога черновиков действует; правило Isolate заменено \[0259\](0259-independent-isolated-structure.md) от 28.10.2026. |
 | 0213 | [Карта и подсказка показывают текущий источник](0213-map-and-hint-presentation.md) | — |
 | 0214 | [контекст правки и владельцы показа](0214-editing-context-and-presentation-ownership.md) | — |
-| 0215 | [Isolate сохраняет источник, историю и Save](0215-isolation-keeps-its-source.md) | — |
+| 0215 | [Isolate сохраняет источник, историю и Save](0215-isolation-keeps-its-source.md) | заменено \[0259\](0259-independent-isolated-structure.md) от 28.10.2026. |
 | 0216 | [читаемый частичный Save и принадлежность NBT](0216-lossless-save-and-inventory-owners.md) | — |
 | 0217 | [видимый NBT-редактор хранит свой адрес](0217-nbt-field-input-identity.md) | — |
 | 0218 | [значение меню и источник инвентаря](0218-menu-values-and-inventory-sources.md) | — |
@@ -263,7 +263,7 @@
 | 0256 | [Общая ориентация и признаки палитры](0256-shared-block-orientation.md) | — |
 | 0257 | [режимы, границы и действия мастерской](0257-workspace-mode-hierarchy.md) | — |
 | 0258 | [Порталы и источники их текстур](0258-portal-models-and-texture-sources.md) | — |
-| 0259 | [Isolate — самостоятельная структура](0259-independent-isolated-structure.md) | — |
+| 0259 | [Isolate — самостоятельная структура](0259-independent-isolated-structure.md) | реализовано; автоматические проверки UI28-13 приняты 29.10.2026. |
 | 0260 | [Сборка дракона и цель перед неизвестным чанком](0260-dragon-assembly-and-known-ray-target.md) | — |
 | 0261 | [Панели выделения следуют задаче](0261-selection-pages-follow-the-task.md) | — |
 | 0262 | [Числовой перенос выбора одной клетки](0262-single-block-coordinate-selection.md) | — |
@@ -283,6 +283,10 @@
 | 0276 | [Исходные текстуры из справочника](0276-reference-original-textures.md) | — |
 | 0277 | [Каталог личной коллекции структур](0277-structure-collection.md) | — |
 | 0278 | [Сохранённая поза волка из Minecraft 1.21.1](0278-native-saved-wolf-pose.md) | — |
+| 0279 | [отдельная Jigsaw-комната и граф связей](0279-jigsaw-room-and-connection-graph.md) | — |
 | 0280 | [Коллекция → часть Jigsaw без потери native-полей](0280-collection-jigsaw-native-fields.md) | — |
+| 0281 | [Соединения стеклянных панелей и железных решёток](0281-painted-pane-connections.md) | — |
 | 0282 | [Сохранённые позы кошки, попугая и лисы](0282-native-saved-animal-poses.md) | — |
 | 0283 | [Сохранённая поза отдыха летучей мыши](0283-native-saved-bat-rest.md) | — |
+| 0284 | [Большой мазок без повторного штампования перекрытий](0284-brush-stroke-footprint-frontier.md) | принято по измеренному сценарию 29.10.2026. |
+| 0287 | [Цветные ручки повторения паттерна](0287-axis-pattern-expansion.md) | — |

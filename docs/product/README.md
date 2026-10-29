@@ -3,10 +3,16 @@
 Structura редактирует мир Minecraft и самостоятельные структуры. Выбор, отмена,
 история, запись и неизвестные данные проверяются по сценарию, а не по числу тестов.
 
+[Исходный замысел мастерской структур](structure-workshop-vision.md): личная большая
+коллекция schematic → качественный Jigsaw-пак; отдельная 3D-мастерская, Envelope,
+Cavern и основание для естественной посадки в мир. Это один из ключевых сценариев продукта.
+
 Принято 25.10: [no-draft](../decisions/0212-no-draft-product-contract.md) — без
-каталога черновиков и накопления скрытых копий. Реализация —
-[один источник Isolate](../decisions/0215-isolation-keeps-its-source.md);
-Save/Undo текущей работы сохраняются. Живая приёмка остаётся открытой.
+каталога черновиков и накопления скрытых копий. Уточнение 28.10 —
+[самостоятельная структура Isolate](../decisions/0259-independent-isolated-structure.md)
+со своими Save/Undo и локальным началом; прежний same-document контракт 0215 заменён.
+Реализация и автоматические проверки UI28-13 описаны в решении 0259;
+оно содержит снимки прогонов и замеры самостоятельного документа.
 
 | Задача | Контракт | Статус / владелец |
 |---|---|---|
@@ -14,7 +20,7 @@ Save/Undo текущей работы сохраняются. Живая при�
 | Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; ручная проверка / Maps |
 | Обзор всего сохранённого мира | [Headless-прототип](../research/2026-10-27-world-atlas/prototype.md) | измерен на A; UI ещё нет / AtlasCore, AtlasPrototype |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
-| Move, Rotate, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; ручная приёмка / Editing, Document |
+| Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
 | Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
 | Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | редактор и экспорт 1.21.1 есть; игровая приёмка JIG27 открыта |

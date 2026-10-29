@@ -1,0 +1,419 @@
+Compiled from "SourceFile"
+public class gkd extends gki<chz> {
+  private static final akr a;
+
+  private static final gfh g;
+
+  private static final float h;
+
+  private static final java.lang.String i;
+
+  private static final java.lang.String j;
+
+  private final fyk k;
+
+  private final fyk l;
+
+  private final fyk m;
+
+  public gkd(gkj$a);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #31                 // Method gki."<init>":(Lgkj$a;)V
+       5: aload_0
+       6: ldc           #32                 // float 0.5f
+       8: putfield      #35                 // Field e:F
+      11: aload_1
+      12: getstatic     #41                 // Field fyj.ab:Lfyi;
+      15: invokevirtual #44                 // Method gkj$a.a:(Lfyi;)Lfyk;
+      18: astore_2
+      19: aload_0
+      20: aload_2
+      21: ldc           #20                 // String glass
+      23: invokevirtual #50                 // Method fyk.b:(Ljava/lang/String;)Lfyk;
+      26: putfield      #52                 // Field l:Lfyk;
+      29: aload_0
+      30: aload_2
+      31: ldc           #54                 // String cube
+      33: invokevirtual #50                 // Method fyk.b:(Ljava/lang/String;)Lfyk;
+      36: putfield      #56                 // Field k:Lfyk;
+      39: aload_0
+      40: aload_2
+      41: ldc           #23                 // String base
+      43: invokevirtual #50                 // Method fyk.b:(Ljava/lang/String;)Lfyk;
+      46: putfield      #58                 // Field m:Lfyk;
+      49: return
+
+  public static fyq a();
+    Code:
+       0: new           #66                 // class fys
+       3: dup
+       4: invokespecial #69                 // Method fys."<init>":()V
+       7: astore_0
+       8: aload_0
+       9: invokevirtual #72                 // Method fys.a:()Lfyt;
+      12: astore_1
+      13: aload_1
+      14: ldc           #20                 // String glass
+      16: invokestatic  #78                 // Method fyp.c:()Lfyp;
+      19: iconst_0
+      20: iconst_0
+      21: invokevirtual #81                 // Method fyp.a:(II)Lfyp;
+      24: ldc           #82                 // float -4.0f
+      26: ldc           #82                 // float -4.0f
+      28: ldc           #82                 // float -4.0f
+      30: ldc           #83                 // float 8.0f
+      32: ldc           #83                 // float 8.0f
+      34: ldc           #83                 // float 8.0f
+      36: invokevirtual #86                 // Method fyp.a:(FFFFFF)Lfyp;
+      39: getstatic     #91                 // Field fym.a:Lfym;
+      42: invokevirtual #96                 // Method fyt.a:(Ljava/lang/String;Lfyp;Lfym;)Lfyt;
+      45: pop
+      46: aload_1
+      47: ldc           #54                 // String cube
+      49: invokestatic  #78                 // Method fyp.c:()Lfyp;
+      52: bipush        32
+      54: iconst_0
+      55: invokevirtual #81                 // Method fyp.a:(II)Lfyp;
+      58: ldc           #82                 // float -4.0f
+      60: ldc           #82                 // float -4.0f
+      62: ldc           #82                 // float -4.0f
+      64: ldc           #83                 // float 8.0f
+      66: ldc           #83                 // float 8.0f
+      68: ldc           #83                 // float 8.0f
+      70: invokevirtual #86                 // Method fyp.a:(FFFFFF)Lfyp;
+      73: getstatic     #91                 // Field fym.a:Lfym;
+      76: invokevirtual #96                 // Method fyt.a:(Ljava/lang/String;Lfyp;Lfym;)Lfyt;
+      79: pop
+      80: aload_1
+      81: ldc           #23                 // String base
+      83: invokestatic  #78                 // Method fyp.c:()Lfyp;
+      86: iconst_0
+      87: bipush        16
+      89: invokevirtual #81                 // Method fyp.a:(II)Lfyp;
+      92: ldc           #97                 // float -6.0f
+      94: fconst_0
+      95: ldc           #97                 // float -6.0f
+      97: ldc           #98                 // float 12.0f
+      99: ldc           #99                 // float 4.0f
+     101: ldc           #98                 // float 12.0f
+     103: invokevirtual #86                 // Method fyp.a:(FFFFFF)Lfyp;
+     106: getstatic     #91                 // Field fym.a:Lfym;
+     109: invokevirtual #96                 // Method fyt.a:(Ljava/lang/String;Lfyp;Lfym;)Lfyt;
+     112: pop
+     113: aload_0
+     114: bipush        64
+     116: bipush        32
+     118: invokestatic  #104                // Method fyq.a:(Lfys;II)Lfyq;
+     121: areturn
+
+  public void a(chz, float, float, fbi, gez, int);
+    Code:
+       0: aload         4
+       2: invokevirtual #111                // Method fbi.a:()V
+       5: aload_1
+       6: fload_3
+       7: invokestatic  #114                // Method a:(Lchz;F)F
+      10: fstore        7
+      12: aload_1
+      13: getfield      #119                // Field chz.b:I
+      16: i2f
+      17: fload_3
+      18: fadd
+      19: ldc           #120                // float 3.0f
+      21: fmul
+      22: fstore        8
+      24: aload         5
+      26: getstatic     #122                // Field g:Lgfh;
+      29: invokeinterface #128,  2          // InterfaceMethod gez.getBuffer:(Lgfh;)Lfbm;
+      34: astore        9
+      36: aload         4
+      38: invokevirtual #111                // Method fbi.a:()V
+      41: aload         4
+      43: fconst_2
+      44: fconst_2
+      45: fconst_2
+      46: invokevirtual #131                // Method fbi.b:(FFF)V
+      49: aload         4
+      51: fconst_0
+      52: ldc           #132                // float -0.5f
+      54: fconst_0
+      55: invokevirtual #134                // Method fbi.a:(FFF)V
+      58: getstatic     #139                // Field gqc.d:I
+      61: istore        10
+      63: aload_1
+      64: invokevirtual #143                // Method chz.s:()Z
+      67: ifeq          85
+      70: aload_0
+      71: getfield      #58                 // Field m:Lfyk;
+      74: aload         4
+      76: aload         9
+      78: iload         6
+      80: iload         10
+      82: invokevirtual #146                // Method fyk.a:(Lfbi;Lfbm;II)V
+      85: aload         4
+      87: getstatic     #152                // Field a.d:La;
+      90: fload         8
+      92: invokeinterface #156,  2          // InterfaceMethod a.rotationDegrees:(F)Lorg/joml/Quaternionf;
+      97: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     100: aload         4
+     102: fconst_0
+     103: ldc           #160                // float 1.5f
+     105: fload         7
+     107: fconst_2
+     108: fdiv
+     109: fadd
+     110: fconst_0
+     111: invokevirtual #134                // Method fbi.a:(FFF)V
+     114: aload         4
+     116: new           #162                // class org/joml/Quaternionf
+     119: dup
+     120: invokespecial #163                // Method org/joml/Quaternionf."<init>":()V
+     123: ldc           #164                // float 1.0471976f
+     125: getstatic     #166                // Field h:F
+     128: fconst_0
+     129: getstatic     #166                // Field h:F
+     132: invokevirtual #170                // Method org/joml/Quaternionf.setAngleAxis:(FFFF)Lorg/joml/Quaternionf;
+     135: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     138: aload_0
+     139: getfield      #52                 // Field l:Lfyk;
+     142: aload         4
+     144: aload         9
+     146: iload         6
+     148: iload         10
+     150: invokevirtual #146                // Method fyk.a:(Lfbi;Lfbm;II)V
+     153: ldc           #171                // float 0.875f
+     155: fstore        11
+     157: aload         4
+     159: ldc           #171                // float 0.875f
+     161: ldc           #171                // float 0.875f
+     163: ldc           #171                // float 0.875f
+     165: invokevirtual #131                // Method fbi.b:(FFF)V
+     168: aload         4
+     170: new           #162                // class org/joml/Quaternionf
+     173: dup
+     174: invokespecial #163                // Method org/joml/Quaternionf."<init>":()V
+     177: ldc           #164                // float 1.0471976f
+     179: getstatic     #166                // Field h:F
+     182: fconst_0
+     183: getstatic     #166                // Field h:F
+     186: invokevirtual #170                // Method org/joml/Quaternionf.setAngleAxis:(FFFF)Lorg/joml/Quaternionf;
+     189: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     192: aload         4
+     194: getstatic     #152                // Field a.d:La;
+     197: fload         8
+     199: invokeinterface #156,  2          // InterfaceMethod a.rotationDegrees:(F)Lorg/joml/Quaternionf;
+     204: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     207: aload_0
+     208: getfield      #52                 // Field l:Lfyk;
+     211: aload         4
+     213: aload         9
+     215: iload         6
+     217: iload         10
+     219: invokevirtual #146                // Method fyk.a:(Lfbi;Lfbm;II)V
+     222: aload         4
+     224: ldc           #171                // float 0.875f
+     226: ldc           #171                // float 0.875f
+     228: ldc           #171                // float 0.875f
+     230: invokevirtual #131                // Method fbi.b:(FFF)V
+     233: aload         4
+     235: new           #162                // class org/joml/Quaternionf
+     238: dup
+     239: invokespecial #163                // Method org/joml/Quaternionf."<init>":()V
+     242: ldc           #164                // float 1.0471976f
+     244: getstatic     #166                // Field h:F
+     247: fconst_0
+     248: getstatic     #166                // Field h:F
+     251: invokevirtual #170                // Method org/joml/Quaternionf.setAngleAxis:(FFFF)Lorg/joml/Quaternionf;
+     254: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     257: aload         4
+     259: getstatic     #152                // Field a.d:La;
+     262: fload         8
+     264: invokeinterface #156,  2          // InterfaceMethod a.rotationDegrees:(F)Lorg/joml/Quaternionf;
+     269: invokevirtual #159                // Method fbi.a:(Lorg/joml/Quaternionf;)V
+     272: aload_0
+     273: getfield      #56                 // Field k:Lfyk;
+     276: aload         4
+     278: aload         9
+     280: iload         6
+     282: iload         10
+     284: invokevirtual #146                // Method fyk.a:(Lfbi;Lfbm;II)V
+     287: aload         4
+     289: invokevirtual #173                // Method fbi.b:()V
+     292: aload         4
+     294: invokevirtual #173                // Method fbi.b:()V
+     297: aload_1
+     298: invokevirtual #177                // Method chz.p:()Ljd;
+     301: astore        12
+     303: aload         12
+     305: ifnull        411
+     308: aload         12
+     310: invokevirtual #183                // Method jd.u:()I
+     313: i2f
+     314: ldc           #32                 // float 0.5f
+     316: fadd
+     317: fstore        13
+     319: aload         12
+     321: invokevirtual #186                // Method jd.v:()I
+     324: i2f
+     325: ldc           #32                 // float 0.5f
+     327: fadd
+     328: fstore        14
+     330: aload         12
+     332: invokevirtual #189                // Method jd.w:()I
+     335: i2f
+     336: ldc           #32                 // float 0.5f
+     338: fadd
+     339: fstore        15
+     341: fload         13
+     343: f2d
+     344: aload_1
+     345: invokevirtual #193                // Method chz.dt:()D
+     348: dsub
+     349: d2f
+     350: fstore        16
+     352: fload         14
+     354: f2d
+     355: aload_1
+     356: invokevirtual #196                // Method chz.dv:()D
+     359: dsub
+     360: d2f
+     361: fstore        17
+     363: fload         15
+     365: f2d
+     366: aload_1
+     367: invokevirtual #199                // Method chz.dz:()D
+     370: dsub
+     371: d2f
+     372: fstore        18
+     374: aload         4
+     376: fload         16
+     378: fload         17
+     380: fload         18
+     382: invokevirtual #134                // Method fbi.a:(FFF)V
+     385: fload         16
+     387: fneg
+     388: fload         17
+     390: fneg
+     391: fload         7
+     393: fadd
+     394: fload         18
+     396: fneg
+     397: fload_3
+     398: aload_1
+     399: getfield      #119                // Field chz.b:I
+     402: aload         4
+     404: aload         5
+     406: iload         6
+     408: invokestatic  #204                // Method gke.a:(FFFFILfbi;Lgez;I)V
+     411: aload_0
+     412: aload_1
+     413: fload_2
+     414: fload_3
+     415: aload         4
+     417: aload         5
+     419: iload         6
+     421: invokespecial #207                // Method gki.a:(Lbsr;FFLfbi;Lgez;I)V
+     424: return
+
+  public static float a(chz, float);
+    Code:
+       0: aload_0
+       1: getfield      #119                // Field chz.b:I
+       4: i2f
+       5: fload_1
+       6: fadd
+       7: fstore_2
+       8: fload_2
+       9: ldc           #229                // float 0.2f
+      11: fmul
+      12: invokestatic  #234                // Method ayo.a:(F)F
+      15: fconst_2
+      16: fdiv
+      17: ldc           #32                 // float 0.5f
+      19: fadd
+      20: fstore_3
+      21: fload_3
+      22: fload_3
+      23: fmul
+      24: fload_3
+      25: fadd
+      26: ldc           #235                // float 0.4f
+      28: fmul
+      29: fstore_3
+      30: fload_3
+      31: ldc           #236                // float 1.4f
+      33: fsub
+      34: freturn
+
+  public akr a(chz);
+    Code:
+       0: getstatic     #239                // Field a:Lakr;
+       3: areturn
+
+  public boolean a(chz, gie, double, double, double);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: dload_3
+       4: dload         5
+       6: dload         7
+       8: invokespecial #243                // Method gki.a:(Lbsr;Lgie;DDD)Z
+      11: ifne          21
+      14: aload_1
+      15: invokevirtual #177                // Method chz.p:()Ljd;
+      18: ifnull        25
+      21: iconst_1
+      22: goto          26
+      25: iconst_0
+      26: ireturn
+
+  public akr a(bsr);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #116                // class chz
+       5: invokevirtual #248                // Method a:(Lchz;)Lakr;
+       8: areturn
+
+  public void a(bsr, float, float, fbi, gez, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #116                // class chz
+       5: fload_2
+       6: fload_3
+       7: aload         4
+       9: aload         5
+      11: iload         6
+      13: invokevirtual #250                // Method a:(Lchz;FFLfbi;Lgez;I)V
+      16: return
+
+  public boolean a(bsr, gie, double, double, double);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #116                // class chz
+       5: aload_2
+       6: dload_3
+       7: dload         5
+       9: dload         7
+      11: invokevirtual #252                // Method a:(Lchz;Lgie;DDD)Z
+      14: ireturn
+
+  static {};
+    Code:
+       0: ldc           #255                // String textures/entity/end_crystal/end_crystal.png
+       2: invokestatic  #260                // Method akr.b:(Ljava/lang/String;)Lakr;
+       5: putstatic     #239                // Field a:Lakr;
+       8: getstatic     #239                // Field a:Lakr;
+      11: invokestatic  #265                // Method gfh.e:(Lakr;)Lgfh;
+      14: putstatic     #122                // Field g:Lgfh;
+      17: ldc2_w        #266                // double 0.7853981633974483d
+      20: invokestatic  #273                // Method java/lang/Math.sin:(D)D
+      23: d2f
+      24: putstatic     #166                // Field h:F
+      27: return
+}

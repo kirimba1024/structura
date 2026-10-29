@@ -1,0 +1,249 @@
+{
+  "date": "2026-10-29",
+  "block": "EDIT28-01",
+  "verdict": "accepted",
+  "scope": "headless/offscreen correctness; no performance or live-window claim",
+  "source": {
+    "root": "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source",
+    "sha256": "91b688a0858175f8daf1f950fd8092d1ea7d17b59195337b1f95bc4967366831",
+    "base_sha256": "2988e8e51d2f905e46cdf823e6a3d1be8d2243f2eb4b9e61242f1a6ad5aaa610",
+    "base": "accepted brush baseline 2988e8e51d2f905e46cdf823e6a3d1be8d2243f2eb4b9e61242f1a6ad5aaa610",
+    "overlay": {
+      "Modules/Features/Editing/Sources/PatternExpansion.swift": "cfe1873f5a9161839e6b22bab5ef1ebc809860c5328d000402810a67b5e13c6c",
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift": "0d1d6be6cf9318dbf35be83dabca75570f5fcb7d11b09de97ae8a14c919201cd",
+      "Modules/Features/Editing/Composition/PlacementGizmo.swift": "a4fee0be3e17d29948ed3a98ca1d2ae783a4e3f4a7176d77e83a24bd82e41ea0",
+      "Modules/Features/Editing/Composition/PlacementGizmoDrawing.swift": "62383296615fdbb9d1935b581090bae7d0b20865996f8141a262bbd2686b68e8",
+      "Modules/Features/Editing/Composition/GizmoProjection.swift": "0712c92654424469afeed3f6b904506c1bc6956292b61c047de41409a26e1909",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "0ee7bf781a72934b1d316cded9d535da40bdc262e1c916f6e1ba9a1a4bd922b1",
+      "Modules/Shell/Tests/PatternExpansionTests.swift": "14b58c8c2d99fc5d6faafe0e51f14901a851bdbcfd69cdc84fa1ad27e7ffcdc1",
+      "Modules/Shell/Tests/GestureCompletionTests.swift": "66dab94063bcde5e62a2968eac0b850d6fd4ebb37253d743545a9e84446ead1b"
+    },
+    "file_count": 1281,
+    "workspace_branch_unchanged": true,
+    "external_fixtures": "TestResources resolves the original repository; bundled client is existing local installation; no downloads",
+    "notes": "Peer Jigsaw/Enderman/Fluid/Fill drafts after the accepted baseline are deliberately outside this isolated feature snapshot.",
+    "revision": "v2: explicit user design correction; no connector, 4pt circle gap; missing Minecraft import corrected",
+    "replaces": "0e44248238ce7dda731956dfaf5988aa0822b8ff68e885ac102dbdbc79492b0d"
+  },
+  "run": "build/dev/runs/20261029T100819.646803Z-0e16e7",
+  "configurations": [
+    {
+      "name": "debug",
+      "status": "passed",
+      "seconds": 61.632,
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T100819.646803Z-0e16e7/debug/debug.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/GestureCompletionTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/NativeOperationsTests",
+        "-only-testing:StructuraTests/PatternExpansionTests",
+        "-only-testing:StructuraTests/RotationGizmoTests",
+        "test"
+      ],
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 85,
+        "passedTests": 85,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "release",
+      "status": "passed",
+      "seconds": 250.261,
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/build/dev/derived/release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T100819.646803Z-0e16e7/release/release.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/GestureCompletionTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/NativeOperationsTests",
+        "-only-testing:StructuraTests/PatternExpansionTests",
+        "-only-testing:StructuraTests/RotationGizmoTests",
+        "test"
+      ],
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 85,
+        "passedTests": 85,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "asan",
+      "status": "passed",
+      "seconds": 120.755,
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/build/dev/derived/debug-asan",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-enableAddressSanitizer",
+        "YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T100819.646803Z-0e16e7/asan/debug-asan.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/GestureCompletionTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/NativeOperationsTests",
+        "-only-testing:StructuraTests/PatternExpansionTests",
+        "-only-testing:StructuraTests/RotationGizmoTests",
+        "test"
+      ],
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 85,
+        "passedTests": 85,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "interaction": {
+    "circle_gap_pt": 4,
+    "connector": false,
+    "camera_directions": 26,
+    "projections": [
+      "perspective",
+      "orthographic"
+    ],
+    "raster_scales": [
+      1,
+      2
+    ],
+    "positive_and_negative_axes": true,
+    "zero_and_reverse": true,
+    "one_undo_redo": true,
+    "typed_block_entity_and_passenger_save_reopen": true,
+    "source_file_unchanged_before_explicit_save": true,
+    "unique_entity_and_passenger_ids": true,
+    "max_copies": 64,
+    "max_new_objects": 64,
+    "max_new_effects": 16,
+    "large_pattern_width_blocks": 1024,
+    "player_circles": false
+  },
+  "images": {
+    "expand-xyz-1x.png": {
+      "sha256": {
+        "debug": "6a8d1972bdde1b1d69126bf099f002c2d23d05a52306fd60c604e8e4862a6a17",
+        "release": "6a8d1972bdde1b1d69126bf099f002c2d23d05a52306fd60c604e8e4862a6a17",
+        "asan": "6a8d1972bdde1b1d69126bf099f002c2d23d05a52306fd60c604e8e4862a6a17"
+      },
+      "identical_across_configurations": true
+    },
+    "expand-xyz-2x.png": {
+      "sha256": {
+        "debug": "88a32cbf792091db90d8c782beb00774fd50f7bb7a5d7488c9789ee60f666a61",
+        "release": "88a32cbf792091db90d8c782beb00774fd50f7bb7a5d7488c9789ee60f666a61",
+        "asan": "88a32cbf792091db90d8c782beb00774fd50f7bb7a5d7488c9789ee60f666a61"
+      },
+      "identical_across_configurations": true
+    }
+  },
+  "limitations": [
+    "Finite feature snapshot based on accepted brush2988; later Enderman/JigsawStart/IsolateResume/Fluid/Replace/Stamp drafts are outside this snapshot.",
+    "The headless scenarios do not measure native input-to-present latency or full R512 memory."
+  ],
+  "raw": "axis-pattern-expansion-2026-10-29-raw.zip",
+  "quick": {
+    "status": "passed",
+    "directory": "<PROJECT>/build/dev/runs/20261029T103254.381831Z-a83741",
+    "source_sha256": "91b688a0858175f8daf1f950fd8092d1ea7d17b59195337b1f95bc4967366831",
+    "architecture": "passed",
+    "module_map": "passed",
+    "tooling": {
+      "status": "passed with repository-metadata case verified separately",
+      "pure_tests_passed": 144,
+      "git_metadata_test_passed": 1,
+      "git_metadata_subtests": 4,
+      "retry": {
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/test_project_skills.py"
+        ],
+        "pid": 86741,
+        "cwd": "<PROJECT>",
+        "exit_code": 0,
+        "seconds": 0.06793125,
+        "equivalent_frozen_inputs": [
+          "tools/test_project_skills.py",
+          "tools/package_targets.py",
+          ".claude/settings.json",
+          ".claude/skills/slop-review",
+          ".agents/skills/slop-review/SKILL.md",
+          ".agents/skills/slop-review/agents/openai.yaml",
+          ".claude/skills/gc-sweep",
+          ".agents/skills/gc-sweep/SKILL.md",
+          ".agents/skills/gc-sweep/agents/openai.yaml",
+          ".claude/skills/new-feature",
+          ".agents/skills/new-feature/SKILL.md",
+          ".agents/skills/new-feature/agents/openai.yaml",
+          ".claude/skills/new-format",
+          ".agents/skills/new-format/SKILL.md",
+          ".agents/skills/new-format/agents/openai.yaml"
+        ],
+        "reason": "The isolated source copy is nested inside the original repository; relative git ls-files queries require the actual checkout root. Pure tools tests, architecture and module map used the immutable feature source."
+      },
+      "initial_harness_failure": "Nested source copy makes git ls-files relative to the wrong checkout prefix."
+    }
+  },
+  "git_source_snapshot": {
+    "commit": "a8ec67ca0bb47e2480079f2055e8103c77565a8a",
+    "reference": "refs/codex/snapshots/accepted-workspace-expand-20261029",
+    "tree": "70cfb182685a2b0c4a3895b8843188881c5539a8",
+    "public_source_files": 1279,
+    "excluded_ignored_files": [
+      ".claude/scheduled_tasks.lock",
+      ".claude/settings.local.json"
+    ],
+    "working_branch_and_index_unchanged": true
+  },
+  "main_source_commit": "6871077be679af1b6286bd66d4dafb62d26aedd9"
+}
