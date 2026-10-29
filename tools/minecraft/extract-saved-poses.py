@@ -35,7 +35,7 @@ def run(command, directory, log_name):
 provenance = {
     'minecraft': '1.21.1', 'client_sha256': hashlib.sha256(client.read_bytes()).hexdigest(),
     'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(), 'processes': processes,
-    'scope': 'Model preparation and setupAnim at tick 0; fox crouching settled at 3 model units; no Minecraft window, server, world or simulation',
+    'scope': 'Model preparation and setupAnim at tick 0; fox crouching settled at 3 model units; native Enderman carried-block layer matrix; no Minecraft window, server, world or simulation',
 }
 try:
     with tempfile.TemporaryDirectory(prefix='structura-saved-poses-') as temporary:
@@ -54,7 +54,7 @@ try:
         run([java, '-cp', classpath, 'ExtractSavedPoses'], directory, 'capture.log')
         text = (output / 'capture.log').read_text()
         native, _ = json.JSONDecoder().raw_decode(text[text.index('{"version"'):])
-        if native['version'] != '1.21.1' or len(native['poses']) != 14:
+        if native['version'] != '1.21.1' or len(native['poses']) != 16 or len(native['endermanCarriedBlockTransform']) != 16:
             raise ValueError('Incomplete native pose capture')
         native['client_sha256'] = provenance['client_sha256']
         native['scope'] = provenance['scope']

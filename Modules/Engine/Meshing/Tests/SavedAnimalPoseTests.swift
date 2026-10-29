@@ -7,7 +7,7 @@ import XCTest
 import simd
 
 final class SavedAnimalPoseTests: XCTestCase {
-    private let poses = [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags")]
+    private let poses = [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"), ("enderman", "carriedBlockState")]
     private struct NativePart: Decodable {
         let transform: [Float]
         let visible: Bool
@@ -25,14 +25,14 @@ final class SavedAnimalPoseTests: XCTestCase {
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         XCTAssertEqual(fixture.version, "1.21.1")
         XCTAssertEqual(fixture.client_sha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
-        XCTAssertEqual(fixture.poses.count, 14)
+        XCTAssertEqual(fixture.poses.count, 16)
         for (kind, flag) in poses {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
                 let data = try entity(kind, flag: flag, age: age).data
                 let layer = kind.uppercased() + (age == 0 ? "" : "_BABY")
                 let root = try XCTUnwrap(models.parts[layer])
                 let key =
-                    kind == "bat"
+                    kind == "enderman" ? "enderman-carrying" : kind == "bat"
                     ? "bat-resting"
                     : kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
                 let native = try XCTUnwrap(fixture.poses[key])
@@ -165,7 +165,9 @@ final class SavedAnimalPoseTests: XCTestCase {
             "Foreign": .compound(["Exact": .long(9_007_199_254_740_993), "Empty": .list(type: 4, [])]),
         ]
         if kind == "cat" { fields["Owner"] = .ints([5, 6, 7, 8]) }
-        if let flag { fields[flag] = value }
+        if let flag {
+            fields[flag] = flag == "carriedBlockState" && value == .byte(1) ? .compound(["Name": .string("minecraft:grass_block")]) : value
+        }
         return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
     }
 }

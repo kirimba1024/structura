@@ -22,9 +22,9 @@ import simd
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         let directions = [SIMD3<Float>(0.7, 0.3, -1), SIMD3<Float>(1, 0.2, 0.1)]
         var revision: UInt64 = 0
-        for kind in ["cat", "parrot", "fox", "bat"] {
+        for kind in ["cat", "parrot", "fox", "bat", "enderman"] {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
-                let flags = kind == "bat" ? ["", "BatFlags"] : kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
+                let flags = kind == "enderman" ? ["", "carriedBlockState"] : kind == "bat" ? ["", "BatFlags"] : kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
                 let models = try flags.map {
                     try SelectionModel.build(SurfaceMesh.build(entity: entity(kind, flag: $0, age: age), materials: materials), materials: materials)
                 }
@@ -74,7 +74,7 @@ import simd
         let bytes = try Data(contentsOf: fixture.file)
         let revision = editing.documentRevision
         let history = editing.statusModel.history
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags")] {
+        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags"), ("enderman", "carriedBlockState")] {
             let value = try entity(kind, flag: flag, age: 0)
             let original = value.data
             editing.projections.showEntity(value)
@@ -97,7 +97,7 @@ import simd
             "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
             "Foreign": .compound(["Exact": .long(9_007_199_254_740_993), "Empty": .list(type: 4, [])]),
         ]
-        if !flag.isEmpty { fields[flag] = .byte(1) }
+        if !flag.isEmpty { fields[flag] = flag == "carriedBlockState" ? .compound(["Name": .string("minecraft:grass_block")]) : .byte(1) }
         if kind == "cat" { fields["Owner"] = .ints([5, 6, 7, 8]) }
         return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
     }

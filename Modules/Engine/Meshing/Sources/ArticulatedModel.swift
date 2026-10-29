@@ -12,7 +12,7 @@ package enum ArticulatedModel {
     private static func local(_ part: ModelPart,name: String,data: NBT,rootChild: Bool) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
-        var t = SavedAnimalPose.transform(part.transform,name: name,data: data)
+        var t = EndermanPose.transform(SavedAnimalPose.transform(part.transform,name: name,data: data),name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name
         if data["id"]?.text == "minecraft:wolf",data["Sitting"]?.integer == 1 {
             switch name {
@@ -36,7 +36,7 @@ package enum ArticulatedModel {
         } else if EntityModelParts.isZombie(data),["left_arm","right_arm","left_sleeve","right_sleeve"].contains(name) {
             let left = name.hasPrefix("left")
             t[3] = -.pi/2.25; t[4] = left ? 0.1 : -0.1; t[5] = left ? -0.1 : 0.1
-        } else if name == "left_arm" || name == "right_arm" || name == "left_sleeve" || name == "right_sleeve" {
+        } else if !EndermanPose.carrying(data) && ["left_arm","right_arm","left_sleeve","right_sleeve"].contains(name) {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
@@ -69,7 +69,7 @@ package enum ArticulatedModel {
     }
 
     package static func motion(_ root: ModelPart,name: String,data: NBT) -> EntityPartMotion? {
-        guard data["id"]?.text != "minecraft:armor_stand",let matrix = anchor(root,name: name,data: data) else { return nil }
+        guard data["id"]?.text != "minecraft:armor_stand",!EndermanPose.carrying(data),let matrix = anchor(root,name: name,data: data) else { return nil }
         return motion(matrix,name: name)
     }
 
@@ -85,7 +85,7 @@ package enum ArticulatedModel {
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool,inherited: EntityPartMotion?) {
             guard depth <= 32,part.transform.count == 9,part.visible != false,!hiddenParts.contains(name),EntityModelParts.visible(name,data: data) else { return }
             let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1)
-            let motion = animate && !armorStand ? Self.motion(matrix,name: name) ?? inherited : nil
+            let motion = animate && !armorStand && !EndermanPose.carrying(data) ? Self.motion(matrix,name: name) ?? inherited : nil
             let selected = only == nil || included || only!.contains(name)
             let hidden = armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)
             if selected && !hidden {

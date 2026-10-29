@@ -145,6 +145,24 @@ package struct ObjectMesher {
                     for layer in clothing.layers { try append(mesh(appearance.layer,layer.texture,hidesHead: layer.hidesHead),offset: position) }
                 }
             }
+            if entity.id == "minecraft:enderman",let saved = entity.data["carriedBlockState"] {
+                let state = EndermanPose.block(saved)
+                if state?.isAir != true {
+                    let block = state.flatMap { EntityItems(library: library,materials: materials).block($0) }
+                    if block == nil {
+                        let name = saved["Name"]?.text ?? "carriedBlockState"
+                        approximate.insert("Carried block: "+name)
+                        packet.issues.insert("Carried block preview unavailable: "+name+" on "+entity.id+". Showing an outline; saved data is kept.")
+                    }
+                    let parts = block ?? unavailableGeometry(lower: SIMD3(-0.5,0,-0.5),upper: SIMD3(0.5,1,0.5))
+                    try append(parts.map { quad in
+                        ObjectQuad(points: quad.points.map { vertex in
+                            let p = EndermanPose.blockTransform*SIMD4(vertex.x+0.5,vertex.y,vertex.z+0.5,1)
+                            return point(SIMD3(p.x,p.y,p.z)*16)
+                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x,singleSided: quad.singleSided)
+                    },offset: position)
+                }
+            }
             if visible,kind == "sheep", (entity.data["Sheared"]?.number ?? 0) == 0 {
                 let color = max(0,min(15,entity.data["Color"]?.integer ?? 0))
                 try append(mesh("SHEEP_FUR","entity/sheep/sheep_fur",tint: BlockObjectDetails.dyes[color]),offset: position)
@@ -237,6 +255,10 @@ package struct ObjectMesher {
     private func unavailableGeometry(_ entity: WorldEntity) -> [ObjectQuad] {
         guard let bounds = EntityBounds.box(entity) else { return [] }
         let lower = SIMD3<Float>(bounds.lower-entity.position),upper = SIMD3<Float>(bounds.upper-entity.position)
+        return unavailableGeometry(lower: lower,upper: upper)
+    }
+
+    private func unavailableGeometry(lower: SIMD3<Float>,upper: SIMD3<Float>) -> [ObjectQuad] {
         let width = min(0.025,(upper-lower).min()/8)
         let uv = library.atlas.uv(SIMD2(repeating: 0.5),texture: ObjectAtlas.placeholderTexture,normalized: true)
         return (0..<6).flatMap { side in

@@ -26,6 +26,22 @@ class NativePoseBat extends cez {
     NativePoseBat() { super(null,null); }
     @Override public boolean t() { return resting; }
 }
+class NativePoseHumanoid extends NativePoseCat {
+    @Override public int fB() { return 0; }
+    @Override public boolean ce() { return false; }
+    @Override public btg fq() { return btg.b; }
+    @Override public boolean fr() { return false; }
+    @Override public bqq fs() { return bqq.a; }
+}
+class NativePoseEnderman extends cjt {
+    NativePoseEnderman() { super(null,null); }
+    @Override public dtc gk() { return dga.b.o(); }
+}
+class NativePoseBlockRenderer extends gft {
+    float[] matrix;
+    NativePoseBlockRenderer() { super(null,null,null); }
+    @Override public void a(dtc state,fbi stack,gez buffers,int light,int overlay) { matrix=stack.c().a().get(new float[16]); }
+}
 public class ExtractSavedPoses {
     static sun.misc.Unsafe unsafe;
     static Object allocate(Class<?> type) throws Exception { return unsafe.allocateInstance(type); }
@@ -88,6 +104,18 @@ public class ExtractSavedPoses {
             Class.forName("fun").getMethod("a",Class.forName("cez"),float.class,float.class,float.class,float.class,float.class).invoke(model,entity,0f,0f,0f,0f,0f);
             out.append(',').append('"').append("bat-"+(resting?"resting":"flying")).append("\":");parts(out,values[1]);
         }
-        Class.forName("akt").getMethod("a",String.class).invoke(null,out.append("}}").toString());
+        for(boolean carrying:new boolean[]{false,true}) {
+            Object[] values=model("fvi","Y");
+            field(values[0].getClass(),"a").setBoolean(values[0],carrying);
+            Object entity=allocate(NativePoseHumanoid.class);
+            Class.forName("fvi").getMethod("a",Class.forName("btn"),float.class,float.class,float.class,float.class,float.class).invoke(values[0],entity,0f,0f,0f,0f,0f);
+            out.append(',').append('"').append("enderman-"+(carrying?"carrying":"standing")).append("\":");parts(out,values[1]);
+        }
+        NativePoseBlockRenderer renderer=(NativePoseBlockRenderer)allocate(NativePoseBlockRenderer.class);
+        gnw layer=new gnw(null,renderer);
+        layer.a(new fbi(),null,0,(NativePoseEnderman)allocate(NativePoseEnderman.class),0f,0f,0f,0f,0f,0f);
+        out.append("},\"endermanCarriedBlockTransform\":[");
+        for(int i=0;i<16;i++) { if(i>0)out.append(',');out.append(renderer.matrix[i]); }
+        Class.forName("akt").getMethod("a",String.class).invoke(null,out.append("]}").toString());
     }
 }
