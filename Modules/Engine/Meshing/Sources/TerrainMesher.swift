@@ -224,7 +224,7 @@ package enum TerrainMesher {
                         var faces: UInt8 = 0
                         for face in 0..<6 {
                             let neighbor = Int(halo[center+offsets[face]])
-                            if fluidKinds[neighbor] == fluid || blocks[neighbor].occlusion[face^1] == .full { continue }
+                            if fluidKinds[neighbor] == fluid || (face != 3 && blocks[neighbor].occlusion[face^1] == .full) { continue }
                             if !pure && block.occlusion[face] == .full { continue }
                             faces |= 1 << face
                         }
@@ -232,6 +232,8 @@ package enum TerrainMesher {
                             let material = fluidMaterials[fluid-1]!,shape = FluidSurface.shape(at: center,kind: fluid,halo: halo,kinds: fluidKinds,heights: fluidHeights,solid: occludes)
                             let tint = tinted(material.tint,kind: fluidTintKinds[fluid-1])
                             for face in 0..<6 where faces & (1 << face) != 0 {
+                                if face == 3,blocks[Int(halo[center+SectionHalo.layer])].occlusion[2] == .full,
+                                   FluidSurface.flatHeight(shape) == RenderFluidCornerMask { continue }
                                 let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<RenderTerrainFaceShift | (fluid == 1 ? MaterialKind.translucent.rawValue<<RenderTerrainKindShift : 0),tint: tint,shape: shape,light: light(face))
                                 if fluid == 1 { translucent.append(quad) } else { opaque.append(quad) }
                             }
