@@ -1,0 +1,241 @@
+{
+  "date": "2026-10-29",
+  "minecraft": "1.21.1",
+  "base_head": "21c97f02f661610c657318aa71ed4449abe3d8c9",
+  "baseline_source_sha256": "87d9d2b1ff4af764293fd9a19df453cff24e99c7dc34c7d27861938991b44b97",
+  "measurement_candidate_source_sha256": "7551fcc02f4b5d1160a16988c2a16c50c0fcb95baec6c0ca3ac9f5c6be09b07c",
+  "final_source_sha256": "58233f7202d771272c735f0e3d37a164f82d9cf8ee14b01a2c7424dc19408e16",
+  "scope": "One descriptive Release before/after process pair, warm OS cache;64 entities,2 warmups,7samples of8whole-column preparations. Stationary saved-pose CPU preparation only; no live input, frame, Save or simulation claim. Final source differs from measurement only by tools/README.md.",
+  "measurements": [
+    {
+      "kind": "cow",
+      "before_ms": [
+        1.5011770847195294,
+        1.4929114586266223,
+        1.4914270832377952,
+        1.4851145824650303,
+        1.4912604165147059,
+        1.4874687512929086,
+        1.48371874820441
+      ],
+      "after_ms": [
+        1.4865104167256504,
+        1.4787447908020113,
+        1.476906250900356,
+        1.4823281271674205,
+        1.4743958308827132,
+        1.4726197914569639,
+        1.4819270836596843
+      ],
+      "before_median_ms": 1.4912604165147059,
+      "after_median_ms": 1.4787447908020113,
+      "delta_median_ms": -0.0125156257126946,
+      "ratio": 0.9916073506853046,
+      "quads_before": 3456,
+      "quads_after": 3456,
+      "quad_bytes_before": 387072,
+      "quad_bytes_after": 387072,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "cow-other",
+      "before_ms": [
+        1.4949739597795997,
+        1.497624998592073,
+        1.4934270802768879,
+        1.5027604167698883,
+        1.5226458344841376,
+        1.5213333354040515,
+        1.5228854172164574
+      ],
+      "after_ms": [
+        1.5838072904443834,
+        1.5872552103246562,
+        1.5794583341630641,
+        1.5874583332333714,
+        1.5782187510922085,
+        1.5653072914574295,
+        1.5666510407754686
+      ],
+      "before_median_ms": 1.5027604167698883,
+      "after_median_ms": 1.5794583341630641,
+      "delta_median_ms": 0.07669791739317589,
+      "ratio": 1.0510380207897905,
+      "quads_before": 3456,
+      "quads_after": 3456,
+      "quad_bytes_before": 387072,
+      "quad_bytes_after": 387072,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "cow-named",
+      "before_ms": [
+        1.5452968764293473,
+        1.538822914881166,
+        1.5308958318200894,
+        1.527046875708038,
+        1.5286666675820015,
+        1.5301822895708028,
+        1.5292552088794764
+      ],
+      "after_ms": [
+        2.7511197913554497,
+        2.746666668826947,
+        2.732671873673098,
+        2.7369947893021163,
+        2.7377395854273345,
+        2.7322291643940844,
+        2.7359114574210253
+      ],
+      "before_median_ms": 1.5301822895708028,
+      "after_median_ms": 2.7369947893021163,
+      "delta_median_ms": 1.2068124997313134,
+      "ratio": 1.7886723744984718,
+      "quads_before": 3456,
+      "quads_after": 3456,
+      "quad_bytes_before": 387072,
+      "quad_bytes_after": 387072,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "zombie",
+      "before_ms": [
+        2.243046874355059,
+        2.243833332613576,
+        2.244744791823905,
+        2.24788020568667,
+        2.241682290332392,
+        2.2420052082452457,
+        2.239041667053243
+      ],
+      "after_ms": [
+        2.0839999997406267,
+        2.0740729160024785,
+        2.073062500130618,
+        2.0634270840673707,
+        2.0607760416169185,
+        2.048895832558628,
+        2.0550208319036756
+      ],
+      "before_median_ms": 2.243046874355059,
+      "after_median_ms": 2.0634270840673707,
+      "delta_median_ms": -0.17961979028768837,
+      "ratio": 0.9199215173158901,
+      "quads_before": 2688,
+      "quads_after": 2688,
+      "quad_bytes_before": 301056,
+      "quad_bytes_after": 301056,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "zombie-named",
+      "before_ms": [
+        2.2869999993417878,
+        2.278755207953509,
+        2.278520834806841,
+        2.307624999957625,
+        2.309161460289033,
+        2.304046876815846,
+        2.297744791576406
+      ],
+      "after_ms": [
+        2.3636770820303354,
+        2.3617395818291698,
+        2.357223958824761,
+        2.355828124564141,
+        2.3569270815642085,
+        2.356296878133435,
+        2.35638020967599
+      ],
+      "before_median_ms": 2.297744791576406,
+      "after_median_ms": 2.3569270815642085,
+      "delta_median_ms": 0.059182289987802505,
+      "ratio": 1.0257566855138858,
+      "quads_before": 2688,
+      "quads_after": 2688,
+      "quad_bytes_before": 301056,
+      "quad_bytes_after": 301056,
+      "motion_bytes": 0
+    }
+  ],
+  "baseline_process_peak_rss_bytes_including_materials": 200392704,
+  "candidate_process_peak_rss_bytes_including_materials": 200540160,
+  "memory_limit": "Process peaks include materials/runtime and are descriptive, not per-feature allocation estimates. Quad/motion bytes give attributable packet sizes.",
+  "native": {
+    "names": 12,
+    "registry_heights": 130,
+    "placement_matrices": 15,
+    "ordinary_models": 73,
+    "reproduced_all_three_fixtures": true
+  },
+  "validation_status": "accepted",
+  "run": "20261029T194404.014051Z-e86432",
+  "checks": {
+    "debug-package": {
+      "result": "Passed",
+      "totalTestCount": 227,
+      "passedTests": 224,
+      "failedTests": 0,
+      "skippedTests": 3,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "debug-hosted": {
+      "result": "Passed",
+      "totalTestCount": 32,
+      "passedTests": 32,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "release-package": {
+      "result": "Passed",
+      "totalTestCount": 227,
+      "passedTests": 224,
+      "failedTests": 0,
+      "skippedTests": 3,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "release-hosted": {
+      "result": "Passed",
+      "totalTestCount": 32,
+      "passedTests": 32,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "asan-package": {
+      "result": "Passed",
+      "totalTestCount": 227,
+      "passedTests": 224,
+      "failedTests": 0,
+      "skippedTests": 3,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "asan-hosted": {
+      "result": "Passed",
+      "totalTestCount": 32,
+      "passedTests": 32,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "architecture": null,
+    "module-map": null,
+    "tool-tests": null
+  },
+  "frames": {
+    "per_configuration": 24,
+    "configurations": [
+      "Debug",
+      "Release",
+      "ASan"
+    ],
+    "all_corresponding_png_byte_equal": true
+  },
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "limits": "First73 ordinary native models. Special renderers and variable-size camel/pufferfish/slime/magma cube/phantom/wither retained for later native coverage; death and sleeping-position states keep prior behavior. No live animation/world/Save or UI latency claim.",
+  "raw": "native-named-poses-2026-10-29.raw.zip"
+}

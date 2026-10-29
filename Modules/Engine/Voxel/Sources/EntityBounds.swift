@@ -5,7 +5,7 @@ import Foundation
 package enum EntityBounds {
     private static let sizes: [String: SIMD2<Double>] = [
         "allay": SIMD2(0.35,0.6),"armadillo": SIMD2(0.7,0.65),"armor_stand": SIMD2(0.5,1.975),"arrow": SIMD2(0.5,0.5),
-        "axolotl": SIMD2(0.75,0.42),"bat": SIMD2(0.5,0.9),"bee": SIMD2(0.7,0.6),"blaze": SIMD2(0.6,1.8),"boat": SIMD2(1.375,0.5625),
+        "axolotl": SIMD2(0.75,0.42),"bat": SIMD2(0.5,0.9),"bee": SIMD2(0.7,0.6),"blaze": SIMD2(0.6,1.8),"bogged": SIMD2(0.6,1.99),"boat": SIMD2(1.375,0.5625),
         "chest_boat": SIMD2(1.375,0.5625),"breeze": SIMD2(0.6,1.77),"camel": SIMD2(1.7,2.375),"cat": SIMD2(0.6,0.7),
         "cave_spider": SIMD2(0.7,0.5),"chicken": SIMD2(0.4,0.7),"cod": SIMD2(0.5,0.3),"cow": SIMD2(0.9,1.4),"creeper": SIMD2(0.6,1.7),
         "dolphin": SIMD2(0.9,0.6),"donkey": SIMD2(1.3964844,1.5),"drowned": SIMD2(0.6,1.95),"elder_guardian": SIMD2(1.9975,1.9975),

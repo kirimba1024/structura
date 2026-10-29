@@ -316,3 +316,4 @@
 | 0309 | [Paint/Erase обновляет углы ступеней](0309-painted-stair-corners.md) | принято 29.10.2026 — INTEGRITY28-09; core Debug/Release по 471 passed, 1 optional skipped; Preview/UI по 104/104, quick 3/3. |
 | 0310 | [общий пиксельный набор кнопок](0310-complete-pixel-command-icons.md) | принято 29.10.2026 — UI29-03b; 154 имени, 135 рисунков, общий UI Debug/Release принят. |
 | 0311 | [Редактируемые копии локальных Minecraft-образцов](0311-local-minecraft-jigsaw-examples.md) | принято 29.10.2026 — CAT28-02; Core по 65 passed/1 optional skip Debug/Release/ASan, 36 hosted сценариев приняты; quick 3/3. |
+| 0312 | [Сохранённые имена Dinnerbone и Grumm](0312-saved-upside-down-entity-names.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 256 passed, по 3 optional skipped; quick 3/3. |

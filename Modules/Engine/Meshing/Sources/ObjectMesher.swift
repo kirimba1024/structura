@@ -106,18 +106,21 @@ package struct ObjectMesher {
             let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
             let c = coordinates.c,s = coordinates.s
             let attachment = ShulkerPose.attachment(entity.data,baseline: coordinates.baseline)
+            let named = NamedEntityPose.transform(entity,baseline: coordinates.baseline,scale: coordinates.scale)
+            let placement = named.map { $0 * (attachment ?? matrix_identity_float4x4) } ?? attachment
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
-                if let attachment {
-                    let p = attachment*SIMD4(vertex,1)
+                if let placement {
+                    let p = placement*SIMD4(vertex,1)
                     return coordinates.point(SIMD3(p.x,p.y,p.z))
                 }
                 return coordinates.point(vertex)
             }
             func motionIndex(_ native: EntityPartMotion?) -> UInt32 {
                 guard animate,let native else { return 0 }
-                let x = -native.axis.x,z = native.axis.z
+                let axis = placement.map { $0*SIMD4(native.axis.x,native.axis.y,native.axis.z,0) } ?? native.axis
+                let x = -axis.x,z = axis.z
                 let motion = EntityPartMotion(pivot: point(SIMD3(native.pivot.x,native.pivot.y,native.pivot.z))+position,
-                    axis: SIMD3(c*x-s*z,-native.axis.y,s*x+c*z),amplitude: native.axis.w)
+                    axis: SIMD3(c*x-s*z,-axis.y,s*x+c*z),amplitude: native.axis.w)
                 if let index = motionIndices[motion] { return index }
                 guard motion.valid,motions.count < Int(RenderMotionLimit) else { return 0 }
                 motions.append(motion); let index = UInt32(motions.count); motionIndices[motion] = index
