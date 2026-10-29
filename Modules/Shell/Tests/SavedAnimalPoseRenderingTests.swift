@@ -22,9 +22,9 @@ import simd
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         let directions = [SIMD3<Float>(0.7, 0.3, -1), SIMD3<Float>(1, 0.2, 0.1)]
         var revision: UInt64 = 0
-        for kind in ["cat", "parrot", "fox"] {
-            for age in kind == "parrot" ? [0] : [0, -24000] {
-                let flags = kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
+        for kind in ["cat", "parrot", "fox", "bat"] {
+            for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
+                let flags = kind == "bat" ? ["", "BatFlags"] : kind == "fox" ? ["", "Sitting", "Sleeping", "Crouching"] : ["", "Sitting"]
                 let models = try flags.map {
                     try SelectionModel.build(SurfaceMesh.build(entity: entity(kind, flag: $0, age: age), materials: materials), materials: materials)
                 }
@@ -74,7 +74,7 @@ import simd
         let bytes = try Data(contentsOf: fixture.file)
         let revision = editing.documentRevision
         let history = editing.statusModel.history
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
+        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags")] {
             let value = try entity(kind, flag: flag, age: 0)
             let original = value.data
             editing.projections.showEntity(value)

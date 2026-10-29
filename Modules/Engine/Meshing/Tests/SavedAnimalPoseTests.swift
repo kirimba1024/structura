@@ -7,6 +7,7 @@ import XCTest
 import simd
 
 final class SavedAnimalPoseTests: XCTestCase {
+    private let poses = [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching"), ("bat", "BatFlags")]
     private struct NativePart: Decodable {
         let transform: [Float]
         let visible: Bool
@@ -24,13 +25,16 @@ final class SavedAnimalPoseTests: XCTestCase {
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         XCTAssertEqual(fixture.version, "1.21.1")
         XCTAssertEqual(fixture.client_sha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
-        XCTAssertEqual(fixture.poses.count, 12)
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
-            for age in kind == "parrot" ? [0] : [0, -24000] {
+        XCTAssertEqual(fixture.poses.count, 14)
+        for (kind, flag) in poses {
+            for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
                 let data = try entity(kind, flag: flag, age: age).data
                 let layer = kind.uppercased() + (age == 0 ? "" : "_BABY")
                 let root = try XCTUnwrap(models.parts[layer])
-                let key = kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
+                let key =
+                    kind == "bat"
+                    ? "bat-resting"
+                    : kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
                 let native = try XCTUnwrap(fixture.poses[key])
                 var parts: [String: NativePart] = [:]
                 func collect(_ part: NativePart) {
@@ -74,10 +78,13 @@ final class SavedAnimalPoseTests: XCTestCase {
 
     func testMissingFalseUnknownFlagsAndForeignNamespacesKeepTheirPreviousGeometry() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
+        for (kind, flag) in poses {
             let root = try XCTUnwrap(models.parts[kind.uppercased()])
             let standing = ArticulatedModel.faces(root, data: try entity(kind).data)
-            for value: NBT in [.byte(0), .byte(-1), .int(2), .string("true"), .compound([:])] {
+            let values: [NBT] =
+                kind == "bat"
+                ? [.byte(0), .byte(2), .byte(-2), .int(4), .string("true"), .compound([:])] : [.byte(0), .byte(-1), .int(2), .string("true"), .compound([:])]
+            for value in values {
                 let entity = try entity(kind, flag: flag, value: value)
                 XCTAssertEqual(ArticulatedModel.faces(root, data: entity.data), standing)
                 XCTAssertEqual(entity.data[flag], value)
@@ -87,6 +94,20 @@ final class SavedAnimalPoseTests: XCTestCase {
             XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), standing)
             XCTAssertFalse(EntityModelParts.requiresPose(foreign.data))
         }
+    }
+
+    func testRestingBatUsesTheLowFlagBitAndIgnoresSavedLookPitchWithoutLosingOtherBits() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        let root = try XCTUnwrap(models.parts["BAT"])
+        let baseline = ArticulatedModel.faces(root, data: try entity("bat", flag: "BatFlags").data)
+        for value: NBT in [.byte(1), .byte(3), .byte(5), .byte(-1), .byte(127)] {
+            let bat = try entity("bat", flag: "BatFlags", value: value)
+            guard case .compound(var fields) = bat.data else { return XCTFail("Invalid fixture") }
+            fields["Rotation"] = .list(type: 5, [.float(0), .float(47)])
+            XCTAssertEqual(ArticulatedModel.faces(root, data: .compound(fields)), baseline)
+            XCTAssertEqual(bat.data["BatFlags"], value)
+        }
+        XCTAssertTrue(SavedAnimalPose.active(try entity("bat", flag: "BatFlags").data))
     }
 
     func testFoxPosePrecedenceAndSleepingHeadIgnoreRuntimeLookPitch() throws {
@@ -106,8 +127,8 @@ final class SavedAnimalPoseTests: XCTestCase {
     func testWorldPreviewExportPickingAndCollarsUseOnePoseAndKeepExactNBT() throws {
         let materials = try TestResources.java1211Materials()
         let models = try XCTUnwrap(materials.objects)
-        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
-            for age in kind == "parrot" ? [0] : [0, -24000] {
+        for (kind, flag) in poses {
+            for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
                 let entity = try entity(kind, flag: flag, age: age)
                 let original = entity.data
                 let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])

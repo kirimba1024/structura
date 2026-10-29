@@ -5,12 +5,17 @@ package enum SavedAnimalPose {
         switch data["id"]?.text {
         case "minecraft:cat", "minecraft:parrot": data["Sitting"]?.integer == 1
         case "minecraft:fox": ["Sitting", "Sleeping", "Crouching"].contains { data[$0]?.integer == 1 }
+        case "minecraft:bat": restingBat(data)
         default: false
         }
     }
 
     package static func locksHead(_ data: NBT) -> Bool {
-        data["id"]?.text == "minecraft:fox" && (data["Sleeping"]?.integer == 1 || data["Crouching"]?.integer == 1)
+        restingBat(data) || data["id"]?.text == "minecraft:fox" && (data["Sleeping"]?.integer == 1 || data["Crouching"]?.integer == 1)
+    }
+
+    private static func restingBat(_ data: NBT) -> Bool {
+        data["id"]?.text == "minecraft:bat" && (data["BatFlags"]?.integer ?? 0) & 1 != 0
     }
 
     package static func visible(_ name: String, data: NBT) -> Bool {
@@ -22,6 +27,18 @@ package enum SavedAnimalPose {
         guard active(data) else { return original }
         var t = original
         switch data["id"]?.text {
+        case "minecraft:bat":
+            switch name {
+            case "head", "body":
+                t[1] = 16.5
+                t[3] = 3.1415927
+            case "feet": t[3] = 0
+            case "left_wing", "right_wing":
+                t[2] = 1
+                t[4] = name == "left_wing" ? 0.17453292 : -0.17453292
+            case "left_wing_tip", "right_wing_tip": t[4] = name == "left_wing_tip" ? 2.0943952 : -2.0943952
+            default: break
+            }
         case "minecraft:cat":
             switch name {
             case "body":

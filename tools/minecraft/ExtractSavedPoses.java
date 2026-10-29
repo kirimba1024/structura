@@ -21,6 +21,11 @@ class NativePoseFox extends cfo {
     @Override public float H(float value) { return 0; }
     @Override public float I(float value) { return pose == 3 ? 3 : 0; }
 }
+class NativePoseBat extends cez {
+    boolean resting;
+    NativePoseBat() { super(null,null); }
+    @Override public boolean t() { return resting; }
+}
 public class ExtractSavedPoses {
     static sun.misc.Unsafe unsafe;
     static Object allocate(Class<?> type) throws Exception { return unsafe.allocateInstance(type); }
@@ -73,6 +78,15 @@ public class ExtractSavedPoses {
             Method prepare=Class.forName("fwk").getDeclaredMethod("a",state);prepare.setAccessible(true);prepare.invoke(model,selected);
             Method setup=Class.forName("fwk").getDeclaredMethod("a",state,int.class,float.class,float.class,float.class,float.class,float.class);setup.setAccessible(true);setup.invoke(model,selected,0,0f,0f,0f,0f,0f);
             out.append(',').append('"').append("parrot-"+(pose.equals("c")?"sitting":"standing")).append("\":");parts(out,values[1]);
+        }
+        for(boolean resting:new boolean[]{false,true}) {
+            Object[] values=model("fun","h");Object model=values[0];
+            NativePoseBat entity=(NativePoseBat)allocate(NativePoseBat.class);entity.resting=resting;
+            bsm flying=new bsm(),rest=new bsm();
+            field(cez.class,"d").set(entity,flying);field(cez.class,"e").set(entity,rest);
+            (resting?rest:flying).a(0);
+            Class.forName("fun").getMethod("a",Class.forName("cez"),float.class,float.class,float.class,float.class,float.class).invoke(model,entity,0f,0f,0f,0f,0f);
+            out.append(',').append('"').append("bat-"+(resting?"resting":"flying")).append("\":");parts(out,values[1]);
         }
         Class.forName("akt").getMethod("a",String.class).invoke(null,out.append("}}").toString());
     }

@@ -28,7 +28,7 @@ def run(command, directory, log_name):
     with (output / log_name).open('w') as log:
         process = subprocess.Popen(command, cwd=directory, stdout=log, stderr=subprocess.STDOUT)
         code = process.wait()
-    processes.append({'command': command, 'pid': process.pid, 'exit_code': code, 'seconds': time.monotonic() - started, 'log': log_name})
+    processes.append({'command': command, 'cwd': str(directory), 'pid': process.pid, 'exit_code': code, 'seconds': time.monotonic() - started, 'log': log_name})
     if code:
         raise RuntimeError(f'Native pose capture failed; see {output / log_name}')
 
@@ -54,7 +54,7 @@ try:
         run([java, '-cp', classpath, 'ExtractSavedPoses'], directory, 'capture.log')
         text = (output / 'capture.log').read_text()
         native, _ = json.JSONDecoder().raw_decode(text[text.index('{"version"'):])
-        if native['version'] != '1.21.1' or len(native['poses']) != 12:
+        if native['version'] != '1.21.1' or len(native['poses']) != 14:
             raise ValueError('Incomplete native pose capture')
         native['client_sha256'] = provenance['client_sha256']
         native['scope'] = provenance['scope']
