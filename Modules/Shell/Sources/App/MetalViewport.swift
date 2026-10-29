@@ -531,7 +531,7 @@ private struct SceneBackdropState: Equatable {
         selectionPress = nil
         selectionHandles.cancelGesture()
         if session.canPickScene,session.entityTransform.pickLookTarget(ray,in: session) { return }
-        if session.editorMode == .paint,session.editing?.isStamping == true { session.editing?.stamp(ray); return }
+        if session.selectedPointerTool == .paint,session.editing?.beginStructureStroke(ray) == true { return }
         if session.editing?.preview?.isPlacement == true {
             guard session.canManipulateScene else { return }
             selectionPress = (event.locationInWindow,ray,false,true)
@@ -549,7 +549,7 @@ private struct SceneBackdropState: Equatable {
         guard pointerPressRevision == session.sceneInputRevision else { return }
         if let press = selectionPress,hypot(event.locationInWindow.x-press.point.x,event.locationInWindow.y-press.point.y) > 4 { selectionPress = nil }
         if session.input.canSelect,let ray = ray(at: event.locationInWindow) {
-            if session.editorMode == .paint,session.editing?.isStamping == true { session.editing?.stamp(ray,spaced: true) }
+            if session.editing?.placement.drawingStructureStroke == true { session.editing?.sampleStructureStroke(ray) }
             else if session.canManipulateScene,selectionPress == nil { session.entityDrag.move(ray) }
             else if session.canBrushScene { session.editing?.sampleStroke(ray) }
         }
@@ -564,6 +564,11 @@ private struct SceneBackdropState: Equatable {
         selectionPress = nil
         guard session.input.canSelect else { session.entityDrag.cancel(); session.editing?.cancelStroke(); return }
         let ray = ray(at: event.locationInWindow)
+        if session.editing?.placement.drawingStructureStroke == true {
+            if let ray { session.editing?.releaseStructureStroke(ray) }
+            else { session.editing?.cancelStructureStroke() }
+            return
+        }
         session.entityDrag.release(ray)
         session.editing?.releaseStroke(ray)
     }

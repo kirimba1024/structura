@@ -71,7 +71,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored package var rotationTarget: SelectionRequest?
     @ObservationIgnored package var rotationRevision: UInt64?
     package var previewTicket: UInt64 { previewWork.generation }
-    package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
+    package let previewPool: WorkPool
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
     package let acceptPreview: @Sendable (RenderPreview,DocumentChange) async -> Void
     package var busy: Bool { operations.busy || historyOperation != nil }
@@ -238,7 +238,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         self.preferences = preferences; materialModel.recentMaterials = preferences?.recentMaterials ?? []
         let operations = EditingOperations(document: document)
         self.operations = operations
-        placement = PlacementSession(document: document,operations: operations)
+        let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
+        self.previewPool = previewPool
+        placement = PlacementSession(document: document,operations: operations,worker: previewPool)
         search = ObjectSearchSession(document: document)
         projections = ProjectionSession(document: document, settings: preferences?.preview ?? PreviewSettings(), persist: { [weak preferences] in preferences?.preview = $0 })
         placement.hintChanged = { [weak self] in if self?.preview == nil { self?.updatePreviewGeometry() } }
@@ -458,6 +460,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
             let entity = proposal.displayedEntity
             perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil,work)
+        case .stamps:
+            perform(label: proposal.label,work)
         case .edit(let edit,_,_):
             let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
             perform(label: proposal.label,selecting: entity,accepting: draft,work)
@@ -469,7 +473,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return presentedPreview?.edit
     }
     package var canApplyPreview: Bool {
-        guard let preview,previewFailure == nil else { return false }
+        guard let preview,previewFailure == nil,!placement.drawingStructureStroke else { return false }
         if let pendingNBTDraft {
             guard let current = objectModel.drafts.current(pendingNBTDraft.target),current.id == pendingNBTDraft.id,
                   current.text == pendingNBTDraft.text,current.inputSnapshot == pendingNBTDraft.inputSnapshot,
@@ -479,7 +483,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return true
     }
     package var playerPreview = false
-    package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading }
+    package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading && !placement.drawingStructureStroke }
 
     package func undo() { navigateHistory(offset: -1) }
     package func redo() { navigateHistory(offset: 1) }
@@ -651,7 +655,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             preview = nil
             placement.stamp = stamp
             self.placement.spacing = max(1,max(clipboard.size.x,clipboard.size.z))
-            statusModel.message = brushModel.applyImmediately ? "Click or drag to duplicate · Undo reverses each copy" : "Click to preview a copy · Apply or Cancel"
+            statusModel.message = structureStampHint
         } else {
             let proposal = EditProposal.placement(plan)
             placement.stopStamping(); placement.freezePlacement()

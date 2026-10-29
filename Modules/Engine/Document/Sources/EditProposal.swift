@@ -6,6 +6,7 @@ import Foundation
 package enum EditProposal: Sendable {
     case edit(RegionEdit,label: String? = nil,brush: Bool = false)
     case placement(PlacementPlan)
+    case stamps(StampStrokePlan)
     case entity(EntityTransformPlan)
     case growStructure(BlockSelection)
     case createColumns(BlockSelection)
@@ -21,6 +22,7 @@ package enum EditProposal: Sendable {
         case .entity: return false
         case .quarantineRemoval(let entry): return entry.record.blockPosition != nil
         case .placement(let plan): return !plan.clipboard.isEntityOnly
+        case .stamps(let plan): return plan.edits.contains { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }
         case .edit(let edit,_,_): return edit.changesBlocks && edit.clipboard?.isEntityOnly != true
         default: return true
         }
@@ -39,6 +41,7 @@ package enum EditProposal: Sendable {
         switch self {
         case .edit(let edit,_,_): return edit.selection
         case .placement(let plan): return plan.selection
+        case .stamps(let plan): return plan.selection
         case .entity(let plan): return plan.selection
         case .growStructure(let selection),.createColumns(let selection): return selection
         case .quarantineRemoval(let entry): return entry.selection
@@ -51,12 +54,13 @@ package enum EditProposal: Sendable {
     }
     package var showsRemovals: Bool {
         switch self {
-        case .placement,.entity: return false
+        case .placement,.stamps,.entity: return false
         case .edit(let edit,_,_): return edit.clipboard == nil
         default: return true
         }
     }
     package var brush: Bool {
+        if case .stamps = self { return true }
         if case .edit(_,_,let brush) = self { return brush }
         return false
     }
@@ -64,6 +68,7 @@ package enum EditProposal: Sendable {
         switch self {
         case .edit(let edit,let label,_): return label ?? (edit.matching != nil ? "Replace" : edit.state.isAir ? "Erase" : "Fill")
         case .placement(let plan): return plan.label
+        case .stamps: return "Paint structures"
         case .entity(let plan): return plan.label
         case .growStructure: return "Grow structure to selection"
         case .createColumns: return "Create empty columns"
@@ -78,6 +83,7 @@ package enum EditProposal: Sendable {
             edit.updatesConnections = edit.updatesConnections || (brush && edit.changesBlocks && edit.clipboard == nil)
             edits = [edit]
         case .placement(let plan): edits = try plan.edits().map { edit in var edit = edit; edit.expandsStructure = true; return edit }
+        case .stamps(let plan): edits = plan.edits
         case .entity(let plan): edits = try plan.edits()
         case .growStructure(let selection):
             try selection.validateDocument()

@@ -293,6 +293,7 @@
 | 0286 | [Понятный визуальный старт Jigsaw](0286-jigsaw-visual-start-and-names.md) | — |
 | 0287 | [Цветные ручки повторения паттерна](0287-axis-pattern-expansion.md) | — |
 | 0289 | [Возврат в Isolate и локальная камера](0289-isolate-room-resume-and-camera.md) | — |
+| 0290 | [Рисование скопированной структурой](0290-continuous-structure-stamping.md) | — |
 | 0291 | [жидкость под нависающим блоком](0291-height-aware-fluid-ceilings.md) | — |
 | 0292 | [Replace остаётся действием Select](0292-replace-in-select.md) | — |
 | 0293 | [подпись рядом с картинкой каталога](0293-compact-named-resource-cells.md) | — |

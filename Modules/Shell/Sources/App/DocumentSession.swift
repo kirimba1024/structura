@@ -507,7 +507,10 @@ struct DocumentOpenFailure {
         if let coordinator = workspace?.coordinator {
             ray.entityColumns = { coordinator.entityColumns(for: $0,limit: $1) }
         }
-        if ray.bounds == nil { ray.bounds = selectedPointerTool == .paint ? editing?.brushBounds : editing?.editingBounds }
+        if ray.bounds == nil {
+            let template = editing?.isStamping == true || editing?.preview?.isPlacement == true
+            ray.bounds = selectedPointerTool == .paint ? (template ? editing?.buildingBounds : editing?.brushBounds) : editing?.editingBounds
+        }
         ray.visible = sceneFilter
         if !viewOptions.showsCreatures { ray.entityVisible = { _ in false } }
         else if let mask = editing?.isolationMask,mask.entity != nil { ray.entityVisible = { mask.containsEntity($0) } }

@@ -411,6 +411,55 @@ import simd
         await fixture.editing.finish()
     }
 
+    func testCopiedStructurePaintsContinuouslyInIsolateAndGrowsWithOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session, source = try XCTUnwrap(root.editing)
+        let bytes = try Data(contentsOf: fixture.file), sourceRevision = source.documentRevision
+        source.select(.init(.zero, .init(x: 2, y: 0, z: 2)))
+        root.showIsolate()
+        await root.workshop.waitUntilReady()
+        let room = try XCTUnwrap(root.workshop.activeEditor), editing = try XCTUnwrap(room.editing)
+        editing.perform { document, id in
+            try await document.fill(.init(.zero, .zero), with: .init(name: "minecraft:glass", properties: [:]), id: id)
+        }
+        await editing.waitForAction()
+        editing.select(.init(.zero, .zero))
+        room.copySelection()
+        await editing.waitForAction()
+        room.pasteClipboard()
+        XCTAssertEqual(room.editorMode, .isolate)
+        XCTAssertEqual(room.selectedPointerTool, .paint)
+        XCTAssertTrue(editing.keepPlacing)
+        XCTAssertNotNil(editing.preview?.placement)
+        let before = await editing.document.history()
+        let input = GestureViewportFixture(session: room)
+        defer { input.close() }
+        try input.press(at: SIMD3(0.5, 0, 4.5))
+        XCTAssertTrue(editing.placement.drawingStructureStroke, "Input: \(room.input); pointer: \(String(describing: room.selectedPointerTool)); \(editing.statusModel.message)")
+        try input.drag(at: SIMD3(7.5, 0, 4.5))
+        try input.release(at: SIMD3(7.5, 0, 4.5))
+        await editing.placement.waitForStamping()
+        await editing.waitForAction()
+        let after = await editing.document.history()
+        XCTAssertEqual(after.entries.count, before.entries.count + 1)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        for x in 0...7 { XCTAssertEqual(column?.sections[0]?.state(x, 0, 4).name, "minecraft:glass") }
+        XCTAssertTrue(editing.documentBounds?.contains(.init(x: 7, y: 0, z: 4)) == true)
+        XCTAssertNil(editing.preview)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.column(.init(x: 0, z: 0))
+        for x in 0...7 { XCTAssertEqual(undone?.sections[0]?.state(x, 0, 4).name ?? "minecraft:air", "minecraft:air") }
+        editing.redo()
+        await editing.waitForAction()
+        let redone = try await editing.document.column(.init(x: 0, z: 0))
+        for x in 0...7 { XCTAssertEqual(redone?.sections[0]?.state(x, 0, 4).name, "minecraft:glass") }
+        XCTAssertEqual(source.documentRevision, sourceRevision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await root.shutdown()
+    }
 }
 
 @MainActor private final class GestureViewportFixture {

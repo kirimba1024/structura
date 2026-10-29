@@ -112,6 +112,7 @@ extension EditingSession {
     }
 
     package func cancelStroke() {
+        cancelStructureStroke()
         guard brushModel.strokeActive || strokeInput.running else { return }
         strokeInput.cancel()
         stroke = nil; strokeStates = [:]; strokeSurface = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil

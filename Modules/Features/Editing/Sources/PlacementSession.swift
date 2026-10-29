@@ -21,15 +21,19 @@ import Observation
 
     private let document: WorldDocument
     private let operations: EditingOperations
+    private let worker: WorkPool
     private let tracking = InputQueue<BlockRay>()
     private let stamping = InputQueue<BlockRay>()
     private let confirmation = LatestTask()
     private var lastOrigin: SIMD3<Double>?
     private var hintPoint: SIMD3<Double>?
     private var gestureView: DocumentView?
+    private var structureStroke: StructureStampStroke?
+    private var strokeReleased = false
+    package var drawingStructureStroke: Bool { structureStroke != nil }
 
-    package init(document: WorldDocument,operations: EditingOperations) {
-        self.document = document; self.operations = operations
+    package init(document: WorldDocument,operations: EditingOperations,worker: WorkPool = .inventory) {
+        self.document = document; self.operations = operations; self.worker = worker
     }
 
     package func setContents(blocks: Bool? = nil,creatures: Bool? = nil) -> Bool {
@@ -55,7 +59,7 @@ import Observation
     }
 
     package func trackStamp(_ ray: @autoclosure () -> BlockRay?,failed: @escaping @MainActor (Error) -> Void) {
-        guard isStamping,!operations.busy,let ray = ray() else { return }
+        guard isStamping,structureStroke == nil,!operations.busy,let ray = ray() else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
                 let hit = try await hit(ray)
@@ -89,6 +93,7 @@ import Observation
     }
 
     package func sampleStamp(_ ray: BlockRay,spaced: Bool,apply: @escaping @MainActor (RegionEdit,SIMD3<Double>) async -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard structureStroke == nil else { return }
         guard isStamping,!operations.busy || stamping.running else { return }
         let accepted = stamping.send(ray,ordered: !spaced) { [self] ray,ordered,ticket in
             do {
@@ -138,6 +143,47 @@ import Observation
 
     package func waitForStamping() async { await stamping.waitUntilIdle() }
 
+    package func beginStructureStroke() -> Bool {
+        guard let stamp,!operations.busy else { return false }
+        freezeStamping()
+        hint = nil
+        structureStroke = StructureStampStroke(stamp: stamp,spacing: spacing,blocks: blocks,creatures: creatures)
+        strokeReleased = false
+        return true
+    }
+
+    package func sampleStructureStroke(_ ray: BlockRay,first: Bool = false,releasing: Bool = false,
+                                      changed: @escaping @MainActor (StampStrokePlan) -> Void,
+                                      finished: @escaping @MainActor (Bool) -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard structureStroke != nil,!strokeReleased else { return }
+        let accepted = stamping.send(ray,ordered: first) { [self] ray,_,ticket in
+            do {
+                if gestureView == nil {
+                    let view = await document.snapshot()
+                    guard stamping.accepts(ticket) else { return }
+                    gestureView = view
+                }
+                guard let current = structureStroke,let view = gestureView,let hit = try await hit(ray,view: view),stamping.accepts(ticket) else { return }
+                let target = try current.stamp.target(on: ray,hit: hit)
+                let next = try await worker.runCancellable { check in var next = current; try next.append(target,check: check); return next }
+                guard stamping.accepts(ticket),structureStroke != nil else { return }
+                structureStroke = next
+                if next.edits.count != current.edits.count { changed(try StampStrokePlan(next.edits)) }
+            } catch {
+                guard stamping.accepts(ticket) else { return }
+                freezeStamping()
+                if !(error is CancellationError) { failed(error) }
+            }
+        } finished: { [self] _ in
+            reading = false
+            guard strokeReleased,let stroke = structureStroke else { return }
+            structureStroke = nil; gestureView = nil; strokeReleased = false
+            finished(!stroke.edits.isEmpty)
+        }
+        if accepted { reading = true; strokeReleased = releasing }
+        else { freezeStamping(); failed(WorldError.invalid("Wait for the pending structure stroke")) }
+    }
+
     private func hit(_ ray: BlockRay,view: DocumentView? = nil) async throws -> BlockRay.Hit? {
         let documentBounds = await document.bounds
         let bounds = ray.bounds ?? documentBounds
@@ -161,6 +207,7 @@ import Observation
         stamping.cancel()
         tracking.cancel(); hintPoint = nil
         lastOrigin = nil; gestureView = nil
+        structureStroke = nil; strokeReleased = false
         if reading { reading = false }
     }
 

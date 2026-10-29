@@ -183,6 +183,147 @@ final class StampPlacementTests: XCTestCase {
         await editing.finish()
     }
 
+    func testStructureStrokeFillsSparseDragSamplesWithOneUndoAndNoStationaryDuplicates() async throws {
+        let fixture = try StampInputFixture()
+        defer { fixture.remove() }
+        fixture.prepare()
+        let editing = fixture.editing
+        editing.brushModel.pointerTool = .paint
+        editing.placement.spacing = 1
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        editing.sampleStructureStroke(fixture.ray(2))
+        editing.sampleStructureStroke(fixture.ray(14))
+        editing.releaseStructureStroke(fixture.ray(14))
+        await editing.placement.waitForStamping()
+        await editing.waitForAction()
+        let history = await fixture.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertEqual(history.entries.first?.label, "Paint structures")
+        for x in 2...14 {
+            let state = await fixture.state(x)
+            XCTAssertEqual(state, "minecraft:glass")
+        }
+        XCTAssertFalse(editing.placement.drawingStructureStroke)
+        XCTAssertTrue(editing.isStamping)
+        editing.undo()
+        await editing.waitForAction()
+        for x in 2...14 {
+            let state = await fixture.state(x)
+            XCTAssertEqual(state, "minecraft:air")
+        }
+        editing.redo()
+        await editing.waitForAction()
+        for x in 2...14 {
+            let state = await fixture.state(x)
+            XCTAssertEqual(state, "minecraft:glass")
+        }
+        await editing.finish()
+    }
+
+    func testStructureStrokePreviewWaitsForApplyAndCancelKeepsTheDocument() async throws {
+        let fixture = try StampInputFixture()
+        defer { fixture.remove() }
+        fixture.prepare()
+        let editing = fixture.editing
+        editing.brushModel.pointerTool = .paint
+        editing.setApplyImmediately(false)
+        editing.placement.spacing = 1
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        editing.releaseStructureStroke(fixture.ray(8))
+        await editing.placement.waitForStamping()
+        guard case .stamps(let plan) = editing.preview else { return XCTFail("Missing structure stroke preview") }
+        XCTAssertEqual(plan.edits.count, 7)
+        let untouched = await fixture.document.history()
+        XCTAssertTrue(untouched.entries.isEmpty)
+        XCTAssertFalse(editing.beginStructureStroke(fixture.ray(10)))
+        editing.cancel()
+        XCTAssertNil(editing.preview)
+        let empty = await fixture.state(2)
+        XCTAssertEqual(empty, "minecraft:air")
+        editing.paste(stamping: true)
+        editing.placement.spacing = 1
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        editing.releaseStructureStroke(fixture.ray(8))
+        await editing.placement.waitForStamping()
+        editing.apply()
+        await editing.waitForAction()
+        let history = await fixture.document.history(), placed = await fixture.state(8)
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertEqual(placed, "minecraft:glass")
+        await editing.finish()
+    }
+
+    func testStructureStrokePreservesTypedBlockDataAndGivesEachPassengerTreeFreshIDs() async throws {
+        let fixture = try StampInputFixture()
+        defer { fixture.remove() }
+        fixture.prepare()
+        let editing = fixture.editing
+        let foreign: NBT = .compound(["Large": .long(9_007_199_254_740_993), "Empty": .list(type: 4, [])])
+        let saved: NBT = .compound(["id": .string("minecraft:chest"), "x": .int(0), "y": .int(0), "z": .int(0), "Foreign": foreign])
+        let passenger: NBT = .compound([
+            "id": .string("minecraft:pig"), "UUID": .ints([5, 6, 7, 8]), "Foreign": foreign,
+            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
+        ])
+        let boat: NBT = .compound([
+            "id": .string("minecraft:boat"), "UUID": .ints([1, 2, 3, 4]), "Foreign": foreign,
+            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]), "Passengers": .list(type: 10, [passenger]),
+        ])
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:chest", properties: [:])],
+                                   indices: [0], objects: [.init(position: .zero, data: saved)], entities: [boat])
+        editing.placement.stamp = StampPlacement(clipboard: value, anchor: .zero, predicate: .any, includeAir: true)
+        editing.placement.spacing = 1
+        editing.brushModel.pointerTool = .paint
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        editing.releaseStructureStroke(fixture.ray(4))
+        await editing.placement.waitForStamping()
+        await editing.waitForAction()
+        let loaded = try await fixture.document.column(.init(x: 0, z: 0))
+        let column = try XCTUnwrap(loaded)
+        let objects = column.blockEntities.filter { $0.data["Foreign"] != nil }
+        let entities = column.entities.filter { $0.data["Foreign"] != nil }
+        XCTAssertEqual(objects.count, 3)
+        XCTAssertEqual(entities.count, 6)
+        XCTAssertTrue(objects.allSatisfy { $0.data["Foreign"] == foreign })
+        XCTAssertTrue(entities.allSatisfy { $0.data["Foreign"] == foreign })
+        let ids = entities.compactMap { $0.data["UUID"] }
+        XCTAssertEqual(Set(ids).count, 6)
+        XCTAssertFalse(ids.contains(.ints([1, 2, 3, 4])))
+        XCTAssertFalse(ids.contains(.ints([5, 6, 7, 8])))
+        XCTAssertEqual(editing.placement.stamp?.clipboard.objects, value.objects)
+        XCTAssertEqual(editing.placement.stamp?.clipboard.entities, value.entities)
+        let history = await fixture.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await fixture.document.column(.init(x: 0, z: 0))
+        XCTAssertFalse(undone?.entities.contains { $0.data["Foreign"] != nil } ?? true)
+        editing.redo()
+        await editing.waitForAction()
+        let redone = try await fixture.document.column(.init(x: 0, z: 0))
+        XCTAssertEqual(Set(redone?.entities.compactMap { $0.data["Foreign"] != nil ? $0.data["UUID"] : nil } ?? []), Set(ids))
+        await editing.finish()
+    }
+
+    func testCancelledStructureStrokeRejectsALateSurfaceRead() async throws {
+        let began = expectation(description: "Structure stroke read began")
+        let gate = StampReadGate(began: began), fixture = try StampInputFixture(gate: gate)
+        defer { fixture.remove() }
+        fixture.prepare()
+        let editing = fixture.editing
+        editing.brushModel.pointerTool = .paint
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        let pending = Task { await editing.placement.waitForStamping() }
+        await fulfillment(of: [began], timeout: 2)
+        editing.cancelStroke()
+        await gate.release()
+        await pending.value
+        let status = await fixture.document.status()
+        XCTAssertFalse(status.canUndo)
+        XCTAssertFalse(editing.placement.drawingStructureStroke)
+        XCTAssertNil(editing.preview)
+        await editing.finish()
+    }
+
     func testFrozenPlacementIgnoresOldReadAndUsesLatestRestartedTarget() async throws {
         let began = expectation(description: "Old placement read began")
         let moved = expectation(description: "Restarted placement moved")

@@ -31,7 +31,7 @@ extension DocumentSession {
         if atOriginalPosition { editing.pasteAtOriginalPosition() }
         else {
             editing.paste(usingOptions: usingOptions)
-            if !usingOptions { editing.keepPlacing = true }
+            if !usingOptions { editing.keepPlacing = true; editing.statusModel.message = editing.structureStampHint }
         }
         revealSidePanels()
         startSelecting()
