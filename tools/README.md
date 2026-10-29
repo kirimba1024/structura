@@ -180,6 +180,23 @@ python3 tools/minecraft/object-gallery.py --output /tmp/structura-object-gallery
 
 ## Block states и новые ресурсы
 
+`extract-creative-catalog.py` извлекает настоящие вкладки Creative, их порядок,
+значки/состав, default item tint и block → item из локального клиента 1.21.1 или
+26.3. Java-проба и все её библиотеки берутся из установленного клиента; окно игры,
+мир и сеть не используются. SHA клиента/источника, команды/PID/логи сохраняются
+рядом с результатом. Результат можно добавить в локальный стек Resources:
+
+```sh
+python3 tools/minecraft/extract-creative-catalog.py --client /path/1.21.1.jar --output /tmp/creative-1.21.1.json --pack /tmp/creative-1.21.1.zip
+```
+
+В archive лежит `structura/creative_catalog.json` с `version`, `tabs`
+(`id/name/icon/entries`), упорядоченным `search`, `itemTints` и `blockItems`.
+Произвольные namespace и модовые вкладки проходят тот же вход; их точный состав
+должен экспортировать среда соответствующего модлоадера. Vanilla-проба не запускает
+моды и не объявляется экспортом произвольного modded-профиля. Без таких данных
+редактор сохраняет модовые ресурсы в Other resources/Search с видимым ограничением.
+
 `extract-block-states.py` запускает официальный `net.minecraft.data.Main --reports`
 из проверенного по SHA-1 локального client JAR. `BlockStates.json` содержит 1060
 блоков Minecraft1.21.1, их допустимые properties и default states. Генератор нужен

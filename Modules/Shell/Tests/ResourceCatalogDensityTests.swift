@@ -24,11 +24,14 @@ import XCTest
             }
             let whole = cells.filter { $0.visibleRect.width >= $0.bounds.width-0.5 && $0.visibleRect.height >= $0.bounds.height-0.5 }
             let maximum = try XCTUnwrap(cells.map(\.bounds.height).max())
+            let minimumHeight = try XCTUnwrap(cells.map(\.bounds.height).min())
+            XCTAssertLessThanOrEqual(maximum-minimumHeight,0.5,"Cards in the same grid must keep aligned edges")
             XCTAssertLessThanOrEqual(maximum,64,"\(width) × \(height): names must sit close to their icons")
-            XCTAssertGreaterThanOrEqual(whole.count,height == 480 ? 20 : 28,"\(width) × \(height)")
+            let minimum = width == 416 ? (height == 480 ? 25 : 35) : (height == 480 ? 20 : 28)
+            XCTAssertGreaterThanOrEqual(whole.count,minimum,"\(width) × \(height)")
             XCTAssertTrue(cells.allSatisfy { $0.bounds.width >= 28 && $0.bounds.height >= 44 })
             XCTAssertFalse(browser.models)
-            metrics.append(["width":width,"height":height,"whole_cells":whole.count,"partly_visible_cells":cells.count,"maximum_cell_height":maximum])
+            metrics.append(["width":width,"height":height,"whole_cells":whole.count,"partly_visible_cells":cells.count,"maximum_cell_height":maximum,"minimum_cell_height":minimumHeight])
             if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                 for scale in [1,2] {
                     let image = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: width*scale,pixelsHigh: height*scale,

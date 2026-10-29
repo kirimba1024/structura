@@ -56,11 +56,11 @@ package struct ObjectAtlas: Sendable {
 
     package static func load(_ archive: ZipArchive,additionalTextures: [TexturePixels] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         struct Image { let name: String; let image: CGImage }
-        let prefix = "assets/minecraft/textures/"
         let names = archive.entries.keys.filter { name in
-            guard name.hasPrefix(prefix), name.hasSuffix(".png") else { return false }
-            let key = name.dropFirst(prefix.count)
-            return ["entity/","painting/","item/","block/","font/","models/armor/"].contains { key.hasPrefix($0) }
+            let parts = name.split(separator: "/")
+            guard parts.count >= 5,parts[0] == "assets",parts[2] == "textures",name.hasSuffix(".png") else { return false }
+            let key = parts.dropFirst(3).joined(separator: "/")
+            return ["entity/","painting/","item/","block/","font/","models/armor/","mob_effect/","gui/sprites/mob_effect/"].contains { key.hasPrefix($0) }
         }
         var images: [Image] = []
         for (index,name) in names.enumerated() {
@@ -69,7 +69,8 @@ package struct ObjectAtlas: Sendable {
                   let image = CGImageSourceCreateImageAtIndex(source,0,nil), image.width <= 4096, image.height <= 4096 else {
                 throw WorldError.invalid("Invalid object texture: \(name)")
             }
-            let key = String(name.dropFirst(prefix.count).dropLast(4))
+            let parts = name.split(separator: "/"),path = String(parts.dropFirst(3).joined(separator: "/").dropLast(4))
+            let key = parts[1] == "minecraft" ? path : String(parts[1])+":"+path
             let animated = try archive.read(name+".mcmeta") != nil
             let frame: CGImage
             if animated && image.height > image.width {

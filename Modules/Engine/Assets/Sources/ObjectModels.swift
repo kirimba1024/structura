@@ -49,6 +49,7 @@ package struct ObjectModels: Sendable {
     package var icons: [String:ObjectIcon] = [:]
     package var iconIssues: [String] = []
     package var itemTextures: [String:[String]] = [:]
+    package var itemVisuals: [String:[ItemVisualModel]] = [:]
     package var villagerHats: [String:VillagerHat] = [:]
 
     package static func load(_ archive: ZipArchive,additionalTextures: [TexturePixels] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
@@ -64,11 +65,13 @@ package struct ObjectModels: Sendable {
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         let loadedIcons = try ObjectIcons.load(archive,progress: progress)
         let icons = loadedIcons.icons
-        let items = try ItemTextureModels.load(archive,atlas: atlas,progress: progress)
+        let creative = try CreativeCatalog.load(archive,version: version)
+        let items = try ItemTextureModels.load(archive,atlas: atlas,tints: creative?.itemTints ?? [:],progress: progress)
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:],issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256(); hash.update(data: Data("native-entity-block-items-and-bounds-23".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
+        hash.update(data: items.fingerprint)
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
@@ -97,6 +100,7 @@ package struct ObjectModels: Sendable {
                     models: exactModels ? catalog.models : [:],parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
                     blocks: blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+items.issues+hats.issues+limitations,itemTextures: items.textures)
         result.villagerHats = hats.hats
+        result.itemVisuals = items.visuals
         return result
     }
 

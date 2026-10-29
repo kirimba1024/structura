@@ -22,11 +22,13 @@ package struct ResourceCatalogPage: Sendable {
     package struct Category: Identifiable,Sendable {
         package let id: String
         package let count: Int
-        package var name: String { id }
-        package var icon: String { CreativeResourceGroup(rawValue: id)?.icon ?? "minecraft:chest" }
-        package init(id: String, count: Int) {
+        package let name: String
+        package let icon: String
+        package init(id: String,count: Int,name: String? = nil,icon: String = "minecraft:chest") {
             self.id = id
             self.count = count
+            self.name = name ?? id
+            self.icon = icon
         }
     }
     package static let size = 36
@@ -34,20 +36,25 @@ package struct ResourceCatalogPage: Sendable {
     package let categories: [Category]
     package let total: Int
     package let index: Int
+    package let missingModTabs: Bool
     package var count: Int { max(1, (total + Self.size - 1) / Self.size) }
 
-    package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest,accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
+    package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest,catalog: CreativeCatalog? = try? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion),accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
         let available = guide.entries.filter { (kind == nil || $0.kinds.contains(kind!)) && accepts($0) }
-        var counts: [String: Int] = [:]
-        for entry in available { for group in CreativeResourceGroup.groups(entry) { counts[group.rawValue,default: 0] += 1 } }
-        categories = CreativeResourceGroup.allCases.compactMap { group in counts[group.rawValue].map { Category(id: group.rawValue,count: $0) } }
-        let matches = guide.search(request.search,kind: kind,limit: guide.entries.count)
-            .filter { entry in
-                guard accepts(entry) else { return false }
-                let groups = CreativeResourceGroup.groups(entry)
-                if let category = request.category { return groups.contains { $0.rawValue == category } }
-                return !groups.contains(.technical) || !request.search.isEmpty
-            }
+        let tabs = CreativeCatalog.resourceTabs(entries: available,catalog: catalog)
+        let known = Set((catalog?.tabs ?? []).flatMap(\.entries))
+        missingModTabs = available.contains { !$0.id.hasPrefix("minecraft:") && !$0.kinds.isDisjoint(with: ["item","block"]) && !known.contains($0.id) }
+        categories = tabs.map { Category(id: $0.id,count: $0.entries.count,name: $0.name,icon: $0.icon) }
+        let selected = request.category.flatMap { id in tabs.first { $0.id == id || $0.name == id } }
+        let membership = selected.map { Set($0.entries) }
+        let ordered = selected?.entries ?? (catalog?.search ?? [])
+        let ranks = Dictionary(uniqueKeysWithValues: ordered.enumerated().map { ($0.element,$0.offset) })
+        var matches = guide.search(request.search,kind: kind,limit: guide.entries.count).filter {
+            accepts($0) && (request.category == nil || membership?.contains($0.id) == true)
+        }
+        if request.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            matches.sort { (ranks[$0.id] ?? Int.max,$0.name,$0.id) < (ranks[$1.id] ?? Int.max,$1.name,$1.id) }
+        }
         total = matches.count
         index = min(max(0, request.page), max(0, (total - 1) / Self.size))
         entries = Array(matches.dropFirst(index * Self.size).prefix(Self.size))
@@ -81,10 +88,16 @@ package struct ResourceCatalogPage: Sendable {
     package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page,models: models) }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var catalogNotice: String? {
-        guide?.coverage == .bundledBlocks ? "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects." : nil
+        if guide?.coverage == .bundledBlocks { return "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects." }
+        if materials != nil,materials?.creativeCatalog == nil { return "Creative categories are not available for this client. All resources remain searchable." }
+        if content?.missingModTabs == true {
+            return "Some mod resources have no Creative tab data for this profile. They remain available in Other resources and Search."
+        }
+        return nil
     }
+    package var categoryName: String { category.flatMap { id in content?.categories.first { $0.id == id || $0.name == id }?.name } ?? category ?? "All resources" }
     package var emptyMessage: String {
-        category.map { "No matches in \($0)." } ?? "No matching resources in this catalog."
+        category == nil ? "No matching resources in this catalog." : "No matches in \(categoryName)."
     }
     package var title: String {
         switch kind {
@@ -118,7 +131,8 @@ package struct ResourceCatalogPage: Sendable {
             if debounce { try await waitForSearch() }
             let ready = try await worker.runCancellable { check in
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
-                let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested,accepts: accepts)
+                let catalog = try materials == nil ? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion) : materials?.creativeCatalog
+                let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested,catalog: catalog,accepts: accepts)
                 var pixels: [String: RasterImage] = [:]
                 var groups: [String: RasterImage] = [:]
                 for category in content.categories {
@@ -127,7 +141,7 @@ package struct ResourceCatalogPage: Sendable {
                 }
                 for entry in content.entries {
                     try check()
-                    let iconKind = kind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item")
+                    let iconKind = kind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item")
                     if let materials,let image = try? InventoryItemIcon.catalog(entry.id,kind: iconKind,materials: materials,models: requested.models) { pixels[entry.id] = image }
                 }
                 return (guide,content,pixels,groups)

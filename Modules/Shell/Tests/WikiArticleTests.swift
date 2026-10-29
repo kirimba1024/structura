@@ -15,7 +15,7 @@ import XCTest
         let session = fixture.session,editing = try XCTUnwrap(session.editing),wiki = session.wiki
         wiki.prepareIndex(materials: editing.exportMaterials)
         let browser = try XCTUnwrap(wiki.index)
-        browser.search = "stone"; browser.category = CreativeResourceGroup.natural.rawValue
+        browser.search = ""; browser.category = "minecraft:building_blocks"
         await browser.update()
         browser.turnPage(1); await browser.update()
         let request = browser.request,entries = browser.content?.entries.map(\.id),revision = await editing.document.revision

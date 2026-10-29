@@ -18,7 +18,9 @@ package struct ResourceBrowser: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
-    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(),spacing: 4),count: embedded ? 4 : 6) }
+    private var columns: [GridItem] {
+        embedded ? [GridItem(.adaptive(minimum: 64),spacing: 4)] : Array(repeating: GridItem(.flexible(),spacing: 4),count: 6)
+    }
     private var usesModels: Bool { allows3DPreviews && models }
 
     package var body: some View {
@@ -56,7 +58,7 @@ package struct ResourceBrowser: View {
                     ForEach(browser.content?.categories ?? []) { category in
                         Button { browser.category = category.id } label: {
                             if let image = browser.groupImages[category.id] {
-                                Image(decorative: image,scale: 1).resizable().interpolation(.none).frame(width: 24,height: 24)
+                                CatalogThumbnail(image: image,name: category.name).frame(width: 24,height: 24)
                             } else { Text(category.name).font(.system(size: 9)) }
                         }.buttonStyle(PixelButtonStyle(selected: browser.category == category.id))
                             .hoverHint(category.name+" · \(category.count)").accessibilityLabel(category.name)
@@ -77,7 +79,7 @@ package struct ResourceBrowser: View {
                                     .frame(width: usesModels ? 44 : 32,height: usesModels ? 44 : 32)
                                 if showsNames {
                                     Text(entry.name).font(.system(size: 10)).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false,vertical: true)
-                                        .frame(maxWidth: .infinity)
+                                        .frame(maxWidth: .infinity).frame(height: 26,alignment: .top)
                                 }
                             }.padding(showsNames ? 2 : 6).frame(maxWidth: .infinity)
                                 .background(entry.id == selected ? Appearance.highlight : Appearance.input)
@@ -121,8 +123,9 @@ package struct ResourceBrowser: View {
     }
 
     private var categoryName: String {
-        browser.category
-            ?? (browser.kind == "item" ? "All items" : browser.kind == "block" ? "All blocks" : browser.kind == "entity" ? "All entities" : "All resources")
+        browser.category == nil
+            ? (browser.kind == "item" ? "All items" : browser.kind == "block" ? "All blocks" : browser.kind == "entity" ? "All entities" : "All resources")
+            : browser.categoryName
     }
 
     package init(

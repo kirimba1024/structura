@@ -56,7 +56,15 @@ package enum OrthographicRaster {
         }
     }
 
-    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,cullBackfaces: Bool = false,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
+    package static func itemGUI(_ mesh: SurfaceMesh,materials: MaterialLibrary,transform: ItemGUITransform,side: Int = 32) throws -> RasterImage {
+        guard (16...128).contains(side) else { throw WorldError.invalid("Invalid item icon size") }
+        return try raster(mesh,materials: materials,width: side,height: side,cullBackfaces: true,blendTextures: true) { point in
+            let p = transform.apply(point)
+            return SIMD3((p.x+0.5)*Float(side),(0.5-p.y)*Float(side),-p.z)
+        }
+    }
+
+    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,cullBackfaces: Bool = false,blendTextures: Bool = false,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
         var pixels = [UInt8](repeating: 0,count: width*height*4),depth = [Float](repeating: .infinity,count: width*height)
         let origin = project(.zero)
         let x = project(SIMD3(1,0,0))-origin,y = project(SIMD3(0,1,0))-origin,z = project(SIMD3(0,0,1))-origin
@@ -104,8 +112,8 @@ package enum OrthographicRaster {
                     let sample = (tx+ty*tw)*4
                     let tint = face.color(at: triangle[0])*u+face.color(at: triangle[1])*v+face.color(at: triangle[2])*w
                     let alpha = Float(texture[sample+3])/255*face.color.w
-                    guard face.color.w < 1 ? alpha > 0 : alpha >= 0.5 else { continue }
-                    let opacity = face.color.w < 1 ? alpha : 1
+                    guard blendTextures || face.color.w < 1 ? alpha > 0 : alpha >= 0.5 else { continue }
+                    let opacity = blendTextures || face.color.w < 1 ? alpha : 1
                     let oldAlpha = Float(pixels[index*4+3])/255,newAlpha = opacity+oldAlpha*(1-opacity)
                     for channel in 0..<3 {
                         let color = Float(texture[sample+channel])*pow(max(0,tint[channel]),1/2.2)
@@ -113,7 +121,7 @@ package enum OrthographicRaster {
                         pixels[index*4+channel] = UInt8(min(255,max(0,blended.rounded())))
                     }
                     pixels[index*4+3] = UInt8(clamping: Int(newAlpha*255))
-                    if face.color.w >= 1 { depth[index] = z }
+                    if face.color.w >= 1 && (!blendTextures || alpha >= 1) { depth[index] = z }
                 } }
             }
         }

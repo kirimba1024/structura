@@ -25,7 +25,7 @@ package struct ModelApplication: Decodable, Hashable {
     }
 }
 
-package struct ModelTexture: Decodable {
+package struct ModelTexture: Decodable,Sendable {
     package let sprite: String
     package let forceTranslucent: Bool
     private enum CodingKeys: String, CodingKey { case sprite; case forceTranslucent = "force_translucent" }
@@ -41,8 +41,8 @@ package struct ModelTexture: Decodable {
     }
 }
 
-package struct ModelElement: Decodable {
-    package struct Rotation: Decodable {
+package struct ModelElement: Decodable,Sendable {
+    package struct Rotation: Decodable,Sendable {
         package let origin: SIMD3<Float>
         package let angles: SIMD3<Float>
         package let scale: SIMD3<Float>
@@ -82,7 +82,7 @@ package struct ModelElement: Decodable {
         }
     }
 
-    package struct Face: Decodable { package let uv: [Float]?; package let texture: String; package let cullface: String?; package let rotation: Int?; package let tintindex: Int? 
+    package struct Face: Decodable,Sendable { package let uv: [Float]?; package let texture: String; package let cullface: String?; package let rotation: Int?; package let tintindex: Int?
         package init(uv: [Float]?, texture: String, cullface: String?, rotation: Int?, tintindex: Int?) {
             self.uv = uv
             self.texture = texture
@@ -110,10 +110,12 @@ package struct ModelElement: Decodable {
     }
 }
 
-package struct ModelDefinition: Decodable {
+package struct ModelDefinition: Decodable,Sendable {
     package let parent: String?
     package var textures: [String:ModelTexture]?
     package var elements: [ModelElement]?
+    package var display: [String:ItemGUITransform]?
+    package var gui_light: String?
     package init(parent: String?, textures: [String:ModelTexture]? = nil, elements: [ModelElement]? = nil) {
         self.parent = parent
         self.textures = textures

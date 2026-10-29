@@ -17,7 +17,7 @@ final class VillagerHatTests: XCTestCase {
         XCTAssertEqual(after.villagerHats["entity/villager/profession/farmer"],.partial)
         XCTAssertEqual(before.atlas.pixels,after.atlas.pixels)
         XCTAssertNotEqual(before.fingerprint,after.fingerprint)
-        XCTAssertTrue(after.iconIssues.isEmpty)
+        XCTAssertTrue(after.iconIssues.isEmpty,after.iconIssues.joined(separator: "\n"))
     }
 
     func testMalformedMetadataIsReportedAndOrphanedMetadataCannotHideAHead() throws {

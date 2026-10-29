@@ -66,7 +66,7 @@ import XCTest
         let global = browser.request
         wiki.open(ghast); XCTAssertTrue(wiki.goBack())
         XCTAssertEqual(browser.request,global)
-        browser.search = "stone"; browser.category = CreativeResourceGroup.natural.rawValue
+        browser.search = ""; browser.category = "minecraft:building_blocks"
         await browser.update(); browser.turnPage(1); await browser.update()
         XCTAssertEqual(browser.page,1)
         let request = browser.request,entries = try XCTUnwrap(browser.content).entries.map(\.id)

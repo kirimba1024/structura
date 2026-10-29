@@ -306,5 +306,7 @@
 | 0299 | [Большая правка не ищет отсутствующие block data по клеткам](0299-bulk-fill-default-data-work.md) | принято 29.10.2026 — REV29-05; Debug/Release по 476 passed, по 2 skipped; latency Fill/Erase улучшена, общий perf inconclusive. |
 | 0300 | [Dripstone на стене учитывает вертикальный взгляд](0300-wall-dripstone-look-direction.md) | принято 29.10.2026 — REV29-06; Debug/Release по 168 passed, по 0 skipped. |
 | 0301 | [Поиск ресурсов не скрывает результат прежней категорией](0301-resource-search-scope-and-coverage.md) | принято 29.10.2026 — WIKI29-01; Debug/Release по 210 passed, по 0 skipped. |
+| 0302 | [категории из Creative выбранного клиента](0302-native-creative-catalog.md) | принято 29.10.2026 — UI28-25 для 1.21.1/26.3 и входа данных модового профиля. |
 | 0303 | [Выбор экземпляра из его заголовка](0303-inspector-instance-source-navigation.md) | принято 29.10.2026 — UI29-01; Debug/Release по 41 passed, 0 skipped; четыре offscreen-кадра 304 pt в 1×/2×. |
+| 0304 | [игровые GUI-модели и 2D-значки ресурсов](0304-native-resource-gui-icons.md) | принято 29.10.2026 — общий игровой путь UI29-03; нестандартные модовые renderers открыты. |
 | 0305 | [Сохранённая поза шалкера](0305-native-saved-shulker-pose.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 139 passed, по 2 skipped. |

@@ -25,17 +25,18 @@ package struct BiomeColors: Sendable {
         SimplexNoise.biomeInfo.value(Double(x)*0.0225,Double(z)*0.0225) < -0.1 ? swampLow : swampHigh
     }
 
-    package static func load(_ archive: ZipArchive) throws -> Self {
-        func colormap(_ name: String) throws -> [UInt8] {
-            guard let bytes = try archive.read("assets/minecraft/textures/colormap/\(name).png"),let source = CGImageSourceCreateWithData(bytes as CFData,nil),let image = CGImageSourceCreateImageAtIndex(source,0,nil),image.width == 256,image.height == 256 else { throw WorldError.invalid("Invalid biome colormap") }
-            var pixels = [UInt8](repeating: 0,count: 256*256*4)
-            let ok = pixels.withUnsafeMutableBytes { data -> Bool in
-                guard let context = CGContext(data: data.baseAddress,width: 256,height: 256,bitsPerComponent: 8,bytesPerRow: 1024,space: CGColorSpaceCreateDeviceRGB(),bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-                context.draw(image,in: CGRect(x: 0,y: 0,width: 256,height: 256)); return true
-            }
-            guard ok else { throw WorldError.invalid("Unable to decode biome colormap") }; return pixels
+    package static func colormap(_ name: String,archive: ZipArchive) throws -> [UInt8] {
+        guard let bytes = try archive.read("assets/minecraft/textures/colormap/\(name).png"),let source = CGImageSourceCreateWithData(bytes as CFData,nil),let image = CGImageSourceCreateImageAtIndex(source,0,nil),image.width == 256,image.height == 256 else { throw WorldError.invalid("Invalid biome colormap") }
+        var pixels = [UInt8](repeating: 0,count: 256*256*4)
+        let ok = pixels.withUnsafeMutableBytes { data -> Bool in
+            guard let context = CGContext(data: data.baseAddress,width: 256,height: 256,bitsPerComponent: 8,bytesPerRow: 1024,space: CGColorSpaceCreateDeviceRGB(),bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(image,in: CGRect(x: 0,y: 0,width: 256,height: 256)); return true
         }
-        let grass = try colormap("grass"),foliage = try colormap("foliage")
+        guard ok else { throw WorldError.invalid("Unable to decode biome colormap") }; return pixels
+    }
+
+    package static func load(_ archive: ZipArchive) throws -> Self {
+        let grass = try colormap("grass",archive: archive),foliage = try colormap("foliage",archive: archive)
         func jsonColor(_ value: Any?) -> Int? {
             guard let color = AtmosphereResources.color(value) else { return nil }
             return Int((color.x*255).rounded())<<16 | Int((color.y*255).rounded())<<8 | Int((color.z*255).rounded())

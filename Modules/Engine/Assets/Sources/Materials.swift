@@ -55,14 +55,16 @@ package struct MaterialLibrary: Sendable {
     package let models: BlockModels?
     package let objects: ObjectModels?
     package let guide: ResourceGuide?
+    package let creativeCatalog: CreativeCatalog?
     package let resourceIssues: [String]
     package let atmosphere: AtmosphereResources
     package let sourceArchives: [URL]
     package let portals: PortalResources?
 
     package init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
-         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = [],portals: PortalResources? = nil) {
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = [],portals: PortalResources? = nil,creativeCatalog: CreativeCatalog? = nil) {
         self.guide = guide
+        self.creativeCatalog = creativeCatalog
         self.sourceArchives = sourceArchives
         self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])+atmosphere.issues
         self.atmosphere = atmosphere
@@ -87,6 +89,9 @@ package struct MaterialLibrary: Sendable {
         for animation in animations { hash.update(data: Data("\(animation.base):\(animation.frames):\(animation.durations):\(animation.interpolate)".utf8)) }
         if let models { hash.update(data: models.fingerprint) }
         if let objects { hash.update(data: objects.fingerprint) }
+        if let aliases = creativeCatalog?.blockItems {
+            for id in aliases.keys.sorted() { hash.update(data: Data("icon:\(id):\(aliases[id]!)\0".utf8)) }
+        }
         if let biomes { for key in biomes.entries.keys.sorted() { hash.update(data: Data("\(key):\(biomes.entries[key]!)".utf8)) } }
         if let portals {
             hash.update(data: Data(portals.originalTextureNames.sorted().joined(separator: "\0").utf8))
@@ -105,7 +110,8 @@ package struct MaterialLibrary: Sendable {
     package static func load(from jar: URL,packs: [URL] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Reading resource packs"))
         let archive = try ZipArchive(url: jar,packs: packs)
-        _ = try MinecraftClient.resourceVersion(archive)
+        let version = try MinecraftClient.resourceVersion(archive) ?? MinecraftClient.preferredVersion
+        let creativeCatalog = try CreativeCatalog.load(archive,version: version)
         let prefix = "assets/minecraft/textures/block/"
         let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
         var missing = [UInt8](repeating: 255, count: TexturePixels.byteCount)
@@ -155,7 +161,8 @@ package struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs,portals: portals)
+        if creativeCatalog == nil { resourceIssues.append("Creative categories are unavailable for Minecraft \(version); resources remain searchable by name and ID") }
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs,portals: portals,creativeCatalog: creativeCatalog)
     }
 
     package func isAnimatedTexture(_ layer: Int) -> Bool {
