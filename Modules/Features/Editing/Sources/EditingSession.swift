@@ -33,7 +33,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
     package var preview: EditProposal? {
         didSet {
-            if preview == nil { pendingNBTDraft = nil }
+            if preview == nil {
+                pendingNBTDraft = nil
+                if !brushModel.strokeActive,!preparing { terrainStrokeOutline = nil }
+            }
             updatePreviewGeometry()
         }
     }
@@ -46,6 +49,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var previewFailure: String?
     package var presentedPreview: PreviewPresentation? {
         didSet {
+            if presentedPreview != nil { terrainStrokeOutline = nil }
             if let entity = presentedPreview?.proposal.displayedEntity { projections.showEntity(entity) }
             else if let presentedPreview,let inspection = presentedPreview.inspection {
                 projections.showVirtual(inspection,at: presentedPreview.proposal.extent.lower,reveal: false)
@@ -171,6 +175,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var strokeSurface: SurfacePlacement.Surface?
     @ObservationIgnored  package var strokeTool: PointerTool = .paint
     @ObservationIgnored  package var strokeTerrain: TerrainBrushSettings?
+    package var terrainStrokeOutline: BrushStrokeOutline?
     @ObservationIgnored  package var strokeReleased = false
     @ObservationIgnored  package let strokeInput = InputQueue<BlockRay>()
     @ObservationIgnored  package var issues: (any IssueSink)? { didSet { operations.issues = issues; search.issues = issues } }
@@ -578,7 +583,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         blockTransform.cancel()
         let wasStamping = isStamping
         placement.stopStamping()
-        if brushModel.strokeActive { cancelStroke() }
+        if brushModel.strokeActive || terrainStrokeOutline != nil { cancelStroke() }
         else if preparing {
             operations.cancelPreparation()
             statusModel.message = "Cancelling…"
@@ -905,6 +910,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func waitForAction() async { await operations.waitForAction(); await historyTask?.value }
 
     package func pauseBackgroundWork() {
+        terrainStrokeOutline = nil
         isolationWork.cancel(); brushHoverWork.cancel()
         blockTransform.freeze()
         placement.freezePlacement(); placement.freezeStamping()

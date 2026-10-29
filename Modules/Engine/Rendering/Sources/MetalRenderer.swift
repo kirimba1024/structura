@@ -32,6 +32,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var visibleEntityKeys: Set<Data>?
     package var hover: OutlineBox? = nil
     package var brush: BrushCursor? = nil
+    package var terrainStroke: BrushStrokeOutline? = nil
     package var auras: [EntityAura] = []
     package var pending: BlockSelection? = nil
     package var guides: GuideLines? = nil
@@ -174,6 +175,9 @@ package actor MetalRenderer: TerrainDestination {
     private nonisolated let allocateGeometryBuffer: @Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?
     private var brushGeometry: (settings: BrushSettings,buffer: any MTLBuffer,count: Int)?
     private var requestedBrush: BrushSettings?
+    private var strokeGeometry: (id: UUID,buffer: any MTLBuffer,count: Int)?
+    package private(set) var strokeOutlineUploads = 0
+    package var strokeOutlineBytes: Int { strokeGeometry?.buffer.length ?? 0 }
     private var maskedEntities = Set<Data>()
     private var committedPreview: (preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>)?
     private var model: (opaque: (buffer: any MTLBuffer,count: Int)?,translucent: (buffer: any MTLBuffer,count: Int)?,overlays: (buffer: any MTLBuffer,count: Int)?)?
@@ -476,6 +480,7 @@ package actor MetalRenderer: TerrainDestination {
         if freeSlots.count < uniforms.count || captureInFlight || modelInFlight > 0 || preparingResources > 0 {
             await withCheckedContinuation { finishWaiters.append($0) }
         }
+        strokeGeometry = nil
     }
 
     package func setModel(_ value: SelectionModel?,revision: UInt64) throws {
@@ -694,6 +699,15 @@ package actor MetalRenderer: TerrainDestination {
         if submission.presentationIsPrimary { primarySceneIsModel = false }
         let target = submission.texture,camera = submission.camera
         guard !stopped,let slot = freeSlots.popLast() else { if metrics.mode != .off { runtime.missed(gpu: true) }; completion?(0,"Renderer unavailable"); return }
+        if submission.terrainStroke?.id != strokeGeometry?.id {
+            strokeGeometry = nil
+            if let outline = submission.terrainStroke {
+                guard let buffer = outline.lines.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
+                    freeSlots.append(slot); completion?(0,"Unable to allocate the terrain stroke outline"); return
+                }
+                strokeGeometry = (outline.id,buffer,outline.lines.count); strokeOutlineUploads += 1
+            }
+        }
         let start = metrics.mode == .off ? nil : CACurrentMediaTime()
         let cpuStart = start.map { _ in clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
         let width = target.width, height = target.height
@@ -975,11 +989,10 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setCullMode(.none)
             drawOutline(outline)
         }
-        if let brush = submission.brush,let geometry = brushGeometry,geometry.settings == brush.settings {
+        func drawBrushOutline(buffer: any MTLBuffer,count: Int,center: BlockPosition,tint: SIMD4<Float>) {
             encoder.setRenderPipelineState(brushOutlinePipeline)
-            encoder.setVertexBuffer(geometry.buffer,offset: 0,index: 0)
-            let tint: SIMD4<Float> = brush.erase ? SIMD4(1,0.25,0.18,1) : SIMD4(0.1,0.8,1,1)
-            var origin = SIMD4(SIMD3<Float>(brush.center.vector-camera.position),0)
+            encoder.setVertexBuffer(buffer,offset: 0,index: 0)
+            var origin = SIMD4(SIMD3<Float>(center.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: MemoryLayout<SIMD4<Float>>.stride,index: 3)
             for (color,width,depth) in [(SIMD4(tint.x,tint.y,tint.z,0.25),Float(2),selectionDepth),
                                        (SIMD4<Float>(0.02,0.025,0.02,1),Float(4),depthRead),(tint,Float(2),depthRead)] {
@@ -987,8 +1000,14 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.setDepthStencilState(depth)
                 encoder.setVertexBytes(&color,length: MemoryLayout<SIMD4<Float>>.stride,index: 2)
                 encoder.setVertexBytes(&width,length: MemoryLayout<Float>.size,index: 4)
-                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: geometry.count*3)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: count*3)
             }
+        }
+        if let outline = submission.terrainStroke,let geometry = strokeGeometry,geometry.id == outline.id {
+            drawBrushOutline(buffer: geometry.buffer,count: geometry.count,center: outline.origin,tint: SIMD4(0.1,0.8,1,1))
+        }
+        if let brush = submission.brush,let geometry = brushGeometry,geometry.settings == brush.settings {
+            drawBrushOutline(buffer: geometry.buffer,count: geometry.count,center: brush.center,tint: brush.erase ? SIMD4(1,0.25,0.18,1) : SIMD4(0.1,0.8,1,1))
         }
         var auraOffset = 0
         for aura in submission.auras {

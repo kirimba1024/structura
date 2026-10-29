@@ -66,7 +66,13 @@ extension EditingSession {
                 }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
                 guard point != current.last || surface != strokeSurface else { return }
-                let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
+                let terrain = strokeTerrain != nil
+                let (sampled,outline) = try await previewPool.runCancellable { check in
+                    var next = current
+                    try next.append(point,check: check)
+                    let outline = terrain && next.cells.count != current.cells.count ? try BrushStrokeOutline.build(next.cells,check: check) : nil
+                    return (next,outline)
+                }
                 guard strokeInput.accepts(ticket) else { return }
                 if let bounds,let painted = sampled.bounds,
                    !bounds.contains(painted.lower) || !bounds.contains(painted.upper) {
@@ -86,6 +92,7 @@ extension EditingSession {
                     }
                 }
                 stroke = sampled; strokeSurface = surface
+                if let outline { terrainStrokeOutline = outline }
                 if sampled.cells.count != current.cells.count || statesChanged {
                     let edit = try await prepareStrokePreview()
                     guard strokeInput.accepts(ticket) else { return }
@@ -113,8 +120,10 @@ extension EditingSession {
 
     package func cancelStroke() {
         cancelStructureStroke()
-        guard brushModel.strokeActive || strokeInput.running else { return }
+        guard brushModel.strokeActive || strokeInput.running || terrainStrokeOutline != nil else { return }
+        if terrainStrokeOutline != nil,preparing { operations.cancelPreparation() }
         strokeInput.cancel()
+        terrainStrokeOutline = nil
         stroke = nil; strokeStates = [:]; strokeSurface = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil
         statusModel.message = "Stroke cancelled"
     }
@@ -124,7 +133,8 @@ extension EditingSession {
     private func prepareStrokePreview() async throws -> RegionEdit? {
         guard let stroke,let selection = stroke.bounds else { return nil }
         if let settings = strokeTerrain {
-            statusModel.message = "\(settings.operation.rawValue) · \(Set(stroke.cells.map { SIMD2($0.x,$0.z) }).count) columns · Release to inspect"
+            let outline = terrainStrokeOutline
+            statusModel.message = "\(settings.operation.rawValue) footprint · \(outline?.columns ?? 0) columns\(outline?.simplified == true ? " · bounds outline" : "") · Release to inspect"
             return nil
         }
         let input = brushEditInput(for: strokeTool),overrides = strokeStates,mask = isolationMask,limit = brushBounds

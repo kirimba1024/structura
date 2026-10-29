@@ -21,17 +21,29 @@ extension EditingSession {
         let margin = settings.moveWithTerrain ? 16 : settings.operation == .smooth ? 1 : 0
         let region = BlockSelection(BlockPosition(x: max(documentBounds?.lower.x ?? WorldLimits.horizontal.lowerBound,footprintBounds.lower.x-margin),y: minimum,z: max(documentBounds?.lower.z ?? WorldLimits.horizontal.lowerBound,footprintBounds.lower.z-margin)),
             BlockPosition(x: min(documentBounds?.upper.x ?? WorldLimits.horizontal.upperBound,footprintBounds.upper.x+margin),y: maximum,z: min(documentBounds?.upper.z ?? WorldLimits.horizontal.upperBound,footprintBounds.upper.z+margin)))
-        let footprint = Set(stroke.cells.map { SIMD2($0.x,$0.z) }),guide = exportMaterials?.guide,immediate = brushModel.applyImmediately
+        let footprint = terrainStrokeOutline?.footprint,guide = exportMaterials?.guide,immediate = brushModel.applyImmediately
         do { try region.validateEdit() }
-        catch { fail(error); return }
-        prepareClipboard("Preparing \(settings.operation.rawValue.lowercased()) stroke",region: region) { value,check in
-            try TerrainBrush.build(value,region: region,footprint: footprint,settings: settings,guide: guide,check: check)
-        } receive: { result in
-            guard let value = result.value,let origin = result.origin else { self.statusModel.message = "No terrain changed · \(result.summary)"; return }
-            let label = "\(settings.operation.rawValue) terrain"
-            let proposal = EditProposal.edit(RegionEdit(selection: value.selection(at: origin),state: BlockState.air,clipboard: value,entityPatches: result.entityPatches),label: label,brush: true)
-            self.submit(proposal,immediately: immediate)
-            self.statusModel.message = "\(label) · \(result.summary)"
+        catch { terrainStrokeOutline = nil; fail(error); return }
+        guard !busy else { terrainStrokeOutline = nil; return }
+        let files = files,label = "\(settings.operation.rawValue) terrain"
+        statusModel.message = "Preparing \(settings.operation.rawValue.lowercased()) stroke · \(terrainStrokeOutline?.simplified == true ? "bounds outline" : "footprint") shows the requested area"
+        operations.start(kind: .preparation,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: { document,id in
+            let value = try await document.copy(region,id: id)
+            return try await files.runCancellable { check in
+                let footprint = footprint ?? Set(stroke.cells.map { SIMD2($0.x,$0.z) })
+                return try TerrainBrush.build(value,region: region,footprint: footprint,settings: settings,guide: guide,check: check)
+            }
+        }) { [self] result in
+            do {
+                let result = try result.get()
+                guard let value = result.value,let origin = result.origin else {
+                    terrainStrokeOutline = nil; statusModel.message = "No terrain changed · \(result.summary)"; return
+                }
+                let proposal = EditProposal.edit(RegionEdit(selection: value.selection(at: origin),state: BlockState.air,clipboard: value,entityPatches: result.entityPatches),label: label,brush: true)
+                if !submit(proposal,immediately: immediate) || immediate { terrainStrokeOutline = nil }
+                statusModel.message = "\(label) · \(result.summary)"
+            } catch is CancellationError { terrainStrokeOutline = nil; statusModel.message = "Terrain stroke cancelled" }
+            catch { terrainStrokeOutline = nil; fail(error,label) }
         }
     }
 }

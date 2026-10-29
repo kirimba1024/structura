@@ -1,0 +1,1609 @@
+{
+  "block": "UI28-16",
+  "date": "2026-10-30",
+  "kind": "descriptive-new-mechanism-cost",
+  "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+  "limits": {
+    "gpu_outline_points": 32768,
+    "gpu_outline_payload_bytes": 524288,
+    "stroke_cells": 524288
+  },
+  "scope": {
+    "input": "accepted rays to ready CPU intent; no live event-to-present measurement",
+    "cpu": "XZ outline from ready stroke cells, r16/256; CPU counters cover the whole test process",
+    "frame": "first offscreen frame including upload and GPU readback, 256x256",
+    "memory": "RSS and footprint before/after samples, not peak; GPU counter is buffer payload",
+    "comparison": "no speedup or full R512 claim"
+  },
+  "scenarios": {
+    "terrain-stroke-accepted-rays": {
+      "status": "complete",
+      "processes": 3,
+      "samples": 9,
+      "median_ms": 0.7368749938905239,
+      "max_ms": 0.9917500137817115,
+      "median_process_cpu_ms": 3.84699999999998,
+      "work": {
+        "columns": 93,
+        "line_points": 104,
+        "outline_bytes": 1664
+      },
+      "resident_max_after_minus_before_bytes": 409600,
+      "footprint_max_after_minus_before_bytes": 409624
+    },
+    "terrain-stroke-first-frame-disk-r16-256": {
+      "status": "complete",
+      "processes": 3,
+      "samples": 9,
+      "median_ms": 0.31470833346247673,
+      "max_ms": 0.35216668038628995,
+      "median_process_cpu_ms": 0.74899999999991,
+      "work": {
+        "columns": 9245,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "resident_max_after_minus_before_bytes": 0,
+      "footprint_max_after_minus_before_bytes": 0
+    },
+    "terrain-stroke-first-frame-square-r16-256": {
+      "status": "complete",
+      "processes": 3,
+      "samples": 9,
+      "median_ms": 0.2998750132974237,
+      "max_ms": 0.3403750015422702,
+      "median_process_cpu_ms": 0.6539999999999964,
+      "work": {
+        "columns": 9537,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "resident_max_after_minus_before_bytes": 0,
+      "footprint_max_after_minus_before_bytes": 0
+    },
+    "terrain-stroke-outline-disk-r16-256": {
+      "status": "complete",
+      "processes": 3,
+      "samples": 9,
+      "median_ms": 2.2522083309013397,
+      "max_ms": 2.4595833383500576,
+      "median_process_cpu_ms": 7.2169999999999845,
+      "work": {
+        "columns": 9245,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9245
+      },
+      "resident_max_after_minus_before_bytes": 49152,
+      "footprint_max_after_minus_before_bytes": 32768
+    },
+    "terrain-stroke-outline-square-r16-256": {
+      "status": "complete",
+      "processes": 3,
+      "samples": 9,
+      "median_ms": 2.078958321362734,
+      "max_ms": 2.135458344127983,
+      "median_process_cpu_ms": 5.4220000000000255,
+      "work": {
+        "columns": 9537,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9537
+      },
+      "resident_max_after_minus_before_bytes": 540672,
+      "footprint_max_after_minus_before_bytes": 540672
+    }
+  },
+  "invocations": [
+    {
+      "process": 1,
+      "started_utc": "2026-10-29T21:56:31.504578+00:00",
+      "command": [
+        "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+        "test",
+        "TerrainStrokeFeedbackMeasurementsTests",
+        "--configuration",
+        "Release"
+      ],
+      "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+      "pid": 54837,
+      "exit_code": 0,
+      "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215631.546546Z-915752/run.json",
+      "run_metadata": {
+        "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 54837,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215631.546546Z-915752/release.xcresult",
+              "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215631.546546Z-915752/tests.log",
+            "pid": 54844,
+            "seconds": 4.316,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261029T215631.546546Z",
+        "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+        "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215631.546546Z-915752",
+        "head": "c3502745df72b91026ccf71a842f77b121309626",
+        "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+        "sources_unchanged": true,
+        "seconds": 4.523,
+        "exit_code": 0
+      },
+      "output": "<PROJECT>/build/verification/ui28-16/performance-provenance/process-1"
+    },
+    {
+      "process": 2,
+      "started_utc": "2026-10-29T21:56:36.073282+00:00",
+      "command": [
+        "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+        "test",
+        "TerrainStrokeFeedbackMeasurementsTests",
+        "--configuration",
+        "Release"
+      ],
+      "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+      "pid": 54889,
+      "exit_code": 0,
+      "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215636.115410Z-31335e/run.json",
+      "run_metadata": {
+        "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 54889,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215636.115410Z-31335e/release.xcresult",
+              "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215636.115410Z-31335e/tests.log",
+            "pid": 54896,
+            "seconds": 4.17,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261029T215636.115410Z",
+        "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+        "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215636.115410Z-31335e",
+        "head": "c3502745df72b91026ccf71a842f77b121309626",
+        "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+        "sources_unchanged": true,
+        "seconds": 4.373,
+        "exit_code": 0
+      },
+      "output": "<PROJECT>/build/verification/ui28-16/performance-provenance/process-2"
+    },
+    {
+      "process": 3,
+      "started_utc": "2026-10-29T21:56:40.492572+00:00",
+      "command": [
+        "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+        "test",
+        "TerrainStrokeFeedbackMeasurementsTests",
+        "--configuration",
+        "Release"
+      ],
+      "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+      "pid": 54935,
+      "exit_code": 0,
+      "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215640.538835Z-750777/run.json",
+      "run_metadata": {
+        "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+        "status": "passed",
+        "pid": 54935,
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215640.538835Z-750777/release.xcresult",
+              "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215640.538835Z-750777/tests.log",
+            "pid": 54942,
+            "seconds": 4.063,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261029T215640.538835Z",
+        "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+        "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215640.538835Z-750777",
+        "head": "c3502745df72b91026ccf71a842f77b121309626",
+        "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+        "sources_unchanged": true,
+        "seconds": 4.274,
+        "exit_code": 0
+      },
+      "output": "<PROJECT>/build/verification/ui28-16/performance-provenance/process-3"
+    }
+  ],
+  "reports": [
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "warm-document-no-terrain-build",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-accepted-rays-to-outline"
+      },
+      "fixtureDigest": "7842087521af284b85f110e2269f46ecbf19457f62d50f459a42aac36974e337",
+      "format": 2,
+      "invocationID": "local-id-2dae5d30213e",
+      "mode": "normal",
+      "processID": 54879,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 4.024999999999977,
+          "footprintAfter": 140690320,
+          "footprintBefore": 140510096,
+          "milliseconds": 0.7368749938905239,
+          "residentAfter": 206471168,
+          "residentBefore": 206241792,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 4.982999999999947,
+          "footprintAfter": 141099944,
+          "footprintBefore": 140690320,
+          "milliseconds": 0.9917500137817115,
+          "residentAfter": 206897152,
+          "residentBefore": 206487552,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.84699999999998,
+          "footprintAfter": 141329320,
+          "footprintBefore": 141099944,
+          "milliseconds": 0.7990833255462348,
+          "residentAfter": 207126528,
+          "residentBefore": 206897152,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-accepted-rays",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 3,
+      "work": {
+        "columns": 93,
+        "line_points": 104,
+        "outline_bytes": 1664
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-1/terrain-stroke-accepted-rays.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-2dae5d30213e",
+      "mode": "normal",
+      "processID": 54879,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.7379999999999427,
+          "footprintAfter": 261981120,
+          "footprintBefore": 261981120,
+          "milliseconds": 0.32912500319071114,
+          "residentAfter": 209944576,
+          "residentBefore": 209944576,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6190000000000282,
+          "footprintAfter": 261981120,
+          "footprintBefore": 261981120,
+          "milliseconds": 0.29816667665727437,
+          "residentAfter": 209944576,
+          "residentBefore": 209944576,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.7789999999999964,
+          "footprintAfter": 261981120,
+          "footprintBefore": 261981120,
+          "milliseconds": 0.3015833208337426,
+          "residentAfter": 209944576,
+          "residentBefore": 209944576,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9245,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-1/terrain-stroke-first-frame-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-2dae5d30213e",
+      "mode": "normal",
+      "processID": 54879,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.7200000000000273,
+          "footprintAfter": 262161344,
+          "footprintBefore": 262161344,
+          "milliseconds": 0.3102499758824706,
+          "residentAfter": 210124800,
+          "residentBefore": 210124800,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6669999999999163,
+          "footprintAfter": 262439872,
+          "footprintBefore": 262439872,
+          "milliseconds": 0.29999998514540493,
+          "residentAfter": 210403328,
+          "residentBefore": 210403328,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6240000000000236,
+          "footprintAfter": 262439872,
+          "footprintBefore": 262439872,
+          "milliseconds": 0.27779166703112423,
+          "residentAfter": 210403328,
+          "residentBefore": 210403328,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9537,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-1/terrain-stroke-first-frame-square-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-2dae5d30213e",
+      "mode": "normal",
+      "processID": 54879,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 9.061000000000035,
+          "footprintAfter": 142148520,
+          "footprintBefore": 142132136,
+          "milliseconds": 2.4595833383500576,
+          "residentAfter": 208027648,
+          "residentBefore": 207994880,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.441999999999894,
+          "footprintAfter": 142148520,
+          "footprintBefore": 142148520,
+          "milliseconds": 2.278208325151354,
+          "residentAfter": 208044032,
+          "residentBefore": 208044032,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.060000000000059,
+          "footprintAfter": 142148520,
+          "footprintBefore": 142148520,
+          "milliseconds": 2.2271666675806046,
+          "residentAfter": 208044032,
+          "residentBefore": 208044032,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9245,
+      "work": {
+        "columns": 9245,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9245
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-1/terrain-stroke-outline-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-2dae5d30213e",
+      "mode": "normal",
+      "processID": 54879,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 6.1159999999999854,
+          "footprintAfter": 261997504,
+          "footprintBefore": 261981120,
+          "milliseconds": 2.1090416703373194,
+          "residentAfter": 209960960,
+          "residentBefore": 209944576,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 5.0190000000000055,
+          "footprintAfter": 261997504,
+          "footprintBefore": 261997504,
+          "milliseconds": 1.8952083482872695,
+          "residentAfter": 209960960,
+          "residentBefore": 209960960,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 5.315000000000055,
+          "footprintAfter": 261997504,
+          "footprintBefore": 261997504,
+          "milliseconds": 1.95816665655002,
+          "residentAfter": 209960960,
+          "residentBefore": 209960960,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9537,
+      "work": {
+        "columns": 9537,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9537
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-1/terrain-stroke-outline-square-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "warm-document-no-terrain-build",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-accepted-rays-to-outline"
+      },
+      "fixtureDigest": "7842087521af284b85f110e2269f46ecbf19457f62d50f459a42aac36974e337",
+      "format": 2,
+      "invocationID": "local-id-bf49482e900f",
+      "mode": "normal",
+      "processID": 54927,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 3.478999999999928,
+          "footprintAfter": 141427648,
+          "footprintBefore": 141214632,
+          "milliseconds": 0.5784583336208016,
+          "residentAfter": 207093760,
+          "residentBefore": 206864384,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 4.127999999999929,
+          "footprintAfter": 141558720,
+          "footprintBefore": 141427648,
+          "milliseconds": 0.8168333151843399,
+          "residentAfter": 207257600,
+          "residentBefore": 207110144,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.3349999999999227,
+          "footprintAfter": 141853632,
+          "footprintBefore": 141558720,
+          "milliseconds": 0.6075416749808937,
+          "residentAfter": 207552512,
+          "residentBefore": 207257600,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-accepted-rays",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 3,
+      "work": {
+        "columns": 93,
+        "line_points": 104,
+        "outline_bytes": 1664
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-2/terrain-stroke-accepted-rays.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-bf49482e900f",
+      "mode": "normal",
+      "processID": 54927,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.7649999999999864,
+          "footprintAfter": 262177728,
+          "footprintBefore": 262177728,
+          "milliseconds": 0.32704166369512677,
+          "residentAfter": 210059264,
+          "residentBefore": 210059264,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.8350000000000364,
+          "footprintAfter": 262177728,
+          "footprintBefore": 262177728,
+          "milliseconds": 0.33812501351349056,
+          "residentAfter": 210059264,
+          "residentBefore": 210059264,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6630000000000109,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 0.31470833346247673,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9245,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-2/terrain-stroke-first-frame-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-bf49482e900f",
+      "mode": "normal",
+      "processID": 54927,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.5489999999999782,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 0.28679167735390365,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6220000000000709,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 0.2950416528619826,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6539999999999964,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 0.30937499832361937,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9537,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-2/terrain-stroke-first-frame-square-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-bf49482e900f",
+      "mode": "normal",
+      "processID": 54927,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 8.576999999999998,
+          "footprintAfter": 142132160,
+          "footprintBefore": 142132160,
+          "milliseconds": 2.118583332048729,
+          "residentAfter": 207912960,
+          "residentBefore": 207896576,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.163000000000011,
+          "footprintAfter": 142148544,
+          "footprintBefore": 142132160,
+          "milliseconds": 2.1947500063106418,
+          "residentAfter": 207945728,
+          "residentBefore": 207929344,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.2169999999999845,
+          "footprintAfter": 142148544,
+          "footprintBefore": 142148544,
+          "milliseconds": 2.282916655531153,
+          "residentAfter": 207945728,
+          "residentBefore": 207945728,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9245,
+      "work": {
+        "columns": 9245,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9245
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-2/terrain-stroke-outline-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-bf49482e900f",
+      "mode": "normal",
+      "processID": 54927,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 5.4220000000000255,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 2.1135833230800927,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 5.423000000000002,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 2.0959166577085853,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 5.242999999999938,
+          "footprintAfter": 262194112,
+          "footprintBefore": 262194112,
+          "milliseconds": 2.060708327917382,
+          "residentAfter": 210075648,
+          "residentBefore": 210075648,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9537,
+      "work": {
+        "columns": 9537,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9537
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-2/terrain-stroke-outline-square-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "warm-document-no-terrain-build",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-accepted-rays-to-outline"
+      },
+      "fixtureDigest": "7842087521af284b85f110e2269f46ecbf19457f62d50f459a42aac36974e337",
+      "format": 2,
+      "invocationID": "local-id-15a41850bef8",
+      "mode": "normal",
+      "processID": 54972,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 3.66599999999994,
+          "footprintAfter": 141198224,
+          "footprintBefore": 141001616,
+          "milliseconds": 0.6472083332482725,
+          "residentAfter": 206864384,
+          "residentBefore": 206569472,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 4.182999999999993,
+          "footprintAfter": 141378448,
+          "footprintBefore": 141198224,
+          "milliseconds": 0.822708330815658,
+          "residentAfter": 207060992,
+          "residentBefore": 206880768,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 3.842999999999961,
+          "footprintAfter": 141542288,
+          "footprintBefore": 141378448,
+          "milliseconds": 0.7336249982472509,
+          "residentAfter": 207224832,
+          "residentBefore": 207060992,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-accepted-rays",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 3,
+      "work": {
+        "columns": 93,
+        "line_points": 104,
+        "outline_bytes": 1664
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-3/terrain-stroke-accepted-rays.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-15a41850bef8",
+      "mode": "normal",
+      "processID": 54972,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.9659999999998945,
+          "footprintAfter": 261915536,
+          "footprintBefore": 261915536,
+          "milliseconds": 0.35216668038628995,
+          "residentAfter": 209780736,
+          "residentBefore": 209780736,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.7419999999999618,
+          "footprintAfter": 261915536,
+          "footprintBefore": 261915536,
+          "milliseconds": 0.3110000106971711,
+          "residentAfter": 209780736,
+          "residentBefore": 209780736,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.74899999999991,
+          "footprintAfter": 261915536,
+          "footprintBefore": 261915536,
+          "milliseconds": 0.2969999914057553,
+          "residentAfter": 209780736,
+          "residentBefore": 209780736,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9245,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-3/terrain-stroke-first-frame-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 50,
+      "cache": "ready-cpu-outline-new-gpu-buffer",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "256x256-offscreen-including-readback"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-15a41850bef8",
+      "mode": "normal",
+      "processID": 54972,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 0.6690000000000964,
+          "footprintAfter": 262488976,
+          "footprintBefore": 262488976,
+          "milliseconds": 0.2966666652355343,
+          "residentAfter": 210354176,
+          "residentBefore": 210354176,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.6490000000001146,
+          "footprintAfter": 262488976,
+          "footprintBefore": 262488976,
+          "milliseconds": 0.2998750132974237,
+          "residentAfter": 210354176,
+          "residentBefore": 210354176,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 0.8289999999999509,
+          "footprintAfter": 262488976,
+          "footprintBefore": 262488976,
+          "milliseconds": 0.3403750015422702,
+          "residentAfter": 210354176,
+          "residentBefore": 210354176,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-first-frame-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 1288,
+      "work": {
+        "columns": 9537,
+        "gpu_outline_bytes": 20608,
+        "line_points": 1288
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-3/terrain-stroke-first-frame-square-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "bd23d9a2a66ee2932bcdcbe25861b884e259b7b1ef7b2e95c16960b085484c13",
+      "format": 2,
+      "invocationID": "local-id-15a41850bef8",
+      "mode": "normal",
+      "processID": 54972,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 8.81899999999996,
+          "footprintAfter": 141755280,
+          "footprintBefore": 141722512,
+          "milliseconds": 2.3280833556782454,
+          "residentAfter": 207519744,
+          "residentBefore": 207470592,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.166000000000054,
+          "footprintAfter": 141755280,
+          "footprintBefore": 141755280,
+          "milliseconds": 2.15741666033864,
+          "residentAfter": 207536128,
+          "residentBefore": 207536128,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 7.096000000000004,
+          "footprintAfter": 141755280,
+          "footprintBefore": 141755280,
+          "milliseconds": 2.2522083309013397,
+          "residentAfter": 207536128,
+          "residentBefore": 207536128,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-disk-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9245,
+      "work": {
+        "columns": 9245,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9245
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-3/terrain-stroke-outline-disk-r16-256.json"
+    },
+    {
+      "absoluteMilliseconds": 100,
+      "cache": "ready-stroke-cells",
+      "environment": {
+        "MTL_CAPTURE_ENABLED": "unset",
+        "MTL_DEBUG_LAYER": "unset",
+        "MTL_SHADER_VALIDATION": "unset",
+        "configuration": "Release",
+        "cpu": "Apple M4 Pro",
+        "gpu": "Apple M4 Pro",
+        "gpu_device_type": "AGXG16SDevice",
+        "machine": "<DEVICE>",
+        "metal_capture_active": "false",
+        "os": "Version 27.2 (Build 26B123)",
+        "page_cache": "uncontrolled",
+        "processors": "12",
+        "thermal_state": "0",
+        "viewport": "none-cpu-outline"
+      },
+      "fixtureDigest": "3af583159852ca10ddf60ba63edfc254d82f3ca1fee5e2dc03f7fe05ed07e579",
+      "format": 2,
+      "invocationID": "local-id-15a41850bef8",
+      "mode": "normal",
+      "processID": 54972,
+      "resourceAllowances": {
+        "cpuMilliseconds": 0,
+        "footprintBytes": 0,
+        "residentBytes": 0
+      },
+      "runID": "ui28-16-local-id-b23d73c32157",
+      "samples": [
+        {
+          "cpuMilliseconds": 6.016999999999825,
+          "footprintAfter": 261931920,
+          "footprintBefore": 261915536,
+          "milliseconds": 2.135458344127983,
+          "residentAfter": 209797120,
+          "residentBefore": 209780736,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 4.912000000000035,
+          "footprintAfter": 262472592,
+          "footprintBefore": 261931920,
+          "milliseconds": 1.9172083411831409,
+          "residentAfter": 210337792,
+          "residentBefore": 209797120,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        },
+        {
+          "cpuMilliseconds": 5.968000000000075,
+          "footprintAfter": 262472592,
+          "footprintBefore": 262472592,
+          "milliseconds": 2.078958321362734,
+          "residentAfter": 210337792,
+          "residentBefore": 210337792,
+          "thermalAfter": 0,
+          "thermalBefore": 0
+        }
+      ],
+      "scenario": "terrain-stroke-outline-square-r16-256",
+      "sourceSHA256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "status": "complete",
+      "units": 9537,
+      "work": {
+        "columns": 9537,
+        "line_points": 1288,
+        "outline_bytes": 20608,
+        "stroke_cells": 9537
+      },
+      "raw_path": "build/verification/ui28-16/performance-provenance/process-3/terrain-stroke-outline-square-r16-256.json"
+    }
+  ],
+  "preliminary": {
+    "reason_repeated": "Direct dev test did not forward native benchmark run/invocation/source IDs. Those initial complete samples were retained but are not used in this summary.",
+    "invocations": [
+      {
+        "process": 1,
+        "started_utc": "2026-10-29T21:54:13.891090+00:00",
+        "command": [
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+          "test",
+          "TerrainStrokeFeedbackMeasurementsTests",
+          "--configuration",
+          "Release"
+        ],
+        "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+        "pid": 54512,
+        "exit_code": 0,
+        "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215413.936860Z-a7dc65/run.json",
+        "run_metadata": {
+          "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+          "status": "passed",
+          "pid": 54512,
+          "steps": [
+            {
+              "name": "tests",
+              "command": [
+                "xcodebuild",
+                "-quiet",
+                "-project",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Release",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+                "CODE_SIGNING_ALLOWED=NO",
+                "ENABLE_TESTABILITY=YES",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215413.936860Z-a7dc65/release.xcresult",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+                "test"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215413.936860Z-a7dc65/tests.log",
+              "pid": 54519,
+              "seconds": 4.61,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ],
+          "started_utc": "20261029T215413.936860Z",
+          "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+          "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215413.936860Z-a7dc65",
+          "head": "c3502745df72b91026ccf71a842f77b121309626",
+          "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+          "sources_unchanged": true,
+          "seconds": 4.816,
+          "exit_code": 0
+        },
+        "output": "<PROJECT>/build/verification/ui28-16/performance/process-1"
+      },
+      {
+        "process": 2,
+        "started_utc": "2026-10-29T21:54:18.756523+00:00",
+        "command": [
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+          "test",
+          "TerrainStrokeFeedbackMeasurementsTests",
+          "--configuration",
+          "Release"
+        ],
+        "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+        "pid": 54563,
+        "exit_code": 0,
+        "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215418.798773Z-cb793e/run.json",
+        "run_metadata": {
+          "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+          "status": "passed",
+          "pid": 54563,
+          "steps": [
+            {
+              "name": "tests",
+              "command": [
+                "xcodebuild",
+                "-quiet",
+                "-project",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Release",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+                "CODE_SIGNING_ALLOWED=NO",
+                "ENABLE_TESTABILITY=YES",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215418.798773Z-cb793e/release.xcresult",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+                "test"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215418.798773Z-cb793e/tests.log",
+              "pid": 54570,
+              "seconds": 4.137,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ],
+          "started_utc": "20261029T215418.798773Z",
+          "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+          "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215418.798773Z-cb793e",
+          "head": "c3502745df72b91026ccf71a842f77b121309626",
+          "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+          "sources_unchanged": true,
+          "seconds": 4.345,
+          "exit_code": 0
+        },
+        "output": "<PROJECT>/build/verification/ui28-16/performance/process-2"
+      },
+      {
+        "process": 3,
+        "started_utc": "2026-10-29T21:54:23.147099+00:00",
+        "command": [
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/dev",
+          "test",
+          "TerrainStrokeFeedbackMeasurementsTests",
+          "--configuration",
+          "Release"
+        ],
+        "cwd": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+        "pid": 54610,
+        "exit_code": 0,
+        "run": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215423.189280Z-511069/run.json",
+        "run_metadata": {
+          "command": "test TerrainStrokeFeedbackMeasurementsTests --configuration Release",
+          "status": "passed",
+          "pid": 54610,
+          "steps": [
+            {
+              "name": "tests",
+              "command": [
+                "xcodebuild",
+                "-quiet",
+                "-project",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+                "-scheme",
+                "Structura",
+                "-destination",
+                "platform=macOS,arch=arm64",
+                "-configuration",
+                "Release",
+                "-derivedDataPath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+                "CODE_SIGNING_ALLOWED=NO",
+                "ENABLE_TESTABILITY=YES",
+                "-resultBundlePath",
+                "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215423.189280Z-511069/release.xcresult",
+                "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+                "test"
+              ],
+              "status": "passed",
+              "log": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215423.189280Z-511069/tests.log",
+              "pid": 54617,
+              "seconds": 4.225,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              }
+            }
+          ],
+          "started_utc": "20261029T215423.189280Z",
+          "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+          "directory": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/runs/20261029T215423.189280Z-511069",
+          "head": "c3502745df72b91026ccf71a842f77b121309626",
+          "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+          "sources_unchanged": true,
+          "seconds": 4.444,
+          "exit_code": 0
+        },
+        "output": "<PROJECT>/build/verification/ui28-16/performance/process-3"
+      }
+    ]
+  }
+}
