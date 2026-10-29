@@ -68,16 +68,7 @@ struct ResourceEntityFacts: View {
         let information = ResourceKnowledge.entity(entity)
         VStack(alignment: .leading,spacing: 6) {
             if let health = information.health {
-                let hearts = String(format: "%g",health/2)
-                let points = String(format: "%g",health)+(information.maximumHealth.map { String(format: " / %g",$0) } ?? "")+" HP"
-                HStack(spacing: 4) {
-                    Image(systemName: "heart.fill").foregroundStyle(.red)
-                    Text(hearts)
-                    Spacer(minLength: 8)
-                    Text(points).foregroundStyle(Appearance.secondaryInk)
-                }.font(Appearance.note).monospacedDigit()
-                    .accessibilityElement(children: .ignore).accessibilityLabel("Health").accessibilityValue(hearts+" hearts · "+points)
-                    .hoverHint("Health\n"+hearts+" hearts · "+points+". One heart equals 2 health points. Values come from this entity's saved data.")
+                EntityHealthRow(health: health,maximum: information.maximumHealth)
             }
             ForEach(Array(information.facts.filter { $0.title != "Health" }.enumerated()),id: \.offset) { _,fact in
                 HStack(alignment: .top,spacing: 6) {

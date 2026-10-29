@@ -25,7 +25,8 @@ package enum ResourceKnowledge {
         if case .list(_,let attributes)? = data["attributes"] ?? data["Attributes"] {
             for attribute in attributes {
                 let name = (attribute["id"] ?? attribute["Name"])?.text ?? ""
-                if name.hasSuffix("max_health"),let value = (attribute["base"] ?? attribute["Base"])?.number,value.isFinite,value > 0 { maximum = value }
+                if ["minecraft:max_health","minecraft:generic.max_health","generic.max_health","generic.maxHealth"].contains(name),
+                   let value = (attribute["base"] ?? attribute["Base"])?.number,value.isFinite,value > 0 { maximum = value }
             }
         }
         var facts: [Fact] = []

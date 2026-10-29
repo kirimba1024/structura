@@ -312,3 +312,4 @@
 | 0305 | [Сохранённая поза шалкера](0305-native-saved-shulker-pose.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 139 passed, по 2 skipped. |
 | 0306 | [Names скрывает фоновые имена, сохраняя активную цель карты](0306-active-map-entity-names.md) | принято 29.10.2026 — UI28-19a / MAP28-01; общий Debug/Release по 696 passed, 4 явных skips. |
 | 0307 | [Paint/Erase обновляет стены](0307-painted-wall-connections.md) | принято 29.10.2026 — INTEGRITY28-09; общие Debug/Release по 696 passed, по 4 optional skipped, 0 failed; quick 3/3. |
+| 0308 | [Сохранённый HUD сущности в 3D и M](0308-entity-status-in-scene-and-map.md) | принято 29.10.2026 — UI28-19 / MAP28-01; общий Release 471 package/186 hosted, финальные UI/Preview по 104/104 Debug/Release, quick. |

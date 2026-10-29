@@ -13,12 +13,13 @@ extension DocumentSession {
 }
 
 struct WorkspaceOverlays: View {
+    static let compassSize: CGFloat = 112
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
 
     var body: some View {
         GeometryReader { geometry in
-            let compassSize: CGFloat = 112
+            let compassSize = Self.compassSize
             ZStack {
                 ViewportHost(session: session)
                 if session.lookMode,!session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }

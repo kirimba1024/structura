@@ -1,0 +1,1021 @@
+{
+  "date": "2026-10-29",
+  "block": "UI28-19 / MAP28-01",
+  "decision": "0308",
+  "source": {
+    "parent": "be4f8e4665a171bc77be3e853129e3765545a75c",
+    "source": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source",
+    "sha256": "3a927a42854f17623fb92aa9328b05fe6f89bfb4c95a7b2e302f3b082b10e9c1",
+    "overlay": {
+      "Modules/Engine/Assets/Sources/ResourceKnowledge.swift": "1200dd4f8d91ee49a6d9635d40e74be9d4289291640ba31b30c1b44254da9e7b",
+      "Modules/Engine/Assets/Sources/EntityStatus.swift": "6f81abf65e1d264b4df8181f68a5821144d3d9aa530592486c5526f262923fc5",
+      "Modules/Engine/Assets/Tests/EntityStatusTests.swift": "6b22de8a1937659340c4fc0e226f0d56e144bef0dfabe21e49965d1a7080ad55",
+      "Modules/UI/DataUI/Sources/ResourceRecipeCard.swift": "faadb91b0b27fd310a34ae77e3b2c722a8873856864b5c3dafb001a6b4ce2acc",
+      "Modules/UI/DataUI/Sources/EntityStatusCard.swift": "81ffdb4e9a9604c381ee015659870e4d0e94124867ceb4fd687764172ada9e64",
+      "Modules/Features/Inspection/Composition/SceneTargetLabels.swift": "f5a2d5914c97003583a31da5d49bc8ef399ae6b3fe1dcda2dc123173ee8a9b10",
+      "Modules/Features/Maps/Composition/MapCanvas.swift": "e1cdee4d43a0aa301f1205f2a3827c4028947b04e196f8c6670806e2a1ac38af",
+      "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "190160abb63e21b11fecf7b9a2d1b9d6c993b1c546ee01b1cbcdf8e42b0bcd1a",
+      "Modules/Shell/Tests/EntityStatusUITests.swift": "3f3e56e9db764cae72f1f944b460d109dd84d78bf68178104db43d662634b33a",
+      "Modules/Shell/Tests/EntityStatusPerformanceTests.swift": "dcd0b51751dfd8250b95643aaad4ec95172f849b667f287c40081485fa5be9bb"
+    },
+    "peer_overlays": {
+      "build/dev/reviews/action-icons-complete-20261029/reviewed-owned.json": {
+        "Modules/UI/PixelUI/Sources/Appearance.swift": "6dd7543f12f4690615da2d7ad7081307fab67b6e1569e41b783c0a6eff2f8e87",
+        "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift": "4e0403535c78b1068e346489231f3f741dd6a393d21a2781bcd4fa92b5758d8b",
+        "Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift": "90375a2a605a8da0651661bce64ce7ffa2f405cac09e92797bf796ad72022493",
+        "Modules/UI/DataUI/Sources/CatalogPreview.swift": "76607229e8d80d6fa7e2f65ba78ce7595ad041ed75c801eca636937e74ba20b1",
+        "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "40fabfa1b4365f152032bc4aac3be96122d51b4a95dc962495e5eef351593a11",
+        "Modules/UI/DataUI/Sources/MaterialChoices.swift": "cd70a8eaa5af7b49ce274b342e64e6c2b10a1a15fe2c98bac6a22ba40097baf1",
+        "Modules/Shell/Sources/App/SceneLightingControls.swift": "3876df27f36c658376da0ac224a361989c8ac4c424de23da4b084689f2128fe2",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift": "113d91852ff926bf5b329d0a06afacb45a73a3fe18072a66dc8005622011a033",
+        "Modules/Shell/Sources/App/ObjectIdentityHeader.swift": "55201b7f8d20b52219ff47ca6b40d4ffb0b8be4b6bdb1203d5071103a9368c6c",
+        "Modules/Shell/Sources/App/LoadingStatusBar.swift": "6ed04676bbfeabd059e8790cc7b10976e4059baf20f0f48df216c5e955ac35eb",
+        "Modules/Shell/Sources/App/WelcomeScreen.swift": "d044a314b13f4b0a2dda932749ca5df5f4b5bca783c6766b1d3439f1adfe60dd",
+        "Modules/Shell/Sources/App/WorkspaceView.swift": "8e576d6274d5854d14e2072cf3ad8ae07b4206804df7c9b449bf73d7a607d3b6",
+        "Modules/Shell/Sources/App/WikiWorkspace.swift": "a650e477d08023ff0b73bb09afeab860a1e5ca571b1c22a40a01f209a449dfab",
+        "Modules/Shell/Sources/App/IssueLog.swift": "f1be55f0b3efb69f26dfe7a56a325a32afa1562073cae793daabfeacb16201b2",
+        "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "59693cf78d7173f24ef52add3ba0bc12045e50cdc3925ad774e91b585dde6582",
+        "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "f08c717c81050d880f8fc2385018977cb5051593d60357fa34da576cc03782a6",
+        "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "40351e1cf1b316c34d27253a1163251232b783149acb39b487bb0e393125677d",
+        "Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift": "6bae93a4ea91edbbfb46e7e95314030d4086d0d6d35c107dc668ef31c6e74b48",
+        "Modules/Features/DataEditing/Composition/IndividualWorkspace.swift": "27a33c3cc742d39ffe2f95123091c7b66a1e80fb999315da37a1c444fc33d97a",
+        "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "638506c6f8adc42dfed96152a63db02114f678eaaaec4d42031ef2e714c8683a",
+        "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift": "4c2f41cfbc93485368f513964b668861a03941a62143b89fc792481a91971532",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "a76a8aa832ce1dda645d4933be8efa880635d3587e28fae0325e4373ab19ecee",
+        "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "724e32e02af8e867b10cb5c21ff0f8dd1a2acda97810c7ffddb2a89c805b237f",
+        "Modules/Features/Editing/Composition/GroundLayerPanel.swift": "7220411776bab50296085ea1df17925e26ae741b27ddd369dcb2a59a27739364",
+        "Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift": "91db20cb520e30e46465a28ddc6697dc07e9ff0f034e9c826544376565b8c8b8",
+        "Modules/Features/Editing/Composition/SelectionCompositionPanel.swift": "b390b911ed9dce0bf8da11dab3b0a4c74644b872a504a8445e05bb301c2f52bd",
+        "Modules/Features/Editing/Composition/PlacementSettings.swift": "a9e2e4090db5d12d4c475520f5bc9e859c7a8ec2323ea8a18fc150045eb508cf",
+        "Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift": "7ae0f1833d3cf13c8177b5106fe72f454cfeacb6d9c20398211a8f074089b2fe",
+        "Modules/UI/PixelUI/Sources/PixelActionGlyph.swift": "fd89b198606625d68acbd1c0032bdab8e270562decb930f65afab3b93c8169ff",
+        "Modules/UI/PixelUI/Sources/PixelActionDetails.swift": "29daf0add47483e6447008f6e74ea39a79bf68447af104418fbdaa8c621526d9",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "12487aa82fbc4c5ff56cd2e028350988ff1cac1b9f064fda8043694c72365ff3",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift": "ffa5b7a658634c77ac081a1097c4b91a61d62c84021d19a3bde8cd595c9f2de7",
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift": "ccd992a2dbfd0e2d50207ce087870e4d9ea26d719b36f1ccf33e27ac0aee9f93",
+        "Modules/Features/Jigsaw/Composition/JigsawStartView.swift": "6f428820b3dc0d59b1c8e96875acc7b6ecd569fa67a52b991fc4e8f49d590dda"
+      },
+      "build/investigations/2026-10-29-stair-connections/reviewed-owned.json": {
+        "Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift": "b2bff3817787ed541a1f96063050276b4f0aad8e50d46e3741507f5545d39826",
+        "Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz": "59000bcc3a7a8bd4a15fe408ae3e3a635d0b8b83fd49575aba5b5e5fef70e08c",
+        "Modules/Engine/Formats/Sources/JavaStairConnections.swift": "c1e436161dfab7f0d8862a214c7b235801944e0fa5db44d04b2871489fa72a7d",
+        "Modules/Engine/Formats/Tests/JavaStairConnectionTests.swift": "e4ad109ba8b6384b2094455e26691e5e87400cec6c10b35e813df455bd53e54c",
+        "Modules/Engine/Formats/Tests/Fixtures/NativeStairShapes.json.gz": "72b469e4e1adc511f1618e017430675b2a6efa162a1aaf10646a39fac6465a2a",
+        "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "8bf1471b7cc180b55fddd1b50b3b8bd6af3d0f88b81e24d7f2558ee54684cb72",
+        "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "dac14a11a84ac3e10c95cc1b9b3e6c26a5ee1a6044faf5b0381d3c822e94f4a4",
+        "Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift": "9b916056772531a91803339be476701ca428efb6a8a9f19ad0fa5a99f17a0c05",
+        "Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift": "9419fd12f419b308be126c17d29bdf24965db1badcfac8e0221fa58634b68700",
+        "tools/minecraft/ExtractHorizontalConnections.java": "1d69def0c3fd9fa33fe7823b53dd8182b33bbc8c93afc00822677059e6c43d50",
+        "tools/minecraft/extract-horizontal-connections.py": "09e7a84d2bc6c84efbb694148ce89ed191a4585b3dcaae4039d3962b4272342e",
+        "tools/minecraft/ExtractStairShapes.java": "97fabeab8d4aa18bf509ca03cbe0d1943b29886afea66bbe7cad21e1626da419",
+        "tools/minecraft/extract-stair-shapes.py": "0e6ba0937a01014fe6b810bdd8cfd79810c9a0ed16b6dd8e741a225c98830f56",
+        "Modules/Engine/Formats/AGENTS.md": "8a242625358665e7b91e9f51f040ac50f1c71505d2e29e634d4fc33bcae35f9c",
+        "Modules/Engine/Voxel/AGENTS.md": "75c2ad2f5097ddc7c4398259ae6bff79e43fa4dd2c6f6be663ce5a68d9d36781",
+        "Modules/Engine/Document/AGENTS.md": "df72003635227a7292effe74845205b7e5b4ae46f0b2ad89a2bd806949872cd5"
+      },
+      "build/investigations/2026-10-29-stair-connections/preview-test-owned.json": {
+        "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "dd7d1906d3becf42a081a02bce30cefffccc0eab96c5b0e2960439a1babf0fb0"
+      }
+    }
+  },
+  "runs": [
+    {
+      "command": "UI28-19b targeted: shared saved entity status in scene and map",
+      "status": "passed",
+      "pid": 94431,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.EntityStatusTests|AssetsTests\\.ResourceMeaningTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T173558.433148Z-63c38d/debug-package-tests.log",
+          "pid": 94438,
+          "seconds": 71.914,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T173558.433148Z-63c38d/debug/debug.xcresult",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T173558.433148Z-63c38d/debug-tests.log",
+          "pid": 95496,
+          "seconds": 48.739,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T173558.433148Z",
+      "source_sha256": "98e6d903b06cce090583f27cb5da603fbb8b3a862bd6695c2c980018fed3177a",
+      "directory": "<PROJECT>/build/dev/runs/20261029T173558.433148Z-63c38d",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n",
+      "sources_unchanged": true,
+      "seconds": 120.931,
+      "exit_code": 0
+    },
+    {
+      "command": "UI28-19b targeted: shared saved entity status in scene and map",
+      "status": "failed",
+      "pid": 96590,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.EntityStatusTests|AssetsTests\\.ResourceMeaningTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T174411.981465Z-ae50b0/debug-package-tests.log",
+          "pid": 96596,
+          "seconds": 56.764,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T174411.981465Z-ae50b0/debug/debug.xcresult",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/PlayerDisplayTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261029T174411.981465Z-ae50b0/debug-tests.log",
+          "pid": 97195,
+          "seconds": 55.437,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 65,
+            "passedTests": 64,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 15,
+                "testIdentifierString": "EntityStatusUITests/testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityStatusUITests/testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile",
+                "testName": "testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile()"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261029T174411.981465Z",
+      "source_sha256": "862a91ade3398e5373f47b6d738fee340f1fe7736fb640520955d94771ba74fe",
+      "directory": "<PROJECT>/build/dev/runs/20261029T174411.981465Z-ae50b0",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n",
+      "sources_unchanged": true,
+      "seconds": 112.55,
+      "exit_code": 65
+    },
+    {
+      "command": "UI28-19b targeted: shared saved entity status in scene and map",
+      "status": "passed",
+      "pid": 97575,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.EntityStatusTests|AssetsTests\\.ResourceMeaningTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T174731.180771Z-03bee2/debug-package-tests.log",
+          "pid": 97580,
+          "seconds": 39.863,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T174731.180771Z-03bee2/debug/debug.xcresult",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/PlayerDisplayTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T174731.180771Z-03bee2/debug-tests.log",
+          "pid": 97766,
+          "seconds": 43.097,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 66,
+            "passedTests": 66,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T174731.180771Z",
+      "source_sha256": "f83b1f90e2b4e3966170daa553e53344842f225472906331ef5a5d68fde9ab89",
+      "directory": "<PROJECT>/build/dev/runs/20261029T174731.180771Z-03bee2",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n",
+      "sources_unchanged": true,
+      "seconds": 83.289,
+      "exit_code": 0
+    },
+    {
+      "command": "UI28-19b stair-preflight: shared saved entity status in scene and map",
+      "status": "passed",
+      "pid": 98227,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.HorizontalPlacementDocumentTests|DocumentTests\\.WallPlacementDocumentTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|FormatsTests\\.JavaStairConnectionTests|FormatsTests\\.JavaWallConnectionTests|WorldFilesTests\\.HorizontalConnectionSaveTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T175350.455516Z-7e17d9/debug-package-tests.log",
+          "pid": 98233,
+          "seconds": 51.122,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T175350.455516Z",
+      "source_sha256": "0c263e00ccdd01295cfbac5197b151c64aec1853033658d6185c163d7aa1363e",
+      "directory": "<PROJECT>/build/dev/runs/20261029T175350.455516Z-7e17d9",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Engine/Document/AGENTS.md\n M Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift\n M Modules/Engine/Formats/AGENTS.md\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift\n M Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift\n M Modules/Features/Editing/Composition/SelectionCompositionPanel.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawRoomView.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Features/Workshop/Composition/StructureCollectionPanel.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ObjectIdentityHeader.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/WelcomeScreen.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/PixelActionGlyphTests.swift\n M Modules/UI/DataUI/Sources/CatalogPreview.swift\n M Modules/UI/DataUI/Sources/InventoryGridPanel.swift\n M Modules/UI/DataUI/Sources/MaterialChoices.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n M Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M Modules/UI/PixelUI/Sources/IconActionButton.swift\n M Modules/UI/PixelUI/Sources/PixelActionGlyph.swift\n M tools/minecraft/ExtractHorizontalConnections.java\n M tools/minecraft/extract-horizontal-connections.py\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Engine/Formats/Sources/JavaStairConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeStairShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaStairConnectionTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/Shell/Tests/PixelActionCoverageTests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n?? Modules/UI/PixelUI/Sources/PixelActionDetails.swift\n?? tools/minecraft/ExtractStairShapes.java\n?? tools/minecraft/extract-stair-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 51.367,
+      "exit_code": 0
+    },
+    {
+      "command": "UI28-19b final: shared saved entity status in scene and map",
+      "status": "failed",
+      "pid": 99585,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.EntityStatusTests|AssetsTests\\.ResourceMeaningTests|DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T175555.002407Z-d9ff37/debug-package-tests.log",
+          "pid": 99590,
+          "seconds": 136.233,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 472,
+            "passedTests": 471,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T175555.002407Z-d9ff37/debug/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PixelChoiceMenuTests",
+            "-only-testing:StructuraTests/PlayerDisplayTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261029T175555.002407Z-d9ff37/debug-tests.log",
+          "pid": 99947,
+          "seconds": 267.442,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 185,
+            "passedTests": 184,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"-1.0\") is less than (\"0.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 25,
+                "testIdentifierString": "EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
+                "testName": "testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard()"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261029T175555.002407Z",
+      "source_sha256": "cdfb35b4c71395a8ca97546a48b87f36484101db6b7da4b00476fe8284869e2e",
+      "directory": "<PROJECT>/build/dev/runs/20261029T175555.002407Z-d9ff37",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Engine/Document/AGENTS.md\n M Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift\n M Modules/Engine/Formats/AGENTS.md\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift\n M Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift\n M Modules/Features/Editing/Composition/SelectionCompositionPanel.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawRoomView.swift\n M Modules/Features/Jigsaw/Composition/JigsawStartView.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Features/Workshop/Composition/StructureCollectionPanel.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ObjectIdentityHeader.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/WelcomeScreen.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/PixelActionGlyphTests.swift\n M Modules/UI/DataUI/Sources/CatalogPreview.swift\n M Modules/UI/DataUI/Sources/InventoryGridPanel.swift\n M Modules/UI/DataUI/Sources/MaterialChoices.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n M Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M Modules/UI/PixelUI/Sources/IconActionButton.swift\n M Modules/UI/PixelUI/Sources/PixelActionGlyph.swift\n M tools/minecraft/ExtractHorizontalConnections.java\n M tools/minecraft/extract-horizontal-connections.py\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Engine/Formats/Sources/JavaStairConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeStairShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaStairConnectionTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/Shell/Tests/PixelActionCoverageTests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n?? Modules/UI/PixelUI/Sources/PixelActionDetails.swift\n?? tools/minecraft/ExtractStairShapes.java\n?? tools/minecraft/extract-stair-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 404.038,
+      "exit_code": 65
+    },
+    {
+      "command": "UI28-19b resume: shared saved entity status in scene and map",
+      "status": "passed",
+      "pid": 3485,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/debug/debug.xcresult",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntityStatusPerformanceTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PlayerDisplayTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/debug-tests.log",
+          "pid": 3490,
+          "seconds": 38.032,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests\\.EntityStatusTests|AssetsTests\\.ResourceMeaningTests|DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/release-package-tests.log",
+          "pid": 3603,
+          "seconds": 254.023,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 472,
+            "passedTests": 471,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/release/release.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityReferenceUITests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/EntityStatusPerformanceTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PixelChoiceMenuTests",
+            "-only-testing:StructuraTests/PlayerDisplayTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/ScenePlayerSelectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/release-tests.log",
+          "pid": 4534,
+          "seconds": 493.593,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 186,
+            "passedTests": 186,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/architecture.log",
+          "pid": 5759,
+          "seconds": 5.025,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/module-map.log",
+          "pid": 5770,
+          "seconds": 0.137,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6/tool-tests.log",
+          "pid": 5772,
+          "seconds": 11.325,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261029T180804.401607Z",
+      "source_sha256": "ecf7039b7773229be07668baa7b13575d7db3d3bde5a8565aa2b46cbc404a8b7",
+      "directory": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Engine/Document/AGENTS.md\n M Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift\n M Modules/Engine/Formats/AGENTS.md\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift\n M Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift\n M Modules/Features/Editing/Composition/SelectionCompositionPanel.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawRoomView.swift\n M Modules/Features/Jigsaw/Composition/JigsawStartView.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Features/Workshop/Composition/StructureCollectionPanel.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ObjectIdentityHeader.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/WelcomeScreen.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/PixelActionGlyphTests.swift\n M Modules/UI/DataUI/Sources/CatalogPreview.swift\n M Modules/UI/DataUI/Sources/InventoryGridPanel.swift\n M Modules/UI/DataUI/Sources/MaterialChoices.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n M Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M Modules/UI/PixelUI/Sources/IconActionButton.swift\n M Modules/UI/PixelUI/Sources/PixelActionGlyph.swift\n M tools/minecraft/ExtractHorizontalConnections.java\n M tools/minecraft/extract-horizontal-connections.py\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Engine/Formats/Sources/JavaStairConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeStairShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaStairConnectionTests.swift\n?? Modules/Shell/Tests/EntityStatusPerformanceTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/Shell/Tests/PixelActionCoverageTests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n?? Modules/UI/PixelUI/Sources/PixelActionDetails.swift\n?? tools/minecraft/ExtractStairShapes.java\n?? tools/minecraft/extract-stair-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 802.445,
+      "exit_code": 0
+    },
+    {
+      "command": "UI28-19b post: shared saved entity status in scene and map",
+      "status": "passed",
+      "pid": 7079,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/EntityStatusPerformanceTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PixelChoiceMenuTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/debug-tests.log",
+          "pid": 7084,
+          "seconds": 224.895,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 104,
+            "passedTests": 104,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/EntityStatusPerformanceTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PixelChoiceMenuTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/release-tests.log",
+          "pid": 7735,
+          "seconds": 358.484,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 104,
+            "passedTests": 104,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/architecture.log",
+          "pid": 8404,
+          "seconds": 4.946,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/module-map.log",
+          "pid": 8423,
+          "seconds": 0.116,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379/tool-tests.log",
+          "pid": 8425,
+          "seconds": 10.838,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261029T182754.188359Z",
+      "source_sha256": "3a927a42854f17623fb92aa9328b05fe6f89bfb4c95a7b2e302f3b082b10e9c1",
+      "directory": "<PROJECT>/build/dev/runs/20261029T182754.188359Z-082379",
+      "head": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "git_status": " M Modules/Engine/Assets/Sources/ResourceKnowledge.swift\n M Modules/Engine/Document/AGENTS.md\n M Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift\n M Modules/Engine/Formats/AGENTS.md\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz\n M Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift\n M Modules/Engine/Voxel/AGENTS.md\n M Modules/Engine/Voxel/Sources/HorizontalConnections.swift\n M Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift\n M Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift\n M Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift\n M Modules/Features/Analysis/Composition/ProjectionPanel.swift\n M Modules/Features/DataEditing/Composition/IndividualWorkspace.swift\n M Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift\n M Modules/Features/Editing/Composition/GroundLayerPanel.swift\n M Modules/Features/Editing/Composition/PlacementSettings.swift\n M Modules/Features/Editing/Composition/SelectionAnalysisPanel.swift\n M Modules/Features/Editing/Composition/SelectionCompositionPanel.swift\n M Modules/Features/Editing/Composition/TerrainBrushPanel.swift\n M Modules/Features/Inspection/Composition/ObjectSearchPanel.swift\n M Modules/Features/Inspection/Composition/SceneTargetLabels.swift\n M Modules/Features/Jigsaw/Composition/JigsawGraphPanel.swift\n M Modules/Features/Jigsaw/Composition/JigsawRoomView.swift\n M Modules/Features/Jigsaw/Composition/JigsawStartView.swift\n M Modules/Features/Maps/Composition/MapCanvas.swift\n M Modules/Features/Workshop/Composition/StructureCollectionPanel.swift\n M Modules/Shell/Sources/App/IssueLog.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/ObjectIdentityHeader.swift\n M Modules/Shell/Sources/App/SceneLightingControls.swift\n M Modules/Shell/Sources/App/WelcomeScreen.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n M Modules/Shell/Tests/PixelActionGlyphTests.swift\n M Modules/UI/DataUI/Sources/CatalogPreview.swift\n M Modules/UI/DataUI/Sources/InventoryGridPanel.swift\n M Modules/UI/DataUI/Sources/MaterialChoices.swift\n M Modules/UI/DataUI/Sources/ResourceGuidePanel.swift\n M Modules/UI/DataUI/Sources/ResourceRecipeCard.swift\n M Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M Modules/UI/PixelUI/Sources/IconActionButton.swift\n M Modules/UI/PixelUI/Sources/PixelActionGlyph.swift\n M tools/minecraft/ExtractHorizontalConnections.java\n M tools/minecraft/extract-horizontal-connections.py\n?? Modules/Engine/Assets/Sources/EntityStatus.swift\n?? Modules/Engine/Assets/Tests/EntityStatusTests.swift\n?? Modules/Engine/Formats/Sources/JavaStairConnections.swift\n?? Modules/Engine/Formats/Tests/Fixtures/NativeStairShapes.json.gz\n?? Modules/Engine/Formats/Tests/JavaStairConnectionTests.swift\n?? Modules/Shell/Tests/EntityStatusPerformanceTests.swift\n?? Modules/Shell/Tests/EntityStatusUITests.swift\n?? Modules/Shell/Tests/PixelActionCoverageTests.swift\n?? Modules/UI/DataUI/Sources/EntityStatusCard.swift\n?? Modules/UI/PixelUI/Sources/PixelActionDetails.swift\n?? tools/minecraft/ExtractStairShapes.java\n?? tools/minecraft/extract-stair-shapes.py\n",
+      "sources_unchanged": true,
+      "seconds": 599.596,
+      "exit_code": 0
+    }
+  ],
+  "measurements": {
+    "debug": {
+      "entity-status-dense": {
+        "times": {
+          "baseline_layout_ms": {
+            "p50_ms": 16.160416664206423,
+            "p95_ms": 20.025916659506038
+          },
+          "layout_and_status_ms": {
+            "p50_ms": 16.272645836579613,
+            "p95_ms": 20.58691665297374
+          }
+        },
+        "memory_growth_bytes": {
+          "rss_bytes": 49152,
+          "physical_footprint_bytes": 49152
+        },
+        "scope": "Prepared marker grouping and one status/placement; excludes world I/O, SwiftUI presentation and GPU rendering."
+      },
+      "entity-status-dense-render": {
+        "times": {
+          "status_ready_and_frame_ms": {
+            "p50_ms": 20.30512499186443,
+            "p95_ms": 21.100541678606533
+          },
+          "without_status_ms": {
+            "p50_ms": 7.186354174336884,
+            "p95_ms": 15.089708336745389
+          }
+        },
+        "memory_growth_bytes": {
+          "rss_bytes": -1163264,
+          "physical_footprint_bytes": 98304
+        },
+        "scope": "Select or clear a prepared saved entity to matching health and cached map frame, including selection information; initial Open and physical window/GPU presentation excluded."
+      }
+    },
+    "release": {
+      "entity-status-dense": {
+        "times": {
+          "baseline_layout_ms": {
+            "p50_ms": 0.7325416663661599,
+            "p95_ms": 0.7704583404120058
+          },
+          "layout_and_status_ms": {
+            "p50_ms": 0.7702291622990742,
+            "p95_ms": 0.8167500054696575
+          }
+        },
+        "memory_growth_bytes": {
+          "rss_bytes": 0,
+          "physical_footprint_bytes": 0
+        },
+        "scope": "Prepared marker grouping and one status/placement; excludes world I/O, SwiftUI presentation and GPU rendering."
+      },
+      "entity-status-dense-render": {
+        "times": {
+          "status_ready_and_frame_ms": {
+            "p50_ms": 2.202124996983912,
+            "p95_ms": 2.64733332733158
+          },
+          "without_status_ms": {
+            "p50_ms": 0.38535416388185695,
+            "p95_ms": 0.7158750086091459
+          }
+        },
+        "memory_growth_bytes": {
+          "rss_bytes": -1146880,
+          "physical_footprint_bytes": 131072
+        },
+        "scope": "Select or clear a prepared saved entity to matching health and cached map frame, including selection information; initial Open and physical window/GPU presentation excluded."
+      }
+    }
+  },
+  "limits": [
+    "Cleared-selection control is a different action; its delta is not isolated HUD overhead.",
+    "Prepared status/placement overhead is measured separately; no optimization speedup claimed.",
+    "Offscreen select-to-card includes selection information; physical window/GPU presentation and initial Open excluded.",
+    "Native effect categories read from local1.21.1; unsupported numeric legacy effect IDs stay explicit."
+  ],
+  "proofs": {
+    "resume-proof.json": {
+      "reference_run": "20261029T175555.002407Z-d9ff37",
+      "reference_source": "cdfb35b4c71395a8ca97546a48b87f36484101db6b7da4b00476fe8284869e2e",
+      "final_source": "ecf7039b7773229be07668baa7b13575d7db3d3bde5a8565aa2b46cbc404a8b7",
+      "changed": [
+        "Modules/UI/DataUI/Sources/EntityStatusCard.swift",
+        "Modules/Shell/Tests/EntityStatusPerformanceTests.swift",
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift",
+        "Modules/UI/PixelUI/Sources/PixelActionDetails.swift"
+      ],
+      "unchanged": "Every other source byte, including all Engine package sources/tests and every other UI view.",
+      "reason": "2pt long-name HUD clipping corrected by4pt height;2glyph semantic corrections and house/building symbols with distinction check; separate test-only dense ready/frame/memory observation.",
+      "additional_attempt": "057abc executed zero tests because new benchmark needed try; only same test source repaired."
+    },
+    "post-proof.json": {
+      "reference_run": "<PROJECT>/build/dev/runs/20261029T180804.401607Z-44fdf6",
+      "reference_source": "ecf7039b7773229be07668baa7b13575d7db3d3bde5a8565aa2b46cbc404a8b7",
+      "final_source": "3a927a42854f17623fb92aa9328b05fe6f89bfb4c95a7b2e302f3b082b10e9c1",
+      "changed": [
+        "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift",
+        "Modules/Shell/Tests/EntityStatusPerformanceTests.swift",
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift",
+        "Modules/UI/PixelUI/Sources/PixelActionDetails.swift"
+      ],
+      "production_change": "ActionIcon rectangular hit shape within unchanged16pt glyph frame.",
+      "test_changes": "Actual Select/clear starts response timer; one additional native stair/adjacent fence Preview integration test.",
+      "unchanged": "All Engine bytes and every other production view; package and unrelated hosted reference results retained.",
+      "additional_reason": "Three existing Night/Dawn/Dusk glyph literals found by complete helper scan; glyph data and coverage-only changes. Preview test internal access repaired to public summary."
+    },
+    "intent.json": {
+      "block": "UI28-19b",
+      "phase": "candidate model/card and scene/map integration written; prepare tests and frozen review",
+      "result": "One bounded entity status card for scene and full map from prepared saved entity snapshots.",
+      "checks": [
+        "same name/profile/custom namespace in 3D and M; hover/selected independent of Names",
+        "one compact heart row:40HP=20hearts, saved maximum only; missing/invalid data stays absent",
+        "important saved flags first; active effect IDs/names/levels/durations and native categories with compact details",
+        "edge/toolbar/selected-model avoidance, dense markers,1x/2x and late-hover priority",
+        "unchanged NBT/history/source files; no extra world I/O; bounded preparation and retention"
+      ],
+      "native_preparation": {
+        "version": "1.21.1",
+        "effects": 39,
+        "category_values": [
+          "BENEFICIAL",
+          "HARMFUL",
+          "NEUTRAL"
+        ],
+        "registry_speed_id": 0,
+        "legacy_note": "Do not assume current registry numeric IDs match legacy NBT effect IDs; inspect the reader/profile before supporting those numbers."
+      },
+      "production_files_not_yet_edited": true,
+      "confirmed_existing_issues": [
+        "SceneTargetLabels player hover currently substitutes20HP when saved Health is missing. Shared card must use optional saved health.",
+        "ResourceKnowledge.entity uses suffix max_health for maximum attributes, which can accept unrelated mod attributes; tighten to verified attribute identifiers."
+      ],
+      "decision": "0308 reserved",
+      "parent": "be4f8e4665a171bc77be3e853129e3765545a75c",
+      "finite_contract": {
+        "maximum_effects_prepared": 32,
+        "visible_effects": 2,
+        "visible_states": 1,
+        "health": "saved current/max only; no species default",
+        "unknown_effects": "raw ID/unknown marker retained; no invented vanilla identity",
+        "placement": "one shared bounded card; avoid target/controls, preserve name-only fallback if no room"
+      },
+      "render_measurement_criteria": {
+        "scope": "Prepared selection to matching health and640x640offscreen CPU map frame after5warm pairs;60pairs; worldreads/decodes tracked separately",
+        "release_p95_ms": 100,
+        "retained_rss_and_footprint_delta_bytes": 8388608,
+        "comparison": "Record name-only baseline separately; new feature cost, not an optimization claim.",
+        "written_before_first_render_measurement": true
+      },
+      "render_measurement_actual_control": "The control clears selection; it is context for the select-to-ready route, not a matched name-only HUD baseline. Isolated preparation overhead remains measured separately in entity-status-dense.json.",
+      "render_measurement_initial_timing_verdict": "Inconclusive: waitForSelection preceded the timer. Preserved in attempts; final timer starts before select/clear."
+    },
+    "review.json": {
+      "review": "UI28-19b finite source review before final gate",
+      "snapshot": "2f971093e0e526e4ad3e5c255fa39f9ec2cd808d024a72be2e7d53dfd1cf52f5",
+      "paths": [
+        "Modules/Engine/Assets/Sources/ResourceKnowledge.swift",
+        "Modules/Engine/Assets/Sources/EntityStatus.swift",
+        "Modules/Engine/Assets/Tests/EntityStatusTests.swift",
+        "Modules/UI/DataUI/Sources/ResourceRecipeCard.swift",
+        "Modules/UI/DataUI/Sources/EntityStatusCard.swift",
+        "Modules/Features/Inspection/Composition/SceneTargetLabels.swift",
+        "Modules/Features/Maps/Composition/MapCanvas.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Tests/EntityStatusUITests.swift"
+      ],
+      "accepted_design": [
+        "one Assets status owner, DataUI card and placement; no GUI/Metal dependencies in saved-data parsing",
+        "saved finite non-negative health; exact native maximum IDs; no invented player health",
+        "32 effect entries prepared; 2 rendered; harmful first; unknown IDs remain explicit and legacy numbers are not mapped through a newer registry",
+        "selected exact UUID beats stale hover; player profile and prior occlusion contract preserved",
+        "208pt card avoids target, gizmo reach, controls and map markers; name fallback when no space",
+        "source/NBT/history unchanged; 24 view turns preserve terrain read/decode counters",
+        "native 39-effect categories read from installed1.21.1 registry; current 1.20.4 reader uses named string IDs"
+      ],
+      "limits": [
+        "dense measurements cover preparation and placement, not interactive end-to-end/GPU latency",
+        "world tick simulation and inferred live poses are outside this saved snapshot HUD",
+        "compact details reads first32 entries; remaining count points to existing NBT inspector",
+        "the most packed maps preserve marker/name rather than covering another marker with a card"
+      ],
+      "checks_required": [
+        "18 Assets tests",
+        "66 hosted status/reference/map/player/hover/rotation checks",
+        "shared PixelUI classes if manifest ready",
+        "Debug and Release plus quick on immutable source"
+      ],
+      "next": "capture peer overlay manifest; run final D/R once; inspect updated 1x/2x frames and record measurements"
+    }
+  }
+}
