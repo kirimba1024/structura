@@ -20,6 +20,7 @@ struct JigsawGraphPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !workspace.showsStart {
             HStack(spacing: 4) {
                 Image(systemName: "point.3.connected.trianglepath.dotted").frame(width: 28, height: 28).hoverHint(
                     "Connection graph\nParts are cyan volumes; pools are amber diamonds. Arrows show direction, dashed links are fallback or empty endings, dotted cyan links are static connector matches."
@@ -48,8 +49,11 @@ struct JigsawGraphPanel: View {
                     enabled: !expanded || session.editsJigsawPart
                 ) { workspace.graphExpanded = !expanded }
             }.padding(.horizontal, 8).frame(height: 36)
+            }
             GeometryReader { geometry in
-                if let graph = workspace.graph, !graph.nodes.isEmpty {
+                if workspace.showsStart {
+                    JigsawStartView(session: session)
+                } else if let graph = workspace.graph, !graph.nodes.isEmpty {
                     let projection = GraphProjection(graph: graph, camera: workspace.graphCamera, offsets: workspace.graphOffsets, size: geometry.size)
                     let selected = graph.edges.first { $0.id == workspace.graphSelection }
                     let focus = selected.map { Set([$0.from, $0.to]) } ?? Set([workspace.graphSelection].compactMap { $0 })
@@ -123,14 +127,12 @@ struct JigsawGraphPanel: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("3D jigsaw connection graph")
                     .accessibilityChildren {
-                        ForEach(graph.nodes) { node in Button(node.resource) { session.activateJigsawGraphItem(node.id) } }
+                        ForEach(graph.nodes) { node in Button(workspace.project?.name(for: node) ?? node.resource) { session.activateJigsawGraphItem(node.id) } }
                         ForEach(shown) { edge in Button(edge.label + " · " + edge.from + " → " + edge.to) { session.activateJigsawGraphItem(edge.id) } }
                     }
                 } else {
-                    Image(systemName: "puzzlepiece.extension").font(.system(size: 36, weight: .light)).foregroundStyle(.cyan)
+                    ProgressView("Preparing connections…").controlSize(.small)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .hoverHint("Empty connection graph\nCreate or open a project, then capture the source selection or import a structure template.")
-                        .accessibilityLabel("Empty connection graph")
                 }
                 if workspace.graphRevision != workspace.revision, workspace.project?.parts.isEmpty == false {
                     ProgressView().controlSize(.small).padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -138,7 +140,7 @@ struct JigsawGraphPanel: View {
             }.background(
                 LinearGradient(
                     colors: [Color(red: 0.055, green: 0.095, blue: 0.13), Color(red: 0.10, green: 0.16, blue: 0.20)], startPoint: .top, endPoint: .bottom))
-            graphDetails.frame(height: 72, alignment: .topLeading).clipped()
+            if !workspace.showsStart { graphDetails.frame(height: 72, alignment: .topLeading).clipped() }
         }.background(Appearance.paper)
             .task(id: workspace.revision) { workspace.refreshGraph() }
     }
@@ -182,15 +184,15 @@ struct JigsawGraphPanel: View {
     }
 
     private var contextTitle: String {
-        guard let graph = workspace.graph else { return workspace.project?.id ?? "" }
+        guard let graph = workspace.graph else { return workspace.project?.title ?? "" }
         let item = hovered ?? workspace.graphSelection
-        if let node = graph.nodes.first(where: { $0.id == item }) { return node.resource }
+        if let node = graph.nodes.first(where: { $0.id == item }) { return workspace.project?.name(for: node) ?? node.resource }
         if let edge = graph.edges.first(where: { $0.id == item }) {
             let from = String(edge.from.dropFirst(5))
             let to = String(edge.to.dropFirst(5))
             return from + " → " + to + " · " + edge.label
         }
-        return workspace.project?.id ?? ""
+        return workspace.project?.title ?? ""
     }
 
     private var selectedConnector: JigsawGraph.Edge? {
@@ -342,7 +344,7 @@ struct JigsawGraphPanel: View {
         if selected || node.kind != .part {
             layer.draw(Text(Image(systemName: symbol)).font(.system(size: 10, weight: .semibold)).foregroundColor(color), at: screen)
         }
-        let name = String(node.resource.split(separator: ":").last ?? "")
+        let name = workspace.project?.name(for: node) ?? node.resource
         if p.graph.nodes.count <= 24 || selected || p.camera.zoom >= 2.5 {
             layer.draw(
                 Text(name).font(Appearance.body).foregroundColor(.white.opacity(selected ? 1 : 0.8)),

@@ -85,6 +85,8 @@ package struct JigsawProject: Codable, Equatable, Sendable {
     package static let templateBudget = 64 << 20
     package var schema = 1
     package var id: String
+    package var displayName: String?
+    package var names: [String: String]?
     package var description: String
     package var parts: [JigsawPart] = []
     package var pools: [JigsawPool] = []
@@ -98,6 +100,12 @@ package struct JigsawProject: Codable, Equatable, Sendable {
         self.id = id
         self.description = description
     }
+
+    package func name(for id: String) -> String { names?[id] ?? JigsawNames.label(id) }
+    package func name(for node: JigsawGraph.Node) -> String {
+        node.kind == .part || node.kind == .missingPart ? name(for: node.resource) : JigsawNames.label(node.resource)
+    }
+    package var title: String { displayName ?? JigsawNames.label(id.hasSuffix(":main") ? String(id.dropLast(5)) : id) }
 
     package mutating func put(_ part: JigsawPart) throws {
         var updated = parts.filter { $0.id != part.id }

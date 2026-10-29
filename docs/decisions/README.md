@@ -290,6 +290,7 @@
 | 0283 | [Сохранённая поза отдыха летучей мыши](0283-native-saved-bat-rest.md) | — |
 | 0284 | [Большой мазок без повторного штампования перекрытий](0284-brush-stroke-footprint-frontier.md) | принято по измеренному сценарию 29.10.2026. |
 | 0285 | [Сохранённый блок в руках эндермена](0285-native-saved-enderman-carry.md) | — |
+| 0286 | [Понятный визуальный старт Jigsaw](0286-jigsaw-visual-start-and-names.md) | — |
 | 0287 | [Цветные ручки повторения паттерна](0287-axis-pattern-expansion.md) | — |
 | 0291 | [жидкость под нависающим блоком](0291-height-aware-fluid-ceilings.md) | — |
 | 0292 | [Replace остаётся действием Select](0292-replace-in-select.md) | — |

@@ -104,7 +104,7 @@ import AppKit
 
     private func file(_ menu: NSMenu) {
         if session.workshop.isJigsawRoom {
-            add("New jigsaw project…",to: menu,key: "n") { self.session.application.jigsaw.creatingProject = true }
+            add("New jigsaw project…",to: menu,key: "n") { self.session.showNewJigsawProject() }
             add("Open jigsaw project…",to: menu,key: "o") { self.session.openJigsawProject() }
             command(.save,to: menu,key: "s")
             menu.addItem(.separator())

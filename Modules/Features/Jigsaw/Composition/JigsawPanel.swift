@@ -9,8 +9,6 @@ import WorldModel
 struct JigsawPanel: View {
     let session: DocumentSession
     @Bindable var workspace: JigsawWorkspace
-    @State private var projectID = "my_structures:main"
-    @State private var partID = "my_structures:room"
     @State private var poolID = "my_structures:rooms"
     @State private var processorID = "my_structures:weathering"
     @State private var modResources = false
@@ -30,7 +28,7 @@ struct JigsawPanel: View {
             }
             HStack(spacing: 4) {
                 IconActionButton("doc.badge.plus", title: "New jigsaw project", detail: "Create a project with parts, pools and generation rules.") {
-                    workspace.creatingProject = true
+                    session.showNewJigsawProject()
                 }
                 IconActionButton("folder", title: "Open jigsaw project…", detail: "Open a .structurajigsaw file.") { session.openJigsawProject() }
                 IconActionButton(
@@ -93,16 +91,9 @@ struct JigsawPanel: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     if workspace.creatingProject || workspace.project == nil {
-                        field("New project ID", text: $projectID)
-                        HStack(spacing: 4) {
-                            IconActionButton("checkmark", title: "Create empty project", detail: "Create a new project with this resource ID.") { session.newJigsawProject(id: projectID) }.disabled(busy)
-                            IconActionButton("rectangle.3.group", title: "Create five-room example", detail: "Start with five connected rooms, two pools and an empty ending.") { session.newJigsawProject(id: projectID, example: true) }.disabled(busy)
-                        }
-                        if workspace.project != nil {
-                            IconActionButton("xmark", title: "Keep current project", detail: "Cancel this new-project form.") { workspace.creatingProject = false }
-                        }
+                        PanelNote("Name your project and choose how to start in the workspace.")
                     } else if let project = workspace.project {
-                        Text(project.id).font(Appearance.body).textSelection(.enabled)
+                        Text(project.title).font(Appearance.body).textSelection(.enabled).hoverHint("Minecraft resource ID\n" + project.id)
                         switch workspace.section {
                         case .parts: parts(project)
                         case .pools: pools(project)
@@ -127,9 +118,7 @@ struct JigsawPanel: View {
         }.font(Appearance.body).padding(8).background(Appearance.paper)
             .onChange(of: workspace.identifier, initial: true) { _, _ in
                 workspace.creatingProject = false
-                projectID = workspace.project?.id ?? "my_structures:main"
-                let namespace = projectID.split(separator: ":").first.map(String.init) ?? "my_structures"
-                partID = namespace + ":room"
+                let namespace = workspace.project?.id.split(separator: ":").first.map(String.init) ?? "my_structures"
                 poolID = namespace + ":rooms"
                 processorID = namespace + ":weathering"
             }
@@ -137,15 +126,15 @@ struct JigsawPanel: View {
 
     private func parts(_ project: JigsawProject) -> some View {
         LazyVStack(alignment: .leading, spacing: 4) {
-            field("Part ID", text: $partID)
+            field("Structure name", text: $workspace.newPartName)
             HStack(spacing: 4) {
                 IconActionButton("plus", title: "Capture selection as a part", detail: "Copy this cuboid into the project and edit its independent template.") {
-                    session.captureJigsawSelection(id: partID)
+                    session.captureNamedJigsawPart()
                 }.disabled(busy)
                 IconActionButton(
                     "square.and.arrow.down.on.square", title: "Import structure template…",
                     detail: "Import a native Java 1.21.1 NBT template with its original fields."
-                ) { session.importJigsawPart(id: partID) }.disabled(busy)
+                ) { session.importNamedJigsawPart() }.disabled(busy)
                 IconActionButton("arrow.clockwise", title: "Update current part", detail: "Capture accepted edits from the project part being edited.") {
                     session.updateJigsawPart()
                 }.disabled(busy || !session.editsJigsawPart)
@@ -160,7 +149,7 @@ struct JigsawPanel: View {
                             session.editJigsawPart(part.id)
                         } label: {
                             HStack {
-                                Text(part.id).lineLimit(1)
+                                Text(project.name(for: part.id)).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text("\(part.connectorCount)").font(Appearance.note)
                             }

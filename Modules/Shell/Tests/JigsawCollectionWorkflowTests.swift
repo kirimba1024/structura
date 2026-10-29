@@ -53,17 +53,45 @@ import XCTest
         child.applyJigsawConnector(connector, baseline: editing.documentRevision)
         await editing.waitForAction()
         await editing.settleAcceptedChanges()
-        let connected = try await editing.document.readSelection(.init(point, point))
-        XCTAssertEqual(connected.state(.zero)?.name, "minecraft:jigsaw")
+        let connected = try await editing.document.readSelection(SelectionRequest(selection: .init(point, point)))
+        XCTAssertEqual(connected.value.state(.zero)?.name, "minecraft:jigsaw")
         editing.undo()
         await editing.waitForAction()
-        let undone = try await editing.document.readSelection(.init(point, point))
-        XCTAssertEqual(undone.state(.zero), .air)
+        let undone = try await editing.document.readSelection(SelectionRequest(selection: .init(point, point)))
+        XCTAssertEqual(undone.value.state(.zero), .air)
         editing.redo()
         await editing.waitForAction()
         try await child.synchronizeJigsawPart()
         XCTAssertEqual(workspace.project?.parts.first?.connectors, [connector])
 
+        let project = try configuredProject(workspace, foreign: foreign)
+        workspace.update(project.value, label: "Configure pools and worldgen")
+        workspace.undo()
+        XCTAssertTrue(workspace.project?.pools.isEmpty == true)
+        workspace.redo()
+        workspace.checkProject()
+        await workspace.waitUntilIdle()
+        XCTAssertTrue(workspace.findings.filter { $0.severity == "error" }.isEmpty, "\(workspace.findings)")
+        XCTAssertEqual(try project.value.connections(for: connector).map(\.part), ["demo:end"])
+        let file = fixture.root.appendingPathComponent("Collection.structurajigsaw")
+        workspace.save(to: file)
+        await workspace.waitUntilIdle()
+        try await child.saveJigsawProjectNow()
+        XCTAssertFalse(workspace.isDirty)
+        try verifyReopenedProject(file, expected: project, root: fixture.root, foreign: foreign, connector: connector)
+        child.showWorld()
+        XCTAssertTrue(workshop.activeEditor === source)
+        XCTAssertEqual(sourceEditing.documentRevision, revision)
+        XCTAssertEqual(sourceEditing.statusModel.history, history)
+        XCTAssertFalse(sourceEditing.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), sourceBytes)
+        for entry in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
+            XCTAssertEqual(try Data(contentsOf: entry), bytes)
+        }
+        await session.shutdown()
+    }
+
+    private func configuredProject(_ workspace: JigsawWorkspace, foreign: NBT) throws -> AsyncTestCheckpoint<JigsawProject> {
         var project = try XCTUnwrap(workspace.project)
         let end = try JigsawConnector(point: .zero, orientation: "south_up", name: "demo:door").block(preserving: foreign)
         try project.put(JigsawPart(id: "demo:end", clipboard: end))
@@ -75,24 +103,15 @@ import XCTest
         project.generation.separation = 8
         project.generation.salt = 12983
         project.processors["demo:preserve"] = .object(["processors": .array([]), "foreign": .string("preserved")])
-        workspace.update(project, label: "Configure pools and worldgen")
-        workspace.undo()
-        XCTAssertTrue(workspace.project?.pools.isEmpty == true)
-        workspace.redo()
-        workspace.checkProject()
-        await workspace.waitUntilIdle()
-        XCTAssertTrue(workspace.findings.filter { $0.severity == "error" }.isEmpty, "\(workspace.findings)")
-        XCTAssertEqual(try project.connections(for: connector).map(\.part), ["demo:end"])
-        let file = fixture.root.appendingPathComponent("Collection.structurajigsaw")
-        workspace.save(to: file)
-        await workspace.waitUntilIdle()
-        try await child.saveJigsawProjectNow()
-        XCTAssertFalse(workspace.isDirty)
+        return AsyncTestCheckpoint(project)
+    }
+
+    private func verifyReopenedProject(_ file: URL, expected: AsyncTestCheckpoint<JigsawProject>, root: URL, foreign: NBT, connector: JigsawConnector) throws {
         let reopened = try JigsawProjectFiles.read(file).0
-        XCTAssertEqual(reopened.generation, project.generation)
-        XCTAssertEqual(reopened.processors, project.processors)
+        XCTAssertEqual(reopened.generation, expected.value.generation)
+        XCTAssertEqual(reopened.processors, expected.value.processors)
         for modResources in [false, true] {
-            let output = fixture.root.appendingPathComponent(modResources ? "Mod" : "Datapack")
+            let output = root.appendingPathComponent(modResources ? "Mod" : "Datapack")
             _ = try JigsawProjectFiles.export(reopened, to: output, modResources: modResources)
             let resources = modResources ? output.appendingPathComponent("src/main/resources") : output
             let template = try StructureFormat.decode(Data(contentsOf: resources.appendingPathComponent("data/demo/structure/room.nbt")), text: false)
@@ -111,16 +130,6 @@ import XCTest
                 XCTAssertEqual(imported.parts.first { $0.id == "demo:room" }?.connectors, [connector])
             }
         }
-        child.showWorld()
-        XCTAssertTrue(workshop.activeEditor === source)
-        XCTAssertEqual(sourceEditing.documentRevision, revision)
-        XCTAssertEqual(sourceEditing.statusModel.history, history)
-        XCTAssertFalse(sourceEditing.hasUnsavedChanges)
-        XCTAssertEqual(try Data(contentsOf: fixture.file), sourceBytes)
-        for entry in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
-            XCTAssertEqual(try Data(contentsOf: entry), bytes)
-        }
-        await session.shutdown()
     }
 
     func testSpongeCollectionCaptureReportsContainerLossesAndKeepsTypedBlockData() async throws {

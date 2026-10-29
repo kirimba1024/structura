@@ -42,6 +42,42 @@ extension DocumentSession {
         }
     }
 
+    func showNewJigsawProject() {
+        application.jigsaw.newProjectName = "My structures"
+        application.jigsaw.creatingProject = true
+        application.jigsaw.graphExpanded = true
+        showJigsaw()
+    }
+
+    func newJigsawProject(name: String, example: Bool = false) {
+        runJigsawCommand {
+            let named = try JigsawNames.project(name)
+            guard await self.confirmJigsawReplacement() else { return }
+            let workspace = self.application.jigsaw, previous = workspace.identifier
+            if example {
+                workspace.createExample(id: named.id, name: named.title)
+                await workspace.waitUntilIdle()
+            } else { try workspace.create(name: name) }
+            await self.finishJigsawReplacement(previous)
+        }
+    }
+
+    func captureNamedJigsawPart() {
+        do {
+            guard let project = application.jigsaw.project else { return }
+            let name = try JigsawNames.checked(application.jigsaw.newPartName)
+            captureJigsawSelection(id: try JigsawNames.partID(name, in: project), name: name)
+        } catch { application.jigsaw.report(error) }
+    }
+
+    func importNamedJigsawPart() {
+        do {
+            guard let project = application.jigsaw.project else { return }
+            let name = try JigsawNames.checked(application.jigsaw.newPartName)
+            importJigsawPart(id: try JigsawNames.partID(name, in: project), name: name)
+        } catch { application.jigsaw.report(error) }
+    }
+
     func openJigsawProject() {
         runJigsawCommand {
             guard await self.confirmJigsawReplacement() else { return }
@@ -71,7 +107,7 @@ extension DocumentSession {
         }
     }
 
-    func captureJigsawSelection(id: String) {
+    func captureJigsawSelection(id: String, name: String? = nil) {
         let source = workshop.isJigsawRoom ? workshop.jigsawReturnDocument : self
         guard let editing = source?.editing, !application.jigsaw.busy, !application.jigsawCommandBusy, application.jigsaw.project != nil else { return }
         guard !application.jigsaw.hasPendingInput else {
@@ -108,7 +144,7 @@ extension DocumentSession {
         } receive: { [weak self] result in
             guard let self, self.application.jigsaw.identifier == project else { throw CancellationError() }
             let (part, warnings) = result
-            try self.application.jigsaw.installPart(part)
+            try self.application.jigsaw.installPart(part, name: name)
             for warning in warnings { self.issues.report("Jigsaw part " + part.id + ": " + warning) }
             self.runJigsawCommand { try await self.editJigsawPartNow(part.id) }
         }
@@ -125,7 +161,7 @@ extension DocumentSession {
         }
     }
 
-    func importJigsawPart(id: String) {
+    func importJigsawPart(id: String, name: String? = nil) {
         runJigsawCommand {
             let workspace = self.application.jigsaw
             let generation = workspace.identifier
@@ -141,7 +177,7 @@ extension DocumentSession {
                 return try JigsawPart(id: canonical, template: data, check: check)
             }
             guard workspace.identifier == generation else { throw CancellationError() }
-            try workspace.installPart(part)
+            try workspace.installPart(part, name: name)
             try await self.editJigsawPartNow(part.id)
         }
     }

@@ -33,6 +33,9 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     package var graphNeighboursOnly = false
     package var graphExpanded = false
     package var creatingProject = false
+    package var showsStart: Bool { creatingProject || project.map { $0.parts.isEmpty && $0.pools.isEmpty } ?? true }
+    package var newProjectName = "My structures"
+    package var newPartName = "First room"
     package var graphCamera = JigsawGraphCamera()
     package var graphOffsets: [String: SIMD3<Double>] = [:]
     package private(set) var graph: JigsawGraph?
@@ -81,6 +84,11 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     package func create(id: String) throws {
         guard !busy, !hasPendingInput else { throw WorldError.invalid("Finish the current jigsaw operation or pending fields first") }
         install(JigsawProject(id: try JigsawID.canonical(id)), findings: [], label: "New jigsaw project")
+    }
+
+    package func create(name: String) throws {
+        guard !busy, !hasPendingInput else { throw WorldError.invalid("Finish the current jigsaw operation or pending fields first") }
+        install(try JigsawNames.project(name), findings: [], label: "New jigsaw project")
     }
 
     package func update(_ value: JigsawProject, label: String, coalescing key: String? = nil) {
@@ -223,13 +231,14 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         cachedPartRevision = revision
     }
 
-    package func createExample(id: String) {
+    package func createExample(id: String, name: String? = nil) {
         guard !hasPendingInput else {
             error = "Apply or discard pending jigsaw fields first"
             return
         }
         run("Creating example pack") { check in
-            let value = try JigsawExample.project(id: id, check: check)
+            var value = try JigsawExample.project(id: id, check: check)
+            if let name { value.displayName = try JigsawNames.checked(name) }
             return (value, value.findings())
         } receive: { value in
             self.install(value.0, findings: value.1, label: "Created five-room example")
@@ -272,6 +281,9 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         selectedPool = value.pools.first?.id
         selectedElement = nil
         project = value
+        creatingProject = false
+        newProjectName = value.title
+        newPartName = value.parts.isEmpty ? "First room" : "Room \(value.parts.count+1)"
         saved = persisted ? value : nil
         self.file = file
         self.digest = digest
@@ -314,11 +326,17 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         }
     }
 
-    package func installPart(_ part: JigsawPart) throws {
+    package func installPart(_ part: JigsawPart, name: String? = nil) throws {
         guard !busy, var value = project else { throw WorldError.invalid("Open an idle jigsaw project first") }
         try value.put(part)
+        if let name {
+            var names = value.names ?? [:]
+            names[part.id] = try JigsawNames.checked(name)
+            value.names = names
+        }
         if value != project { commit(value, label: "Updated " + part.id, history: false) }
         selectedPart = part.id
+        if name != nil { newPartName = "Room \(value.parts.count+1)" }
     }
 
     package func refreshGraph() {
