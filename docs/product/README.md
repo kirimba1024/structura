@@ -16,15 +16,18 @@ Cavern и основание для естественной посадки в �
 
 | Задача | Контракт | Статус / владелец |
 |---|---|---|
-| Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | есть; живая приёмка открыта / App, Streaming |
-| Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; ручная проверка / Maps |
+| Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | есть; автоматический охват — в сценарии / App, Streaming |
+| Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; автоматический охват — в сценарии / Maps |
 | Обзор всего сохранённого мира | [Headless-прототип](../research/2026-10-27-world-atlas/prototype.md) | измерен на A; UI ещё нет / AtlasCore, AtlasPrototype |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
 | Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
 | Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
-| Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | редактор и экспорт 1.21.1 есть; игровая приёмка JIG27 открыта |
+| Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | редактор и экспорт 1.21.1 есть; автоматический серверный прогон JIG27 отложен |
 | Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
+
+Ручные проверки пользователь выбирает сам; они не входят в очередь ИИ и условия
+закрытия её задач. Непроверенный автоматическими сценариями охват указан явно.
 
 Apply и Apply immediately принимают правки в память; Undo/Redo меняют текущий документ.
 Запись в исходный файл выполняется явным Save world / Save structure.
