@@ -293,3 +293,4 @@
 | 0291 | [жидкость под нависающим блоком](0291-height-aware-fluid-ceilings.md) | — |
 | 0292 | [Replace остаётся действием Select](0292-replace-in-select.md) | — |
 | 0293 | [подпись рядом с картинкой каталога](0293-compact-named-resource-cells.md) | — |
+| 0294 | [собственные пиксельные значки действий](0294-own-pixel-action-symbols.md) | — |
