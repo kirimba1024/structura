@@ -21,6 +21,7 @@ enum ExportKind { case structure, model }
         preview = load("preview",fallback: PreviewSettings())
         recentWorlds = load("recentWorlds",fallback: [String]())
         recentMaterials = load("recentMaterials",fallback: [String]())
+        structureCollection = load("structureCollection",fallback: Optional<URL>.none)
         for kind in [ExportKind.structure,.model] {
             exportFormats[kind] = load(exportKey(kind),fallback: Optional<String>.none)
         }
@@ -33,6 +34,10 @@ enum ExportKind { case structure, model }
     var view = ViewOptions() { didSet { if view != oldValue { store("view",view) } } }
     var resourcePacks: [URL] = [] { didSet { if resourcePacks != oldValue { store("resourcePacks",resourcePacks) } } }
     var client: URL? { didSet { if client != oldValue { store("client",client) } } }
+    var structureCollection: URL? { didSet { if structureCollection != oldValue { store("structureCollection",structureCollection) } } }
+    var collectionNotesDirectory: URL? {
+        defaults == nil ? nil : FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Collections")
+    }
     private var mapValue = MapSettings()
     private var previewValue = PreviewSettings()
     private var worlds: [String] = []

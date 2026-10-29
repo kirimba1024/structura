@@ -36,6 +36,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
     @MainActor func enabled(in session: DocumentSession) -> Bool { disabledReason(in: session) == nil }
 
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        if let restriction = session.workshop.documentCommandRestriction { return restriction }
         guard session.canNavigateWorkspace,let editing = session.editing else { return "Open an active world or structure first" }
         switch self {
         case .diagnostics,.structure: return nil
@@ -85,7 +86,11 @@ enum WorkspaceDestination {
 enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate }
 
 extension DocumentSession {
-    var showsScene: Bool { if case .scene = destination { !modelStudyShown } else { false } }
+    var showsScene: Bool {
+        guard workshop.documentCommandRestriction == nil else { return false }
+        if case .scene = destination { return !modelStudyShown }
+        return false
+    }
     var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
 
@@ -110,7 +115,7 @@ extension DocumentSession {
         !palettePlacement.running && editing?.preparingFile == false && editing?.isStamping == false && editing?.preview?.isPlacement != true
     }
     var canManipulateScene: Bool { showsScene && palettePrompt == nil && (canPickScene || editorMode == .paint && editing?.preview?.isPlacement == true) && editing?.isStamping == false }
-    var canChangeEditorMode: Bool { canNavigateWorkspace && sheet == nil && editing?.busy == false && editing?.fileBusy == false }
+    var canChangeEditorMode: Bool { canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == nil && editing?.busy == false && editing?.fileBusy == false }
 
     func choosePointerTool(_ tool: PointerTool,terrain: Bool = false) {
         guard canChangeEditorMode,let editing else { return }
@@ -175,6 +180,7 @@ extension DocumentSession {
     }
 
     @discardableResult func returnToParentWorkspace() -> Bool {
+        if workshop.collectionShown { workshop.collectionShown = false; return true }
         if editing?.isolation != nil { showWorld(); return true }
         if workshop.activeEditor != nil { workshop.returnToDocument(); return true }
         switch destination {

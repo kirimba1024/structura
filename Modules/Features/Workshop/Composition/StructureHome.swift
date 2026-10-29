@@ -15,6 +15,7 @@ struct StructureHome: View {
             HStack(spacing: Appearance.grid) {
                 IconActionButton("plus",title: "New structure",detail: "Create an empty structure. Choose a file on its first Save.") { session.applicationRoot.workshop.createEmpty() }
                 IconActionButton("folder",title: "Open structure",detail: "Edit a structure file as a separate document. Place in world starts a copy only when you choose it explicitly.") { session.applicationRoot.workshop.openFile() }
+                IconActionButton("square.grid.2x2",title: "Structure collection",detail: "Browse a folder of structures, filter and review them, then open one in the workshop.") { session.workshop.browseCollection() }
                 IconActionButton("square.and.pencil",title: "Isolate selection",detail: "Inspect and edit the current selection in the same document.",
                     disabledReason: session.editing?.selection == nil && session.editing?.virtualStructure == nil ? "Select an area or prepare a structure first." : nil) { session.applicationRoot.workshop.editSelected() }
                 IconActionButton("cube",hint: WorkspaceCommand.individual.hint) { session.openIndividual(useSelection: false) }

@@ -54,26 +54,7 @@ struct WorkspaceView: View {
                 if opening.openingStage != nil { opening.cancelOpening() }
                 else { session.escapeWorkspace() }
             }
-            .sheet(item: Binding(get: { session.sheet },set: { value in
-                if session.sheet == .exit && value == nil { session.exit.continueEditing() }
-                else { session.sheet = value }
-            })) { sheet in
-                Group { switch sheet {
-                case .goTo: GoToSheet(session: session)
-                case .controls: ControlsSheet()
-                case .issues: IssuesSheet(log: session.issues,editing: session.editing,center: TerrainCoordinator.center(at: session.camera.position))
-                case .exit: ExitSheet(session: session.applicationRoot)
-                case .players: PlayersPanel(session: session,players: session.players)
-                case .drafts:
-                    if let editing = session.editing { PendingNBTDraftsPanel(session: session,drafts: editing.objectModel.drafts) }
-                case .nearby:
-                    if let editing = session.editing { NearbyObjectsPanel(session: session,editing: editing,search: editing.search) }
-                case .reference:
-                    if let guide = session.editing?.exportMaterials?.guide {
-                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials,failed: { session.issues.report("Resource reference: "+$0.localizedDescription) },export: session.exportTexture)
-                    }
-                } }.toggleStyle(PixelToggleStyle()).hoverHints()
-            }
+
     }
 
     var welcome: some View { WelcomeScreen(session: session) }

@@ -59,8 +59,9 @@ package struct SurfaceMesh: Sendable {
         return (lower,upper)
     }
 
-    package static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil,maximumFaces: Int = SurfaceMesh.faceLimit,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
+        guard maximumFaces >= 0,maximumFaces <= faceLimit else { throw WorldError.invalid("Invalid mesh face budget") }
         let origin = BlockPosition(x: 0,y: value.size.y > 2048 ? -2048 : value.size.y > 320 ? -64 : 0,z: 0)
         var columns = try ClipboardColumns.build(value,at: origin)
         if let biome {
@@ -75,6 +76,8 @@ package struct SurfaceMesh: Sendable {
             let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
             var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,check: check)
             if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: value.isEntityOnly,check: check) }
+            let added = packet.opaque.count+packet.translucent.count+packet.overlays.count+packet.objects.count
+            guard added <= maximumFaces-faces.count else { throw WorldError.invalid("Geometry exceeds \(maximumFaces.formatted()) faces; open or select a smaller structure") }
             limitations.formUnion(packet.approximateStates.union(packet.issues))
             let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
             for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
@@ -86,7 +89,7 @@ package struct SurfaceMesh: Sendable {
             for object in packet.objects {
                 faces.append(unpack(object,offset: offset,motions: packet.motions))
             }
-            guard faces.count <= faceLimit else { throw WorldError.invalid("Export exceeds \(faceLimit.formatted()) faces; select a smaller region") }
+            guard faces.count <= maximumFaces else { throw WorldError.invalid("Export exceeds \(maximumFaces.formatted()) faces; select a smaller region") }
         }
         return Self(faces: faces,limitations: limitations.sorted())
     }

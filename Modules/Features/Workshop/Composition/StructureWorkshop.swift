@@ -1,3 +1,4 @@
+import Workshop
 import PixelUI
 import Voxel
 import Meshing
@@ -15,6 +16,13 @@ import Observation
     var editor: DocumentSession? { application?.document?.workshopDocument }
     var documents: [DocumentSession] { [editor].compactMap { $0 } }
     var active = false { didSet { updateTerrainActivity() } }
+    let collection: StructureCollection
+    var collectionShown = false {
+        didSet {
+            if !collectionShown { collection.suspend() }
+            updateTerrainActivity()
+        }
+    }
     private(set) var busy = false
     private(set) var opening: DocumentSession?
     private weak var application: AppSession?
@@ -23,13 +31,47 @@ import Observation
     private var choosing = false
     private var creation: Task<Void,Never>?
 
-    init(application: AppSession) { self.application = application }
+    init(application: AppSession) {
+        self.application = application
+        collection = StructureCollection(store: CollectionNotesStore(directory: application.preferences.collectionNotesDirectory),work: files,report: { [issues = application.issues] in issues.report($0) })
+    }
+
+    func browseCollection() {
+        guard let parent,!parent.closing,parent.openingStage == nil,!busy,!choosing,!parent.exit.busy else { return }
+        (activeEditor ?? parent).releaseInput()
+        collectionShown = true
+        if let folder = collection.listing?.root ?? application?.preferences.structureCollection { collection.load(folder) }
+    }
+
+    func openCollectionEntry(_ entry: CollectionEntry,revision: UUID) async throws {
+        guard collectionShown,collection.accepts(entry,revision: revision) else { throw CancellationError() }
+        try await openForEditing(entry.file)
+    }
+
+    func chooseCollectionFolder() {
+        guard let parent,collectionShown,!busy,!choosing,!collection.saving else { return }
+        parent.releaseInput()
+        let panel = NSOpenPanel()
+        panel.title = "Choose structure collection"
+        panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.canCreateDirectories = false
+        panel.directoryURL = collection.listing?.root ?? application?.preferences.structureCollection
+        let document = parent.editing,navigation = parent.workspaceRevision
+        choosing = true
+        Task {
+            defer { choosing = false }
+            guard let folder = await parent.chooseFile(panel),collectionShown,!parent.closing,
+                  parent.editing === document,parent.workspaceRevision == navigation else { return }
+            collection.load(folder)
+        }
+    }
     var activeEditor: DocumentSession? { active ? editor : nil }
+    var documentForPresentation: DocumentSession? { activeEditor ?? parent }
+    var documentCommandRestriction: String? { collectionShown ? "Close the structure collection to edit the active document." : nil }
 
     private func updateTerrainActivity() {
         guard let parent else { return }
         let current = activeEditor ?? parent
-        for document in [parent]+documents { document.setTerrainActive(document === current) }
+        for document in [parent]+documents { document.setTerrainActive(!collectionShown && document === current) }
     }
 
     func createEmpty() {
@@ -133,6 +175,7 @@ import Observation
             parent.individual.cancel()
             parent.releaseInput()
             active = true
+            collectionShown = false
             await previous?.shutdown()
         } catch {
             await child.shutdown()
@@ -215,12 +258,23 @@ struct WorkshopContainer: View {
     init(session: DocumentSession) { self.session = session; workshop = session.workshop }
 
     var body: some View {
-        WorkspaceView(session: workshop.activeEditor ?? session)
+        let document = workshop.documentForPresentation ?? session
+        Group {
+            if workshop.collectionShown { StructureCollectionPanel(session: session) }
+            else {
+                WorkspaceView(session: workshop.activeEditor ?? session)
+            }
+        }
+            .sheet(item: Binding(get: { document.sheet },set: { value in
+                if document.sheet == .exit && value == nil { document.exit.continueEditing() }
+                else { document.sheet = value }
+            })) { sheet in WorkspaceSheetContent(session: document,sheet: sheet) }
+            .onChange(of: workshop.collectionShown) { _,_ in updateTitle() }
             .onChange(of: workshop.active) { _,_ in updateTitle() }
             .onChange(of: (workshop.activeEditor ?? session).title,initial: true) { _,_ in updateTitle() }
     }
 
     private func updateTitle() {
-        session.dialogs.window?.title = (workshop.activeEditor ?? session).title
+        session.dialogs.window?.title = workshop.collectionShown ? "Structure collection" : (workshop.activeEditor ?? session).title
     }
 }

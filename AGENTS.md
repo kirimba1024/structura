@@ -58,6 +58,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | Analysis | [Modules/Features/Analysis](Modules/Features/Analysis/AGENTS.md) |
 | MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
 | Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
+| Workshop | [Modules/Features/Workshop](Modules/Features/Workshop/AGENTS.md) |
 | WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
 | AtlasCore | [Modules/Engine/AtlasCore](Modules/Engine/AtlasCore/AGENTS.md) |
 | DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |

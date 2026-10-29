@@ -152,6 +152,7 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        if let restriction = session.workshop.documentCommandRestriction { return restriction }
         if (self == .save || self == .apply),session.dataAcceptanceID != nil { return "Wait for the current data operation to finish" }
         if session.closing { return "This document is closing" }
         if session.openingStage != nil { return "Wait for the document to finish opening" }

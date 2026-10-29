@@ -33,6 +33,7 @@ struct WelcomeScreen: View {
         VStack(alignment: .leading,spacing: 12) {
             WelcomeAction(symbol: "plus.square",title: "New structure",key: "⌘N",detail: "Start an empty structure on a build grid.",primary: true) { session.workshop.createEmpty() }.disabled(busy)
             WelcomeAction(symbol: "folder",title: "Open…",key: "⌘O",detail: "Choose a world folder or a structure file.") { session.chooseWorld() }.disabled(busy)
+            WelcomeAction(symbol: "square.grid.2x2",title: "Structure collection…",detail: "Browse and review your collection, then open one structure to edit.") { session.workshop.browseCollection() }.disabled(busy)
             if let editor = session.workshop.editor {
                 Button { session.workshop.resume() } label: {
                     HStack(spacing: 10) {

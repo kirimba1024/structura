@@ -8,7 +8,7 @@ import AppKit
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {
     let root = NSMenu()
     private let rootSession: DocumentSession
-    private var session: DocumentSession { rootSession.workshop.activeEditor ?? rootSession }
+    private var session: DocumentSession { rootSession.workshop.documentForPresentation ?? rootSession }
     private var contents: [String: (NSMenu) -> Void] = [:]
 
     init(session: DocumentSession) {
@@ -35,9 +35,9 @@ import AppKit
             menu.addItem(withTitle: "Zoom",action: #selector(NSWindow.performZoom(_:)),keyEquivalent: "")
         }
         section("Help") { menu in
-            self.add("Controls and keys…",to: menu) { self.session.sheet = .controls }
-            self.add("Issues…",to: menu) { self.session.sheet = .issues }
-            self.add("Copy performance report",to: menu) { self.session.copyPerformanceReport() }
+            self.add("Controls and keys…",to: menu,allowInCollection: true) { self.session.sheet = .controls }
+            self.add("Issues…",to: menu,allowInCollection: true) { self.session.sheet = .issues }
+            self.add("Copy performance report",to: menu,allowInCollection: true) { self.session.copyPerformanceReport() }
         }
     }
 
@@ -63,7 +63,7 @@ import AppKit
         root.addItem(item)
     }
 
-    @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",enabled: @autoclosure @escaping () -> Bool = true,
+    @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",allowInCollection: Bool = false,enabled: @autoclosure @escaping () -> Bool = true,
                                        disabledReason: @autoclosure @escaping () -> String? = nil,checked: Bool? = nil,action: @escaping () -> Void) -> NSMenuItem {
         let origin = session,editing = origin.editing
         let item = CommandMenuItem(title: title,key: key,availability: { [weak self,weak origin,weak editing] in
@@ -71,6 +71,7 @@ import AppKit
             guard !origin.closing else { return (false,"This document is closing") }
             guard origin.openingStage == nil else { return (false,"Wait for the document to finish opening") }
             guard self.session === origin,origin.editing === editing else { return (false,"The active document changed; reopen this menu") }
+            if !allowInCollection,let restriction = origin.workshop.documentCommandRestriction { return (false,restriction) }
             let allowed = enabled()
             return (allowed,allowed ? nil : disabledReason())
         },action: action)
@@ -101,8 +102,8 @@ import AppKit
     }
 
     private func file(_ menu: NSMenu) {
-        add("Open…",to: menu,key: "o") { self.session.chooseWorld() }
-        add("New structure…",to: menu,key: "n") { self.rootSession.workshop.createEmpty() }
+        add("Open…",to: menu,key: "o",allowInCollection: true) { self.session.chooseWorld() }
+        add("New structure…",to: menu,key: "n",allowInCollection: true) { self.rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save,to: menu,key: "s")

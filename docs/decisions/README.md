@@ -281,3 +281,4 @@
 | 0274 | [Соединения заборов в одной ручной правке](0274-painted-fence-connections.md) | — |
 | 0275 | [Совместимый свет после правки данных](0275-compatible-light-after-metadata-edits.md) | — |
 | 0276 | [Исходные текстуры из справочника](0276-reference-original-textures.md) | — |
+| 0277 | [Каталог личной коллекции структур](0277-structure-collection.md) | — |
