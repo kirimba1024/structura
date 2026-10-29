@@ -15,22 +15,17 @@ package enum HorizontalConnections {
         try check()
         var result = Set(changed.keys)
         try cells(changed, check: check) { point in
-            let x = point.x & 15, z = point.z & 15
-            var offsets = [SIMD3<Int>]()
-            if x < 2 { offsets += [SIMD3(-1, 0, 0), SIMD3(-2, 0, 0)] }
-            if x > 13 { offsets += [SIMD3(1, 0, 0), SIMD3(2, 0, 0)] }
-            if z < 2 { offsets += [SIMD3(0, 0, -1), SIMD3(0, 0, -2)] }
-            if z > 13 { offsets += [SIMD3(0, 0, 1), SIMD3(0, 0, 2)] }
-            if (x == 0 || x == 15) && (z == 0 || z == 15) { offsets.append(SIMD3(x == 0 ? -1 : 1, 0, z == 0 ? -1 : 1)) }
-            for offset in offsets {
-                let next = point + offset
-                if bounds?.contains(next) != false { result.insert(next.column) }
-            }
+            for x in [-4, 0, 4] { for z in [-4, 0, 4] {
+                let address = (point + SIMD3(x, 0, z)).column
+                if let bounds, address.x * 16 > bounds.upper.x || address.x * 16 + 15 < bounds.lower.x
+                    || address.z * 16 > bounds.upper.z || address.z * 16 + 15 < bounds.lower.z { continue }
+                result.insert(address)
+            } }
         }
         return result
     }
 
-    package static func corrections(in columns: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
+    package static func corrections(in columns: [ColumnAddress: ChunkColumn], before: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
         bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Update {
         try check()
         var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:], dependencies = Set<ColumnAddress>()
@@ -63,13 +58,14 @@ package enum HorizontalConnections {
             updates[point.column, default: [:]][point] = updated
             return true
         }
-        var hasConnections = false, hasStairs = false
+        var hasConnections = false, hasStairs = false, hasCircuits = false
         for column in columns.values { for section in column.sections.values {
             try check()
             if !hasConnections { hasConnections = try section.palette.contains { try JavaHorizontalConnections.isConnectable($0) } }
             if !hasStairs { hasStairs = try section.palette.contains { try JavaHorizontalConnections.isStair($0) } }
+            if !hasCircuits { hasCircuits = section.palette.contains { $0.name == "minecraft:redstone_wire" || JavaRailConnections.kinds.contains($0.name) } }
         } }
-        guard hasConnections || hasStairs else { return Update(edits: [], blocks: [], dependencies: []) }
+        guard hasConnections || hasStairs || hasCircuits else { return Update(edits: [], blocks: [], dependencies: []) }
         var stairs = Set<BlockPosition>()
         if hasStairs {
             try cells(changed, check: check) { point in
@@ -164,6 +160,75 @@ package enum HorizontalConnections {
             while nextHeight < heights.count && heights[nextHeight] >= y { nextHeight += 1 }
             height = pending[y - 1] != nil ? y - 1 : (nextHeight < heights.count ? heights[nextHeight] : nil)
         }
+        var circuits = Set<BlockPosition>()
+        if hasCircuits {
+            func insertCircuit(_ point: BlockPosition, rails: Bool) throws {
+                guard bounds?.contains(point) != false, let value = state(point),
+                    value.name == "minecraft:redstone_wire" || rails && JavaRailConnections.kinds.contains(value.name) else { return }
+                circuits.insert(point)
+                guard circuits.count + candidates.count + stairs.count <= candidateLimit else {
+                    throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
+                }
+            }
+            func seed(_ point: BlockPosition, rails: Bool) throws {
+                try insertCircuit(point, rails: rails)
+                try insertCircuit(point + BlockDirection.down.vector, rails: rails)
+                for side in sides { for y in -1...1 { try insertCircuit(point + side.vector + SIMD3(0, y, 0), rails: rails) } }
+            }
+            try cells(changed, check: check) { try seed($0, rails: true) }
+            for point in shaped.union(updates.values.flatMap(\.keys)) { try seed(point, rails: false) }
+            func read(_ point: BlockPosition) throws -> BlockState {
+                try check()
+                guard let value = state(point) else {
+                    throw WorldError.invalid("Circuit connections need the known block at \(point.x), \(point.y), \(point.z). No blocks were changed")
+                }
+                if bounds?.contains(point) != false { dependencies.insert(point.column) }
+                return value
+            }
+            func fixed(_ point: BlockPosition, _ value: BlockState, _ column: ChunkColumn) -> Set<String> {
+                guard let source = stroke(at: point, state: value, column: column) else { return [] }
+                return source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? []
+            }
+            let ordered = circuits.sorted {
+                if wasChanged($0) != wasChanged($1) { return wasChanged($0) }
+                return ($0.x, $0.z, $0.y) < ($1.x, $1.z, $1.y)
+            }
+            for point in ordered {
+                try check()
+                guard let original = state(point), original.name == "minecraft:redstone_wire", let column = columns[point.column] else { continue }
+                dependencies.insert(point.column)
+                let updated = try JavaCircuitConnections.wire(original, at: point, preserving: fixed(point, original, column), dataVersion: column.dataVersion, neighbour: read)
+                _ = try store(updated, original: original, at: point, column: column)
+            }
+            for point in ordered {
+                try check()
+                guard let original = state(point), JavaRailConnections.kinds.contains(original.name), let column = columns[point.column] else { continue }
+                dependencies.insert(point.column)
+                guard !fixed(point, original, column).contains("shape") else { continue }
+                var signalChanged = false
+                if !wasChanged(point) {
+                    for side in BlockDirection.allCases {
+                        let next = point + side.vector
+                        guard wasChanged(next) else { continue }
+                        let old = before[next.column]?.sections[next.section]?.state(next.x & 15, next.y & 15, next.z & 15) ?? .air
+                        if try JavaCircuitConnections.isSignalSource(old, dataVersion: column.dataVersion)
+                            || JavaCircuitConnections.isSignalSource(read(next), dataVersion: column.dataVersion) { signalChanged = true; break }
+                    }
+                }
+                let corrected = try JavaRailConnections.updates(original, at: point, dataVersion: column.dataVersion,
+                    preservingConnected: !wasChanged(point) && !signalChanged, powered: {
+                    try JavaCircuitConnections.hasSignal(at: point, dataVersion: column.dataVersion, neighbour: read)
+                }, neighbour: read)
+                for (position, value) in corrected {
+                    guard let before = state(position), let owner = columns[position.column], !fixed(position, before, owner).contains("shape") else { continue }
+                    circuits.insert(position)
+                    guard circuits.count + candidates.count + stairs.count <= candidateLimit else {
+                        throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
+                    }
+                    _ = try store(value, original: before, at: position, column: owner)
+                }
+            }
+        }
         let edits = updates.keys.sorted().map { address in
             let values = updates[address]!, points = Array(values.keys), first = points[0]
             let selection = points.dropFirst().reduce(BlockSelection(first, first)) { $0.union(BlockSelection($1, $1)) }
@@ -171,7 +236,7 @@ package enum HorizontalConnections {
             pattern.overrides = values.mapValues { .init(state: $0, weight: 1) }
             return RegionEdit(selection: selection, state: values[first]!, pattern: pattern, cells: Set(points))
         }
-        return Update(edits: edits, blocks: candidates.union(stairs), dependencies: dependencies)
+        return Update(edits: edits, blocks: candidates.union(stairs).union(circuits), dependencies: dependencies)
     }
 
     private static func cells(_ changed: [ColumnAddress: [Int: Data]], check: @Sendable () throws -> Void,

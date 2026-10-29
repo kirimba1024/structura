@@ -18,6 +18,38 @@ private actor StairPreviewCapture {
 }
 
 @MainActor final class BrushPreviewWorkflowTests: XCTestCase {
+    func testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply() async throws {
+        let origin = BlockPosition(x: 14,y: 0,z: 0),first = origin+SIMD3(1,0,0),second = origin+SIMD3(2,0,0)
+        let rail = try BlockCatalog.resolve("rail")
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,2),palette: [.air,rail],indices: [0,1,1,0,0,1],objects: [])
+        let columns = try ClipboardColumns.build(value,at: origin)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory-rail-preview/"+UUID().uuidString)) { address in
+            DocumentSource(column: columns[address] ?? ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let capture = StairPreviewCapture()
+        let editing = EditingSession(document: document,showPreview: { geometry in await capture.store(geometry); return nil }) { _ in }
+        editing.exportMaterials = try TestResources.java1211Materials()
+        let choice = try SurfacePlacement.choice("rail")
+        let edit = RegionEdit(selection: BlockSelection(origin,origin),state: choice.state,pattern: BlockPattern(entries: [choice],seed: 0),cells: [origin])
+        editing.preview = .edit(edit,brush: true)
+        await editing.previewWork.wait()
+        XCTAssertNil(editing.previewFailure,editing.previewDetail)
+        XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("3 blocks") == true,editing.previewDetail)
+        let captured = await capture.geometry
+        let geometry = try XCTUnwrap(captured)
+        XCTAssertTrue(Set(geometry.replacedBlocks).isSuperset(of: [origin,first,second]))
+        XCTAssertTrue(geometry.vertices.contains { $0.position.x >= 2 && $0.position.x <= 3 && $0.position.z >= 0 && $0.position.z <= 1 })
+        let clean = await document.status()
+        XCTAssertFalse(clean.isDirty)
+        editing.apply(); await editing.waitForAction()
+        let after = try await document.column(second.column)
+        XCTAssertEqual(after?.sections[0]?.state(0,0,0).properties["shape"],"south_west")
+        editing.undo(); await editing.waitForAction()
+        let restored = try await document.column(second.column)
+        XCTAssertEqual(restored?.sections[0]?.state(0,0,0),rail)
+        await editing.finish()
+    }
+
     func testNativeStairCornerAndSupportAreVisibleBeforeApply() async throws {
         let origin = BlockPosition(x: 14,y: 0,z: 0),stair = origin+BlockDirection.east.vector
         let target = stair+BlockDirection.south.vector

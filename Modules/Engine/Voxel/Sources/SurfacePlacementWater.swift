@@ -4,7 +4,12 @@ import WorldModel
 extension SurfacePlacement {
     package static func choice(_ identifier: String, on surface: Surface? = nil) throws -> BlockPattern.Entry {
         let explicit = try BlockState(identifier: identifier)
-        let state = try self.state(identifier, on: surface)
+        var state = try self.state(identifier, on: surface)
+        if state.name == "minecraft:redstone_wire" {
+            var properties = state.properties
+            for side in BlockDirection.horizontal where explicit.properties[side.rawValue] == nil { properties[side.rawValue] = "side" }
+            state = BlockState(name: state.name, properties: properties)
+        }
         let type = try BlockCatalog.shared.get().blocks[state.name]?.type
         let doubleSlab = state.properties["type"] == "double" && (type == "minecraft:slab" || type == "minecraft:weathering_copper_slab")
         let retainsWater = state.properties["waterlogged"] != nil && explicit.properties["waterlogged"] == nil && !doubleSlab

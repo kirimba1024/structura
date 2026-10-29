@@ -63,8 +63,24 @@ package enum EditPreview {
             try builder.append(PreviewGeometry.build(before: before,after: after,origin: group.bounds.lower,materials: materials,
                 context: prepared,repairNeighbors: false,check: check))
         }
-        if !builder.replacedBlocks.isEmpty {
-            try builder.append(PreviewBlocks.build(changed: builder.replacedBlocks,columns: prepared,origin: origin,materials: materials,check: check))
+        var changed = Set(builder.replacedBlocks)
+        for (address, column) in prepared {
+            guard let before = columns[address] else { continue }
+            for y in Set(column.sections.keys).union(before.sections.keys) {
+                try check()
+                let old = before.sections[y], new = column.sections[y]
+                guard old != new else { continue }
+                for index in 0..<4096 {
+                    if index & 255 == 0 { try check() }
+                    let x = index & 15, z = (index >> 4) & 15, height = index >> 8
+                    guard (old?.state(x,height,z) ?? .air) != (new?.state(x,height,z) ?? .air) else { continue }
+                    changed.insert(BlockPosition(x: address.x*16+x,y: y*16+height,z: address.z*16+z))
+                    guard changed.count <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 changed cells") }
+                }
+            }
+        }
+        if !changed.isEmpty {
+            try builder.append(PreviewBlocks.build(changed: Array(changed),columns: prepared,origin: origin,materials: materials,check: check))
         }
         var geometry = builder.geometry
         for address in addresses {

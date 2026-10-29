@@ -1,0 +1,834 @@
+{
+  "id": "INTEGRITY28-09 rail/redstone",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0313-painted-rail-redstone-connections.md",
+  "parent": "a1b0641ef28fa741cff60f1a9ddd2cb28d391e96",
+  "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+  "owned_sha256": {
+    "Modules/Package.swift": "55046f2005ea8c50bac40eb03ba688f37e1dc5380d660cff9f6c354aed98cd23",
+    "Modules/Engine/Formats/Sources/JavaCircuitConnections.swift": "48fc8ab4269e992c36d6158b95911e8f22c51373a2c65f6df824b0e273b7cba7",
+    "Modules/Engine/Formats/Sources/JavaCircuitConnections.json.gz": "bd4d9502618989a822fc6d515941d2fb0d9d082dcee9a2d4ce4ccb80a6876f9a",
+    "Modules/Engine/Formats/Sources/JavaRailConnections.swift": "ac958fd782d0cc674777e87a6a66ddf6adf1021919b20f05b7c53246e5bd9b7b",
+    "Modules/Engine/Formats/Tests/JavaCircuitConnectionTests.swift": "71b8bb82b34b471463360c1fbba1946ecf07ea9ff67bbb7377ae607ac7745c0a",
+    "Modules/Engine/Formats/Tests/Fixtures/NativeCircuitShapes.json.gz": "90dab9927ae020c2a7f3588ccaecb59ee36b17b5873ac36634f8c8079ba20b54",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "5ebcec8217fc7cf4f3f1896fd82e64ba35401c8c1fc9293b683d547ea987ecc9",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "ad4b4400b6664a066a16883b0d0013943f6ddbb354eefae7e53c0301c41519fd",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "9680ec000eafcc278163e7be1bbcb40e63dacd8a570d724a0988f3c9dcf40f83",
+    "tools/minecraft/ExtractCircuitShapes.java": "d1d0349de165e4b0ebc247a5bc6039e34824f680b7c27fceeaf78b5735d6ca26",
+    "tools/minecraft/extract-circuit-shapes.py": "7e5fd08a076ea02a18ef3efb4e98f5406fcb18c5878a63e110602727f1ab39cd",
+    "Modules/Engine/Document/Tests/CircuitPlacementDocumentTests.swift": "05667d60fac314814acbfde13e225e2ac74b0fe926abd2056781b1ef2ffe93dd",
+    "Modules/Engine/WorldFiles/Tests/CircuitConnectionSaveTests.swift": "8aeabd9edc162c8b4a490d9d8af049d6ac273f5d1dc0ba08e460ad384ed8cd22",
+    "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "789440ef9c2b5f158d3c411cb35cfdf13ec6491392e27037923b5a0c7352fef9",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "ca80c663c8e4fcfca79dd21611ef826ad8aa1265f9794c4dad4ca18671fc9b6c",
+    "Modules/Engine/Formats/AGENTS.md": "05ec9d04eee1a5b724775f0dfab821e2722ba7dc86b097a73a3bdaa381c236ff",
+    "Modules/Engine/Voxel/AGENTS.md": "c0955be12d4f928a3141fc7514d298b24551aa28a4e965e150510304df3b5c1d",
+    "Modules/Engine/Meshing/AGENTS.md": "0b4e44d20c660a5fb2f645226dd90ac17b8c30b0d40b197919637deb06c93873"
+  },
+  "native": {
+    "captures": {
+      "extraction-trapdoors": {
+        "records": [
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/javac",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-d",
+              "<LOCAL>/structura-circuit-shapes-m7n4kadh",
+              "<PROJECT>/tools/minecraft/ExtractCircuitShapes.java"
+            ],
+            "pid": 59216,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/extraction-trapdoors/compile.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-m7n4kadh:<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "aa,ahi,cwq,cws,djh,hx,cte,ash,n"
+            ],
+            "pid": 59217,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/extraction-trapdoors/1.20.4.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-m7n4kadh:<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "aa,alh,dfa,dfc,dsd,iz,dbo,awp,l"
+            ],
+            "pid": 59241,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/extraction-trapdoors/1.20.5.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-m7n4kadh:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "ab,akt,dfy,dga,dtc,jd,dcl,awe,l"
+            ],
+            "pid": 59244,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/extraction-trapdoors/1.21.1.log"
+          }
+        ],
+        "inputs": {
+          "1.20.4": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar",
+            "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+            "states": 26644,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          },
+          "1.20.5": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar",
+            "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+            "states": 26684,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          },
+          "1.21.1": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+            "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "states": 26684,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          }
+        },
+        "game_or_server_started": false,
+        "downloads": false,
+        "world_read": false,
+        "build/investigations/2026-10-30-rail-redstone/trapdoor-profile.json.gz": {
+          "bytes": 60163,
+          "sha256": "bd4d9502618989a822fc6d515941d2fb0d9d082dcee9a2d4ce4ccb80a6876f9a"
+        },
+        "Modules/Engine/Formats/Tests/Fixtures/NativeCircuitShapes.json.gz": {
+          "bytes": 282092,
+          "sha256": "90dab9927ae020c2a7f3588ccaecb59ee36b17b5873ac36634f8c8079ba20b54"
+        },
+        "status": "passed"
+      },
+      "reproduction-trapdoors": {
+        "records": [
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/javac",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-d",
+              "<LOCAL>/structura-circuit-shapes-a8v6kn6u",
+              "<PROJECT>/tools/minecraft/ExtractCircuitShapes.java"
+            ],
+            "pid": 59649,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/reproduction-trapdoors/compile.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-a8v6kn6u:<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "aa,ahi,cwq,cws,djh,hx,cte,ash,n"
+            ],
+            "pid": 59660,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/reproduction-trapdoors/1.20.4.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-a8v6kn6u:<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "aa,alh,dfa,dfc,dsd,iz,dbo,awp,l"
+            ],
+            "pid": 59770,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/reproduction-trapdoors/1.20.5.log"
+          },
+          {
+            "command": [
+              "<LOCAL>/Library/Application Support/minecraft/runtime/java-runtime-delta/mac-os-arm64/java-runtime-delta/jre.bundle/Contents/Home/bin/java",
+              "--add-exports",
+              "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+              "-Djava.awt.headless=true",
+              "-cp",
+              "<LOCAL>/structura-circuit-shapes-a8v6kn6u:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+              "dev.structura.tools.ExtractCircuitShapes",
+              "ab,akt,dfy,dga,dtc,jd,dcl,awe,l"
+            ],
+            "pid": 59858,
+            "exit_code": 0,
+            "log": "<PROJECT>/build/investigations/2026-10-30-rail-redstone/reproduction-trapdoors/1.21.1.log"
+          }
+        ],
+        "inputs": {
+          "1.20.4": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar",
+            "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+            "states": 26644,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          },
+          "1.20.5": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar",
+            "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+            "states": 26684,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          },
+          "1.21.1": {
+            "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+            "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "states": 26684,
+            "wire_cases": 21248,
+            "rail_cases": 134456,
+            "signal_cases": 3492
+          }
+        },
+        "game_or_server_started": false,
+        "downloads": false,
+        "world_read": false,
+        "build/investigations/2026-10-30-rail-redstone/reproduced-trapdoor-profile.json.gz": {
+          "bytes": 60163,
+          "sha256": "bd4d9502618989a822fc6d515941d2fb0d9d082dcee9a2d4ce4ccb80a6876f9a"
+        },
+        "build/investigations/2026-10-30-rail-redstone/reproduced-trapdoor-fixtures.json.gz": {
+          "bytes": 282092,
+          "sha256": "90dab9927ae020c2a7f3588ccaecb59ee36b17b5873ac36634f8c8079ba20b54"
+        },
+        "status": "passed"
+      }
+    },
+    "cases": 477588,
+    "reproduction": [
+      {
+        "file": "Modules/Engine/Formats/Sources/JavaCircuitConnections.json.gz",
+        "bytes": 60163,
+        "sha256": "bd4d9502618989a822fc6d515941d2fb0d9d082dcee9a2d4ce4ccb80a6876f9a",
+        "reproduction": "byte identical"
+      },
+      {
+        "file": "Modules/Engine/Formats/Tests/Fixtures/NativeCircuitShapes.json.gz",
+        "bytes": 282092,
+        "sha256": "90dab9927ae020c2a7f3588ccaecb59ee36b17b5873ac36634f8c8079ba20b54",
+        "reproduction": "byte identical"
+      }
+    ],
+    "profile_delta": {
+      "changed_bit": 6,
+      "blocks": {
+        "3700": [
+          "minecraft:acacia_trapdoor",
+          "minecraft:bamboo_trapdoor",
+          "minecraft:birch_trapdoor",
+          "minecraft:cherry_trapdoor",
+          "minecraft:copper_trapdoor",
+          "minecraft:crimson_trapdoor",
+          "minecraft:dark_oak_trapdoor",
+          "minecraft:exposed_copper_trapdoor",
+          "minecraft:iron_trapdoor",
+          "minecraft:jungle_trapdoor",
+          "minecraft:mangrove_trapdoor",
+          "minecraft:oak_trapdoor",
+          "minecraft:oxidized_copper_trapdoor",
+          "minecraft:spruce_trapdoor",
+          "minecraft:warped_trapdoor",
+          "minecraft:waxed_copper_trapdoor",
+          "minecraft:waxed_exposed_copper_trapdoor",
+          "minecraft:waxed_oxidized_copper_trapdoor",
+          "minecraft:waxed_weathered_copper_trapdoor",
+          "minecraft:weathered_copper_trapdoor"
+        ],
+        "3837": [
+          "minecraft:acacia_trapdoor",
+          "minecraft:bamboo_trapdoor",
+          "minecraft:birch_trapdoor",
+          "minecraft:cherry_trapdoor",
+          "minecraft:copper_trapdoor",
+          "minecraft:crimson_trapdoor",
+          "minecraft:dark_oak_trapdoor",
+          "minecraft:exposed_copper_trapdoor",
+          "minecraft:iron_trapdoor",
+          "minecraft:jungle_trapdoor",
+          "minecraft:mangrove_trapdoor",
+          "minecraft:oak_trapdoor",
+          "minecraft:oxidized_copper_trapdoor",
+          "minecraft:spruce_trapdoor",
+          "minecraft:warped_trapdoor",
+          "minecraft:waxed_copper_trapdoor",
+          "minecraft:waxed_exposed_copper_trapdoor",
+          "minecraft:waxed_oxidized_copper_trapdoor",
+          "minecraft:waxed_weathered_copper_trapdoor",
+          "minecraft:weathered_copper_trapdoor"
+        ],
+        "3955": [
+          "minecraft:acacia_trapdoor",
+          "minecraft:bamboo_trapdoor",
+          "minecraft:birch_trapdoor",
+          "minecraft:cherry_trapdoor",
+          "minecraft:copper_trapdoor",
+          "minecraft:crimson_trapdoor",
+          "minecraft:dark_oak_trapdoor",
+          "minecraft:exposed_copper_trapdoor",
+          "minecraft:iron_trapdoor",
+          "minecraft:jungle_trapdoor",
+          "minecraft:mangrove_trapdoor",
+          "minecraft:oak_trapdoor",
+          "minecraft:oxidized_copper_trapdoor",
+          "minecraft:spruce_trapdoor",
+          "minecraft:warped_trapdoor",
+          "minecraft:waxed_copper_trapdoor",
+          "minecraft:waxed_exposed_copper_trapdoor",
+          "minecraft:waxed_oxidized_copper_trapdoor",
+          "minecraft:waxed_weathered_copper_trapdoor",
+          "minecraft:weathered_copper_trapdoor"
+        ]
+      },
+      "all_other_bits_unchanged": true
+    }
+  },
+  "native_cases": {
+    "rail": 403368,
+    "wire": 63744,
+    "saved_signal": 10476,
+    "total": 477588
+  },
+  "scenarios": [
+    "Four native rail kinds, free endpoints, mixed neighbours, rises, powered and unpowered junction priorities",
+    "An added third rail preserves both occupied neighbour endpoints; a changed signal source permits native junction reselection",
+    "Wire side/up/none, saved dot and fresh cross, repeater/observer orientation, glass/glowstone/hopper and open/closed trapdoors",
+    "Explicit shape/directions, waterlogged and power/powered retained; exact Fill/Replace/Paste unchanged",
+    "Signed chunk/section seams, one Preview/Apply/Undo/Redo, partner two cells from stroke visible in the real EditingSession callback",
+    "Three temporary world versions: Save/reopen/Undo/Redo with 18 independent Python typed-NBT reads per configuration",
+    "Unchanged support files remain byte-identical; source dependency survives Clear History and blocks Save on external conflict",
+    "Atomic unknown/omitted/context refusal and propagated cancellation"
+  ],
+  "validation": {
+    "trapdoor-green-targeted": {
+      "result": "Passed",
+      "totalTestCount": 2,
+      "passedTests": 2,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "debug-package": {
+      "result": "Passed",
+      "totalTestCount": 592,
+      "passedTests": 588,
+      "failedTests": 0,
+      "skippedTests": 4,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "debug-hosted": {
+      "result": "Passed",
+      "totalTestCount": 92,
+      "passedTests": 92,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "release-package": {
+      "result": "Passed",
+      "totalTestCount": 592,
+      "passedTests": 588,
+      "failedTests": 0,
+      "skippedTests": 4,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "release-hosted": {
+      "result": "Passed",
+      "totalTestCount": 92,
+      "passedTests": 92,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "quick-architecture": "passed",
+    "quick-module-map": "passed",
+    "quick-tool-tests": "passed"
+  },
+  "accepted_steps": [
+    {
+      "run": "build/dev/runs/20261029T213246.983821Z-ab1dc8",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "JavaCircuitConnectionTests"
+      ],
+      "runner_pid": 43272,
+      "source_sha256": "c07f38c54eeef2847ff3486aa0e2c4c448f3974242f5760c8b12a5d43c2a9163",
+      "name": "circuit-native-debug",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T213246.983821Z-ab1dc8/circuit-native-debug.log",
+      "pid": 43277,
+      "seconds": 85.905,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 4,
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T220029.296709Z-e78fdf",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests\\.CircuitPlacementDocumentTests|FormatsTests\\.JavaCircuitConnectionTests/testSavedJunctionSignalsMatchTheNativeLevelIncludingConduction|WorldFilesTests\\.CircuitConnectionSaveTests"
+      ],
+      "runner_pid": 56306,
+      "source_sha256": "3d15bbc2cfca2adb9dc76a6ca65950b31c61bf84597db473a70116f97b843c0a",
+      "name": "circuit-review-debug-package",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T220029.296709Z-e78fdf/circuit-review-debug-package.log",
+      "pid": 56348,
+      "seconds": 51.084,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 13,
+        "passedTests": 13,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T220029.296709Z-e78fdf",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T220029.296709Z-e78fdf/debug.xcresult",
+        "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+        "test"
+      ],
+      "runner_pid": 56306,
+      "source_sha256": "3d15bbc2cfca2adb9dc76a6ca65950b31c61bf84597db473a70116f97b843c0a",
+      "name": "circuit-review-debug-preview",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T220029.296709Z-e78fdf/circuit-review-debug-preview.log",
+      "pid": 57708,
+      "seconds": 47.401,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 11,
+        "passedTests": 11,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T220306.029863Z-99a279",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests|FormatsTests|MeshingTests|VoxelTests|WorldFilesTests"
+      ],
+      "runner_pid": 58427,
+      "source_sha256": "3d15bbc2cfca2adb9dc76a6ca65950b31c61bf84597db473a70116f97b843c0a",
+      "name": "debug-package",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T220306.029863Z-99a279/debug-package.log",
+      "pid": 58432,
+      "seconds": 158.38,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 592,
+        "passedTests": 588,
+        "failedTests": 0,
+        "skippedTests": 4,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T220306.029863Z-99a279",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T220306.029863Z-99a279/debug.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/DocumentHistoryTests",
+        "-only-testing:StructuraTests/DocumentTests",
+        "-only-testing:StructuraTests/EntityPreviewTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/ModelInspectionTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/SaveTests",
+        "-only-testing:StructuraTests/UserJourneyTests",
+        "test"
+      ],
+      "runner_pid": 58427,
+      "source_sha256": "3d15bbc2cfca2adb9dc76a6ca65950b31c61bf84597db473a70116f97b843c0a",
+      "name": "debug-hosted",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T220306.029863Z-99a279/debug-hosted.log",
+      "pid": 58883,
+      "seconds": 38.18,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 92,
+        "passedTests": 92,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests\\.CircuitPlacementDocumentTests/testWireCapAndStairSupportUpdateTheSameStroke|FormatsTests\\.JavaCircuitConnectionTests/testWireStepsComponentsAndDotCrossMatchAllThreeClients"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "trapdoor-green-targeted",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/trapdoor-green-targeted.log",
+      "pid": 59650,
+      "seconds": 9.716,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests|FormatsTests|MeshingTests|VoxelTests|WorldFilesTests"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "debug-package",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/debug-package.log",
+      "pid": 59909,
+      "seconds": 162.427,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 592,
+        "passedTests": 588,
+        "failedTests": 0,
+        "skippedTests": 4,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/debug.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/DocumentHistoryTests",
+        "-only-testing:StructuraTests/DocumentTests",
+        "-only-testing:StructuraTests/EntityPreviewTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/ModelInspectionTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/SaveTests",
+        "-only-testing:StructuraTests/UserJourneyTests",
+        "test"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "debug-hosted",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/debug-hosted.log",
+      "pid": 60680,
+      "seconds": 40.002,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 92,
+        "passedTests": 92,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/swift-release",
+        "--configuration",
+        "release",
+        "--filter",
+        "DocumentTests|FormatsTests|MeshingTests|VoxelTests|WorldFilesTests"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "release-package",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/release-package.log",
+      "pid": 60813,
+      "seconds": 187.745,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 592,
+        "passedTests": 588,
+        "failedTests": 0,
+        "skippedTests": 4,
+        "assertionFailures": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/build/dev/derived/release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/release.xcresult",
+        "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+        "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+        "-only-testing:StructuraTests/CurrentPlacementTests",
+        "-only-testing:StructuraTests/DocumentHistoryTests",
+        "-only-testing:StructuraTests/DocumentTests",
+        "-only-testing:StructuraTests/EntityPreviewTests",
+        "-only-testing:StructuraTests/InteractionWorkflowTests",
+        "-only-testing:StructuraTests/ModelInspectionTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-only-testing:StructuraTests/SaveTests",
+        "-only-testing:StructuraTests/UserJourneyTests",
+        "test"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "release-hosted",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/release-hosted.log",
+      "pid": 62082,
+      "seconds": 264.87,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 92,
+        "passedTests": 92,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/tools/check-architecture.py"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "quick-architecture",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/quick-architecture.log",
+      "pid": 63232,
+      "seconds": 5.341,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/tools/agent-map.py",
+        "--check"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "quick-module-map",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/quick-module-map.log",
+      "pid": 63251,
+      "seconds": 0.139,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "run": "build/dev/runs/20261029T221007.364902Z-4f0337",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/rail-redstone-0313-20261030/source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "runner_pid": 59629,
+      "source_sha256": "89b3d672c988d06f7ae8001a1ee9106e44ce05a487c2a8b44e2430cdd6a2f0a2",
+      "name": "quick-tool-tests",
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T221007.364902Z-4f0337/quick-tool-tests.log",
+      "pid": 63253,
+      "seconds": 11.065,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "native_reproduction": "Final production profile and oracle fixture recaptured byte-identically",
+  "review_provenance": [
+    "Initial targeted native rail/wire 442536 comparisons passed",
+    "First integration compile stopped on test-only checked integer SIMD multiplication; corrected to wrapping &* before tests ran",
+    "Occupied-rail review added native isSignalSource flag and pre-edit neighbour context",
+    "A missing native TrapDoorBlock branch was found during the first full gate; that own gate was interrupted without source mutation",
+    "Expanded oracle reproduced the trapdoor defect with the old mask (77c74d RED). Only bit6 changed for 20 native trapdoor kinds per version; all other mask bits were unchanged",
+    "Corrected trapdoor green and final full Debug/Release plus quick ran on one immutable source over accepted Maps/UI17/Terrain HEAD a1b0641e"
+  ],
+  "limits": [
+    "No tick simulation, power propagation or support/gravity removals",
+    "No inferred comparator/trapped-chest/jukebox dynamic signal output",
+    "No mod class or unverified DataVersion inference",
+    "No server/R3, game window, downloads, or writes to A or user sources",
+    "Resource byte sizes are not application RSS or latency measurements"
+  ],
+  "raw_evidence": "measurements/circuit-connections-2026-10-30.raw.zip",
+  "raw_bytes": 1641571,
+  "raw_sha256": "f529ad56d43dec33aed08a572e61fd20cb63646094e017a971ae560c4185fed2"
+}

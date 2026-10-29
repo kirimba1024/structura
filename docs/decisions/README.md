@@ -317,6 +317,7 @@
 | 0310 | [общий пиксельный набор кнопок](0310-complete-pixel-command-icons.md) | принято 29.10.2026 — UI29-03b; 154 имени, 135 рисунков, общий UI Debug/Release принят. |
 | 0311 | [Редактируемые копии локальных Minecraft-образцов](0311-local-minecraft-jigsaw-examples.md) | принято 29.10.2026 — CAT28-02; Core по 65 passed/1 optional skip Debug/Release/ASan, 36 hosted сценариев приняты; quick 3/3. |
 | 0312 | [Сохранённые имена Dinnerbone и Grumm](0312-saved-upside-down-entity-names.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 256 passed, по 3 optional skipped; quick 3/3. |
+| 0313 | [Paint/Erase соединяет рельсы и redstone wire](0313-painted-rail-redstone-connections.md) | принято 30.10.2026 — INTEGRITY28-09; Debug/Release по 588 core passed, 4 optional skipped и 92 editor passed; quick 3/3. |
 | 0314 | [Точная ручка границы важнее XYZ](0314-selection-handle-hit-priority.md) | принято 30.10.2026 — UI28-17; общий Debug/Release и целевой ASan прошли, quick 3/3. |
 | 0315 | [Подложка Top view под частичными моделями](0315-top-view-ground-through-partial-models.md) | — |
 | 0316 | [Накопленный след Terrain до точного Preview](0316-accumulated-terrain-stroke-outline.md) | принято 30.10.2026 — UI28-16; Debug/Release по 225 passed, 5 optional skips; целевой ASan 60/60, quick 3/3. |
