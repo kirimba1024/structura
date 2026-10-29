@@ -42,6 +42,17 @@ class NativePoseBlockRenderer extends gft {
     NativePoseBlockRenderer() { super(null,null,null); }
     @Override public void a(dtc state,fbi stack,gez buffers,int light,int overlay) { matrix=stack.c().a().get(new float[16]); }
 }
+class NativePoseShulker extends ckj {
+    float peek;
+    int face;
+    NativePoseShulker() { super(null,null); }
+    @Override public float H(float partial) { return peek; }
+    @Override public ji x() { return ji.a(face); }
+    @Override public bua at() { return bua.a; }
+    @Override public boolean fn() { return false; }
+    @Override public boolean ai() { return false; }
+    @Override public boolean cp() { return false; }
+}
 public class ExtractSavedPoses {
     static sun.misc.Unsafe unsafe;
     static Object allocate(Class<?> type) throws Exception { return unsafe.allocateInstance(type); }
@@ -68,6 +79,34 @@ public class ExtractSavedPoses {
         Object root=layer.getClass().getMethod("a").invoke(layer);
         Object model=Class.forName(type).getConstructor(Class.forName("fyk")).newInstance(root);
         return new Object[]{model,root};
+    }
+    static void shulker(StringBuilder out) throws Exception {
+        out.append("{\"poses\":{");
+        for(int peek=0;peek<=100;peek++) {
+            Object[] values=model("fxd","bl");
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.peek=peek*0.01f;
+            ((fxd)values[0]).a(entity,0f,0f,0f,0f,0f);
+            if(peek>0)out.append(',');out.append('"').append(peek).append("\":");parts(out,values[1]);
+        }
+        out.append("},\"headPoses\":{");
+        boolean first=true;
+        for(int pitch:new int[]{-35,0,80}) {
+            Object[] values=model("fxd","bl");
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.peek=0.65f;entity.ba=137f;entity.aY=137f;
+            ((fxd)values[0]).a(entity,0f,0f,0f,0f,(float)pitch);
+            if(!first)out.append(',');first=false;out.append('"').append(pitch).append("\":");parts(out,values[1]);
+        }
+        out.append("},\"placements\":{");first=true;
+        gmj renderer=(gmj)allocate(gmj.class);
+        Method rotate=gmj.class.getDeclaredMethod("a",ckj.class,fbi.class,float.class,float.class,float.class,float.class);rotate.setAccessible(true);
+        for(int face=0;face<6;face++)for(int yaw:new int[]{0,90,237}) {
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.face=face;
+            fbi stack=new fbi();rotate.invoke(renderer,entity,stack,0f,(float)yaw,0f,1f);stack.b(-1f,-1f,1f);stack.a(0f,-1.501f,0f);stack.b(0.0625f,0.0625f,0.0625f);
+            float[] matrix=stack.c().a().get(new float[16]);
+            if(!first)out.append(',');first=false;out.append('"').append(face).append('-').append(yaw).append("\":[");
+            for(int i=0;i<16;i++) { if(i>0)out.append(',');out.append(matrix[i]); }out.append(']');
+        }
+        out.append("}}");
     }
     public static void main(String[] args) throws Exception {
         Field f=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");f.setAccessible(true);unsafe=(sun.misc.Unsafe)f.get(null);
@@ -116,6 +155,7 @@ public class ExtractSavedPoses {
         layer.a(new fbi(),null,0,(NativePoseEnderman)allocate(NativePoseEnderman.class),0f,0f,0f,0f,0f,0f);
         out.append("},\"endermanCarriedBlockTransform\":[");
         for(int i=0;i<16;i++) { if(i>0)out.append(',');out.append(renderer.matrix[i]); }
-        Class.forName("akt").getMethod("a",String.class).invoke(null,out.append("]}").toString());
+        out.append("],\"shulker\":");shulker(out);
+        Class.forName("akt").getMethod("a",String.class).invoke(null,out.append('}').toString());
     }
 }

@@ -105,8 +105,13 @@ package struct ObjectMesher {
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
             let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
             let c = coordinates.c,s = coordinates.s
+            let attachment = ShulkerPose.attachment(entity.data,baseline: coordinates.baseline)
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
-                coordinates.point(vertex)
+                if let attachment {
+                    let p = attachment*SIMD4(vertex,1)
+                    return coordinates.point(SIMD3(p.x,p.y,p.z))
+                }
+                return coordinates.point(vertex)
             }
             func motionIndex(_ native: EntityPartMotion?) -> UInt32 {
                 guard animate,let native else { return 0 }

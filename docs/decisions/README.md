@@ -307,3 +307,4 @@
 | 0300 | [Dripstone на стене учитывает вертикальный взгляд](0300-wall-dripstone-look-direction.md) | принято 29.10.2026 — REV29-06; Debug/Release по 168 passed, по 0 skipped. |
 | 0301 | [Поиск ресурсов не скрывает результат прежней категорией](0301-resource-search-scope-and-coverage.md) | принято 29.10.2026 — WIKI29-01; Debug/Release по 210 passed, по 0 skipped. |
 | 0303 | [Выбор экземпляра из его заголовка](0303-inspector-instance-source-navigation.md) | принято 29.10.2026 — UI29-01; Debug/Release по 41 passed, 0 skipped; четыре offscreen-кадра 304 pt в 1×/2×. |
+| 0305 | [Сохранённая поза шалкера](0305-native-saved-shulker-pose.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 139 passed, по 2 skipped. |

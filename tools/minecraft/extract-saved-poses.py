@@ -56,6 +56,12 @@ try:
         native, _ = json.JSONDecoder().raw_decode(text[text.index('{"version"'):])
         if native['version'] != '1.21.1' or len(native['poses']) != 16 or len(native['endermanCarriedBlockTransform']) != 16:
             raise ValueError('Incomplete native pose capture')
+        shulker = native.pop('shulker')
+        if len(shulker['poses']) != 101 or len(shulker['placements']) != 18 or len(shulker['headPoses']) != 3:
+            raise ValueError('Incomplete native Shulker capture')
+        shulker.update(version='1.21.1', client_sha256=provenance['client_sha256'], scope='Settled Peek 0–100 at tick 0, saved head pitch, native ShulkerRenderer attachment placement before model parts; no window, world or simulation')
+        (output / 'NativeShulkerPoses.json').write_text(json.dumps(shulker, separators=(',', ':'), sort_keys=True) + '\n')
+        provenance['shulker_fixture_sha256'] = hashlib.sha256((output / 'NativeShulkerPoses.json').read_bytes()).hexdigest()
         native['client_sha256'] = provenance['client_sha256']
         native['scope'] = provenance['scope']
         (output / 'NativeSavedAnimalPoses.json').write_text(json.dumps(native, separators=(',', ':'), sort_keys=True) + '\n')

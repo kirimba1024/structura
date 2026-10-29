@@ -12,7 +12,7 @@ package enum ArticulatedModel {
     private static func local(_ part: ModelPart,name: String,data: NBT,rootChild: Bool) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
-        var t = EndermanPose.transform(SavedAnimalPose.transform(part.transform,name: name,data: data),name: name,data: data)
+        var t = ShulkerPose.transform(EndermanPose.transform(SavedAnimalPose.transform(part.transform,name: name,data: data),name: name,data: data),name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name
         if data["id"]?.text == "minecraft:wolf",data["Sitting"]?.integer == 1 {
             switch name {

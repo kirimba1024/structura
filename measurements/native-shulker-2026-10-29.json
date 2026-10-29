@@ -1,0 +1,538 @@
+{
+  "date": "2026-10-29",
+  "minecraft": "1.21.1",
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "baseline_source_sha256": "49dd28a6d7b113411b83096d5486587f68f92243558b5bf8088bba9b094ef17e",
+  "candidate_source_sha256": "81f0bf19e7f141ddfdb1ab158a87c5a13f116b0b1b49b49eabed9fa8fdd8a864",
+  "base_head": "5434a434376983c0fc5d019270292817e09f3bc5",
+  "scope": "Descriptive Release CPU preparation only:64 stationary entities,2warmups,7samples of8whole-column preparations; one isolated before/after process pair, warmOS cache. No live-input, per-frame, Save or world simulation claim. Other concurrent WIP excluded.",
+  "measurements": [
+    {
+      "kind": "closed",
+      "entities": 64,
+      "before_ms": [
+        0.7973072915774537,
+        0.7867916665418306,
+        0.7796979170962004,
+        0.7804166671121493,
+        0.783989584306255,
+        0.7872083333495539,
+        0.7812187486706534
+      ],
+      "after_ms": [
+        1.1522343756951159,
+        1.151385416960693,
+        1.136442708229879,
+        1.1441718743299134,
+        1.1399687500670552,
+        1.1432291667006211,
+        1.1425833345128922
+      ],
+      "before_median_ms": 0.783989584306255,
+      "after_median_ms": 1.1432291667006211,
+      "delta_median_ms": 0.35923958239436615,
+      "ratio": 1.4582198406529263,
+      "before_quads": 1152,
+      "after_quads": 1152,
+      "before_quad_bytes": 129024,
+      "after_quad_bytes": 129024,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "open",
+      "entities": 64,
+      "before_ms": [
+        0.7772031258355128,
+        0.7797760408720933,
+        0.7788802085997304,
+        0.7768541672703577,
+        0.7766927083139308,
+        0.7810989591234829,
+        0.7880312496126862
+      ],
+      "after_ms": [
+        1.1511614575283602,
+        1.1456249994807877,
+        1.146859374784981,
+        1.133479165218887,
+        1.154885418145568,
+        1.158484375991975,
+        1.146171875006985
+      ],
+      "before_median_ms": 0.7788802085997304,
+      "after_median_ms": 1.146859374784981,
+      "delta_median_ms": 0.3679791661852505,
+      "ratio": 1.4724464200301133,
+      "before_quads": 1152,
+      "after_quads": 1152,
+      "before_quad_bytes": 129024,
+      "after_quad_bytes": 129024,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "cow",
+      "entities": 64,
+      "before_ms": [
+        1.534281249405467,
+        1.546781249999185,
+        1.535651043013786,
+        1.5327135424740845,
+        1.52351562428521,
+        1.5337604163505603,
+        1.531062500362168
+      ],
+      "after_ms": [
+        1.5031718758109491,
+        1.489354166551493,
+        1.4878906258672941,
+        1.486114582803566,
+        1.4914375005901093,
+        1.4867708341625985,
+        1.4923124999768334
+      ],
+      "before_median_ms": 1.5337604163505603,
+      "after_median_ms": 1.489354166551493,
+      "delta_median_ms": -0.044406249799067155,
+      "ratio": 0.9710474665236649,
+      "before_quads": 3456,
+      "after_quads": 3456,
+      "before_quad_bytes": 387072,
+      "after_quad_bytes": 387072,
+      "motion_bytes": 0
+    },
+    {
+      "kind": "zombie",
+      "entities": 64,
+      "before_ms": [
+        2.0921249997627456,
+        2.0849895845458377,
+        2.079760415654164,
+        2.0868124993285164,
+        2.0789062491530785,
+        2.064000000245869,
+        2.072026041787467
+      ],
+      "after_ms": [
+        2.0882291664747754,
+        2.090723957735463,
+        2.0786666664207587,
+        2.0758385417138925,
+        2.072020832201815,
+        2.063890624413034,
+        2.0914062497467967
+      ],
+      "before_median_ms": 2.079760415654164,
+      "after_median_ms": 2.0786666664207587,
+      "delta_median_ms": -0.0010937492334051058,
+      "ratio": 0.9994740984465458,
+      "before_quads": 2688,
+      "after_quads": 2688,
+      "before_quad_bytes": 301056,
+      "after_quad_bytes": 301056,
+      "motion_bytes": 0
+    }
+  ],
+  "logical_lid_table_bytes": 808,
+  "baseline_process_peak_rss_bytes_including_materials": 196378624,
+  "candidate_process_peak_rss_bytes_including_materials": 196182016,
+  "memory_limit": "Peak RSS includes materials/runtime and is descriptive; packet bytes and bounded pose table are the attributable sizes.",
+  "native_reference": {
+    "settled_peek": 101,
+    "saved_head_pitch": 3,
+    "renderer_matrices": 18,
+    "fixture_sha256": "bd3673957b0f0f563d750fef51657be1b50d62d5a734df025816e63d5ea8f01c",
+    "previous16poses_and_enderman_matrix_byte_identical": true
+  },
+  "rendering": {
+    "shulker_frames_per_configuration": 22,
+    "debug_release_asan_shulker_frames_byte_identical": true,
+    "all_debug_release_pairs": 97,
+    "exact_pairs": 95,
+    "limitation": "Two baby fox sleep views differ at one pixel(130,150) across Debug/Release; repeated frames within each configuration match. Cause not established; fox code unchanged."
+  },
+  "checks": [
+    {
+      "command": "test ShulkerPoseTests",
+      "status": "passed",
+      "pid": 62753,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.ShulkerPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161023.211642Z-dca37b/package-tests.log",
+          "pid": 62768,
+          "seconds": 44.102,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T161023.211642Z",
+      "source_sha256": "6ea1d5e503ad089e69ecca1c2be8c78a9dcaee95e57e0765892592ee92c566f6",
+      "directory": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161023.211642Z-dca37b",
+      "head": "5434a434376983c0fc5d019270292817e09f3bc5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M tools/minecraft/ExtractSavedPoses.java\n M tools/minecraft/extract-saved-poses.py\n?? Modules/Engine/Meshing/Sources/ShulkerPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeShulkerPoses.json\n?? Modules/Engine/Meshing/Tests/ShulkerPoseTests.swift\n?? build\n",
+      "sources_unchanged": true,
+      "seconds": 44.745,
+      "exit_code": 0
+    },
+    {
+      "command": "test Meshing ModelInspectionTests EntityPreviewTests SavedAnimalPoseRenderingTests WolfPoseRenderingTests FoxAppearanceRenderingTests EntityIdlePreviewTests ShulkerPoseRenderingTests",
+      "status": "passed",
+      "pid": 66611,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161450.050978Z-0b9b8e/package-tests.log",
+          "pid": 66626,
+          "seconds": 50.496,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 108,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161450.050978Z-0b9b8e/debug.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+            "-only-testing:StructuraTests/WolfPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161450.050978Z-0b9b8e/tests.log",
+          "pid": 67963,
+          "seconds": 54.227,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T161450.050978Z",
+      "source_sha256": "81f0bf19e7f141ddfdb1ab158a87c5a13f116b0b1b49b49eabed9fa8fdd8a864",
+      "directory": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T161450.050978Z-0b9b8e",
+      "head": "5434a434376983c0fc5d019270292817e09f3bc5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M tools/minecraft/ExtractSavedPoses.java\n M tools/minecraft/extract-saved-poses.py\n?? Modules/Engine/Meshing/Sources/ShulkerPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeShulkerPoses.json\n?? Modules/Engine/Meshing/Tests/ShulkerPoseTests.swift\n?? Modules/Engine/Meshing/Tests/ShulkerPreparationMeasurementsTests.swift\n?? Modules/Shell/Tests/ShulkerPoseRenderingTests.swift\n?? build\n",
+      "sources_unchanged": true,
+      "seconds": 104.998,
+      "exit_code": 0
+    },
+    {
+      "command": "Native Shulker saved pose: Release and ASan on frozen 81f0bf19",
+      "status": "passed",
+      "pid": 72049,
+      "steps": [
+        {
+          "name": "release-package",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/release-package.log",
+          "pid": 72055,
+          "seconds": 139.508,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 108,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-hosted",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/release.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+            "-only-testing:StructuraTests/WolfPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/release-hosted.log",
+          "pid": 73381,
+          "seconds": 303.206,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/asan-package.log",
+          "pid": 74334,
+          "seconds": 95.763,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 110,
+            "passedTests": 108,
+            "failedTests": 0,
+            "skippedTests": 2,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-hosted",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/FoxAppearanceRenderingTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+            "-only-testing:StructuraTests/WolfPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617/asan-hosted.log",
+          "pid": 75838,
+          "seconds": 81.586,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T162715.964807Z",
+      "source_sha256": "81f0bf19e7f141ddfdb1ab158a87c5a13f116b0b1b49b49eabed9fa8fdd8a864",
+      "directory": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T162715.964807Z-0ea617",
+      "head": "5434a434376983c0fc5d019270292817e09f3bc5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M tools/minecraft/ExtractSavedPoses.java\n M tools/minecraft/extract-saved-poses.py\n?? Modules/Engine/Meshing/Sources/ShulkerPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeShulkerPoses.json\n?? Modules/Engine/Meshing/Tests/ShulkerPoseTests.swift\n?? Modules/Engine/Meshing/Tests/ShulkerPreparationMeasurementsTests.swift\n?? Modules/Shell/Tests/ShulkerPoseRenderingTests.swift\n?? build\n",
+      "sources_unchanged": true,
+      "seconds": 620.383,
+      "exit_code": 0
+    },
+    {
+      "command": "Native Shulker64 entity preparation: accepted Release candidate binary",
+      "status": "passed",
+      "pid": 79182,
+      "steps": [
+        {
+          "name": "release-measurement",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.ShulkerPreparationMeasurementsTests",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T164124.063934Z-81de13/release-measurement.log",
+          "pid": 79187,
+          "seconds": 6.234,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T164124.063934Z",
+      "source_sha256": "81f0bf19e7f141ddfdb1ab158a87c5a13f116b0b1b49b49eabed9fa8fdd8a864",
+      "directory": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/source/build/dev/runs/20261029T164124.063934Z-81de13",
+      "head": "5434a434376983c0fc5d019270292817e09f3bc5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M tools/minecraft/ExtractSavedPoses.java\n M tools/minecraft/extract-saved-poses.py\n?? Modules/Engine/Meshing/Sources/ShulkerPose.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeShulkerPoses.json\n?? Modules/Engine/Meshing/Tests/ShulkerPoseTests.swift\n?? Modules/Engine/Meshing/Tests/ShulkerPreparationMeasurementsTests.swift\n?? Modules/Shell/Tests/ShulkerPoseRenderingTests.swift\n?? build\n",
+      "sources_unchanged": true,
+      "seconds": 6.398,
+      "exit_code": 0
+    },
+    {
+      "command": "Native Shulker64 entity preparation: pre-change baseline",
+      "status": "passed",
+      "pid": 79486,
+      "steps": [
+        {
+          "name": "release-measurement",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/baseline/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/shulker-saved-20261029/baseline/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.ShulkerPreparationMeasurementsTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/baseline/build/dev/runs/20261029T164204.506580Z-e44ffd/release-measurement.log",
+          "pid": 79492,
+          "seconds": 138.147,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T164204.506580Z",
+      "source_sha256": "49dd28a6d7b113411b83096d5486587f68f92243558b5bf8088bba9b094ef17e",
+      "directory": "<PROJECT>/build/dev/reviews/shulker-saved-20261029/baseline/build/dev/runs/20261029T164204.506580Z-e44ffd",
+      "head": "5434a434376983c0fc5d019270292817e09f3bc5",
+      "git_status": "?? Modules/Engine/Meshing/Tests/ShulkerPreparationMeasurementsTests.swift\n?? build\n",
+      "sources_unchanged": true,
+      "seconds": 139.109,
+      "exit_code": 0
+    }
+  ],
+  "raw_archive": "native-shulker-2026-10-29-raw.zip",
+  "measurement_execution_order": [
+    "candidate",
+    "baseline"
+  ]
+}
