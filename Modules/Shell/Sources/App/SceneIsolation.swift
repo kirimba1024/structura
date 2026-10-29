@@ -7,6 +7,11 @@ extension DocumentSession {
     var sceneDimension: String { dimensionID.isEmpty ? inheritedDimension ?? "" : dimensionID }
     var canOrbitScene: Bool { editing?.structure != nil || editing?.isolation != nil }
     var canIsolateSelection: Bool { isolateSelectionUnavailable == nil }
+    var isolateWorkspaceUnavailable: String? {
+        guard let room = applicationRoot.isolatedDocument,!room.closing else { return isolateSelectionUnavailable }
+        if !canChangeEditorMode || workshop.busy || workshop.capturingIsolation { return "Finish the current operation or dialog before returning to Isolate" }
+        return nil
+    }
     var isolateSelectionUnavailable: String? {
         guard let editing else { return "Open a document first" }
         if isIsolatedWorkspace { return nil }
@@ -36,6 +41,14 @@ extension DocumentSession {
         if workshop.isJigsawRoom,let source = leaveIsolatedWorkspaceForMainMode() { source.isolateSelection(expanded: expanded); return }
         guard !isIsolatedWorkspace,canIsolateSelection else { return }
         workshop.captureIsolation(from: self)
+    }
+
+    func showIsolate() {
+        guard isolateWorkspaceUnavailable == nil else { return }
+        if let room = applicationRoot.isolatedDocument,!room.closing {
+            releaseInput()
+            workshop.resume(room)
+        } else { isolateSelection() }
     }
 
     func chooseIsolateTool(_ tool: PointerTool) {

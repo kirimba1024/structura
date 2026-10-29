@@ -67,6 +67,7 @@ struct CameraValueField: View {
     @State private var text = ""
     @State private var problem = ""
     @State private var dragStart: Double?
+    private var title: String { (session.isLocalWorkspace ? "Local camera " : "Camera ")+target.name }
     @FocusState private var focused: Bool
     private var value: String { String(format: "%.1f",target.value(session.cameraPresentation))+(target.isPosition ? "" : "°") }
     private var editing: Bool { active == target }
@@ -86,7 +87,7 @@ struct CameraValueField: View {
                 Text(text.isEmpty ? "0" : text).lineLimit(1).hidden().overlay {
                     TextField("",text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing)
                         .focused($focused).onSubmit { accept() }.onExitCommand { active = nil }
-                        .accessibilityLabel("Camera "+target.name)
+                        .accessibilityLabel(title)
                         .onAppear { if text.isEmpty { text = String(target.value(session.cameraPresentation)) }; focused = true }
                 }
             } else {
@@ -99,8 +100,8 @@ struct CameraValueField: View {
                 if dragStart == nil { session.releaseInput(); dragStart = target.value(session.cameraPresentation) }
                 if let dragStart { target.drag(from: dragStart,translation: gesture.translation,in: session) }
             }.onEnded { _ in dragStart = nil },including: target.isPosition || editing ? .subviews : .all)
-            .hoverHint("Camera "+target.name+" · "+value+"\n"+(problem.isEmpty ? detail : problem))
-            .accessibilityLabel("Camera "+target.name+", "+value)
+            .hoverHint(title+" · "+value+"\n"+(problem.isEmpty ? detail : problem))
+            .accessibilityLabel(title+", "+value)
             .accessibilityAction { begin() }
             .onChange(of: focused) { _,focused in if !focused,editing { accept() } }
             .onChange(of: active) { _,active in if active != target { focused = false; problem = "" } }

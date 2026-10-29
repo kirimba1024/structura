@@ -84,7 +84,7 @@ struct PointerTools: View {
                 if let session {
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
-                    IconActionButton("cube.transparent",title: "Isolate",detail: "Edit an independent local structure. Other main modes return to the source document.",selected: session.editorMode == .isolate,disabledReason: session.isolateSelectionUnavailable) { session.isolateSelection() }
+                    IconActionButton("cube.transparent",title: "Isolate",detail: "Return to your independent structure. On first use, copy the current selection into this room.",selected: session.editorMode == .isolate,disabledReason: session.isolateWorkspaceUnavailable) { session.showIsolate() }
                         .accessibilityLabel("Isolate").accessibilityAddTraits(session.editorMode == .isolate ? .isSelected : [])
                     IconActionButton("puzzlepiece.extension",title: "Jigsaw",detail: "Build a structure pack from parts, connectors and pools.",selected: session.editorMode == .jigsaw) { session.showJigsaw() }
                         .accessibilityLabel("Jigsaw").accessibilityAddTraits(session.editorMode == .jigsaw ? .isSelected : [])
