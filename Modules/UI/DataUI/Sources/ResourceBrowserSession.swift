@@ -55,7 +55,12 @@ package struct ResourceCatalogPage: Sendable {
 }
 
 @MainActor @Observable  package final class ResourceBrowserSession {
-    package var search = "" { didSet { page = 0 } }
+    package var search = "" {
+        didSet {
+            page = 0
+            if search != oldValue,!search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { category = nil }
+        }
+    }
     package var category: String? { didSet { page = 0 } }
     package var models = false
     package private(set) var page = 0
@@ -75,6 +80,12 @@ package struct ResourceCatalogPage: Sendable {
     private var updateID = UUID()
     package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page,models: models) }
     package var isCurrent: Bool { shownRequest == request && !loading }
+    package var catalogNotice: String? {
+        guide?.coverage == .bundledBlocks ? "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects." : nil
+    }
+    package var emptyMessage: String {
+        category.map { "No matches in \($0)." } ?? "No matching resources in this catalog."
+    }
     package var title: String {
         switch kind {
         case "block": "Choose block"

@@ -1,0 +1,425 @@
+{
+  "date": "2026-10-29",
+  "block": "WIKI29-01",
+  "verdict": "accepted",
+  "source": {
+    "parent": "5cd5b42f",
+    "source": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source",
+    "sha256": "f453ef9ee7049bcc4289ebd2c003456f584206bfc16f5d99b416326b856115ff",
+    "overlay": {
+      "Modules/Engine/Assets/Sources/ResourceGuide.swift": "8cf739fe91584db30414e3674468518b5d544c42645520bca395d246af4fbbb5",
+      "Modules/Engine/Assets/Sources/ResourceKnowledge.swift": "4d4590fd2e00dda2beb2fca62cbd0a56cad4eb96a271c3ac481c08a90db28e98",
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "34835d4120f25ac5c67ada7f8774e69915699503c39771c51c807c53275a542b",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "c5fc97230a86bc1a20bb1db783209a676d94f684d43b0c792a1e5ef79c742448",
+      "Modules/Engine/Assets/Tests/ResourceMeaningTests.swift": "ee00f016806b8b2147764c25edb009a3d0eb68170b98419c5a68bb234957c481",
+      "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "24f934127251b03b16c0591ee9de53a27690764bc0c96c8271ad35f83e01dfe1",
+      "Modules/Shell/Tests/WikiSearchCoverageTests.swift": "b11118aa1312e348c39c98402402eb8038533f2d0dfc3afa3a2015d48e7f6845",
+      "fixtures/client-resource-ids-1.21.1.json": "ed5ec89c3c2148ec21f4e02088948e36638d4caf9c0d6517849441959aaa5f58"
+    }
+  },
+  "run": "build/dev/runs/20261029T155112.589915Z-2e6c8b",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 210,
+      "counting": "unique tests across stated unchanged-source evidence",
+      "skipped": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T155112.589915Z-2e6c8b/debug/debug.xcresult",
+            "-only-testing:StructuraTests/WikiSearchCoverageTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T155112.589915Z-2e6c8b/debug-tests.log",
+          "pid": 59016,
+          "seconds": 13.408,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "composition": {
+        "baseline_run": "build/dev/runs/20261029T152834.003714Z-136245",
+        "baseline_source_sha256": "8a7ab2765cdf28e60f57d3a03102730a9836b693b339550eb5737c531c775ccb",
+        "baseline_passed": 209,
+        "baseline_failed": 1,
+        "changed_source_files": [
+          "Modules/Shell/Tests/WikiSearchCoverageTests.swift"
+        ],
+        "repeated_class_passed": 3,
+        "duplicate_passes_excluded": 2,
+        "source_difference": "Only test synchronization; all production and other test files identical",
+        "replaced_test_results": [
+          {
+            "duration": "0.6s",
+            "durationInSeconds": 0.5972839593887329,
+            "name": "testGlobalMobSearchAndExplicitPagedCategorySurviveWikiBackWithoutDocumentChanges()",
+            "nodeIdentifier": "WikiSearchCoverageTests/testGlobalMobSearchAndExplicitPagedCategorySurviveWikiBackWithoutDocumentChanges()",
+            "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiSearchCoverageTests/testGlobalMobSearchAndExplicitPagedCategorySurviveWikiBackWithoutDocumentChanges",
+            "nodeType": "Test Case",
+            "result": "Passed"
+          },
+          {
+            "children": [
+              {
+                "name": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:stone\")\")",
+                "nodeType": "Failure Message",
+                "sourceLocation": {
+                  "filePath": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules/Shell/Tests/WikiSearchCoverageTests.swift",
+                  "lineNumber": 51
+                }
+              }
+            ],
+            "duration": "0.25s",
+            "durationInSeconds": 0.2526109218597412,
+            "name": "testMissingClientExplainsThatTheFallbackContainsOnlyBlocks()",
+            "nodeIdentifier": "WikiSearchCoverageTests/testMissingClientExplainsThatTheFallbackContainsOnlyBlocks()",
+            "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiSearchCoverageTests/testMissingClientExplainsThatTheFallbackContainsOnlyBlocks",
+            "nodeType": "Test Case",
+            "result": "Failed"
+          },
+          {
+            "duration": "0.76s",
+            "durationInSeconds": 0.7575050592422485,
+            "name": "testScopedEmptySearchHasAVisibleRecoveryAt304PointsAndKeepsTheQuery()",
+            "nodeIdentifier": "WikiSearchCoverageTests/testScopedEmptySearchHasAVisibleRecoveryAt304PointsAndKeepsTheQuery()",
+            "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiSearchCoverageTests/testScopedEmptySearchHasAVisibleRecoveryAt304PointsAndKeepsTheQuery",
+            "nodeType": "Test Case",
+            "result": "Passed"
+          }
+        ],
+        "baseline_steps": [
+          {
+            "name": "debug-package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests|DataEditingTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261029T152834.003714Z-136245/debug-package-tests.log",
+            "pid": 55985,
+            "seconds": 114.176,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 93,
+              "passedTests": 93,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "debug-tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261029T152834.003714Z-136245/debug/debug.xcresult",
+              "-only-testing:StructuraTests/CatalogPreviewTests",
+              "-only-testing:StructuraTests/CatalogRotationTests",
+              "-only-testing:StructuraTests/InterfaceTests",
+              "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+              "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+              "-only-testing:StructuraTests/ResourceSearchTests",
+              "-only-testing:StructuraTests/WikiArticleTests",
+              "-only-testing:StructuraTests/WikiPreviewTests",
+              "-only-testing:StructuraTests/WikiSearchCoverageTests",
+              "test"
+            ],
+            "status": "failed",
+            "log": "<PROJECT>/build/dev/runs/20261029T152834.003714Z-136245/debug-tests.log",
+            "pid": 56192,
+            "seconds": 236.777,
+            "exit_code": 65,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 117,
+              "passedTests": 116,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:stone\")\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 116,
+                  "testIdentifierString": "WikiSearchCoverageTests/testMissingClientExplainsThatTheFallbackContainsOnlyBlocks()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WikiSearchCoverageTests/testMissingClientExplainsThatTheFallbackContainsOnlyBlocks",
+                  "testName": "testMissingClientExplainsThatTheFallbackContainsOnlyBlocks()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "registry_counts": {
+        "block": 1060,
+        "effect": 39,
+        "entity": 130,
+        "item": 1333
+      },
+      "unique_entries": 1620,
+      "entries_without_descriptions": 1550
+    },
+    {
+      "configuration": "release",
+      "passed": 210,
+      "counting": "unique tests across stated unchanged-source evidence",
+      "skipped": 0,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|DataEditingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T155112.589915Z-2e6c8b/release-package-tests.log",
+          "pid": 59079,
+          "seconds": 215.176,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 93,
+            "passedTests": 93,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T155112.589915Z-2e6c8b/release/release.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/CatalogRotationTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/WikiArticleTests",
+            "-only-testing:StructuraTests/WikiPreviewTests",
+            "-only-testing:StructuraTests/WikiSearchCoverageTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T155112.589915Z-2e6c8b/release-tests.log",
+          "pid": 59976,
+          "seconds": 530.352,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 117,
+            "passedTests": 117,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "composition": {},
+      "registry_counts": {
+        "block": 1060,
+        "effect": 39,
+        "entity": 130,
+        "item": 1333
+      },
+      "unique_entries": 1620,
+      "entries_without_descriptions": 1550
+    }
+  ],
+  "native": {
+    "records": [
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/openjdk-25.0.2/Contents/Home/bin/javac",
+          "-d",
+          "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029",
+          "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029/ResourceIndexProbe.java"
+        ],
+        "pid": 52301,
+        "exit_code": 0,
+        "seconds": 0.21222045800000003,
+        "log": "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029/native-compile.log"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/openjdk-25.0.2/Contents/Home/bin/java",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ResourceIndexProbe",
+          "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029/native-ids.json"
+        ],
+        "pid": 52302,
+        "exit_code": 0,
+        "seconds": 1.71326025,
+        "log": "<PROJECT>/build/dev/reviews/wiki-search-coverage-wiki29-01-20261029/native-run.log"
+      }
+    ],
+    "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "fixture": "fixtures/client-resource-ids-1.21.1.json",
+    "world_read": false,
+    "game_or_server_started": false,
+    "downloads": false
+  },
+  "attempts": [
+    {
+      "run": "20261029T151213.237267Z-eae5ea",
+      "kind": "red",
+      "reason": "Native effects and pack namespaces absent"
+    },
+    {
+      "run": "20261029T151412.933555Z-5da5fb",
+      "kind": "red",
+      "reason": "Previous category hides the typed mob query"
+    },
+    {
+      "run": "20261029T151738.598061Z-ed6080",
+      "kind": "audit finding",
+      "reason": "Three obsolete/UI block translations were indexed as blocks"
+    },
+    {
+      "run": "20261029T152136.640705Z-7e0904",
+      "kind": "snapshot preparation",
+      "reason": "Released Browser file picked up unfinished peer dependency; compile stopped before tests; own frozen file restored only in the isolated copy"
+    },
+    {
+      "run": "20261029T152227.584807Z-29483d",
+      "kind": "audit finding",
+      "reason": "Item frame blockstate render resources do not register blocks"
+    },
+    {
+      "run": "20261029T152515.694508Z-c4bbca",
+      "kind": "test refinement",
+      "reason": "Unconstrained host fittingSize was not the actual visible width; PNGs already showed wrapped notice, then actual input bounds were checked"
+    },
+    {
+      "run": "20261029T152834.003714Z-136245",
+      "kind": "Debug baseline and test race",
+      "reason": "209 passed, one hosted test read before the View-triggered query finished. Only that class synchronization changed; three methods repeated in Debug, full broad Release performed on child snapshot."
+    },
+    {
+      "run": "20261029T154411.447566Z-80692e",
+      "kind": "native UI readiness",
+      "reason": "Query-ready was earlier than native hint-control registration. Await both the current query and its visible expected control; production unchanged."
+    }
+  ],
+  "behavior": [
+    "Typing a new nonblank query clears a previous category; selecting a category afterwards narrows that query.",
+    "Empty category result offers Search all categories without losing the query; an empty global result suggests another name or ID.",
+    "Index uses English namespace resources; effects and canonical entity aliases are searchable without descriptions. Real block resources constrain the bundled state catalog.",
+    "Bundled blocks-only fallback states its limit; typed picker kinds and acceptance predicates are retained; Wiki Back retains query/category/page."
+  ],
+  "coverage": [
+    "Independent IDs from all four installed native registries; exact kind sets and search of every indexed ID",
+    "13 previous categories and seven mob/namespace queries; typed kind/predicate refusal; mod and nested block-resource fixtures",
+    "304pt category-empty/global result/global-empty/client-missing frames in 1x and 2x; source/history unchanged"
+  ],
+  "visual_review": {
+    "reviewer": "Codex offscreen visual review",
+    "width_pt": 304,
+    "scales": [
+      1,
+      2
+    ],
+    "checked_representatives": {
+      "debug": [
+        "wiki-block-fallback-1x.png",
+        "wiki-block-fallback-2x.png",
+        "wiki-scoped-empty-1x.png",
+        "wiki-scoped-empty-2x.png",
+        "wiki-global-ghast-1x.png",
+        "wiki-global-empty-1x.png"
+      ],
+      "release": [
+        "wiki-global-ghast-2x.png",
+        "wiki-scoped-empty-1x.png",
+        "wiki-block-fallback-1x.png",
+        "wiki-global-empty-2x.png"
+      ]
+    },
+    "findings": [
+      "Scoped empty state names Redstone Blocks and exposes a complete Search all categories control.",
+      "Global ghast results include the named mob, spawn egg and tear; no old redstone restriction remains.",
+      "Client-missing notice wraps into three readable lines, all controls remain within 304pt.",
+      "Global empty state offers another name or ID; footer stays visible in all four states."
+    ],
+    "comparison": "All16 image dimensions checked. PNG bytes differ in all8 Debug/Release pairs; font appearance differs between isolated Debug class and broad Release environment. No pixel/byte identity claimed. Both renderings are readable at1x/2x.",
+    "source_sha256": "f453ef9ee7049bcc4289ebd2c003456f584206bfc16f5d99b416326b856115ff"
+  },
+  "limitations": [
+    "Complete registry coverage verified for vanilla 1.21.1. Pack-defined names/resources tested synthetically; no claim of discovering untranslated mod registry entries without metadata.",
+    "Native Creative tabs, their source/order and native resource GUI icon fidelity belong to UI28-25/UI29-03 in the neighboring task.",
+    "Index availability does not mean full editorial Wiki articles are finished. The raw audit key entries_without_articles counts empty Entry.description; reported here as entries_without_descriptions."
+  ],
+  "raw": "wiki-resource-search-2026-10-29.raw.zip"
+}

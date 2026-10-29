@@ -3,6 +3,7 @@ import Formats
 import Foundation
 
 package struct ResourceGuide: Sendable {
+    package enum Coverage: Sendable { case clientResources,bundledBlocks }
     package struct Entry: Identifiable, Sendable {
         package let id: String
         package let name: String
@@ -14,12 +15,14 @@ package struct ResourceGuide: Sendable {
         package let stateCatalogVersion: String?
         package let facts: [ResourceKnowledge.Fact]
         package let source: URL?
+        package let aliases: [String]
 
-        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil,facts: [ResourceKnowledge.Fact] = [],source: URL? = nil) {
+        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil,facts: [ResourceKnowledge.Fact] = [],source: URL? = nil,aliases: [String] = []) {
             self.id = id; self.name = name; self.kinds = kinds; self.description = description
             self.tags = tags; self.properties = properties; self.groupDescription = groupDescription
             self.facts = facts+ResourceKnowledge.facts(tags: tags,properties: properties); self.source = source
             self.stateCatalogVersion = stateCatalogVersion
+            self.aliases = aliases
         }
 
         package var summary: String {
@@ -34,6 +37,7 @@ package struct ResourceGuide: Sendable {
     }
     package let entries: [Entry]
     package let recipes: ResourceRecipes?
+    package let coverage: Coverage
     private let indices: [String: Int]
     private struct SearchEntry: Sendable {
         let index: Int
@@ -50,11 +54,11 @@ package struct ResourceGuide: Sendable {
         return Self(entries: catalog.blocks.map { id,block in
             Entry(id: id,name: id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " "),
                   kinds: ["block"],description: "",tags: [],properties: block.properties,stateCatalogVersion: catalog.version)
-        })
+        },coverage: .bundledBlocks)
     }
 
-    package init(entries: [Entry],recipes: ResourceRecipes? = nil) {
-        self.recipes = recipes
+    package init(entries: [Entry],recipes: ResourceRecipes? = nil,coverage: Coverage = .clientResources) {
+        self.recipes = recipes; self.coverage = coverage
         self.entries = entries.sorted {
             (Self.commonBlocks[$0.id] ?? Int.max,$0.name,$0.id) < (Self.commonBlocks[$1.id] ?? Int.max,$1.name,$1.id)
         }
@@ -62,7 +66,7 @@ package struct ResourceGuide: Sendable {
         searchEntries = self.entries.enumerated().map { index,entry in
             let name = Self.normalized(entry.name),id = Self.normalized(entry.id)
             return SearchEntry(index: index,name: name,id: id,path: Self.normalized(entry.id.minecraftPath),
-                primary: name+" "+id,information: Self.normalized(([entry.summary,entry.groupDescription ?? ""]+entry.facts.map { $0.title+" "+$0.text }+entry.tags+entry.properties.keys.sorted().map {
+                primary: Self.normalized(([name,id]+entry.aliases).joined(separator: " ")),information: Self.normalized(([entry.summary,entry.groupDescription ?? ""]+entry.facts.map { $0.title+" "+$0.text }+entry.tags+entry.properties.keys.sorted().map {
                     $0+" "+entry.properties[$0]!.joined(separator: " ")
                 }).joined(separator: " ")))
         }
@@ -87,27 +91,48 @@ package struct ResourceGuide: Sendable {
 
     package static func load(_ archive: ZipArchive,recipeArchives: [URL] = []) throws -> Self {
         let catalog = try BlockCatalog.shared.get()
-        let language = try archive.read("assets/minecraft/lang/en_us.json").map {
-            try JSONDecoder().decode([String: String].self,from: $0)
-        } ?? [:]
+        var language: [String:String] = [:]
+        let namespaces = Set(archive.entries.keys.compactMap { path -> String? in
+            let parts = path.split(separator: "/")
+            return parts.count > 2 && parts[0] == "assets" ? String(parts[1]) : nil
+        })
+        let blocks = Set(archive.entries.keys.compactMap { path -> String? in
+            let parts = path.split(separator: "/")
+            guard parts.count > 3,parts[0] == "assets",parts[2] == "blockstates",path.hasSuffix(".json") else { return nil }
+            return parts[1]+":"+parts.dropFirst(3).joined(separator: "/").dropLast(5)
+        })
+        for namespace in namespaces.sorted() {
+            if let bytes = try archive.read("assets/\(namespace)/lang/en_us.json") {
+                language.merge(try JSONDecoder().decode([String:String].self,from: bytes)) { _,new in new }
+            }
+        }
         var names: [String: String] = [:],kinds: [String: Set<String>] = [:],namePriority: [String: Int] = [:]
+        var aliases: [String:Set<String>] = [:]
         for (key,name) in language {
             let parts = key.split(separator: ".")
-            guard parts.count == 3,["block","item","entity"].contains(String(parts[0])) else { continue }
+            guard parts.count == 3,["block","item","entity","effect"].contains(String(parts[0])) else { continue }
             let id = String(parts[1])+":"+String(parts[2])
-            let kind = String(parts[0]),priority = ["entity":1,"item":2,"block":3][kind]!
+            let kind = String(parts[0]),priority = ["effect":1,"entity":2,"item":3,"block":4][kind]!
+            if kind == "block",!blocks.contains(id) { continue }
             if kind == "item",archive.entries["assets/\(parts[1])/models/item/\(parts[2]).json"] == nil,
                archive.entries["assets/\(parts[1])/items/\(parts[2]).json"] == nil { continue }
-            if kind == "entity",EntityIdentifier.translationAliases[id] != nil { continue }
+            if kind == "effect",!namespaces.contains(String(parts[1])) { continue }
+            if kind == "entity",let canonical = EntityIdentifier.translationAliases[id] {
+                aliases[canonical,default: []].formUnion([id,name]); continue
+            }
+            aliases[id,default: []].insert(name)
             kinds[id,default: []].insert(kind)
             if priority > (namePriority[id] ?? 0) { names[id] = name; namePriority[id] = priority }
         }
-        for id in catalog.blocks.keys {
+        for id in blocks where catalog.blocks[id] != nil || kinds[id]?.contains("block") == true || !id.hasPrefix("minecraft:") {
             kinds[id,default: []].insert("block")
-            if archive.entries["assets/minecraft/models/item/"+id.minecraftPath+".json"] != nil {
+            let resource = ResourceIdentifier(id),prefix = "assets/"+resource.namespace+"/"
+            if archive.entries[prefix+"models/item/"+resource.path+".json"] != nil || archive.entries[prefix+"items/"+resource.path+".json"] != nil {
                 kinds[id,default: []].insert("item")
             }
-            if names[id] == nil { names[id] = id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
+            if let name = language["block."+resource.namespace+"."+resource.path.replacingOccurrences(of: "/",with: ".")] {
+                aliases[id,default: []].insert(name); names[id] = name
+            } else if names[id] == nil { names[id] = resource.path.replacingOccurrences(of: "/",with: " ").split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
         }
         var memberships: [String: Set<String>] = [:]
         var food: [String:[ResourceKnowledge.Fact]] = [:]
@@ -155,7 +180,8 @@ package struct ResourceGuide: Sendable {
             let tags = (memberships[id] ?? []).sorted()
             return Entry(id: id,name: names[id] ?? id,kinds: types,description: articles[id]?.summary ?? notes[id] ?? "",tags: tags,
                          properties: catalog.blocks[id]?.properties ?? [:],groupDescription: categoryDescription(tags: tags),
-                         stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version,facts: (articles[id]?.facts ?? [])+(food[id] ?? []),source: articles[id]?.source)
+                         stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version,facts: (articles[id]?.facts ?? [])+(food[id] ?? []),source: articles[id]?.source,
+                         aliases: (aliases[id] ?? []).subtracting([names[id] ?? id,id]).sorted())
         },recipes: recipes)
     }
 

@@ -11,6 +11,35 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testTypingFindsMobsFromEveryPreviousCategoryAndExplicitFilteringCanBeCleared() async throws {
+        let guide = ResourceGuide(entries: ["ghast","blaze","piglin","warden"].map {
+            .init(id: "minecraft:"+$0,name: $0.capitalized,kinds: ["entity"],description: "",tags: [],properties: [:])
+        }+[
+            .init(id: "example:ghast",name: "Cloud Spirit",kinds: ["entity"],description: "",tags: [],properties: [:]),
+            .init(id: "minecraft:redstone_block",name: "Block of Redstone",kinds: ["block","item"],description: "",tags: [],properties: [:])])
+        let browser = ResourceBrowserSession(materials: nil,kind: nil,guide: guide,waitForSearch: {})
+        for group in CreativeResourceGroup.allCases {
+            for query in ["ghast","minecraft:ghast","blaze","piglin","warden","example:ghast","Cloud Spirit"] {
+                browser.search = ""; browser.category = group.rawValue
+                browser.search = query; await browser.update()
+                XCTAssertNil(browser.category,"\(group): \(query)")
+                let expected = query == "example:ghast" || query == "Cloud Spirit" ? "example:ghast" : "minecraft:"+query.replacingOccurrences(of: "minecraft:",with: "")
+                XCTAssertEqual(browser.content?.entries.first?.id,expected)
+            }
+        }
+        browser.search = "ghast"; browser.category = CreativeResourceGroup.redstone.rawValue
+        await browser.update()
+        XCTAssertEqual(browser.content?.total,0)
+        browser.category = nil; await browser.update()
+        XCTAssertEqual(browser.search,"ghast")
+        XCTAssertEqual(Set(try XCTUnwrap(browser.content).entries.map(\.id)),["minecraft:ghast","example:ghast"])
+        let picker = ResourceBrowserSession(materials: nil,kind: "block",guide: guide,waitForSearch: {},accepts: { $0.id == "minecraft:redstone_block" })
+        picker.category = CreativeResourceGroup.building.rawValue; picker.search = "ghast"
+        await picker.update(); XCTAssertEqual(picker.content?.total,0)
+        picker.search = "redstone"; await picker.update()
+        XCTAssertEqual(picker.content?.entries.map(\.id),["minecraft:redstone_block"])
+    }
+
     func testBrowsingLoadsAndClicksDoNotUseTheTypingDelayButSearchChangesDo() async {
         let entries = (0..<80).map { index in
             ResourceGuide.Entry(id: "example:block_\(index)",name: String(format: "Block %02d",index),kinds: ["block"],description: "",tags: [],properties: [:])

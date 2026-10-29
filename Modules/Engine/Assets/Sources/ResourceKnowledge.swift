@@ -46,7 +46,7 @@ package enum ResourceKnowledge {
     }
 
     static func summary(name: String,kinds: Set<String>,properties: [String:[String]]) -> String {
-        if kinds.contains("entity") { return "" }
+        if kinds.contains("entity") || kinds.contains("effect") { return "" }
         if kinds.contains("block") {
             if !properties.isEmpty {
                 let states = properties.keys.sorted().prefix(4).map { $0.replacingOccurrences(of: "_",with: " ") }.joined(separator: ", ")

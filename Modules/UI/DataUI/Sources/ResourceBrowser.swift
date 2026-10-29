@@ -42,6 +42,10 @@ package struct ResourceBrowser: View {
             } }
             TextField("",text: $browser.search,prompt: Text("Search names, IDs or categories").foregroundStyle(Appearance.secondaryInk))
                 .modifier(PixelTextFieldAppearance()).focused($searching).accessibilityLabel("Search names, IDs or categories")
+                .hoverHint("Search resources\nTyping searches every category. Select a category to narrow the results.")
+            if let notice = browser.catalogNotice {
+                Text(notice).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
+            }
             if allows3DPreviews { HStack {
                 PixelIconToggle("cube.transparent",title: "3D previews",detail: "Show 3D models; hover over one to rotate it.",isOn: $models)
                 Spacer(minLength: 0)
@@ -84,7 +88,17 @@ package struct ResourceBrowser: View {
                             .onHover { hovered = $0 ? entry.id : nil }
                     }
                 }
-                if browser.content?.total == 0 && !browser.loading { Text("No matching resources").padding(.top,12) }
+                if browser.isCurrent,browser.content?.total == 0 {
+                    VStack(alignment: .leading,spacing: 8) {
+                        Text(browser.emptyMessage).fixedSize(horizontal: false,vertical: true)
+                        if browser.category != nil {
+                            Button("Search all categories") { browser.category = nil }.buttonStyle(PixelButtonStyle())
+                                .hoverHint("Search all categories\nKeep this query and show matches from every category.")
+                        } else {
+                            Text("Try another name or ID.").foregroundStyle(Appearance.secondaryInk)
+                        }
+                    }.frame(maxWidth: .infinity,alignment: .leading).padding(.top,12)
+                }
             }.frame(maxWidth: .infinity,minHeight: 0,maxHeight: .infinity)
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {

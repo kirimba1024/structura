@@ -7,6 +7,73 @@ import Assets
 import XCTest
 
 final class ResourceMeaningTests: XCTestCase {
+    func testInstalledClientRegistryIDsAreIndexedWithTheirKindsAndEveryIDIsSearchable() throws {
+        let expected = try JSONDecoder().decode([String:[String]].self,from: Data(contentsOf:
+            TestResources.repositoryURL("fixtures/client-resource-ids-1.21.1.json")))
+        let guide = try XCTUnwrap(TestResources.java1211Materials().guide)
+        var counts: [String:Int] = [:]
+        for (kind,identifiers) in expected {
+            let actual = Set(guide.entries.filter { $0.kinds.contains(kind) }.map(\.id))
+            XCTAssertTrue(Set(identifiers).subtracting(actual).isEmpty,"Missing \(kind): \(Set(identifiers).subtracting(actual).sorted())")
+            XCTAssertTrue(actual.subtracting(identifiers).isEmpty,"Unexpected \(kind): \(actual.subtracting(identifiers).sorted())")
+            counts[kind] = actual.count
+        }
+        for entry in guide.entries {
+            XCTAssertEqual(guide.search(entry.id,limit: 1).first?.id,entry.id)
+            for kind in entry.kinds {
+                XCTAssertEqual(guide.search(entry.id,kind: kind,limit: 1).first?.id,entry.id,kind)
+            }
+        }
+        if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let report: [String:Any] = ["registry_counts":counts,"unique_entries":guide.entries.count,
+                "entries_without_articles":guide.entries.filter { $0.description.isEmpty }.count,
+                "ids":guide.entries.map(\.id)]
+            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])
+                .write(to: URL(fileURLWithPath: folder).appendingPathComponent("resource-index-audit.json"))
+        }
+    }
+
+    func testResourceIndexIncludesPackNamespacesEffectsAndCanonicalEntityAliasesWithoutArticles() throws {
+        let archive = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.ghast":"Ghast","entity.minecraft.rabbit":"Rabbit","entity.minecraft.killer_bunny":"The Killer Bunny","effect.minecraft.speed":"Speed","effect.duration.infinite":"∞"}"#.utf8)),
+            ("assets/example/lang/en_us.json",Data(#"{"block.example.beam":"Carved Beam","item.example.wand":"Moon Wand","entity.example.ghast":"Cloud Spirit","effect.example.moonlight":"Moonlight"}"#.utf8)),
+            ("assets/example/blockstates/beam.json",Data("{}".utf8)),
+            ("assets/example/models/item/wand.json",Data("{}".utf8))])
+        let guide = try ResourceGuide.load(archive)
+        for (id,kind,name) in [("minecraft:ghast","entity","Ghast"),("minecraft:speed","effect","Speed"),
+            ("example:beam","block","Carved Beam"),("example:wand","item","Moon Wand"),
+            ("example:ghast","entity","Cloud Spirit"),("example:moonlight","effect","Moonlight")] {
+            let entry = try XCTUnwrap(guide.entry(id),id)
+            XCTAssertEqual(entry.name,name)
+            XCTAssertTrue(entry.kinds.contains(kind))
+            XCTAssertEqual(guide.search(id,kind: kind).first?.id,id)
+            XCTAssertEqual(guide.search(name,kind: kind).first?.id,id)
+        }
+        XCTAssertEqual(guide.search("The Killer Bunny",kind: "entity").first?.id,"minecraft:rabbit")
+        XCTAssertEqual(guide.search("minecraft:killer_bunny",kind: "entity").first?.id,"minecraft:rabbit")
+        XCTAssertNil(guide.entry("minecraft:killer_bunny"))
+        XCTAssertNil(guide.entry("duration:infinite"))
+        XCTAssertTrue(try XCTUnwrap(guide.entry("example:moonlight")).summary.isEmpty)
+        XCTAssertNil(guide.entry("example:ghast")?.wiki)
+    }
+
+    func testClientBlocksComeFromItsResourcesInsteadOfObsoleteTranslationsOrTheBundledVersion() throws {
+        let archive = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"block.minecraft.stone":"Stone","block.minecraft.grass":"Grass","block.minecraft.ominous_banner":"Ominous Banner","block.minecraft.set_spawn":"Set Spawn","block.minecraft.crafter":"Crafter","block.minecraft.unknown_future_block":"Future Block","entity.minecraft.item_frame":"Item Frame"}"#.utf8)),
+            ("assets/minecraft/blockstates/stone.json",Data("{}".utf8)),
+            ("assets/minecraft/blockstates/unknown_future_block.json",Data("{}".utf8)),
+            ("assets/minecraft/blockstates/item_frame.json",Data("{}".utf8)),
+            ("assets/example/lang/en_us.json",Data(#"{"block.example.machine.casing":"Machine Casing"}"#.utf8)),
+            ("assets/example/blockstates/machine/casing.json",Data("{}".utf8))])
+        let guide = try ResourceGuide.load(archive)
+        XCTAssertEqual(Set(guide.entries.map(\.id)),["minecraft:stone","minecraft:unknown_future_block","minecraft:item_frame","example:machine/casing"])
+        XCTAssertEqual(guide.entry("minecraft:item_frame")?.kinds,["entity"])
+        XCTAssertEqual(guide.entry("minecraft:unknown_future_block")?.kinds,["block"])
+        XCTAssertEqual(guide.entry("example:machine/casing")?.name,"Machine Casing")
+        XCTAssertEqual(guide.search("Machine Casing").first?.id,"example:machine/casing")
+        XCTAssertTrue(try ResourceGuide.catalog.get().entry("crafter")?.kinds.contains("block") == true)
+    }
+
     func testUnknownEntitySummaryIsEmptyAndThreeEditedReferencesComeFromBundledArticles() throws {
         let unknown = ResourceGuide.Entry(id: "example:creature",name: "Unknown Creature",kinds: ["entity"],description: "",tags: [],properties: [:])
         XCTAssertTrue(unknown.summary.isEmpty)
@@ -100,6 +167,8 @@ final class ResourceMeaningTests: XCTestCase {
         let archive = try TestResources.archive([
             ("assets/minecraft/lang/en_us.json",Data(#"{"item.minecraft.unknown_test_item":"Unknown Test Item"}"#.utf8)),
             ("assets/minecraft/models/item/unknown_test_item.json",Data("{}".utf8)),
+            ("assets/minecraft/blockstates/acacia_log.json",Data("{}".utf8)),
+            ("assets/minecraft/blockstates/stone.json",Data("{}".utf8)),
             ("data/minecraft/tags/block/logs.json",Data(#"{"values":["minecraft:acacia_log"]}"#.utf8))
         ])
         let guide = try ResourceGuide.load(archive)
