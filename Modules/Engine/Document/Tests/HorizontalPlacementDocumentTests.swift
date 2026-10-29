@@ -32,6 +32,77 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         return try EditProposal.edit(edit, label: "Paint", brush: true).validatedEdits()
     }
 
+    func testNeighbourPaintAndEraseKeepUntouchedSavedSidesAcrossSignedChunkSeams() async throws {
+        for version in [3700, 3837, 3955] {
+            for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+                for x in [-1, 15] {
+                    for erase in [false, true] {
+                        let point = BlockPosition(x: x, y: -1, z: 5), target = point + SIMD3(1, 0, 0)
+                        let original = try BlockCatalog.resolve(identifier + "[east=" + (erase ? "true" : "false") + ",north=false,south=false,west=false,waterlogged=true]")
+                        let stone = try BlockCatalog.resolve("stone")
+                        var states = [point: original]
+                        for offset in [SIMD3(0, 0, -1), SIMD3(0, 0, 1), SIMD3(-1, 0, 0)] { states[point + offset] = stone }
+                        if erase { states[target] = stone }
+                        let doc = document(states, version: version)
+                        let edits = erase ? try EditProposal.edit(RegionEdit(selection: BlockSelection(target, target), state: .air, cells: [target]), brush: true).validatedEdits() : try paint("stone", at: target)
+                        let prepared = try await doc.prepareEdit(edits, label: "One neighbour side", context: [point.column, target.column])
+                        var expected = original.properties
+                        expected["east"] = erase ? "false" : "true"
+                        let value = BlockState(name: original.name, properties: expected)
+                        XCTAssertEqual(prepared.after[point.column]?.sections[-1]?.state(point.x & 15, 15, 5), value)
+                        XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+                        let untouched = await doc.status()
+                        XCTAssertFalse(untouched.isDirty)
+                        _ = try await doc.apply(prepared.edit, id: UUID())
+                        let history = await doc.history()
+                        XCTAssertEqual(history.entries.count, 1)
+                        let applied = try await doc.column(point.column)
+                        XCTAssertEqual(applied?.sections[-1]?.state(point.x & 15, 15, 5), value)
+                        _ = try await doc.undo(id: UUID())
+                        let restored = try await doc.column(point.column)
+                        XCTAssertEqual(restored?.sections[-1]?.state(point.x & 15, 15, 5), original)
+                        _ = try await doc.redo(id: UUID())
+                        let redone = try await doc.column(point.column)
+                        XCTAssertEqual(redone?.sections[-1]?.state(point.x & 15, 15, 5), value)
+                    }
+                }
+            }
+        }
+    }
+
+    func testNeighbourUpdatesAllTouchedSidesButKeepsOtherSidesAndNewPlacementRules() async throws {
+        let point = BlockPosition(x: 16, y: 0, z: 5), north = point + SIMD3(0, 0, -1), east = point + SIMD3(1, 0, 0)
+        let stone = try BlockCatalog.resolve("stone")
+        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+            let original = try BlockCatalog.resolve(identifier + "[south=false,west=false]")
+            let doc = document([point: original, point + SIMD3(0, 0, 1): stone, point + SIMD3(-1, 0, 0): stone])
+            let edit = RegionEdit(selection: BlockSelection(north, east), state: stone, cells: [north, east])
+            let prepared = try await doc.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Two touched sides", context: [point.column])
+            var expected = original.properties
+            expected["north"] = "true"; expected["east"] = "true"
+            XCTAssertEqual(prepared.after[point.column]?.sections[0]?.state(0, 0, 5), BlockState(name: original.name, properties: expected))
+            let supports = Dictionary(uniqueKeysWithValues: BlockDirection.horizontal.map { (point + $0.vector, stone) })
+            let placed = document(supports)
+            let full = try await placed.prepareEdit(paint(identifier, at: point), label: "New placed block", context: [point.column])
+            let result = try XCTUnwrap(full.after[point.column]?.sections[0]?.state(0, 0, 5))
+            for side in BlockDirection.horizontal { XCTAssertEqual(result.properties[side.rawValue], "true") }
+        }
+    }
+
+    func testUntouchedUnknownSideIsPreservedWithoutGuessingItsNeighbour() async throws {
+        let point = BlockPosition(x: 15, y: 0, z: 0), target = point + SIMD3(1, 0, 0)
+        let unknown = (point + SIMD3(0, 0, -1)).column
+        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+            let original = try BlockCatalog.resolve(identifier + "[north=true]")
+            let doc = document([point: original], missing: [unknown])
+            let prepared = try await doc.prepareEdit(paint("stone", at: target), label: "Known touched side", context: [point.column, target.column])
+            var expected = original.properties
+            expected["east"] = "true"
+            XCTAssertEqual(prepared.after[point.column]?.sections[0]?.state(15, 0, 0), BlockState(name: original.name, properties: expected))
+            XCTAssertNil(prepared.edit.sources[unknown])
+        }
+    }
+
     func testPaintConnectsBothSidesAcrossNegativeChunkSeamsInOnePreparedUndo() async throws {
         for version in [3700, 3837, 3955] {
             let first = BlockPosition(x: -1, y: -1, z: 3), second = first + SIMD3(1, 0, 0)

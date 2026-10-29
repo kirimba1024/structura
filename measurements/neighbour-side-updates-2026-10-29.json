@@ -1,0 +1,357 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-03",
+  "verdict": "accepted",
+  "behavior": "Neighbours outside a stroke change only sides facing changed cells; placement still resolves all unfixed sides.",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source",
+    "parent": "7cff7d25a19238238805760c1691aea1104482fd",
+    "sha256": "e0b89803f83ed23a3fbe1f143b8f46e2b08ebea508bd795e3ec55c74a06e2420",
+    "preparation": [
+      {
+        "command": [
+          "git",
+          "clone",
+          "--quiet",
+          "--local",
+          "--shared",
+          "--no-checkout",
+          "<PROJECT>",
+          "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source"
+        ],
+        "pid": 8034,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "-C",
+          "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source",
+          "-c",
+          "advice.detachedHead=false",
+          "checkout",
+          "--quiet",
+          "--detach",
+          "7cff7d25a19238238805760c1691aea1104482fd"
+        ],
+        "pid": 8037,
+        "exit_code": 0
+      }
+    ],
+    "overlay": {
+      "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "ae70e6402bf427e25e1a3640302d64cc3f3935ec2ac8e1c1a9ff5dd678558941",
+      "Modules/Engine/Document/Tests/HorizontalPlacementDocumentTests.swift": "bdf13412b896648c8d6facffdf1476944755b91ed1b9e4d86edcfa0bed173984",
+      "Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift": "d870f2390d7ae0360bc375114324756d3c5b39f300470c209d36387e6d2687bf"
+    },
+    "baseline_red": "20261029T114726.513691Z-56c815",
+    "targeted_green": "20261029T114847.365458Z-15bc70"
+  },
+  "run": "build/dev/runs/20261029T115229.245306Z-37c262",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 401,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/debug-package-tests.log",
+          "pid": 8755,
+          "seconds": 131.07,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 354,
+            "passedTests": 353,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/debug-tests.log",
+          "pid": 10153,
+          "seconds": 49.237,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 48,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 401,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/release-package-tests.log",
+          "pid": 10948,
+          "seconds": 164.119,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 354,
+            "passedTests": 353,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/release-tests.log",
+          "pid": 11999,
+          "seconds": 234.469,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 48,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "asan",
+      "passed": 401,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests\\.JavaFenceConnectionTests|FormatsTests\\.JavaPaneConnectionTests|VoxelTests|WorldFilesTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/asan-package-tests.log",
+          "pid": 12864,
+          "seconds": 256.717,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 354,
+            "passedTests": 353,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/asan/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/asan-tests.log",
+          "pid": 14262,
+          "seconds": 67.178,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 48,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "regressions": {
+    "red": "20261029T114726.513691Z-56c815",
+    "red_failed": 4,
+    "green": "20261029T114847.365458Z-15bc70",
+    "green_passed": 4,
+    "discarded": "20261029T114525.378015Z-f5de73: test fixture argument did not compile; corrected before red run"
+  },
+  "native": {
+    "client": "Java 1.21.1",
+    "fence": "diw.updateShape writes f[direction]",
+    "pane_and_bars": "djz.updateShape writes f[direction]",
+    "game_started": false
+  },
+  "coverage": [
+    "3700/3837/3955; fence, pane, iron bars; Paint/Erase; positive and negative chunk seams",
+    "Preview equals Apply; one Undo/Redo; waterlogged and untouched inconsistent sides retained",
+    "two touched sides; full new placement; unknown untouched neighbour not read",
+    "region seam Save/Undo Save/Redo Save and nine independent Python NBT checks; foreign types retained"
+  ],
+  "limitations": [
+    "Native bytecode oracle is 1.21.1; regression matrix includes all three verified profiles.",
+    "Walls and stair corners remain a separate INTEGRITY28-09 block."
+  ],
+  "quick": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/architecture.log",
+      "pid": 15111,
+      "seconds": 4.923,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/module-map.log",
+      "pid": 15121,
+      "seconds": 0.121,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T115229.245306Z-37c262/tool-tests.log",
+      "pid": 15123,
+      "seconds": 10.109,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "raw": "neighbour-side-updates-2026-10-29.raw.zip"
+}

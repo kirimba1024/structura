@@ -39,6 +39,9 @@ package enum HorizontalConnections {
             let value = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
             return value.isOmitted ? nil : value
         }
+        func wasChanged(_ point: BlockPosition) -> Bool {
+            changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } ?? false
+        }
         var hasConnections = false
         for column in columns.values { for section in column.sections.values {
             try check()
@@ -60,7 +63,7 @@ package enum HorizontalConnections {
             try check()
             guard let original = state(point), let column = columns[point.column] else { continue }
             dependencies.insert(point.column)
-            let changedHere = changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } ?? false
+            let changedHere = wasChanged(point)
             let object = column.blockEntities.first { $0.position == point }
             let source = edits.reversed().first {
                 $0.updatesConnections && $0.selection.contains(point) && $0.cells?.contains(point) != false
@@ -73,6 +76,7 @@ package enum HorizontalConnections {
             var properties = original.properties
             for side in sides where !fixed.contains(side.rawValue) {
                 let name = side.rawValue, offset = side.vector
+                guard source != nil || changedHere || wasChanged(point + offset) else { continue }
                 guard let neighbour = state(point + offset) else {
                     throw WorldError.invalid("Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
                 }

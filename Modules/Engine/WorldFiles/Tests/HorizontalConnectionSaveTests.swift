@@ -46,6 +46,41 @@ final class HorizontalConnectionSaveTests: XCTestCase {
         return prepared.edit
     }
 
+    func testNeighbourSideFixSurvivesSaveReopenUndoRedoAndIndependentNBT() async throws {
+        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+            let fixture = try fixture()
+            defer { fixture.remove() }
+            let original = try BlockCatalog.resolve(identifier + "[east=true,north=false,south=false,west=false,waterlogged=true]")
+            let stone = try BlockCatalog.resolve("stone"), north = point + SIMD3(0, 0, -1), target = point + SIMD3(1, 0, 0)
+            var indices = [UInt16](repeating: 0, count: 4096)
+            indices[point.index] = 1; indices[north.index] = 2
+            let page = SectionPage(y: 0, palette: [.air, original, stone], indices: indices)
+            var root = try SaveWorldFixture.fields(fixture.root(point.column))
+            var section = try SaveWorldFixture.fields(try XCTUnwrap(root["sections"]?.items.first))
+            section["block_states"] = AnvilWriter.blockStates(page)
+            root["sections"] = .list(type: 10, [.compound(section)])
+            try AnvilWriter.write([point.column: NBTWriter.encode(.compound(root))], to: fixture.world.appendingPathComponent("region"))
+            let columns = try [point.column: fixture.root(point.column), support: fixture.root(support)]
+            let document = fixture.document()
+            let edit = RegionEdit(selection: BlockSelection(target, target), state: .air, cells: [target])
+            let prepared = try await document.prepareEdit(EditProposal.edit(edit, brush: true).validatedEdits(), label: "Erase one neighbour", context: [point.column, support])
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+            _ = try await document.apply(prepared.edit, id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                var expected = original.properties
+                expected["east"] = phase == 1 ? "true" : "false"
+                let state = BlockState(name: original.name, properties: expected)
+                let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(point.column))
+                XCTAssertEqual(saved.sections[0]?.state(15, 0, 3), state)
+                XCTAssertEqual(try fixture.root(point.column)["test:foreign"], SaveWorldFixture.typed)
+                try WorldEditNBTCheck.verify(fixture, states: [(point, state), (north, stone), (target, phase == 1 ? stone : .air)], version: 3955, columns: columns)
+            }
+        }
+    }
+
     func testReadOnlySupportSurvivesApplyOtherEditsAndClearedHistoryAndRefusesStaleSave() async throws {
         for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
             let fixture = try fixture()
