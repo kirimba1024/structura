@@ -86,6 +86,7 @@ extension DocumentSession {
         }
         let project = application.jigsaw.identifier
         let files = editing.files
+        let structure = editing.structure
         let area = editing.isolation ?? editing.selection ?? editing.documentBounds
         guard let area else {
             application.jigsaw.report(WorldError.invalid("Select a cuboid or open a structure first"))
@@ -101,10 +102,20 @@ extension DocumentSession {
         }
         editing.prepareAction("Capture jigsaw part") { document, _ in
             let snapshot = try await document.readSelection(SelectionRequest(selection: area))
-            return try await files.runCancellable { check in try JigsawPart(id: id, clipboard: snapshot.value, check: check) }
-        } receive: { [weak self] part in
+            return try await files.runCancellable { check in
+                if let structure, structure.root["size"] != nil, structure.root["Version"] == nil, structure.root["Regions"] == nil {
+                    let destination = structure.file.deletingPathExtension().appendingPathExtension("nbt")
+                    let data = try structure.encoded(snapshot.value, to: destination, extent: area, output: .game)
+                    return (try JigsawPart(id: id, template: data, check: check), [String]())
+                }
+                let warnings = structure.map { StructureConversionLoss.warnings($0.root, blocks: $0.blocks, paletteIndex: $0.paletteIndex) } ?? []
+                return (try JigsawPart(id: id, clipboard: snapshot.value, check: check), warnings)
+            }
+        } receive: { [weak self] result in
             guard let self, self.application.jigsaw.identifier == project else { throw CancellationError() }
+            let (part, warnings) = result
             try self.application.jigsaw.installPart(part)
+            for warning in warnings { self.issues.report("Jigsaw part " + part.id + ": " + warning) }
             self.runJigsawCommand { try await self.editJigsawPartNow(part.id) }
         }
     }
