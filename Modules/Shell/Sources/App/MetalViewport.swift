@@ -119,7 +119,8 @@ private struct SceneBackdropState: Equatable {
             return editing.cornerA == a && editing.cornerB == b && !editing.busy && editing.preview == nil && session.canPickScene
                 && (boundsInputRevision == nil || boundsInputRevision == session.sceneInputRevision)
         }
-        selectionHandles.blocksHit = { [weak gizmo,weak session] point in session?.input.extending == true || gizmo?.hitTest(point) != nil }
+        selectionHandles.blocksHit = { [weak session] _ in session?.input.extending == true }
+        selectionHandles.blocksEdgeHit = { [weak gizmo] point in gizmo?.hitTest(point) != nil }
         selectionHandles.started = { [weak self,weak session] in self?.boundsInputRevision = session?.sceneInputRevision; session?.startSelecting() }
         selectionHandles.resized = { [weak self,weak session] a,b in
             guard let self,let session,boundsInputRevision == session.sceneInputRevision,session.canPickScene,let editing = session.editing else { return }

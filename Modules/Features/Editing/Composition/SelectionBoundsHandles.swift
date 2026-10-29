@@ -37,6 +37,7 @@ import simd
     package var resized: ((BlockPosition,BlockPosition) -> Void)?
     package var started: (() -> Void)?
     package var blocksHit: ((CGPoint) -> Bool)?
+    package var blocksEdgeHit: ((CGPoint) -> Bool)?
     package private(set) var handles: [Handle] = []
     package private(set) var active: SelectionResize.Grip?
     private var hovered: SelectionResize.Grip?
@@ -115,6 +116,7 @@ import simd
         if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x-point.x,$0.point.y-point.y) <= 8 })
             .min(by: { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) })
         { return direct }
+        guard blocksEdgeHit?(point) != true else { return nil }
         return handles.filter { edgeDistance(point,$0) <= 5 }.min { edgeDistance(point,$0) < edgeDistance(point,$1) }
     }
     private func edgeDistance(_ point: CGPoint,_ handle: Handle) -> Double {

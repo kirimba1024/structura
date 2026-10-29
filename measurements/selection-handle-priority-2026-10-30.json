@@ -1,0 +1,490 @@
+{
+  "date": "2026-10-30",
+  "block": "UI28-17",
+  "decision": "0314",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source",
+    "parent": "c3502745df72b91026ccf71a842f77b121309626",
+    "sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+    "overlay": {
+      "Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift": "568aa69514f84f8030a03a887324fbc3bc20726816bffa73f7d510e7fa95a4f5",
+      "Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift": "13c3b4e68e31d7a7d7938edaac93197452b1cae8aca28767e418e0775a689440",
+      "Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift": "976febdf10707c21b25346e2874e61b43295a4b16a56f6aa6d4e22444fc0f4bc",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "1b20ee53c3977e218bb08b43ce5bfd228bca2a5e1d344df5d686113760246c5e",
+      "Modules/Features/Editing/Sources/EditingBrush.swift": "e638f69b8e2a409f53d0a6364d7e67d40df9ddbc66da57470b78648894a49127",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "477068af752502463ecf12abd3e92536d5fd9184ee24f478c71493f243a80818",
+      "Modules/Features/Editing/Sources/EditingTerrain.swift": "27f39fc64200248da589a91c956e8b3f559157c46e0ca149e51c208c97e89c86",
+      "Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift": "14511065cbab8e802152b1c0b240e6e4bbf889f082cd10ab010f9b1508e6e460",
+      "Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift": "6a59a263c82f762dcafbdc4b0cf6ad4a974f6c4668433068062733078f078e62",
+      "Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift": "5b528ce9bc41b9dda064b25ad3ddb32878aadbf8e0aa8aeb9ec87172f2093219",
+      "Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift": "e3135277119baa6d9d8b1c0fb09a99200de2e73535afe77ba20137eb040b71c9",
+      "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "9a2a7012558adeb3c8a893de3ab64270a3c735db623a59edf50280c2c2b6bdfc",
+      "Modules/Shell/Sources/App/MetalViewport.swift": "cc2d59eaa42d29e6475ff4f560522937e717ed43354db34f158fbb4892d288a8",
+      "Modules/Shell/Tests/SelectionHandlePriorityTests.swift": "abf6044f9c2a88b3645116d294bf88f7c40c1384fc176b44013c361059421340"
+    }
+  },
+  "matrix": {
+    "axesRelocated": 0,
+    "exactHandles": 1512,
+    "layouts": 160,
+    "reachableEdges": 1358
+  },
+  "runs": {
+    "final": {
+      "command": "UI28-17 final: exact bounds handle priority over move axes",
+      "status": "passed",
+      "pid": 45237,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests|MeshingTests\\.TerrainBrushTests|StreamingTests\\.MapHistoryKnowledgeTests|VoxelTests\\.BrushStrokeOutlineTests|VoxelTests\\.BrushStrokeTests|VoxelTests\\.SelectionResizeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/debug-package-tests.log",
+          "pid": 45241,
+          "seconds": 68.789,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/InputBoundaryTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapProjectionContinuityTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSlidingProjectionTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests",
+            "-only-testing:StructuraTests/MapSurfaceRetentionTests",
+            "-only-testing:StructuraTests/PatternExpansionTests",
+            "-only-testing:StructuraTests/PointerLifetimeTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SelectionBoundsInputTests",
+            "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+            "-only-testing:StructuraTests/TerrainWorkspaceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/debug-tests.log",
+          "pid": 46630,
+          "seconds": 75.622,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 189,
+            "passedTests": 184,
+            "failedTests": 0,
+            "skippedTests": 5,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MapsCoreTests|MeshingTests\\.TerrainBrushTests|StreamingTests\\.MapHistoryKnowledgeTests|VoxelTests\\.BrushStrokeOutlineTests|VoxelTests\\.BrushStrokeTests|VoxelTests\\.SelectionResizeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/release-package-tests.log",
+          "pid": 46908,
+          "seconds": 146.562,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/release/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/InputBoundaryTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapProjectionContinuityTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSlidingProjectionTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests",
+            "-only-testing:StructuraTests/MapSurfaceRetentionTests",
+            "-only-testing:StructuraTests/PatternExpansionTests",
+            "-only-testing:StructuraTests/PointerLifetimeTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SelectionBoundsInputTests",
+            "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+            "-only-testing:StructuraTests/TerrainMovingTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackMeasurementsTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+            "-only-testing:StructuraTests/TerrainWorkspaceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/release-tests.log",
+          "pid": 47948,
+          "seconds": 282.477,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 189,
+            "passedTests": 184,
+            "failedTests": 0,
+            "skippedTests": 5,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/architecture.log",
+          "pid": 48946,
+          "seconds": 5.202,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/module-map.log",
+          "pid": 48964,
+          "seconds": 0.134,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0/tool-tests.log",
+          "pid": 48966,
+          "seconds": 11.747,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261029T213620.162686Z",
+      "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "directory": "<PROJECT>/build/dev/runs/20261029T213620.162686Z-5ad9b0",
+      "head": "c3502745df72b91026ccf71a842f77b121309626",
+      "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+      "sources_unchanged": true,
+      "seconds": 590.881,
+      "exit_code": 0
+    },
+    "asan": {
+      "command": "UI28-17 asan: exact bounds handle priority over move axes",
+      "status": "passed",
+      "pid": 48108,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.BrushStrokeOutlineTests|VoxelTests\\.BrushStrokeTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T214619.227216Z-95528e/debug-package-tests.log",
+          "pid": 49712,
+          "seconds": 61.059,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T214619.227216Z-95528e/debug/debug-asan.xcresult",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/PointerLifetimeTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T214619.227216Z-95528e/debug-tests.log",
+          "pid": 51060,
+          "seconds": 93.944,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 51,
+            "passedTests": 51,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261029T214619.227216Z",
+      "source_sha256": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+      "directory": "<PROJECT>/build/dev/runs/20261029T214619.227216Z-95528e",
+      "head": "c3502745df72b91026ccf71a842f77b121309626",
+      "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+      "sources_unchanged": true,
+      "seconds": 155.375,
+      "exit_code": 0
+    }
+  },
+  "red": {
+    "command": "UI28-17 red: exact bounds handle priority over move axes",
+    "status": "failed",
+    "pid": 41530,
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261029T212323.060532Z-fff35f/debug/debug.xcresult",
+          "-only-testing:StructuraTests/SelectionHandlePriorityTests/testExactFlatTopHandleWinsTheOverlappingYAxis",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261029T212323.060532Z-fff35f/debug-tests.log",
+        "pid": 41558,
+        "seconds": 56.21,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(Voxel.SelectionResize.Grip(sides: SIMD3<Int>(0, 1, 0)))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 1,
+              "testIdentifierString": "SelectionHandlePriorityTests/testExactFlatTopHandleWinsTheOverlappingYAxis()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionHandlePriorityTests/testExactFlatTopHandleWinsTheOverlappingYAxis",
+              "testName": "testExactFlatTopHandleWinsTheOverlappingYAxis()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261029T212323.060532Z",
+    "source_sha256": "0d95d778d841291d6b40b4699a209c9e666a6f500707e2a42695d1dd78911ebd",
+    "directory": "<PROJECT>/build/dev/runs/20261029T212323.060532Z-fff35f",
+    "head": "c3502745df72b91026ccf71a842f77b121309626",
+    "git_status": "?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n",
+    "sources_unchanged": true,
+    "seconds": 56.555,
+    "exit_code": 65
+  },
+  "target": {
+    "command": "UI28-17 target: exact bounds handle priority over move axes",
+    "status": "failed",
+    "pid": 44072,
+    "steps": [
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/selection-handle-priority-ui28-17-20261030/source/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261029T213413.135302Z-5f5482/debug/debug.xcresult",
+          "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261029T213413.135302Z-5f5482/debug-tests.log",
+        "pid": 44693,
+        "seconds": 43.784,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 3,
+          "passedTests": 2,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"Optional(SIMD3<Double>(4.0, 0.0, 4.0))\") is not equal to (\"Optional(SIMD3<Double>(4.0, 0.5, 4.0))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 1,
+              "testIdentifierString": "SelectionHandlePriorityTests/testCameraAndSelectionMatrixPreservesExactHandlesAxesAndReachableEdges()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionHandlePriorityTests/testCameraAndSelectionMatrixPreservesExactHandlesAxesAndReachableEdges",
+              "testName": "testCameraAndSelectionMatrixPreservesExactHandlesAxesAndReachableEdges()"
+            }
+          ]
+        }
+      }
+    ],
+    "started_utc": "20261029T213413.135302Z",
+    "source_sha256": "c3a3ad389c43dc68e3ea54d67fe1eed6a68023337cdf2963f1c05174fde3ce64",
+    "directory": "<PROJECT>/build/dev/runs/20261029T213413.135302Z-5f5482",
+    "head": "c3502745df72b91026ccf71a842f77b121309626",
+    "git_status": " M Modules/Engine/MapsCore/Sources/MapOverviewColumn.swift\n M Modules/Engine/MapsCore/Tests/MapSurfaceKnowledgeTests.swift\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Streaming/Tests/MapHistoryKnowledgeTests.swift\n M Modules/Features/Editing/Composition/SelectionBoundsHandles.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/EditingTerrain.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n?? Modules/Engine/Voxel/Sources/BrushStrokeOutline.swift\n?? Modules/Engine/Voxel/Tests/BrushStrokeOutlineTests.swift\n?? Modules/Shell/Tests/SelectionHandlePriorityTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackMeasurementsTests.swift\n?? Modules/Shell/Tests/TerrainStrokeFeedbackTests.swift\n",
+    "sources_unchanged": true,
+    "seconds": 44.201,
+    "exit_code": 65
+  },
+  "scoped_source_sha256": {
+    "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "9a2a7012558adeb3c8a893de3ab64270a3c735db623a59edf50280c2c2b6bdfc",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "3904db1d625c483341a0b7c865ebd27842735d4d77aeffe7b87d91074b93b52e",
+    "Modules/Shell/Tests/SelectionHandlePriorityTests.swift": "abf6044f9c2a88b3645116d294bf88f7c40c1384fc176b44013c361059421340"
+  },
+  "review": {
+    "source": "8960971cdba8903007ae0594c38cac8e09bfe49b843b8dae567456b3bc834cf6",
+    "scope": "Exact face/corner picker has priority; only edge-band predicate asks gizmo; Shift/global exclusions remain absolute. Shared MetalViewport contains two independent reviewed hunks, own init and Terrain frame.",
+    "red": "fff35f real top-face/Y collision",
+    "target": "5f5482 viewport/drag2methods passed; matrix traversed160 layouts,1512exact handles,1358reachable edges. Only expected approved pivot was wrong; corrected test-only.",
+    "checks": "Final Debug/Release combined three blocks; targeted ASan lifetime/selection; quick.",
+    "limits": "Native NSView/NSEvent and offscreen snapshots; no windows, no physical device input-to-present claim."
+  },
+  "result": "Exact squares win over axes. Resize changes bounds only; Shift/Esc/late release, Move/Expand and old pivot preserved. No window/physical input-to-present claim.",
+  "shared_file": "Own MetalViewport init-only blob; separate Terrain frame hunk remains for its owner."
+}
