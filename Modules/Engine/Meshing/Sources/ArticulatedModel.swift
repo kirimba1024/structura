@@ -12,7 +12,7 @@ package enum ArticulatedModel {
     private static func local(_ part: ModelPart,name: String,data: NBT,rootChild: Bool) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
-        var t = part.transform
+        var t = SavedAnimalPose.transform(part.transform,name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name
         if data["id"]?.text == "minecraft:wolf",data["Sitting"]?.integer == 1 {
             switch name {
@@ -40,7 +40,7 @@ package enum ArticulatedModel {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
-        } else if poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
+        } else if !SavedAnimalPose.locksHead(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * .pi/180
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))

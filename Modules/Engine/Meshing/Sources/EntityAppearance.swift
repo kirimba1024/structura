@@ -5,6 +5,9 @@ import WorldModel
 import Foundation
 
 package struct EntityAppearance {
+    package static func isBaby(_ data: NBT) -> Bool {
+        (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
+    }
     package struct Placement {
         let c: Float
         let s: Float
@@ -80,7 +83,7 @@ package struct EntityAppearance {
         case "phantom": scale = 1+Float(max(0,number("Size")))*0.15
         default: break
         }
-        baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
+        baby = Self.isBaby(data)
         exactBaby = baby && models.models[layer+"_BABY"] != nil
         let smallStand = kind == "armor_stand" && (data["Small"]?.integer ?? data["small"]?.integer ?? 0) != 0
         self.scale = (baby && !exactBaby) || smallStand ? scale*0.5 : scale

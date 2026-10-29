@@ -284,3 +284,4 @@
 | 0277 | [Каталог личной коллекции структур](0277-structure-collection.md) | — |
 | 0278 | [Сохранённая поза волка из Minecraft 1.21.1](0278-native-saved-wolf-pose.md) | — |
 | 0280 | [Коллекция → часть Jigsaw без потери native-полей](0280-collection-jigsaw-native-fields.md) | — |
+| 0282 | [Сохранённые позы кошки, попугая и лисы](0282-native-saved-animal-poses.md) | — |

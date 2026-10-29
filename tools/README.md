@@ -152,6 +152,17 @@ python3 tools/minecraft/extract-young-models.py --mappings /path/to/client.txt
 запускает Java в отдельном временном каталоге; миры не читает и не изменяет.
 Генератор зависит только от библиотеки render, которая остаётся для сообщества.
 Каталог фиксирует исходную позу, не анимацию и не все runtime-позы/слои игры.
+Сохранённые Sitting кошки/попугая и Sitting/Sleeping/Crouching лисы проверяются
+отдельным headless-инструментом; ему не нужен mapping-файл или Python-пакеты:
+
+```sh
+python3 tools/minecraft/extract-saved-poses.py --output /tmp/structura-new-pose-reference
+```
+
+Нужны установленный клиент 1.21.1 и Java 21+ с javac. Новый каталог получает
+12 численных поз, команду, PID, логи и хэши. Оригинальный клиент не записывается;
+подписи снимаются только у временной копии для model test doubles. Миры и окна
+не открываются. Эти отсчёты не подтверждают другие позы или версию клиента.
 Young generator перехватывает вершины реального `renderToBuffer` с `young=true`
 через Java reflection/VertexConsumer без окна/OpenGL. 42 Ageable и две Llama иерархии
 сохраняют head/body transforms для Swift poses/equipment; XCTest сравнивает

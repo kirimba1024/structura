@@ -24,7 +24,7 @@ let package = Package(
         .testTarget(name: "DocumentTests", dependencies: ["Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Document/Tests"),
         .testTarget(name: "DiagnosticsTests", dependencies: ["Diagnostics", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Diagnostics/Tests", resources: [.copy("Fixtures")]),
         .testTarget(name: "AssetsTests", dependencies: ["Assets", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Assets/Tests"),
-        .testTarget(name: "MeshingTests", dependencies: ["Assets", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Meshing/Tests"),
+        .testTarget(name: "MeshingTests", dependencies: ["Assets", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Meshing/Tests", resources: [.copy("Fixtures")]),
         .testTarget(name: "VoxelTests", dependencies: ["Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Voxel/Tests"),
         .testTarget(name: "StreamingTests", dependencies: ["Streaming", "Concurrency", "WorldModel", "Formats", "Assets", "Meshing", "MapsCore", "Document", "WorldFiles", "TestSupport"], path: "Engine/Streaming/Tests"),
         .target(name: "TestSupport", dependencies: ["Concurrency", "FileIO", "WorldModel", "Formats", "Assets", "Voxel", "WorldFiles", "Document"], path: "TestSupport", exclude: ["AGENTS.md"]),

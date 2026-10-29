@@ -1,0 +1,150 @@
+import Assets
+import Foundation
+import Meshing
+import TestSupport
+import WorldModel
+import XCTest
+import simd
+
+final class SavedAnimalPoseTests: XCTestCase {
+    private struct NativePart: Decodable {
+        let transform: [Float]
+        let visible: Bool
+        let children: [String: NativePart]
+    }
+    private struct Fixture: Decodable {
+        let version: String
+        let client_sha256: String
+        let poses: [String: NativePart]
+    }
+
+    func testSavedPosesMatchNative1211TransformsAndVisibilityForAdultsAndBabies() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "NativeSavedAnimalPoses", withExtension: "json", subdirectory: "Fixtures"))
+        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+        XCTAssertEqual(fixture.version, "1.21.1")
+        XCTAssertEqual(fixture.client_sha256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
+        XCTAssertEqual(fixture.poses.count, 12)
+        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
+            for age in kind == "parrot" ? [0] : [0, -24000] {
+                let data = try entity(kind, flag: flag, age: age).data
+                let layer = kind.uppercased() + (age == 0 ? "" : "_BABY")
+                let root = try XCTUnwrap(models.parts[layer])
+                let key = kind == "fox" ? "fox-\(age == 0 ? "adult" : "baby")-\(flag == "Sitting" ? 1 : flag == "Sleeping" ? 2 : 3)" : kind + "-sitting"
+                let native = try XCTUnwrap(fixture.poses[key])
+                var parts: [String: NativePart] = [:]
+                func collect(_ part: NativePart) {
+                    for (name, child) in part.children {
+                        parts[name] = child
+                        collect(child)
+                    }
+                }
+                collect(native)
+                func expected(_ part: ModelPart, name: String) -> ModelPart {
+                    let reference = parts[name]
+                    return ModelPart(
+                        transform: reference?.transform ?? part.transform, cubes: part.cubes,
+                        children: Dictionary(uniqueKeysWithValues: part.children.map { key, value in (key, expected(value, name: key)) }),
+                        visible: reference?.visible ?? part.visible)
+                }
+                let reference = expected(root, name: "")
+                for name in parts.keys.sorted() {
+                    let before = try XCTUnwrap(ArticulatedModel.anchor(reference, name: name, data: .compound([:])))
+                    let after = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: data))
+                    for column in 0..<4 {
+                        for row in 0..<4 {
+                            XCTAssertEqual(before[column][row], after[column][row], accuracy: 0.00001, "\(key), \(layer), \(name)")
+                        }
+                    }
+                }
+                let actual = ArticulatedModel.faces(root, data: data)
+                let expected = ArticulatedModel.faces(reference, data: .compound([:]))
+                XCTAssertEqual(actual.count, expected.count, key)
+                for (a, b) in zip(actual, expected) {
+                    for (p, q) in zip(a, b) {
+                        for (x, y) in zip(p, q) {
+                            XCTAssertEqual(x, y, accuracy: 0.00005, key)
+                        }
+                    }
+                }
+                XCTAssertTrue(EntityModelParts.requiresPose(data))
+            }
+        }
+    }
+
+    func testMissingFalseUnknownFlagsAndForeignNamespacesKeepTheirPreviousGeometry() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
+            let root = try XCTUnwrap(models.parts[kind.uppercased()])
+            let standing = ArticulatedModel.faces(root, data: try entity(kind).data)
+            for value: NBT in [.byte(0), .byte(-1), .int(2), .string("true"), .compound([:])] {
+                let entity = try entity(kind, flag: flag, value: value)
+                XCTAssertEqual(ArticulatedModel.faces(root, data: entity.data), standing)
+                XCTAssertEqual(entity.data[flag], value)
+                XCTAssertFalse(EntityModelParts.requiresPose(entity.data))
+            }
+            let foreign = try entity("example:" + kind, flag: flag)
+            XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), standing)
+            XCTAssertFalse(EntityModelParts.requiresPose(foreign.data))
+        }
+    }
+
+    func testFoxPosePrecedenceAndSleepingHeadIgnoreRuntimeLookPitch() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        let root = try XCTUnwrap(models.parts["FOX"])
+        let sleep = try entity("fox", flag: "Sleeping").data
+        let crouch = try entity("fox", flag: "Crouching").data
+        guard case .compound(var sleeping) = sleep, case .compound(var crouching) = crouch else { return XCTFail("Invalid fixture") }
+        sleeping["Sitting"] = .byte(1)
+        sleeping["Rotation"] = .list(type: 5, [.float(0), .float(35)])
+        XCTAssertEqual(ArticulatedModel.faces(root, data: .compound(sleeping)), ArticulatedModel.faces(root, data: sleep))
+        crouching["Sleeping"] = .byte(1)
+        crouching["Sitting"] = .byte(1)
+        XCTAssertEqual(ArticulatedModel.faces(root, data: .compound(crouching)), ArticulatedModel.faces(root, data: crouch))
+    }
+
+    func testWorldPreviewExportPickingAndCollarsUseOnePoseAndKeepExactNBT() throws {
+        let materials = try TestResources.java1211Materials()
+        let models = try XCTUnwrap(materials.objects)
+        for (kind, flag) in [("cat", "Sitting"), ("parrot", "Sitting"), ("fox", "Sitting"), ("fox", "Sleeping"), ("fox", "Crouching")] {
+            for age in kind == "parrot" ? [0] : [0, -24000] {
+                let entity = try entity(kind, flag: flag, age: age)
+                let original = entity.data
+                let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
+                let empty = TerrainPacket(
+                    address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
+                let world = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column)
+                let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
+                let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))
+                let preview = try EntityPreview.build(before: entity, after: entity, materials: materials)
+                let points = world.objects.map { $0.points.map { SIMD3($0.x, $0.y, $0.z) } }
+                XCTAssertEqual(points, mesh.faces.map { Array($0.points) })
+                XCTAssertEqual(points, shape.faces)
+                XCTAssertEqual(points, preview.shape?.faces)
+                XCTAssertTrue(world.issues.isEmpty)
+                XCTAssertTrue(mesh.limitations.isEmpty)
+                XCTAssertTrue(world.motions.isEmpty)
+                let face = try XCTUnwrap(shape.faces.first)
+                let target = face.reduce(SIMD3<Float>.zero, +) / 4
+                let normal = simd_normalize(simd_cross(face[1] - face[0], face[2] - face[0]))
+                let point = SIMD3<Double>(Double(target.x), Double(target.y), Double(target.z))
+                let direction = SIMD3<Double>(Double(normal.x), Double(normal.y), Double(normal.z))
+                XCTAssertNotNil(shape.intersection(origin: point + direction * 2, direction: -direction))
+                XCTAssertEqual(entity.data, original)
+                XCTAssertEqual(entity.data["UUID"], .ints([1, 2, 3, 4]))
+                XCTAssertEqual(entity.data["Foreign"]?["Empty"], .list(type: 4, []))
+            }
+        }
+    }
+
+    private func entity(_ kind: String, flag: String? = nil, value: NBT = .byte(1), age: Int = 0) throws -> WorldEntity {
+        var fields: [String: NBT] = [
+            "id": .string(kind.contains(":") ? kind : "minecraft:" + kind), "UUID": .ints([1, 2, 3, 4]),
+            "Age": .int(Int32(age)), "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
+            "Foreign": .compound(["Exact": .long(9_007_199_254_740_993), "Empty": .list(type: 4, [])]),
+        ]
+        if kind == "cat" { fields["Owner"] = .ints([5, 6, 7, 8]) }
+        if let flag { fields[flag] = value }
+        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
+    }
+}

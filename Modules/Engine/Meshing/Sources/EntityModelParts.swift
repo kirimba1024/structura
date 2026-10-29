@@ -14,6 +14,7 @@ package enum EntityModelParts {
 
     package static func requiresPose(_ data: NBT) -> Bool {
         isHorse(data) || isLlama(data) || isZombie(data) || isIllager(data) || data["id"]?.text == "minecraft:armor_stand" ||
+            SavedAnimalPose.active(data) ||
             (data["id"]?.text == "minecraft:wolf" && data["Sitting"]?.integer == 1) ||
             (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0 ||
             EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
@@ -27,6 +28,7 @@ package enum EntityModelParts {
     }
 
     package static func visible(_ name: String,data: NBT) -> Bool {
+        guard SavedAnimalPose.visible(name,data: data) else { return false }
         if isIllager(data),["arms","left_arm","right_arm"].contains(name) {
             let holding = EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
             return name == "arms" ? !holding : holding
