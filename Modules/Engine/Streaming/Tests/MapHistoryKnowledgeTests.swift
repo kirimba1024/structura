@@ -1,7 +1,11 @@
 import Assets
+import Document
+import Formats
 import MapsCore
 import Meshing
 import Streaming
+import TestSupport
+import Voxel
 import WorldModel
 import XCTest
 
@@ -62,5 +66,51 @@ final class MapHistoryKnowledgeTests: XCTestCase {
         XCTAssertTrue(retained.record(emptyTile(unknown: false), revision: 4, signature: nil, entities: []))
         let restored = try cache.build(Array(retained.snapshots.values), geometry: geometry, materials: materials, tiles: tiles, check: {})
         XCTAssertTrue(try XCTUnwrap(restored.known).allSatisfy { $0 == 255 })
+    }
+
+    func testGroundEditsUnderDeepPartialModelsRefreshRetainedPixelsThroughUndoAndRedo() throws {
+        let materials = try TestResources.java1211Materials()
+        let grass = try BlockCatalog.resolve("grass_block"), stone = try BlockCatalog.resolve("stone")
+        let fence = try BlockCatalog.resolve("acacia_fence"), origin = BlockPosition(x: -1, y: -17, z: -1)
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 18, 1), palette: [grass, fence],
+            indices: [0] + Array(repeating: 1, count: 17), objects: [])
+        let source = try XCTUnwrap(ClipboardColumns.build(value, at: origin).values.first)
+        let edit = RegionEdit(selection: BlockSelection(origin, origin), state: stone)
+        let prepared = try EditPreparation.column(source, view: DocumentView(), edits: [edit], placements: [[]])
+        XCTAssertEqual(prepared.count, 1)
+        let geometry = MapGeometry(bounds: value.selection(at: origin), projection: .top, mode: .surface, plane: 0)
+        var view = DocumentView(), retained = MapSurfaceRetention(), colors: [BlockState: UInt32] = [:]
+        let cache = MapHistoryCache(), tiles = MapTileCache()
+        var previous: MapOverviewColumn?, images: [[UInt8]] = []
+        for revision in 1...4 {
+            if revision > 1 { try view.apply(prepared.pages, forward: revision != 3) }
+            let ground = revision % 2 == 0 ? stone : grass
+            let tile = MapOverviewColumn.build(view.column(source), materials: materials, colors: &colors, includeVolume: false)
+            let sample = try XCTUnwrap(tile.samples?[255])
+            XCTAssertEqual(sample.states, Array(repeating: fence, count: 17) + [ground])
+            if let previous {
+                XCTAssertEqual(tile.surface, previous.surface)
+                XCTAssertEqual(tile.heights, previous.heights)
+                XCTAssertNotEqual(tile.samples, previous.samples)
+            }
+            XCTAssertTrue(retained.record(tile, revision: UInt64(revision), signature: nil, entities: []))
+            let expected = try tiles.tile(sample.states.map { MapTileKey(state: $0, biome: sample.biome) }, projection: .top, materials: materials)
+            for _ in 0..<2 {
+                let frame = try cache.build(Array(retained.snapshots.values), geometry: geometry, materials: materials, tiles: tiles, check: {})
+                XCTAssertEqual(frame.exactPosition(x: 0.5, z: 0.5), .init(x: -1, y: 0, z: -1))
+                let textures = try XCTUnwrap(frame.textures), id = try XCTUnwrap(textures.indices.first)
+                let pixels = textures.tiles[Int(id) - 1].pixels
+                XCTAssertEqual(pixels.count, expected.pixels.count)
+                XCTAssertEqual(zip(pixels, expected.pixels).filter { $0 != $1 }.count, 0)
+                if images.count < revision { images.append(pixels) }
+            }
+            previous = tile
+        }
+        XCTAssertNotEqual(images[0], images[1])
+        XCTAssertEqual(images[0], images[2])
+        XCTAssertEqual(images[1], images[3])
+        XCTAssertEqual(cache.statistics.builds, 4)
+        XCTAssertEqual(cache.statistics.hits, 4)
+        XCTAssertEqual(source.sections[origin.section]?.state(15, origin.y & 15, 15), grass)
     }
 }

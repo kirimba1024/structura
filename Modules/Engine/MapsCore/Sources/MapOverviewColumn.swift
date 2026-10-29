@@ -57,6 +57,7 @@ package struct MapOverviewColumn: Codable, Sendable {
                 heights?[index] = Int32.min
             }
         }
+        var occludes: [BlockState: Bool] = [:]
         let samples = heights.map { heights in
             heights.enumerated().map { index,height -> MapSurfaceSample in
                 guard height != Int32.min else { return MapSurfaceSample(states: [],biome: "minecraft:plains") }
@@ -68,7 +69,10 @@ package struct MapOverviewColumn: Codable, Sendable {
                     if state.isAir { continue }
                     if state.isOmitted { break }
                     states.append(state)
-                    if materials.material(state).isOpaque || states.count == 8 { break }
+                    if occludes[state] == nil {
+                        occludes[state] = RenderBlock(state: state,materials: materials).occlusion[MapProjection.top.face] == .full
+                    }
+                    if occludes[state] == true { break }
                 }
                 return MapSurfaceSample(states: states,biome: biome)
             }
