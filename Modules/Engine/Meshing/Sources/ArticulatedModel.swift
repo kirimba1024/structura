@@ -14,6 +14,18 @@ package enum ArticulatedModel {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var t = part.transform
         let poseName = name == "hat" && rootChild ? "head" : name
+        if data["id"]?.text == "minecraft:wolf",data["Sitting"]?.integer == 1 {
+            switch name {
+            case "upper_body": t[0] = -1; t[1] = 16; t[2] = -3; t[3] = 1.2566371; t[4] = 0
+            case "body": t[0] = 0; t[1] = 18; t[2] = 0; t[3] = 0.7853982
+            case "tail": t[0] = -1; t[1] = 21; t[2] = 6
+            case "right_hind_leg": t[0] = -2.5; t[1] = 22.7; t[2] = 2; t[3] = 4.712389
+            case "left_hind_leg": t[0] = 0.5; t[1] = 22.7; t[2] = 2; t[3] = 4.712389
+            case "right_front_leg": t[0] = -2.49; t[1] = 17; t[2] = -4; t[3] = 5.811947
+            case "left_front_leg": t[0] = 0.51; t[1] = 17; t[2] = -4; t[3] = 5.811947
+            default: break
+            }
+        }
         if armorStand,let key = poseNames[poseName] {
             let values = data["Pose"]?[key]?.items.compactMap(\.number) ?? []
             if values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < 36000 }) { for i in 0..<3 { t[3+i] = Float(values[i]) * .pi/180 } }
