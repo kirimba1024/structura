@@ -97,3 +97,10 @@ AsyncTestCheckpoint, чтение — CapturedSelection. После добавл
 на неизменном 3fe89862 (d7c63f). Точный дефект Swift не установлен; ASan и
 assertions включены. Отказы, символикация и результаты —
 `build/investigations/2026-10-29-structure-workflows`.
+
+29.10, CAT28-02: в прежнем тесте коллекции `testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor`
+ASan зафиксировал WRITE 8 сразу за 2432-байтным async-контекстом. Снимок полной камеры
+удерживается существующим AsyncTestCheckpoint; проверки меню, истории, файла,
+выхода и возврата сохранены. Весь класс прошёл по 5/5 Debug/Release/ASan; production
+не менялся. Отказ 851827, исправление 59fa14/5d6654 и исходный crashlog сохранены
+в [результатах Jigsaw](../../measurements/minecraft-jigsaw-import-2026-10-29.json).

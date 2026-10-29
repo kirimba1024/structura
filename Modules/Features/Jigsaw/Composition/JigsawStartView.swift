@@ -25,6 +25,11 @@ struct JigsawStartView: View {
     }
 
     var body: some View {
+        if workspace.browsingMinecraftExamples { JigsawMinecraftExamplesView(session: session) }
+        else { start }
+    }
+
+    private var start: some View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -53,6 +58,9 @@ struct JigsawStartView: View {
                             }
                             card("Try a ready example", detail: "Explore five rooms and their connections.", picture: .example) {
                                 session.newJigsawProject(name: workspace.newProjectName, example: true)
+                            }
+                            card("Minecraft examples", detail: "Make your own copy of a village, bastion or another local example.", picture: .building) {
+                                session.showMinecraftJigsawExamples()
                             }
                         } else {
                             card("Import a structure…", detail: "Choose a Minecraft .nbt building template.", picture: .file) {
@@ -119,14 +127,15 @@ struct JigsawStartView: View {
     }
 }
 
-private struct JigsawStartCardStyle: ButtonStyle {
+struct JigsawStartCardStyle: ButtonStyle {
     @State private var hovered = false
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.offset(y: enabled && configuration.isPressed ? 1 : 0)
-            .background(configuration.isPressed ? Appearance.pressed : hovered ? Appearance.hover : Appearance.input)
-            .border(hovered ? Appearance.accent : Appearance.muted, width: hovered ? 2 : 1)
-            .opacity(enabled ? 1 : 0.45).onHover { hovered = $0 }
+        configuration.label.foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
+            .offset(y: enabled && configuration.isPressed ? 1 : 0)
+            .background(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : enabled ? Appearance.input : Appearance.paper)
+            .border(enabled && hovered ? Appearance.accent : Appearance.muted, width: enabled && hovered ? 2 : 1)
+            .onHover { hovered = enabled && $0 }
     }
 }
 

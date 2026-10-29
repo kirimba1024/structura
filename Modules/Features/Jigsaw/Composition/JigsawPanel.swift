@@ -35,6 +35,9 @@ struct JigsawPanel: View {
                     "tray.and.arrow.down", title: "Import datapack…",
                     detail: "Choose a worldgen structure JSON in an unpacked 1.21.1 pack. Unknown fields are preserved."
                 ) { session.importJigsawPack() }
+                IconActionButton("building.2", title: "Minecraft examples", detail: "Browse buildings from your local Minecraft client and create an editable copy.") {
+                    session.showMinecraftJigsawExamples()
+                }
                 IconActionButton(
                     "square.and.arrow.down", title: "Save jigsaw project…", detail: "Save parts, pools and generation settings to the project file."
                 ) { session.saveJigsawProject() }

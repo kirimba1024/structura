@@ -17,8 +17,12 @@ package enum JigsawPackImport {
     }
 
     package static func pack(_ directory: URL, structure id: String, check: () throws -> Void = {}) throws -> JigsawProject {
+        try pack(resources: resources(directory, check: check), structure: id, check: check)
+    }
+
+    package static func pack(resources: [String: Data], structure id: String, check: () throws -> Void = {}) throws -> JigsawProject {
         let id = try JigsawID.canonical(id)
-        var files = try resources(directory, check: check)
+        var files = resources
         func json(_ path: String) throws -> [String: JigsawJSON] {
             guard let data = files[path], data.count <= 1 << 20, let fields = try JSONDecoder().decode(JigsawJSON.self, from: data).fields else {
                 throw WorldError.invalid("Missing, oversized or invalid JSON object: " + path)

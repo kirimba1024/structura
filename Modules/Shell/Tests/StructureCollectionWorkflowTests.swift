@@ -183,7 +183,7 @@ import XCTest
         editing.perform { document,id in try await document.fill(selection,with: .air,id: id) }
         await editing.waitForAction()
         let history = editing.statusModel.history,parentHistory = parent.statusModel.history,revision = editing.documentRevision
-        let bytes = try Data(contentsOf: file),camera = child.cameraPresentation
+        let bytes = try Data(contentsOf: file),camera = AsyncTestCheckpoint(child.cameraPresentation)
         XCTAssertTrue(EditorCommand.undo.enabled(in: child))
         workshop.browseCollection()
         XCTAssertTrue(workshop.documentForPresentation === child)
@@ -219,7 +219,7 @@ import XCTest
         XCTAssertTrue(child.returnToParentWorkspace())
         XCTAssertFalse(workshop.collectionShown)
         XCTAssertTrue(workshop.activeEditor === child)
-        XCTAssertEqual(child.cameraPresentation,camera)
+        XCTAssertEqual(child.cameraPresentation,camera.value)
         XCTAssertEqual(editing.statusModel.history,history)
         XCTAssertTrue(editing.hasUnsavedChanges)
         await session.shutdown()

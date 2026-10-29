@@ -49,6 +49,47 @@ extension DocumentSession {
         showJigsaw()
     }
 
+    func showMinecraftJigsawExamples() {
+        if applicationRoot !== self { applicationRoot.showMinecraftJigsawExamples(); return }
+        let workspace = application.jigsaw
+        guard !workspace.busy, !application.jigsawCommandBusy else { return }
+        if workspace.project != nil, !workspace.browsingMinecraftExamples {
+            workspace.newProjectName = String((workspace.project?.title ?? "My structures").prefix(75)) + " copy"
+        }
+        showJigsaw()
+        workspace.browsingMinecraftExamples = true
+        workspace.graphExpanded = true
+    }
+
+    func importMinecraftJigsawExample(_ example: JigsawMinecraftExample) {
+        if applicationRoot !== self { applicationRoot.importMinecraftJigsawExample(example); return }
+        runJigsawCommand {
+            let workspace = self.application.jigsaw
+            guard self.workshop.isJigsawRoom, workspace.browsingMinecraftExamples else { return }
+            let name = try JigsawNames.checked(workspace.newProjectName)
+            if let reason = example.unavailableReason { throw WorldError.invalid(reason) }
+            guard let client = self.client else { throw WorldError.invalid("Choose the Minecraft Java 1.21.1 client in Resources first") }
+            guard await self.confirmJigsawReplacement() else { return }
+            let previous = workspace.identifier, navigation = self.workspaceRevision
+            workspace.importMinecraftExample(example.id, client: client, name: name) {
+                return !self.closing && self.client == client && self.workspaceRevision == navigation && self.workshop.isJigsawRoom && workspace.browsingMinecraftExamples
+            }
+            await workspace.waitUntilIdle()
+            let imported = workspace.identifier, revision = workspace.revision
+            guard imported != previous else { return }
+            let accepts: @MainActor @Sendable () -> Bool = {
+                !self.closing && self.client == client && self.workspaceRevision == navigation && self.workshop.isJigsawRoom &&
+                    workspace.identifier == imported && workspace.revision == revision
+            }
+            await self.finishJigsawReplacement(previous, reveal: accepts)
+            guard accepts(), let part = workspace.selectedPart else { return }
+            try await self.editJigsawPartNow(part)
+            if workspace.identifier == imported, self.workshop.isJigsawRoom, self.applicationRoot.jigsawDocument?.jigsawPartID == part {
+                workspace.graphExpanded = false
+            }
+        }
+    }
+
     func newJigsawProject(name: String, example: Bool = false) {
         runJigsawCommand {
             let named = try JigsawNames.project(name)
@@ -382,14 +423,14 @@ extension DocumentSession {
         }
     }
 
-    private func finishJigsawReplacement(_ previous: UUID) async {
+    private func finishJigsawReplacement(_ previous: UUID, reveal: @MainActor () -> Bool = { true }) async {
         guard application.jigsaw.identifier != previous else { return }
         let root = applicationRoot
         if let child = root.jigsawDocument, child.jigsawProjectID == previous {
             root.jigsawDocument = nil
             await child.shutdown()
         }
-        workshop.showJigsaw(from: self)
+        if reveal() { workshop.showJigsaw(from: self) }
     }
 
     func runJigsawCommand(_ work: @escaping @MainActor () async throws -> Void) {

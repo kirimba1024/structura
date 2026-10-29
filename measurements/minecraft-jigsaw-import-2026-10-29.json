@@ -1,0 +1,243 @@
+{
+  "catalog_ms": 8.376666664844379,
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "examples": [
+    {
+      "check_ms": 51.79262500314508,
+      "id": "minecraft:ancient_city",
+      "rejected": "This example is missing a building in your client: Ancient City / Walls / Intact Horizontal Wall Stairs 5. Choose another example; the current project is kept."
+    },
+    {
+      "compressed_template_bytes": 1094570,
+      "copy_ms": 1274.954541673651,
+      "export_files": 242,
+      "export_ms": 1469.9160833406502,
+      "id": "minecraft:bastion_remnant",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 86770408,
+        "rss_bytes": 117030912,
+        "virtual_bytes": 500719960064
+      },
+      "parts": 167,
+      "pools": 60,
+      "project_file_bytes": 1726622,
+      "reopen_ms": 168.4792500018375,
+      "save_ms": 185.27700001141056
+    },
+    {
+      "compressed_template_bytes": 135408,
+      "copy_ms": 182.25054166396146,
+      "export_files": 118,
+      "export_ms": 608.107874999405,
+      "id": "minecraft:village_desert",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 44843800,
+        "rss_bytes": 107659264,
+        "virtual_bytes": 500705689600
+      },
+      "parts": 96,
+      "pools": 17,
+      "project_file_bytes": 324477,
+      "reopen_ms": 26.314291666494682,
+      "save_ms": 29.874291663873002
+    },
+    {
+      "compressed_template_bytes": 69768,
+      "copy_ms": 122.76270832808223,
+      "export_files": 19,
+      "export_ms": 87.40270833368415,
+      "id": "minecraft:pillager_outpost",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 45728536,
+        "rss_bytes": 108232704,
+        "virtual_bytes": 500705689600
+      },
+      "parts": 11,
+      "pools": 4,
+      "project_file_bytes": 113848,
+      "reopen_ms": 11.44962500256952,
+      "save_ms": 15.765166666824372
+    },
+    {
+      "compressed_template_bytes": 238411,
+      "copy_ms": 306.3227083330276,
+      "export_files": 151,
+      "export_ms": 813.6894583440154,
+      "id": "minecraft:village_plains",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 45990680,
+        "rss_bytes": 108396544,
+        "virtual_bytes": 500705689600
+      },
+      "parts": 125,
+      "pools": 17,
+      "project_file_bytes": 521647,
+      "reopen_ms": 46.130708331475034,
+      "save_ms": 48.42279167496601
+    },
+    {
+      "compressed_template_bytes": 203834,
+      "copy_ms": 287.7908750087954,
+      "export_files": 145,
+      "export_ms": 769.007083334145,
+      "id": "minecraft:village_savanna",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 49349400,
+        "rss_bytes": 111362048,
+        "virtual_bytes": 500703969280
+      },
+      "parts": 122,
+      "pools": 17,
+      "project_file_bytes": 455009,
+      "reopen_ms": 39.36200001044199,
+      "save_ms": 43.320041659171686
+    },
+    {
+      "compressed_template_bytes": 177233,
+      "copy_ms": 248.54133333428766,
+      "export_files": 132,
+      "export_ms": 694.3116249894955,
+      "id": "minecraft:village_snowy",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 49513240,
+        "rss_bytes": 111525888,
+        "virtual_bytes": 500703969280
+      },
+      "parts": 111,
+      "pools": 15,
+      "project_file_bytes": 406636,
+      "reopen_ms": 33.743041669367805,
+      "save_ms": 38.02070833626204
+    },
+    {
+      "compressed_template_bytes": 202574,
+      "copy_ms": 281.9015833374578,
+      "export_files": 138,
+      "export_ms": 737.5089583365478,
+      "id": "minecraft:village_taiga",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 49627928,
+        "rss_bytes": 111640576,
+        "virtual_bytes": 500703969280
+      },
+      "parts": 116,
+      "pools": 15,
+      "project_file_bytes": 452229,
+      "reopen_ms": 39.22166668053251,
+      "save_ms": 42.86787500313949
+    },
+    {
+      "compressed_template_bytes": 118499,
+      "copy_ms": 168.51837499416433,
+      "export_files": 97,
+      "export_ms": 486.62504166713916,
+      "id": "minecraft:trail_ruins",
+      "memory_after_copy": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 143867904,
+        "physical_footprint_bytes": 49808152,
+        "rss_bytes": 111820800,
+        "virtual_bytes": 500703969280
+      },
+      "parts": 84,
+      "pools": 7,
+      "project_file_bytes": 241369,
+      "reopen_ms": 19.344166663358923,
+      "save_ms": 23.944875007146035
+    },
+    {
+      "id": "minecraft:trial_chambers",
+      "unavailable": "Uses a variable start height. This editor cannot copy it yet."
+    }
+  ],
+  "memory_after_all_copies_released": {
+    "compressed_bytes": 0,
+    "peak_rss_bytes": 143867904,
+    "physical_footprint_bytes": 49955608,
+    "rss_bytes": 111935488,
+    "virtual_bytes": 500703969280
+  },
+  "memory_after_catalog": {
+    "compressed_bytes": 0,
+    "peak_rss_bytes": 74924032,
+    "physical_footprint_bytes": 45236944,
+    "rss_bytes": 72843264,
+    "virtual_bytes": 500719960064
+  },
+  "memory_before": {
+    "compressed_bytes": 0,
+    "peak_rss_bytes": 38092800,
+    "physical_footprint_bytes": 11190968,
+    "rss_bytes": 38092800,
+    "virtual_bytes": 500693106688
+  },
+  "scope": "One Release process; installed client, warm OS cache; catalog and each dependency copy include opening the JAR; writes use temporary copies. CPU preparation and process memory only, no live UI/frame/world claim.",
+  "date": "2026-10-29",
+  "minecraft": "1.21.1",
+  "base_head": "3b50d9c625c569ed45e8f7f0c3137209acbc0022",
+  "candidate_source_sha256": "0f5a44ffdc0478ce53f925fcab1bc8276aa04d934e088ad77c6ba8de93374685",
+  "core_results": {
+    "Debug": {
+      "passed": 65,
+      "skipped": 1
+    },
+    "Release": {
+      "passed": 65,
+      "skipped": 1
+    },
+    "ASan": {
+      "passed": 65,
+      "skipped": 1
+    }
+  },
+  "hosted_results": {
+    "Debug": 36,
+    "Release": 36,
+    "ASan": 36,
+    "repair": "One old async test crashed in851827, CameraPresentation now uses existing AsyncTestCheckpoint; class5/5 Debug59fa14, Release5d6654, ASan59fa14. Other35 ASan tests passed in851827."
+  },
+  "quick_run": "20261029T192241.930182Z-41edc0",
+  "native_final_state_cases": 15,
+  "example_count": 10,
+  "copied_examples": 8,
+  "gallery_frames": {
+    "count": 12,
+    "sizes_points": [
+      [
+        900,
+        540
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "scales": [
+      1,
+      2
+    ],
+    "configurations": [
+      "Debug",
+      "Release",
+      "ASan"
+    ],
+    "all_corresponding_png_byte_equal": true
+  },
+  "limits": "Trial chambers uses unsupported variable start height. Ancient city references missing vanilla template intact_horizontal_wall_stairs_5. No server/game/world or downloads. UI coverage is offscreen and shared commands, not live pointer/focus.",
+  "runner_failures": "Preserved compile repairs, ASan test-context failure, duplicate xcresult path, local driver API errors and inherited0308 decision-index mismatch; final accepted phases are identified separately.",
+  "raw": "minecraft-jigsaw-import-2026-10-29.raw.zip"
+}

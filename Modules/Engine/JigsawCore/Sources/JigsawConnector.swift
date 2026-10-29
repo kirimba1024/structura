@@ -55,10 +55,9 @@ package struct JigsawConnector: Codable, Equatable, Sendable, Identifiable {
             Int32(exactly: selectionPriority) != nil, Int32(exactly: placementPriority) != nil
         else { throw WorldError.invalid("Invalid jigsaw orientation, joint or priority") }
         for value in [name, target, pool] { _ = try JigsawID.canonical(value) }
-        let parsed = try BlockState(identifier: finalState)
+        let parsed = try JigsawFinalState.parse(finalState)
         guard !parsed.isOmitted else { throw WorldError.invalid("Jigsaw final state cannot be omitted") }
         _ = try JigsawID.canonical(parsed.name)
-        if parsed.name.hasPrefix("minecraft:") { _ = try BlockCatalog.resolve(finalState) }
     }
 
     package func block(preserving original: NBT? = nil) throws -> BlockClipboard {

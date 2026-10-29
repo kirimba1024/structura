@@ -33,7 +33,13 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     package var graphNeighboursOnly = false
     package var graphExpanded = false
     package var creatingProject = false
-    package var showsStart: Bool { creatingProject || project.map { $0.parts.isEmpty && $0.pools.isEmpty } ?? true }
+    package var browsingMinecraftExamples = false
+    package private(set) var minecraftExamples: [JigsawMinecraftExample] = []
+    package private(set) var minecraftExamplesLoading = false
+    package private(set) var minecraftExamplesError = ""
+    package private(set) var minecraftExampleFailures: [String: String] = [:]
+    @ObservationIgnored private let minecraftCatalogWork = LatestTask()
+    package var showsStart: Bool { browsingMinecraftExamples || creatingProject || project.map { $0.parts.isEmpty && $0.pools.isEmpty } ?? true }
     package var newProjectName = "My structures"
     package var newPartName = "First room"
     package var graphCamera = JigsawGraphCamera()
@@ -271,7 +277,60 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         }
     }
 
+    package func loadMinecraftExamples(_ client: URL?) {
+        minecraftCatalogWork.cancel()
+        if !minecraftExampleFailures.isEmpty { error = "" }
+        minecraftExamples = []
+        minecraftExamplesError = ""
+        minecraftExampleFailures = [:]
+        minecraftExamplesLoading = false
+        guard let client else {
+            minecraftExamplesError = "Choose the Minecraft Java 1.21.1 client in Resources to browse its examples."
+            return
+        }
+        minecraftExamplesLoading = true
+        minecraftCatalogWork.start { [weak self] ticket in
+            guard let self else { return }
+            defer { if minecraftCatalogWork.accepts(ticket) { minecraftExamplesLoading = false } }
+            do {
+                let values = try await worker.runCancellable { check in try JigsawMinecraftExamples.catalog(client, check: check) }
+                guard minecraftCatalogWork.accepts(ticket), browsingMinecraftExamples else { return }
+                minecraftExamples = values
+            } catch is CancellationError {} catch {
+                guard minecraftCatalogWork.accepts(ticket), browsingMinecraftExamples else { return }
+                minecraftExamplesError = error.localizedDescription
+            }
+        }
+    }
+
+    package func stopBrowsingMinecraftExamples() {
+        minecraftCatalogWork.cancel()
+        minecraftExamplesLoading = false
+        browsingMinecraftExamples = false
+    }
+
+    package func waitForMinecraftExamples() async { await minecraftCatalogWork.wait() }
+
+    package func importMinecraftExample(_ id: String, client: URL, name: String, accept: @escaping @MainActor () -> Bool = { true }) {
+        guard !hasPendingInput else {
+            error = "Apply or discard pending jigsaw fields first"
+            return
+        }
+        do { _ = try JigsawNames.checked(name) } catch { report(error); return }
+        run("Preparing Minecraft copy") { check in
+            let value = try JigsawMinecraftExamples.project(id, client: client, name: name, check: check)
+            return (value, value.findings())
+        } receive: { value in
+            guard accept() else { self.message = "Minecraft copy cancelled"; return }
+            self.install(value.0, findings: value.1, label: "Created " + value.0.title + " · natural generation is off")
+            if let first = value.0.extras["minecraft_start_part"]?.text { self.selectedPart = first; self.graphSelection = "part:" + first }
+        } failure: { error in
+            if self.minecraftExamples.contains(where: { $0.id == id }) { self.minecraftExampleFailures[id] = error.localizedDescription }
+        }
+    }
+
     private func install(_ value: JigsawProject, file: URL? = nil, digest: Data? = nil, persisted: Bool = false, findings: [JigsawFinding], label: String) {
+        stopBrowsingMinecraftExamples()
         graphWork.cancel()
         graph = nil
         graphRevision = nil
@@ -438,6 +497,12 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     }
 
     package func cancel() {
+        if minecraftCatalogWork.running {
+            minecraftCatalogWork.cancel()
+            minecraftExamplesLoading = false
+            minecraftExamplesError = "Loading examples cancelled. Choose Minecraft examples again to retry."
+            return
+        }
         guard !writing else {
             message = "Finishing the accepted write…"
             return
@@ -455,7 +520,8 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     package func report(_ error: Error) { self.error = error.localizedDescription }
 
     private func run<T: Sendable>(
-        _ label: String, writing: Bool = false, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T, receive: @escaping @MainActor (T) -> Void
+        _ label: String, writing: Bool = false, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T, receive: @escaping @MainActor (T) -> Void,
+        failure: @escaping @MainActor (Error) -> Void = { _ in }
     ) {
         guard !busy else { return }
         busy = true
@@ -476,6 +542,7 @@ package enum JigsawSection: String, CaseIterable, Sendable {
                 if !writing { try Task.checkCancellation() }
                 receive(result)
             } catch is CancellationError { message = label + " cancelled" } catch {
+                failure(error)
                 self.error = error.localizedDescription
                 message = label + " failed"
             }

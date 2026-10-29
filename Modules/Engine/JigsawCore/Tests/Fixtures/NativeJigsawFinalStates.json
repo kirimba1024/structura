@@ -1,0 +1,102 @@
+{
+  "minecraft": "1.21.1",
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "scope": "Actual BlockStateParser.parseForBlock(reader,true); no window, world or server",
+  "cases": [
+    {
+      "input": "minecraft:air",
+      "accepted": true,
+      "cursor": 13,
+      "state": "Block{minecraft:air}",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:stone extra",
+      "accepted": true,
+      "cursor": 15,
+      "state": "Block{minecraft:stone}",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:acacia_fence[east=false,north=false,south=false,waterlogged=false,west=false]]",
+      "accepted": true,
+      "cursor": 87,
+      "state": "Block{minecraft:acacia_fence}[east=false,north=false,south=false,waterlogged=false,west=false]",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:oak_fence[west=true]",
+      "accepted": true,
+      "cursor": 30,
+      "state": "Block{minecraft:oak_fence}[east=false,north=false,south=false,waterlogged=false,west=true]",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:oak_fence[west=nope]",
+      "accepted": false,
+      "error": "Block minecraft:oak_fence does not accept 'nope' for west property at position 25: ...ence[west=<--[HERE]"
+    },
+    {
+      "input": "minecraft:stone[",
+      "accepted": false,
+      "error": "Expected closing ] for block state properties at position 16: ...aft:stone[<--[HERE]"
+    },
+    {
+      "input": "minecraft:stone[]tail",
+      "accepted": true,
+      "cursor": 17,
+      "state": "Block{minecraft:stone}",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:chest[facing=north]{Custom:1}tail",
+      "accepted": true,
+      "cursor": 39,
+      "state": "Block{minecraft:chest}[facing=north,type=single,waterlogged=false]",
+      "nbt": "{Custom:1}"
+    },
+    {
+      "input": "minecraft:chest{Broken",
+      "accepted": false,
+      "error": "Expected ':' at position 22: ...est{Broken<--[HERE]"
+    },
+    {
+      "input": "minecraft:air[unknown=true]",
+      "accepted": false,
+      "error": "Block minecraft:air does not have property 'unknown' at position 14: ...craft:air[<--[HERE]"
+    },
+    {
+      "input": "minecraft:stone{x:1}]",
+      "accepted": true,
+      "cursor": 20,
+      "state": "Block{minecraft:stone}",
+      "nbt": "{x:1}"
+    },
+    {
+      "input": "minecraft:air#tail",
+      "accepted": true,
+      "cursor": 13,
+      "state": "Block{minecraft:air}",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:oak_fence[\"west\"=\"true\"]",
+      "accepted": true,
+      "cursor": 34,
+      "state": "Block{minecraft:oak_fence}[east=false,north=false,south=false,waterlogged=false,west=true]",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:oak_fence[ west = true ]",
+      "accepted": true,
+      "cursor": 34,
+      "state": "Block{minecraft:oak_fence}[east=false,north=false,south=false,waterlogged=false,west=true]",
+      "nbt": ""
+    },
+    {
+      "input": "minecraft:oak_fence[west=true,west=false]",
+      "accepted": false,
+      "error": "Property 'west' can only be set once for block minecraft:oak_fence at position 30: ...west=true,<--[HERE]"
+    }
+  ]
+}

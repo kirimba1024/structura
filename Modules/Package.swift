@@ -11,7 +11,7 @@ let package = Package(
         .target(name: "Workshop", dependencies: ["Assets", "Concurrency", "FileIO", "Formats", "Meshing", "WorldModel"], path: "Features/Workshop/Sources"),
         .testTarget(name: "WorkshopTests", dependencies: ["Workshop", "Assets", "Concurrency", "Formats", "Meshing", "TestSupport", "WorldModel"], path: "Features/Workshop/Tests"),
         .target(name: "JigsawCore", dependencies: ["FileIO", "Formats", "Minecraft", "WorldModel"], path: "Engine/JigsawCore/Sources"),
-        .testTarget(name: "JigsawCoreTests", dependencies: ["JigsawCore", "FileIO", "Formats", "WorldModel", "TestSupport"], path: "Engine/JigsawCore/Tests"),
+        .testTarget(name: "JigsawCoreTests", dependencies: ["JigsawCore", "FileIO", "Formats", "WorldModel", "TestSupport"], path: "Engine/JigsawCore/Tests", resources: [.copy("Fixtures")]),
         .target(name: "Jigsaw", dependencies: ["JigsawCore", "Concurrency", "FileIO", "Formats", "WorldFiles", "WorldModel"], path: "Features/Jigsaw/Sources"),
         .testTarget(name: "JigsawTests", dependencies: ["Jigsaw", "JigsawCore", "Formats", "WorldModel", "TestSupport"], path: "Features/Jigsaw/Tests"),
         .target(name: "AtlasCore", dependencies: ["Assets", "Formats", "Minecraft", "Meshing", "WorldFiles", "WorldModel"], path: "Engine/AtlasCore/Sources"),
