@@ -1,0 +1,241 @@
+{
+  "date": "2026-10-29",
+  "block": "UI28-19a / MAP28-01",
+  "verdict": "accepted",
+  "owned": {
+    "block": "UI28-19a",
+    "parent": "c4f3ade6d85e2d0ceadf945cc7d28de70679f181",
+    "source_sha256": "88ade351356534eba9ad48aa3979697b765a04e16e6151ffd9de7625a6b66b8a",
+    "files": {
+      "Modules/Features/Maps/Composition/MapCanvas.swift": "6d02311618da6728dd3d35adce7a826a41356d882ad15692b3fced2f41710d7a",
+      "Modules/Shell/Tests/MapEntityNamesTests.swift": "d118fc53eb84d1031777f2a59232870394e13110e135f2010482d916745af2d9"
+    },
+    "targeted_run": "<PROJECT>/build/dev/runs/20261029T163847.423060Z-b1dc2a",
+    "targeted_result": "passed",
+    "final_groups": [
+      "MapEntityNamesTests",
+      "MapPresentationTests",
+      "MapLocalTests",
+      "MapFilterTests",
+      "MapHitBoundaryTests"
+    ],
+    "frames_environment": "STRUCTURA_INTERFACE_SNAPSHOTS and TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS",
+    "limits": "Only prepared map marker names; complete HP/effects HUD stays open."
+  },
+  "shared_source_sha256": "787db919f8c7eded0bfe5cdaa535d80334c026c6692e7c21489c85619a08dec4",
+  "shared_runs": [
+    "build/dev/runs/20261029T164946.019644Z-9aa49e",
+    "build/dev/runs/20261029T165510.965171Z-173e0a"
+  ],
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 696,
+      "skipped": 4,
+      "steps": [
+        {
+          "name": "debug-package",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|DocumentTests|FormatsTests|MeshingTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T164946.019644Z-9aa49e/debug-package.log",
+          "pid": 82137,
+          "seconds": 250.169,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 602,
+            "passedTests": 599,
+            "failedTests": 0,
+            "skippedTests": 3,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-hosted",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T165510.965171Z-173e0a/debug/debug.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapHitBoundaryTests",
+            "-only-testing:StructuraTests/MapLocalTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests",
+            "-only-testing:StructuraTests/ObjectIconResourceTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+            "-only-testing:StructuraTests/WikiArticleTests",
+            "-only-testing:StructuraTests/WikiSearchCoverageTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T165510.965171Z-173e0a/debug-hosted.log",
+          "pid": 84009,
+          "seconds": 59.87,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 98,
+            "passedTests": 97,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 696,
+      "skipped": 4,
+      "steps": [
+        {
+          "name": "release-package",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|DocumentTests|FormatsTests|MeshingTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T165510.965171Z-173e0a/release-package.log",
+          "pid": 84178,
+          "seconds": 208.57,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 602,
+            "passedTests": 599,
+            "failedTests": 0,
+            "skippedTests": 3,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-hosted",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/native-resource-catalog-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T165510.965171Z-173e0a/release/release.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries",
+            "-only-testing:StructuraTests/InterfaceTests/testVisualResourceBrowserFitsAndLoadsItsIconGrid",
+            "-only-testing:StructuraTests/MapEntityNamesTests",
+            "-only-testing:StructuraTests/MapFilterTests",
+            "-only-testing:StructuraTests/MapHitBoundaryTests",
+            "-only-testing:StructuraTests/MapLocalTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests",
+            "-only-testing:StructuraTests/ObjectIconResourceTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/ShulkerPoseRenderingTests",
+            "-only-testing:StructuraTests/WikiArticleTests",
+            "-only-testing:StructuraTests/WikiSearchCoverageTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T165510.965171Z-173e0a/release-hosted.log",
+          "pid": 85332,
+          "seconds": 320.847,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 98,
+            "passedTests": 97,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_change": {
+    "files": [
+      "Modules/Shell/Tests/NativeResourceCatalogTests.swift"
+    ],
+    "reason": "Native owner split one new XCTest expression after compiler type-check budget; production and both map-name files unchanged. Earlier599Debug package successes retained."
+  },
+  "behavior": [
+    "Names controls background titles. Hovered and selected prepared map entities keep their name.",
+    "UUID identity is used across data changes; same type/position does not identify another instance.",
+    "Selected title is drawn last; existing viewport and toolbar exclusion layout is retained. No extra world reader or cache."
+  ],
+  "offscreen": {
+    "width_pt": 304,
+    "scales": [
+      1,
+      2
+    ],
+    "cases": [
+      "no active titles",
+      "hover+selected",
+      "all background names",
+      "long edge name below excluded toolbar"
+    ],
+    "targeted_run": "20261029T163847.423060Z-b1dc2a",
+    "targeted_passed": 9
+  },
+  "limits": [
+    "Full shared3D/M health/effects/state card remains UI28-19. Physical input is outside this offscreen data/rendering scenario."
+  ],
+  "raw": "active-map-entity-names-2026-10-29.raw.zip"
+}

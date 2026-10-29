@@ -184,16 +184,8 @@ struct MapCanvas: View {
                     iconContext.fill(dot,with: .color(.orange)); iconContext.stroke(dot,with: .color(Appearance.ink),lineWidth: 1)
                 }
             }
-            if session.maps.names {
-                var labels = context
-                labels.addFilter(.shadow(color: .black.opacity(0.95),radius: 1,x: 1,y: 1))
-                for marker in markers {
-                    let text = labels.resolve(Text(marker.entity.name).font(.system(size: 12,weight: .bold)).foregroundStyle(.white))
-                    let measured = text.measure(in: CGSize(width: max(1,min(240,size.width-16)),height: 16))
-                    let rect = MapMarkerLayout.labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
-                    labels.draw(text,in: rect.insetBy(dx: 4,dy: 2))
-                }
-            }
+            MapMarkerLayout.drawNames(markers,all: session.maps.names,selected: selectedEntity,hovered: hovered,
+                size: size,excluding: exclusions,context: &context)
         }
         let p = region.coordinates(camera.position)
         let pointerPoint = SIMD2(min(0.97,max(0.03,p.x)),min(0.94,max(0.06,p.y)))
@@ -225,6 +217,24 @@ struct MapCanvas: View {
 
 enum MapMarkerLayout {
     struct Marker { let entity: MapEntity; let point: CGPoint }
+    @MainActor static func drawNames(_ markers: [Marker],all: Bool,selected: WorldEntity?,hovered: WorldEntity?,size: CGSize,
+                                    excluding exclusions: [CGRect],context: inout GraphicsContext) {
+        var visible = markers.filter { all || same($0.entity.entity,selected) || same($0.entity.entity,hovered) }
+        for entity in [hovered,selected] {
+            if let entity,let index = visible.firstIndex(where: { same($0.entity.entity,entity) }) {
+                let marker = visible.remove(at: index)
+                visible.append(marker)
+            }
+        }
+        var labels = context
+        labels.addFilter(.shadow(color: .black.opacity(0.95),radius: 1,x: 1,y: 1))
+        for marker in visible {
+            let text = labels.resolve(Text(marker.entity.name).font(.system(size: 12,weight: .bold)).foregroundStyle(.white))
+            let measured = text.measure(in: CGSize(width: max(1,min(240,size.width-16)),height: 16))
+            let rect = labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
+            labels.draw(text,in: rect.insetBy(dx: 4,dy: 2))
+        }
+    }
     static func same(_ first: WorldEntity?,_ second: WorldEntity?) -> Bool {
         guard let first,let second else { return false }
         if let a = EntityIdentity(first.data),let b = EntityIdentity(second.data) { return a == b }
