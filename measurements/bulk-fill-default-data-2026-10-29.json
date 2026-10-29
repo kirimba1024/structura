@@ -1,0 +1,1214 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-05",
+  "verdict": "accepted with explicit measurement limits",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source",
+    "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+    "sha256": "984866999f1f5478539b31904e86dbd6cf8c38c8e641f20f4a27ccaa0128663b",
+    "overlay": {
+      "Modules/Engine/Formats/Sources/JavaBlockEntityDefaults.swift": "650919c3513434c53b755c781f22e95f0182b9cac994f0c1af3579da81d84951",
+      "Modules/Engine/Voxel/Sources/BlockFill.swift": "9ad163f300f1af9fea2f215c8f5b2c33e1a64b799669366a1bb396435d8ac162",
+      "Modules/Engine/Formats/Tests/JavaBlockEntityDefaultsTests.swift": "9966bcc5c814c98f0ef3fd88b4881bf710da3617f5a3086aac2e0471f16d24a1",
+      "Modules/Engine/Voxel/Tests/DefaultBlockEntityFillTests.swift": "cecdd458c2761eddcada6eb03a31967bd81ffe42b198bd6c63e8774b39419da6",
+      "Modules/Shell/Tests/DefaultBlockDataPerformanceTests.swift": "e526f7fcdc80449d50f846a4229dc9bb7390eb370b3550c3804a39e2392b9503"
+    },
+    "reference_source": {
+      "source": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source",
+      "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+      "sha256": "dfada89a0495a31d239d0d0957c71ca8c35a4c3b70cf577a4dce9ca258e82a91",
+      "control_objects": 4096,
+      "benchmark_sha256": "e526f7fcdc80449d50f846a4229dc9bb7390eb370b3550c3804a39e2392b9503"
+    },
+    "reference_recovery": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/reference-git-snapshot.json",
+    "repair": {
+      "run": "20261029T142250.275575Z-f35192",
+      "reason": "New test attempted to assign immutable ChunkColumn.sections; use its existing initializer. Test-only change; guard unchanged."
+    }
+  },
+  "run": "build/dev/runs/20261029T143459.708260Z-e9e244",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 476,
+      "skipped": 2,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/debug-package-tests.log",
+          "pid": 44023,
+          "seconds": 93.648,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 429,
+            "passedTests": 428,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DefaultBlockDataPerformanceTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/debug-tests.log",
+          "pid": 44225,
+          "seconds": 49.368,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 476,
+      "skipped": 2,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/release-package-tests.log",
+          "pid": 44913,
+          "seconds": 163.757,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 429,
+            "passedTests": 428,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DefaultBlockDataPerformanceTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/release-tests.log",
+          "pid": 45729,
+          "seconds": 234.13,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "basis": "0019 clarification25.10: judge whole-action benefit, absolute cost and small complexity; preserve strict verdicts.",
+    "decision": "Proceed to correctness gates for7 production lines: each main action improves about97ms/57%; no confirmed slowdown, but all-control/per-resource strict comparison remains inconclusive.",
+    "comparison_status": "inconclusive",
+    "latency": {
+      "default-chest-4096": {
+        "status": "inconclusive",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 39.19687500456348,
+        "after_median": 39.45956251118332,
+        "change_interval_95": [
+          -0.009449631445129558,
+          0.015367138421855442
+        ],
+        "allowed_change": 0.0,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "default-erase-2097152": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 169.9411041699932,
+        "after_median": 72.94225000077859,
+        "change_interval_95": [
+          -0.5733182808554669,
+          -0.5677828338740942
+        ],
+        "allowed_change": 0.0
+      },
+      "default-fill-2097152": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 170.28462500456953,
+        "after_median": 73.09302083012881,
+        "change_interval_95": [
+          -0.5741737218150826,
+          -0.5684748756776272
+        ],
+        "allowed_change": 0.0
+      }
+    },
+    "limitations": [
+      "No claim of a passed global perf gate.",
+      "Chest latency/CPU and all memory verdicts remain inconclusive.",
+      "Before/after RSS/footprint values do not measure peak.",
+      "Exact historical before-a2e tree did not compile; causal loop reference uses current base."
+    ]
+  },
+  "causal_reference": {
+    "format": 3,
+    "status": "regression",
+    "comparison": "baseline latency",
+    "scenarios": {
+      "default-chest-4096": {
+        "status": "inconclusive",
+        "metrics": {
+          "milliseconds": {
+            "status": "inconclusive",
+            "metric": "milliseconds",
+            "runs": 20,
+            "reason": "Fixture, scale, cache policy or budget differs"
+          },
+          "cpuMilliseconds": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "reason": "Fixture, scale, cache policy or budget differs",
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "inconclusive",
+            "metric": "residentAfter",
+            "runs": 20,
+            "reason": "Fixture, scale, cache policy or budget differs",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "inconclusive",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "reason": "Fixture, scale, cache policy or budget differs",
+            "absolute_allowance": 0
+          }
+        }
+      },
+      "default-erase-2097152": {
+        "status": "regression",
+        "metrics": {
+          "milliseconds": {
+            "status": "regression",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 71.41316666093189,
+            "after_median": 169.96791666315403,
+            "change_interval_95": [
+              1.3452403487712763,
+              1.4010793407419206
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance"
+          },
+          "cpuMilliseconds": {
+            "status": "regression",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 71.60850000000005,
+            "after_median": 170.21950000000004,
+            "change_interval_95": [
+              1.3417952431348499,
+              1.3978159017435074
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "regression",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 44605440.0,
+            "after_median": 45678592.0,
+            "change_interval_95": [
+              0.02072253805244828,
+              0.03914002205071654
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "regression",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 13935312.0,
+            "after_median": 14803676.0,
+            "change_interval_95": [
+              0.05324472925234591,
+              0.10730575992316882
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          }
+        }
+      },
+      "default-fill-2097152": {
+        "status": "regression",
+        "metrics": {
+          "milliseconds": {
+            "status": "regression",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 71.80960416735616,
+            "after_median": 171.33008333621547,
+            "change_interval_95": [
+              1.3621196687734272,
+              1.4121297385671499
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance"
+          },
+          "cpuMilliseconds": {
+            "status": "regression",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 72.0135,
+            "after_median": 171.5615,
+            "change_interval_95": [
+              1.3584398994546927,
+              1.40906794999509
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "regression",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 42057728.0,
+            "after_median": 43163648.0,
+            "change_interval_95": [
+              0.023740027242654227,
+              0.03685647425897032
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "regression",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 12911288.0,
+            "after_median": 13787844.0,
+            "change_interval_95": [
+              0.06265485872434429,
+              0.1006324299478718
+            ],
+            "allowed_change": 0.0,
+            "reason": "Confirmed slowdown exceeds the allowance",
+            "absolute_allowance": 0
+          }
+        }
+      }
+    },
+    "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+    "sources": {
+      "reference": "1898f1767a915f3c84f294cc971778cf00e9c0e58b4c3d84ccde2c2a146377a3",
+      "candidate": "dfada89a0495a31d239d0d0957c71ca8c35a4c3b70cf577a4dce9ca258e82a91"
+    },
+    "scope": "Same current base with the per-cell default-data pass removed versus unchanged current code. Exact historical parent failed to build and is not represented as measured. Chest control intentionally has another fixture digest because the reference does not create data."
+  },
+  "current_candidate_comparison": {
+    "format": 3,
+    "status": "inconclusive",
+    "comparison": "baseline latency",
+    "scenarios": {
+      "default-chest-4096": {
+        "status": "inconclusive",
+        "metrics": {
+          "milliseconds": {
+            "status": "inconclusive",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 39.19687500456348,
+            "after_median": 39.45956251118332,
+            "change_interval_95": [
+              -0.009449631445129558,
+              0.015367138421855442
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "cpuMilliseconds": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 39.221500000000106,
+            "after_median": 39.503500000000145,
+            "change_interval_95": [
+              -0.009296583694445193,
+              0.015554131966687201
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "inconclusive",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 79929344.0,
+            "after_median": 79904768.0,
+            "change_interval_95": [
+              -0.003778980696558021,
+              0.0016416991586292173
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "inconclusive",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 30343948.0,
+            "after_median": 30368476.0,
+            "change_interval_95": [
+              -0.0021566754217309247,
+              0.0037806241168005794
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          }
+        }
+      },
+      "default-erase-2097152": {
+        "status": "inconclusive",
+        "metrics": {
+          "milliseconds": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 169.9411041699932,
+            "after_median": 72.94225000077859,
+            "change_interval_95": [
+              -0.5733182808554669,
+              -0.5677828338740942
+            ],
+            "allowed_change": 0.0
+          },
+          "cpuMilliseconds": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 170.1719999999999,
+            "after_median": 73.10300000000001,
+            "change_interval_95": [
+              -0.572735209501544,
+              -0.5672473908363365
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "inconclusive",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 45613056.0,
+            "after_median": 45563904.0,
+            "change_interval_95": [
+              -0.009262557890986844,
+              0.0014398848092151972
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "inconclusive",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 14754512.0,
+            "after_median": 14770896.0,
+            "change_interval_95": [
+              -0.020106955107036084,
+              0.006688635524884745
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          }
+        }
+      },
+      "default-fill-2097152": {
+        "status": "inconclusive",
+        "metrics": {
+          "milliseconds": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 170.28462500456953,
+            "after_median": 73.09302083012881,
+            "change_interval_95": [
+              -0.5741737218150826,
+              -0.5684748756776272
+            ],
+            "allowed_change": 0.0
+          },
+          "cpuMilliseconds": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 170.5205,
+            "after_median": 73.30850000000004,
+            "change_interval_95": [
+              -0.5736236794139244,
+              -0.5679641861147808
+            ],
+            "allowed_change": 0.0,
+            "absolute_allowance": 0
+          },
+          "residentAfter": {
+            "status": "inconclusive",
+            "metric": "residentAfter",
+            "runs": 20,
+            "before_median": 43155456.0,
+            "after_median": 43081728.0,
+            "change_interval_95": [
+              -0.002846840007591611,
+              0.0015226494099733756
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          },
+          "footprintAfter": {
+            "status": "inconclusive",
+            "metric": "footprintAfter",
+            "runs": 20,
+            "before_median": 13738668.0,
+            "after_median": 13755064.0,
+            "change_interval_95": [
+              -0.005937942700012688,
+              0.008404706025785691
+            ],
+            "allowed_change": 0.0,
+            "reason": "Noise overlaps the allowed slowdown",
+            "absolute_allowance": 0
+          }
+        }
+      }
+    },
+    "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+    "sources": {
+      "reference": "dfada89a0495a31d239d0d0957c71ca8c35a4c3b70cf577a4dce9ca258e82a91",
+      "candidate": "984866999f1f5478539b31904e86dbd6cf8c38c8e641f20f4a27ccaa0128663b"
+    },
+    "scope": "Unchanged current versus measured palette/no-objects guard, on identical fixtures. Both versions create4096 chest objects; all three latency and resource results are retained independently."
+  },
+  "collections": {
+    "isolated-loop": {
+      "reference": {
+        "build": {
+          "format": 2,
+          "id": "6c5716f930a44dc89980c399e7caa61f",
+          "status": "complete",
+          "source_sha256": "1898f1767a915f3c84f294cc971778cf00e9c0e58b4c3d84ccde2c2a146377a3",
+          "process_runs_per_mode": 20,
+          "samples_per_run": 3,
+          "extended": false,
+          "suite": "editing",
+          "expected_scenarios": [
+            "default-chest-4096",
+            "default-erase-2097152",
+            "default-fill-2097152"
+          ],
+          "sampling_unit": "median of a fresh XCTest process; balanced reference/current order; warm in-memory fixture; OS page cache uncontrolled",
+          "profile_scope": "REV29-05 narrow editing profile; exact three-scenario override is defined in this saved driver",
+          "configuration": "Release",
+          "modes": [
+            "normal"
+          ],
+          "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+          "control_objects": 0,
+          "build_report": "build/runs/20261029T140440.653667Z-d1c729/run.json",
+          "xcode": "Xcode 27.0\nBuild version 27A266a",
+          "binary_uuids": [
+            "local-id-d536449281db"
+          ],
+          "symbol_uuids": [
+            "local-id-d536449281db"
+          ],
+          "sources_unchanged": true
+        },
+        "processes": [
+          {
+            "directory": "measurements/isolated-loop/reference/000-normal",
+            "pid": 40985,
+            "invocation": "02b92a6d96f74304989aa096124049aa"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/001-normal",
+            "pid": 41042,
+            "invocation": "f6d80621eda4497fb552e5a14d7a79bc"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/002-normal",
+            "pid": 41057,
+            "invocation": "bfab12cb09984ffb97bea76ea856fd8e"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/003-normal",
+            "pid": 41103,
+            "invocation": "617a3b66762440e0ad9b731ed5e6720e"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/004-normal",
+            "pid": 41118,
+            "invocation": "630fa981b3404b4ba40f349ab5e66b53"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/005-normal",
+            "pid": 41165,
+            "invocation": "69a7fe3c63ea4a8c865e17291fb5b4be"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/006-normal",
+            "pid": 41180,
+            "invocation": "19b63aa6310d428a9199533eeb4584be"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/007-normal",
+            "pid": 41225,
+            "invocation": "49fd32ae9e284d8fb73c683812446287"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/008-normal",
+            "pid": 41240,
+            "invocation": "75720baa1a3f4d08ba749f9114b116e5"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/009-normal",
+            "pid": 41286,
+            "invocation": "fe35c4b3743c4523afa232506a6de135"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/010-normal",
+            "pid": 41301,
+            "invocation": "a3f408caa87d4451a9fdb0a4a8303e16"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/011-normal",
+            "pid": 41346,
+            "invocation": "cf2a3ece48bc46daa60ade09ea403f0b"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/012-normal",
+            "pid": 41361,
+            "invocation": "e2683269e3ad4408a0557f7984de3b48"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/013-normal",
+            "pid": 41406,
+            "invocation": "c9a0ba050abf417f91924f867be73209"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/014-normal",
+            "pid": 41421,
+            "invocation": "e216466867cb47aaa38c22585a77582f"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/015-normal",
+            "pid": 41468,
+            "invocation": "253dacb9d7d44888adf2bbcde64867bb"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/016-normal",
+            "pid": 41483,
+            "invocation": "e9cfe9ab356743bcb61b37a15db3d512"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/017-normal",
+            "pid": 41528,
+            "invocation": "a4bb95c2c0344c458371ca550636977c"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/018-normal",
+            "pid": 41543,
+            "invocation": "e3e684d806ee46f6a010cc33177623de"
+          },
+          {
+            "directory": "measurements/isolated-loop/reference/019-normal",
+            "pid": 41598,
+            "invocation": "e9416fc1561c4708a24f3eebf7fc2356"
+          }
+        ]
+      },
+      "current": {
+        "build": {
+          "format": 2,
+          "id": "27f5ebc8c33444bab2a1da5c0b8989fe",
+          "status": "complete",
+          "source_sha256": "dfada89a0495a31d239d0d0957c71ca8c35a4c3b70cf577a4dce9ca258e82a91",
+          "process_runs_per_mode": 20,
+          "samples_per_run": 3,
+          "extended": false,
+          "suite": "editing",
+          "expected_scenarios": [
+            "default-chest-4096",
+            "default-erase-2097152",
+            "default-fill-2097152"
+          ],
+          "sampling_unit": "median of a fresh XCTest process; balanced reference/current order; warm in-memory fixture; OS page cache uncontrolled",
+          "profile_scope": "REV29-05 narrow editing profile; exact three-scenario override is defined in this saved driver",
+          "configuration": "Release",
+          "modes": [
+            "normal"
+          ],
+          "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+          "control_objects": 4096,
+          "build_report": "build/runs/20261029T140831.352668Z-6104cf/run.json",
+          "xcode": "Xcode 27.0\nBuild version 27A266a",
+          "binary_uuids": [
+            "local-id-669dba902b15"
+          ],
+          "symbol_uuids": [
+            "local-id-669dba902b15"
+          ],
+          "sources_unchanged": true
+        },
+        "processes": [
+          {
+            "directory": "measurements/isolated-loop/current/000-normal",
+            "pid": 41011,
+            "invocation": "d410e1e3194540d98e963efd34699daa"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/001-normal",
+            "pid": 41027,
+            "invocation": "f090dd5139104ed29834c8b505965368"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/002-normal",
+            "pid": 41072,
+            "invocation": "1c53eaa3eab142b0a26d495ad59fbba6"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/003-normal",
+            "pid": 41087,
+            "invocation": "d166e4f5e26d4871aa361c94a24ceeef"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/004-normal",
+            "pid": 41133,
+            "invocation": "d6a3fbfa0f5d4353a218319a0eed4c6f"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/005-normal",
+            "pid": 41150,
+            "invocation": "b6085b0f34b04ceb8ab4157b24401d75"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/006-normal",
+            "pid": 41195,
+            "invocation": "bb66c58c8c2344e485770e2db561b7c0"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/007-normal",
+            "pid": 41210,
+            "invocation": "84959aa089454fc59cee74b42b94a4eb"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/008-normal",
+            "pid": 41255,
+            "invocation": "f5f082018be6401fabbcf1ca5b3ca41a"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/009-normal",
+            "pid": 41271,
+            "invocation": "5361b93f6a8049e38b51ebcd2d7647c9"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/010-normal",
+            "pid": 41316,
+            "invocation": "4468fdeef15645d797f237ab1703a135"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/011-normal",
+            "pid": 41331,
+            "invocation": "727b369e02294d58b6d144e5e20d9d42"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/012-normal",
+            "pid": 41376,
+            "invocation": "5931aabfa2df47bfa2e15c421a120d85"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/013-normal",
+            "pid": 41391,
+            "invocation": "c604de7d60464cebac3f0d3ab72ea6ca"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/014-normal",
+            "pid": 41438,
+            "invocation": "35a825a469c74f299f53974b484fb723"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/015-normal",
+            "pid": 41453,
+            "invocation": "8ea3ac58766c49b48f1584e640e8546f"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/016-normal",
+            "pid": 41498,
+            "invocation": "eb991bc3cbb244fd97180ffc8666095f"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/017-normal",
+            "pid": 41513,
+            "invocation": "69c6161833094f73b442cad8d2c4143d"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/018-normal",
+            "pid": 41558,
+            "invocation": "a5201e23e8cb46d3baf1afbc73a8e299"
+          },
+          {
+            "directory": "measurements/isolated-loop/current/019-normal",
+            "pid": 41579,
+            "invocation": "017e1442f0cf41c8bbdf583c90609a42"
+          }
+        ]
+      }
+    },
+    "optimized-pairs": {
+      "reference": {
+        "build": {
+          "format": 2,
+          "id": "12c4cbfd2cd84fbe9b081ccbdea08133",
+          "status": "complete",
+          "source_sha256": "dfada89a0495a31d239d0d0957c71ca8c35a4c3b70cf577a4dce9ca258e82a91",
+          "process_runs_per_mode": 20,
+          "samples_per_run": 3,
+          "extended": false,
+          "suite": "editing",
+          "expected_scenarios": [
+            "default-chest-4096",
+            "default-erase-2097152",
+            "default-fill-2097152"
+          ],
+          "sampling_unit": "median of a fresh XCTest process; balanced reference/current order; warm in-memory fixture; OS page cache uncontrolled",
+          "profile_scope": "REV29-05 narrow editing profile; exact three-scenario override is defined in this saved driver",
+          "configuration": "Release",
+          "modes": [
+            "normal"
+          ],
+          "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+          "control_objects": 4096,
+          "build_report": "build/runs/20261029T142508.098228Z-ac0d6c/run.json",
+          "xcode": "Xcode 27.0\nBuild version 27A266a",
+          "binary_uuids": [
+            "local-id-669dba902b15"
+          ],
+          "symbol_uuids": [
+            "local-id-669dba902b15"
+          ],
+          "sources_unchanged": true
+        },
+        "processes": [
+          {
+            "directory": "measurements/optimized-pairs/reference/000-normal",
+            "pid": 43321,
+            "invocation": "ba275d190a4d4fd5a0014d4de6aedb08"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/001-normal",
+            "pid": 43380,
+            "invocation": "d84df32e9d41469aa969a87bc36a44d6"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/002-normal",
+            "pid": 43396,
+            "invocation": "10a90c8e820b41e2892737d7cc8a7d7c"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/003-normal",
+            "pid": 43447,
+            "invocation": "38b65eef05334ef1bf20d21b9a14db72"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/004-normal",
+            "pid": 43464,
+            "invocation": "6a00d3cb67954b1e81bcf6a630f2bf7f"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/005-normal",
+            "pid": 43520,
+            "invocation": "0c6e2c6beeda45c9a65890464ea830a4"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/006-normal",
+            "pid": 43537,
+            "invocation": "cf9fdaacae254e02bffecf50730d32dd"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/007-normal",
+            "pid": 43593,
+            "invocation": "94cce88b587240a59acdde82d986ef29"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/008-normal",
+            "pid": 43610,
+            "invocation": "8376f7e193134d6a82602577ec8e56f6"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/009-normal",
+            "pid": 43662,
+            "invocation": "aaae3ee51bcc4b789b35380d2fceebc2"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/010-normal",
+            "pid": 43678,
+            "invocation": "e2da9826f30646a2a89bd3a486068488"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/011-normal",
+            "pid": 43729,
+            "invocation": "1eaac55c354744fbbf1d6be0e352cab2"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/012-normal",
+            "pid": 43746,
+            "invocation": "d9bc4794680141b591cbd54fb804da0e"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/013-normal",
+            "pid": 43799,
+            "invocation": "c6186331ef00450cab497c0c4b16cd18"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/014-normal",
+            "pid": 43816,
+            "invocation": "76c9131093394d14879c8c5d2646a0ba"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/015-normal",
+            "pid": 43867,
+            "invocation": "f235b76dd89541dfbf90579d6c7db421"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/016-normal",
+            "pid": 43887,
+            "invocation": "a8afded2f0434b87932b583a8d6dc345"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/017-normal",
+            "pid": 43938,
+            "invocation": "446089d29bdc45ec9228c5e95fa4c5d8"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/018-normal",
+            "pid": 43955,
+            "invocation": "d5627ba1acc54025a2c305f984e10262"
+          },
+          {
+            "directory": "measurements/optimized-pairs/reference/019-normal",
+            "pid": 44006,
+            "invocation": "a4aa2bf1133c4246a871141bf14646ff"
+          }
+        ]
+      },
+      "current": {
+        "build": {
+          "format": 2,
+          "id": "53df3985e89e40fba4222bec44110942",
+          "status": "complete",
+          "source_sha256": "984866999f1f5478539b31904e86dbd6cf8c38c8e641f20f4a27ccaa0128663b",
+          "process_runs_per_mode": 20,
+          "samples_per_run": 3,
+          "extended": false,
+          "suite": "editing",
+          "expected_scenarios": [
+            "default-chest-4096",
+            "default-erase-2097152",
+            "default-fill-2097152"
+          ],
+          "sampling_unit": "median of a fresh XCTest process; balanced reference/current order; warm in-memory fixture; OS page cache uncontrolled",
+          "profile_scope": "REV29-05 narrow editing profile; exact three-scenario override is defined in this saved driver",
+          "configuration": "Release",
+          "modes": [
+            "normal"
+          ],
+          "parent": "a0885f25f1af215f8595a1c32d26df7420d988f7",
+          "control_objects": 4096,
+          "build_report": "build/runs/20261029T142511.666366Z-fd9021/run.json",
+          "xcode": "Xcode 27.0\nBuild version 27A266a",
+          "binary_uuids": [
+            "local-id-88c84c909efb"
+          ],
+          "symbol_uuids": [
+            "local-id-88c84c909efb"
+          ],
+          "sources_unchanged": true
+        },
+        "processes": [
+          {
+            "directory": "measurements/optimized-pairs/current/000-normal",
+            "pid": 43347,
+            "invocation": "804fa7ec913c4c6cbd8f42b5fb32bb81"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/001-normal",
+            "pid": 43364,
+            "invocation": "a70fcb57c989428a811ee541294c94f7"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/002-normal",
+            "pid": 43413,
+            "invocation": "5e4f3cab9b7344de80bcd1cbf52d6974"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/003-normal",
+            "pid": 43430,
+            "invocation": "f4603185822c40cc99ff8d33e4903c20"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/004-normal",
+            "pid": 43481,
+            "invocation": "0eb3e70610c54616a7529df2ce39077d"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/005-normal",
+            "pid": 43503,
+            "invocation": "3e4b4e6de812421781c57f6efceef8ed"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/006-normal",
+            "pid": 43557,
+            "invocation": "36cd1d9e9e0146e19cfefe09fbe5e8f4"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/007-normal",
+            "pid": 43574,
+            "invocation": "916bce30f0864dd59108f696f11e784e"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/008-normal",
+            "pid": 43629,
+            "invocation": "2cf5e78987774e89b2320a07fc2d7fe9"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/009-normal",
+            "pid": 43644,
+            "invocation": "12046d2451874022ac32dc8a1c1e170c"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/010-normal",
+            "pid": 43695,
+            "invocation": "2ce4550f83d34c62ba165cda39abda0f"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/011-normal",
+            "pid": 43712,
+            "invocation": "2f9b6baf53354e93a7cc387e8c46c4c3"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/012-normal",
+            "pid": 43763,
+            "invocation": "2fe81c28ce234b3babcca0a8f529cd2d"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/013-normal",
+            "pid": 43782,
+            "invocation": "29545553025e46ee9d1cd72f11eea65b"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/014-normal",
+            "pid": 43833,
+            "invocation": "03df2f8bc2b842fb932381aea9bc69be"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/015-normal",
+            "pid": 43850,
+            "invocation": "9cfbdc2d6d844463af91765b6385edf4"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/016-normal",
+            "pid": 43904,
+            "invocation": "9c8edbc1f82c4ea2bac4680aaa8dc989"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/017-normal",
+            "pid": 43921,
+            "invocation": "edfbb5097a784d9bbfa6ecee164a467d"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/018-normal",
+            "pid": 43972,
+            "invocation": "34a2bbf333834ed9b02d49f399c91f91"
+          },
+          {
+            "directory": "measurements/optimized-pairs/current/019-normal",
+            "pid": 43989,
+            "invocation": "b4fb334fe4a7402993e8f5466ff4bcbf"
+          }
+        ]
+      }
+    }
+  },
+  "mechanism": "Classify a broad final palette from the existing native profile names when objects are empty. Skip per-cell data work only when no native block-data state exists. Sparse changes keep the original path.",
+  "coverage": [
+    "all registered native default families; ordinary states; exact clipboard and quarantine protections",
+    "bulk edits keep untouched moving_piston; mod opaque typed data preserved in cell and palette paths",
+    "standalone unverified versions and strict world contexts; Preview/Apply/Undo/Redo/Save/reopen"
+  ],
+  "historical_failure": {
+    "run": "20261029T135711.646052Z-836895",
+    "source": {
+      "source": "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/before-source",
+      "parent": "e8729d7970b632eec63b278bdbb62eaf56bcd102",
+      "sha256": "2540ae9f1bd8589511a7e7b3374ce8af168899a37db51067a8e53eec31c830d8",
+      "control_objects": 0,
+      "benchmark_sha256": "e526f7fcdc80449d50f846a4229dc9bb7390eb370b3550c3804a39e2392b9503"
+    },
+    "reason": "Exact parent before a2e58012 fails to build because committed UI references missing WorkspaceEditorMode.jigsaw and DocumentSession.isIsolatedWorkspace. It was not repaired or reported as measured."
+  },
+  "quick": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/architecture.log",
+      "pid": 46322,
+      "seconds": 4.943,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/module-map.log",
+      "pid": 46323,
+      "seconds": 0.113,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/fill-erase-defaults-rev29-05-20261029/no-loop-source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T143459.708260Z-e9e244/tool-tests.log",
+      "pid": 46326,
+      "seconds": 10.138,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "limitations": [
+    "No claim of a passed global perf gate.",
+    "Chest latency/CPU and all memory verdicts remain inconclusive.",
+    "Before/after RSS/footprint values do not measure peak.",
+    "Exact historical before-a2e tree did not compile; causal loop reference uses current base.",
+    "These are full in-memory edit/publication actions, not GPU frames, source I/O or Save timing."
+  ],
+  "raw": "bulk-fill-default-data-2026-10-29.raw.zip"
+}

@@ -20,6 +20,12 @@ package enum JavaBlockEntityDefaults {
         return result
     }
 
+    package static func containsData(in states: [BlockState]) throws -> Bool {
+        guard states.contains(where: { $0.name.hasPrefix("minecraft:") }) else { return false }
+        let profiles = try Self.profiles.get()
+        return states.contains { state in profiles.values.contains { $0["defaults"]?[state.name] != nil } }
+    }
+
     package static func data(for state: BlockState, dataVersion: Int, requiresVerifiedVersion: Bool = true) throws -> NBT? {
         guard state.name.hasPrefix("minecraft:") else { return nil }
         let profiles = try Self.profiles.get()

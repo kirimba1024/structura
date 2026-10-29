@@ -133,4 +133,45 @@ final class DefaultBlockEntityFillTests: XCTestCase {
         XCTAssertThrowsError(try BlockFill.changes(in: column(),edit: transient))
         XCTAssertThrowsError(try BlockFill.changes(in: column(),edit: edit,check: { throw CancellationError() }))
     }
+
+    func testBulkOrdinaryEditsDoNotValidateUntouchedTransientPaletteStates() throws {
+        let stone = try BlockCatalog.resolve("stone"),glass = try BlockCatalog.resolve("glass")
+        let piston = try BlockCatalog.resolve("moving_piston"),other = point+SIMD3(-1,0,0)
+        var indices = [UInt16](repeating: 0,count: 4096)
+        indices[other.index] = 1
+        let source = ChunkColumn(address: point.column,dataVersion: 3955,
+            sections: [-1:SectionPage(y: -1,palette: [stone,piston],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let cells = Set((0..<4096).map { BlockPosition(x: -16+$0%16,y: -16+$0/256,z: -16+($0/16)%16) })
+        for masked in [false,true] {
+            let edit = RegionEdit(selection: bounds,state: glass,matching: stone,cells: masked ? cells : nil)
+            let changes = try BlockFill.changes(in: source,edit: edit)
+            let change = try XCTUnwrap(changes.first)
+            XCTAssertEqual(change.changedCells.count,4095)
+            XCTAssertEqual(change.page.state(other.x & 15,other.y & 15,other.z & 15),piston)
+            XCTAssertEqual(change.page.state(15,15,15),glass)
+            XCTAssertTrue(change.addedObjects.isEmpty)
+            XCTAssertEqual(source.sections[-1]?.state(15,15,15),stone)
+        }
+    }
+
+    func testOpaqueModDataSurvivesStateEditsInBothPathsWithoutANativePaletteEntry() throws {
+        let old = BlockState(name: "mod:opaque",properties: ["mode":"old"])
+        let target = BlockState(name: old.name,properties: ["mode":"new"])
+        let data: NBT = .compound(["id":.string("mod:opaque"),"x":.int(-1),"y":.int(-1),"z":.int(-1),
+            "mod:typed":.compound(["long":.long(9_007_199_254_740_993),"short":.short(-7),"empty":.list(type: 4,[])])])
+        let object = BlockEntity(position: point,data: data)
+        for version in [3465,3955] {
+            let source = column(old,version: version,objects: [object])
+            for masked in [false,true] {
+                let edit = RegionEdit(selection: bounds,state: target,cells: masked ? [point] : nil)
+                let change = try XCTUnwrap(BlockFill.changes(in: source,edit: edit).first)
+                XCTAssertEqual(change.changedCells.count,masked ? 1 : 4096)
+                XCTAssertEqual(change.addedObjects,[object])
+                XCTAssertEqual(change.removedObjects,[point])
+                XCTAssertEqual(change.page.state(15,15,15),target)
+                XCTAssertEqual(source.blockEntities,[object])
+                XCTAssertEqual(source.sections[-1]?.state(15,15,15),old)
+            }
+        }
+    }
 }

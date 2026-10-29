@@ -303,3 +303,4 @@
 | 0296 | [Сосед меняет только затронутые стороны](0296-neighbour-side-updates.md) | принято 29.10.2026 — REV29-03; по 401 passed и одному optional skip в Debug/Release/ASan. |
 | 0297 | [Defaults данных блока учитывают вид документа](0297-structure-block-data-versions.md) | принято 29.10.2026 — REV29-01; Debug/Release по 474 passed и одному optional skip. |
 | 0298 | [Сохранённый сон лисы выбирает native-текстуру](0298-native-sleeping-fox-textures.md) | принято 29.10.2026 — REV29-02; Debug/Release по 170 passed и одному optional skip. |
+| 0299 | [Большая правка не ищет отсутствующие block data по клеткам](0299-bulk-fill-default-data-work.md) | принято 29.10.2026 — REV29-05; Debug/Release по 476 passed, по 2 skipped; latency Fill/Erase улучшена, общий perf inconclusive. |

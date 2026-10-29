@@ -233,7 +233,7 @@ package enum BlockFill {
             }
             additions = removed
         } else { additions = pasted.values.filter { changed.contains($0.position.index) } }
-        if let defaultsVersion {
+        if let defaultsVersion, try !objects.isEmpty || changed.count <= page.palette.count || JavaBlockEntityDefaults.containsData(in: page.palette) {
             let supplied = Set(additions.map(\.position))
             var templates: [UInt16: NBT] = [:], resolved = Set<UInt16>()
             for (offset,index) in changed.sorted().enumerated() {

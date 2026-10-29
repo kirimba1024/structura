@@ -184,3 +184,14 @@ Debug/Release по 170 passed и одному optional skip, quick прошёл;
 offscreen-кадров на конфигурацию осмотрены, сравнение PNG сохранено.
 [Доказательства](../../measurements/native-sleeping-fox-textures-2026-10-29.json).
 Следующий конечный результат — REV29-05, измерение Fill/Erase.
+
+## Исполнение REV29-05 — 29.10, Codex
+
+[0299](../decisions/0299-bulk-fill-default-data-work.md): измерен новый per-cell
+проход и добавлен небольшой palette/no-objects guard. В 20 независимых парах
+Fill/Erase 2 097 152 клеток ускорились с 170 до 73 ms. Контроль сундуков и память
+inconclusive; общий perf-вердикт сохранён. Точный исторический коммит не собрался,
+поэтому причинный контроль снят на одной текущей базе с исключённым только проходом.
+Debug/Release по 476 passed, по 2 skipped, quick прошёл.
+[Доказательства](../../measurements/bulk-fill-default-data-2026-10-29.json).
+Следующий результат — REV29-06, направление dripstone на стене.

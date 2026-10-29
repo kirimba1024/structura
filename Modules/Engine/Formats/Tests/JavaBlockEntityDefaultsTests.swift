@@ -14,6 +14,7 @@ final class JavaBlockEntityDefaultsTests: XCTestCase {
             for (id, names) in report {
                 for name in names {
                     let state = BlockState(name: name,properties: [:])
+                    XCTAssertTrue(try JavaBlockEntityDefaults.containsData(in: [state]),name)
                     if name == "minecraft:moving_piston" {
                         XCTAssertThrowsError(try JavaBlockEntityDefaults.data(for: state,dataVersion: number))
                     } else {
@@ -24,6 +25,7 @@ final class JavaBlockEntityDefaultsTests: XCTestCase {
                 }
             }
             for name in ordinary {
+                XCTAssertFalse(try JavaBlockEntityDefaults.containsData(in: [BlockState(name: name,properties: [:])]),name)
                 XCTAssertNil(try JavaBlockEntityDefaults.data(for: BlockState(name: name,properties: [:]),dataVersion: number),name)
             }
         }
