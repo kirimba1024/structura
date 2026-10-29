@@ -1,0 +1,105 @@
+{
+  "id": "INTEGRITY28-09 walls",
+  "date": "2026-10-29",
+  "status": "passed",
+  "decision": "docs/decisions/0307-painted-wall-connections.md",
+  "source_sha256": "787db919f8c7eded0bfe5cdaa535d80334c026c6692e7c21489c85619a08dec4",
+  "owned_sha256": {
+    "Modules/Engine/Formats/Sources/JavaHorizontalConnections.swift": "1b6fc7c0ae4bf41c15f423d5a2965faa341b1e251d6a91a1d6dc7ff770e69474",
+    "Modules/Engine/Formats/Sources/JavaHorizontalConnections.json.gz": "cae98b55427bf66374d675b68fe250026729b92b44996589a8f3dee291653115",
+    "Modules/Engine/Formats/Tests/JavaPaneConnectionTests.swift": "ab0d760ccfdbc689d0a56f948efde0da4577521f68e3541dcd0817ff5d8ae63b",
+    "Modules/Engine/Formats/Tests/JavaWallConnectionTests.swift": "9d488735d9f3f409f913b745a583a1e612e9bc6ba0f118bdb53b548a2b0b9068",
+    "Modules/Engine/Formats/Tests/Fixtures/NativeWallStates.json.gz": "b2f7a2ff386bf256bc47ee7276831403e6feddd1b286b7b6b8925b98e39e2b06",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "6fac22be9214f7248fab2fe00643539266feefc88e1d6c391a6994ee1a7a8b1b",
+    "Modules/Engine/Voxel/Sources/SurfacePlacementWater.swift": "4e880a298feb0753622f3ec93076312241d8b36214c6c683329cca6ceb89a508",
+    "Modules/Engine/Document/Tests/WallPlacementDocumentTests.swift": "7679c571a7db8a3556bd1c3086603e7b7969a7ae15d9983837bee1202852db65",
+    "Modules/Engine/WorldFiles/Tests/HorizontalConnectionSaveTests.swift": "512b07aa0f6d56bcf0147863b4a214a34f502ab3664c95952a5bde00872a2074",
+    "tools/minecraft/ExtractHorizontalConnections.java": "b6ec0805e7c481cc7c729e31c9e6fc7c52eb1be7233f3ba755962a2ff5d5f09f",
+    "tools/minecraft/extract-horizontal-connections.py": "35ab736bfd61636a2b02075824ae327c9bfdd4d1fbb1d2ab52abeb4684087eb2",
+    "Modules/Engine/Formats/AGENTS.md": "1a35ac1a6207eb9c1ce623ff300579e61d1fa193f66e3f245be555a3124f404f",
+    "Modules/Engine/Voxel/AGENTS.md": "65b340e0982ec9eb1c01d2391fd55aaa557d28d29f5a27711f64e16ed9e18b98",
+    "Modules/Engine/Document/AGENTS.md": "3c621e3448ce0238f03974c3918839aa61297f8f083804df1098ecdbe043255b"
+  },
+  "scenario": {
+    "profiles": [
+      3700,
+      3837,
+      3955
+    ],
+    "wall_kinds": [
+      22,
+      22,
+      25
+    ],
+    "native_reference_cases": 26832,
+    "context_dependent_above_states": 150,
+    "targeted_unique_scenarios": 33,
+    "temporary_world_writes_only": true,
+    "source_world_modified": false,
+    "game_or_server_started": false,
+    "downloads": false
+  },
+  "validated_behavior": [
+    "Paint/Erase connections, low/tall and post",
+    "Top-down cascade, signed chunk/section seams, Preview/Apply/one Undo/Redo",
+    "Explicit sides/up, retained water, exact Fill and isolated bounds",
+    "Visible atomic refusal for unknown/dynamic/position-dependent supports",
+    "Save/reopen/Undo/Redo and six independent Python NBT reads for walls per configuration",
+    "Read-only support and external conflict after Clear History",
+    "Native pane/iron-bars to wall tag correction; all fence bits unchanged"
+  ],
+  "native": {
+    "status": "passed",
+    "native_wall_results": 26832,
+    "native_above_states": {
+      "3700": 559,
+      "3837": 559,
+      "3955": 559
+    },
+    "context_dependent_above_states": 150,
+    "unchanged_fence_bits": true,
+    "pane_wall_tag_corrections": {
+      "3700": 7106,
+      "3837": 7106,
+      "3955": 8075
+    },
+    "profile_bytes": 171959,
+    "profile_inflated_bytes": 3801690,
+    "sha256": "cae98b55427bf66374d675b68fe250026729b92b44996589a8f3dee291653115"
+  },
+  "validation": {
+    "Debug": {
+      "passed": 696,
+      "skipped": 4,
+      "failed": 0
+    },
+    "Release": {
+      "passed": 696,
+      "skipped": 4,
+      "failed": 0
+    }
+  },
+  "quick": "3/3 passed",
+  "common_scope": "Assets/Meshing/Formats/Voxel/Document/WorldFiles, hosted Save/Undo, native catalog/icons, Shulker and map Names",
+  "run_directories": [
+    "build/dev/runs/20261029T164946.019644Z-9aa49e",
+    "build/dev/runs/20261029T165510.965171Z-173e0a"
+  ],
+  "debug_package_continuation": {
+    "accepted_from": "build/dev/runs/20261029T164946.019644Z-9aa49e",
+    "source_sha256": "75c118110bffdded0df9ea38a04ae69932288632732a730200241f406499b765",
+    "only_changed_source_before_resume": [
+      "Modules/Shell/Tests/NativeResourceCatalogTests.swift"
+    ],
+    "reason": "The new hosted eye-color assertion exceeded the Swift type-check budget. Split only that assertion; package and production sources stayed identical. Accepted Debug package was not repeated."
+  },
+  "limits": [
+    "No server/R3 validation",
+    "No stair-corner, rail/redstone or double-chest automatic profile",
+    "No arbitrary mod shape inference",
+    "Profile byte counts describe storage, not measured app RSS or latency"
+  ],
+  "raw_evidence": "measurements/wall-connections-2026-10-29.raw.zip",
+  "raw_sha256": "fd09262fc7e412362d493a5e1287d6097afd66eea1b3203f13f7dc5a73f84e05",
+  "raw_bytes": 1269033
+}

@@ -52,23 +52,31 @@ def main():
                     if json.loads(archive.read("version.json"))["world_version"] != data_version:
                         raise ValueError(f"Wrong DataVersion: {jar}")
                     folder = "block" if version == "1.21.1" else "blocks"
-                    wooden = json.loads(archive.read(f"data/minecraft/tags/{folder}/wooden_fences.json"))["values"]
-                    if not all(isinstance(value, str) and not value.startswith("#") for value in wooden):
-                        raise ValueError("The fence profile requires direct vanilla tag entries")
+                    def tag(name):
+                        result = []
+                        for value in json.loads(archive.read(f"data/minecraft/tags/{folder}/{name}.json"))["values"]:
+                            if not isinstance(value, str):
+                                raise ValueError("The connection profile requires known vanilla tag entries")
+                            result.extend(tag(value.removeprefix("#minecraft:")) if value.startswith("#minecraft:") else [value])
+                        return result
+                    wooden, walls, overrides = (tag(name) for name in ("wooden_fences", "walls", "wall_post_override"))
                 report["inputs"][version] = {"jar": str(jar.resolve()), "sha256": hashlib.sha256(raw).hexdigest()}
                 libraries = [args.minecraft / "libraries" / item["downloads"]["artifact"]["path"]
                              for item in metadata["libraries"] if "artifact" in item.get("downloads", {})]
                 classpath = os.pathsep.join(map(str, [directory, jar.resolve(), *[p.resolve() for p in libraries if p.is_file()]]))
                 text = run([str(args.java_bin.resolve() / "java"), "-Djava.awt.headless=true", "-cp", classpath,
-                            "dev.structura.tools.ExtractHorizontalConnections", classes, ",".join(wooden)], directory,
+                            "dev.structura.tools.ExtractHorizontalConnections", classes, ",".join(wooden), ",".join(walls), ",".join(overrides), "k", "q"], directory,
                            evidence / (version + ".log"), report["records"])
                 marker = next(line for line in text.splitlines() if line.startswith("HORIZONTAL_PROFILE="))
                 profile = json.loads(marker.split("=", 1)[1])
                 profile["wooden"] = wooden
+                profile["walls"] = walls
+                cases = json.loads(next(line for line in text.splitlines() if line.startswith("WALL_CASES=")).split("=", 1)[1])
+                (evidence / (version + "-wall-cases.json")).write_text(json.dumps(cases, separators=(",", ":")) + "\n")
                 if not profile["blocks"] or not profile["panes"] or profile["states"] <= len(profile["blocks"]):
                     raise ValueError("The client did not enumerate its block states")
                 for rule in profile["blocks"].values():
-                    if any(not 0 <= value <= 0xFFFFFF for value in [rule["mask"], *rule["variants"].values()]):
+                    if any(not 0 <= value <= 0x7FFFFFFFFF for value in [rule["mask"], *rule["variants"].values()]):
                         raise ValueError("A connection mask exceeds its verified layout")
                 profiles[str(data_version)] = profile
                 report["profiles"][version] = {"states": profile["states"], "blocks": len(profile["blocks"])}

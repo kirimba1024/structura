@@ -33,8 +33,10 @@ package enum HorizontalConnections {
     package static func corrections(in columns: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]], edits: [RegionEdit],
         bounds: BlockSelection?, check: @Sendable () throws -> Void = {}) throws -> Update {
         try check()
+        var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:], dependencies = Set<ColumnAddress>()
         func state(_ point: BlockPosition) -> BlockState? {
             if bounds?.contains(point) == false { return .air }
+            if let updated = updates[point.column]?[point] { return updated }
             guard let column = columns[point.column], column.isFullyGenerated else { return nil }
             let value = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
             return value.isOmitted ? nil : value
@@ -49,47 +51,76 @@ package enum HorizontalConnections {
         } }
         guard hasConnections else { return Update(edits: [], blocks: [], dependencies: []) }
         var candidates = Set<BlockPosition>()
-        try cells(changed, check: check) { point in
-            for candidate in [point] + sides.map({ point + $0.vector }) {
-                guard bounds?.contains(candidate) != false, let value = state(candidate), try JavaHorizontalConnections.isConnectable(value) else { continue }
-                candidates.insert(candidate)
-                guard candidates.count <= candidateLimit else {
-                    throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
-                }
+        func insert(_ point: BlockPosition, wallOnly: Bool = false) throws {
+            guard bounds?.contains(point) != false, let value = state(point),
+                try wallOnly ? JavaHorizontalConnections.isWall(value) : JavaHorizontalConnections.isConnectable(value) else { return }
+            candidates.insert(point)
+            guard candidates.count <= candidateLimit else {
+                throw WorldError.invalid("Automatic block connections cover up to \(candidateLimit.formatted()) blocks. Use a smaller stroke")
             }
         }
-        var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:], dependencies = Set<ColumnAddress>()
-        for point in candidates.sorted(by: { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }) {
-            try check()
-            guard let original = state(point), let column = columns[point.column] else { continue }
-            dependencies.insert(point.column)
-            let changedHere = wasChanged(point)
-            let object = column.blockEntities.first { $0.position == point }
-            let source = edits.reversed().first {
-                $0.updatesConnections && $0.selection.contains(point) && $0.cells?.contains(point) != false
-                    && $0.shape.contains(point, in: $0.selection, thickness: $0.thickness)
-                    && (changedHere || ($0.matching == nil || $0.matching == original) && $0.predicate.matches(original, at: point, object: object))
-            }
-            let fixed: Set<String>
-            if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] }
-            else { fixed = [] }
-            var properties = original.properties
-            for side in sides where !fixed.contains(side.rawValue) {
-                let name = side.rawValue, offset = side.vector
-                guard source != nil || changedHere || wasChanged(point + offset) else { continue }
-                guard let neighbour = state(point + offset) else {
-                    throw WorldError.invalid("Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
+        try cells(changed, check: check) { point in
+            for candidate in [point] + sides.map({ point + $0.vector }) { try insert(candidate) }
+            try insert(point + BlockDirection.down.vector, wallOnly: true)
+        }
+        var pending = Dictionary(grouping: candidates, by: \.y).mapValues { Set($0) }
+        let heights = pending.keys.sorted(by: >)
+        var height = heights.first, nextHeight = 0
+        while let y = height {
+            for point in (pending.removeValue(forKey: y) ?? []).sorted(by: { ($0.x, $0.z) < ($1.x, $1.z) }) {
+                try check()
+                guard let original = state(point), let column = columns[point.column] else { continue }
+                let wall = try JavaHorizontalConnections.isWall(original)
+                dependencies.insert(point.column)
+                let changedHere = wasChanged(point)
+                let object = column.blockEntities.first { $0.position == point }
+                let source = edits.reversed().first {
+                    $0.updatesConnections && $0.selection.contains(point) && $0.cells?.contains(point) != false
+                        && $0.shape.contains(point, in: $0.selection, thickness: $0.thickness)
+                        && (changedHere || ($0.matching == nil || $0.matching == original) && $0.predicate.matches(original, at: point, object: object))
                 }
-                if bounds?.contains(point + offset) != false { dependencies.insert((point + offset).column) }
-                properties[name] = try JavaHorizontalConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion) ? "true" : "false"
+                let fixed: Set<String>
+                if let source { fixed = source.pattern?.entry(at: point, in: source.selection).fixedConnections ?? [] }
+                else { fixed = [] }
+                var properties = original.properties
+                var connections = Set(sides.filter { original.properties[$0.rawValue].map { $0 != "none" } ?? false })
+                for side in sides where !fixed.contains(side.rawValue) {
+                    let name = side.rawValue, offset = side.vector
+                    guard source != nil || changedHere || wasChanged(point + offset) else { continue }
+                    guard let neighbour = state(point + offset) else {
+                        throw WorldError.invalid("Block connections need the known neighbour at \(point.x + offset.x), \(point.y), \(point.z + offset.z). No blocks were changed")
+                    }
+                    if bounds?.contains(point + offset) != false { dependencies.insert((point + offset).column) }
+                    let connected = try JavaHorizontalConnections.connects(original, to: neighbour, direction: side, dataVersion: column.dataVersion)
+                    if wall {
+                        if connected { connections.insert(side) } else { connections.remove(side) }
+                    } else { properties[name] = connected ? "true" : "false" }
+                }
+                let updated: BlockState
+                if wall {
+                    let above = point + BlockDirection.up.vector
+                    let needsCap = !fixed.isSuperset(of: sides.map(\.rawValue) + ["up"])
+                    guard let value = needsCap ? state(above) : BlockState.air else {
+                        throw WorldError.invalid("Wall connections need the known block above at \(above.x), \(above.y), \(above.z). No blocks were changed")
+                    }
+                    if needsCap && bounds?.contains(above) != false { dependencies.insert(above.column) }
+                    updated = try JavaHorizontalConnections.wallState(original, above: value, connections: connections, preserving: fixed, dataVersion: column.dataVersion)
+                } else { updated = BlockState(name: original.name, properties: properties) }
+                guard updated != original else { continue }
+                let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
+                guard !records.contains(where: { $0.blockPosition == nil || $0.blockPosition == point }) else {
+                    throw WorldError.invalid("A quarantined block record may occupy this block. Review it in Issues before updating connections")
+                }
+                updates[point.column, default: [:]][point] = updated
+                if wall {
+                    let below = point + BlockDirection.down.vector
+                    let count = candidates.count
+                    try insert(below, wallOnly: true)
+                    if candidates.count > count { pending[below.y, default: []].insert(below) }
+                }
             }
-            let updated = BlockState(name: original.name, properties: properties)
-            guard updated != original else { continue }
-            let records = (column.quarantined ?? []).filter { $0.folder == "region" && $0.path.last != "Entities" }
-            guard !records.contains(where: { $0.blockPosition == nil || $0.blockPosition == point }) else {
-                throw WorldError.invalid("A quarantined block record may occupy this block. Review it in Issues before updating connections")
-            }
-            updates[point.column, default: [:]][point] = updated
+            while nextHeight < heights.count && heights[nextHeight] >= y { nextHeight += 1 }
+            height = pending[y - 1] != nil ? y - 1 : (nextHeight < heights.count ? heights[nextHeight] : nil)
         }
         let edits = updates.keys.sorted().map { address in
             let values = updates[address]!, points = Array(values.keys), first = points[0]

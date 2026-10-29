@@ -310,3 +310,4 @@
 | 0303 | [Выбор экземпляра из его заголовка](0303-inspector-instance-source-navigation.md) | принято 29.10.2026 — UI29-01; Debug/Release по 41 passed, 0 skipped; четыре offscreen-кадра 304 pt в 1×/2×. |
 | 0304 | [игровые GUI-модели и 2D-значки ресурсов](0304-native-resource-gui-icons.md) | принято 29.10.2026 — общий игровой путь UI29-03; нестандартные модовые renderers открыты. |
 | 0305 | [Сохранённая поза шалкера](0305-native-saved-shulker-pose.md) | принято 29.10.2026 — AN1; Debug/Release/ASan по 139 passed, по 2 skipped. |
+| 0307 | [Paint/Erase обновляет стены](0307-painted-wall-connections.md) | принято 29.10.2026 — INTEGRITY28-09; общие Debug/Release по 696 passed, по 4 optional skipped, 0 failed; quick 3/3. |

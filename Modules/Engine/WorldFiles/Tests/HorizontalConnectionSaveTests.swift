@@ -41,16 +41,16 @@ final class HorizontalConnectionSaveTests: XCTestCase {
             EditProposal.edit(edit, brush: true).validatedEdits(),
             label: "Connected block at region seam", context: [point.column, support])
         XCTAssertEqual(prepared.edit.command.columns, [point.column])
-        XCTAssertEqual(prepared.after[point.column]?.sections[0]?.state(15, 0, 3).properties["east"], "true")
+        XCTAssertEqual(prepared.after[point.column]?.sections[0]?.state(15, 0, 3).properties["east"], identifier.hasSuffix("_wall") ? "low" : "true")
         XCTAssertNotNil(prepared.edit.sources[support])
         return prepared.edit
     }
 
     func testNeighbourSideFixSurvivesSaveReopenUndoRedoAndIndependentNBT() async throws {
-        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+        for identifier in ["oak_fence", "glass_pane", "iron_bars", "cobblestone_wall"] {
             let fixture = try fixture()
             defer { fixture.remove() }
-            let original = try BlockCatalog.resolve(identifier + "[east=true,north=false,south=false,west=false,waterlogged=true]")
+            let original = try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low,north=none,south=none,west=none,waterlogged=true]" : "[east=true,north=false,south=false,west=false,waterlogged=true]"))
             let stone = try BlockCatalog.resolve("stone"), north = point + SIMD3(0, 0, -1), target = point + SIMD3(1, 0, 0)
             var indices = [UInt16](repeating: 0, count: 4096)
             indices[point.index] = 1; indices[north.index] = 2
@@ -71,7 +71,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                 if phase == 2 { _ = try await document.redo(id: UUID()) }
                 _ = try await document.save()
                 var expected = original.properties
-                expected["east"] = phase == 1 ? "true" : "false"
+                expected["east"] = identifier.hasSuffix("_wall") ? (phase == 1 ? "low" : "none") : (phase == 1 ? "true" : "false")
                 let state = BlockState(name: original.name, properties: expected)
                 let saved = try XCTUnwrap(AnvilReader(world: fixture.world).read(point.column))
                 XCTAssertEqual(saved.sections[0]?.state(15, 0, 3), state)
@@ -82,7 +82,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
     }
 
     func testReadOnlySupportSurvivesApplyOtherEditsAndClearedHistoryAndRefusesStaleSave() async throws {
-        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+        for identifier in ["oak_fence", "glass_pane", "iron_bars", "cobblestone_wall"] {
             let fixture = try fixture()
             defer { fixture.remove() }
             let document = fixture.document()
@@ -131,7 +131,7 @@ final class HorizontalConnectionSaveTests: XCTestCase {
     }
 
     func testSaveAndUndoWriteConnectionsWithoutRewritingReadOnlySupport() async throws {
-        for identifier in ["oak_fence", "glass_pane", "iron_bars"] {
+        for identifier in ["oak_fence", "glass_pane", "iron_bars", "cobblestone_wall"] {
             let fixture = try fixture()
             defer { fixture.remove() }
             let document = fixture.document()
@@ -150,11 +150,11 @@ final class HorizontalConnectionSaveTests: XCTestCase {
                     XCTAssertEqual(state, .air)
                 } else {
                     XCTAssertEqual(state.name, "minecraft:" + identifier)
-                    XCTAssertEqual(state.properties["east"], "true")
+                    XCTAssertEqual(state.properties["east"], identifier.hasSuffix("_wall") ? "low" : "true")
                 }
                 XCTAssertEqual(try fixture.root(point.column)["test:foreign"], SaveWorldFixture.typed)
                 XCTAssertEqual(try Data(contentsOf: externalFile), original)
-                let expected = phase == 1 ? BlockState.air : try BlockCatalog.resolve(identifier + "[east=true]")
+                let expected = phase == 1 ? BlockState.air : try BlockCatalog.resolve(identifier + (identifier.hasSuffix("_wall") ? "[east=low]" : "[east=true]"))
                 try WorldEditNBTCheck.verify(fixture, states: [(point, expected)], version: 3955, columns: columns)
             }
         }

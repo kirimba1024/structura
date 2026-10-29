@@ -12,13 +12,13 @@ final class JavaPaneConnectionTests: XCTestCase {
                 let pane = try BlockCatalog.resolve(identifier)
                 XCTAssertTrue(try JavaHorizontalConnections.isConnectable(pane))
                 for side in BlockDirection.horizontal {
-                    for support in panes + ["stone", "glass", "tinted_glass", "oak_slab[type=double]"] {
+                    for support in panes + ["stone", "glass", "tinted_glass", "oak_slab[type=double]", "cobblestone_wall"] {
                         XCTAssertTrue(
                             try JavaHorizontalConnections.connects(pane, to: BlockCatalog.resolve(support), direction: side, dataVersion: version),
                             identifier + " → " + support)
                     }
                     for support in [
-                        "air", "water", "oak_leaves", "oak_fence", "nether_brick_fence", "cobblestone_wall", "oak_fence_gate", "oak_slab[type=bottom]",
+                        "air", "water", "oak_leaves", "oak_fence", "nether_brick_fence", "oak_fence_gate", "oak_slab[type=bottom]",
                         "oak_slab[type=top]",
                     ] {
                         XCTAssertFalse(
