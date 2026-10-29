@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 from dev_runs import latest_run, run_steps
@@ -206,10 +207,14 @@ def main():
     decisions = sub.add_parser("decisions")
     decisions.add_argument("words", nargs="*")
     sub.add_parser("status")
+    import verify_head
+    verify_head.arguments(sub.add_parser("verify-head"))
     perf = sub.add_parser("perf")
     perf.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parse_arguments(parser, sys.argv[1:])
     try:
+        if args.command == "verify-head":
+            return verify_head.run(ROOT, args.revision, sys.stdin if args.pre_push else None, args.dry_run)
         if args.command == "health":
             return health()
         if args.command == "decisions":
@@ -240,7 +245,7 @@ def main():
             print(json.dumps(planned, indent=2))
             return 0
         return run_steps(ROOT, " ".join(sys.argv[1:]), lambda run_dir: steps_for(args, run_dir))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 
 

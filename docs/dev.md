@@ -21,6 +21,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Весь Debug, Release, ASan последовательно | `./dev full` |
 | План команды без исполнения | `--dry-run` для build/test/check/full |
 | Текущий или последний прогон | `./dev status` |
+| Сборка и quick точного коммита | `./dev verify-head` / `./dev verify-head <revision>` |
 | Карта / один владелец / показатели | `./dev map` / `./dev map Maps` / `./dev health` |
 | Решения / поиск по их тексту | `./dev decisions` / `./dev decisions loadUnaligned` |
 | Release-измерения | `./dev perf run --output <новая-папка> --derived build/dev/derived/performance` |
@@ -83,7 +84,13 @@ libs/structura-core и libs/structura-render — отдельные Python-ре�
 canonical остаётся набором тестовых структур, архивы — только исторические сведения.
 
 Git pre-commit выполняет только быстрые проверки (~4 s); полный набор запускается
-по конечному блоку. Список владельцев строится из Package.swift. После изменения манифеста или решений
+по конечному блоку. Pre-push при `core.hooksPath=tools/hooks` автоматически запускает
+`verify-head` для каждого неповторяющегося отправляемого коммита: локальная чистая
+копия → quick → headless build. Незакоммиченные, staged и untracked файлы не входят
+в проверку. Исходный checkout и submodules не меняются; сохраняются две последние
+служебные копии, команды/PID/логи — в `build/dev/runs`. Занятый runner или любой
+отказ блокирует push. Новый clone подключает hooks через `git config core.hooksPath tools/hooks`.
+Список владельцев строится из Package.swift. После изменения манифеста или решений
 выполнить `python3 tools/agent-map.py --write`: команда обновляет и [индекс решений](decisions/README.md).
 `./dev map <Владелец>` дополняет карточку живым списком файлов, типов и строк по Package.swift;
 инвентарь ограничен 3 КБ, крупнейшие файлы идут первыми. Карточки не длиннее 40 строк; plan.md — до 60 строк, только очередь и условия.

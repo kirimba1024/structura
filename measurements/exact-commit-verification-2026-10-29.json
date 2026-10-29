@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-04",
+  "verdict": "accepted",
+  "tools": {
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_*.py"
+    ],
+    "pid": 2467,
+    "exit_code": 0,
+    "log": "build/dev/reviews/verify-head-rev29-04-20261029/tools-final.log",
+    "seconds": 10.935841917000001,
+    "files": {
+      "tools/dev.py": "3d6a58992380e8e419217ee87d24e1c5bc039cabc27d8701bf310e994740c966",
+      "tools/verify_head.py": "87f25d1ca2629101aa98e5e474c1bdec9b72c82e469f14184817fb4b4adfbf56",
+      "tools/test_verify_head.py": "99690ed6873557d1d7b4c11654ca1dba7595b7373a59ea4fa6e0d9ff518e8973",
+      "tools/hooks/pre-push": "0d0cdb88324c068e1eb2bad4fea4e373a7ad2065d181f04dd044f21046ad34bc"
+    }
+  },
+  "tool_tests_passed": 153,
+  "real_commits": [
+    {
+      "commit": "7ccc97ffb04aa68a37ffcb6b7baaf460d6a9b2f3",
+      "command": [
+        "<PROJECT>/dev",
+        "verify-head",
+        "7ccc97ffb04aa68a37ffcb6b7baaf460d6a9b2f3"
+      ],
+      "pid": 897,
+      "exit_code": 1,
+      "log": "<PROJECT>/build/dev/reviews/verify-head-rev29-04-20261029/exact-0.log",
+      "verification": {
+        "commit": "7ccc97ffb04aa68a37ffcb6b7baaf460d6a9b2f3",
+        "source": "<PROJECT>/build/dev/head-verification/7ccc97ffb04a-h02q3x9i/source",
+        "preparation": "<PROJECT>/build/dev/head-verification/7ccc97ffb04a-h02q3x9i/preparation.json",
+        "run_directory": "<PROJECT>/build/dev/runs/20261029T113358.661819Z-132dbf",
+        "exit_code": 1,
+        "passed": false
+      }
+    },
+    {
+      "commit": "6e155794fdd8ff23dfee9e94f2487965ddbd68db",
+      "command": [
+        "<PROJECT>/dev",
+        "verify-head",
+        "6e155794fdd8ff23dfee9e94f2487965ddbd68db"
+      ],
+      "pid": 1019,
+      "exit_code": 0,
+      "log": "<PROJECT>/build/dev/reviews/verify-head-rev29-04-20261029/exact-1.log",
+      "verification": {
+        "commit": "6e155794fdd8ff23dfee9e94f2487965ddbd68db",
+        "source": "<PROJECT>/build/dev/head-verification/6e155794fdd8-sfde6kns/source",
+        "preparation": "<PROJECT>/build/dev/head-verification/6e155794fdd8-sfde6kns/preparation.json",
+        "run_directory": "<PROJECT>/build/dev/runs/20261029T113406.623497Z-4643e7",
+        "exit_code": 0,
+        "passed": true
+      }
+    }
+  ],
+  "notes": [
+    "Historical7ccc97ff rejected by exact quick: stale decision index; no build was claimed.",
+    "Current6e155794 passed exact quick and headless build.",
+    "Real pre-push fixture checks reject/accept against a temporary local bare remote; no external push performed."
+  ],
+  "source_files": {
+    "tools/verify_head.py": "87f25d1ca2629101aa98e5e474c1bdec9b72c82e469f14184817fb4b4adfbf56",
+    "tools/test_verify_head.py": "99690ed6873557d1d7b4c11654ca1dba7595b7373a59ea4fa6e0d9ff518e8973",
+    "tools/hooks/pre-push": "0d0cdb88324c068e1eb2bad4fea4e373a7ad2065d181f04dd044f21046ad34bc",
+    "tools/dev.py": "3d6a58992380e8e419217ee87d24e1c5bc039cabc27d8701bf310e994740c966"
+  },
+  "raw": "exact-commit-verification-2026-10-29-raw.zip"
+}
