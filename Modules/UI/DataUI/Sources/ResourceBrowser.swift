@@ -68,14 +68,14 @@ package struct ResourceBrowser: View {
                             if !embedded { dismiss() }
                         } label: {
                             VStack(spacing: 2) {
-                                if showsNames {
-                                    Text(entry.name).font(.system(size: 10)).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false,vertical: true)
-                                        .frame(maxWidth: .infinity).frame(height: 28,alignment: .top)
-                                }
                                 CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) ? nil : browser.images[entry.id],name: entry.name,
                                 frames: preview.identifier == entry.id ? preview.frames : [],kind: browser.kind)
                                     .frame(width: usesModels ? 44 : 32,height: usesModels ? 44 : 32)
-                            }.padding(showsNames ? 4 : 6).frame(maxWidth: .infinity)
+                                if showsNames {
+                                    Text(entry.name).font(.system(size: 10)).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false,vertical: true)
+                                        .frame(maxWidth: .infinity)
+                                }
+                            }.padding(showsNames ? 2 : 6).frame(maxWidth: .infinity)
                                 .background(entry.id == selected ? Appearance.highlight : Appearance.input)
                                 .border(entry.id == selected ? Appearance.accent : Appearance.muted,width: 1)
                                 .contentShape(Rectangle())
