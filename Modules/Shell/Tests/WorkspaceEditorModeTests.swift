@@ -50,7 +50,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.fill,.search,.isolate,.jigsaw,.wiki]
+        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search,.isolate,.jigsaw,.wiki]
         func choose(_ mode: WorkspaceEditorMode) async {
             let active = session.workshop.activeEditor ?? session
             guard active.canChangeEditorMode else { return }
@@ -64,7 +64,6 @@ import XCTest
                 if active.isIsolatedWorkspace { return }
                 if let isolated = session.isolatedDocument { session.workshop.resume(isolated) }
                 else { active.isolateSelection(); await session.workshop.waitUntilReady() }
-            case .fill: active.openFill()
             case .jigsaw: active.showJigsaw()
             case .wiki: active.openWiki()
             }

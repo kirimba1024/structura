@@ -38,6 +38,7 @@ package enum ReplaceMatchMode: String,CaseIterable {
     package var recentMaterials: [String] = []
     package var morphologyRadius = 1
     package var replaceIdentifier = defaultIdentifier
+    package var replaceAll = true
     package var replaceMatch = ReplaceMatchMode.exactState
     package var filterExpression = ""
     package var mixture = ""

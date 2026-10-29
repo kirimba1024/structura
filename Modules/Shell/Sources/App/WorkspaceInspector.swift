@@ -264,10 +264,13 @@ struct SelectionActions: View {
         }.frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight*2+Appearance.grid,alignment: .top)
     }
 
-    private func action(_ action: Action) -> IconActionButton {
+    @ViewBuilder private func action(_ action: Action) -> some View {
         switch action {
         case .fill:
-            button("paintbrush.pointed",title: "Fill or replace blocks",detail: "Choose a material and prepare a fill or replacement for this selection. Opening the options does not change blocks.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil) { session.openTools(.blocks) }
+            button("paintbrush.pointed",title: "Replace blocks",detail: "Choose From and To for this selection. From All replaces every block; To Air clears matching blocks. Opening the menu keeps Select and the camera available.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil) { session.openReplacement() }
+                .hintPopover(isPresented: $session.replacementShown,arrowEdge: .leading) {
+                    ReplaceSelectionPanel(session: session,editing: editing)
+                }
         case .frame:
             button("camera.viewfinder",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
         case .inventory:

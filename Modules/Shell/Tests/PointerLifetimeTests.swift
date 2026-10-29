@@ -59,7 +59,9 @@ import XCTest
     func testFocusLossRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.releaseInput() }) }
     func testLookingRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.startLooking() }) }
     func testTabRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.toggleLook() }) }
-    func testToolsRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true,transition: { $0.openTools(.blocks) }) }
+    func testToolsRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true,transition: { $0.openTools(.files) }) }
+    func testReplacementRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true,transition: { $0.openReplacement() }) }
+    func testReplacementRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.openReplacement() }) }
 
     private func pendingPick(additional: Bool,transition: (DocumentSession) -> Void) async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }

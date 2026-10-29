@@ -14,7 +14,7 @@ import XCTest
         editing.select(scenario.b)
         let bytes = try Data(contentsOf: scenario.fixture.file),revision = await editing.document.revision
         for search in [false,true] {
-            root.openFill()
+            root.openReplacement()
             editing.selectionModel.shape = .floor
             editing.selectionModel.thickness = 2
             if search { root.openSearch() } else { root.closeTools() }

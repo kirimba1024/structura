@@ -23,10 +23,10 @@ struct ApplyModeToggle: View {
     }
 
     private var mode: some View {
-        IconActionButton(editing.brushModel.applyImmediately ? "bolt.fill" : "bolt.slash",
-            hint: editing.brushModel.applyImmediately ? "Apply immediately · On\nAccept each completed gesture without a preview. Save writes changes to the document. An existing preview still needs Apply or Cancel." : "Apply immediately · Off\nReview the preview, then use Apply to accept it. Save writes changes to the document.",
+        IconActionButton(editing.brushModel.applyImmediately ? "bolt.fill" : "eye",
+            hint: editing.brushModel.applyImmediately ? "Apply immediately\nAccept each completed action without a preview. Click to switch to Preview. Save writes changes to the document. An existing preview still needs Apply or Cancel." : "Preview\nReview each change, then use Apply to accept it. Click to apply subsequent actions immediately. Save writes changes to the document.",
             selected: editing.brushModel.applyImmediately,disabledReason: editing.canChangeApplyMode ? nil : "Finish the current gesture or operation first") {
                 editing.setApplyImmediately(!editing.brushModel.applyImmediately)
-            }.accessibilityLabel("Apply immediately").accessibilityValue(editing.brushModel.applyImmediately ? "On" : "Off")
+            }.accessibilityLabel(editing.brushModel.applyImmediately ? "Apply immediately" : "Preview").accessibilityValue(editing.brushModel.applyImmediately ? "Immediate" : "Preview")
     }
 }

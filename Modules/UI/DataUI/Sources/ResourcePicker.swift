@@ -17,6 +17,8 @@ package struct ResourcePicker: View {
     package let materials: MaterialLibrary?
     package var kind: String? = "item"
     package var catalogFirst = false
+    package var showsIdentifier = true
+    package var labelOverride: String?
     @Binding package var browsing: Bool
     package var labelPrefix = ""
     @FocusState private var focused: Bool
@@ -32,9 +34,11 @@ package struct ResourcePicker: View {
         VStack(alignment: .leading, spacing: 2) {
             if catalogFirst {
                 browseButton
-                DisclosureGroup(kind == "block" ? "Block state and ID" : "Use item ID") {
-                    searchField
-                    suggestionList
+                if showsIdentifier {
+                    DisclosureGroup(kind == "block" ? "Block state and ID" : "Use item ID") {
+                        searchField
+                        suggestionList
+                    }
                 }
             } else {
                 HStack(spacing: 6) {
@@ -56,7 +60,7 @@ package struct ResourcePicker: View {
                     HStack(spacing: 8) {
                         if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.secondaryInk) }
                         icon(identifier)
-                        Text(identifier.isEmpty ? kind == "block" ? "Choose block…" : "Choose item…" : selectedName?.identifier == identifier ? selectedName!.name : identifier).lineLimit(
+                        Text(labelOverride ?? (identifier.isEmpty ? kind == "block" ? "Choose block…" : "Choose item…" : selectedName?.identifier == identifier ? selectedName!.name : identifier)).lineLimit(
                             1)
                         Spacer(minLength: 0)
                         if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.secondaryInk) }
@@ -156,7 +160,7 @@ package struct ResourcePicker: View {
     package init(
         identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
         browsing: Binding<Bool> = .constant(false),
-        labelPrefix: String = ""
+        labelPrefix: String = "",showsIdentifier: Bool = true,labelOverride: String? = nil
     ) {
         self._identifier = identifier
         self.materials = materials
@@ -164,5 +168,7 @@ package struct ResourcePicker: View {
         self.catalogFirst = catalogFirst
         self._browsing = browsing
         self.labelPrefix = labelPrefix
+        self.showsIdentifier = showsIdentifier
+        self.labelOverride = labelOverride
     }
 }

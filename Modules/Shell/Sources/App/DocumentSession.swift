@@ -75,6 +75,14 @@ struct DocumentOpenFailure {
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
     private(set) var destination = WorkspaceDestination.scene(.select)
+    var replacementShown = false {
+        didSet {
+            if oldValue,!replacementShown {
+                editing?.selectionModel.shape = .box
+                editing?.selectionModel.thickness = 1
+            }
+        }
+    }
     var modelStudyShown = false {
         didSet { if !modelStudyShown { editing?.projections.preservesEntityPose = false } }
     }
@@ -775,14 +783,7 @@ struct DocumentOpenFailure {
     func showWorkspace(_ destination: WorkspaceDestination) {
         guard canNavigateWorkspace else { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
-        if toolWorkspace == .blocks {
-            switch destination {
-            case .tools(.blocks): break
-            default:
-                editing?.selectionModel.shape = .box
-                editing?.selectionModel.thickness = 1
-            }
-        }
+        replacementShown = false
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
         if toolWorkspace == .individual {

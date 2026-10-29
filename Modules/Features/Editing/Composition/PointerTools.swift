@@ -82,8 +82,6 @@ struct PointerTools: View {
                     else { editing.choosePointerTool(.paint,terrain: true) }
                 }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
                 if let session {
-                    IconActionButton("paintbrush.pointed",title: "Fill",detail: "Fill or replace blocks in a selected area. Preview the change before applying it.",selected: session.editorMode == .fill) { session.openFill() }
-                        .accessibilityLabel("Fill").accessibilityAddTraits(session.editorMode == .fill ? .isSelected : [])
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
                     IconActionButton("cube.transparent",title: "Isolate",detail: "Edit an independent local structure. Other main modes return to the source document.",selected: session.editorMode == .isolate,disabledReason: session.isolateSelectionUnavailable) { session.isolateSelection() }

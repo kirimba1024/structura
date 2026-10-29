@@ -83,7 +83,7 @@ enum WorkspaceDestination {
     case scene(PointerTool),map(MapProjection?),tools(ToolSection),data(DataEditorContext)
 }
 
-enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate,jigsaw,wiki,fill }
+enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate,jigsaw,wiki }
 
 extension DocumentSession {
     var showsScene: Bool {
@@ -107,7 +107,6 @@ extension DocumentSession {
         case .scene(.erase): .erase
         case .tools(.search): .search
         case .tools(.wiki): .wiki
-        case .tools(.blocks): .fill
         default: nil
         }
     }

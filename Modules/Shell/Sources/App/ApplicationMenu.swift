@@ -195,7 +195,7 @@ import AppKit
                     else { self.session.choosePointerTool(tool) }
                 }
         }
-        add("Fill, replace and selection options…",to: menu,enabled: editing != nil) { self.session.openTools(.blocks) }
+        add("Replace selected blocks…",to: menu,enabled: editing?.selection != nil && editing?.selectedEntity == nil) { self.session.openTools(.blocks) }
         add("Apply immediately",to: menu,enabled: editing?.canChangeApplyMode == true,checked: editing?.brushModel.applyImmediately ?? false) { editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false)) }
     }
 

@@ -10,7 +10,7 @@ enum ToolSection: String,CaseIterable {
 
 extension DocumentSession {
     func openTools(_ section: ToolSection) {
-        if section == .blocks { openFill(); return }
+        if section == .blocks { openReplacement(); return }
         showWorkspace(.tools(section))
     }
 
@@ -24,7 +24,10 @@ extension DocumentSession {
         openTools(.search)
     }
 
-    func closeTools() { showScene() }
+    func closeTools() {
+        if replacementShown { replacementShown = false }
+        else { showScene() }
+    }
 }
 
 struct ToolWorkspace: View {
@@ -35,7 +38,7 @@ struct ToolWorkspace: View {
 
     var body: some View {
         if section == .individual { IndividualWorkspace(session: session,editing: editing,individual: session.individual) }
-        else if section == .blocks { FillWorkspace(session: session,editing: editing,height: maximumHeight) }
+        else if section == .blocks { ReplaceSelectionPanel(session: session,editing: editing) }
         else if section == .wiki { WikiWorkspace(session: session,editing: editing,height: maximumHeight) }
         else if section == .structures { StructureHome(session: session) }
         else if section == .structure { selectionWorkspace }

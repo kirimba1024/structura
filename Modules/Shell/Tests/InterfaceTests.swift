@@ -40,26 +40,32 @@ import CoreText
         await session.shutdown()
     }
 
-    func testFillStartsWithOneMaterialAndKeepsAdvancedCommandsBehindTheirOwnEntry() async throws {
+    func testReplaceIsACompactSelectionActionWithFromToAndNoRawIdentifierFields() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        editing.select(.init(.zero,.init(x: 2,y: 0,z: 2)))
-        session.openFill()
+        let selection = BlockSelection(.zero,.init(x: 2,y: 0,z: 2))
+        editing.select(selection)
+        session.openReplacement()
         let revision = await editing.document.revision
-        _ = try await loadedLayout(FillWorkspace(session: session,editing: editing,height: 650).hoverHints(),size: CGSize(width: 320,height: 650),name: "fill-simple",inspect: { host in
+        _ = try await loadedLayout(ReplaceSelectionPanel(session: session,editing: editing).hoverHints(),size: CGSize(width: 304,height: 240),name: "replace-selection-simple",inspect: { host in
             let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Advanced fill settings\n") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Pick material at A\n") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Preview fill\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Advanced replacement settings\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("All blocks\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Air\n") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Replace selected blocks\n") })
+            XCTAssertFalse(hints.contains { $0.hasPrefix("Preview fill\n") })
             XCTAssertFalse(hints.contains { $0.hasPrefix("Mixture seed\n") })
             XCTAssertFalse(hints.contains { $0.hasPrefix("Extrude\n") })
         })
+        XCTAssertEqual(session.editorMode,.select)
+        XCTAssertTrue(session.canPickScene)
+        XCTAssertEqual(editing.selection,selection)
+        XCTAssertTrue(editing.materialModel.replaceAll)
         XCTAssertNil(editing.preview)
         let after = await editing.document.revision
         XCTAssertEqual(after,revision)
-        editing.sampleBlock(); await editing.waitForAction()
-        XCTAssertTrue(editing.statusModel.message.contains("at A · 0, 0, 0"))
+        session.closeTools()
         await session.shutdown()
     }
 
@@ -100,7 +106,7 @@ import CoreText
         _ = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .search).frame(width: size.width,height: size.height).hoverHints(),
             size: size,name: "search-mode-hierarchy",inspect: { host in
                 let hints = self.reviewHintTargets(host)
-                let names = ["Select","Paint","Erase","Terrain","Fill","Search","Isolate","Jigsaw","Wiki"]
+                let names = ["Select","Paint","Erase","Terrain","Search","Isolate","Jigsaw","Wiki"]
                 var row: [CGRect] = []
                 for (index,name) in names.enumerated() {
                     let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true }
@@ -310,7 +316,7 @@ import CoreText
                 editing.setApplyImmediately(immediate)
                 _ = try await loadedLayout(ApplyModeToggle(editing: editing,session: session),size: CGSize(width: 60,height: 28),name: "apply-mode-\(tool.rawValue)-\(immediate)",inspect: { host in
                     let targets = self.reviewHintTargets(host)
-                    let mode = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply immediately ·") == true })
+                    let mode = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(immediate ? "Apply immediately\n" : "Preview\n") == true })
                     let apply = targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
                     if immediate { XCTAssertNil(apply) }
                     else {
@@ -328,7 +334,7 @@ import CoreText
         editing.setApplyImmediately(true)
         _ = try await loadedLayout(ApplyModeToggle(editing: editing,session: session),size: CGSize(width: 60,height: 28),name: "apply-mode-existing-preview",inspect: { host in
             let targets = self.reviewHintTargets(host)
-            XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply immediately · On") == true })
+            XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply immediately\n") == true })
             let apply = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             XCTAssertFalse(apply.accessibilityHelp()?.contains("Unavailable:") == true)
         })
@@ -857,7 +863,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Inventory","Fill or replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
+        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Inventory","Replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
         var initialFrames: [String:CGRect] = [:]
         @MainActor func inspect(_ host: NSView,preview: Bool,isolated: Bool = false) {
             var frames: [String:CGRect] = [:]
@@ -1397,7 +1403,7 @@ import CoreText
             let builder = try await loadedLayout(WorkspaceInspector(session: child,editing: building,height: 650).disclosureGroupStyle(PixelDisclosureStyle()).hoverHints(),
                 size: builderSize,name: "direct-structure-building-"+suffix,inspect: { host in
                     @MainActor func find(_ view: NSView) -> HoverHintTarget? {
-                        if let target = view as? HoverHintTarget,target.accessibilityHelp()?.hasPrefix("Apply immediately ·") == true { return target }
+                        if let target = view as? HoverHintTarget,target.accessibilityHelp()?.hasPrefix(immediate ? "Apply immediately\n" : "Preview\n") == true { return target }
                         return view.subviews.lazy.compactMap { find($0) }.first
                     }
                     let target = try XCTUnwrap(find(host)),rect = target.convert(target.bounds,to: host)

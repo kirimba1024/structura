@@ -347,7 +347,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         objectModel.drafts.deactivate()
     }
 
-    package func propose(erase: Bool,replace: Bool = false) {
+    package func proposeReplacement() {
+        guard preview == nil,virtualStructure == nil else { return }
+        propose(erase: false,replace: !materialModel.replaceAll,label: materialModel.replaceAll ? "Replace All → "+materialModel.blockIdentifier : nil)
+        if brushModel.applyImmediately { apply() }
+    }
+
+    package func propose(erase: Bool,replace: Bool = false,label suppliedLabel: String? = nil) {
         guard selectedEntity == nil else { statusModel.message = "Select blocks to fill, replace or erase; open Objects to edit entity data"; return }
         guard !busy, let selection else { return }
         do {
@@ -358,7 +364,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 materialModel.recentMaterials = Array(([edit.state.identifier]+materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))
                 preferences?.recentMaterials = materialModel.recentMaterials
             }
-            var label: String?
+            var label = suppliedLabel
             if replace {
                 let match = try BlockCatalog.resolve(materialModel.replaceIdentifier)
                 if materialModel.replaceMatch == .exactState { edit.matching = match }

@@ -144,7 +144,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         XCTAssertTrue(session.acceptsSceneInput)
-        session.openTools(.blocks)
+        session.openTools(.files)
         XCTAssertFalse(session.acceptsSceneInput)
         session.closeTools()
         XCTAssertTrue(session.acceptsSceneInput)

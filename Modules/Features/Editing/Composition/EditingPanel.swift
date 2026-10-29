@@ -59,22 +59,14 @@ struct EditingPanel: View {
     private var blockSection: some View {
         VStack(alignment: .leading,spacing: 4) {
             SelectionMaskPanel(editing: editing)
-            HStack(spacing: 4) {
-                Text("Block").frame(width: 64,alignment: .leading)
-                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)
-            }.disabled(editing.busy || editing.preview != nil)
-            HStack(spacing: 4) {
-                IconActionButton("paintbrush.pointed",title: "Fill selection",detail: "Fill the selected blocks with the chosen material. Preview waits for Apply; Undo restores an accepted change.") { editing.propose(erase: false) }
-                IconActionButton("eraser",title: "Erase selection",detail: "Erase selected blocks. Preview waits for Apply; Undo restores an accepted change.") { editing.propose(erase: true) }
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy)
-            HStack(alignment: .top,spacing: 4) {
-                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)
-                    .hoverHint("Block to replace\nAll states matches every orientation and property value. Exact state uses the entered properties and Minecraft defaults for omitted ones.")
-                IconActionButton("arrow.triangle.2.circlepath",title: "Replace selection material",detail: "Replace matching blocks in the selection using the chosen match mode. Preview waits for Apply; Undo restores an accepted change.") { editing.propose(erase: false,replace: true) }
-            }.disabled(editing.busy || editing.preview != nil)
-            PixelPicker(title: "Replace mode",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
-                .disabled(editing.busy || editing.preview != nil)
-                .hoverHint("Replacement mode\nExact state matches one saved state. All states matches every state of the source block. Material also preserves compatible properties and supported block data; explicit target properties take priority.")
+            if !editing.materialModel.replaceAll {
+                Text("From block state and ID").font(Appearance.note)
+                TextField("Source block",text: $editing[dynamicMember: \.materialModel.replaceIdentifier]).modifier(PixelTextFieldAppearance())
+                PixelPicker(title: "Match source",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
+                    .hoverHint("Replacement mode\nExact state matches one saved state. All states matches every state of the source block. Material also preserves compatible properties and supported block data; explicit target properties take priority.")
+            }
+            Text("To block state and ID").font(Appearance.note)
+            TextField("Target block",text: $editing[dynamicMember: \.materialModel.blockIdentifier]).modifier(PixelTextFieldAppearance())
             Text(editing.previewDetail).font(Appearance.note).foregroundStyle(editing.previewFailure == nil ? Appearance.ink : .red)
                 .frame(maxWidth: .infinity,minHeight: 36,alignment: .topLeading).fixedSize(horizontal: false,vertical: true)
             DisclosureGroup("Block state") {
@@ -92,7 +84,7 @@ struct EditingPanel: View {
                     }
                 }
             }.disabled(editing.busy || editing.preview != nil)
-            DisclosureGroup("Selection and fill options") {
+            DisclosureGroup("Selection options") {
                 if editing.structure != nil {
                     IconActionButton("arrow.up.left.and.arrow.down.right",title:"Grow structure to selection…",detail:"Expand the structure bounds to include the selected region. Review the result before Save.") { editing.growStructure() }.disabled(editing.busy)
                 } else {
