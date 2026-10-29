@@ -165,3 +165,13 @@
 quick прошёл. Новый блок, вода, явные стороны, атомарный Preview/Apply/Undo,
 запись и чужие NBT-типы сохранены. [Доказательства](../../measurements/neighbour-side-updates-2026-10-29.json).
 Следующий результат — REV29-01 для самостоятельных структур других версий.
+
+## Исполнение REV29-01 — 29.10, Codex
+
+[0297](../decisions/0297-structure-block-data-versions.md): явная самостоятельная
+структура неподтверждённой версии снова допускает Paint/Fill без подстановки
+неизвестных defaults. Мир и неизвестный контекст остаются строгими; 3955 и прежний
+NBT не меняются. Debug/Release по 474 passed и одному optional skip, quick прошёл.
+Двенадцать структур трёх форматов прошли Preview/Apply/Undo/Redo/Save/reopen.
+[Доказательства](../../measurements/structure-block-data-versions-2026-10-29.json).
+Следующий результат — REV29-02, текстура сна лисы.

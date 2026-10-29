@@ -1,4 +1,5 @@
-import Document
+@testable import Document
+import Formats
 import Voxel
 import WorldModel
 import Foundation
@@ -52,6 +53,64 @@ final class DocumentContextTests: XCTestCase {
         XCTAssertEqual(column?.sections[0]?.state(0,0,0),stone)
         let writer = await document.persistence
         XCTAssertNil(writer)
+    }
+
+    func testUnverifiedStandaloneStructuresPrepareApplyUndoAndRedoCellAndPaletteFills() async throws {
+        for version in [3465,3839,3953] {
+            for (identifier,whole) in [("chest",false),("oak_sign",false),("barrel",true),("player_head",true)] {
+                let source = source(version: version),context = MemoryDocumentContext(isWorld: false,structureVersion: version)
+                let bounds = BlockSelection(.zero,.init(x: 15,y: 15,z: 15))
+                let document = WorldDocument(world: context.url,bounds: bounds,context: context) { address in
+                    address == source.column.address ? source : nil
+                }
+                let state = try BlockCatalog.resolve(identifier),selection = whole ? bounds : BlockSelection(.zero,.zero)
+                let edit = RegionEdit(selection: selection,state: state,cells: whole ? nil : [.zero])
+                let edits = try EditProposal.edit(edit,brush: !whole).validatedEdits()
+                let prepared = try await document.prepareEdit(edits,label: whole ? "Fill" : "Paint",context: [source.column.address])
+                let preview = try XCTUnwrap(prepared.after[source.column.address])
+                XCTAssertEqual(preview.sections[0]?.state(0,0,0),state)
+                XCTAssertEqual(preview.dataVersion,version)
+                XCTAssertTrue(preview.blockEntities.isEmpty)
+                XCTAssertEqual(prepared.edit.command.changedBlocks,whole ? 4096 : 1)
+                let before = await document.status()
+                XCTAssertFalse(before.isDirty); XCTAssertFalse(before.canUndo)
+                _ = try await document.apply(prepared.edit,id: UUID())
+                let applied = try await document.column(source.column.address),history = await document.history()
+                XCTAssertEqual(applied?.sections,preview.sections)
+                XCTAssertEqual(applied?.blockEntities,[])
+                XCTAssertEqual(history.entries.count,1)
+                _ = try await document.undo(id: UUID())
+                let restored = try await document.column(source.column.address)
+                XCTAssertEqual(restored?.sections,source.column.sections)
+                _ = try await document.redo(id: UUID())
+                let redone = try await document.column(source.column.address)
+                XCTAssertEqual(redone?.sections,preview.sections)
+                XCTAssertTrue(source.column.blockEntities.isEmpty)
+                XCTAssertEqual(source.column.sections[0]?.state(0,0,0),stone)
+            }
+        }
+    }
+
+    func testUnverifiedWorldAndUnknownContextsStillRefuseBlockDataWithoutAWriter() async throws {
+        for version in [3465,3839,3953] {
+            for hasWorldContext in [true,false] {
+                let source = source(version: version),context = MemoryDocumentContext(isWorld: true,height: WorldHeight(minimum: 0,height: 16))
+                let document = WorldDocument(world: context.url,context: hasWorldContext ? context : nil) { _ in source }
+                let second = BlockPosition(x: 1,y: 0,z: 0)
+                let edits = [RegionEdit(selection: BlockSelection(.zero,.zero),state: .air),
+                    RegionEdit(selection: BlockSelection(second,second),state: try BlockCatalog.resolve("chest"))]
+                do {
+                    _ = try await document.prepareEdit(edits,label: "Refused block data")
+                    XCTFail("Unverified world or unknown context bypassed block data validation")
+                } catch { XCTAssertTrue(error.localizedDescription.contains("not verified"),error.localizedDescription) }
+                let status = await document.status(),current = try await document.column(source.column.address)
+                XCTAssertEqual(status.revision,0); XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canUndo)
+                XCTAssertEqual(current?.sections,source.column.sections)
+                XCTAssertTrue(current?.blockEntities.isEmpty == true)
+                let writer = await document.persistence
+                XCTAssertNil(writer)
+            }
+        }
     }
 }
 

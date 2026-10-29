@@ -1,0 +1,277 @@
+{
+  "date": "2026-10-29",
+  "block": "REV29-01",
+  "verdict": "accepted",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source",
+    "parent": "b2d8a63d7f5cb349b2bea8210934aedae43ac71d",
+    "sha256": "015170b3664370c80cd80c817d91044bdc9f71d46cc944d9a3129bfb41f11cbe",
+    "preparation": [
+      {
+        "command": [
+          "git",
+          "clone",
+          "--quiet",
+          "--local",
+          "--shared",
+          "--no-checkout",
+          "<PROJECT>",
+          "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source"
+        ],
+        "pid": 16882,
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "git",
+          "-C",
+          "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source",
+          "-c",
+          "advice.detachedHead=false",
+          "checkout",
+          "--quiet",
+          "--detach",
+          "b2d8a63d7f5cb349b2bea8210934aedae43ac71d"
+        ],
+        "pid": 16885,
+        "exit_code": 0
+      }
+    ],
+    "overlay": {
+      "Modules/Engine/Formats/Sources/JavaBlockEntityDefaults.swift": "16309112135159457985f6510b5fdabae8e52738061cd4abeded8361cc082ff3",
+      "Modules/Engine/Voxel/Sources/BlockFill.swift": "377805d81e13896b4905cbf60e0a13905c8488017e9014fe71c2d06654dc9fa9",
+      "Modules/Engine/Document/Sources/EditPreparation.swift": "bf1bfd602b620294e3975cffbb27e7de916cdf91f553095fc75e2b2085b3b893",
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "ab82b8add3c6efb33273bbdb55bd29d4746eb435a5d471fd5f1444ac67ac36d6",
+      "Modules/Engine/Document/Tests/DocumentContextTests.swift": "a9d43990d937fe76b33bf3bd089905b33be991b10be7ddb9b72f72c7485cf59f",
+      "Modules/Engine/WorldFiles/Tests/StructureBlockDataVersionTests.swift": "bfd475577aa65c9b213a9c9a22a27959105ecfe8c0dd63d77975267cbebcd03f"
+    },
+    "repair": {
+      "run": "20261029T121522.491878Z-7f6ae1",
+      "reason": "New test assertions need @testable import Document to read PreparedDocumentEdit.command; changed two test imports only",
+      "previous_snapshot": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/attempts/compile-test-access/snapshot.json"
+    }
+  },
+  "run": "build/dev/runs/20261029T121616.891514Z-b1e570",
+  "configurations": [
+    {
+      "configuration": "debug",
+      "passed": 474,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/debug-package-tests.log",
+          "pid": 18187,
+          "seconds": 116.351,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 427,
+            "passedTests": 426,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/debug/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/debug-tests.log",
+          "pid": 19002,
+          "seconds": 49.104,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 48,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "passed": 474,
+      "skipped": 1,
+      "steps": [
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|FormatsTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/release-package-tests.log",
+          "pid": 19827,
+          "seconds": 163.215,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 427,
+            "passedTests": 426,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/release/release.xcresult",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/release-tests.log",
+          "pid": 20663,
+          "seconds": 232.827,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 48,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "behavior": "An explicit non-world DocumentContext permits missing versioned block-data defaults; world and unknown contexts remain strict.",
+  "coverage": [
+    "3465/3839/3953: Paint cell and full-section palette Fill, Preview/Apply/one Undo/Redo",
+    "world and unknown contexts without writer; a world with a writer refuses before any files/history/columns change",
+    "twelve native/Sponge/Litematic structures, including 3955; Save/Undo Save/Redo Save with reopen, exact existing chest data and foreign NBT types",
+    "existing all-profile defaults, moving-piston, clipboard absence/explicit data and quarantine regressions"
+  ],
+  "repairs": [
+    {
+      "run": "20261029T121522.491878Z-7f6ae1",
+      "reason": "New test assertions need @testable import Document to read PreparedDocumentEdit.command; changed two test imports only",
+      "previous_snapshot": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/attempts/compile-test-access/snapshot.json"
+    }
+  ],
+  "quick": [
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/architecture.log",
+      "pid": 21251,
+      "seconds": 4.873,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/module-map.log",
+      "pid": 21254,
+      "seconds": 0.134,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261029T121616.891514Z-b1e570/tool-tests.log",
+      "pid": 21255,
+      "seconds": 10.211,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "limitations": [
+    "Defaults are not invented for an unverified structure version. Material replacement and paired-placement version requirements are unchanged.",
+    "This block ran Debug and Release; no game or server was launched."
+  ],
+  "raw": "structure-block-data-versions-2026-10-29.raw.zip"
+}

@@ -296,3 +296,4 @@
 | 0294 | [собственные пиксельные значки действий](0294-own-pixel-action-symbols.md) | — |
 | 0295 | [Проверка точного коммита перед push](0295-exact-commit-verification.md) | принято 29.10.2026 — REV29-04; 153 проверки инструментов и реальная сборка 6e155794. |
 | 0296 | [Сосед меняет только затронутые стороны](0296-neighbour-side-updates.md) | принято 29.10.2026 — REV29-03; по 401 passed и одному optional skip в Debug/Release/ASan. |
+| 0297 | [Defaults данных блока учитывают вид документа](0297-structure-block-data-versions.md) | принято 29.10.2026 — REV29-01; Debug/Release по 474 passed и одному optional skip. |

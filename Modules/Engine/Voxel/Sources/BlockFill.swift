@@ -37,7 +37,7 @@ package enum BlockFill {
         return columns
     }
 
-    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,mask: [Int:Data]? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
+    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,mask: [Int:Data]? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,requiresVerifiedBlockData: Bool = true,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
         try check()
         if let clipboard = edit.clipboard,clipboard.dataVersion != column.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
@@ -99,7 +99,7 @@ package enum BlockFill {
             let pasted = pastedSections[sy] ?? [:],existing = existingSections[sy] ?? [:]
             let y0 = max(0,selection.lower.y-sy*16),y1 = min(15,selection.upper.y-sy*16)
             if wholeSections && y0 == 0 && y1 == 15 {
-                if let change = try replacingPalette(in: base,address: address,edit: edit,objects: existing,registry: registry,editVersion: column.dataVersion,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check) { changes.append(change) }
+                if let change = try replacingPalette(in: base,address: address,edit: edit,objects: existing,registry: registry,editVersion: column.dataVersion,requiresVerifiedBlockData: requiresVerifiedBlockData,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check) { changes.append(change) }
                 continue
             }
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()
@@ -171,13 +171,13 @@ package enum BlockFill {
             }
             changes.append(try sectionEdit(page: SectionPage(y: sy,palette: compact,indices: indices),from: base,changed: changed,
                 address: address,objects: existing,pasted: pasted,materialVersion: edit.materialReplacement.map { _ in column.dataVersion },
-                defaultsVersion: edit.clipboard == nil ? column.dataVersion : nil,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check))
+                defaultsVersion: edit.clipboard == nil ? column.dataVersion : nil,requiresVerifiedBlockData: requiresVerifiedBlockData,protected: protected,unknownBlockRecord: unknownBlockRecord,check: check))
         }
         return changes
     }
 
     private static func replacingPalette(in base: SectionPage,address: ColumnAddress,edit: RegionEdit,objects: [BlockPosition: BlockEntity],
-                                         registry: JavaBlockRegistry.Schema?,editVersion: Int,protected: Set<BlockPosition>,unknownBlockRecord: Bool,
+                                         registry: JavaBlockRegistry.Schema?,editVersion: Int,requiresVerifiedBlockData: Bool,protected: Set<BlockPosition>,unknownBlockRecord: Bool,
                                          check: @Sendable () throws -> Void) throws -> SectionEdit? {
         var targets = [UInt16?](repeating: nil,count: base.palette.count)
         var replaces = [Bool](repeating: false,count: base.palette.count)
@@ -207,7 +207,7 @@ package enum BlockFill {
         guard !changed.isEmpty else { return nil }
         let page = SectionPage(y: base.y,palette: palette,indices: indices.map(SectionIndices.init) ?? base.indices)
         return try sectionEdit(page: page,from: base,changed: changed,address: address,objects: objects,pasted: [:],
-            materialVersion: edit.materialReplacement == nil ? nil : registry?.dataVersion,defaultsVersion: editVersion,
+            materialVersion: edit.materialReplacement == nil ? nil : registry?.dataVersion,defaultsVersion: editVersion,requiresVerifiedBlockData: requiresVerifiedBlockData,
             protected: protected,unknownBlockRecord: unknownBlockRecord,check: check)
     }
 
@@ -218,7 +218,7 @@ package enum BlockFill {
     }
 
     private static func sectionEdit(page: SectionPage,from base: SectionPage,changed: Set<Int>,address: ColumnAddress,objects: [BlockPosition: BlockEntity],
-                                    pasted: [BlockPosition: BlockEntity],materialVersion: Int?,defaultsVersion: Int?,protected: Set<BlockPosition>,
+                                    pasted: [BlockPosition: BlockEntity],materialVersion: Int?,defaultsVersion: Int?,requiresVerifiedBlockData: Bool,protected: Set<BlockPosition>,
                                     unknownBlockRecord: Bool,check: @Sendable () throws -> Void) throws -> SectionEdit {
         let removed = objects.values.filter { changed.contains($0.position.index) }
         var additions: [BlockEntity]
@@ -246,7 +246,7 @@ package enum BlockFill {
                     continue
                 }
                 if resolved.insert(id).inserted {
-                    templates[id] = try JavaBlockEntityDefaults.data(for: state,dataVersion: defaultsVersion)
+                    templates[id] = try JavaBlockEntityDefaults.data(for: state,dataVersion: defaultsVersion,requiresVerifiedVersion: requiresVerifiedBlockData)
                 }
                 guard let data = templates[id] else { continue }
                 guard !unknownBlockRecord,!protected.contains(point) else {

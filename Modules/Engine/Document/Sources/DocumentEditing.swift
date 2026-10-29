@@ -118,6 +118,7 @@ extension WorldDocument {
         var sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
         let validatesBlocks = self.context?.isWorld == true && edits.contains { $0.changesBlocks }
+        let requiresVerifiedBlockData = self.context?.isWorld != false
         for address in columns {
             try checkPreparation(id,revision: snapshot.revision)
             guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
@@ -130,7 +131,7 @@ extension WorldDocument {
             if context != nil { captured[address] = source.column }
             let changed = try await compute.runCancellable { check in
                 let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
-                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockRegistry: registry,check: check)
+                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockRegistry: registry,requiresVerifiedBlockData: requiresVerifiedBlockData,check: check)
             }
             results[address] = changed
         }
@@ -188,7 +189,7 @@ extension WorldDocument {
                     let changed = try await compute.runCancellable { check in
                         let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
                         return try EditPreparation.column(source.column, view: snapshot, edits: combined, placements: combinedPlacements,
-                            inputs: combinedInputs, blockRegistry: registry, check: check)
+                            inputs: combinedInputs, blockRegistry: registry, requiresVerifiedBlockData: requiresVerifiedBlockData, check: check)
                     }
                     results[address] = changed
                 }

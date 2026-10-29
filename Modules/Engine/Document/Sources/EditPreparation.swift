@@ -30,7 +30,7 @@ package enum EditPreparation {
         }
     }
 
-    package static func column(_ source: ChunkColumn,view snapshot: DocumentView,edits: [RegionEdit],placements: [[NBT]],inputs: Inputs? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,check: @Sendable () throws -> Void = {}) throws -> PreparedColumnEdit {
+    package static func column(_ source: ChunkColumn,view snapshot: DocumentView,edits: [RegionEdit],placements: [[NBT]],inputs: Inputs? = nil,blockRegistry: JavaBlockRegistry.Schema? = nil,requiresVerifiedBlockData: Bool = true,check: @Sendable () throws -> Void = {}) throws -> PreparedColumnEdit {
         try check()
         let inputs = try inputs ?? Inputs(edits: edits,placements: placements,check: check)
         let address = source.address
@@ -39,7 +39,7 @@ package enum EditPreparation {
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
             let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],
-                mask: inputs.masks[i].map { $0[address] ?? [:] },blockRegistry: blockRegistry,check: check)
+                mask: inputs.masks[i].map { $0[address] ?? [:] },blockRegistry: blockRegistry,requiresVerifiedBlockData: requiresVerifiedBlockData,check: check)
             let pages = try changes.map { change in
                 let key = PageAddress(column: address,y: change.page.y)
                 let previous = local.pages[address]?[key.y]

@@ -20,11 +20,11 @@ package enum JavaBlockEntityDefaults {
         return result
     }
 
-    package static func data(for state: BlockState, dataVersion: Int) throws -> NBT? {
+    package static func data(for state: BlockState, dataVersion: Int, requiresVerifiedVersion: Bool = true) throws -> NBT? {
         guard state.name.hasPrefix("minecraft:") else { return nil }
         let profiles = try Self.profiles.get()
         guard let profile = profiles[dataVersion], let value = profile["defaults"]?[state.name] else {
-            if profiles.values.contains(where: { $0["defaults"]?[state.name] != nil }) {
+            if requiresVerifiedVersion, profiles.values.contains(where: { $0["defaults"]?[state.name] != nil }) {
                 throw WorldError.invalid("Block data defaults for \(state.name) are not verified for DataVersion \(dataVersion)")
             }
             return nil
