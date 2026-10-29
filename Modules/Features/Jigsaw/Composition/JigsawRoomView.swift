@@ -22,9 +22,9 @@ struct JigsawRoomView: View {
                 }
                 if session.application.jigsaw.showsStart {
                     VStack(alignment: .leading, spacing: 16) {
-                        Label("Add your buildings", systemImage: "cube").foregroundStyle(Appearance.accent)
-                        Label("Join rooms together", systemImage: "link")
-                        Label("Export your pack", systemImage: "square.and.arrow.up")
+                        ActionLabel("Add your buildings",symbol: "cube").foregroundStyle(Appearance.accent)
+                        ActionLabel("Join rooms together",symbol: "link")
+                        ActionLabel("Export your pack",symbol: "square.and.arrow.up")
                         Spacer(minLength: 0)
                     }.font(Appearance.body).padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else { JigsawPanel(session: session) }

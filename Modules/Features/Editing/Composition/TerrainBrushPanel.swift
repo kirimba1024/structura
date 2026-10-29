@@ -49,7 +49,7 @@ struct TerrainBrushPanel: View {
 
     private func number(_ symbol: String,title: String,value: Binding<Int>,range: ClosedRange<Int>,detail: String) -> some View {
         HStack(spacing: Appearance.grid) {
-            Image(systemName: symbol).font(.system(size: 14,weight: .medium)).frame(width: 20)
+            ActionIcon(symbol).font(.system(size: 14,weight: .medium)).frame(width: 20)
                 .accessibilityHidden(true).hoverHint(title+"\n"+detail)
             PixelIntegerStepper(title,value: value,range: range,detail: detail)
         }.frame(maxWidth: .infinity)

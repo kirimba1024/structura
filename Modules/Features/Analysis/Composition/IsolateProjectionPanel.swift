@@ -137,7 +137,7 @@ struct IsolateProjectionPanel: View {
                             .onChange(of: dimensions) { _, value in resize(side, image: value, size: geometry.size) }
                     }
                 } else {
-                    Image(systemName: "square.dashed").foregroundStyle(Appearance.muted).accessibilityLabel(side.title + " projection is not ready")
+                    ActionIcon("square.dashed").foregroundStyle(Appearance.muted).accessibilityLabel(side.title + " projection is not ready")
                 }
                 if projections.failure != nil, projections.sheet != nil {
                     Text("Previous view").font(Appearance.note).padding(2).background(Appearance.paper)

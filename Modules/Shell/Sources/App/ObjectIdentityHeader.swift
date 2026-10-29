@@ -67,7 +67,7 @@ struct ObjectIdentityHeader: View {
     private var icon: some View {
         Group {
             if let identifier { ResourceIcon(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,entity: entity) }
-            else { Image(systemName: symbol) }
+            else { ActionIcon(symbol) }
         }.frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
     }
 }

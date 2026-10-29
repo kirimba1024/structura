@@ -39,8 +39,19 @@ package struct ActionIcon: View {
     private let symbol: String
     package init(_ symbol: String) { self.symbol = symbol }
     package var body: some View {
-        if PixelActionSymbols.rows(symbol) != nil {
-            PixelActionGlyph(symbol).fill(style: FillStyle(antialiased: false)).frame(width: 16,height: 16)
-        } else { Image(systemName: symbol) }
+        if !symbol.isEmpty {
+            PixelActionGlyph(PixelActionSymbols.rows(symbol) == nil ? "questionmark.square.dashed" : symbol)
+                .fill(style: FillStyle(antialiased: false)).frame(width: 16,height: 16)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+package struct ActionLabel: View {
+    private let title: String
+    private let symbol: String
+    package init(_ title: String,symbol: String) { self.title = title;self.symbol = symbol }
+    package var body: some View {
+        HStack(spacing: 4) { ActionIcon(symbol);Text(title) }.accessibilityElement(children: .combine)
     }
 }

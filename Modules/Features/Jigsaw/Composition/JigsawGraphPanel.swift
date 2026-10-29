@@ -22,7 +22,7 @@ struct JigsawGraphPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             if !workspace.showsStart {
             HStack(spacing: 4) {
-                Image(systemName: "point.3.connected.trianglepath.dotted").frame(width: 28, height: 28).hoverHint(
+                ActionIcon("point.3.connected.trianglepath.dotted").frame(width: 28, height: 28).hoverHint(
                     "Connection graph\nParts are cyan volumes; pools are amber diamonds. Arrows show direction, dashed links are fallback or empty endings, dotted cyan links are static connector matches."
                 ).accessibilityLabel("Connection graph")
                 Spacer(minLength: 0)
@@ -201,7 +201,7 @@ struct JigsawGraphPanel: View {
 
     private func count(_ symbol: String, _ value: Int, _ title: String) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 12))
+            ActionIcon(symbol).font(.system(size: 12))
             Text(String(value)).font(Appearance.body)
         }
         .hoverHint(title + "\n" + String(value)).accessibilityLabel(title).accessibilityValue(String(value))

@@ -25,7 +25,7 @@ struct IndividualWorkspace: View {
                     .hoverHint(individual.message).textSelection(.enabled)
                 IconActionButton("slider.horizontal.3",title: "Edit properties",detail: "Open this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.",selected: individual.editorShown,disabledReason: individual.hasContent ? nil : "Choose an object from the catalog or select one in the scene") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.frame(width: Appearance.controlHeight)
                 if individual.editorShown {
-                    Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
+                    Button { individual.editorShown = false } label: { ActionIcon("xmark") }
                         .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
                 }
             }.padding(8).frame(height: 48)

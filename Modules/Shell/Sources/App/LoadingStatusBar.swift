@@ -36,7 +36,7 @@ struct LoadingStatusBar: View {
                         Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 11,weight: .bold,design: .monospaced)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
                     } else {
                         HStack(spacing: 6) {
-                            Image(systemName: failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                            ActionIcon(failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
                             Text(failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved").lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
                         }.foregroundStyle(.white).frame(width: 152,height: 28)

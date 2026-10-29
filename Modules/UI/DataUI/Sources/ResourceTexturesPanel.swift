@@ -142,8 +142,8 @@ private struct TextureInspector: View {
                         .frame(width: 12,height: 12).border(Appearance.muted)
                     Text("\(pixel.x), \(pixel.y) · \(pixel.hex)").textSelection(.enabled)
                         .hoverHint("Pixel · X, Y from top left · RGBA\n\(pixel.rgba.x), \(pixel.rgba.y), \(pixel.rgba.z), \(pixel.rgba.w)"+(copied.isEmpty ? "" : "\n"+copied))
-                    if pinned { Image(systemName: "pin.fill").accessibilityLabel("Pinned pixel") }
-                    if !copied.isEmpty { Image(systemName: "checkmark").accessibilityLabel(copied).hoverHint(copied) }
+                    if pinned { ActionIcon("pin.fill").accessibilityLabel("Pinned pixel") }
+                    if !copied.isEmpty { ActionIcon("checkmark").accessibilityLabel(copied).hoverHint(copied) }
                 } else { Text(copied.isEmpty ? "Hover for pixel color" : copied) }
             }.font(.system(size: 10,design: .monospaced)).frame(height: 16).foregroundStyle(Appearance.secondaryInk)
             Text(texture.id).font(.system(size: 10,design: .monospaced)).lineLimit(1).truncationMode(.middle)

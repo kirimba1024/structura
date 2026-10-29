@@ -110,7 +110,7 @@ struct JigsawStartView: View {
                 HStack(spacing: 8) {
                     Text(title).font(Appearance.body).lineLimit(2)
                     Spacer(minLength: 0)
-                    Image(systemName: "arrow.right").font(.system(size: 14, weight: .medium))
+                    ActionIcon("arrow.right").font(.system(size: 14, weight: .medium))
                 }
                 Text(detail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)

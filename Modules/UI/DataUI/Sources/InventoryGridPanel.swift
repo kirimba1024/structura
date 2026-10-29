@@ -171,7 +171,7 @@ package struct InventoryGridPanel: View {
                         if let icon = icons[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
                             Image(decorative: icon,scale: 1).resizable().interpolation(.none).scaledToFit().padding(2)
                         } else {
-                            Image(systemName: "shippingbox").font(.system(size: 16)).foregroundStyle(Appearance.secondaryInk)
+                            ActionIcon("shippingbox").font(.system(size: 16)).foregroundStyle(Appearance.secondaryInk)
                         }
                     } else {
                         Text("+").font(.system(size: 11)).foregroundStyle(Appearance.secondaryInk)

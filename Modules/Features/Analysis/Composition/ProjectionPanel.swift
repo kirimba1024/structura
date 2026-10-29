@@ -74,15 +74,15 @@ struct ProjectionControls: View {
                 Button {
                     projections.rotationPaused = true
                     session.isolateSelection(expanded: true)
-                } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                } label: { ActionIcon("arrow.up.left.and.arrow.down.right") }
                     .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)
                     .hoverHint("Inspect in Isolate\nOrbit, zoom and edit the current selection. Changes, Undo and Save belong to the same document.")
                     .accessibilityLabel("Inspect in Isolate")
             }
-            Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
+            Button { projections.orbit = ModelOrbit() } label: { ActionIcon("arrow.counterclockwise") }
                 .frame(width: Appearance.controlHeight).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.").accessibilityLabel("Reset view")
                 .disabled(projections.model == nil)
-            Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused || reduceMotion ? "play.fill" : "pause.fill") }
+            Button { projections.rotationPaused.toggle() } label: { ActionIcon(projections.rotationPaused || reduceMotion ? "play.fill" : "pause.fill") }
                 .frame(width: Appearance.controlHeight).hoverHint(reduceMotion ? "Automatic motion is off\nReduce Motion is enabled in macOS. Drag can still turn the preview by hand." : projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
                 .accessibilityLabel(reduceMotion ? "Automatic motion is off with Reduce Motion" : projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                 .disabled(reduceMotion || projections.model == nil)

@@ -123,7 +123,7 @@ struct ObjectSearchPanel: View {
     private func row(_ match: ObjectMatch) -> some View {
         Button { search.chosen = match } label: {
             HStack(spacing: 4) {
-                if match.playerID != nil { Image(systemName: "person.crop.square").frame(width: 24,height: 24) }
+                if match.playerID != nil { ActionIcon("person.crop.square").frame(width: 24,height: 24) }
                 else { ResourceIcon(match.item?.identity ?? match.identity,kind: match.item != nil ? "item" : match.isCreature ? "entity" : "block",materials: editing.exportMaterials,entity: match.item == nil ? match.entity : nil) }
                 Text(match.name).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)

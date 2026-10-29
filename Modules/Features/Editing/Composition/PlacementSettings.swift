@@ -102,7 +102,7 @@ private struct PastePlacementOptions: View {
                 Spacer(minLength: 0)
                 IconActionButton("slider.horizontal.3",title:"Paste options…",detail:"Open placement options for the current copy. Opening the form does not accept the placement.") { shown = true }
                     .hintPopover(isPresented: $shown) { PasteOptionsEditor(editing: editing) { shown = false } }
-                Button { editing.resetPasteOptions() } label: { Image(systemName: "arrow.counterclockwise") }
+                Button { editing.resetPasteOptions() } label: { ActionIcon("arrow.counterclockwise") }
                     .frame(width: 28).accessibilityLabel("Reset paste options")
                     .hoverHint("Reset paste options\nRestore one complete copy, include air and both content types. The preview keeps its position and rotation.")
             }.disabled(editing.busy || editing.fileBusy)

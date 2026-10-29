@@ -1,8 +1,12 @@
 import SwiftUI
 
 package enum PixelActionSymbols {
-    package static var names: Set<String> { Set(pixels.keys) }
-    package static func rows(_ name: String) -> [UInt16]? { pixels[name] }
+    package static var names: Set<String> { canonicalNames.union(aliases.keys) }
+    package static var canonicalNames: Set<String> { Set(pixels.keys).union(details.keys) }
+    package static func rows(_ name: String) -> [UInt16]? {
+        let key = aliases[name] ?? name
+        return pixels[key] ?? details[key]
+    }
 
     private static let pixels: [String:[UInt16]] = [
         "cursorarrow": [0x0002,0x0006,0x001e,0x003e,0x007e,0x01fe,0x03fe,0x07fe,0x1ffe,0x3ffe,0x01fe,0x01de,0x03c6,0x0382,0x0780,0x0100],

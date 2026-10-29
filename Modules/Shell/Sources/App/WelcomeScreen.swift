@@ -37,10 +37,10 @@ struct WelcomeScreen: View {
             if let editor = session.workshop.editor {
                 Button { session.workshop.resume() } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: "cube.transparent").frame(width: 20)
+                        ActionIcon("cube.transparent").frame(width: 20)
                         Text(editor.documentContextTitle).lineLimit(1).truncationMode(.middle)
                         Spacer(minLength: 0)
-                        Image(systemName: "arrow.up.right").font(.system(size: 10))
+                        ActionIcon("arrow.up.right").font(.system(size: 10))
                     }.padding(.horizontal,8).frame(maxWidth: .infinity,minHeight: 36,alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(WelcomeWorldRowStyle()).disabled(busy)
                     .hoverHint("Edit structure\n"+editor.documentContextTitle+". Continue with its pending changes and history.")
@@ -54,7 +54,7 @@ struct WelcomeScreen: View {
             if let failure = session.openingFailure { OpeningFailureNotice(session: session,failure: failure) }
             if !session.issues.issues.isEmpty {
                 Button { session.sheet = .issues } label: {
-                    Label("Issues · \(session.issues.issues.count)",systemImage: "exclamationmark.triangle")
+                    ActionLabel("Issues · \(session.issues.issues.count)",symbol: "exclamationmark.triangle")
                 }.buttonStyle(.plain).font(Appearance.note).hoverHint("Issues\nRead errors and recovery details for this session.")
             }
         }
@@ -66,7 +66,7 @@ struct WelcomeScreen: View {
             Text("Recent and installed saves").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
             if session.catalog.worldShortcuts.isEmpty {
                 VStack(alignment: .leading,spacing: 8) {
-                    Image(systemName: "folder").font(.system(size: 24)).foregroundStyle(Appearance.secondaryInk)
+                    ActionIcon("folder").font(.system(size: 24)).foregroundStyle(Appearance.secondaryInk)
                     Text(session.catalog.refreshing ? "Looking for worlds…" : "No worlds found yet").font(Appearance.body)
                     Text("Use Open to choose a world or structure, or create a new structure.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 }.frame(maxWidth: .infinity,minHeight: 144,alignment: .leading)
@@ -74,13 +74,13 @@ struct WelcomeScreen: View {
                 ForEach(Array(session.catalog.worldShortcuts.prefix(8))) { world in
                     Button { session.chooseShortcut(world.url) } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "folder").font(.system(size: 18)).frame(width: 24)
+                            ActionIcon("folder").font(.system(size: 18)).frame(width: 24)
                             VStack(alignment: .leading,spacing: 3) {
                                 Text(world.name).lineLimit(1)
                                 Text(world.url.deletingLastPathComponent().path).font(.system(size: 11)).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.forward").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
+                            ActionIcon("arrow.up.forward").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
                         }.padding(.horizontal,8).frame(maxWidth: .infinity,minHeight: 36,alignment: .leading).contentShape(Rectangle())
                     }.buttonStyle(WelcomeWorldRowStyle()).hoverHint("Open \(world.name)\n\(world.url.path)")
                         .accessibilityLabel("Open \(world.name)").accessibilityHint(world.url.path).disabled(busy)
@@ -101,7 +101,7 @@ private struct WelcomeAction: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 16,weight: .medium)).frame(width: 20)
+                ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 20)
                 Text(title).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 4)
                 if !key.isEmpty { Text(key).font(Appearance.note).opacity(0.8) }

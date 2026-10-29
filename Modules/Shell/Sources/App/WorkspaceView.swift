@@ -72,10 +72,10 @@ struct OpeningFailureNotice: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
+                ActionIcon("exclamationmark.triangle")
                 Text("Could not open "+failure.name).font(Appearance.body).lineLimit(2)
                 Spacer(minLength: 0)
-                Button { session.dismissOpeningFailure() } label: { Image(systemName: "xmark") }
+                Button { session.dismissOpeningFailure() } label: { ActionIcon("xmark") }
                     .frame(width: 28).accessibilityLabel("Dismiss opening error").hoverHint("Dismiss opening error\nKeep the current document and return to work.")
             }
             Text(failure.message).font(Appearance.note).lineLimit(5).textSelection(.enabled).hoverHint(failure.message)

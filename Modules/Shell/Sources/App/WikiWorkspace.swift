@@ -99,7 +99,7 @@ struct WikiWorkspace: View {
                     wiki.browse(guide: editing.exportMaterials?.guide) { NSWorkspace.shared.open($0) }
                 }
                 if let source = entry?.source {
-                    Link(destination: source) { Image(systemName: "link").frame(width: 20,height: 20) }
+                    Link(destination: source) { ActionIcon("link").frame(width: 20,height: 20) }
                         .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read Minecraft source")
                         .hoverHint("Minecraft source\nOpen the source for this local description in the browser.")
                 }

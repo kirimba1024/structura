@@ -28,7 +28,7 @@ struct SelectionCompositionPanel: View {
                                 Spacer(minLength: 4)
                                 Text(part.count.formatted()).monospacedDigit()
                                 if let entry = materials?.guide?.entry(part.id),let wiki = entry.wiki {
-                                    Link(destination: wiki) { Image(systemName: "book") }.hoverHint("Read about "+entry.name).accessibilityLabel("Wiki: "+entry.name)
+                                    Link(destination: wiki) { ActionIcon("book") }.hoverHint("Read about "+entry.name).accessibilityLabel("Wiki: "+entry.name)
                                 }
                             }
                         }

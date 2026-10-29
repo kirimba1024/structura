@@ -50,7 +50,7 @@ struct SceneLightingControls: View {
             }.disabled(isEditor)
             HStack(spacing: 4) {
                 Toggle("Saved light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 })).disabled(isEditor)
-                Button { savedLightInfoShown.toggle() } label: { Image(systemName: incompleteLight ? "exclamationmark.triangle" : "info.circle") }
+                Button { savedLightInfoShown.toggle() } label: { ActionIcon(incompleteLight ? "exclamationmark.triangle" : "info.circle") }
                     .frame(width: 28).hoverHint(savedLightInfo).accessibilityLabel(incompleteLight ? "Incomplete saved light" : "About saved world light")
                     .hintPopover(isPresented: $savedLightInfoShown) { Text(savedLightInfo).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper) }
                 Spacer(minLength: 4)

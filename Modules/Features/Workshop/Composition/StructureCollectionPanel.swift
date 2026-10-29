@@ -157,7 +157,7 @@ struct StructureCollectionPanel: View {
 
     private func notice(_ message: String,retry: @escaping () -> Void) -> some View {
         HStack(alignment: .top,spacing: 8) {
-            Image(systemName: "exclamationmark.triangle")
+            ActionIcon("exclamationmark.triangle")
             Text(message).font(Appearance.note).textSelection(.enabled).lineLimit(4).hoverHint(message)
             Spacer(minLength: 0)
             Button("Retry",action: retry).disabled(collection.saving || workshop.busy)
@@ -223,14 +223,14 @@ private struct StructureCollectionTile: View {
                         Appearance.input
                         if let picture = pictures.image(thumbnail) { Image(decorative: picture,scale: 1).resizable().interpolation(.none).scaledToFit() }
                         else if collection.inFlight == entry.id { ProgressView().controlSize(.small) }
-                        else { Image(systemName: thumbnail == nil ? "cube" : "exclamationmark.triangle").foregroundStyle(Appearance.secondaryInk) }
+                        else { ActionIcon(thumbnail == nil ? "cube" : "exclamationmark.triangle").foregroundStyle(Appearance.secondaryInk) }
                     }.frame(height: 104)
                     HStack(spacing: 4) {
                         Text(entry.format.uppercased())
                         Spacer(minLength: 0)
                         if let size = thumbnail?.size { Text("\(size.x)×\(size.y)×\(size.z)") }
                         else { Text(ByteCountFormatter.string(fromByteCount: Int64(entry.bytes),countStyle: .file)) }
-                        if thumbnail?.message.isEmpty == false { Image(systemName: "exclamationmark.triangle") }
+                        if thumbnail?.message.isEmpty == false { ActionIcon("exclamationmark.triangle") }
                     }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     if let thumbnail {
                         Text(thumbnail.sourceDataVersion.map { "DataVersion \($0)" } ?? "DataVersion unavailable")

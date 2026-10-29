@@ -12,7 +12,7 @@ struct SaveRestrictionNotice: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle")
+                ActionIcon("exclamationmark.triangle")
                 Text(showsMessage ? "Save needs attention" : "Saving unavailable").font(Appearance.note).lineLimit(1)
                 IconActionButton("info.circle",title: "Why saving is unavailable",detail: message) { detailsShown.toggle() }.frame(width: Appearance.controlHeight)
                     .hintPopover(isPresented: $detailsShown) { ScrollView { Text(message).font(Appearance.note).padding(12) }.frame(width: 320,height: 160).background(Appearance.paper) }

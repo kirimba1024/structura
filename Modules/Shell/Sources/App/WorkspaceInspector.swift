@@ -52,7 +52,7 @@ struct WorkspaceInspector: View {
                     IconActionButton("plus.magnifyingglass",title:"Zoom in",detail:"Move the camera closer to the structure.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
                 }
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
-                    Button { session.openDataEditor(entities: true,tab: .inventory) } label: { Image(systemName: "tshirt") }
+                    Button { session.openDataEditor(entities: true,tab: .inventory) } label: { ActionIcon("tshirt") }
                         .frame(width: 28).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
                         .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
                 }
@@ -64,7 +64,7 @@ struct WorkspaceInspector: View {
                         else { session.choosePointerTool(.select) }
                     }
                     else { session.clearSelection() }
-                } label: { Image(systemName: "xmark") }
+                } label: { ActionIcon("xmark") }
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
@@ -208,7 +208,7 @@ struct WorkspaceInspector: View {
                             .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
                     }
                     Spacer(minLength: 0)
-                    Button { brushSettingsShown.toggle() } label: { Image(systemName: "slider.horizontal.3") }
+                    Button { brushSettingsShown.toggle() } label: { ActionIcon("slider.horizontal.3") }
                         .accessibilityLabel("Placement settings").hoverHint("Placement settings\nChange the brush shape, material and build plane for the next stroke.")
                         .hintPopover(isPresented: $brushSettingsShown) {
                             PointerTools(editing: editing,session: session).padding(8).frame(width: 320,alignment: .leading).background(Appearance.paper)

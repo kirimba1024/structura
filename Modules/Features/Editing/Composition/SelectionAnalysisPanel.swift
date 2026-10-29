@@ -15,7 +15,7 @@ struct SelectionAnalysisPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             VStack(alignment: .leading,spacing: 4) {
-                Label("Selection analysis",systemImage: "chart.bar").lineLimit(1)
+                ActionLabel("Selection analysis",symbol: "chart.bar").lineLimit(1)
                 let size = result.request.selection.dimensions
                 Text("Bounds \(size.x) × \(size.y) × \(size.z) · \(result.request.selection.volume.formatted()) cells")
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
@@ -28,14 +28,14 @@ struct SelectionAnalysisPanel: View {
                 metric("Enclosed spaces",result.analysis.enclosedAirSpaces,symbol: "square.dashed")
             }
             HStack(spacing: 12) {
-                Label("\(summary.floorCount) "+(summary.floorCount == 1 ? "floor" : "floors"),systemImage: "square.3.layers.3d")
-                Label("\(summary.doorCount) "+(summary.doorCount == 1 ? "door" : "doors"),systemImage: "door.left.hand.closed")
-                Label("\(result.analysis.entityRoots) "+(result.analysis.entityRoots == 1 ? "entity" : "entities"),systemImage: "pawprint")
+                ActionLabel("\(summary.floorCount) "+(summary.floorCount == 1 ? "floor" : "floors"),symbol: "square.3.layers.3d")
+                ActionLabel("\(summary.doorCount) "+(summary.doorCount == 1 ? "door" : "doors"),symbol: "door.left.hand.closed")
+                ActionLabel("\(result.analysis.entityRoots) "+(result.analysis.entityRoots == 1 ? "entity" : "entities"),symbol: "pawprint")
             }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
             materialList
             if !summary.findings.isEmpty {
                 VStack(alignment: .leading,spacing: 6) {
-                    Label("Review selection · \(summary.findings.count)",systemImage: "exclamationmark.triangle")
+                    ActionLabel("Review selection · \(summary.findings.count)",symbol: "exclamationmark.triangle")
                         .foregroundStyle(AnglePresentation.pitch)
                     ForEach(summary.findings.indices,id: \.self) { index in finding(summary.findings[index]) }
                 }
@@ -57,7 +57,7 @@ struct SelectionAnalysisPanel: View {
     private func metric(_ title: String,_ value: Int,symbol: String) -> some View {
         VStack(alignment: .leading,spacing: 4) {
             Text(value.formatted()).font(.system(size: 23,weight: .semibold,design: .rounded)).foregroundStyle(Appearance.accent)
-            Label(title,systemImage: symbol).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
+            ActionLabel(title,symbol: symbol).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
         }.frame(maxWidth: .infinity,alignment: .leading).padding(8).background(Appearance.paper)
     }
 

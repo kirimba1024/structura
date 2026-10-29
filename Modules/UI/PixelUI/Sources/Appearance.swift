@@ -39,7 +39,7 @@ package struct PanelHelp: View {
     @State private var shown = false
     package init(_ text: String) { self.text = text }
     package var body: some View {
-        Button { shown.toggle() } label: { Image(systemName: "questionmark.circle").font(.system(size: 14)) }
+        Button { shown.toggle() } label: { ActionIcon("questionmark.circle").font(.system(size: 14)) }
             .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
             .hoverHint("Help\n"+text).accessibilityLabel("Help").accessibilityHint(text)
             .hintPopover(isPresented: $shown) {
@@ -90,7 +90,7 @@ package struct PixelToggleStyle: ToggleStyle {
     package func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: 4) {
-                Image(systemName: configuration.isOn ? "checkmark" : "").font(.system(size: 12,weight: .semibold))
+                ActionIcon(configuration.isOn ? "checkmark" : "").font(.system(size: 12,weight: .semibold))
                     .foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
                     .frame(width: 16,height: 16).background(configuration.isOn ? Appearance.highlight : Appearance.input)
                     .border(configuration.isOn ? Appearance.accent : Appearance.muted,width: 1)

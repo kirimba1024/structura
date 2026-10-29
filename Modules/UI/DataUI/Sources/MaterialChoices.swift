@@ -29,7 +29,7 @@ package struct MaterialChoices: View {
                 }
             }
             HStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 16,weight: .medium)).frame(width: 28,height: 28)
+                ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 28,height: 28)
                     .accessibilityLabel(title).hoverHint(title+"\nMaterials included in this condition.")
                 ResourcePicker(identifier: $choice,materials: materials,kind: "block")
                 IconActionButton("plus",title:"Add to "+title.lowercased(),detail:"Add the chosen material to this condition. Existing blocks stay unchanged until an edit is accepted.") {

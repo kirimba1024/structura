@@ -160,11 +160,11 @@ private struct ResourceReferenceLinks: View {
     var body: some View {
             HStack(spacing: Appearance.grid) {
                 if let source = entry.source {
-                    Link(destination: source) { Image(systemName: "link").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
+                    Link(destination: source) { ActionIcon("link").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
                         .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read official Minecraft source").hoverHint("Minecraft.net source\nOpen the official reference for this resource.")
                 }
                 if let url = entry.wiki {
-                    Link(destination: url) { Image(systemName: "book").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
+                    Link(destination: url) { ActionIcon("book").font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20) }
                         .buttonStyle(PixelButtonStyle(horizontalPadding: 4)).accessibilityLabel("Read on Minecraft Wiki").hoverHint("Minecraft Wiki\nOpen this resource's detailed reference.")
                 }
             }
