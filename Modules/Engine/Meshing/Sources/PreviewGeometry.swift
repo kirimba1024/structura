@@ -115,7 +115,7 @@ package struct PreviewGeometry: Sendable {
             for face in mesh.faces {
                 try check()
                 for i in [0,1,2,0,2,3] {
-                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0))),color: face.color(at: i)))
+                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.previewFlags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0))),color: face.color(at: i)))
                 }
             }
         }

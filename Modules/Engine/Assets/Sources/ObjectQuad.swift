@@ -6,17 +6,18 @@ package struct ObjectQuad: Sendable {
     package let geometry: ModelQuad
     package let material: SIMD4<UInt32>
 
-    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff,singleSided: Bool = false) {
+    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff,singleSided: Bool = false,lowAlphaCutoff: Bool = false) {
         let cross = simd_cross(points[1]-points[0],points[2]-points[0])
         let normal = simd_length_squared(cross) > 1e-12 ? simd_normalize(cross) : SIMD3<Float>(0,1,0)
         let shade = RenderNormalShade(normal.x,normal.y,normal.z)
         geometry = ModelQuad(p0: SIMD4(points[0],shade),p1: SIMD4(points[1],shade),p2: SIMD4(points[2],shade),p3: SIMD4(points[3],shade),
                              uv0: uv[0],uv1: uv[1],uv2: uv[2],uv3: uv[3])
-        material = SIMD4(tint,singleSided ? RenderObjectSingleSided : 0,0,0)
+        material = SIMD4(tint,singleSided ? RenderObjectSingleSided : 0,lowAlphaCutoff ? RenderObjectLowAlphaCutoff : 0,0)
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
     package var singleSided: Bool { material.y & RenderObjectSingleSided != 0 }
+    package var lowAlphaCutoff: Bool { material.z & RenderObjectLowAlphaCutoff != 0 }
     package var isCreature: Bool { material.z & RenderObjectCreature != 0 }
     package func lit(_ light: UInt8?) -> Self {
         guard let light else { return self }

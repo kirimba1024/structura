@@ -112,7 +112,7 @@ package enum OrthographicRaster {
                     let sample = (tx+ty*tw)*4
                     let tint = face.color(at: triangle[0])*u+face.color(at: triangle[1])*v+face.color(at: triangle[2])*w
                     let alpha = Float(texture[sample+3])/255*face.color.w
-                    guard blendTextures || face.color.w < 1 ? alpha > 0 : alpha >= 0.5 else { continue }
+                    guard blendTextures || face.color.w < 1 ? alpha > 0 : alpha >= face.alphaCutoff else { continue }
                     let opacity = blendTextures || face.color.w < 1 ? alpha : 1
                     let oldAlpha = Float(pixels[index*4+3])/255,newAlpha = opacity+oldAlpha*(1-opacity)
                     for channel in 0..<3 {

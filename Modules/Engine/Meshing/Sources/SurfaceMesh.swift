@@ -35,7 +35,12 @@ package struct SurfaceFace: Sendable {
     package let ambient: SIMD4<Float>?
     package var overlay = false
     package var singleSided = false
+    package var lowAlphaCutoff = false
+    package var alphaCutoff: Float { lowAlphaCutoff ? 0.1 : 0.5 }
     package var motion: EntityPartMotion?
+    package var previewFlags: Float {
+        (singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided)+(lowAlphaCutoff ? RenderPreviewLowAlphaCutoff : 0)
+    }
 
     package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
         self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
@@ -160,6 +165,7 @@ package struct SurfaceMesh: Sendable {
         var face = SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
             texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
         face.singleSided = object.singleSided
+        face.lowAlphaCutoff = object.lowAlphaCutoff
         if object.motionIndex > 0,motions.indices.contains(Int(object.motionIndex)-1) { face.motion = motions[Int(object.motionIndex)-1].translated(offset) }
         return face
     }

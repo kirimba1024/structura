@@ -1,0 +1,173 @@
+{
+  "date": "2026-10-30",
+  "scope": "RENDER28-01/A; Java 1.21.1, static editor phase 0; no animation or beam",
+  "head_at_debug": "f0a1ea2802107c2513af7dc7b5a2d8e80dc4902a",
+  "reference": {
+    "path": "docs/research/2026-10-28-render-surfaces/evidence/native-crystal.json",
+    "sha256": "e87cc312184ac613711330d27d09b6221a0050d87d1cbefa08ab0283bd0659d9",
+    "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88"
+  },
+  "source_files_sha256": {
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "7236352804f7b2dde8c1753d4b0c6eeafd5eae763055dd127ac23205be80b795",
+    "Modules/Engine/Assets/Sources/ObjectQuad.swift": "b9bfddb76730e076d2206eab0f4e4b5f5123311595c8eb6db36f630fde243c3d",
+    "Modules/Engine/Meshing/Sources/EndCrystalModel.swift": "fda56a8510f9f426d2568bb485073cdbe0031d529cc17d751282241992850051",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "ba97c754fbd16deeea323dbe3ed1a1ed9d8cee8eb8662e785f5d7ec0c0031a8b",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "0f5bc01688075a13d4c143cd6f52b9fdd9bbebdb96d63e398917a37e498d919b",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "a9387564fe77f19e12fe3bc74c7f23ff4e283bd69ee8a83e43f6e6a069c86154",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "baec8acc20b91897af4071b1da496c0dec788c52723470045ded522fd5c51fff",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "ebf8649b56d6a258fc069d98d71bb97497dc4ad016ab0ae3c3bd8ebb948fce38",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "9f1aebee36064e75ad3a906d2ececce08122420c5139ff3ebed3966c64527ebf",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "c969d7ad10e068656fb92ffdb1a4f18b7c5b908325948acb65b5d6673eebe5a9",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "d5348b2662a8be3240d88e1ca4d0ccffcb8a2575c907fe95d3c9fdd63e1fdf45",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "cd98897abfca392a9bdcbdbb1735ce1a5d6b7c538afaf8211714b354e7236d45",
+    "Modules/Features/Analysis/Sources/SceneExport.swift": "1953d8d0ecfe1a038cd07a710c1ffc99b6dcf0b1e7f1313cb913c44b780e16fe",
+    "Modules/Engine/Meshing/Tests/EndCrystalModelTests.swift": "26560338c7934237339df088b304711fd988c6dd112ab69e65c793bc8dae4188",
+    "Modules/Features/Analysis/Tests/CutoutExportTests.swift": "7865d2f26cbcc2b0aab75397fecbf12d8cebad5642a2618f8cf944af9ab62857",
+    "Modules/Shell/Tests/EndCrystalRenderingTests.swift": "f92144b51afa0e69236f6e0fd371a6d6e5de0b90a722b4de36b81cff36e1fbac"
+  },
+  "runs": {
+    "Debug": {
+      "command": "test EmptyIsolateTests IsolateResumeTests IsolatedStructureTests IsolateWorkspaceTests IsolatedWorkspaceChromeTests JigsawRoomTests WorkspaceEditorModeTests PlacementIsolationTests MapFilterTests WikiManifestTests WikiSchemaTests EndCrystalModelTests CutoutExportTests SurfaceCornerTests NativeEntityIdentityTests EndCrystalRenderingTests NativeHurtPreviewTests ModelInspectionTests EntityPreviewTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+      "pid": 94107,
+      "status": "passed",
+      "source_sha256": "07ead0459305555f0c7184619aa6032f5b31aacb209e042b74eec9262bf08962",
+      "sources_unchanged": true,
+      "seconds": 84.213,
+      "directory": "build/dev/runs/20261030T131912.967935Z-780bd0",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94116,
+          "status": "passed",
+          "seconds": 12.995,
+          "log": "<PROJECT>/build/dev/runs/20261030T131912.967935Z-780bd0/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 94247,
+          "status": "passed",
+          "seconds": 70.794,
+          "log": "<PROJECT>/build/dev/runs/20261030T131912.967935Z-780bd0/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 74,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "Release": {
+      "command": "test EmptyIsolateTests IsolateResumeTests IsolatedStructureTests IsolateWorkspaceTests IsolatedWorkspaceChromeTests JigsawRoomTests WorkspaceEditorModeTests PlacementIsolationTests MapFilterTests WikiManifestTests WikiSchemaTests EndCrystalModelTests CutoutExportTests SurfaceCornerTests NativeEntityIdentityTests EndCrystalRenderingTests NativeHurtPreviewTests ModelInspectionTests EntityPreviewTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes --configuration Release",
+      "pid": 94436,
+      "status": "passed",
+      "source_sha256": "07ead0459305555f0c7184619aa6032f5b31aacb209e042b74eec9262bf08962",
+      "sources_unchanged": true,
+      "seconds": 540.758,
+      "directory": "build/dev/runs/20261030T132151.195305Z-b55643",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94445,
+          "status": "passed",
+          "seconds": 212.54,
+          "log": "<PROJECT>/build/dev/runs/20261030T132151.195305Z-b55643/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 95433,
+          "status": "passed",
+          "seconds": 327.861,
+          "log": "<PROJECT>/build/dev/runs/20261030T132151.195305Z-b55643/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 74,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  },
+  "offscreen": {
+    "scope": "Card and isolated world at 320x240 / 640x480; five views, both ShowBottom states; timings are descriptive, not a performance comparison",
+    "artifact_directory": "<LOCAL>/attachment-8a020212c673",
+    "Debug": {
+      "scenarios": 20,
+      "order_comparisons": 40,
+      "max_changed_pixels": 0,
+      "packet_bytes": {
+        "false": 2080,
+        "true": 2752
+      },
+      "mesh_and_model_ms": {
+        "minimum": 0.5745,
+        "median": 0.6262,
+        "maximum": 0.6778
+      },
+      "card_with_readback_ms": {
+        "minimum": 0.4822,
+        "median": 1.4377,
+        "maximum": 5.9271
+      },
+      "world_with_readback_ms": {
+        "minimum": 0.782,
+        "median": 1.495,
+        "maximum": 2.1165
+      }
+    },
+    "visual_review": "Front, side, back, below and grazing frames inspected; glass/core/base readable; below-base occlusion matches geometry; no unintended texture strips observed",
+    "Release": {
+      "scenarios": 20,
+      "order_comparisons": 40,
+      "max_changed_pixels": 0,
+      "packet_bytes": {
+        "false": 2080,
+        "true": 2752
+      },
+      "mesh_and_model_ms": {
+        "minimum": 0.1305,
+        "median": 0.1434,
+        "maximum": 0.1563
+      },
+      "card_with_readback_ms": {
+        "minimum": 0.5047,
+        "median": 0.7361,
+        "maximum": 5.0733
+      },
+      "world_with_readback_ms": {
+        "minimum": 0.5129,
+        "median": 0.6888,
+        "maximum": 1.0385
+      }
+    }
+  },
+  "limits": [
+    "Explicit editor phase 0; saved Age and Rotation do not recover client animation time",
+    "General material policy, neighbor rules and BLEND sorting remain RENDER28-01/B-E",
+    "OBJ retains its existing opacity semantics; exact cutout transfer there remains stage C"
+  ],
+  "validation": "Debug and Release passed on the same unchanged source snapshot; relevant source file hashes also match the current tree."
+}

@@ -21,7 +21,7 @@ package enum SceneExport {
             imageIDs[texture] = images.count
             images.append(["bufferView":appendView(data),"mimeType":"image/png"])
         }
-        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color.w < 1)" }
+        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color.w < 1):\($0.lowAlphaCutoff)" }
         for key in groups.keys.sorted() {
             let faces = groups[key]!,first = faces[0]
             guard bytes.count+faces.count*288 < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
@@ -43,7 +43,7 @@ package enum SceneExport {
             for (offset,type) in [(12,"VEC3"),(24,"VEC2"),(32,"VEC4")] { accessors.append(["bufferView":view,"byteOffset":offset,"componentType":5126,"count":count,"type":type]) }
             var material: [String: Any] = ["doubleSided":true,"alphaMode":first.color.w < 1 ? "BLEND" : "MASK",
                 "pbrMetallicRoughness":["baseColorTexture":["index":imageIDs[first.texture]!],"metallicFactor":0,"roughnessFactor":1]]
-            if first.color.w >= 1 { material["alphaCutoff"] = 0.5 }
+            if first.color.w >= 1 { material["alphaCutoff"] = first.alphaCutoff }
             materials.append(material)
             primitives.append(["attributes":["POSITION":base,"NORMAL":base+1,"TEXCOORD_0":base+2,"COLOR_0":base+3],"mode":4,"material":materials.count-1])
         }
@@ -62,7 +62,7 @@ package enum SceneExport {
     }
 
     package static func usda(_ mesh: SurfaceMesh,to file: URL) throws {
-        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color)" }
+        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color):\($0.lowAlphaCutoff)" }
         let usda = try ExportFile(file)
         try usda.write("#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n")
         func list<T>(_ values: some Sequence<T>,_ text: (T) -> String) throws {
@@ -93,7 +93,7 @@ package enum SceneExport {
                         uniform token info:id = "UsdPreviewSurface"
                         color3f inputs:diffuseColor.connect = </Structura/\(name)/Texture.outputs:rgb>
                         float inputs:opacity.connect = </Structura/\(name)/Texture.outputs:a>
-                        float inputs:opacityThreshold = \(first.color.w < 1 ? 0 : 0.5)
+                        float inputs:opacityThreshold = \(first.color.w < 1 ? 0 : first.alphaCutoff)
                         float inputs:roughness = 1
                         token outputs:surface
                     }

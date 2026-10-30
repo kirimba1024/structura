@@ -232,7 +232,7 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     uint owner = quad.material.w;
     if (usesMasking) { out.maskPoint = (quad.material.z & RenderObjectCreature) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
     out.uv = quad.geometry.uvs[index];
-    out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19) | ((quad.material.z & RenderObjectCreature) << 20);
+    out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19) | ((quad.material.z & RenderObjectCreature) << 20) | ((quad.material.z & RenderObjectLowAlphaCutoff) << 19);
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
     out.light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
@@ -245,7 +245,7 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]],bool frontFacing [
     if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     float4 color = atlas.sample(pixelSampler,in.uv);
-    if (color.a < 0.5) { discard_fragment(); }
+    if (color.a < ((in.material & (1 << 21)) != 0 ? 0.1 : 0.5)) { discard_fragment(); }
     color.rgb *= in.tintFog.rgb;
     if ((in.material & (1 << 20)) != 0) { color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y); }
     color.rgb *= in.light;
@@ -318,7 +318,7 @@ struct PreviewOutput {
     float4 color;
     int layer [[flat]];
     uint erase [[flat]];
-    uint singleSided [[flat]];
+    uint surfaceFlags [[flat]];
 };
 struct PreviewFragment {
     float4 position [[position]];
@@ -326,7 +326,7 @@ struct PreviewFragment {
     float4 color;
     int layer [[flat]];
     uint erase [[flat]];
-    uint singleSided [[flat]];
+    uint surfaceFlags [[flat]];
 };
 
 vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInput *vertices [[buffer(0)]],
@@ -349,7 +349,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
         out.clipping[2+axis*2] = camera.isolationEnabled != 0 ? relative[axis]-camera.isolationLower[axis] : 1;
         out.clipping[3+axis*2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
     }
-    out.singleSided = input.position.w == RenderPreviewSingleSided ? 1 : 0;
+    out.surfaceFlags = uint(input.position.w);
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & RenderPreviewModeMask; out.color = input.color;
     if (camera.acceptedPreview > 0) { out.erase = out.erase == RenderPreviewRemoved ? RenderPreviewHidden : RenderPreviewCommitted; }
     out.color.rgb *= RenderDaylightScale(camera.flags,camera.daylightLevel);
@@ -359,7 +359,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
 fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],constant CameraFrame &camera [[buffer(1)]],
     texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],
     texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],const device uint4 *animation [[buffer(0)]]) {
-    if ((in.singleSided != 0 || in.layer >= 0 && in.color.a >= 1.0) && !frontFacing) { discard_fragment(); }
+    if (((in.surfaceFlags & uint(RenderPreviewSingleSided)) != 0 || in.layer >= 0 && in.color.a >= 1.0) && !frontFacing) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     float4 color;
     bool portal = false;
@@ -370,7 +370,7 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [
         color = portal ? portalColor(in.position.xy,camera,frames,portalSky,portalSurface) : tiles.sample(pixelSampler,in.uv,frames.x);
         if (!portal && frames.z != 0) { color = mix(color,tiles.sample(pixelSampler,in.uv,frames.y),as_type<float>(frames.z)); }
     }
-    if (color.a < (in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
+    if (color.a < ((in.surfaceFlags & uint(RenderPreviewLowAlphaCutoff)) != 0 || in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
     if (!portal) { color.rgb *= in.color.rgb; }
     color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y);
     color.a = in.color.a < 1.0 ? min(color.a,in.color.a) : 1.0;
@@ -441,7 +441,8 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     constexpr sampler terrainSampler(coord::normalized,address::repeat,mag_filter::nearest,min_filter::nearest,mip_filter::linear);
     if (in.erase == RenderPreviewHidden) { discard_fragment(); }
-    if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
+    bool singleSided = (in.surfaceFlags & uint(RenderPreviewSingleSided)) != 0;
+    if (singleSided && !frontFacing) { discard_fragment(); }
     float4 color;
     bool portal = false;
     if (in.layer < 0) { color = objects.sample(pixelSampler,in.uv); }
@@ -450,11 +451,11 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
         color = portal ? portalColor(in.position.xy,camera,frames,portalSky,portalSurface) : tiles.sample(terrainSampler,in.uv,frames.x);
     }
-    if (color.a < (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0 ? 0.5 : 0.1)) { discard_fragment(); }
+    if (color.a < ((in.surfaceFlags & uint(RenderPreviewLowAlphaCutoff)) == 0 && in.layer >= 0 && singleSided && in.color.a >= 1.0 ? 0.5 : 0.1)) { discard_fragment(); }
     if (portal) { color.a *= in.color.a; }
     else {
         color *= in.color;
-        if (in.layer >= 0 && in.singleSided != 0 && in.color.a >= 1.0) { color.a = 1.0; }
+        if (in.layer >= 0 && singleSided && in.color.a >= 1.0) { color.a = 1.0; }
     }
     if (in.erase == RenderPreviewRemoved) {
         color.rgb = mix(color.rgb,float3(1,0.05,0.02),0.7);

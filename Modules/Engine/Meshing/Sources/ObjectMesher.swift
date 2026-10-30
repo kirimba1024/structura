@@ -132,6 +132,12 @@ package struct ObjectMesher {
                 let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
+                if kind == "end_crystal",let hierarchy,let geometry = EndCrystalModel.geometry(hierarchy,data: entity.data) {
+                    return geometry.map { vertices in
+                        ObjectQuad(points: vertices.map { SIMD3($0[0],$0[1],$0[2]) },
+                            uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,lowAlphaCutoff: true)
+                    }
+                }
                 let needsPose = animate || only != nil || clothing != nil || EntityModelParts.requiresPose(entity.data)
                 func quad(_ vertices: [[Float]],motion: EntityPartMotion?) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0],$0[1],$0[2])) }
