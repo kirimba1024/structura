@@ -1,0 +1,592 @@
+{
+  "status": "passed",
+  "decision": "0333",
+  "scope": "600s headless/offscreen R512; completion handler observed; hardware input-to-present unavailable",
+  "source": {
+    "source": "<PROJECT>/build/dev/reviews/full-route-r512-0333-20261030/source-canonical-owner",
+    "parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+    "sha256": "a0038021b1d1fccc407252c6df6af993aac3c82c4d6980abf3ff6acbd4454ee5",
+    "files": {
+      "Modules/Shell/Tests/FullRouteMeasurementDriver.swift": "cec4c85bf7c06ed962c0df5e32faa4c60bdab15db06f4d3d323922e2e48f3af8",
+      "Modules/Shell/Tests/FullRouteActionDriver.swift": "2ed83b878e4775233793591c97fb0e52c0e3c6b6acd5c07c5e0e2c8a55cfbc07",
+      "Modules/Shell/Tests/FullRouteMeasurementsTests.swift": "c1e19cbb7747fcaae9377cf6ebacdadb6b128ede7fac6b95bec8b295c8a85651",
+      "Modules/Shell/Tests/FullRouteTimeline.swift": "ec911c580699025be77983734692e57f5c750a32b1ba1e87d114a5ceb238552f",
+      "tools/r512-route.py": "2082f8d5c488eeb72dc88e07a9574b7376afcffb58f16108f6ed4b55c03e1f0b",
+      "tools/test_r512_route.py": "156744ec6796b5f6a3af9e58898a3328adc0296e81224a37e063b775ddeac432",
+      "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "2ef702a7336e2199f50f9f6be5f34ee87fe97ce5e7f1a68158ec9039282f90fe"
+    }
+  },
+  "coordination_head": "26a1fc7e46ab82e69c0cab7105af3b811157ddaa",
+  "compiled_parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+  "benchmark": {
+    "run": "<PROJECT>/build/dev/runs/20261030T044222.719241Z-782463",
+    "seconds_total": 607.823,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "analysis": {
+      "status": "complete",
+      "source": "a0038021b1d1fccc407252c6df6af993aac3c82c4d6980abf3ff6acbd4454ee5",
+      "scope": "600s headless/offscreen R512; completion handler observed; hardware input-to-present unavailable",
+      "window_seconds": 600.0,
+      "cache_condition": "Complete source/copy hashes and initial R512 terrain loaded before the timed window; first offscreen render inside the window",
+      "save_scope": "saveReopen operation and save_memory cover Save only; independent reopen assertions execute after the600s window",
+      "frame_gap_ms": {
+        "count": 35998,
+        "p50": 16.64770834031515,
+        "p95": 23.4013749868609,
+        "p99": 24.4830833398737,
+        "maximum": 39.37174999737181
+      },
+      "intervals_over_50_ms": 0,
+      "intervals_over_100_ms": 0,
+      "phases": {
+        "duplicate": {
+          "frames": 4320,
+          "completion_ms": {
+            "count": 4320,
+            "p50": 11.008250003214926,
+            "p95": 12.997916666790843,
+            "p99": 14.466208318481222,
+            "maximum": 31.66649999911897
+          },
+          "submission_ms": {
+            "count": 4320,
+            "p50": 3.031166677828878,
+            "p95": 4.128541680984199,
+            "p99": 4.593124991515651,
+            "maximum": 6.552708335220814
+          },
+          "gpu_ms": {
+            "count": 4320,
+            "p50": 6.797416659537703,
+            "p95": 7.828541682101786,
+            "p99": 9.016374999191612,
+            "maximum": 12.79145834269002
+          }
+        },
+        "flight": {
+          "frames": 7199,
+          "completion_ms": {
+            "count": 7199,
+            "p50": 10.83875002223067,
+            "p95": 12.742583319777623,
+            "p99": 13.900999998440966,
+            "maximum": 48.13191667199135
+          },
+          "submission_ms": {
+            "count": 7199,
+            "p50": 2.8074999863747507,
+            "p95": 3.6969166540075094,
+            "p99": 4.20962501084432,
+            "maximum": 6.445791659643874
+          },
+          "gpu_ms": {
+            "count": 7199,
+            "p50": 6.89379166578874,
+            "p95": 8.385708351852372,
+            "p99": 9.27908334415406,
+            "maximum": 37.57566667627543
+          }
+        },
+        "map": {
+          "frames": 5040,
+          "completion_ms": {
+            "count": 5040,
+            "p50": 10.99629167583771,
+            "p95": 12.778541655279696,
+            "p99": 14.031166676431894,
+            "maximum": 23.084958316758275
+          },
+          "submission_ms": {
+            "count": 5040,
+            "p50": 2.978833334054798,
+            "p95": 4.046749992994592,
+            "p99": 4.42570832092315,
+            "maximum": 8.626124996226281
+          },
+          "gpu_ms": {
+            "count": 5040,
+            "p50": 6.818875001044944,
+            "p95": 7.843500003218651,
+            "p99": 8.434500021394342,
+            "maximum": 17.61404168792069
+          }
+        },
+        "move": {
+          "frames": 5040,
+          "completion_ms": {
+            "count": 5040,
+            "p50": 10.660083324182779,
+            "p95": 13.125791680067778,
+            "p99": 15.331250004237518,
+            "maximum": 19.597916660131887
+          },
+          "submission_ms": {
+            "count": 5040,
+            "p50": 2.8527916874736547,
+            "p95": 3.811041679000482,
+            "p99": 4.203791671898216,
+            "maximum": 5.706875002942979
+          },
+          "gpu_ms": {
+            "count": 5040,
+            "p50": 6.696958327665925,
+            "p95": 8.498541661538184,
+            "p99": 10.155458323424682,
+            "maximum": 14.550291671184823
+          }
+        },
+        "paint": {
+          "frames": 3600,
+          "completion_ms": {
+            "count": 3600,
+            "p50": 11.09012501547113,
+            "p95": 13.176500011468306,
+            "p99": 15.034916665172204,
+            "maximum": 23.147916654124856
+          },
+          "submission_ms": {
+            "count": 3600,
+            "p50": 3.0615833529736847,
+            "p95": 4.314666672144085,
+            "p99": 4.851541656535119,
+            "maximum": 15.848333307076246
+          },
+          "gpu_ms": {
+            "count": 3600,
+            "p50": 6.80070833186619,
+            "p95": 7.810624985722825,
+            "p99": 8.487624989356846,
+            "maximum": 10.044499998912215
+          }
+        },
+        "rotatePig": {
+          "frames": 3240,
+          "completion_ms": {
+            "count": 3240,
+            "p50": 10.946499998681247,
+            "p95": 14.0174999833107,
+            "p99": 16.878208320122212,
+            "maximum": 23.06312500149943
+          },
+          "submission_ms": {
+            "count": 3240,
+            "p50": 2.9334999853745103,
+            "p95": 3.9606250065844506,
+            "p99": 4.3945416691713035,
+            "maximum": 12.857666675699875
+          },
+          "gpu_ms": {
+            "count": 3240,
+            "p50": 6.800375005695969,
+            "p95": 9.160999994492158,
+            "p99": 11.141875002067536,
+            "maximum": 13.969624997116625
+          }
+        },
+        "saveReopen": {
+          "frames": 3600,
+          "completion_ms": {
+            "count": 3600,
+            "p50": 11.133291642181575,
+            "p95": 14.49375000083819,
+            "p99": 16.495624993694946,
+            "maximum": 20.346291683381423
+          },
+          "submission_ms": {
+            "count": 3600,
+            "p50": 2.902125008404255,
+            "p95": 3.930958337150514,
+            "p99": 4.241666640155017,
+            "maximum": 5.80929167335853
+          },
+          "gpu_ms": {
+            "count": 3600,
+            "p50": 7.000624987995252,
+            "p95": 9.440958325285465,
+            "p99": 11.029999994207174,
+            "maximum": 14.750999980606139
+          }
+        },
+        "undoRedo": {
+          "frames": 3960,
+          "completion_ms": {
+            "count": 3960,
+            "p50": 11.186750023625791,
+            "p95": 14.514083333779126,
+            "p99": 17.066541651729494,
+            "maximum": 20.391250000102445
+          },
+          "submission_ms": {
+            "count": 3960,
+            "p50": 2.946333319414407,
+            "p95": 3.9899583207443357,
+            "p99": 4.447708342922851,
+            "maximum": 6.665250024525449
+          },
+          "gpu_ms": {
+            "count": 3960,
+            "p50": 6.9506249856203794,
+            "p95": 9.508874994935468,
+            "p99": 11.078666662797332,
+            "maximum": 13.531000004149973
+          }
+        }
+      },
+      "actions": [
+        {
+          "action": "flight",
+          "operation_ms": 0.14666665811091661,
+          "feedback_after_return_ms": 67.17754167038947,
+          "settled_after_return_ms": 67.17754167038947,
+          "scheduled_lateness_ms": 0.3733749908860773,
+          "ready_observation_interval_ms": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "action": "map",
+          "operation_ms": 760.9047916484997,
+          "feedback_after_return_ms": 29.198708332842216,
+          "settled_after_return_ms": 29.198708332842216,
+          "scheduled_lateness_ms": 2.0860416698269546,
+          "ready_observation_interval_ms": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "action": "paint",
+          "operation_ms": 202.1683333441615,
+          "feedback_after_return_ms": 27.303583337925375,
+          "settled_after_return_ms": 27.303583337925375,
+          "scheduled_lateness_ms": 1.950541656697169,
+          "ready_observation_interval_ms": [
+            0.0,
+            18.824708327883855
+          ]
+        },
+        {
+          "action": "duplicate",
+          "operation_ms": 390.14412500546314,
+          "feedback_after_return_ms": 16.202958329813555,
+          "settled_after_return_ms": 453.4984583442565,
+          "scheduled_lateness_ms": 5.912666645599529,
+          "ready_observation_interval_ms": [
+            342.7010833402164,
+            445.7959583378397
+          ]
+        },
+        {
+          "action": "move",
+          "operation_ms": 444.1847083508037,
+          "feedback_after_return_ms": 12.985000008484349,
+          "settled_after_return_ms": 335.5767499888316,
+          "scheduled_lateness_ms": 0.6472499808296561,
+          "ready_observation_interval_ms": [
+            212.18387500266545,
+            327.29216665029526
+          ]
+        },
+        {
+          "action": "rotatePig",
+          "operation_ms": 61.83641665847972,
+          "feedback_after_return_ms": 16.516875009983778,
+          "settled_after_return_ms": 120.2894166635815,
+          "scheduled_lateness_ms": 0.38358333404175937,
+          "ready_observation_interval_ms": [
+            7.672375009860843,
+            111.9814999983646
+          ]
+        },
+        {
+          "action": "undoRedo",
+          "operation_ms": 58.2273333275225,
+          "feedback_after_return_ms": 22.316374990623444,
+          "settled_after_return_ms": 22.316374990623444,
+          "scheduled_lateness_ms": 3.9103750023059547,
+          "ready_observation_interval_ms": [
+            0.0,
+            13.503374997526407
+          ]
+        },
+        {
+          "action": "saveReopen",
+          "operation_ms": 241.5410833491478,
+          "feedback_after_return_ms": 15.474958316190168,
+          "settled_after_return_ms": 123.49454165087081,
+          "scheduled_lateness_ms": 6.169916654471308,
+          "ready_observation_interval_ms": [
+            5.807124980492517,
+            115.28874997748062
+          ]
+        }
+      ],
+      "cpu_ms": 177151.283,
+      "memory": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1492353024,
+          "physical_footprint_bytes": 1990870936,
+          "rss_bytes": 1485340672,
+          "virtual_bytes": 501684289536
+        },
+        "attempted_samples": 25850,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1267630080,
+          "physical_footprint_bytes": 1193576152,
+          "rss_bytes": 1267630080,
+          "virtual_bytes": 501504999424
+        },
+        "elapsed_ms": 600002.297375002,
+        "interval_ms": 20,
+        "max_gap_ms": 42.22224999102764,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 1990952856,
+        "max_observed_rss_bytes": 1485422592,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 2
+      },
+      "save_memory": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1484177408,
+          "physical_footprint_bytes": 1987790744,
+          "rss_bytes": 1484177408,
+          "virtual_bytes": 501684027392
+        },
+        "attempted_samples": 12,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1432551424,
+          "physical_footprint_bytes": 1938278248,
+          "rss_bytes": 1432453120,
+          "virtual_bytes": 501629386752
+        },
+        "elapsed_ms": 241.22920833178796,
+        "interval_ms": 20,
+        "max_gap_ms": 27.311083336826414,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 1987790744,
+        "max_observed_rss_bytes": 1484177408,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "timeline": {
+        "drainedAt": 164593.13482033333,
+        "maximumPendingFrames": 3,
+        "readinessProbeMilliseconds": 26.961958297761157,
+        "requestedDeadlines": 36000,
+        "schedulingMissedDeadlines": 0,
+        "slotLimitedDeadlines": 1,
+        "startedAt": 163993.13266575002,
+        "windowEndedAt": 164593.13266575002
+      },
+      "worst_request_gaps": [
+        {
+          "milliseconds": 39.37174999737181,
+          "next_frame": 5,
+          "action": "flight",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 31.789541681064293,
+          "next_frame": 17359,
+          "action": "duplicate",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 28.26491667656228,
+          "next_frame": 15064,
+          "action": "paint",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.512749998597428,
+          "next_frame": 6047,
+          "action": "flight",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.33133333781734,
+          "next_frame": 14875,
+          "action": "paint",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.22041668999009,
+          "next_frame": 7101,
+          "action": "flight",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.202250020811334,
+          "next_frame": 16833,
+          "action": "duplicate",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.196041679009795,
+          "next_frame": 18717,
+          "action": "duplicate",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.161041674437,
+          "next_frame": 12820,
+          "action": "paint",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.15750000020489,
+          "next_frame": 26386,
+          "action": "rotatePig",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.135125004453585,
+          "next_frame": 32420,
+          "action": "saveReopen",
+          "view": "scene"
+        },
+        {
+          "milliseconds": 25.079458340769634,
+          "next_frame": 718,
+          "action": "flight",
+          "view": "scene"
+        }
+      ],
+      "not_measured": "native input-to-present; no measured speedup from one process"
+    },
+    "render_completion_ms": {
+      "maximum": 48.13191667199135,
+      "p95": 13.346250023460016,
+      "p99": 15.734624990727752,
+      "samples": 35999
+    },
+    "gpu_ms": {
+      "maximum": 37.57566667627543,
+      "p95": 8.647374983411282,
+      "p99": 10.02824999159202,
+      "samples": 35999
+    },
+    "gpu": "Apple M4 Pro",
+    "thermal_before": 0,
+    "thermal_after": 0,
+    "terrain": {
+      "cpu_bytes": 268361652,
+      "failed": 0,
+      "loaded": 3357,
+      "missing": 0,
+      "requested": 3357
+    },
+    "frame_trace_lower_bound_bytes": 5183856,
+    "map": {
+      "lastUploadBytes": 6879232,
+      "outputTextureBytes": 11993088,
+      "textureAllocations": 3,
+      "uploadedBytes": 6879232,
+      "uploads": 1
+    },
+    "written_files": [
+      {
+        "path": "<LOCAL>/structura-r512-74loylkr/world/entities/r.0.0.mca",
+        "removed": false
+      },
+      {
+        "path": "<LOCAL>/structura-r512-74loylkr/world/region/r.-1.0.mca",
+        "removed": false
+      },
+      {
+        "path": "<LOCAL>/structura-r512-74loylkr/world/region/r.0.0.mca",
+        "removed": false
+      }
+    ]
+  },
+  "verification": {
+    "original_world_unchanged": true,
+    "original_bytes": 2043514683,
+    "original_sha256": "5e94beeea7e10ac424038b1d300dfcee0dbe067f2e017540655f6fcfb0226d05",
+    "saved_result": "All8actions; reopened block states/block-entity NBT, cleared source and original PigUUID/yaw137/typed long verified",
+    "ASan": {
+      "run": "97d6ef",
+      "source": "09e07833",
+      "passed": 3,
+      "explicit_performance_skips": 4
+    },
+    "Debug": {
+      "run": "9f7eee",
+      "source": "09e07833",
+      "passed": 3,
+      "explicit_performance_skips": 4
+    },
+    "Release": {
+      "run": "495307",
+      "source": "a0038021b1d1fccc407252c6df6af993aac3c82c4d6980abf3ff6acbd4454ee5",
+      "passed": 4,
+      "explicit_performance_skips": 4
+    },
+    "guard_debug": "Exact extracted final guard accepted actual prepared manifest; native sync fixture rejects nonce/world/extra fields",
+    "tool_tests": {
+      "passed": 9,
+      "log": "tool-tests.log"
+    },
+    "source_delta": "Three async drivers unchanged after09e; R2large-only radius/scope then canonical input guard plus sync regression"
+  },
+  "failed_attempts": [
+    {
+      "run": "179ec4",
+      "kind": "compile",
+      "tests_started": 0
+    },
+    {
+      "run": "ea458e",
+      "kind": "compile isolation",
+      "tests_started": 0
+    },
+    {
+      "run": "9ff8cd",
+      "kind": "sandbox Xcode cache permission",
+      "tests_started": 0
+    },
+    {
+      "run": "b1a351",
+      "kind": "scheduled helper crash"
+    },
+    {
+      "run": "15ca49",
+      "kind": "exact-source ASan swift_task_dealloc in async verification helper; compiler cause not proven"
+    },
+    {
+      "run": "8cd23a",
+      "kind": "ENOSPC before tests; partial xcresult and failed terminal metadata write"
+    },
+    {
+      "run": "900285",
+      "kind": "owner path alias rejected before world open; no600swindow"
+    }
+  ],
+  "limitations": [
+    "Single process descriptive baseline, no speedup claim",
+    "Offscreen full scene1280x720, no UI layout/hardware input-to-present",
+    "Readiness observed at100ms intervals; settled receipt is first scene after observation",
+    "saveReopen operation and save_memory cover Save only; reopen assertions after600s",
+    "Initial opening/terrain/preparation and complete file hashes outside timed window; OS file cache warm",
+    "Memory peaks sampled20ms lower bounds; initial before-sample precedes first full scene render",
+    "Frame trace retained5183856bytes minimum plus collection overhead; final runtime report covers recent window only",
+    "Compiled parent57b5 predates accepted Camel26a1; coordination HEAD is separate"
+  ],
+  "remaining_R1": "First baseline complete; inspect measured settled Duplicate/Move latency and whole-route footprint separately before structural/performance changes"
+}
