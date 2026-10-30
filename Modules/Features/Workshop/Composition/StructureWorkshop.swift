@@ -160,6 +160,31 @@ import Observation
 
     func editSelected() { parent?.isolateSelection() }
 
+    func createEmptyIsolation(from source: DocumentSession) {
+        guard !busy,!choosing,source.isolateWorkspaceUnavailable == nil,let editing = source.editing else { return }
+        let navigation = source.workspaceRevision
+        let clipboard = editing.clipboard
+        let value = BlockClipboard(dataVersion: editing.worldDataVersion ?? MinecraftTarget.dataVersion,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
+        let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString).appendingPathComponent("Isolate.nbt")
+        choosing = true; capturingIsolation = true
+        source.releaseInput()
+        creation = Task {
+            defer { choosing = false; capturingIsolation = false; creation = nil }
+            do {
+                guard !source.closing,source.editing === editing,source.workspaceRevision == navigation else { return }
+                try await create(value,to: location,newStructure: true,isolated: true,origin: source)
+                guard let child = activeEditor,child.isIsolatedWorkspace,let copy = child.editing else { return }
+                copy.isolationTracksSelection = false
+                copy.isolation = copy.documentBounds
+                copy.clear()
+                copy.retainClipboard(clipboard)
+                child.startSelecting()
+                await copy.isolationWork.wait()
+            } catch is CancellationError { }
+            catch { if !source.closing { source.issues.report("Unable to open Isolate: "+error.localizedDescription) } }
+        }
+    }
+
     func captureIsolation(from source: DocumentSession) {
         guard !busy,!choosing,let editing = source.editing else { return }
         let request = editing.selectionRequest,virtual = editing.virtualStructure

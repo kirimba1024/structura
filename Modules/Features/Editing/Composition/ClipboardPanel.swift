@@ -20,6 +20,7 @@ struct ClipboardPanel: View {
             if showsActions { PixelActionGroup {
                 IconActionButton("doc.on.doc",title: "Copy · ⌘C",detail: "Keep the current selection on the clipboard. The original stays unchanged.",enabled: editing.selection != nil || editing.virtualStructure != nil) { session.copySelection() }
                 IconActionButton("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",enabled: editing.clipboard != nil) { session.pasteClipboard() }
+                IconActionButton("square.and.arrow.down",title: "Import structure",detail: "Choose a structure file and place an independent copy in the current document. Apply accepts placement; Undo restores the previous contents.") { session.importClipboard() }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {

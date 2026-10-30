@@ -44,7 +44,7 @@ import XCTest
                         for prefix in ["Camera ","Fly · Tab\n","Cursor · Tab\n","Dimension\n","Lighting\n","World lighting\n"] {
                             XCTAssertFalse(hints.contains { $0.hasPrefix(prefix) },prefix)
                         }
-                        for prefix in ["Save structure","Undo","Select in isolation\n","Build in isolation\n","Erase in isolation\n"] {
+                        for prefix in ["Save structure","Undo","Select\n","Paint\n","Erase\n","Isolate\n","Jigsaw\n"] {
                             let matches = controls.compactMap { $0 as? HoverHintTarget }.filter { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
                             XCTAssertFalse(matches.isEmpty,prefix)
                             for target in matches {

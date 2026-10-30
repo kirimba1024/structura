@@ -578,7 +578,7 @@ private struct SceneBackdropState: Equatable {
         session.editing?.releaseStroke(ray)
     }
     override func otherMouseDown(with event: NSEvent) {
-        guard session.input.canSelect,session.canPickScene || session.editorMode == .paint && session.canBrushScene,
+        guard session.input.canSelect,session.canPickScene || session.paintCatalogShown && session.canBrushScene,
               event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
         session.editing?.pickMaterial(ray)
     }
@@ -641,7 +641,7 @@ private struct SceneBackdropState: Equatable {
         if aiming,captured,pointerMotion.accept(event.timestamp,dx: event.deltaX,dy: event.deltaY) {
             session.queueCameraTurn(dx: event.deltaX,dy: event.deltaY,time: event.timestamp)
         }
-        if session.input.canSelect,session.editorMode == .paint || session.canManipulateScene {
+        if session.input.canSelect,session.paintCatalogShown || session.canManipulateScene {
             session.editing?.trackPlacement(ray(at: event.locationInWindow))
         }
     }

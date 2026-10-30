@@ -106,7 +106,7 @@ import CoreText
         _ = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .search).frame(width: size.width,height: size.height).hoverHints(),
             size: size,name: "search-mode-hierarchy",inspect: { host in
                 let hints = self.reviewHintTargets(host)
-                let names = ["Select","Paint","Erase","Terrain","Search","Isolate","Jigsaw","Wiki"]
+                let names = ["Select","Paint","Erase","Terrain","Search","Wiki"]
                 var row: [CGRect] = []
                 for (index,name) in names.enumerated() {
                     let matches = hints.filter { $0.accessibilityHelp()?.hasPrefix(name+"\n") == true }
@@ -694,6 +694,8 @@ import CoreText
         XCTAssertTrue(copy.brushModel.placeBlocks)
         _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width,height: size.height),size: size,name: "isolated-paint-place-minimum")
         child.choosePointerTool(.paint)
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        child.escapeWorkspace()
         XCTAssertNil(session.workshop.activeEditor)
         session.choosePaletteTab(.entities)
         XCTAssertEqual(session.selectedPointerTool,.paint)
@@ -899,7 +901,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Inventory","Replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
+        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Copy to Isolate","Inventory","Replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
         var initialFrames: [String:CGRect] = [:]
         @MainActor func inspect(_ host: NSView,preview: Bool,isolated: Bool = false) {
             var frames: [String:CGRect] = [:]
@@ -2179,7 +2181,7 @@ import CoreText
         session.maps.setPlane(path == nil ? 4 : 80)
         await session.maps.waitUntilIdle()
         _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-cutaway")
-        session.maps.entityFilter = MapEntityFilter(families: [.hostile],others: false)
+        session.maps.entityFilter = MapEntityFilter(identifiers: ["minecraft:zombie"])
         await session.maps.waitUntilIdle()
         XCTAssertEqual(try layout(MapWorkspace(session: session,usesMetal: false).frame(width: 680,height: 452),name: "world-map-find-ores"),CGSize(width: 680,height: 452))
         session.maps.selectProjection(.east)

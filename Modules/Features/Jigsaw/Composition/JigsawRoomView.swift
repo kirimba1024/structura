@@ -16,6 +16,7 @@ struct JigsawRoomView: View {
                     ) { session.workshop.returnToDocument() }
                     Text("Jigsaw · " + (session.application.jigsaw.project?.title ?? "New project")).font(Appearance.note).lineLimit(1)
                     Spacer(minLength: 0)
+                    WorkspaceRoomControls(session: session)
                 }.padding(.horizontal, 8).frame(height: WorkspaceDocumentContext.height)
                 if let editing = session.editing {
                     PointerTools(editing: editing, session: session).buttons.padding(.horizontal, Appearance.panelPadding).padding(.vertical, 4)

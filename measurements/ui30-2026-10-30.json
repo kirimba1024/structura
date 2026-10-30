@@ -1,0 +1,132 @@
+{
+  "scope": [
+    "UI30-08",
+    "UI30-12",
+    "UI30-14",
+    "UI30-20",
+    "UI30-23",
+    "UI30-24"
+  ],
+  "status": "Debug and Release: 27 package + 74 hosted passed, no skips, identical source snapshot",
+  "runs": [
+    {
+      "command": "test EmptyIsolateTests IsolateResumeTests IsolatedStructureTests IsolateWorkspaceTests IsolatedWorkspaceChromeTests JigsawRoomTests WorkspaceEditorModeTests PlacementIsolationTests MapFilterTests WikiManifestTests WikiSchemaTests EndCrystalModelTests CutoutExportTests SurfaceCornerTests NativeEntityIdentityTests EndCrystalRenderingTests NativeHurtPreviewTests ModelInspectionTests EntityPreviewTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+      "pid": 94107,
+      "head": "f0a1ea2802107c2513af7dc7b5a2d8e80dc4902a",
+      "source_sha256": "07ead0459305555f0c7184619aa6032f5b31aacb209e042b74eec9262bf08962",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 84.213,
+      "directory": "build/dev/runs/20261030T131912.967935Z-780bd0",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 94116,
+          "seconds": 12.995,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 94247,
+          "seconds": 70.794,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 74,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EmptyIsolateTests IsolateResumeTests IsolatedStructureTests IsolateWorkspaceTests IsolatedWorkspaceChromeTests JigsawRoomTests WorkspaceEditorModeTests PlacementIsolationTests MapFilterTests WikiManifestTests WikiSchemaTests EndCrystalModelTests CutoutExportTests SurfaceCornerTests NativeEntityIdentityTests EndCrystalRenderingTests NativeHurtPreviewTests ModelInspectionTests EntityPreviewTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes --configuration Release",
+      "pid": 94436,
+      "head": "f0a1ea2802107c2513af7dc7b5a2d8e80dc4902a",
+      "source_sha256": "07ead0459305555f0c7184619aa6032f5b31aacb209e042b74eec9262bf08962",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 540.758,
+      "directory": "build/dev/runs/20261030T132151.195305Z-b55643",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 94445,
+          "seconds": 212.54,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 95433,
+          "seconds": 327.861,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 74,
+            "passedTests": 74,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_sha256": "07ead0459305555f0c7184619aa6032f5b31aacb209e042b74eec9262bf08962",
+  "visual_qa": {
+    "path": "<LOCAL>/attachment-8a020212c673",
+    "reviewed": [
+      "isolated-entity-1040-paint.png",
+      "copy-context-1480-resumed-2x.png",
+      "selection-actions-common-2x.png"
+    ],
+    "limit": "Offscreen layout and separate GPU frames; live window input is not claimed. Missing command art in isolated hosts is delegated to UI30-09 with explicit system-symbol fallback."
+  },
+  "test_correction": "The single-placement Paste/Apply/Undo test explicitly disables keepPlacing; retained preview otherwise correctly blocks Undo.",
+  "files_sha256": {
+    "Modules/Shell/Sources/App/SceneIsolation.swift": "9c8cc2adf36bf87e6946b522a7fd977bf0f6a5bed73a3a64669c9cedb260c7ee",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "6b817faf74c3b8c45a6f14fd288bf43cde90d513e94db7b56bb9051f7b0a4c42",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "605c12e5a3470e3730ccae3901a5809d7c38dbadf533ce6bcb902d8121f0b212",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "2864fd2e738fa5a191676dceb0083e6b895a1a5321a55210025a67e11d9a6c00",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "1766e3f0f35eb8ec53d8de565840ac7284e011b508806a277301435517702f11",
+    "Modules/Features/Maps/Sources/MapEntityFilter.swift": "166e98923607d62bbdc6086764cbea7c6811d0e8ecc6d078c6555403e4825316",
+    "Modules/Features/Maps/Composition/MapEntityFilterPanel.swift": "0b9afd07869cf43e966d831e9d890c5f46c06cd16c7be3d5926f3bda75701d85",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "ca42cbfcf754e18f654bfbebb9bae469ddef8e11019ce91ec8b674b68543aa99",
+    "Modules/Features/Editing/Composition/IsolateToolsPanel.swift": "e9421379899d7fe9e14c5b68d1d72ad64d0668a3914770bb62adb6c8e01673b2",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "dc946b49e6fe387b3767a0a3fa223fbed81bd43c6b4f92d9c201f0155500f2ea",
+    "Modules/Features/Jigsaw/Composition/JigsawPanel.swift": "b89d48b8ac3ff2d885ff6fc6779c30fddff4dfed57654b75c41c008136de8f98",
+    "Modules/Features/Jigsaw/Composition/JigsawGraphActions.swift": "2985bd68a89327e01bd6ccc59f05b332ea84004d6daaeb95efe4cb01600add8d",
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "cdbc9e38ea9202b1e1e0e42bb1d8c6aa057d29ead2ec26b4f60603176ba676e5",
+    "Modules/Shell/Tests/EmptyIsolateTests.swift": "0819fbe431b0e24ea7860bc6b7a3fca7358fbe9be28f524bfa6382d670ae3b08",
+    "Modules/Shell/Tests/IsolatedStructureTests.swift": "32d5e24784288e3fd744c728160b39e04205453922ed032c3cf1780922bb8980",
+    "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "33c7a10ab490cb3f66658452e74b1d52114fae35336ff8ee2199d6a762c83b59",
+    "Modules/Shell/Tests/JigsawRoomTests.swift": "b3711bd874d08075282efc325fa8d4ad8b41e5932c2f0a7a2730bcacea97a290",
+    "Modules/Shell/Tests/IsolatedWorkspaceChromeTests.swift": "e27bd7e6967f152fc0c873174259083973c9fa35ef81bdc963d196b9c732e663",
+    "Modules/Shell/Tests/WorkspaceEditorModeTests.swift": "318fde99b7b39b1bae241a13f8360a6af74fcde92045d146078518941673a455",
+    "Modules/Shell/Tests/InterfaceTests.swift": "be5f34aaf4ccde76c5291c52615a872feb004b2f05151832b8fd556f1e4ff109",
+    "Modules/Shell/Tests/MapFilterTests.swift": "7b8961bcf30fbc64ed943a8ee2a2ecc6e5571388f5cc50bd6e532057822c4665",
+    "Modules/Shell/Tests/PlacementIsolationTests.swift": "0ffa516ec7886736eda6a0d52cc3d49c0e127a082c64db6ea590984f52344e34",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "89c1d42cd51974f6409c7d8c500f9e525eed8984c7e14054d8145023956f9849",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "3e5a18ce434c8a065ca4337e909ab90e914a992dd20778b8a3a377c0bd474f4e"
+  }
+}

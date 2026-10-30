@@ -154,11 +154,11 @@ import XCTest
         XCTAssertTrue(workshop.activeEditor === part)
         XCTAssertTrue(part.canBrushScene)
         part.escapeWorkspace()
-        XCTAssertEqual(part.selectedPointerTool, .select)
-        XCTAssertTrue(workshop.activeEditor === part)
+        XCTAssertTrue(workshop.activeEditor === isolated)
+        isolated.showJigsaw()
         part.choosePointerTool(.select)
-        XCTAssertTrue(workshop.activeEditor === structure)
-        XCTAssertFalse(workspace.shown)
+        XCTAssertTrue(workshop.activeEditor === part)
+        XCTAssertTrue(workspace.shown)
         await root.shutdown()
     }
 

@@ -347,4 +347,6 @@
 | 0345 | [один каталог выбора ресурсов](0345-shared-resource-selection.md) | — |
 | 0346 | [устойчивое преобразование размещаемой копии](0346-stable-transformed-placement.md) | — |
 | 0350 | [точный инвентарь Wiki и схема v1](0350-wiki-manifest-schema.md) | — |
+| 0351 | [Общие инструменты и самостоятельный вход в Isolate](0351-shared-editor-room-tools.md) | — |
 | 0352 | [нативная статическая сборка End Crystal](0352-native-static-end-crystal.md) | — |
+| 0353 | [Явный список типов на карте](0353-explicit-map-type-list.md) | — |

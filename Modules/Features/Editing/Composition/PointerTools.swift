@@ -67,27 +67,28 @@ struct PointerTools: View {
         return editing.preview != nil ? "Apply or cancel the current preview first" : nil
     }
 
+    private var sceneToolUnavailable: String? {
+        if let session,session.workshop.isJigsawRoom,!session.editsJigsawPart { return "Open a structure part to edit its contents" }
+        return toolUnavailable
+    }
+
     var buttons: some View {
         PixelActionGroup {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
                     IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",title: tool.rawValue,
                         detail: tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
-                        selected: selected(tool)) {
+                        selected: selected(tool),disabledReason: sceneToolUnavailable) {
                         if let session { session.choosePointerTool(tool) }
                         else { editing.choosePointerTool(tool) }
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
                 }
-                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) {
+                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,disabledReason: sceneToolUnavailable) {
                     if let session { session.choosePointerTool(.paint,terrain: true) }
                     else { editing.choosePointerTool(.paint,terrain: true) }
                 }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
                 if let session {
                     IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
                         .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
-                    IconActionButton("cube.transparent",title: "Isolate",detail: "Return to your independent structure. On first use, copy the current selection into this room.",selected: session.editorMode == .isolate,disabledReason: session.isolateWorkspaceUnavailable) { session.showIsolate() }
-                        .accessibilityLabel("Isolate").accessibilityAddTraits(session.editorMode == .isolate ? .isSelected : [])
-                    IconActionButton("puzzlepiece.extension",title: "Jigsaw",detail: "Build a structure pack from parts, connectors and pools.",selected: session.editorMode == .jigsaw) { session.showJigsaw() }
-                        .accessibilityLabel("Jigsaw").accessibilityAddTraits(session.editorMode == .jigsaw ? .isSelected : [])
                     IconActionButton("book",title: "Wiki",detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",selected: session.editorMode == .wiki) { session.openWiki() }
                         .accessibilityLabel("Wiki").accessibilityAddTraits(session.editorMode == .wiki ? .isSelected : [])
                 }
@@ -96,6 +97,9 @@ struct PointerTools: View {
 
     private func selected(_ tool: PointerTool) -> Bool {
         if let session {
+            if session.isLocalWorkspace {
+                return session.showsScene && session.selectedPointerTool == tool && (tool != .paint || !editing.usesTerrainBrush)
+            }
             switch tool {
             case .select: return session.editorMode == .select
             case .paint: return session.editorMode == .paint

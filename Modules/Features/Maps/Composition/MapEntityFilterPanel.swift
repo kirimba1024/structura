@@ -1,46 +1,49 @@
 import Maps
 import DataUI
 import PixelUI
-import Minecraft
+import Document
 import SwiftUI
 
 struct MapEntityFilterPanel: View {
     @Bindable var session: DocumentSession
-    @State private var entity = ""
+    @State private var browser: ResourceBrowserSession
     @State private var choosing = false
     private var maps: MapSession { session.maps }
 
-    var body: some View {
-        PixelActionGroup {
-            ForEach(MapEntityFilter.groups,id: \.self) { family in
-                IconActionButton(symbol(family),title: family.rawValue,detail: "Show or hide this group on the map. Groups combine; every group selected shows all entities.",selected: maps.entityFilter.families.contains(family)) {
-                    maps.entityFilter.toggle(family)
-                    if !maps.entityFilter.isAll { maps.creatures = .icons }
-                }
-            }
-            IconActionButton("cube.transparent",title: "Other entities",detail: "Show vehicles, effects, players, modded and unclassified entities. Their behaviour is not guessed.",selected: maps.entityFilter.others) {
-                maps.entityFilter.others.toggle()
-                if !maps.entityFilter.isAll { maps.creatures = .icons }
-            }
-            IconActionButton("scope",title: "Exact entity ID",detail: "Temporarily show one exact entity ID. Clear it to return to the selected groups.",selected: !maps.entityFilter.identifier.isEmpty) {
-                entity = maps.entityFilter.identifier; choosing.toggle()
-            }.hintPopover(isPresented: $choosing,arrowEdge: .bottom) {
-                HStack(spacing: 4) {
-                    ResourcePicker(identifier: $entity,materials: session.editing?.exportMaterials,kind: "entity")
-                    IconActionButton("checkmark",title: "Use exact entity ID",detail: "Show only this ID, preserving its namespace.") { maps.entityFilter.identifier = entity; maps.creatures = .icons; choosing = false }
-                    IconActionButton("xmark",title: "Clear exact ID",detail: "Return to the currently selected entity groups.") { maps.entityFilter.identifier = ""; entity = ""; choosing = false }
-                }.padding(8).frame(width: 320).background(Appearance.paper)
-            }
-        }.font(Appearance.body)
+    init(session: DocumentSession) {
+        self.session = session
+        _browser = State(initialValue: ResourceBrowserSession(materials: session.editing?.exportMaterials,kind: "entity"))
     }
 
-    private func symbol(_ family: CreatureFamily) -> String {
-        switch family {
-        case .hostile: "bolt.shield"
-        case .passive: "hare"
-        case .neutral: "pawprint"
-        case .items: "shippingbox"
-        default: "cube.transparent"
-        }
+    var body: some View {
+        HStack(alignment: .top,spacing: Appearance.grid) {
+            IconActionButton("plus",title: "Add map filter",detail: "Choose an entity type to add immediately. The map shows any listed type. An empty list shows every type.",selected: !maps.entityFilter.isAll) {
+                browser = ResourceBrowserSession(materials: session.editing?.exportMaterials,kind: "entity")
+                choosing = true
+            }
+                .hintPopover(isPresented: $choosing,arrowEdge: .bottom) {
+                    ResourceBrowser(browser: browser,selected: "",customIdentifier: add) { add($0.identifier) }
+                }
+            if !maps.entityFilter.isAll {
+                ContentSizedScrollView(maximumHeight: 124) {
+                    VStack(spacing: Appearance.grid) {
+                        ForEach(maps.entityFilter.identifiers,id: \.self) { identifier in
+                            HStack(spacing: Appearance.grid) {
+                                ResourceIcon(identifier,kind: "entity",materials: session.editing?.exportMaterials,side: 20)
+                                Text(ObjectNames.display(identifier)).lineLimit(1).truncationMode(.tail)
+                                Spacer(minLength: 0)
+                                IconActionButton("xmark",title: "Remove "+ObjectNames.display(identifier),detail: "Remove this type from the map filter. Removing the last type shows everything.") { maps.entityFilter.remove(identifier) }
+                            }.hoverHint(identifier)
+                        }
+                    }
+                }.frame(width: 188)
+            }
+        }.padding(Appearance.grid).background(Appearance.paper).border(Appearance.muted).font(Appearance.body)
+    }
+
+    private func add(_ identifier: String) {
+        maps.entityFilter.add(identifier)
+        if !maps.entityFilter.isAll { maps.creatures = .icons }
+        choosing = false
     }
 }

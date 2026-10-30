@@ -1,3 +1,4 @@
+import Concurrency
 import PixelUI
 import Meshing
 import SwiftUI
@@ -44,27 +45,10 @@ struct LoadingStatusBar: View {
                 }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                     .accessibilityLabel("Document and loading details")
                     .hintPopover(isPresented: $detailsShown,arrowEdge: .bottom) {
-                        ScrollView {
-                        VStack(alignment: .leading,spacing: 8) {
-                            Text(saving ? "Saving" : opening.status).font(Appearance.body)
-                            if let saveNotice { Text(saveNotice).font(Appearance.note).textSelection(.enabled) }
-                            if let message = session.editing?.statusModel.fileMessage,!message.isEmpty,message != saveNotice { Text(message).font(Appearance.note).textSelection(.enabled) }
-                            Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
-                            Text(opening.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                            if let progress {
-                                Text(progress.step.title).font(Appearance.note)
-                                if let total = progress.step.total { Text("\(progress.step.completed) / \(total)").font(Appearance.note) }
-                                Text("Elapsed "+OperationTime.format(progress.elapsed(at: now))).font(Appearance.note)
-                                ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in
-                                    HStack { Text(stage.title); Spacer(); Text(OperationTime.format(stage.seconds)) }.font(Appearance.note)
-                                }
-                            }
-                            PixelActionGroup {
-                                IconActionButton("xmark",title:"Cancel opening",detail:"Cancel the current document opening. The previous document remains available.") { opening.cancelOpening() }.disabled(opening.openingStage == nil)
-                                IconActionButton("arrow.clockwise",title:"Retry terrain",detail:"Retry reading unavailable terrain columns. Accepted document edits stay unchanged.") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
-                            }
-                        }.padding(12)
-                        }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
+                        LoadingDetailsPanel(title: saving ? "Saving" : opening.status,
+                            messages: [saveNotice,session.editing?.statusModel.fileMessage,session.editing?.statusModel.message,opening.details].compactMap { $0 },
+                            progress: progress,now: now,cancelOpening: opening.openingStage == nil ? nil : { opening.cancelOpening() },
+                            reload: session.terrainErrors == 0 ? nil : { Task { await session.coordinator?.retry() } },close: { detailsShown = false })
                     }
                 if !active,terrainFailed {
                     IconActionButton("arrow.clockwise",title:"Retry unavailable terrain",detail:"Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read.") { Task { await session.coordinator?.retry() } }
@@ -74,6 +58,61 @@ struct LoadingStatusBar: View {
 
     }
 
+}
+
+struct LoadingDetailsPanel: View {
+    let title: String
+    let messages: [String]
+    let progress: LoadingProgress.Snapshot?
+    let now: Double
+    var cancelOpening: (() -> Void)? = nil
+    var reload: (() -> Void)? = nil
+    let close: () -> Void
+
+    private var uniqueMessages: [String] {
+        messages.reduce(into: []) { result,message in
+            if !message.isEmpty,message != title,!result.contains(message) { result.append(message) }
+        }
+    }
+
+    var body: some View {
+        ContentSizedScrollView(maximumHeight: 360) {
+            VStack(alignment: .leading,spacing: 8) {
+                HStack(spacing: 4) {
+                    Text(title).font(Appearance.body).lineLimit(2)
+                    Spacer(minLength: 4)
+                    if let cancelOpening { headerButton("stop",title: "Cancel opening",detail: "Cancel this opening and keep the previous document.",action: cancelOpening) }
+                    headerButton("arrow.clockwise",title: "Reload unavailable terrain",detail: "Retry unavailable columns. Accepted document edits stay unchanged.",action: reload)
+                    headerButton("xmark",title: "Close loading details",detail: "Return to the scene. Loading and accepted changes continue.",action: close)
+                }
+                ForEach(uniqueMessages,id: \.self) { message in
+                    Text(message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).textSelection(.enabled)
+                }
+                if let progress {
+                    Grid(alignment: .leading,horizontalSpacing: 12,verticalSpacing: 4) {
+                        if progress.outcome == nil,progress.step.title != title { metric("Stage",progress.step.title) }
+                        if let total = progress.step.total { metric("Completed","\(progress.step.completed.formatted()) / \(total.formatted())") }
+                        metric("Elapsed",OperationTime.format(progress.elapsed(at: now)))
+                        if progress.stages.count > 1 {
+                            ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in metric(stage.title,OperationTime.format(stage.seconds)) }
+                        }
+                    }.font(Appearance.note)
+                }
+            }.padding(12).frame(maxWidth: .infinity,alignment: .leading)
+        }.frame(width: 344).foregroundStyle(Appearance.ink).background(Appearance.paper)
+    }
+
+    private func metric(_ label: String,_ value: String) -> some View {
+        GridRow {
+            Text(label).foregroundStyle(Appearance.secondaryInk)
+            Text(value).monospacedDigit().fixedSize(horizontal: false,vertical: true)
+        }
+    }
+
+    private func headerButton(_ symbol: String,title: String,detail: String,action: (() -> Void)?) -> some View {
+        Button { action?() } label: { ActionIcon(symbol,size: 16).frame(width: 28,height: 28) }
+            .buttonStyle(.plain).disabled(action == nil).accessibilityLabel(title).hoverHint(title+"\n"+detail)
+    }
 }
 
 struct SceneProgressBar: View {

@@ -29,18 +29,18 @@ final class MapFilterTests: XCTestCase {
             let frame = MapFrame(origin: .init(x: 0,z: 0),width: geometry.width,pixels: Data(count: geometry.width*geometry.height*4),loaded: 1,total: 1,geometry: geometry,
                 entities: [MapEntity(name: "Pig",position: .init(x: 12,y: 3,z: 12),entity: pig)])
             let canvas = MapCanvas(session: session,frame: frame,image: nil,projection: projection,usesMetal: false)
-            session.maps.entityFilter = MapEntityFilter(identifier: "minecraft:pig")
+            session.maps.entityFilter = MapEntityFilter(identifiers: ["minecraft:pig"])
             XCTAssertEqual(canvas.markerEntities(frame).map(\.entity),[pig])
             let region = MapViewRegion(center: SIMD3(8,8,8),span: 16,projection: projection)
             let point = region.coordinates(entity.position),size = CGSize(width: 320,height: 320)
             XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: point.x*size.width,y: point.y*size.height),entities: canvas.markerEntities(frame),region: region,size: size,icons: true))
-            session.maps.entityFilter = MapEntityFilter(others: false)
+            session.maps.entityFilter = MapEntityFilter(identifiers: ["minecraft:pig"])
             XCTAssertEqual(canvas.markerEntities(frame).map(\.entity),[pig])
-            session.maps.entityFilter.others = true
+            session.maps.entityFilter.add("minecraft:player")
             XCTAssertEqual(canvas.markerEntities(frame).map(\.name),[player.name,"Pig"])
             XCTAssertEqual(session.scenePlayer.selected?.id,player.id)
         }
-        session.maps.shown = false; session.maps.entityFilter = MapEntityFilter(identifier: "minecraft:pig")
+        session.maps.shown = false; session.maps.entityFilter = MapEntityFilter(identifiers: ["minecraft:pig"])
         let frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1)
         XCTAssertEqual(MapCanvas(session: session,frame: frame,image: nil,projection: .top).markerEntities(frame).first?.name,player.name)
         await session.shutdown()
@@ -86,7 +86,7 @@ final class MapFilterTests: XCTestCase {
         await maps.waitUntilIdle()
         let mini = try XCTUnwrap(maps.frame),reads = await store.statistics().reads
         maps.shown = true
-        maps.entityFilter = MapEntityFilter(families: [.hostile],others: false)
+        maps.entityFilter = MapEntityFilter(identifiers: ["minecraft:zombie"])
         let revision = maps.frame?.renderID
         await maps.waitUntilIdle()
         XCTAssertEqual(maps.frame?.renderID,revision)
@@ -97,22 +97,22 @@ final class MapFilterTests: XCTestCase {
         await maps.retire().value
     }
 
-    func testIndependentEntityGroupsCombineWithoutLosingUnknownEntities() {
-        var filter = MapEntityFilter(families: [.hostile,.passive],others: false)
-        XCTAssertTrue(filter.matches("minecraft:zombie")); XCTAssertTrue(filter.matches("minecraft:pig"))
-        XCTAssertFalse(filter.matches("minecraft:bee")); XCTAssertFalse(filter.matches("minecraft:item")); XCTAssertFalse(filter.matches("mod:zombie"))
-        filter.toggle(.neutral); filter.toggle(.items)
-        XCTAssertFalse(filter.isAll); XCTAssertFalse(filter.matches("mod:zombie"))
-        filter.others = true
-        XCTAssertTrue(filter.isAll); XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertTrue(filter.matches(nil))
-        filter.toggle(.hostile)
-        XCTAssertFalse(filter.isAll); XCTAssertFalse(filter.matches("minecraft:zombie")); XCTAssertTrue(filter.matches("minecraft:pig")); XCTAssertTrue(filter.matches("mod:zombie"))
-        filter.identifier = "mod:zombie"
-        XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertFalse(filter.matches("minecraft:pig"))
-        filter.identifier = ""
+    func testListedTypesCombineWithOrAndRemovingTheLastTypeShowsEverything() {
+        var filter = MapEntityFilter()
+        XCTAssertTrue(filter.isAll)
+        XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertTrue(filter.matches(nil))
+        filter.add("pig"); filter.add("minecraft:pig"); filter.add("  ")
+        XCTAssertEqual(filter.identifiers,["minecraft:pig"])
         XCTAssertTrue(filter.matches("minecraft:pig")); XCTAssertFalse(filter.matches("minecraft:zombie"))
-        filter.families = []; filter.others = false
-        XCTAssertFalse(filter.matches("minecraft:pig")); XCTAssertFalse(filter.matches("mod:zombie"))
+        filter.add("mod:zombie"); filter.add("minecraft:player")
+        XCTAssertEqual(filter.identifiers,["minecraft:pig","mod:zombie","minecraft:player"])
+        XCTAssertTrue(filter.matches("mod:zombie")); XCTAssertTrue(filter.matches("minecraft:player"))
+        XCTAssertFalse(filter.matches("minecraft:zombie")); XCTAssertFalse(filter.matches(nil))
+        filter.remove("minecraft:pig")
+        XCTAssertFalse(filter.matches("minecraft:pig")); XCTAssertTrue(filter.matches("mod:zombie"))
+        filter.remove("mod:zombie"); filter.remove("minecraft:player")
+        XCTAssertTrue(filter.isAll)
+        XCTAssertTrue(filter.matches("minecraft:pig")); XCTAssertTrue(filter.matches(nil))
     }
 
     func testCreatureFiltersDoNotGuessModdedHostilityAndKeepExactIdentity() throws {

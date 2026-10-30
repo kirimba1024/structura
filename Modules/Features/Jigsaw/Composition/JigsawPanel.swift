@@ -76,11 +76,6 @@ struct JigsawPanel: View {
             }
             if session.editsJigsawPart, let editing = session.editing {
                 PixelActionGroup {
-                    ForEach(PointerTool.allCases, id: \.self) { tool in
-                        IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",
-                                         title: tool == .select ? "Select in part" : tool == .paint ? "Build in part" : "Erase in part",
-                                         detail: "Edit only this jigsaw part. The source document stays unchanged.", selected: session.selectedPointerTool == tool) { session.chooseJigsawTool(tool) }
-                    }
                     IconActionButton("camera.viewfinder", title: "Fit part · F", detail: "Frame this part or its selected connector in the 3D room.") { session.frameSelection() }
                     IconActionButton("arrow.uturn.backward", title: "Undo part edit", detail: "Undo the last accepted edit in this part.", enabled: EditorCommand.undo.enabled(in: session)) { EditorCommand.undo.perform(in: session) }
                     IconActionButton("arrow.uturn.forward", title: "Redo part edit", detail: "Restore this part's undone edit.", enabled: EditorCommand.redo.enabled(in: session)) { EditorCommand.redo.perform(in: session) }

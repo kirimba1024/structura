@@ -121,7 +121,7 @@ extension DocumentSession {
         }
     }
 
-    var paintCatalogShown: Bool { editorMode == .paint }
+    var paintCatalogShown: Bool { showsScene && selectedPointerTool == .paint && editing?.usesTerrainBrush == false }
     var canPickScene: Bool { showsScene && (!workshop.isJigsawRoom || editsJigsawPart) && selectedPointerTool == .select }
     var canBrushScene: Bool {
         showsScene && (!workshop.isJigsawRoom || editsJigsawPart) && (selectedPointerTool == .erase || selectedPointerTool == .paint && (editing?.isolation != nil || editing?.usesTerrainBrush == true || paletteTab == .blocks)) && palettePrompt == nil &&
@@ -131,12 +131,13 @@ extension DocumentSession {
     var canChangeEditorMode: Bool { canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == nil && editing?.busy == false && editing?.fileBusy == false }
 
     func choosePointerTool(_ tool: PointerTool,terrain: Bool = false) {
-        if let source = leaveIsolatedWorkspaceForMainMode() { source.choosePointerTool(tool,terrain: terrain); return }
         guard canChangeEditorMode,let editing else { return }
+        if workshop.isJigsawRoom,!editsJigsawPart { return }
+        if editsJigsawPart { application.jigsaw.graphExpanded = false }
         revealSidePanels()
-        if case .scene = destination,!workshop.capturingIsolation,editorMode != .isolate,editorMode != .jigsaw,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
+        if case .scene = destination,!workshop.capturingIsolation,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
         endEditorMode()
-        editing.choosePointerTool(tool,terrain: terrain)
+        editing.choosePointerTool(tool,terrain: terrain,keepingSelection: isLocalWorkspace)
         showWorkspace(.scene(tool))
         startSelecting()
     }
@@ -189,6 +190,7 @@ extension DocumentSession {
         case .atlas: closeAtlas()
         case .scene:
             if cancelGhost() { return }
+            if isLocalWorkspace,workshop.activeEditor === self { workshop.returnToDocument(); return }
             if selectedPointerTool != .select {
                 if editsJigsawPart { chooseJigsawTool(.select) }
                 else if isIsolatedWorkspace { chooseIsolateTool(.select) }

@@ -52,6 +52,7 @@ import XCTest
             session.choosePaletteTab(.blocks)
             editing.retainClipboard(value)
             session.pasteClipboard()
+            editing.keepPlacing = false
             XCTAssertEqual(session.paletteTab,choice.2)
             XCTAssertEqual(session.editorMode,.paint)
             XCTAssertFalse(session.canBrushScene)
@@ -59,6 +60,7 @@ import XCTest
             let position = SIMD3(10.5+Double(index)*2,1,2.5)
             XCTAssertTrue(editing.moveEntityPreview(to: position))
             editing.apply(); await editing.waitForAction()
+            XCTAssertNil(editing.preview)
             let column = try await editing.document.column(.init(x: 0,z: 0))
             let entity = try XCTUnwrap(column?.entities.first { $0.position == position })
             XCTAssertEqual(entity.id,choice.1 == .item ? "minecraft:item" : choice.0)

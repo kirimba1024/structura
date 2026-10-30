@@ -77,11 +77,7 @@ struct WorkspaceInspector: View {
                 SelectionTransformHeader(editing: editing,session: session)
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
-            if session.isIsolatedWorkspace,session.selectedPointerTool == .paint {
-                ScrollView {
-                    PointerTools(editing: editing,session: session).padding(Appearance.panelPadding)
-                }.frame(maxHeight: .infinity)
-            } else if session.editorMode == .paint {
+            if session.paintCatalogShown {
                 paintPanel
             } else if session.editorMode == .terrain {
                 terrainPanel
@@ -144,6 +140,9 @@ struct WorkspaceInspector: View {
                 }
 
                 if activePage == .model,!externalModel { preview.controls }
+                if activePage == .analysis {
+                    IconActionButton("arrow.clockwise",title: "Analyze selection",detail: "Refresh material counts, connected parts and enclosed spaces. No blocks change.") { editing.analyzeSelection() }
+                }
             }
             if let identity = session.selectionIdentity {
                 let instance = InspectedInstance(in: session)
@@ -165,9 +164,6 @@ struct WorkspaceInspector: View {
                         selectedActions: AnyView(SelectionInformationPanel(editing: editing,session: session).actions))
                 } else { SelectionInformationPanel(editing: editing,session: session) }
             case .analysis:
-                PixelActionGroup {
-                    IconActionButton("arrow.clockwise",title: "Analyze selection",detail: "Refresh material counts, connected parts and enclosed spaces. No blocks change.") { editing.analyzeSelection() }
-                }
                 if let result = editing.currentAnalysis { SelectionAnalysisPanel(result: result,materials: editing.exportMaterials) }
             case .cleanup:
                 SelectionEditor(editing: editing,session: session)
@@ -261,11 +257,11 @@ struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
     private enum Action: CaseIterable,Hashable {
-        case move,copy,copyTrimmed,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
+        case move,copy,copyTrimmed,isolate,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
-        PixelActionGroup(columns: 6) {
+        PixelActionGroup(columns: 7) {
             ForEach(Action.allCases,id: \.self) { action($0) }
         }
     }
@@ -290,6 +286,8 @@ struct SelectionActions: View {
             button("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",reason: editing.selectionCaptureUnavailable) { session.copySelection() }
         case .copyTrimmed:
             button("crop",title: "Copy trimmed",detail: "Copy the selected build without empty margins. The source stays unchanged; Paste places the trimmed copy.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable) { editing.preparePlacementClipboard(trimOnly: true) }
+        case .isolate:
+            button("cube.transparent",title: "Copy to Isolate",detail: "Open an independent copy of this selected object or region in Isolate, selected and ready to edit. The source stays unchanged. Existing room changes are reviewed before replacement.",reason: session.isIsolatedWorkspace ? "This object is already in Isolate" : session.isolateSelectionUnavailable) { session.isolateSelection() }
         case .duplicate:
             button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.",reason: editing.selectionCaptureUnavailable) { session.copySelection(.stamp) }
         case .paste:

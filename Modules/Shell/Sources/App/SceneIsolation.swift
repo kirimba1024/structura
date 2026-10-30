@@ -8,8 +8,9 @@ extension DocumentSession {
     var canOrbitScene: Bool { editing?.structure != nil || editing?.isolation != nil }
     var canIsolateSelection: Bool { isolateSelectionUnavailable == nil }
     var isolateWorkspaceUnavailable: String? {
-        guard let room = applicationRoot.isolatedDocument,!room.closing else { return isolateSelectionUnavailable }
-        if !canChangeEditorMode || workshop.busy || workshop.capturingIsolation { return "Finish the current operation or dialog before returning to Isolate" }
+        guard editing != nil else { return "Open a document first" }
+        if !canChangeEditorMode || workshop.busy || workshop.capturingIsolation { return "Finish the current operation or dialog before opening Isolate" }
+        if editing?.preview != nil || editing?.brushModel.strokeActive == true || entityTransform.hasPlayerPreview { return "Finish or cancel the current edit first" }
         return nil
     }
     var isolateSelectionUnavailable: String? {
@@ -38,7 +39,6 @@ extension DocumentSession {
     }
 
     func isolateSelection(expanded: Bool = false) {
-        if workshop.isJigsawRoom,let source = leaveIsolatedWorkspaceForMainMode() { source.isolateSelection(expanded: expanded); return }
         guard !isIsolatedWorkspace,canIsolateSelection else { return }
         workshop.captureIsolation(from: self)
     }
@@ -48,16 +48,12 @@ extension DocumentSession {
         if let room = applicationRoot.isolatedDocument,!room.closing {
             releaseInput()
             workshop.resume(room)
-        } else { isolateSelection() }
+        } else { workshop.createEmptyIsolation(from: self) }
     }
 
     func chooseIsolateTool(_ tool: PointerTool) {
-        guard canChangeEditorMode,isIsolatedWorkspace,let editing else { return }
-        freezePointerInput()
-        _ = cancelGhost()
-        editing.choosePointerTool(tool,keepingSelection: true)
-        showWorkspace(.scene(tool))
-        startSelecting()
+        guard isIsolatedWorkspace else { return }
+        choosePointerTool(tool)
     }
 
     func leaveIsolatedWorkspaceForMainMode() -> DocumentSession? {

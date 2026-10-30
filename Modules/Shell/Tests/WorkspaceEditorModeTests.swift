@@ -46,11 +46,11 @@ import XCTest
         await session.shutdown()
     }
 
-    func testEveryTopLevelTransitionHasOneActiveToolAndOneInputRoute() async throws {
+    func testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search,.isolate,.jigsaw,.wiki]
+        let modes: [WorkspaceEditorMode] = [.select,.paint,.terrain,.erase,.search,.wiki]
         func choose(_ mode: WorkspaceEditorMode) async {
             let active = session.workshop.activeEditor ?? session
             guard active.canChangeEditorMode else { return }

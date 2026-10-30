@@ -36,8 +36,11 @@ import XCTest
         copy.perform { document,id in try await document.fill(local,with: .air,id: id) }
         await copy.waitForAction()
         child.choosePointerTool(.paint)
+        XCTAssertTrue(workshop.activeEditor === child)
+        XCTAssertEqual(child.selectedPointerTool,.paint)
+        child.escapeWorkspace()
         XCTAssertTrue(workshop.activeEditor === source)
-        XCTAssertEqual(source.editorMode,.paint)
+        XCTAssertEqual(source.editorMode,.select)
         XCTAssertEqual(source.cameraPresentation,camera.value)
         XCTAssertEqual(editing.documentRevision,revision)
         XCTAssertEqual(editing.statusModel.history,history)

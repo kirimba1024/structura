@@ -6,12 +6,8 @@ import WorldModel
 
 extension DocumentSession {
     func chooseJigsawTool(_ tool: PointerTool) {
-        guard canChangeEditorMode, editsJigsawPart, let editing else { return }
-        freezePointerInput()
-        _ = cancelGhost()
-        editing.choosePointerTool(tool, keepingSelection: true)
-        showWorkspace(.scene(tool))
-        startSelecting()
+        guard editsJigsawPart else { return }
+        choosePointerTool(tool)
     }
 
     func activateJigsawGraphItem(_ id: String) {
