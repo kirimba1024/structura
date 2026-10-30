@@ -16,6 +16,7 @@ package enum ArticulatedModel {
         t = ArmadilloPose.transform(t,name: name,data: data,inverted: inverted)
         t = WolfPose.transform(t,name: name,data: data)
         t = CamelPose.transform(t,name: name,data: data,inverted: inverted)
+        t = BreezePose.transform(t,name: name,data: data)
         t = EndermanPose.transform(t,name: name,data: data)
         t = ShulkerPose.transform(t,name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name

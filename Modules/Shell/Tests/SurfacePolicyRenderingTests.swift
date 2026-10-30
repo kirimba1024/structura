@@ -13,6 +13,65 @@ import XCTest
 import simd
 
 @MainActor final class SurfacePolicyRenderingTests: XCTestCase {
+    func testEmissiveObjectsCardsAndPreviewsKeepTheirRGBUnderSavedDarkness() async throws {
+        let materials = MaterialLibrary(textures: [.init(name: "warm",rgba: Array(repeating: [UInt8(200),60,20,255],count: 256).flatMap { $0 })],layers: [:])
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0),target = try texture(device)
+        let offset = (target.width/2+target.height/2*target.width)*4
+        for (emissive,shaded) in [(false,true),(false,false),(true,true)] {
+            let surface = SurfaceMaterial(alpha: .blend,cutoff: 0.1,emissive: emissive,shaded: shaded,fadesToBlack: true)
+            let object = ObjectQuad(points: [.init(9,8,8),.init(8,8,8),.init(8,9,8),.init(9,9,8)],uv: [.zero,.zero,.zero,.zero],surface: surface).textured(0).creature().lit(0)
+            let packet = TerrainPacket(address: .init(x: 0,z: 0),opaque: [],translucent: [],minimumY: 8,maximumY: 9,sourceFingerprint: 0,approximateStates: [],objects: [object])
+            let terrain = try await renderer.prepareIsolation([packet])
+            var shown = frame(target,terrain: terrain,eye: .init(8.5,8.5,6),center: .init(8.5,8.5,8),origin: 8)
+            shown.view.savedLighting = true;shown.view.faceShading = true;shown.view.dayTime = 18000
+            let world = await pixels(renderer,shown)
+            if !emissive { XCTAssertLessThan(world[offset+2],120);continue }
+            let selection = try SelectionModel.build(.init(faces: [SurfaceMesh.unpack(object,offset: .zero)],limitations: []),materials: materials)
+            try await renderer.setModel(selection,revision: 1)
+            let card = await modelPixels(renderer,.init(texture: target,eye: .init(8.5,8.5,6),center: .init(8.5,8.5,8),aspect: 4/3,animatedTextures: false))
+            shown.preview = try await renderer.preparePreview(.init(vertices: selection.translucent,origin: .zero,changedCells: 1))
+            shown.isolatedTerrain = try await renderer.prepareIsolation([])
+            let review = await pixels(renderer,shown)
+            XCTAssertGreaterThan(card[offset+2],150);XCTAssertLessThan(card[offset+2],200)
+            for image in [world,review] {
+                for channel in 0..<3 { XCTAssertLessThanOrEqual(abs(Int(image[offset+channel])-Int(card[offset+channel])),2) }
+            }
+            shown.preview = nil;shown.isolatedTerrain = terrain;shown.fog = .init(0.2,0.6,0.9,0.5)
+            let faded = await pixels(renderer,shown)
+            XCTAssertLessThanOrEqual(faded[offset],1);XCTAssertLessThanOrEqual(faded[offset+1],1);XCTAssertLessThanOrEqual(faded[offset+2],1)
+        }
+        await renderer.finish()
+    }
+
+    func testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards() async throws {
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0),target = try texture(device)
+        for (index,kind) in ["breeze","slime","frog"].enumerated() {
+            let saved = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string("minecraft:"+kind),"UUID":.ints([1,2,3,4]),
+                "Pos":.list(type: 6,[.double(0),.double(0),.double(0)])])])).first)
+            let mesh = try SurfaceMesh.build(entity: saved,materials: materials),selection = try SelectionModel.build(mesh,materials: materials)
+            let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [saved])
+            let packet = try ObjectMesher(library: models,materials: materials).attach(to: .init(address: column.address,opaque: [],translucent: [],minimumY: -2,maximumY: 4,sourceFingerprint: 0,approximateStates: []),column: column)
+            let terrain = try await renderer.prepareIsolation([packet])
+            try await renderer.setModel(selection,revision: UInt64(index+1))
+            let bounds = try XCTUnwrap(mesh.bounds),center = SIMD3<Double>(selection.center),radius = max(0.5,simd_length(bounds.upper-bounds.lower)/2)
+            let eye = SIMD3<Double>(selection.center+simd_normalize(SIMD3<Float>(0.4,0.25,-1))*radius*3)
+            let forward = simd_normalize(selection.center-SIMD3<Float>(eye))
+            var shown = frame(target,terrain: terrain,eye: eye,center: center,origin: 0,forward: forward)
+            shown.view.faceShading = true;shown.view.weatherMode = .clear;shown.view.clouds = false
+            let world = await pixels(renderer,shown)
+            let card = await modelPixels(renderer,.init(texture: target,eye: SIMD3<Float>(eye),center: selection.center,aspect: 4/3,animatedTextures: false,animatedEntities: false,time: 0))
+            let changed = stride(from: 0,to: world.count,by: 4).filter { i in (0..<3).contains { abs(Int(world[i+$0])-Int(card[i+$0])) > 8 } }
+            let detail = changed.prefix(3).map { "\($0/4%target.width),\($0/4/target.width):\(Array(world[$0..<$0+4]))/\(Array(card[$0..<$0+4]))" }.joined(separator: ";")
+            XCTAssertEqual(changed.count,0,"\(kind) \(detail)")
+            let background = Array(world[0..<4])
+            XCTAssertGreaterThan(stride(from: 0,to: world.count,by: 4).filter { Array(world[$0..<$0+4]) != background }.count,100,kind)
+            try save(world,target: target,name: "native-e-\(kind)-world")
+            try save(card,target: target,name: "native-e-\(kind)-card")
+        }
+        await renderer.finish()
+    }
+
     func testSolidCutoutAndBlendApplyTheirOwnCutoffsAndSides() async throws {
         let levels: [UInt8] = [0,24,26,127,128,255]
         let textures = levels.map { alpha in TexturePixels(name: "alpha\(alpha)",rgba: Array(repeating: [UInt8(40),18,80,alpha],count: 256).flatMap { $0 }) }
@@ -181,8 +240,8 @@ import simd
         return columns.keys.sorted().map { address in TerrainMesher.build(columns[address]!,neighbors: columns.filter { $0.key != address },materials: materials,merge: false) }
     }
 
-    private func frame(_ target: any MTLTexture,terrain: IsolatedTerrain,eye: SIMD3<Double>,center: SIMD3<Double>,origin: Int) -> DrawableFrame {
-        let camera = CameraSnapshot(position: eye,forward: SIMD3<Float>(simd_normalize(center-eye)),aspect: 4/3,inputAt: nil)
+    private func frame(_ target: any MTLTexture,terrain: IsolatedTerrain,eye: SIMD3<Double>,center: SIMD3<Double>,origin: Int,forward: SIMD3<Float>? = nil) -> DrawableFrame {
+        let camera = CameraSnapshot(position: eye,forward: forward ?? SIMD3<Float>(simd_normalize(center-eye)),aspect: 4/3,inputAt: nil)
         var frame = DrawableFrame(texture: target,camera: camera)
         frame.isolation = BlockSelection(.init(x: origin-1,y: 6,z: 6),.init(x: origin+3,y: 11,z: 11))
         frame.isolatedTerrain = terrain;frame.time = 0
@@ -223,7 +282,8 @@ import simd
     }
 
     private func save(_ bytes: [UInt8],target: any MTLTexture,name: String) throws {
-        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["STRUCTURA_INTERFACE_SNAPSHOTS"] ?? environment["TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
         var rgba = bytes
         for offset in stride(from: 0,to: rgba.count,by: 4) { rgba.swapAt(offset,offset+2) }
         try ExportImages.png(rgba,width: target.width,height: target.height).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))

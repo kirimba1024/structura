@@ -8,13 +8,18 @@ package struct SurfaceMaterial: Hashable,Decodable,Sendable {
     package var mipmapped: Bool { flags & RenderSurfaceMipmap != 0 }
     package var singleSided: Bool { flags & RenderSurfaceSingleSided != 0 }
     package var limitsOpacity: Bool { flags & RenderSurfaceLegacyOpacity != 0 }
+    package var emissive: Bool { flags & RenderSurfaceEmissive != 0 }
+    package var shaded: Bool { flags & RenderSurfaceUnshaded == 0 }
+    package var fadesToBlack: Bool { flags & RenderSurfaceFadeFog != 0 }
+    package var usesHurtOverlay: Bool { flags & RenderSurfaceNoOverlay == 0 }
     package func opacity(_ alpha: Float) -> Float { RenderSurfaceOpacity(alpha,flags) }
 
-    package init(alpha: Alpha,cutoff: Float = 0.5,mipmapped: Bool = false,singleSided: Bool = false,limitsOpacity: Bool = false) {
+    package init(alpha: Alpha,cutoff: Float = 0.5,mipmapped: Bool = false,singleSided: Bool = false,limitsOpacity: Bool = false,emissive: Bool = false,shaded: Bool = true,fadesToBlack: Bool = false,hurtOverlay: Bool = true) {
         flags = (singleSided ? RenderSurfaceSingleSided : RenderSurfaceTwoSided) |
             (alpha == .opaque ? RenderSurfaceOpaque : alpha == .blend ? RenderSurfaceBlend : 0) |
             (cutoff > 0 && cutoff < 0.5 ? RenderSurfaceLowAlphaCutoff : 0) |
-            (mipmapped ? RenderSurfaceMipmap : 0) | (limitsOpacity ? RenderSurfaceLegacyOpacity : 0)
+            (mipmapped ? RenderSurfaceMipmap : 0) | (limitsOpacity ? RenderSurfaceLegacyOpacity : 0) | (emissive ? RenderSurfaceEmissive : 0) |
+            (shaded ? 0 : RenderSurfaceUnshaded) | (fadesToBlack ? RenderSurfaceFadeFog : 0) | (hurtOverlay ? 0 : RenderSurfaceNoOverlay)
     }
 
     package init(flags: UInt32) { self.flags = flags }

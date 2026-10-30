@@ -510,7 +510,7 @@ package actor MetalRenderer: TerrainDestination {
 
     private nonisolated func upload(_ packet: TerrainPacket,check: @Sendable () throws -> Void = {}) throws -> Geometry {
         guard packet.effects.count <= EntityEffect.columnLimit,packet.effects.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid effect previews") }
-        guard packet.motions.count <= Int(RenderMotionLimit),packet.motions.allSatisfy(\.valid),packet.objects.allSatisfy({ Int($0.material.y >> RenderObjectMotionShift) <= packet.motions.count }) else { throw WorldError.invalid("Invalid isolated entity motion") }
+        guard packet.motions.count <= Int(RenderMotionLimit),packet.motions.allSatisfy(\.valid),packet.objects.allSatisfy({ Int($0.motionIndex) <= packet.motions.count }) else { throw WorldError.invalid("Invalid isolated entity motion") }
         let margin = packet.objects.reduce(modelMargin) { margin,quad in
             quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
         }

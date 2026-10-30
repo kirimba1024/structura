@@ -83,7 +83,7 @@ final class SurfaceMaterialFlowTests: XCTestCase {
         XCTAssertEqual(Set(mesh.faces.map(\.layer)),[0,1,2,3])
         XCTAssertEqual(card.opaque.count,mesh.faces.filter { $0.layer == 0 }.count*6)
         XCTAssertEqual(card.overlays.count,mesh.faces.filter { $0.layer > 0 }.count*6)
-        XCTAssertTrue(card.overlays.allSatisfy { UInt32($0.position.w) >> RenderObjectLayerShift > 0 })
+        XCTAssertTrue(card.overlays.allSatisfy { UInt32($0.position.w) >> RenderPreviewLayerShift > 0 })
         XCTAssertEqual(MemoryLayout<ObjectQuad>.stride,112)
         XCTAssertEqual(MemoryLayout<PreviewVertex>.stride,48)
     }

@@ -35,13 +35,13 @@
     "pane_pairs": 18432,
     "cross_block_pairs": 1120422
   },
-  "scope": "RENDER28-01/B+C native material/neighbor rules and shared surface flow; D/E remain open.",
+  "scope": "RENDER28-01: A–D accepted; E accepted for confirmed neutral tick0 Minecraft1.21.1 Breeze/frog/slime layers. Interleaving BLEND, live clips and unsupported native families remain explicitly limited.",
   "profile": {
     "path": "Modules/Engine/Assets/Sources/BlockRenderRules.json",
     "bytes": 41774,
     "sha256": "5ee1d6a638ef1dcd7ce31a7ed72173bdf217edd0cce85edec150a26368cfd0a2"
   },
-  "status": "B/C verified Debug, Release and quick; curated commit follows; D/E remain open.",
+  "status": "B/C committed as 140f5db7, D as a705e32c; static E accepted after scoped Debug/Release verification. The normal commit hook is required and enforced.",
   "native_pot": {
     "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
     "source_sha256": "2dce964105c3a07ca4aed5fcc0bf5c12b29df6dedb4d34394542da9650e1408d",
@@ -1516,5 +1516,455 @@
       "Modules/Shell/Tests/ColdIsolateExpansionTests.swift": "4287a0f06aa2239e655383396ff1f8f9f97dc3af27cc151933edb53eacf9a207"
     },
     "source_bytes": 217611
+  },
+  "stage_E": {
+    "status": "accepted scoped Debug and Release; normal commit hook required",
+    "decision": "docs/decisions/0362-native-neutral-entity-layers.md",
+    "scope": "Confirmed neutral tick0 Minecraft1.21.1 Breeze/frog/slime layers. No whole catalog or live clip completion claim.",
+    "native": {
+      "classpath_sha256": "b93ad36e9fea7b6058dd88451ee49213257ca2a9a95215510f8e5595d7232dff",
+      "classpath_source": "Installed1.21.1 client plus existing library artifact paths from its version JSON, with compiled probe directory; no client JAR copy or downloads",
+      "command_template": "java -Xmx384m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -cp CLASSPATH dev.structura.tools.ExtractEntityLayers",
+      "exit_code": 0,
+      "fixture_bytes": 3025,
+      "pid": 77777,
+      "probe_sha256": "ccd437ba279f238aa16fd2e4bc94d276f95fcc4532edb6fba56ea52baf3831b1",
+      "reason": "Verify final reproducible probe after correcting croaking_body metadata; earlier capture geometry unchanged",
+      "seconds": 1.974844792,
+      "fixture_sha256_at_native_reproduction": "f4bed0686bc24eee3977609ef9fe9ca786edf173d82f6e8c61288a31ec98429a",
+      "current_fixture_sha256": "8a9c924e51afd0f00c699e943ac7d98fb5122f60707897e5ca2f5b09a3584b99",
+      "current_fixture_bytes": 3378,
+      "metadata_review": "Geometry/UV hashes are unchanged after the native reproduction. Lighting metadata was corrected from both VSH and FSH; fixture now explicitly separates world light, directional light, fog and hurt overlay.",
+      "primary_shaders": {
+        "rendertype_breeze_wind": {
+          "fsh_sha256": "1bcd0b57b9fbbe6c25bcd47bba1fb670c1e3a292bcea9ec3f181071002061ce2",
+          "vsh_sha256": "999f6a3658300c969aa771d6e1b7587747031d594b3479cbb5ade87f6660e77c"
+        },
+        "rendertype_entity_cutout_no_cull": {
+          "fsh_sha256": "6319a09f7bf8322d0ec8dff7d24a24ac5f6bc10f04cda7d1a18cc4b1453b881d",
+          "vsh_sha256": "dca1070a742c07fd94fd56f620cccc0bd820694743f53b30cbedca9c4e34a284"
+        },
+        "rendertype_entity_translucent": {
+          "fsh_sha256": "6319a09f7bf8322d0ec8dff7d24a24ac5f6bc10f04cda7d1a18cc4b1453b881d",
+          "vsh_sha256": "dca1070a742c07fd94fd56f620cccc0bd820694743f53b30cbedca9c4e34a284"
+        },
+        "rendertype_entity_translucent_emissive": {
+          "fsh_sha256": "872c196de12c6dba23f662c9e8962439fa317130ca87b816f6dce78dd2eaccb3",
+          "vsh_sha256": "9dc4baf901b0c86caa6ef37fcfe9e2a0cf2b7b44fb2f36fbd2f079c38ce314fe"
+        }
+      }
+    },
+    "native_contract": {
+      "breeze": {
+        "base": {
+          "directional_shading": true,
+          "fade_to_black": false,
+          "hurt_overlay": true,
+          "lightmap": true,
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 30,
+          "render_type": "entity_translucent",
+          "sha256_canonical_faces": "b5e24c4baaa2a27922f265cc2d89aa9266d948efc2b204afd934d1719f496191",
+          "surface_flags": 13
+        },
+        "eyes": {
+          "directional_shading": true,
+          "fade_to_black": true,
+          "hurt_overlay": true,
+          "lightmap": false,
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": false,
+          "native_mipmapped": false,
+          "quads": 24,
+          "render_type": "entity_translucent_emissive",
+          "sha256_canonical_faces": "0a9f8ce1e7e92995c14b879e9c20a1b0671e50a775dc097bcec2d6c8cf521c97",
+          "surface_flags": 653
+        },
+        "wind": {
+          "directional_shading": false,
+          "fade_to_black": true,
+          "hurt_overlay": false,
+          "lightmap": true,
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 42,
+          "render_type": "breeze_wind",
+          "sha256_canonical_faces": "446560f6bfde222ee2c41bac1b19b0b4967aab08702517262446bb2e3985bd94",
+          "surface_flags": 1805
+        }
+      },
+      "canonical_contract": "xyz in model units (native rendered xyz*16); uv normalized; round each component*1000 to nearest-even signed decimal; minimum cyclic rotation per quad; sort faces, join with newline, SHA256 UTF-8; winding remains distinct. Tolerance accommodates the existing catalog rounded part transforms.",
+      "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+      "frog": {
+        "croaking_animation_started": {
+          "croaking_visible": true,
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 96,
+          "render_type": "entity_cutout_no_cull",
+          "surface_flags": 5
+        },
+        "neutral": {
+          "croaking_visible": false,
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 90,
+          "render_type": "entity_cutout_no_cull",
+          "sha256_canonical_faces": "305cd9971ede85ce2712dc9281c571d93f04b03fb0a61b7b0cbe9046d4115403",
+          "surface_flags": 5
+        }
+      },
+      "scope": "Model setupAnim tick0, no active breeze states; native renderer visibility helper; frog limb motion0 in water with croaking state stopped/started; final ModelPart draw at identity before entity placement; no world/window/OpenGL",
+      "slime": {
+        "inner": {
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 24,
+          "render_type": "entity_cutout_no_cull",
+          "sha256_canonical_faces": "f77bfdcec49b8ab81514816d4d4974f92bdf94b23367d627c503cb1c23552e92",
+          "surface_flags": 5
+        },
+        "outer": {
+          "native_cull": false,
+          "native_cutoff": 0.1,
+          "native_depth_write": true,
+          "native_mipmapped": false,
+          "quads": 6,
+          "render_type": "entity_translucent",
+          "sha256_canonical_faces": "6e8d848c8dea106f8922cf90f1ca7e31bbfac06599b0ea2a4f0574840cdab787",
+          "surface_flags": 13
+        }
+      },
+      "version": "1.21.1"
+    },
+    "png_review": [
+      {
+        "alpha_max": 255,
+        "alpha_min": 255,
+        "kind": "breeze",
+        "max_rgb_difference": 0,
+        "pixels": 76800,
+        "pixels_rgb_above8": 0,
+        "pixels_rgb_any_difference": 0,
+        "png_sha256_card": "fe0760ca565beac1077ef1308b85eda65cffc7fcc01f4610b1d9670fd7f35eba",
+        "png_sha256_world": "fe0760ca565beac1077ef1308b85eda65cffc7fcc01f4610b1d9670fd7f35eba"
+      },
+      {
+        "alpha_max": 255,
+        "alpha_min": 255,
+        "kind": "slime",
+        "max_rgb_difference": 0,
+        "pixels": 76800,
+        "pixels_rgb_above8": 0,
+        "pixels_rgb_any_difference": 0,
+        "png_sha256_card": "6d02c8d39ed284e754dd6a99f90c28785fc238ed351ed45f91fc5309acdfcd21",
+        "png_sha256_world": "6d02c8d39ed284e754dd6a99f90c28785fc238ed351ed45f91fc5309acdfcd21"
+      },
+      {
+        "alpha_max": 255,
+        "alpha_min": 255,
+        "kind": "frog",
+        "max_rgb_difference": 0,
+        "pixels": 76800,
+        "pixels_rgb_above8": 0,
+        "pixels_rgb_any_difference": 0,
+        "png_sha256_card": "82746c4d36b09e7754816aa783f2045fb200e193cb17f5e0d9e519efcc57fb56",
+        "png_sha256_world": "82746c4d36b09e7754816aa783f2045fb200e193cb17f5e0d9e519efcc57fb56"
+      }
+    ],
+    "limits": [
+      "Native oracle captures final ModelPart positions/UVs and material state without OpenGL. The app world/card PNG parity is internal, not a native Minecraft GPU raster oracle.",
+      "Only neutral tick0; no wind UV animation or active Breeze/croaking clips. Frog tongue and other zero-area geometry are retained.",
+      "No broad geometry removal for hanging signs, clothing, trim or items without a proven defect.",
+      "Blend depth follows whole-pass decision0361; native per-layer writeDepth is recorded but is not copied into isolated material switches.",
+      "Tests run in the shared dirty working tree, not an independently built clean E commit.",
+      "GLB/USD/OBJ show a neutral material appearance; dynamic world lighting and the native fog environment are not serialized."
+    ],
+    "packing": {
+      "object_quad_bytes": 112,
+      "object_extra_material_bits": [
+        29,
+        30,
+        31
+      ],
+      "object_motion_mask": "0x0fffffff",
+      "object_layer_shift": 8,
+      "preview_layer_shift": 16,
+      "layer_bits": 8,
+      "maximum_preview_integer": 16713727,
+      "shared_helpers": [
+        "RenderObjectMotionIndex",
+        "RenderObjectSurfaceFlags"
+      ]
+    },
+    "debug": {
+      "20261030T203112.422391Z-2c6228": {
+        "command": "test ObjectDataCopyTests EntityStatusTests NativeEntityLayerTests SurfaceMaterialFlowTests EndCrystalModelTests CutoutExportTests IsolateDataCopyTests SelectDataWorkspaceTests EmptyIsolateTests IsolateResumeTests SurfacePolicyRenderingTests ShaderLayoutTests SurfaceOrderRenderingTests",
+        "pid": 80183,
+        "head": "e1172acd9f0d5d01888011bb6004bd5365416570",
+        "source_sha256": "97b58abd39dcdf76a50b282cee655c03a706f556d1b4dfb0b55082a4806576cb",
+        "sources_unchanged": true,
+        "seconds": 206.505,
+        "exit_code": 65,
+        "status": "failed",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 80192,
+            "status": "passed",
+            "seconds": 93.516,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 29,
+              "passedTests": 29,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "pid": 81552,
+            "status": "failed",
+            "seconds": 112.616,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 27,
+              "passedTests": 25,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\") - breeze",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 23,
+                  "testIdentifierString": "SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards",
+                  "testName": "testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards()"
+                },
+                {
+                  "failureText": "failed: caught error: \"invalid(\"NBT field does not exist: mod:empty\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 8,
+                  "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+                  "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+                }
+              ]
+            }
+          }
+        ],
+        "source_files": {
+          "Modules/Engine/Assets/Sources/ObjectModels.swift": "b77de117fe592cd5f6f2b83e44c1de2e45dcb539935f37603ae7707ec7a7578c",
+          "Modules/Engine/Assets/Sources/ObjectQuad.swift": "26511e807530d586de68ba9f2152ad9655d0431707164291ec20ab34a2a1fbb2",
+          "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "c6e584edc882dc2b30b728874ca37b19102966986d2cf2e5118e81a1fcb0f9de",
+          "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "0a028281c4303fddf100fc6971e2469979a2de3e1f0c901455ae51e563e89519",
+          "Modules/Engine/Meshing/Sources/BreezePose.swift": "4e26c28d95e74eb460e2f6b6d1583eebfc1e7b6286ec8da4bb2559b638a586ab",
+          "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "93ad849dbe565f98da2491877f97684af0ed1a7c29f9da416b9cf3e4a2292a19",
+          "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "80b18ecece28e09d28d59aa0200d8a0f3544d0d56e469ca3a328da5c41a77900",
+          "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "2b26a564756ae90243bf2a68f2925620df9b12e577fe2a16220c759f6c544896",
+          "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityLayers.json": "8a9c924e51afd0f00c699e943ac7d98fb5122f60707897e5ca2f5b09a3584b99",
+          "Modules/Engine/Meshing/Tests/NativeEntityLayerTests.swift": "9c57b39a539c5fd216b7e52aaa93961c98661d3dfb023558800d85fa34ce7deb",
+          "Modules/Engine/Meshing/Tests/SurfaceMaterialFlowTests.swift": "c5984c667cf2a22fd288f81f9c4da6bc0b4217ed5d5fb73c761001d46a148686",
+          "Modules/Engine/RenderStyle/include/RenderStyle.h": "deb35aef3633ccd92382176587ad89c4202411ffa6747fe175ac5d5dccf38b15",
+          "Modules/Engine/Rendering/Sources/BlendOrder.swift": "159cb9d5f3b5adf67bf0ca7cf68f7af135b1343f3597fe8318fbc49f2d9b7cc0",
+          "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "21cb2225b7319f14bd068a9b88c90014bdabb25d2a153d678d15f7416efa22e6",
+          "Modules/Engine/Rendering/Sources/Terrain.metal": "8ee51fe60a4555b26603303e225b79c4141462cd19c167637ebce03ddc4b9e71",
+          "Modules/Features/Analysis/Sources/ExportImages.swift": "bc56a475bbf5cd97d86b18670a7d0349111477a76ad793fc0fcd5b7e0d36e692",
+          "Modules/Features/Analysis/Sources/ModelExport.swift": "c9d37d67d690120c61316782efa48745134a8adcb00a49e75642222e03a4ac64",
+          "Modules/Features/Analysis/Sources/SceneExport.swift": "837b8178758ac512113fff161b91fb26fb502f1c82ba134184e7c71332a4a9fe",
+          "Modules/Features/Analysis/Tests/CutoutExportTests.swift": "257dc2c9454c59e1515209ffe4d5cbbe9b373eaccd0ec8f52b4d870d86700063",
+          "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift": "f2203f329b2f6700bc9613eb4b93278857b434b72983474bf76dba526e7d7f88",
+          "tools/minecraft/ExtractEntityLayers.java": "ccd437ba279f238aa16fd2e4bc94d276f95fcc4532edb6fba56ea52baf3831b1"
+        }
+      },
+      "20261030T203902.760428Z-8d9952": {
+        "command": "test SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+        "pid": 82531,
+        "head": "e1172acd9f0d5d01888011bb6004bd5365416570",
+        "source_sha256": "3d64a77dcbab1c5ec86f4cb32efedd46ad0a12be20f53a5a0ec962147edfad4a",
+        "sources_unchanged": true,
+        "seconds": 23.995,
+        "exit_code": 65,
+        "status": "failed",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 82542,
+            "status": "failed",
+            "seconds": 23.658,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 1,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(local-id-f9a0d2f6001d)\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateDataCopyTests/testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy",
+                  "testName": "testUnappliedChestFieldsAndInventoryBecomeAnIndependentSelectedCopy()"
+                }
+              ]
+            }
+          }
+        ],
+        "source_files": {
+          "Modules/Engine/Assets/Sources/ObjectModels.swift": "b77de117fe592cd5f6f2b83e44c1de2e45dcb539935f37603ae7707ec7a7578c",
+          "Modules/Engine/Assets/Sources/ObjectQuad.swift": "26511e807530d586de68ba9f2152ad9655d0431707164291ec20ab34a2a1fbb2",
+          "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "c6e584edc882dc2b30b728874ca37b19102966986d2cf2e5118e81a1fcb0f9de",
+          "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "0a028281c4303fddf100fc6971e2469979a2de3e1f0c901455ae51e563e89519",
+          "Modules/Engine/Meshing/Sources/BreezePose.swift": "4e26c28d95e74eb460e2f6b6d1583eebfc1e7b6286ec8da4bb2559b638a586ab",
+          "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "93ad849dbe565f98da2491877f97684af0ed1a7c29f9da416b9cf3e4a2292a19",
+          "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "80b18ecece28e09d28d59aa0200d8a0f3544d0d56e469ca3a328da5c41a77900",
+          "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "2b26a564756ae90243bf2a68f2925620df9b12e577fe2a16220c759f6c544896",
+          "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityLayers.json": "8a9c924e51afd0f00c699e943ac7d98fb5122f60707897e5ca2f5b09a3584b99",
+          "Modules/Engine/Meshing/Tests/NativeEntityLayerTests.swift": "9c57b39a539c5fd216b7e52aaa93961c98661d3dfb023558800d85fa34ce7deb",
+          "Modules/Engine/Meshing/Tests/SurfaceMaterialFlowTests.swift": "c5984c667cf2a22fd288f81f9c4da6bc0b4217ed5d5fb73c761001d46a148686",
+          "Modules/Engine/RenderStyle/include/RenderStyle.h": "deb35aef3633ccd92382176587ad89c4202411ffa6747fe175ac5d5dccf38b15",
+          "Modules/Engine/Rendering/Sources/BlendOrder.swift": "159cb9d5f3b5adf67bf0ca7cf68f7af135b1343f3597fe8318fbc49f2d9b7cc0",
+          "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "21cb2225b7319f14bd068a9b88c90014bdabb25d2a153d678d15f7416efa22e6",
+          "Modules/Engine/Rendering/Sources/Terrain.metal": "8ee51fe60a4555b26603303e225b79c4141462cd19c167637ebce03ddc4b9e71",
+          "Modules/Features/Analysis/Sources/ExportImages.swift": "bc56a475bbf5cd97d86b18670a7d0349111477a76ad793fc0fcd5b7e0d36e692",
+          "Modules/Features/Analysis/Sources/ModelExport.swift": "c9d37d67d690120c61316782efa48745134a8adcb00a49e75642222e03a4ac64",
+          "Modules/Features/Analysis/Sources/SceneExport.swift": "837b8178758ac512113fff161b91fb26fb502f1c82ba134184e7c71332a4a9fe",
+          "Modules/Features/Analysis/Tests/CutoutExportTests.swift": "257dc2c9454c59e1515209ffe4d5cbbe9b373eaccd0ec8f52b4d870d86700063",
+          "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift": "8052a470f35c88169ef7d35926f11aa4614c1b2eb7ddfcdbf20b819a63801167",
+          "tools/minecraft/ExtractEntityLayers.java": "ccd437ba279f238aa16fd2e4bc94d276f95fcc4532edb6fba56ea52baf3831b1"
+        }
+      }
+    },
+    "debug_explanation": {
+      "combinedRun": "20261030T203112.422391Z-2c6228",
+      "source_sha256": "97b58abd39dcdf76a50b282cee655c03a706f556d1b4dfb0b55082a4806576cb",
+      "pid": 80183,
+      "seconds": 206.505,
+      "package": {
+        "passed": 29,
+        "failed": 0
+      },
+      "hosted": {
+        "passed": 25,
+        "failed": 2,
+        "total": 27
+      },
+      "failures": [
+        "Breeze1pixel from mismatched Double vs Float camera basis",
+        "Root typed copy missing mod:empty insertion fixture"
+      ],
+      "narrowRun": "20261030T203902.760428Z-8d9952",
+      "narrowPID": 82531,
+      "narrowSource": "3d64a77dcbab1c5ec86f4cb32efedd46ad0a12be20f53a5a0ec962147edfad4a",
+      "narrowSeconds": 23.995,
+      "narrowE": "PASS with oracle0; only test basis fixture changed, no production delta",
+      "narrowRoot": "FAIL unrelated return active context expectation",
+      "PNGreview": "/private/tmp/structura-e-png-review.json",
+      "PNGscope": "all3world/card PNG pairs byte-identical;76800RGB pixels each,maxdelta0,alpha255;visualviewed3world images; internal parity not native GPU raster",
+      "sourceFrozen": true,
+      "awaiting": "Root final legacy ports READY then common Release. No new source blocks."
+    },
+    "release": {
+      "command": "test NativeEntityLayerTests SurfaceMaterialFlowTests EndCrystalModelTests CutoutExportTests SurfacePolicyRenderingTests SurfaceOrderRenderingTests ShaderLayoutTests --configuration Release",
+      "pid": 84317,
+      "head": "e1172acd9f0d5d01888011bb6004bd5365416570",
+      "source_sha256": "241a2de699a6bdb3cf5c3913aa479adef8101dd83b8950133518476427f224e0",
+      "sources_unchanged": true,
+      "seconds": 569.073,
+      "exit_code": 0,
+      "status": "passed",
+      "run": "20261030T211943.050512Z-42a015",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 84326,
+          "seconds": 222.787,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 85191,
+          "seconds": 345.906,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "accepted_at_local": "2026-10-31 Europe/Moscow",
+    "curation": {
+      "partial": {
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift": {
+          "base_sha256": "d8934802ae4ef3cb78b85940bab9f114acd3a217425344527a885c1179c9e2fd",
+          "curated_sha256": "c439b617f8f67f17984bef216591af7c34481134928db521c48b13f7ddedc2b0",
+          "tested_worktree_sha256": "80b18ecece28e09d28d59aa0200d8a0f3544d0d56e469ca3a328da5c41a77900"
+        },
+        "Modules/Engine/Meshing/Sources/EntityModelParts.swift": {
+          "base_sha256": "86e635d939774a9814cc1c7af0b91062bf5b7856c044b5cb80ca5f4ad59c16e4",
+          "curated_sha256": "2a45df1afac77ace09d249ca0fd2f406d4d74f93f164e3b7cbcff4410727d991",
+          "tested_worktree_sha256": "93ad849dbe565f98da2491877f97684af0ed1a7c29f9da416b9cf3e4a2292a19"
+        },
+        "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": {
+          "base_sha256": "96a3facda7d734bc9579083c04d6245cb34bd0b9d1f9783651e27a6efa96d391",
+          "curated_sha256": "2135650c8ac1dd8606b4791e0238abb1aeff3024571c68b73f9f0759f6fb65cc",
+          "tested_worktree_sha256": "0a028281c4303fddf100fc6971e2469979a2de3e1f0c901455ae51e563e89519"
+        }
+      },
+      "note": "Root head/fit changes excluded from these three shared files. Other E source/test paths staged whole. The tested shared dirty working tree is not an independently built clean E commit."
+    },
+    "actual_source_sha256": {
+      "Modules/Engine/RenderStyle/include/RenderStyle.h": "deb35aef3633ccd92382176587ad89c4202411ffa6747fe175ac5d5dccf38b15",
+      "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "c6e584edc882dc2b30b728874ca37b19102966986d2cf2e5118e81a1fcb0f9de",
+      "Modules/Engine/Assets/Sources/ObjectQuad.swift": "26511e807530d586de68ba9f2152ad9655d0431707164291ec20ab34a2a1fbb2",
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": "b77de117fe592cd5f6f2b83e44c1de2e45dcb539935f37603ae7707ec7a7578c",
+      "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "2b26a564756ae90243bf2a68f2925620df9b12e577fe2a16220c759f6c544896",
+      "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "93ad849dbe565f98da2491877f97684af0ed1a7c29f9da416b9cf3e4a2292a19",
+      "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "0a028281c4303fddf100fc6971e2469979a2de3e1f0c901455ae51e563e89519",
+      "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "80b18ecece28e09d28d59aa0200d8a0f3544d0d56e469ca3a328da5c41a77900",
+      "Modules/Engine/Meshing/Sources/BreezePose.swift": "4e26c28d95e74eb460e2f6b6d1583eebfc1e7b6286ec8da4bb2559b638a586ab",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "8ee51fe60a4555b26603303e225b79c4141462cd19c167637ebce03ddc4b9e71",
+      "Modules/Engine/Rendering/Sources/BlendOrder.swift": "159cb9d5f3b5adf67bf0ca7cf68f7af135b1343f3597fe8318fbc49f2d9b7cc0",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "21cb2225b7319f14bd068a9b88c90014bdabb25d2a153d678d15f7416efa22e6",
+      "Modules/Features/Analysis/Sources/ExportImages.swift": "bc56a475bbf5cd97d86b18670a7d0349111477a76ad793fc0fcd5b7e0d36e692",
+      "Modules/Features/Analysis/Sources/SceneExport.swift": "837b8178758ac512113fff161b91fb26fb502f1c82ba134184e7c71332a4a9fe",
+      "Modules/Features/Analysis/Sources/ModelExport.swift": "c9d37d67d690120c61316782efa48745134a8adcb00a49e75642222e03a4ac64",
+      "Modules/Engine/Meshing/Tests/NativeEntityLayerTests.swift": "9c57b39a539c5fd216b7e52aaa93961c98661d3dfb023558800d85fa34ce7deb",
+      "Modules/Engine/Meshing/Tests/SurfaceMaterialFlowTests.swift": "c5984c667cf2a22fd288f81f9c4da6bc0b4217ed5d5fb73c761001d46a148686",
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityLayers.json": "8a9c924e51afd0f00c699e943ac7d98fb5122f60707897e5ca2f5b09a3584b99",
+      "Modules/Features/Analysis/Tests/CutoutExportTests.swift": "257dc2c9454c59e1515209ffe4d5cbbe9b373eaccd0ec8f52b4d870d86700063",
+      "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift": "8052a470f35c88169ef7d35926f11aa4614c1b2eb7ddfcdbf20b819a63801167",
+      "tools/minecraft/ExtractEntityLayers.java": "ccd437ba279f238aa16fd2e4bc94d276f95fcc4532edb6fba56ea52baf3831b1"
+    },
+    "source_bytes": 298466
   }
 }

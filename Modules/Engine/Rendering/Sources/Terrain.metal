@@ -221,7 +221,7 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     ObjectQuad quad = quads[instance];
     uint index = vertexID, tint = quad.material.x;
     float4 point = quad.geometry.positions[index];
-    float3 relative = animatedEntityPoint(point.xyz,quad.material.y >> RenderObjectMotionShift,motions,camera)+origin.xyz;
+    float3 relative = animatedEntityPoint(point.xyz,RenderObjectMotionIndex(quad.material.y),motions,camera)+origin.xyz;
     ObjectVertex out;
     out.position = projectPoint(relative,camera);
     uint shading = camera.flags;
@@ -237,12 +237,13 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     uint owner = quad.material.w;
     if (usesMasking) { out.maskPoint = (quad.material.z & RenderObjectCreature) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
     out.uv = quad.geometry.uvs[index];
-    out.material = (quad.material.z & RenderSurfaceFlagsMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided)) |
-        ((quad.material.y & RenderObjectSingleSided) != 0 ? RenderSurfaceSingleSided : RenderSurfaceTwoSided) | ((quad.material.z & RenderObjectCreature) << 8) | (quad.material.z & 0xffff0000u);
+    out.material = RenderObjectSurfaceFlags(quad.material.y,quad.material.z) |
+        ((quad.material.z & RenderObjectCreature) != 0 ? RenderObjectFragmentCreature : 0) | (quad.material.z & 0xffff0000u);
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
-    out.light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
-    out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w);
+    bool emissive = (out.material & RenderSurfaceEmissive) != 0;
+    out.light = emissive ? float3(1) : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
+    out.tintFog.rgb *= ((out.material & RenderSurfaceUnshaded) != 0 || (shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w);
     return out;
 }
 
@@ -266,9 +267,11 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]],bool frontFacing [
     }
     if (color.a < RenderSurfaceAlphaCutoff(in.material)) { discard_fragment(); }
     if (!portal) { color.rgb *= in.tintFog.rgb; }
-    if ((in.material & (1 << 8)) != 0) { color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y); }
+    if ((in.material & RenderObjectFragmentCreature) != 0 && (in.material & RenderSurfaceNoOverlay) == 0) { color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y); }
     color.rgb *= in.light;
-    if (camera.fog.w > 0) { color.rgb = mix(color.rgb,camera.fog.rgb,saturate(in.tintFog.w)); }
+    if (camera.fog.w > 0) {
+        color.rgb = (in.material & RenderSurfaceFadeFog) != 0 ? color.rgb*(1-saturate(in.tintFog.w)) : mix(color.rgb,camera.fog.rgb,saturate(in.tintFog.w));
+    }
     return float4(color.rgb,RenderSurfaceOpacity(color.a,in.material));
 }
 
@@ -372,7 +375,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     out.surfaceFlags = uint(input.position.w);
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & RenderPreviewModeMask; out.color = input.color;
     if (camera.acceptedPreview > 0) { out.erase = out.erase == RenderPreviewRemoved ? RenderPreviewHidden : RenderPreviewCommitted; }
-    out.color.rgb *= RenderDaylightScale(camera.flags,camera.daylightLevel);
+    if ((out.surfaceFlags & RenderSurfaceEmissive) == 0) { out.color.rgb *= RenderDaylightScale(camera.flags,camera.daylightLevel); }
     return out;
 }
 
@@ -395,7 +398,7 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [
     color.a *= in.color.a;
     if (color.a < RenderSurfaceAlphaCutoff(in.surfaceFlags)) { discard_fragment(); }
     if (!portal) { color.rgb *= in.color.rgb; }
-    color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y);
+    if ((in.surfaceFlags & RenderSurfaceNoOverlay) == 0) { color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y); }
     color.a = RenderSurfaceOpacity(color.a,in.surfaceFlags);
     return color;
 }

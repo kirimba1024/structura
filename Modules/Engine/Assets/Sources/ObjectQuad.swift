@@ -13,14 +13,15 @@ package struct ObjectQuad: Sendable {
         geometry = ModelQuad(p0: SIMD4(points[0],shade),p1: SIMD4(points[1],shade),p2: SIMD4(points[2],shade),p3: SIMD4(points[3],shade),
                              uv0: uv[0],uv1: uv[1],uv2: uv[2],uv3: uv[3])
         let surface = surface ?? SurfaceMaterial(alpha: .cutout,cutoff: lowAlphaCutoff ? 0.1 : 0.5,singleSided: singleSided)
-        material = SIMD4(tint,surface.singleSided ? RenderObjectSingleSided : 0,surface.flags & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided),0)
+        material = SIMD4(tint,(surface.singleSided ? RenderObjectSingleSided : 0) | (surface.flags & RenderObjectSurfaceExtraMask)<<RenderObjectSurfaceExtraShift,
+            surface.flags & RenderObjectSurfaceMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided),0)
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
     package var singleSided: Bool { material.y & RenderObjectSingleSided != 0 }
     package var lowAlphaCutoff: Bool { material.z & RenderObjectLowAlphaCutoff != 0 }
     package var surface: SurfaceMaterial {
-        SurfaceMaterial(flags: material.z & RenderSurfaceFlagsMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided) | (singleSided ? RenderSurfaceSingleSided : RenderSurfaceTwoSided))
+        SurfaceMaterial(flags: RenderObjectSurfaceFlags(material.y,material.z))
     }
     package var isCreature: Bool { material.z & RenderObjectCreature != 0 }
     package var surfaceLayer: UInt8 { UInt8(material.z >> RenderObjectLayerShift & 255) }
@@ -45,9 +46,10 @@ package struct ObjectQuad: Sendable {
         values.z |= RenderObjectSavedLight
         return Self(geometry: geometry,material: values)
     }
-    package var motionIndex: UInt32 { material.y >> RenderObjectMotionShift }
+    package var motionIndex: UInt32 { RenderObjectMotionIndex(material.y) }
     package func motion(_ index: UInt32) -> Self {
-        var values = material; values.y = (material.y & RenderObjectSingleSided) | index<<RenderObjectMotionShift
+        var values = material
+        values.y = (material.y & (RenderObjectSingleSided | RenderObjectSurfaceExtraMask<<RenderObjectSurfaceExtraShift)) | min(index,RenderObjectMotionMask)<<RenderObjectMotionShift
         return Self(geometry: geometry,material: values)
     }
     package func block(at point: SIMD3<Int>) -> Self {

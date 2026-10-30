@@ -47,7 +47,7 @@ package struct SurfaceFace: Sendable {
     package var alphaCutoff: Float { material.cutoff }
     package var motion: EntityPartMotion?
     package var previewFlags: Float {
-        Float(material.flags | UInt32(layer)<<RenderObjectLayerShift)
+        Float(material.flags | UInt32(layer)<<RenderPreviewLayerShift)
     }
 
     package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil,material: SurfaceMaterial = .init(alpha: .cutout)) {
@@ -177,7 +177,7 @@ package struct SurfaceMesh: Sendable {
     package static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>,motions: [EntityPartMotion] = []) -> SurfaceFace {
         let g = object.geometry
         var face = SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
-            texture: object.texture ?? -1,color: color(object.material.x,shade: g.p0.w,alpha: 1),material: object.surface)
+            texture: object.texture ?? -1,color: color(object.material.x,shade: object.surface.shaded ? g.p0.w : 1,alpha: 1),material: object.surface)
         face.layer = object.surfaceLayer
         if object.motionIndex > 0,motions.indices.contains(Int(object.motionIndex)-1) { face.motion = motions[Int(object.motionIndex)-1].translated(offset) }
         return face

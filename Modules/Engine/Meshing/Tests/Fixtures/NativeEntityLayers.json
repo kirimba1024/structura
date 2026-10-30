@@ -1,0 +1,95 @@
+{
+  "breeze": {
+    "base": {
+      "directional_shading": true,
+      "fade_to_black": false,
+      "hurt_overlay": true,
+      "lightmap": true,
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 30,
+      "render_type": "entity_translucent",
+      "sha256_canonical_faces": "b5e24c4baaa2a27922f265cc2d89aa9266d948efc2b204afd934d1719f496191",
+      "surface_flags": 13
+    },
+    "eyes": {
+      "directional_shading": true,
+      "fade_to_black": true,
+      "hurt_overlay": true,
+      "lightmap": false,
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": false,
+      "native_mipmapped": false,
+      "quads": 24,
+      "render_type": "entity_translucent_emissive",
+      "sha256_canonical_faces": "0a9f8ce1e7e92995c14b879e9c20a1b0671e50a775dc097bcec2d6c8cf521c97",
+      "surface_flags": 653
+    },
+    "wind": {
+      "directional_shading": false,
+      "fade_to_black": true,
+      "hurt_overlay": false,
+      "lightmap": true,
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 42,
+      "render_type": "breeze_wind",
+      "sha256_canonical_faces": "446560f6bfde222ee2c41bac1b19b0b4967aab08702517262446bb2e3985bd94",
+      "surface_flags": 1805
+    }
+  },
+  "canonical_contract": "xyz in model units (native rendered xyz*16); uv normalized; round each component*1000 to nearest-even signed decimal; minimum cyclic rotation per quad; sort faces, join with newline, SHA256 UTF-8; winding remains distinct. Tolerance accommodates the existing catalog rounded part transforms.",
+  "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+  "frog": {
+    "croaking_animation_started": {
+      "croaking_visible": true,
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 96,
+      "render_type": "entity_cutout_no_cull",
+      "surface_flags": 5
+    },
+    "neutral": {
+      "croaking_visible": false,
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 90,
+      "render_type": "entity_cutout_no_cull",
+      "sha256_canonical_faces": "305cd9971ede85ce2712dc9281c571d93f04b03fb0a61b7b0cbe9046d4115403",
+      "surface_flags": 5
+    }
+  },
+  "scope": "Model setupAnim tick0, no active breeze states; native renderer visibility helper; frog limb motion0 in water with croaking state stopped/started; final ModelPart draw at identity before entity placement; no world/window/OpenGL",
+  "slime": {
+    "inner": {
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 24,
+      "render_type": "entity_cutout_no_cull",
+      "sha256_canonical_faces": "f77bfdcec49b8ab81514816d4d4974f92bdf94b23367d627c503cb1c23552e92",
+      "surface_flags": 5
+    },
+    "outer": {
+      "native_cull": false,
+      "native_cutoff": 0.1,
+      "native_depth_write": true,
+      "native_mipmapped": false,
+      "quads": 6,
+      "render_type": "entity_translucent",
+      "sha256_canonical_faces": "6e8d848c8dea106f8922cf90f1ca7e31bbfac06599b0ea2a4f0574840cdab787",
+      "surface_flags": 13
+    }
+  },
+  "version": "1.21.1"
+}

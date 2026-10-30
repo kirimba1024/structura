@@ -44,18 +44,20 @@ package enum SceneExport {
             for (offset,type) in [(12,"VEC3"),(24,"VEC2"),(32,"VEC4")] { accessors.append(["bufferView":view,"byteOffset":offset,"componentType":5126,"count":count,"type":type]) }
             let alphaMode = first.material.alpha == .opaque ? "OPAQUE" : first.material.alpha == .blend ? "BLEND" : "MASK"
             var material: [String: Any] = ["doubleSided":!first.singleSided,"alphaMode":alphaMode,
-                "extras":["structuraLayer":Int(first.layer),"structuraOverlay":first.overlay],
+                "extras":["structuraLayer":Int(first.layer),"structuraOverlay":first.overlay,"structuraSurfaceFlags":first.material.flags],
                 "pbrMetallicRoughness":["baseColorTexture":["index":imageIDs[first.texture]!*2+(first.material.mipmapped ? 1 : 0)],"metallicFactor":0,"roughnessFactor":1]]
             if first.material.alpha == .cutout { material["alphaCutoff"] = first.alphaCutoff }
+            if first.material.emissive || !first.material.shaded { material["extensions"] = ["KHR_materials_unlit":[:] as [String:Any]] }
             materials.append(material)
             primitives.append(["attributes":["POSITION":base,"NORMAL":base+1,"TEXCOORD_0":base+2,"COLOR_0":base+3],"mode":4,"material":materials.count-1])
         }
         guard !primitives.isEmpty else { throw WorldError.invalid("There is no visible geometry to export") }
         while bytes.count%4 != 0 { bytes.append(0) }
-        let root: [String: Any] = ["asset":["version":"2.0","generator":"Structura Swift + Metal"],"scene":0,"scenes":[["nodes":[0]]],"nodes":[["mesh":0]],
+        var root: [String: Any] = ["asset":["version":"2.0","generator":"Structura Swift + Metal"],"scene":0,"scenes":[["nodes":[0]]],"nodes":[["mesh":0]],
             "meshes":[["primitives":primitives]],"buffers":[["byteLength":bytes.count]],"bufferViews":views,"accessors":accessors,"images":images,
             "textures":images.indices.flatMap { [["source":$0,"sampler":0],["source":$0,"sampler":1]] },
             "samplers":[["magFilter":9728,"minFilter":9728,"wrapS":10497,"wrapT":10497],["magFilter":9728,"minFilter":9986,"wrapS":10497,"wrapT":10497]],"materials":materials]
+        if mesh.faces.contains(where: { $0.material.emissive || !$0.material.shaded }) { root["extensionsUsed"] = ["KHR_materials_unlit"] }
         var json = try JSONSerialization.data(withJSONObject: root,options: [.sortedKeys])
         while json.count%4 != 0 { json.append(32) }
         guard bytes.count+json.count < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
@@ -95,7 +97,7 @@ package enum SceneExport {
                     token outputs:surface.connect = </Structura/\(name)/Surface.outputs:surface>
                     def Shader "Surface" {
                         uniform token info:id = "UsdPreviewSurface"
-                        color3f inputs:diffuseColor.connect = </Structura/\(name)/Texture.outputs:rgb>
+                        \(first.material.emissive || !first.material.shaded ? "color3f inputs:diffuseColor = (0, 0, 0)\n                        color3f inputs:emissiveColor.connect = </Structura/\(name)/Texture.outputs:rgb>" : "color3f inputs:diffuseColor.connect = </Structura/\(name)/Texture.outputs:rgb>")
                         \(first.material.alpha == .opaque ? "float inputs:opacity = 1" : "float inputs:opacity.connect = </Structura/\(name)/Texture.outputs:a>")
                         float inputs:opacityThreshold = \(first.material.alpha == .cutout ? first.alphaCutoff : 0)
                         float inputs:roughness = 1

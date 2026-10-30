@@ -7,6 +7,37 @@ import Meshing
 import XCTest
 
 final class CutoutExportTests: XCTestCase {
+    func testNativeLightingKeepsNeutralUnlitMaterialsWhenExportBakesTheirDiscard() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let surfaces = [SurfaceMaterial(alpha: .blend,cutoff: 0.1,emissive: true,fadesToBlack: true),.init(alpha: .blend,cutoff: 0.1,shaded: false,fadesToBlack: true,hurtOverlay: false)]
+        let faces = surfaces.map { SurfaceFace(points: [.zero,.init(1,0,0),.init(1,1,0),.init(0,1,0)],uv: [.zero,.zero,.zero,.zero],texture: 0,color: .init(repeating: 1),material: $0) }
+        let mesh = ExportImages.prepared(.init(faces: faces,limitations: [])),prepared = try XCTUnwrap(mesh.faces.first)
+        for (face,source) in zip(mesh.faces,surfaces) {
+            XCTAssertEqual(face.material.emissive,source.emissive);XCTAssertEqual(face.material.shaded,source.shaded)
+            XCTAssertEqual(face.material.fadesToBlack,source.fadesToBlack);XCTAssertEqual(face.material.usesHurtOverlay,source.usesHurtOverlay)
+            XCTAssertEqual(face.material.cutoff,0);XCTAssertEqual(face.material.alpha,.blend)
+        }
+        let glb = directory.appendingPathComponent("emissive.glb")
+        try SceneExport.glb(mesh,textures: [prepared.texture:Data([1,2,3])],to: glb)
+        let bytes = try Data(contentsOf: glb),count = bytes[12..<16].enumerated().reduce(0) { $0 | Int($1.element)<<($1.offset*8) }
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes[20..<20+count]) as? [String:Any])
+        XCTAssertEqual(root["extensionsUsed"] as? [String],["KHR_materials_unlit"])
+        let materials = try XCTUnwrap(root["materials"] as? [[String:Any]])
+        XCTAssertEqual(materials.count,2)
+        for material in materials {
+            XCTAssertEqual(material["alphaMode"] as? String,"BLEND")
+            XCTAssertNotNil((material["extensions"] as? [String:Any])?["KHR_materials_unlit"])
+            XCTAssertNotNil((material["extras"] as? [String:Any])?["structuraSurfaceFlags"])
+        }
+        let usd = directory.appendingPathComponent("emissive.usda")
+        try SceneExport.usda(mesh,to: usd)
+        let text = try String(contentsOf: usd,encoding: .utf8)
+        XCTAssertTrue(text.contains("color3f inputs:diffuseColor = (0, 0, 0)"))
+        XCTAssertTrue(text.contains("color3f inputs:emissiveColor.connect"))
+    }
+
     func testExportBakesBlendDiscardAndOpacityCapWithoutTurningThemIntoMasks() throws {
         let levels: [UInt8] = [0,24,26,127,128,255]
         let pixels: [UInt8] = (0..<256).flatMap { [60,30,90,levels[$0%levels.count]] }

@@ -71,7 +71,7 @@ package struct ObjectModels: Sendable {
         let items = try ItemTextureModels.load(archive,atlas: atlas,tints: creative?.itemTints ?? [:],progress: progress)
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:],issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("explicit-object-surfaces-layers-and-block-tiles-31".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("native-neutral-entity-layers-and-emissive-surfaces-32".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         hash.update(data: items.fingerprint)
         for key in atlas.tiles.keys.sorted() {

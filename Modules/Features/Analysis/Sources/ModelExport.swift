@@ -140,13 +140,15 @@ package enum ModelExport {
         var mtl = "",names: [String: String] = [:]
         try obj.write("mtllib \(companions.materials.lastPathComponent)\no Structura\n")
         for (index,face) in mesh.faces.enumerated() {
-            let key = "\(face.texture):\(face.color)"
+            let key = "\(face.texture):\(face.color):\(face.material.emissive):\(face.material.shaded)"
             let name: String
             if let existing = names[key] { name = existing }
             else {
                 name = "m\(names.count)"; names[key] = name
                 let texture = folder+"/"+textureName(face.texture)
-                mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(folder)/\(opacityName(face.texture))\n\n"
+                mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(folder)/\(opacityName(face.texture))\n"
+                if face.material.emissive || !face.material.shaded { mtl += "illum 0\nKe \(face.color.x) \(face.color.y) \(face.color.z)\nmap_Ke \(texture)\n" }
+                mtl += "\n"
             }
             var lines = "usemtl \(name)\n"
             for p in face.points { lines += "v \(p.x) \(p.y) \(p.z)\n" }

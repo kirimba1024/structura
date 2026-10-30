@@ -137,7 +137,11 @@ STRUCTURA_CONSTANT unsigned int RenderSurfaceBlend = 8u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceOpaque = 16u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceMipmap = 32u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceLegacyOpacity = 64u;
-STRUCTURA_CONSTANT unsigned int RenderSurfaceFlagsMask = 127u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceEmissive = 128u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceUnshaded = 256u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceFadeFog = 512u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceNoOverlay = 1024u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceFlagsMask = 2047u;
 STRUCTURA_CONSTANT float RenderLegacyOpacityLimit = 0.62f;
 
 static inline unsigned int RenderSurfaceFlagsForTerrain(unsigned int mode) {
@@ -218,10 +222,24 @@ STRUCTURA_CONSTANT unsigned int RenderMergedFluidReservedMask = 0xfe00u;
 STRUCTURA_CONSTANT unsigned int RenderFluidReservedMask = 0x30000000u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSingleSided = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectMotionShift = 1u;
+STRUCTURA_CONSTANT unsigned int RenderObjectMotionMask = 0x0fffffffu;
+STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceMask = 255u;
+STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraMask = 1792u;
+STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraShift = 21u;
+STRUCTURA_CONSTANT unsigned int RenderObjectFragmentCreature = 32768u;
 STRUCTURA_CONSTANT unsigned int RenderObjectCreature = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSavedLight = 2u;
 STRUCTURA_CONSTANT unsigned int RenderObjectLowAlphaCutoff = 4u;
 STRUCTURA_CONSTANT unsigned int RenderObjectLayerShift = 8u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewLayerShift = 16u;
+static inline unsigned int RenderObjectMotionIndex(unsigned int value) {
+    return (value >> RenderObjectMotionShift) & RenderObjectMotionMask;
+}
+static inline unsigned int RenderObjectSurfaceFlags(unsigned int flags,unsigned int detail) {
+    return (detail & RenderObjectSurfaceMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided)) |
+        ((flags >> RenderObjectSurfaceExtraShift) & RenderObjectSurfaceExtraMask) |
+        ((flags & RenderObjectSingleSided) != 0 ? RenderSurfaceSingleSided : RenderSurfaceTwoSided);
+}
 STRUCTURA_CONSTANT unsigned int RenderPreviewModeMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewRemoved = 1u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewCommitted = 2u;
