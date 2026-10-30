@@ -11,6 +11,82 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testRegistryContextSeparatesTheWitherMobFromStatusEffectsAndClassifiesEveryEntityOnce() throws {
+        let guide = try XCTUnwrap(TestResources.java1211Materials().guide)
+        let entities = ResourceCatalogPage(guide: guide,kind: "entity",request: .init(search: "",category: nil,page: 0))
+        XCTAssertFalse(entities.categories.contains { $0.id == "structura:effects" || $0.id.hasPrefix("minecraft:") })
+        let tabs = CreativeCatalog.resourceTabs(entries: guide.entries.filter { $0.kinds.contains("entity") },catalog: nil,kind: "entity")
+        let ids = tabs.flatMap(\.entries)
+        XCTAssertEqual(ids.count,Set(ids).count)
+        XCTAssertEqual(Set(ids),Set(guide.entries.filter { $0.kinds.contains("entity") }.map(\.id)))
+        XCTAssertTrue(tabs.first { $0.name == "Creatures" }?.entries.contains("minecraft:wither") == true)
+        XCTAssertFalse(tabs.first { $0.name == "Creatures" }?.entries.contains("minecraft:area_effect_cloud") == true)
+        XCTAssertTrue(tabs.first { $0.name == "World effects" }?.entries.contains("minecraft:area_effect_cloud") == true)
+        XCTAssertTrue(tabs.first { $0.name == "Displays" }?.entries.contains("minecraft:block_display") == true)
+        let mob = ResourceCatalogPage(guide: guide,kind: "entity",request: .init(search: "minecraft:wither",category: nil,page: 0))
+        let effect = ResourceCatalogPage(guide: guide,kind: nil,request: .init(search: "minecraft:wither",category: "structura:effects",page: 0))
+        XCTAssertEqual(mob.choices.first?.identifier,effect.choices.first?.identifier)
+        XCTAssertEqual(mob.choices.first?.kind,"entity"); XCTAssertEqual(effect.choices.first?.kind,"effect")
+        XCTAssertNotEqual(mob.choices.first?.id,effect.choices.first?.id)
+        let statuses = ResourceCatalogPage(guide: guide,kind: "effect",request: .init(search: "",category: nil,page: 0))
+        XCTAssertEqual(statuses.total,guide.entries.filter { $0.kinds.contains("effect") }.count)
+        XCTAssertEqual(statuses.categories.map(\.name),["Status effects"])
+    }
+
+    func testSavedPlayersUseTheSharedPagesAndSearchWithoutNormalizingTheirUUIDs() async throws {
+        let browser = ResourceBrowserSession(materials: nil,kind: "player",waitForSearch: {})
+        browser.profiles = (0..<75).map { CatalogProfile(id: String(format: "ABC-%02d",$0),name: String(format: "Player %02d",$0)) }
+        await browser.update()
+        XCTAssertTrue(browser.isCurrent); XCTAssertEqual(browser.content?.total,75)
+        XCTAssertEqual(browser.content?.choices.count,36); XCTAssertTrue(browser.content?.categories.isEmpty == true)
+        XCTAssertTrue(browser.images.isEmpty); XCTAssertEqual(browser.content?.choices.first?.identifier,"ABC-00")
+        browser.turnPage(2); await browser.update()
+        XCTAssertEqual(browser.content?.choices.count,3)
+        browser.search = "player 74"; await browser.update()
+        XCTAssertEqual(browser.content?.choices.map(\.identifier),["ABC-74"])
+        XCTAssertEqual(browser.content?.choices.first?.id,"player|ABC-74")
+        let request = browser.request
+        browser.profiles = [CatalogProfile(id: "raw-UUID",name: "Player 74")]
+        XCTAssertNotEqual(browser.request,request); XCTAssertFalse(browser.isCurrent)
+        await browser.update()
+        XCTAssertEqual(browser.content?.choices.map(\.identifier),["raw-UUID"])
+        browser.profiles = []; await browser.update()
+        XCTAssertEqual(browser.content?.total,0); XCTAssertTrue(browser.isCurrent)
+    }
+
+    func testDisplayTypesUseExplicitSymbolsInsteadOfAnInventedStoneInstance() async throws {
+        let materials = try TestResources.materials()
+        for id in ["minecraft:block_display","minecraft:item_display","minecraft:text_display"] {
+            let symbol = try XCTUnwrap(InventoryItemIcon.typeSymbol(id,kind: "entity"))
+            let expected = try XCTUnwrap(InventoryItemIcon.image(symbol,materials: materials))
+            for models in [false,true] {
+                let image = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "entity",materials: materials,models: models))
+                XCTAssertEqual(image.pixels,expected.pixels)
+            }
+            XCTAssertNil(try InventoryItemIcon.mesh(id,kind: "entity",materials: materials))
+        }
+        XCTAssertNil(InventoryItemIcon.typeSymbol("example:block_display",kind: "entity"))
+        let mob = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither",kind: "entity",materials: materials))
+        let effect = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither",kind: "effect",materials: materials))
+        XCTAssertNotEqual(mob.pixels,effect.pixels)
+    }
+
+    func testBlockOnlyResourcesUseTheirRealModelsWhenThereIsNoInventoryItem() throws {
+        let materials = try TestResources.java1211Materials()
+        let colors = ["", "white_", "orange_", "magenta_", "light_blue_", "yellow_", "lime_", "pink_", "gray_", "light_gray_", "cyan_", "purple_", "blue_", "brown_", "green_", "red_", "black_"]
+        var seen = Set<Data>()
+        for color in colors {
+            let id = "minecraft:"+color+"candle_cake"
+            XCTAssertTrue(materials.guide?.entry(id)?.kinds.contains("block") == true)
+            XCTAssertFalse(materials.guide?.entry(id)?.kinds.contains("item") == true)
+            let image = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "block",materials: materials),id)
+            XCTAssertGreaterThan(image.pixels.enumerated().filter { $0.offset%4 == 3 && $0.element > 0 }.count,100,id)
+            seen.insert(Data(image.pixels))
+        }
+        XCTAssertGreaterThan(seen.count,12)
+        XCTAssertNil(try InventoryItemIcon.catalog("example:missing_candle_cake",kind: "block",materials: materials))
+    }
+
     func testTypingFindsMobsFromEveryPreviousCategoryAndExplicitFilteringCanBeCleared() async throws {
         let guide = ResourceGuide(entries: ["ghast","blaze","piglin","warden"].map {
             .init(id: "minecraft:"+$0,name: $0.capitalized,kinds: ["entity"],description: "",tags: [],properties: [:])

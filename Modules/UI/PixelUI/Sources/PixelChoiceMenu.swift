@@ -5,6 +5,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package let values: [Value]
     package let label: (Value) -> String
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.pixelOverlayControls) private var overlay
 
     package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
 
@@ -18,7 +19,8 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     }
 
     package func sizeThatFits(_ proposal: ProposedViewSize,nsView: PixelPopUpButton,context: Context) -> CGSize? {
-        let width = proposal.width.flatMap { $0.isFinite ? max(0,$0) : nil } ?? nsView.intrinsicContentSize.width
+        let natural = nsView.intrinsicContentSize.width
+        let width = proposal.width.flatMap { $0.isFinite ? min(natural,max(0,$0)) : nil } ?? natural
         return CGSize(width: width,height: Appearance.controlHeight)
     }
 
@@ -33,11 +35,13 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
             menu.autoenablesItems = false
             for title in titles { menu.addItem(NSMenuItem(title: title,action: nil,keyEquivalent: "")) }
             button.menu = menu
+            button.invalidateIntrinsicContentSize()
         }
         for (index,item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
         button.selectItem(at: selected ?? values.count)
         button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
+        button.overlayControls = overlay
         button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
     }
@@ -66,7 +70,12 @@ extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String
 }
 
 package final class PixelPopUpButton: NSPopUpButton {
-    package override var intrinsicContentSize: NSSize { NSSize(width: 80,height: Appearance.controlHeight) }
+    package var overlayControls = false
+    private var titleFont: NSFont { NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular) }
+    package override var intrinsicContentSize: NSSize {
+        let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font:titleFont]).width }.max() ?? 0
+        return NSSize(width: max(Appearance.controlHeight,ceil(width)+32),height: Appearance.controlHeight)
+    }
     package func updateCheckmark() {
         for (index,item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
     }
@@ -76,12 +85,14 @@ package final class PixelPopUpButton: NSPopUpButton {
         defer { context?.restoreGState() }
         NSGraphicsContext.current?.cgContext.setShouldAntialias(false)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
-        NSColor(Appearance.paper).setFill(); bounds.fill()
-        let ink = NSColor(Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
-        NSColor(Appearance.muted).withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
-        let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5,dy: 0.5)); edge.lineWidth = 1; edge.stroke()
+        if !overlayControls {
+            NSColor(Appearance.paper).setFill(); bounds.fill()
+            NSColor(Appearance.muted).withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
+            let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5,dy: 0.5)); edge.lineWidth = 1; edge.stroke()
+        } else { context?.setShadow(offset: CGSize(width: 1,height: -1),blur: 1,color: NSColor.black.cgColor) }
+        let ink = NSColor(overlayControls ? Color.white : Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
         let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingTail
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular),.foregroundColor: ink,.paragraphStyle: paragraph]
+        let attributes: [NSAttributedString.Key: Any] = [.font:titleFont,.foregroundColor: ink,.paragraphStyle: paragraph]
         let title = titleOfSelectedItem ?? ""
         let height = ceil(title.size(withAttributes: attributes).height)
         title.draw(in: CGRect(x: 8,y: floor((bounds.height-height)/2),width: max(0,bounds.width-28),height: height),withAttributes: attributes)

@@ -88,8 +88,8 @@ import XCTest
                     XCTAssertLessThanOrEqual(frame.maxX, size.width - 7.5)
                     frames[title] = frame
                 }
-                XCTAssertEqual(try XCTUnwrap(frames["Update preview"]).maxY, size.height - 8, accuracy: 0.5)
-                XCTAssertEqual(try XCTUnwrap(frames["Place in structure"]).maxY, size.height - 8, accuracy: 0.5)
+                XCTAssertEqual(try XCTUnwrap(frames["Update preview"]).maxY, size.height - 8 - Appearance.grid, accuracy: 0.5)
+                XCTAssertEqual(try XCTUnwrap(frames["Place in structure"]).maxY, size.height - 8 - Appearance.grid, accuracy: 0.5)
                 if let original { XCTAssertEqual(frames, original) } else { original = frames }
                 if !message.isEmpty {
                     let feedback = try XCTUnwrap(targets.first { $0.accessibilityHelp() == message })

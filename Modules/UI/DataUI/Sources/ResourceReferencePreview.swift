@@ -6,12 +6,13 @@ import SwiftUI
 package struct ResourceReferencePreview: View {
     private let entry: ResourceGuide.Entry
     private let materials: MaterialLibrary?
+    private let resourceKind: String?
     @Bindable private var preview: CatalogPreview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var loading = true
-    private struct Request: Equatable { let id: String; let materials: Data?; let motion: Bool }
+    private struct Request: Equatable { let id: String; let kind: String; let materials: Data?; let motion: Bool }
 
-    private var kind: String { entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item" }
+    private var kind: String { resourceKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item") }
     private var modelHint: String {
         if loading { return "3D overview\nPreparing the local model. The saved object stays unchanged." }
         if preview.frames.isEmpty { return "3D overview\nNo supported local model is available for this resource." }
@@ -40,14 +41,14 @@ package struct ResourceReferencePreview: View {
             }.accessibilityElement(children: .ignore)
                 .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : preview.frames.isEmpty ? " · No 3D model" : " · 3D model"))
         }.frame(width: 152,height: 92,alignment: .topLeading).foregroundStyle(Appearance.ink)
-            .task(id: Request(id: entry.id,materials: materials?.fingerprint,motion: !reduceMotion)) {
+            .task(id: Request(id: entry.id,kind: kind,materials: materials?.fingerprint,motion: !reduceMotion)) {
                 loading = true
                 await preview.load(entry.id,kind: kind,materials: materials,motion: !reduceMotion,views: 1,side: 128)
                 if !Task.isCancelled { loading = false }
             }
     }
 
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,preview: CatalogPreview) {
-        self.entry = entry; self.materials = materials; self.preview = preview
+    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,preview: CatalogPreview,kind: String? = nil) {
+        self.entry = entry; self.materials = materials; self.preview = preview; self.resourceKind = kind
     }
 }

@@ -1,8 +1,20 @@
 import SwiftUI
 
+private struct PixelOverlayControlsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    package var pixelOverlayControls: Bool {
+        get { self[PixelOverlayControlsKey.self] }
+        set { self[PixelOverlayControlsKey.self] = newValue }
+    }
+}
+
 package struct PixelActionGroup<Content: View>: View {
     private let columns: Int?
     private let content: Content
+    @Environment(\.pixelOverlayControls) private var overlay
 
     package init(columns: Int? = nil,@ViewBuilder content: () -> Content) {
         self.columns = columns;self.content = content()
@@ -10,8 +22,8 @@ package struct PixelActionGroup<Content: View>: View {
 
     package var body: some View {
         PixelActionLayout(columns: columns,inset: Appearance.grid) { content }
-            .background(Appearance.paper)
-            .border(Appearance.muted,width: 1)
+            .background(overlay ? Color.clear : Appearance.paper)
+            .border(overlay ? Color.clear : Appearance.muted,width: 1)
             .frame(maxWidth: .infinity,alignment: .center)
     }
 }

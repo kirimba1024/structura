@@ -63,18 +63,25 @@ package struct CreativeCatalog: Decodable,Sendable {
         }
     }
 
-    package static func resourceTabs(entries: [ResourceGuide.Entry],catalog: Self?) -> [Tab] {
-        let available = Set(entries.map(\.id))
+    package static func resourceTabs(entries: [ResourceGuide.Entry],catalog: Self?,kind: String? = nil) -> [Tab] {
+        let available = Set(entries.filter { entry in
+            (kind == nil || kind == "block" || kind == "item") && !entry.kinds.isDisjoint(with: ["block","item"])
+        }.map(\.id))
         var result = (catalog?.tabs ?? []).compactMap { tab -> Tab? in
             let members = tab.entries.filter { available.contains($0) }
             return members.isEmpty ? nil : Tab(id: tab.id,name: tab.name,icon: tab.icon,entries: members)
         }
         let known = Set(result.flatMap(\.entries))
-        let creatures = entries.filter { $0.kinds.contains("entity") }.map(\.id)
-        let effects = entries.filter { $0.kinds.contains("effect") }.map(\.id)
+        let entities = kind == nil || kind == "entity" ? entries.filter { $0.kinds.contains("entity") } : []
+        let effects = kind == nil || kind == "effect" ? entries.filter { $0.kinds.contains("effect") }.map(\.id) : []
         let other = entries.filter { !known.contains($0.id) && !$0.kinds.contains("entity") && !$0.kinds.contains("effect") }.map(\.id)
-        for (id,name,icon,members) in [("structura:creatures","Creatures","minecraft:cow",creatures),
-                                      ("structura:effects","Effects","minecraft:strength",effects),
+        for group in EntityCatalogGroup.allCases where group != .all {
+            let members = entities.filter { group.matches($0.id) }.map(\.id)
+            guard !members.isEmpty else { continue }
+            let name = CreativeResourceGroup(rawValue: group.rawValue)
+            result.append(Tab(id: "structura:entities/"+group.identifier,name: group.rawValue,icon: name?.icon ?? "minecraft:barrier",entries: members))
+        }
+        for (id,name,icon,members) in [("structura:effects","Status effects","minecraft:strength",effects),
                                       ("structura:other","Other resources","minecraft:chest",other)] where !members.isEmpty {
             result.append(Tab(id: id,name: name,icon: icon,entries: members))
         }

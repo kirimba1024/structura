@@ -46,8 +46,6 @@ enum IndividualPlacementTarget { case current,world,structure }
 @Observable @MainActor final class IndividualSession {
     private(set) var kind = IndividualKind.block
     var catalogKind = IndividualKind.block
-    var entityGroup = IndividualEntityGroup.all
-    var search = ""
     var editorShown = false
     var editorTab = DataEditorTab.properties
     private(set) var draft: IndividualDraft?

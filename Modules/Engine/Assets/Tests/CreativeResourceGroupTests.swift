@@ -19,7 +19,7 @@ final class CreativeResourceGroupTests: XCTestCase {
     func testUnknownNamespacesKeepTheirOwnIdentityOutsideVanillaGroups() {
         for kind in ["block","item","entity"] {
             let entry = ResourceGuide.Entry(id: "example:iron_sword",name: "Custom resource",kinds: [kind],description: "",tags: [],properties: [:])
-            XCTAssertEqual(CreativeResourceGroup.groups(entry),kind == "entity" ? [.creatures] : [.other])
+            XCTAssertEqual(CreativeResourceGroup.groups(entry),kind == "entity" ? [.otherEntities] : [.other])
         }
     }
 }

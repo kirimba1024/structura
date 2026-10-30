@@ -30,12 +30,11 @@ struct MapCanvas: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let side = max(1,min(geometry.size.width,geometry.size.height))
-            let size = !session.maps.shown ? geometry.size : CGSize(width: side,height: side)
+            let size = geometry.size
             let camera = session.cameraPresentation
             let region = visibleRegion(size,camera: camera)
             let gpu = usesMetal && frame.map(compatible) == true
-            let exclusions = labelExclusions.map { $0.offsetBy(dx: -(geometry.size.width-size.width)/2,dy: -(geometry.size.height-size.height)/2) }
+            let exclusions = labelExclusions
             let markers = session.maps.creatures == .off ? [] : presentedFrame.map { MapMarkerLayout.visible(markerEntities($0),region: region,size: size,icons: usesIcons(region,size: size),selected: selectedEntity) } ?? []
             let hud = statusCard(markers,size: size,excluding: exclusions)
             Canvas { context,_ in
@@ -57,7 +56,7 @@ struct MapCanvas: View {
                 }
                 else { Appearance.highlight }
             }.frame(width: size.width,height: size.height).contentShape(Rectangle())
-                .onChange(of: session.maps.shown ? Int(min(1536,max(512,size.width*displayScale))) : 0,initial: true) { _,value in
+                .onChange(of: session.maps.shown ? Int(min(1536,max(512,min(size.width,size.height)*displayScale))) : 0,initial: true) { _,value in
                     if value > 0 { session.maps.setDetailResolution(value) }
                 }
                 .background(MapScrollInput(enabled: true,zoomOnly: !session.maps.shown,click: { point,size,count,_ in
@@ -93,7 +92,7 @@ struct MapCanvas: View {
     }
 
     private func visibleRegion(_ size: CGSize,camera: CameraPresentation) -> MapViewRegion {
-        let base = session.maps.shown ? session.maps.region(projection) : session.maps.miniRegion(at: camera.position,projection: projection,size: size,frame: presentedFrame)
+        let base = session.maps.shown ? session.maps.region(projection,size: size) : session.maps.miniRegion(at: camera.position,projection: projection,size: size,frame: presentedFrame)
         let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y))
         return MapViewRegion(center: zoomed.panned(SIMD2(translation.width/size.width,translation.height/size.height)),span: zoomed.span,projection: projection,verticalSpan: zoomed.verticalSpan)
     }

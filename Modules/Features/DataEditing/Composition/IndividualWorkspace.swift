@@ -14,7 +14,8 @@ struct IndividualWorkspace: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PixelActionGroup {
+            HStack(spacing: 8) {
+                PixelActionGroup {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
                 IconActionButton("square.grid.2x2",title: "Browse individuals",detail: "Choose a block, entity, item or saved player. Pending input stays with its original object.",selected: catalogShown) { catalogShown.toggle() }.frame(width: Appearance.controlHeight)
                 if individual.draft != nil {
@@ -25,10 +26,11 @@ struct IndividualWorkspace: View {
                     Button { individual.editorShown = false } label: { ActionIcon("xmark") }
                         .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
                 }
-            }.padding(8)
-            if !individual.message.isEmpty { Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
+                }.fixedSize(horizontal: true,vertical: false)
+                Text(individual.message).font(Appearance.note).lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity,alignment: .leading).frame(height: Appearance.controlHeight)
-                .hoverHint(individual.message).textSelection(.enabled) }
+                .hoverHint(individual.message).textSelection(.enabled)
+            }.padding(8)
 
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if !catalogShown,let identity = individual.identity(in: session) {

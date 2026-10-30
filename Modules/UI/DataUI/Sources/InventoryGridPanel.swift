@@ -207,7 +207,7 @@ package struct InventoryGridPanel: View {
                     if let browser {
                         ResourceBrowser(browser: browser,selected: ResourceIdentifier(editor.item).identifier) { entry in
                             guard request.owner == ObjectIdentifier(editor),editor.selected == slot else { return }
-                            editor.item = entry.id
+                            editor.item = entry.identifier
                             if pendingAmount == 0 { editor.countText = "1" }
                             acceptInput(); dismissOverlay(acceptQuantity: false)
                         }

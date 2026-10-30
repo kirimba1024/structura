@@ -74,7 +74,7 @@ import XCTest
                 let active = session.workshop.activeEditor ?? session
                 XCTAssertEqual(active.editorMode,to,"\(from) → \(to)")
                 XCTAssertEqual(modes.filter { active.editorMode == $0 },[to])
-                XCTAssertEqual(active.canPickScene,to == .select || to == .isolate || to == .jigsaw && active.editsJigsawPart)
+                XCTAssertEqual(active.canPickScene,to == .select || to == .isolate || to == .wiki || to == .search || to == .jigsaw && active.editsJigsawPart)
                 XCTAssertEqual(active.isIsolatedWorkspace,to == .isolate)
                 XCTAssertEqual(active.canBrushScene,to == .paint || to == .terrain || to == .erase)
                 XCTAssertEqual(active.paintCatalogShown,to == .paint)
@@ -92,6 +92,37 @@ import XCTest
             XCTAssertEqual(active.editorMode,from)
             XCTAssertEqual(active.paletteTab,.blocks)
             active.sheet = nil
+        }
+        await session.shutdown()
+    }
+
+    func testJigsawToWikiAndSearchKeepTabFlightAndPickingWithoutClosingTheSidebar() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let (window,viewport) = viewport(in: session)
+        defer { window.contentView = nil; window.close() }
+        for wiki in [true,false] {
+            session.showJigsaw()
+            if wiki { session.openWiki() } else { session.openSearch() }
+            let mode: WorkspaceEditorMode = wiki ? .wiki : .search
+            XCTAssertEqual(session.editorMode,mode)
+            XCTAssertFalse(session.workshop.isJigsawRoom)
+            XCTAssertTrue(session.acceptsSceneInput); XCTAssertTrue(session.canPickScene)
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 1,
+                windowNumber: window.windowNumber,context: nil,characters: "\t",charactersIgnoringModifiers: "\t",isARepeat: false,keyCode: 48))
+            session.startSelecting(); viewport.updateInput()
+            XCTAssertTrue(viewport.handleWorkspaceKey(with: event))
+            XCTAssertTrue(session.input.prefersLook); XCTAssertEqual(session.editorMode,mode)
+            XCTAssertFalse(viewport.handleWorkspaceKey(with: event,editingText: true))
+            XCTAssertTrue(session.input.prefersLook)
+            XCTAssertTrue(viewport.handleWorkspaceKey(with: event))
+            XCTAssertTrue(session.cursorMode); XCTAssertEqual(session.editorMode,mode)
+            session.pickTarget(fixture.ray(1.5),extending: false)
+            await editing.waitForSelection()
+            XCTAssertEqual(editing.cornerA,.init(x: 1,y: 0,z: 2))
+            session.choosePointerTool(.select)
+            XCTAssertEqual(session.editorMode,.select)
         }
         await session.shutdown()
     }
@@ -255,8 +286,8 @@ import XCTest
             session.chooseSceneLook(false)
             session.openSearch()
             XCTAssertEqual(session.editorMode,.search)
-            XCTAssertNil(session.selectedPointerTool)
-            XCTAssertFalse(session.canPickScene)
+            XCTAssertEqual(session.selectedPointerTool,.select)
+            XCTAssertTrue(session.canPickScene)
             XCTAssertFalse(session.canBrushScene)
         }
         session.choosePointerTool(.paint); session.choosePaletteTab(.entities)

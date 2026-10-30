@@ -26,9 +26,8 @@ package struct ResourcePicker: View {
     @State private var images: [String: CGImage] = [:]
     @State private var selectedName: (identifier: String,name: String)?
     @State private var browser: ResourceBrowserSession?
-    @State private var suggestionKind: String?
     @State private var searchInput = ResourceSearchInput()
-    private static let worker = WorkPool(name: "Resource suggestions", count: 1, priority: .maintenance)
+    private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -37,7 +36,6 @@ package struct ResourcePicker: View {
                 if showsIdentifier {
                     DisclosureGroup(kind == "block" ? "Block state and ID" : "Use item ID") {
                         searchField
-                        suggestionList
                     }
                 }
             } else {
@@ -45,12 +43,12 @@ package struct ResourcePicker: View {
                     browseButton
                     searchField
                 }
-                suggestionList
             }
         }.font(Appearance.note).task(id: Query(identifier: identifier, kind: kind, materials: materials?.fingerprint)) { await update() }
             .onChange(of: browsing, initial: true) { _, shown in
                 if shown { openBrowser() } else { browser = nil }
             }
+            .onChange(of: kind) { _,_ in browser = nil; browsing = false }
     }
 
     private var browseButton: some View {
@@ -80,7 +78,7 @@ package struct ResourcePicker: View {
                     }
                 }), arrowEdge: .leading
         ) {
-            if let browser { ResourceBrowser(browser: browser, selected: ResourceIdentifier(identifier).identifier, choose: choose) }
+            if let browser { ResourceBrowser(browser: browser, selected: ResourceIdentifier(identifier).identifier) { if let entry = $0.resource { choose(entry) } } }
         }
     }
 
@@ -89,25 +87,6 @@ package struct ResourcePicker: View {
             .focused($focused).onSubmit {
                 if kind == "block", identifier.contains("[") { focused = false } else if let first = suggestions.submit(identifier) { choose(first) }
             }
-    }
-
-    @ViewBuilder private var suggestionList: some View {
-        if focused, suggestionKind == kind {
-            ForEach(suggestions.matching(identifier)) { entry in
-                Button {
-                    choose(entry)
-                } label: {
-                    HStack(spacing: 6) {
-                        icon(entry.id)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(entry.name).lineLimit(1)
-                            Text(entry.id).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }.padding(3).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                }.buttonStyle(.plain).hoverHint(entry.description)
-            }
-        }
     }
 
     private func openBrowser() {
@@ -129,6 +108,7 @@ package struct ResourcePicker: View {
     private func choose(_ entry: ResourceGuide.Entry) {
         identifier = entry.id
         focused = false
+        browser = nil; browsing = false
     }
 
     private func update() async {
@@ -143,15 +123,14 @@ package struct ResourcePicker: View {
                 let term = kind == "block" ? query.split(separator: "[", maxSplits: 1).first.map(String.init) ?? "" : query
                 let entries = guide.search(term, kind: kind, limit: 6)
                 var pixels: [String: RasterImage] = [:]
-                for id in Set(entries.map(\.id) + [query]) {
+                for id in [query] {
                     try check()
                     let iconID = kind == "block" ? (try? BlockState(identifier: id))?.name ?? id : id
-                    if let materials, let image = try? InventoryItemIcon.image(iconID, materials: materials) { pixels[id] = image }
+                    if let materials, let image = try? InventoryItemIcon.catalog(iconID,kind: kind,materials: materials,models: false) { pixels[id] = image }
                 }
                 return (entries,pixels,guide.entry(term)?.name)
             }
             guard !Task.isCancelled, identifier == query, self.kind == kind else { return }
-            suggestionKind = kind
             if let first = suggestions.receive(ready.0, for: query, current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
             selectedName = ready.2.map { (query,$0) }

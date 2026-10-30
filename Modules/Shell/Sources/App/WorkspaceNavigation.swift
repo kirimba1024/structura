@@ -89,8 +89,10 @@ extension DocumentSession {
     var showsScene: Bool {
         guard workshop.documentCommandRestriction == nil else { return false }
         if workshop.isJigsawRoom,workshop.activeEditor == nil { return false }
-        if case .scene = destination { return !modelStudyShown }
-        return false
+        switch destination {
+        case .scene,.tools(.wiki),.tools(.search): return !modelStudyShown
+        default: return false
+        }
     }
     var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
     var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
@@ -112,7 +114,11 @@ extension DocumentSession {
     }
 
     var selectedPointerTool: PointerTool? {
-        if case .scene(let tool) = destination { tool } else { nil }
+        switch destination {
+        case .scene(let tool): tool
+        case .tools(.wiki),.tools(.search): .select
+        default: nil
+        }
     }
 
     var paintCatalogShown: Bool { editorMode == .paint }
@@ -128,7 +134,7 @@ extension DocumentSession {
         if let source = leaveIsolatedWorkspaceForMainMode() { source.choosePointerTool(tool,terrain: terrain); return }
         guard canChangeEditorMode,let editing else { return }
         revealSidePanels()
-        if !workshop.capturingIsolation,editorMode != .isolate,editorMode != .jigsaw,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
+        if case .scene = destination,!workshop.capturingIsolation,editorMode != .isolate,editorMode != .jigsaw,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
         endEditorMode()
         editing.choosePointerTool(tool,terrain: terrain)
         showWorkspace(.scene(tool))

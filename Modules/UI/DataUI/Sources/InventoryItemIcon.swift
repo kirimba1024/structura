@@ -7,7 +7,20 @@ import Document
 import Foundation
 
 package enum InventoryItemIcon {
+    package static func typeSymbol(_ id: String,kind: String?) -> String? {
+        guard kind == "entity" else { return nil }
+        switch id {
+        case "minecraft:block_display": return "minecraft:structure_block"
+        case "minecraft:item_display": return "minecraft:item_frame"
+        case "minecraft:text_display": return "minecraft:oak_sign"
+        case "minecraft:interaction": return "minecraft:structure_void"
+        case "minecraft:marker": return "minecraft:barrier"
+        default: return nil
+        }
+    }
+
     package static func catalog(_ id: String,kind: String?,materials: MaterialLibrary,models: Bool = false) throws -> RasterImage? {
+        if let symbol = typeSymbol(id,kind: kind) { return try image(symbol,materials: materials) }
         if kind == "effect",let atlas = materials.objects?.atlas {
             let resource = ResourceIdentifier(id),prefix = resource.namespace == "minecraft" ? "" : resource.namespace+":"
             if let icon = atlas.icon(prefix+"mob_effect/"+resource.path) ?? atlas.icon(prefix+"gui/sprites/mob_effect/"+resource.path) {
@@ -19,12 +32,16 @@ package enum InventoryItemIcon {
            let world = try WorldEntity.read(.list(type: 10,[entity])).first,let effect = try EntityEffect.read(world) {
             return EffectThumbnail.image(effect)
         }
-        guard models else { return try image(id,materials: materials) }
+        if !models {
+            if let image = try image(id,materials: materials) { return image }
+            guard kind == "block",materials.guide?.entry(id)?.kinds.contains("block") == true else { return nil }
+        }
         guard let mesh = try mesh(id,kind: kind,materials: materials),!mesh.faces.isEmpty else { return try image(id,materials: materials) }
         return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: 0.64)
     }
 
     package static func mesh(_ id: String,kind: String?,materials: MaterialLibrary) throws -> SurfaceMesh? {
+        guard kind != "effect",kind != "player",typeSymbol(id,kind: kind) == nil else { return nil }
         if kind == "item",try BlockCatalog.shared.get().blocks[id] == nil {
             guard let models = materials.objects,
                   let quads = EntityItems(library: models,materials: materials).stack(.compound(["id":.string(id)])),!quads.isEmpty else { return nil }

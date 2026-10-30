@@ -826,7 +826,10 @@ struct DocumentOpenFailure {
             maps.shown = true
             maps.focus(projection)
         case .atlas: break
-        case .tools,.data: revealSidePanels()
+        case .tools:
+            revealSidePanels()
+            if showsScene { focusScene?() }
+        case .data: revealSidePanels()
         }
     }
 

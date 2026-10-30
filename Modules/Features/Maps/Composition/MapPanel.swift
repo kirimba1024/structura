@@ -37,30 +37,53 @@ struct MapWorkspace: View {
     var usesMetal = true
     @State private var statusFrame = CGRect.zero
     @State private var legendFrame = CGRect.zero
+    @State private var controlsFrame = CGRect.zero
+    @State private var controlFrames: [Int:CGRect] = [:]
+    @State private var documentInfo = false
 
     var body: some View {
         VStack(spacing: 0) {
-            PixelActionLayout { modes; MapEntityFilterPanel(session: session); navigation }
-                .frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).padding(8)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { planeControls; Spacer(minLength: 0); displayControls }
-                    .fixedSize(horizontal: true,vertical: false)
-                VStack(alignment: .leading,spacing: 4) {
-                    HStack(spacing: 8) { planeControls; Spacer(minLength: 0) }
-                    HStack(spacing: 8) { Spacer(minLength: 0); displayControls }
-                }
-            }.frame(maxWidth: .infinity,alignment: .leading).padding(.horizontal,8).padding(.bottom,8)
             map
                 .hoverHint("Map navigation\nDrag to pan. Scroll or pinch to zoom. Double-click to move the camera here. M or Esc returns to 3D.")
-                .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
                 .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
-            if let editing = session.editing { WorkspaceDocumentContext(session: session,editing: editing) }
-        }.font(Appearance.body).background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
+                .overlay(alignment: .top) {
+                    VStack(spacing: Appearance.grid) {
+                        PixelActionLayout {
+                            modes.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[0] = $0 }
+                            MapEntityFilterPanel(session: session).onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[1] = $0 }
+                            navigation.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[2] = $0 }
+                        }
+                        PixelActionLayout {
+                            if session.maps.mode == .slice || session.maps.mode == .projection {
+                                PixelActionGroup { planeControls }
+                                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[3] = $0 }
+                                    .onDisappear { controlFrames[3] = nil }
+                            }
+                            PixelActionGroup { displayControls }
+                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[4] = $0 }
+                        }
+                    }.frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).environment(\.pixelOverlayControls,true).padding(.horizontal,80).padding(.vertical,8)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlsFrame = $0 }
+                }
+                .overlay(alignment: .topTrailing) {
+                    PixelActionGroup {
+                        if let editing = session.editing {
+                            IconActionButton("info.circle",title: "Document information",detail: session.documentContextTitle) { documentInfo.toggle() }
+                                .hintPopover(isPresented: $documentInfo,arrowEdge: .bottom) { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: false).details }
+                        }
+                        IconActionButton("xmark",title: "Close map · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }
+                    }.fixedSize().environment(\.pixelOverlayControls,true).padding(8)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[5] = $0 }
+                }
+        }.font(Appearance.body).frame(maxWidth: .infinity,maxHeight: .infinity).coordinateSpace(name: "map workspace")
     }
 
     @ViewBuilder private var planeControls: some View {
         if session.maps.mode == .slice || session.maps.mode == .projection {
-            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: MapProjection.allCases,label: { $0.viewLabel }).frame(width: 156)
+            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.mode == .slice ? session.maps.planeSelection : session.maps.projection },set: { session.maps.selectProjection($0) }),values: session.maps.planeDirections,label: { session.maps.mode == .slice ? ["X","Y","Z"][$0.depthAxis] : $0.viewLabel })
+            if session.maps.mode == .slice {
+                IconActionButton("arrow.left.and.right",title: "View other side of slice",detail: "Show the opposite faces of the same plane. The axis, coordinate, position and zoom stay unchanged.",selected: session.maps.projection != session.maps.planeSelection) { session.maps.flipSlice() }
+            }
             IconActionButton("minus",title: "Previous plane",detail: "Decrease the coordinate by one block in the current projection.") { session.maps.setPlane(session.maps.effectivePlane-1) }
             TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never))
                 .modifier(PixelTextFieldAppearance(axis: session.maps.projection.depthAxis,title: "Map plane",detail: "Set the block coordinate of this projection. Follow camera returns to the camera's coordinate.")).frame(width: 80)
@@ -74,21 +97,19 @@ struct MapWorkspace: View {
         if session.maps.mode == .surface && session.maps.projection.depthAxis == 1 {
             PixelPicker(title: "Color",selection: Binding(get: { session.maps.colorStyle.coloring },set: { session.maps.colorStyle.coloring = $0 }),
                 values: MapColoring.allCases,label: { $0.title })
-                .frame(width: 200)
         }
         if session.maps.mode == .surface {
-            Toggle("Contours",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
-                .disabled(session.maps.projection.depthAxis != 1).hoverHint("Height contours every 8 blocks")
+            PixelIconToggle("waveform.path",title: "Contours",detail: "Show height contours every 8 blocks.",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 }))
+                .disabled(session.maps.projection.depthAxis != 1)
         }
         if session.maps.mode == .isometric {
             IconActionButton("rotate.left",title: "Rotate map left",detail: "Turn the isometric map 90 degrees left. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+3)%4 }
             IconActionButton("rotate.right",title: "Rotate map right",detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged.") { session.maps.isometricTurn = (session.maps.isometricTurn+1)%4 }
         }
-        Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
+        PixelIconToggle("grid",title: "Grid",detail: "Show chunk boundaries across the map.",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 }))
         if session.maps.mode != .isometric {
-            Toggle("Names",isOn: Binding(get: { session.maps.names },set: { session.maps.names = $0 })).toggleStyle(PixelToggleStyle()).font(Appearance.note)
-                .hoverHint("Entity names\nShow a short title for every visible marker on the maps. Turn off to hide all entity titles.")
-            PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 180)
+            PixelIconToggle("person.crop.rectangle",title: "Entity names",detail: "Show background entity names. Hovered and selected entities keep their names when this is off.",isOn: Binding(get: { session.maps.names },set: { session.maps.names = $0 }))
+            PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title })
         }
     }
 
@@ -96,13 +117,14 @@ struct MapWorkspace: View {
         Group {
                 if session.maps.mode == .isometric { MapIsometricCanvas(session: session) }
                 else {
-                MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal,labelExclusions: [statusFrame,legendFrame])
+                MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal,labelExclusions: [statusFrame,legendFrame]+controlFrames.values)
                 .overlay(alignment: .topLeading) {
                     let status = session.maps.status(session.maps.projection)
                     Text(status).lineLimit(3).frame(maxWidth: session.maps.pointFailure == nil ? nil : 440,alignment: .leading)
                         .hoverHint(status)
                         .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { statusFrame = $0 }
+                        .padding(.top,controlsFrame.height)
                 }
                 .overlay(alignment: .topTrailing) {
                     if session.maps.mode == .surface,session.maps.colorStyle.coloring == .height {
@@ -116,17 +138,16 @@ struct MapWorkspace: View {
                             Text("\(height.maximum-1)")
                         }.font(Appearance.note).padding(8).background(Appearance.paper)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { legendFrame = $0 }
+                        .padding(.top,controlsFrame.height)
                         .onDisappear { legendFrame = .zero }
                     }
                 }
-                .coordinateSpace(name: "map workspace")
                 }
             }
     }
 
     private var modes: some View {
         PixelActionGroup {
-            IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
                 IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
                     title: mode.title,

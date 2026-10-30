@@ -8,9 +8,10 @@ import AppKit
 
 @MainActor @Observable final class WikiSession {
     private(set) var entryID: String?
+    private(set) var entryKind: String?
     private(set) var selectedTitle: String?
     private(set) var index: ResourceBrowserSession?
-    private struct Page: Equatable { let id: String?; let title: String? }
+    private struct Page: Equatable { let id: String?; let title: String?; var kind: String? = nil }
     private var history: [Page] = []
     var canGoBack: Bool { !history.isEmpty }
 
@@ -23,6 +24,11 @@ import AppKit
         navigate(to: Page(id: entry.id,title: entry.name))
     }
 
+    func open(_ choice: CatalogChoice) {
+        guard let entry = choice.resource else { return }
+        navigate(to: Page(id: entry.id,title: entry.name,kind: choice.kind))
+    }
+
     func open(title: String,guide: ResourceGuide?) {
         let target = title.lowercased()
         if let entry = guide?.entries.first(where: { entry in
@@ -31,19 +37,19 @@ import AppKit
         else { navigate(to: Page(id: nil,title: title)) }
     }
 
-    func showIndex() { history = []; entryID = nil; selectedTitle = nil }
+    func showIndex() { history = []; entryID = nil; entryKind = nil; selectedTitle = nil }
 
     @discardableResult func goBack() -> Bool {
         guard let previous = history.popLast() else { return false }
-        entryID = previous.id; selectedTitle = previous.title
+        entryID = previous.id; selectedTitle = previous.title; entryKind = previous.kind
         return true
     }
 
     private func navigate(to page: Page) {
-        let current = Page(id: entryID,title: selectedTitle)
+        let current = Page(id: entryID,title: selectedTitle,kind: entryKind)
         guard current != page else { return }
         history.append(current)
-        entryID = page.id; selectedTitle = page.title
+        entryID = page.id; selectedTitle = page.title; entryKind = page.kind
     }
 
     func webURL(in guide: ResourceGuide?) -> URL? {
@@ -109,12 +115,12 @@ struct WikiWorkspace: View {
             }.padding(.horizontal,8)
             if wiki.selectedTitle == nil {
                 if let browser = wiki.index {
-                    ResourceBrowser(browser: browser,selected: "",showsHeader: false,embedded: true,showsNames: true,allows3DPreviews: false) { wiki.open($0) }
+                    ResourceBrowser(browser: browser,selected: "",showsHeader: false,embedded: true,showsNames: true,allows3DPreviews: false,choose: { wiki.open($0) })
                 } else { Text("Loading local resources…").font(Appearance.note).padding(8).frame(maxHeight: .infinity,alignment: .topLeading) }
             } else {
                 ScrollView {
                     VStack(alignment: .leading,spacing: 10) {
-                        if let entry { WikiLocalReference(entry: entry,materials: editing.exportMaterials).id(entry.id) }
+                        if let entry { WikiLocalReference(entry: entry,kind: wiki.entryKind,materials: editing.exportMaterials).id((wiki.entryKind ?? "")+"|"+entry.id) }
                         else { Text("The local reference for "+(wiki.selectedTitle ?? "this resource")+" is being prepared.").font(Appearance.note) }
                     }.padding(8).frame(maxWidth: .infinity,alignment: .leading)
                 }.frame(maxHeight: .infinity)
@@ -127,6 +133,7 @@ struct WikiWorkspace: View {
 
 private struct WikiLocalReference: View {
     let entry: ResourceGuide.Entry
+    let kind: String?
     let materials: MaterialLibrary?
     @State private var preview = CatalogPreview()
 
@@ -140,7 +147,7 @@ private struct WikiLocalReference: View {
         VStack(alignment: .leading,spacing: 10) {
             Text(entry.name).font(Appearance.body).fixedSize(horizontal: false,vertical: true).hoverHint(entry.id)
             HStack(alignment: .top,spacing: 8) {
-                ResourceReferencePreview(entry: entry,materials: materials,preview: preview)
+                ResourceReferencePreview(entry: entry,materials: materials,preview: preview,kind: kind)
                 Text(reference.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true).textSelection(.enabled)
                     .frame(maxWidth: .infinity,alignment: .leading)
             }

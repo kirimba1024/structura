@@ -26,6 +26,9 @@ import SwiftUI
         do {
             try await Task.sleep(for: .milliseconds(120))
             let images = try await worker.runCancellable { check in
+                if entity == nil,kind == "effect" || InventoryItemIcon.typeSymbol(identifier,kind: kind) != nil {
+                    return try InventoryItemIcon.catalog(identifier,kind: kind,materials: materials).map { [$0] } ?? []
+                }
                 if iconOnly,kind == "entity",let objects = materials.objects {
                     let selected = try entity ?? WorldEntity.read(.list(type: 10,IndividualTemplate.create(kind: .entity,identifier: identifier,dataVersion: MinecraftTarget.dataVersion).clipboard().entities ?? [])).first
                     if let selected,let icon = EntityIcons.icon(selected,models: objects) {
@@ -71,7 +74,7 @@ package struct CatalogThumbnail: View {
             }
         } else if let image { picture(image) }
         else {
-            ActionIcon(kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "item" ? "shippingbox" : "questionmark.square.dashed")
+            ActionIcon(kind == "player" ? "person" : kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "item" ? "shippingbox" : "questionmark.square.dashed")
                 .font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk)
                 .accessibilityLabel(name+" · Preview unavailable").hoverHint(name+" · Preview unavailable")
         }

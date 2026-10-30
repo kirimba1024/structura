@@ -20,17 +20,18 @@ enum ScenePaletteTab: String,CaseIterable,Sendable {
         self = tabs.allSatisfy { $0 == .items } ? .items : tabs.allSatisfy { $0 == .effects } ? .effects : .entities
     }
     var kind: IndividualKind { self == .blocks ? .block : self == .items ? .item : .entity }
+    var catalogKind: ResourceCatalogKind { self == .blocks ? .block : self == .items ? .item : self == .effects ? .worldEffect : .entity }
     var prompt: String {
         switch self {
         case .blocks: "Choose a block"
         case .entities: "Choose an entity"
         case .items: "Choose an item"
-        case .effects: "Choose an effect"
+        case .effects: "Choose a world effect"
         }
     }
     func accepts(_ entry: ResourceGuide.Entry) -> Bool {
         if self == .effects { return EntityEffect.supports(entry.id) }
-        return entry.id != "minecraft:player" && (self != .entities || entry.id != "minecraft:item")
+        return entry.id != "minecraft:player" && (self != .entities || entry.id != "minecraft:item" && !EntityEffect.supports(entry.id))
     }
 }
 
@@ -54,13 +55,6 @@ struct ScenePalette: View {
                 Spacer(minLength: 0)
                 IconActionButton("xmark",title: "Close palette · Esc",detail: "Return to Select in this document. Closing the catalog does not add its selected resource.") { session.choosePointerTool(.select) }
             }.padding(.horizontal,12).padding(.top,8) }
-            PixelActionGroup {
-                ForEach(ScenePaletteTab.allCases,id: \.self) { value in
-                    IconActionButton(value == .blocks ? "cube" : value == .entities ? "pawprint" : value == .items ? "shippingbox" : "sparkles",title: value.rawValue,
-                        detail: value == .blocks ? "Choose a block to paint the active document." : value == .entities ? "Choose an entity to place in the active document." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview.",
-                        enabled: session.canChangeEditorMode,selected: value == tab) { session.choosePaletteTab(value) }
-                }
-            }.padding(.horizontal,12).padding(.top,8)
             if tab == .effects {
                 HStack(spacing: 4) {
                     Text("Visual previews").font(Appearance.note)
@@ -71,8 +65,11 @@ struct ScenePalette: View {
                     .hoverHint("Effect previews\nApproximate animation without game simulation. Playback does not change saved data.")
             }
             if let browser = browsers[tab] {
-                ResourceBrowser(browser: browser,selected: tab == .blocks ? (session.editing?.materialModel.blockIdentifier ?? "").components(separatedBy: "[")[0] : "",showsHeader: false,embedded: embedded,canChoose: session.canChoosePalette) { entry in
-                    session.choosePalette(entry.id,kind: tab.kind)
+                ResourceBrowser(browser: browser,selected: tab == .blocks ? (session.editing?.materialModel.blockIdentifier ?? "").components(separatedBy: "[")[0] : "",showsHeader: false,embedded: embedded,canChoose: session.canChoosePalette,
+                    types: [.block,.entity,.item,.worldEffect],typeSelection: Binding(get: { tab.catalogKind },set: { value in
+                        if let tab = ScenePaletteTab.allCases.first(where: { $0.catalogKind == value }) { session.choosePaletteTab(tab) }
+                    }),canChangeType: session.canChangeEditorMode) { entry in
+                    session.choosePalette(entry.identifier,kind: tab.kind)
                 }.id(tab)
             }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

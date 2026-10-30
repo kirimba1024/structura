@@ -13,8 +13,7 @@ struct PlayersPanel: View {
     @Bindable var session: DocumentSession
     @ObservedObject var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
-    @State private var search = ""
-    private var matchingPlayers: [PlayerReference] { players.profiles.filter { search.isEmpty || ($0.name+" "+$0.id).localizedCaseInsensitiveContains(search) } }
+    @State private var browser = ResourceBrowserSession(materials: nil,kind: "player")
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
@@ -23,21 +22,11 @@ struct PlayersPanel: View {
                 Spacer(minLength: 4)
                 IconActionButton("xmark",title: "Close players · Esc",detail: "Close this profile list. All unsaved profile drafts and pending input are kept.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            TextField("Find a player by name or UUID",text: $search).modifier(PixelTextFieldAppearance())
-                .hoverHint("Find a saved player\nFilter this world's profile list by name or UUID. Searching does not change profile data.")
             HStack(alignment: .top,spacing: 12) {
-                ContentSizedScrollView(maximumHeight: 320) {
-                    LazyVStack(spacing: 4) {
-                        ForEach(matchingPlayers) { player in
-                            Button { Task { await players.choose(player.id) } } label: {
-                                VStack(alignment: .leading,spacing: 2) {
-                                    Text(player.name).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                                    Text(player.id).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
-                                }.frame(maxWidth: .infinity,alignment: .leading).padding(4).background(players.chosen == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
-                            }.buttonStyle(.plain).hoverHint(player.name+"\nRead this saved profile from "+player.file.lastPathComponent+". Pending input stays with its original profile.")
-                        }
-                    }
-                }.frame(width: 170)
+                ResourceBrowser(browser: browser,selected: players.chosen ?? "",showsHeader: false,embedded: true,
+                    maximumContentHeight: 240,choose: { value in
+                        if case .player(let profile) = value { Task { await players.choose(profile.id) } }
+                    }).frame(width: 260)
                 VStack(alignment: .leading,spacing: 8) {
                     PixelActionGroup {
                         IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this saved profile in the shared data editor. Its properties, movement, backup tools and complete typed NBT stay together.",enabled: players.selected != nil) { session.openPlayerDataEditor() }.frame(width: Appearance.controlHeight)
@@ -67,5 +56,16 @@ struct PlayersPanel: View {
             }.frame(height: Appearance.controlHeight)
         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .disclosureGroupStyle(PixelDisclosureStyle()).task { await players.loadIfNeeded() }
+            .onChange(of: PlayerCatalogSource.profiles(players),initial: true) { _,value in browser.profiles = value }
+            .onChange(of: PlayerCatalogSource.notice(players),initial: true) { _,value in browser.profileNotice = value }
+    }
+}
+
+@MainActor enum PlayerCatalogSource {
+    static func profiles(_ players: PlayerSession) -> [CatalogProfile] { players.profiles.map { CatalogProfile(id: $0.id,name: $0.name,detail: $0.file.lastPathComponent) } }
+    static func notice(_ players: PlayerSession) -> String? {
+        if players.world == nil { return "Saved players are available in a world. Return to the world to edit a profile." }
+        if players.busy,players.profiles.isEmpty { return "Reading saved profiles…" }
+        return players.readIssues.isEmpty ? nil : players.readIssues.map(\.description).joined(separator: "\n")
     }
 }

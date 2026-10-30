@@ -8,6 +8,14 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WikiSearchCoverageTests: XCTestCase {
+    func testReferenceHistoryRetainsTheRegistryForIdenticalIdentifiers() throws {
+        let entry = try XCTUnwrap(TestResources.java1211Materials().guide?.entry("minecraft:wither")),wiki = WikiSession()
+        wiki.open(.resource(entry,kind: "effect")); wiki.open(.resource(entry,kind: "entity"))
+        XCTAssertEqual(wiki.entryKind,"entity")
+        XCTAssertTrue(wiki.goBack()); XCTAssertEqual(wiki.entryID,"minecraft:wither"); XCTAssertEqual(wiki.entryKind,"effect")
+        wiki.showIndex(); XCTAssertNil(wiki.entryKind)
+    }
+
     func testScopedEmptySearchHasAVisibleRecoveryAt304PointsAndKeepsTheQuery() async throws {
         let browser = ResourceBrowserSession(materials: try TestResources.java1211Materials(),kind: nil,waitForSearch: {})
         browser.search = "ghast"; browser.category = CreativeResourceGroup.redstone.rawValue

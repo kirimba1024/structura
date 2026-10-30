@@ -18,14 +18,14 @@ struct WorkspaceToolbar: View {
                     PixelPicker(title: "Dimension",selection: Binding(get: { session.dimensionID },set: { id in
                         if id != session.dimensionID,let dimension = session.dimensions.first(where: { $0.id == id }) { session.chooseShortcut(dimension.storage) }
                     }),values: session.dimensions.map(\.id),label: { id in session.dimensions.first(where: { $0.id == id })?.name ?? id })
-                        .frame(width: 136).disabled(!session.canChangeEditorMode)
+                        .disabled(!session.canChangeEditorMode)
                         .hoverHint("Dimension\nSwitch between the world's available dimensions. Pending changes are reviewed before leaving.")
                 }
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues) { session.sheet = .issues }
             }
-        }.font(Appearance.note)
+        }.font(Appearance.note).environment(\.pixelOverlayControls,true)
     }
 
     private var sceneControls: some View {

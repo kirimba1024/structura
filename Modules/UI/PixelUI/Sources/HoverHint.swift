@@ -210,7 +210,7 @@ private struct HintPopoverModifier<PopoverContent: View>: ViewModifier {
     let popoverContent: () -> PopoverContent
 
     func body(content: Content) -> some View {
-        content.popover(isPresented: $isPresented,attachmentAnchor: attachmentAnchor,arrowEdge: arrowEdge) { popoverContent().hoverHints() }
+        content.popover(isPresented: $isPresented,attachmentAnchor: attachmentAnchor,arrowEdge: arrowEdge) { popoverContent().environment(\.pixelOverlayControls,false).hoverHints() }
     }
 }
 

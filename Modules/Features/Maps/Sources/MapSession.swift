@@ -359,6 +359,12 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         return MapViewRegion(center: center,span: span,projection: projection)
     }
 
+    package func region(_ projection: MapProjection,size: CGSize) -> MapViewRegion {
+        let base = region(projection),side = min(size.width,size.height)
+        guard side.isFinite,side > 0,size.width.isFinite,size.height.isFinite else { return base }
+        return MapViewRegion(center: base.center,span: base.span*size.width/side,projection: projection,verticalSpan: base.height*size.height/side)
+    }
+
     package func scroll(_ motion: MapScrollMotion,size: CGSize,projection: MapProjection,anchor: SIMD2<Double>,frame: MapFrame? = nil) {
         guard MapInteraction.valid(point: CGPoint(x: anchor.x,y: anchor.y),size: size),
               (0...1).contains(anchor.x),(0...1).contains(anchor.y) else { return }
@@ -380,7 +386,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
             }
             return
         }
-        let region = self.region(projection)
+        let base = self.region(projection),region = self.region(projection,size: size)
         switch motion {
         case .pan(let pixels):
             guard pixels.x.isFinite,pixels.y.isFinite else { return }
@@ -388,8 +394,9 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
-            let next = region.zoomed(by: scale,at: anchor)
-            radius = (next.span/16-1)/2
+            let expansion = region.span/base.span
+            let next = region.zoomed(by: scale,at: anchor,minimumSpan: 4*expansion)
+            radius = (next.span/expansion/16-1)/2
             pinnedCenter = next.center
         }
     }
@@ -405,7 +412,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
             navigateMini(.pan(SIMD2(translation.width,translation.height)),at: cameraPosition,projection: direction,size: size,anchor: SIMD2(repeating: 0.5),frame: frame)
             return
         }
-        let region = self.region(direction)
+        let region = self.region(direction,size: size)
         let center = region.panned(SIMD2(translation.width/size.width,translation.height/size.height))
         pinnedCenter = simd_clamp(center,SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
     }
@@ -447,6 +454,16 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         projection = direction
         focused = direction
         pinnedCenter = nil
+        cancelPicking()
+        request(force: true)
+    }
+
+    package var planeDirections: [MapProjection] { mode == .slice ? [.east,.top,.north] : MapProjection.allCases }
+    package var planeSelection: MapProjection { planeDirections.first { $0.depthAxis == projection.depthAxis } ?? projection }
+
+    package func flipSlice() {
+        guard mode == .slice,let opposite = MapProjection.allCases.first(where: { $0.depthAxis == projection.depthAxis && $0 != projection }) else { return }
+        projection = opposite; focused = opposite
         cancelPicking()
         request(force: true)
     }

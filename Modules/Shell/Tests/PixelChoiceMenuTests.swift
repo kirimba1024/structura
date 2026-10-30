@@ -9,6 +9,25 @@ import SwiftUI
 import XCTest
 
 @MainActor final class PixelChoiceMenuTests: XCTestCase {
+    func testMenusFitTheirLongestChoiceStayStableAndRespectAvailableWidth() async throws {
+        let values = ChoiceValues(selection: "Relief",options: ["Material","Height","Slope","Relief"])
+        let host = NSHostingView(rootView: ChoiceView(values: values,label: { $0 }))
+        let button = try await popup(host)
+        let width = button.bounds.width
+        XCTAssertLessThan(width,140); XCTAssertGreaterThan(width,70)
+        for value in values.options {
+            values.selection = value; try await settle(host)
+            XCTAssertEqual(button.bounds.width,width)
+        }
+        values.options.append("A much longer choice")
+        try await settle(host)
+        XCTAssertGreaterThan(button.bounds.width,width)
+        XCTAssertLessThanOrEqual(button.bounds.width,304)
+        host.frame.size.width = 64
+        try await settle(host)
+        XCTAssertLessThanOrEqual(button.bounds.width,64)
+    }
+
     func testMenuCheckmarkFollowsNativeAndExternalWeatherChoices() async throws {
         let values = ChoiceValues(selection: "World",options: ["World","Clear","Rain","Thunder"])
         let host = NSHostingView(rootView: ChoiceView(values: values,label: { $0 }))

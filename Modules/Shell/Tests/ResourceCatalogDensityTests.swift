@@ -30,6 +30,10 @@ import XCTest
             let minimum = width == 416 ? (height == 480 ? 25 : 35) : (height == 480 ? 20 : 28)
             XCTAssertGreaterThanOrEqual(whole.count,minimum,"\(width) × \(height)")
             XCTAssertTrue(cells.allSatisfy { $0.bounds.width >= 28 && $0.bounds.height >= 44 })
+            for cell in cells {
+                XCTAssertEqual(cell.bounds.width,48,accuracy: 0.5)
+                XCTAssertEqual(cell.bounds.height,62,accuracy: 0.5)
+            }
             XCTAssertFalse(browser.models)
             metrics.append(["width":width,"height":height,"whole_cells":whole.count,"partly_visible_cells":cells.count,"maximum_cell_height":maximum,"minimum_cell_height":minimumHeight])
             if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {

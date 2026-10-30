@@ -2,6 +2,7 @@ import Voxel
 import Formats
 import WorldModel
 import Foundation
+import Minecraft
 
 package struct EntityEffect: Codable,Equatable,Sendable {
     package enum Kind: Int,Codable,Sendable { case cloud,lightning,firework }
@@ -14,7 +15,7 @@ package struct EntityEffect: Codable,Equatable,Sendable {
     package static let frameLimit = 128
 
     package static func supports(_ identifier: String) -> Bool {
-        ["minecraft:area_effect_cloud","minecraft:lightning_bolt","minecraft:firework_rocket"].contains(identifier)
+        EntityCatalogGroup.isWorldEffect(identifier)
     }
 
     package static func read(_ entity: WorldEntity) throws -> Self? {

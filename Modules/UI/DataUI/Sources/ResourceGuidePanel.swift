@@ -13,6 +13,8 @@ package struct ResourceReference: View {
     package let entity: WorldEntity?
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
+    private let resourceKind: String?
+    private var kind: String { resourceKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item") }
     private let selectedDetails: AnyView?
     private let selectedActions: AnyView?
     @State private var preview = CatalogPreview()
@@ -23,15 +25,18 @@ package struct ResourceReference: View {
     @State private var detailsFor: String?
     private struct Request: Equatable {
         let id: String
+        let kind: String
         let entity: WorldEntity?
         let materials: Data?
     }
     private struct DetailsRequest: Equatable {
         let id: String
+        let kind: String
         let materials: Data?
     }
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil,selectedDetails: AnyView? = nil,selectedActions: AnyView? = nil) {
+    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil,selectedDetails: AnyView? = nil,selectedActions: AnyView? = nil,kind: String? = nil) {
         self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed; self.export = export; self.selectedDetails = selectedDetails; self.selectedActions = selectedActions
+        self.resourceKind = kind
     }
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
@@ -63,20 +68,21 @@ package struct ResourceReference: View {
             if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
 
         }.frame(maxWidth: .infinity,alignment: .leading)
-            .task(id: Request(id: entry.id,entity: entity,materials: materials?.fingerprint)) {
-                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: 1,entity: entity,side: 192)
+            .task(id: Request(id: entry.id,kind: kind,entity: entity,materials: materials?.fingerprint)) {
+                await preview.load(entry.id,kind: kind,materials: materials,motion: false,views: 1,entity: entity,side: 192)
             }
-            .task(id: DetailsRequest(id: entry.id,materials: materials?.fingerprint)) {
-                if detailsFor != entry.id { recipes = []; drops = []; recipeError = ""; detailsFor = entry.id }
+            .task(id: DetailsRequest(id: entry.id,kind: kind,materials: materials?.fingerprint)) {
+                if detailsFor != kind+"|"+entry.id { recipes = []; drops = []; recipeError = ""; detailsFor = kind+"|"+entry.id }
                 guard !Task.isCancelled else { return }
+                guard kind != "effect",kind != "player" else { recipes = []; drops = []; recipeError = ""; return }
                 guard let source = materials?.guide?.recipes else { recipes = []; drops = []; recipeError = ""; return }
                 do {
                     let id = entry.id
                     let ready = try await WorkPool.inventory.runCancellable { check in try source.recipes(for: id,check: check) }
                     guard !Task.isCancelled else { return }
                     var nextDrops: [String] = []
-                    if entry.kinds.contains("entity") || entry.kinds.contains("block") {
-                        let entity = entry.kinds.contains("entity")
+                    if kind == "entity" || kind == "block" {
+                        let entity = kind == "entity"
                         let ready = try await WorkPool.inventory.runCancellable { check in try source.drops(for: id,entity: entity,check: check) }
                         guard !Task.isCancelled else { return }
                         nextDrops = ready
@@ -177,14 +183,13 @@ package struct ResourceGuidePanel: View {
     package let failed: ((Error) -> Void)?
     package let export: ((ResourceTexture) -> Void)?
     @Environment(\.dismiss) private var dismiss
-    @State private var search = ""
     @State private var selected: String?
+    @State private var selectedKind: String?
+    @State private var browser: ResourceBrowserSession
     package init(guide: ResourceGuide,selected: String? = nil,materials: MaterialLibrary? = nil,failed: ((Error) -> Void)? = nil,export: ((ResourceTexture) -> Void)? = nil) {
         self.guide = guide; self.materials = materials; self.failed = failed; self.export = export
         _selected = State(initialValue: selected)
-    }
-    private var matches: [ResourceGuide.Entry] {
-        guide.search(search,limit: guide.entries.count)
+        _browser = State(initialValue: ResourceBrowserSession(materials: materials,kind: nil,guide: guide))
     }
 
     package var body: some View {
@@ -194,30 +199,16 @@ package struct ResourceGuidePanel: View {
                 Spacer()
                 IconActionButton("xmark",title:"Done",detail:"Close the resource reference and return to the current editor. Data stays unchanged.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            TextField("Search blocks, items, entities and categories",text: $search).modifier(PixelTextFieldAppearance())
             HStack(alignment: .top,spacing: 12) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading,spacing: 2) {
-                            ForEach(matches) { entry in
-                                Button { selected = entry.id } label: {
-                                    HStack(spacing: 6) {
-                                        ResourceIcon(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials)
-                                        Text(entry.name).font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading)
-                                    }.padding(4)
-                                        .background(selected == entry.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
-                                }.buttonStyle(.plain).hoverHint(entry.name+"\n"+entry.id+" · "+entry.kinds.sorted().joined(separator: " · ")).id(entry.id)
-                            }
-                        }
-                    }.onAppear { if let selected { proxy.scrollTo(selected,anchor: .center) } }
-                }.frame(width: 210)
+                ResourceBrowser(browser: browser,selected: selected ?? "",showsHeader: false,embedded: true) { choice in
+                    selected = choice.identifier; selectedKind = choice.kind
+                }.frame(width: 288)
                 ScrollView {
-                    if let entry = guide.entry(selected ?? matches.first?.id ?? "") {
-                        ResourceReference(entry: entry,materials: materials,failed: failed,export: export)
+                    if let entry = guide.entry(selected ?? browser.content?.entries.first?.id ?? "") {
+                        ResourceReference(entry: entry,materials: materials,failed: failed,export: export,kind: selectedKind)
                     } else { Text("No matching resources").font(Appearance.note) }
                 }.frame(maxWidth: .infinity)
             }
-            Text("\(guide.entries.count.formatted()) resources").font(Appearance.note)
         }.padding(16).frame(width: 650,height: 520).foregroundStyle(Appearance.ink).background(Appearance.paper).disclosureGroupStyle(PixelDisclosureStyle())
     }
 }

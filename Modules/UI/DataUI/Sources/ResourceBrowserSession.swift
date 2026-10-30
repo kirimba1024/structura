@@ -5,16 +5,61 @@ import Foundation
 import CoreGraphics
 import Observation
 
+package enum ResourceCatalogKind: String,CaseIterable,Identifiable,Sendable {
+    case block,item,entity,effect,worldEffect,player
+    package var id: String { rawValue }
+    package var title: String {
+        switch self {
+        case .block: "Blocks"
+        case .item: "Items"
+        case .entity: "Entities"
+        case .effect: "Status effects"
+        case .worldEffect: "World effects"
+        case .player: "Saved players"
+        }
+    }
+    package var symbol: String {
+        switch self {
+        case .block: "cube"
+        case .item: "shippingbox"
+        case .entity: "pawprint"
+        case .effect: "heart"
+        case .worldEffect: "sparkles"
+        case .player: "person"
+        }
+    }
+}
+
+package struct CatalogProfile: Identifiable,Equatable,Sendable {
+    package let id: String
+    package let name: String
+    package let detail: String
+    package init(id: String,name: String,detail: String = "") { self.id = id; self.name = name; self.detail = detail }
+}
+
+package enum CatalogChoice: Identifiable,Sendable {
+    case resource(ResourceGuide.Entry,kind: String)
+    case player(CatalogProfile)
+    package var identifier: String { switch self { case .resource(let value,_): value.id; case .player(let value): value.id } }
+    package var kind: String { switch self { case .resource(_,let kind): kind; case .player: "player" } }
+    package var id: String { kind+"|"+identifier }
+    package var name: String { switch self { case .resource(let value,_): value.name; case .player(let value): value.name } }
+    package var detail: String { switch self { case .resource: identifier; case .player(let value): [value.id,value.detail].filter { !$0.isEmpty }.joined(separator: "\n") } }
+    package var resource: ResourceGuide.Entry? { if case .resource(let entry,_) = self { entry } else { nil } }
+}
+
 package struct ResourceBrowserRequest: Equatable,Sendable {
     package let search: String
     package let category: String?
     package let page: Int
     package let models: Bool
-    package init(search: String, category: String?, page: Int,models: Bool = false) {
+    package let sourceVersion: Int
+    package init(search: String, category: String?, page: Int,models: Bool = false,sourceVersion: Int = 0) {
         self.search = search
         self.category = category
         self.page = page
         self.models = models
+        self.sourceVersion = sourceVersion
     }
 }
 
@@ -33,6 +78,8 @@ package struct ResourceCatalogPage: Sendable {
     }
     package static let size = 36
     package let entries: [ResourceGuide.Entry]
+    package let choices: [CatalogChoice]
+    package let kind: String?
     package let categories: [Category]
     package let total: Int
     package let index: Int
@@ -41,7 +88,7 @@ package struct ResourceCatalogPage: Sendable {
 
     package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest,catalog: CreativeCatalog? = try? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion),accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
         let available = guide.entries.filter { (kind == nil || $0.kinds.contains(kind!)) && accepts($0) }
-        let tabs = CreativeCatalog.resourceTabs(entries: available,catalog: catalog)
+        let tabs = CreativeCatalog.resourceTabs(entries: available,catalog: catalog,kind: kind)
         let known = Set((catalog?.tabs ?? []).flatMap(\.entries))
         missingModTabs = available.contains { !$0.id.hasPrefix("minecraft:") && !$0.kinds.isDisjoint(with: ["item","block"]) && !known.contains($0.id) }
         categories = tabs.map { Category(id: $0.id,count: $0.entries.count,name: $0.name,icon: $0.icon) }
@@ -58,6 +105,19 @@ package struct ResourceCatalogPage: Sendable {
         total = matches.count
         index = min(max(0, request.page), max(0, (total - 1) / Self.size))
         entries = Array(matches.dropFirst(index * Self.size).prefix(Self.size))
+        let resolvedKind = kind ?? (selected?.id == "structura:effects" ? "effect" : selected?.id.hasPrefix("minecraft:") == true || catalog?.tabs.contains(where: { $0.id == selected?.id }) == true ? "item" : nil)
+        self.kind = resolvedKind
+        choices = entries.map { entry in
+            .resource(entry,kind: resolvedKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item"))
+        }
+    }
+
+    package init(profiles: [CatalogProfile],request: ResourceBrowserRequest) {
+        let words = request.search.split(whereSeparator: \.isWhitespace).map(String.init)
+        let matches = profiles.filter { profile in words.allSatisfy { (profile.name+" "+profile.id).localizedCaseInsensitiveContains($0) } }
+        total = matches.count; index = min(max(0,request.page),max(0,(total-1)/Self.size))
+        entries = []; categories = []; missingModTabs = false; kind = "player"
+        choices = matches.dropFirst(index*Self.size).prefix(Self.size).map(CatalogChoice.player)
     }
 }
 
@@ -77,6 +137,9 @@ package struct ResourceCatalogPage: Sendable {
     package private(set) var loading = false
     package private(set) var error = ""
     package private(set) var shownRequest: ResourceBrowserRequest?
+    package var profiles: [CatalogProfile] = [] { didSet { if profiles != oldValue { sourceVersion &+= 1; page = 0 } } }
+    package var profileNotice: String?
+    private var sourceVersion = 0
     private var guide: ResourceGuide?
     package let materials: MaterialLibrary?
     package let kind: String?
@@ -85,9 +148,10 @@ package struct ResourceCatalogPage: Sendable {
     private let accepts: @Sendable (ResourceGuide.Entry) -> Bool
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
-    package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page,models: models) }
+    package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page,models: models,sourceVersion: sourceVersion) }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var catalogNotice: String? {
+        if kind == "player" { return profileNotice }
         if guide?.coverage == .bundledBlocks { return "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects." }
         if materials != nil,materials?.creativeCatalog == nil { return "Creative categories are not available for this client. All resources remain searchable." }
         if content?.missingModTabs == true {
@@ -97,13 +161,15 @@ package struct ResourceCatalogPage: Sendable {
     }
     package var categoryName: String { category.flatMap { id in content?.categories.first { $0.id == id || $0.name == id }?.name } ?? category ?? "All resources" }
     package var emptyMessage: String {
-        category == nil ? "No matching resources in this catalog." : "No matches in \(categoryName)."
+        kind == "player" ? "No matching saved players." : category == nil ? "No matching resources in this catalog." : "No matches in \(categoryName)."
     }
     package var title: String {
         switch kind {
         case "block": "Choose block"
         case "item": "Choose item"
         case "entity": "Choose entity"
+        case "effect": "Choose status effect"
+        case "player": "Choose saved player"
         default: "Choose resource"
         }
     }
@@ -122,7 +188,7 @@ package struct ResourceCatalogPage: Sendable {
     }
 
     package func update() async {
-        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,accepts = accepts,id = UUID()
+        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,accepts = accepts,profiles = profiles,id = UUID()
         let debounce = searchInput.receive(requested.search)
         updateID = id
         loading = true; error = ""
@@ -130,19 +196,19 @@ package struct ResourceCatalogPage: Sendable {
         do {
             if debounce { try await waitForSearch() }
             let ready = try await worker.runCancellable { check in
-                let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
-                let catalog = try materials == nil ? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion) : materials?.creativeCatalog
-                let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested,catalog: catalog,accepts: accepts)
+                let guide = kind == "player" ? nil : try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
+                let catalog = try kind == "player" ? nil : materials == nil ? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion) : materials?.creativeCatalog
+                let content = guide.map { ResourceCatalogPage(guide: $0,kind: kind,request: requested,catalog: catalog,accepts: accepts) }
+                    ?? ResourceCatalogPage(profiles: profiles,request: requested)
                 var pixels: [String: RasterImage] = [:]
                 var groups: [String: RasterImage] = [:]
                 for category in content.categories {
                     try check()
                     if let materials,let image = try? InventoryItemIcon.image(category.icon,materials: materials) { groups[category.id] = image }
                 }
-                for entry in content.entries {
+                for choice in content.choices where choice.kind != "player" {
                     try check()
-                    let iconKind = kind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item")
-                    if let materials,let image = try? InventoryItemIcon.catalog(entry.id,kind: iconKind,materials: materials,models: requested.models) { pixels[entry.id] = image }
+                    if let materials,let image = try? InventoryItemIcon.catalog(choice.identifier,kind: choice.kind,materials: materials,models: requested.models) { pixels[choice.identifier] = image }
                 }
                 return (guide,content,pixels,groups)
             }
