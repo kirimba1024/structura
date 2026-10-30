@@ -689,7 +689,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         guard !busy,let value = placement.stamp?.clipboard ?? preview?.placement?.clipboard ?? clipboard else { return }
         placement.freezeStamping()
         let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis,mirror: mirror),allowed = allowedStates,files = files
-        let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor
+        let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor,ticket = clipboardTicket
         placement.freezePlacement()
         let count = mirror ? 1 : (quarters%4+4)%4
         prepareAction(mirror ? "Mirror" : "Rotate") { _,_ in
@@ -702,26 +702,24 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 return (result,anchor)
             }
         } receive: { result,anchor in
+            guard self.clipboardTicket == ticket else { return }
             var proposal: EditProposal?
             if var plan = self.preview?.placement {
-                let point = plan.origin
+                let point = plan.origin,position = plan.position
                 let origin = followsCursor ? point+originalAnchor-anchor : point
                 plan.clipboard = result
                 plan.origin = origin
+                if result.isEntityOnly { plan = try plan.movingEntity(to: position) }
                 let current = EditProposal.placement(plan)
                 _ = try current.validatedEdits()
                 proposal = current
             }
-            let stamping = self.placement.stamp
+            try self.placement.transformStamp(clipboard: result,anchor: anchor)
             self.blockTransform.cancel()
             self.clipboard = result
             if let virtual = self.virtualStructure {
                 self.virtualStructure = VirtualStructure(value: result,name: virtual.name,origin: virtual.origin)
                 self.projections.showVirtual(result)
-            }
-            if var placement = stamping {
-                placement.clipboard = result; placement.anchor = anchor
-                self.placement.stamp = placement
             }
             self.clipboardAnchor = anchor
             if let proposal { self.preview = proposal; self.placement.followsCursor = followsCursor }

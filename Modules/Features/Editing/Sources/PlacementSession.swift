@@ -10,7 +10,10 @@ import Observation
     package var followsCursor = false
     package var hintChanged: (() -> Void)?
     package var hint: EditProposal? { didSet { hintChanged?() } }
-    package var stamp: StampPlacement? { didSet { hintPoint = nil; hint = nil } }
+    package var stamp: StampPlacement? {
+        get { stampValue }
+        set { stampValue = newValue; stampSurface = nil; hintPoint = nil; hint = nil }
+    }
     package var spacing = 1
     package var planeY: Int?
     package private(set) var reading = false
@@ -27,6 +30,8 @@ import Observation
     private let confirmation = LatestTask()
     private var lastOrigin: SIMD3<Double>?
     private var hintPoint: SIMD3<Double>?
+    private var stampValue: StampPlacement?
+    private var stampSurface: (ray: BlockRay,hit: BlockRay.Hit)?
     private var gestureView: DocumentView?
     private var structureStroke: StructureStampStroke?
     private var strokeReleased = false
@@ -65,12 +70,23 @@ import Observation
                 let hit = try await hit(ray)
                 guard tracking.accepts(ticket),!operations.busy,let stamp,let hit else { return }
                 let target = try stamp.target(on: ray,hit: hit)
+                stampSurface = (ray,hit)
                 guard hintPoint != target else { return }
                 hintPoint = target
                 hint = .edit(try stamp.edit(at: target,blocks: blocks,creatures: creatures),label: stamp.label)
             } catch is CancellationError {
             } catch { if tracking.accepts(ticket) { failed(error) } }
         }
+    }
+
+    package func transformStamp(clipboard: BlockClipboard,anchor: BlockPosition) throws {
+        guard var stamp else { return }
+        stamp.clipboard = clipboard; stamp.anchor = anchor
+        let target = try stampSurface.map { try stamp.target(on: $0.ray,hit: $0.hit) }
+        let proposal = try target.map { EditProposal.edit(try stamp.edit(at: $0,blocks: blocks,creatures: creatures),label: stamp.label) }
+        stampValue = stamp
+        hintPoint = target
+        hint = proposal
     }
 
     package func waitForTracking() async { await tracking.waitUntilIdle(); await confirmation.wait() }

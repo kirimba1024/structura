@@ -19,7 +19,9 @@ package struct StampPlacement: Sendable {
     }
 
     package func edit(at point: SIMD3<Double>,blocks: Bool,creatures: Bool) throws -> RegionEdit {
-        let origin = try BlockPosition.containing(point)
+        var position = point
+        if clipboard.isEntityOnly,let first = clipboard.entities?.first { position += try EntityTree.position(first) }
+        let origin = try BlockPosition.containing(position)
         var placed = clipboard
         if clipboard.isEntityOnly { placed.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector,dataVersion: clipboard.dataVersion,scope: .entity) }
         return try edit(placed,at: origin,blocks: blocks,creatures: creatures)
