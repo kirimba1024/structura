@@ -1,0 +1,267 @@
+{
+  "id": "contracts:C8",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0328-palette-packing-edit-contract.md",
+  "snapshot": {
+    "source": "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions",
+    "parent": "0e11bfe553c1effe2e3b8ea54b14293048193ea6",
+    "sha256": "f0db3fc6093eb82cc50dead6eb39ccf35b37e268ef7a17dcb24ba7f2f64f75ce",
+    "files": {
+      "Modules/Engine/WorldFiles/Tests/PalettePackingContractTests.swift": "1a3e626bb8d014a4c499b82346673c8c515c00fad6f56790d05bbfc1200889d6",
+      "tools/dev.py": "57a377af46580753ee12801d93a315cb3747188cd67869385f439e05c822b497",
+      "tools/test_dev.py": "67d330a1eba9ff2112e73130538c8fa95392cba1c15beb5a52befd6fcb09d782"
+    }
+  },
+  "scenario": {
+    "formats": [
+      "nbt",
+      "litematic"
+    ],
+    "permutations": [
+      "forward, air index 0",
+      "reversed, air outside index 0"
+    ],
+    "unused_known_entries": [
+      0,
+      2
+    ],
+    "cells_per_fixture": 4096,
+    "fixtures": 8,
+    "active_states_before": 16,
+    "active_states_after": 17,
+    "typed": [
+      "root foreign compound",
+      "stone/barrel palette entry foreign compound",
+      "barrel inventory and foreign compound"
+    ]
+  },
+  "validation": {
+    "final": {
+      "run": {
+        "command": "0328 C8 palette packing final Debug Release and quick",
+        "status": "passed",
+        "pid": 43197,
+        "steps": [
+          {
+            "name": "debug-package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "VoxelTests\\.PaletteFillTests|WorldFilesTests\\.PalettePackingContractTests|WorldFilesTests\\.StructureBlockDataVersionTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.SectionIndicesTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782/debug-package-tests.log",
+            "pid": 43204,
+            "seconds": 39.002,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "release-package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "VoxelTests\\.PaletteFillTests|WorldFilesTests\\.PalettePackingContractTests|WorldFilesTests\\.StructureBlockDataVersionTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.SectionIndicesTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782/release-package-tests.log",
+            "pid": 44560,
+            "seconds": 142.512,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 24,
+              "passedTests": 24,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "architecture",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/tools/check-architecture.py"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782/architecture.log",
+            "pid": 45557,
+            "seconds": 5.116,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "module-map",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/tools/agent-map.py",
+              "--check"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782/module-map.log",
+            "pid": 45565,
+            "seconds": 0.13,
+            "exit_code": 0,
+            "tests": null
+          },
+          {
+            "name": "tool-tests",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/tools",
+              "-p",
+              "test_*.py"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782/tool-tests.log",
+            "pid": 45567,
+            "seconds": 10.222,
+            "exit_code": 0,
+            "tests": null
+          }
+        ],
+        "started_utc": "20261030T012916.552002Z",
+        "source_sha256": "f0db3fc6093eb82cc50dead6eb39ccf35b37e268ef7a17dcb24ba7f2f64f75ce",
+        "directory": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782",
+        "head": "0e11bfe553c1effe2e3b8ea54b14293048193ea6",
+        "git_status": " M AGENTS.md\n M Modules/Engine/AtlasCore/AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/RenderStyle/include/RenderStyle.h\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Rendering/Sources/ModelReaction.swift\n M Modules/Engine/Rendering/Sources/Terrain.metal\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Maps/AGENTS.md\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Package.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/WeekendReviewTests.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M docs/proposals/README.md\n M tools/atlas-measure.py\n M tools/dev.py\n M tools/test_dev.py\n?? Modules/Engine/WorldFiles/Tests/PalettePackingContractTests.swift\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/WorldAtlasWorkflowTests.swift\n?? docs/decisions/0328-palette-packing-edit-contract.md\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n",
+        "sources_unchanged": true,
+        "seconds": 197.173,
+        "exit_code": 0
+      },
+      "scope": {
+        "debug-package-tests": [
+          "testNativePalettePermutationKeepsEditedCellsAndTypedDataAfterSaveAndReopen",
+          "testPackedPalettePermutationKeepsEditedCellsAndTypedDataAcrossSixteenStates"
+        ],
+        "release-package-tests": [
+          "testNativePalettePermutationKeepsEditedCellsAndTypedDataAfterSaveAndReopen",
+          "testPackedPalettePermutationKeepsEditedCellsAndTypedDataAcrossSixteenStates"
+        ]
+      },
+      "directory": "<PROJECT>/build/dev/runs/20261030T012916.552002Z-e69782"
+    },
+    "asan": {
+      "run": {
+        "command": "0328 C8 palette packing memory corruption diagnostic ASan",
+        "status": "passed",
+        "pid": 41729,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source-sync-assertions/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "WorldFilesTests\\.PalettePackingContractTests",
+              "--sanitize",
+              "address"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261030T012809.749747Z-8daf2a/package-tests.log",
+            "pid": 41735,
+            "seconds": 47.989,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ],
+        "started_utc": "20261030T012809.749747Z",
+        "source_sha256": "f0db3fc6093eb82cc50dead6eb39ccf35b37e268ef7a17dcb24ba7f2f64f75ce",
+        "directory": "<PROJECT>/build/dev/runs/20261030T012809.749747Z-8daf2a",
+        "head": "0e11bfe553c1effe2e3b8ea54b14293048193ea6",
+        "git_status": " M AGENTS.md\n M Modules/Engine/AtlasCore/AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/RenderStyle/include/RenderStyle.h\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Rendering/Sources/ModelReaction.swift\n M Modules/Engine/Rendering/Sources/Terrain.metal\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Features/Maps/AGENTS.md\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Package.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/WeekendReviewTests.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M docs/proposals/README.md\n M tools/atlas-measure.py\n M tools/dev.py\n M tools/test_dev.py\n?? Modules/Engine/WorldFiles/Tests/PalettePackingContractTests.swift\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/WorldAtlasWorkflowTests.swift\n?? docs/decisions/0328-palette-packing-edit-contract.md\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n",
+        "sources_unchanged": true,
+        "seconds": 48.246,
+        "exit_code": 0
+      },
+      "scope": {
+        "package-tests": [
+          "testNativePalettePermutationKeepsEditedCellsAndTypedDataAfterSaveAndReopen",
+          "testPackedPalettePermutationKeepsEditedCellsAndTypedDataAcrossSixteenStates"
+        ]
+      },
+      "directory": "<PROJECT>/build/dev/runs/20261030T012809.749747Z-8daf2a"
+    }
+  },
+  "review": {
+    "status": "reviewed",
+    "findings": [
+      {
+        "run": "b5c589",
+        "native": "passed",
+        "packed": "process SIGTRAP, malloc reports memory corruption of free block",
+        "crash_evidence": "crash-b5c589.json",
+        "next": "exact-source targeted ASan, no code change yet",
+        "diagnostic_asan": "0c095d heap-buffer-overflow, primary PC symbolicated to new async test helper assertContent resume",
+        "resolution": "New async helper removed; same actual readSelection values are checked synchronously, no product source change"
+      }
+    ],
+    "checks": [
+      "Expected cells come from plain independent array of 16 known states plus one replacement",
+      "Fixture permutation remaps all indices and puts air outside index zero",
+      "Litematic fixture uses simple per-bit packing; full consumer output is compared to expected state array",
+      "Only one actual barrel with typed Items and foreign data; edited cell is away from it",
+      "Fill must leave original bytes unchanged; Save and new WorldDocument are checked separately",
+      "No snapshot digest or palette ID is treated as semantic equality",
+      "All eight fixture files are synthetic under a temporary directory"
+    ],
+    "change": "Removed the new asynchronous assertion helper; the same actual readSelection awaits remain in the scenario, assertions consume its value synchronously",
+    "finding_validation": {
+      "run": "8daf2a",
+      "source": "f0db3fc6093eb82cc50dead6eb39ccf35b37e268ef7a17dcb24ba7f2f64f75ce",
+      "targeted_ASan": "2 passed, 0 skipped"
+    }
+  },
+  "limits": [
+    "Synthetic temporary NBT and single-region Litematic only",
+    "Product sources and codecs unchanged",
+    "Initial test async helper failed; same semantic assertions passed after making the helper synchronous; no compiler or product root-cause claim beyond the symbolicated evidence"
+  ],
+  "raw": {
+    "path": "measurements/palette-packing-contract-2026-10-30.raw.zip",
+    "bytes": 528200,
+    "sha256": "98e2f0e23952033f299f0cf8c7eeb5b728406b69910926f159cdf925f278d4e7"
+  }
+}

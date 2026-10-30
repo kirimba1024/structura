@@ -291,7 +291,7 @@ class DevelopmentCommandsTests(unittest.TestCase):
     def test_contracts_build_the_adapter_and_run_the_independent_verifier_in_each_configuration(self):
         package, hosted, all_tests = dev.route_tests(["contracts"])
         self.assertEqual(package, ["DataEditingTests.LatestProfileContractTests", "WorldFilesTests.EditSequenceContractTests",
-                                   "WorldOracleTests.WorldOracleTests"])
+                                   "WorldFilesTests.PalettePackingContractTests", "WorldOracleTests.WorldOracleTests"])
         self.assertEqual(hosted, ["StructuraTests/MapEditContractTests", "StructuraTests/SearchCancellationTests"])
         self.assertFalse(all_tests)
         for configuration, asan in [("Debug", False), ("Release", False), ("Debug", True)]:
