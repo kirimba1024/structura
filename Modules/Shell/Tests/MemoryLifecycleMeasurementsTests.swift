@@ -14,6 +14,115 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class MemoryLifecycleMeasurementsTests: XCTestCase {
+    func testNativeMapIsolationCycleUsesTheSharedGraphicsPathWithoutChangingTheSource() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"DayTime":.long(6000),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let original = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        let materials = try await Task.detached { try TestResources.java1211Materials() }.value
+        let driver = try await FullRouteMeasurementDriver(world: world,materials: materials,output: world.appendingPathComponent("report"),width: 320,height: 180)
+        do {
+            XCTAssertFalse(driver.hasWindow)
+            let session = driver.session,editing = driver.editing,point = BlockPosition(x: 2,y: 2,z: 2)
+            editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: id) }
+            await editing.waitForAction()
+            editing.select(BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 14,y: 14,z: 14)))
+            let history = AsyncTestCheckpoint(await editing.document.history())
+            let result = try await isolationCycle(session,editing: editing,texture: driver.texture,temporaryDirectory: world) {
+                try await driver.draw(action: "memory-native-map",record: false)
+            }
+            let map = await driver.mapReport(),currentHistory = await editing.document.history()
+            XCTAssertTrue(result.releasedPrevious)
+            XCTAssertGreaterThan(map.uploads,0); XCTAssertGreaterThan(map.outputTextureBytes,0)
+            XCTAssertEqual(driver.lastFrame?.view,"map")
+            XCTAssertTrue(driver.frames.isEmpty)
+            XCTAssertEqual(currentHistory,history.value); XCTAssertTrue(editing.statusModel.isDirty)
+            XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca")),original)
+            await driver.close()
+        } catch { await driver.close(); throw error }
+    }
+
+    func testLargeWorldNativeMapIsolationCyclesMeasureTheWholeProcess() async throws {
+        try ScenarioBenchmark.requireReleaseProfile()
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MEMORY_WORLD"] else { throw XCTSkip("Provide an explicitly prepared temporary world copy") }
+        let world = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+        guard try Data(contentsOf: world.appendingPathComponent(".structura-memory-copy")) == Data("Structura memory measurement copy 1\n".utf8) else {
+            throw WorldError.invalid("The memory measurement needs its own marked temporary world copy")
+        }
+        let output = URL(fileURLWithPath: ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-memory-large")
+        let copies = output.appendingPathComponent("isolated-saves")
+        try FileManager.default.createDirectory(at: copies,withIntermediateDirectories: true)
+        let materials = try await Task.detached { try TestResources.java1211Materials() }.value
+        let driver = try await FullRouteMeasurementDriver(world: world,materials: materials,output: output)
+        do {
+            guard !driver.hasWindow else { throw WorldError.invalid("The memory scenario must remain offscreen") }
+            try await driver.waitForInitialTerrain()
+            let actions = FullRouteActionDriver(graphics: driver)
+            try await actions.prepare()
+            try await driver.waitForInitialTerrain()
+            let session = driver.session,editing = driver.editing,area = try XCTUnwrap(actions.region)
+            session.maps.radius = 31.5
+            let point = area.lower + SIMD3(1,1,1)
+            editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: id) }
+            await editing.waitForAction(); editing.select(area)
+            let history = AsyncTestCheckpoint(await editing.document.history()),camera = AsyncTestCheckpoint(session.cameraPresentation)
+            let coordinator = try XCTUnwrap(session.coordinator),initial = await coordinator.statistics()
+            guard initial.loaded >= 1024 else { throw WorldError.invalid("The large memory scenario needs at least 1024 ready terrain columns") }
+            var rows: [[String:Any]] = []
+            for _ in 0..<3 {
+                _ = try await isolationCycle(session,editing: editing,texture: driver.texture,temporaryDirectory: copies) {
+                    try await driver.draw(action: "memory-native-map",record: false)
+                }
+            }
+            let (result,observation) = await ProcessMemory.observing(every: .milliseconds(10)) { @MainActor in
+                for index in 0..<20 {
+                    let returned = try await self.isolationCycle(session,editing: editing,texture: driver.texture,temporaryDirectory: copies) {
+                        try await driver.draw(action: "memory-native-map",record: false)
+                    }
+                    let currentHistory = await editing.document.history()
+                    guard currentHistory == history.value,session.cameraPresentation == camera.value,editing.statusModel.isDirty,
+                          driver.lastFrame?.view == "map",driver.frames.isEmpty else { throw WorldError.invalid("The memory cycle changed its source state or retained frame history") }
+                    let map = await driver.mapReport()
+                    guard map.uploads > 0,map.outputTextureBytes > 0 else { throw WorldError.invalid("The native map did not allocate and upload its real texture") }
+                    var row = try await self.snapshot(session,index: index,returnMilliseconds: returned.milliseconds)
+                    row["isolated_geometry_bytes"] = returned.isolatedBytes
+                    row["device_allocated_at_isolation"] = returned.deviceBytes as Any? ?? NSNull()
+                    row["capture_ready_ms"] = returned.captureMilliseconds
+                    row["temporary_structure_save_ms"] = returned.saveMilliseconds
+                    row["previous_copy_released"] = returned.releasedPrevious
+                    row["native_map"] = ["uploads":map.uploads,"texture_allocations":map.textureAllocations,"cumulative_uploaded_bytes":map.uploadedBytes,"last_upload_bytes":map.lastUploadBytes,"output_texture_allocated_bytes":map.outputTextureBytes]
+                    rows.append(row)
+                }
+                try await Task.sleep(for: .milliseconds(250))
+                try await self.settle(session,texture: driver.texture)
+                return true
+            }
+            let growth = observation.before.flatMap { before in observation.after.map { after in
+                (rss: Int64(after.residentBytes)-Int64(before.residentBytes),footprint: Int64(after.footprintBytes)-Int64(before.footprintBytes))
+            } }
+            let evaluated: Result<Bool,Error>
+            do {
+                _ = try result.get()
+                guard let growth else { throw WorldError.invalid("Process memory totals are unavailable") }
+                guard max(growth.rss,growth.footprint) <= 16<<20 else { throw WorldError.invalid("The warmed memory cycle exceeded its 16 MiB retention budget") }
+                evaluated = .success(true)
+            } catch { evaluated = .failure(error) }
+            try write("large-world-native-map-isolation",observation: observation,rows: rows,result: evaluated,details: [
+                "scope":"Headless offscreen full scene, independent child GPU drain and real native map prepare/encode/completion; no physical presentation",
+                "working_set":"R512 temporary Java world, at least 1024 ready columns,43×22×28 independent capture,23 temporary saves, one retained copy; source Undo and camera preserved",
+                "viewport":[1280,720],"child_viewport":[128,128],"native_map_radius_chunks":31.5,
+                "ready_columns_before_warmup":initial.loaded,"requested_columns_before_warmup":initial.requested,"retention_budget_bytes":16<<20,
+                "settled_rss_growth_bytes":growth?.rss as Any? ?? NSNull(),"settled_footprint_growth_bytes":growth?.footprint as Any? ?? NSNull(),
+                "native_map_bytes_scope":"Output texture allocation is resident resource data; cumulative uploaded bytes are traffic, not retained memory; GPU and process totals are not summed"
+            ])
+            _ = try evaluated.get()
+            editing.undo(); await editing.waitForAction(); editing.redo(); await editing.waitForAction()
+            let restoredHistory = await editing.document.history()
+            XCTAssertEqual(restoredHistory,history.value)
+            await driver.close()
+        } catch { await driver.close(); throw error }
+    }
+
     func testTwentyIsolationMapReturnCyclesMeasureTheWholeProcess() async throws {
         try ScenarioBenchmark.requireReleaseProfile()
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
@@ -90,7 +199,7 @@ import Synchronization
         } catch { await session.shutdown(drainRendering: false); throw error }
     }
 
-    private func isolationCycle(_ session: DocumentSession,editing: EditingSession,texture: any MTLTexture,temporaryDirectory: URL) async throws ->
+    private func isolationCycle(_ session: DocumentSession,editing: EditingSession,texture: any MTLTexture,temporaryDirectory: URL,drawMap: @MainActor () async throws -> Void = {}) async throws ->
         (milliseconds: Double,isolatedBytes: Int,deviceBytes: Int?,captureMilliseconds: Double,saveMilliseconds: Double,releasedPrevious: Bool) {
         weak var previous = session.workshop.editor
         weak var previousEditing = previous?.editing
@@ -129,6 +238,7 @@ import Synchronization
               session.editing === editing,editing.isolatedTerrain == nil else { throw WorldError.invalid("Return lost the isolated copy or changed its source") }
         session.openMap(.north); await session.maps.waitUntilIdle()
         guard session.maps.shown,session.maps.frame != nil else { throw WorldError.invalid("The source map did not become ready after isolation") }
+        try await drawMap()
         session.escapeWorkspace()
         try await settle(session,texture: texture)
         guard !session.maps.shown,editing.isolatedTerrain == nil else { throw WorldError.invalid("Return did not restore the source scene") }
@@ -207,7 +317,7 @@ import Synchronization
         return try XCTUnwrap(session.device?.makeTexture(descriptor: descriptor))
     }
 
-    private func write(_ name: String,observation: ProcessMemoryObservation,rows: [[String:Any]],result: Result<Bool,Error>) throws {
+    private func write(_ name: String,observation: ProcessMemoryObservation,rows: [[String:Any]],result: Result<Bool,Error>,details: [String:Any] = [:]) throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-memory-lifecycle")
         try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
         var report: [String:Any] = ["scenario":name,"cycles":20,"warmup_cycles":3,"sampling":observation.fields,"cycles_after_ready":rows,
@@ -221,6 +331,7 @@ import Synchronization
             report["ready_scope"] = "Return from the independent copy, prepare the source north map, then restore and drain the source scene"
             report["save_scope"] = "Explicit temporary structure Save is measured separately from capture and return; included in process-memory observation"
         }
+        report.merge(details) { _,value in value }
         switch result { case .success: report["status"] = "complete"; case .failure(let error): report["status"] = "failed"; report["reason"] = error.localizedDescription }
         try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent(name+".json"),options: .atomic)
     }

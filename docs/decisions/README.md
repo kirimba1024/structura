@@ -338,5 +338,6 @@
 | 0331 | [Сохранённое положение хвоста волка](0331-native-saved-wolf-tail.md) | принято 30.10.2026 — AN1; Debug 251 passed, Release 251 passed; по 4 необязательных замера пропущено. |
 | 0332 | [Individual и Structure из Jigsaw](0332-jigsaw-individual-structure-navigation.md) | принято 30.10.2026 — G2/G3; Debug/Release/ASan на общем неизменном снимке. |
 | 0333 | [Повторяемый offscreen-маршрут R512](0333-repeatable-r512-route.md) | принято 30.10.2026 — первый sanity:R1 baseline; 600 секунд, 8 действий, Save/reopen и исходный A проверены, Debug/Release/ASan драйверов прошли. |
+| 0334 | [Память большого рабочего набора](0334-large-world-memory.md) | принято 30.10.2026 — native-map блок R2; 20 больших циклов, RSS +1,03 MiB при бюджете 16 MiB, исходник и Undo проверены; большой Open A/B/Cancel остаётся следующим блоком. |
 | 0335 | [Hurt принадлежит выбранной сущности](0335-selected-entity-hurt.md) | принято 30.10.2026 — точный экземпляр Hurt; общий AN4 ещё открыт. |
 | 0336 | [Сохранённая сидячая поза верблюда](0336-native-saved-camel-sitting.md) | принято 30.10.2026 — AN1; Debug/Release по 224 passed и 4 необязательных пропуска, целевой ASan 14/14, quick прошёл. |
