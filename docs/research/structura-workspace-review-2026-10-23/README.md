@@ -28,8 +28,8 @@
 Полная локальная копия и run.json сохранены в `build/dev/reviews/workspace-design-20261023`.
 Тесты использовали временные fixtures; пользовательские миры не открывались для записи.
 
-Дополнительно пользователь прислал [пустоту Individual](shots/user-individual-space.jpg),
-[раздельные XYZ](shots/user-axis-fields.jpg) и [текстовые команды](shots/user-selection-actions.jpg).
+Дополнительно пользователь прислал [пустоту Individual — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md),
+[раздельные XYZ — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) и [текстовые команды — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 По этим прямым указаниям принято [0185](../../decisions/0185-compact-editor-controls.md):
 общие компактные оси, команды с иконками/hover, постоянная сетка действий,
 использование ширины Individual и сокращение повторных заголовков. Ниже сохранён
@@ -48,16 +48,16 @@
 
 | Кадр | Результат визуального просмотра |
 |---|---|
-| [Действия выделения](after/selection-actions-common.png) | Все 14 команд в двух постоянных строках, без текстовых подписей и More actions |
-| [Добавление предмета](after/add-dropped-item.png) | X/Y/Z в одной строке с внутренними метками; выбор источника позиции и добавление — иконки |
-| [Individual / Preview, 1040](after/individual-editor-closed-minimum.png) | Модель использует широкую колонку, сведения стоят рядом; узкой центральной карточки больше нет |
-| [Individual / Fields, 1040](after/individual-editor-fields-minimum.png) | Модель и форма рядом, нижняя строка Update/Place сохраняется |
-| [Individual / Raw NBT, 320](after/individual-editor-fields-sidebar.png) | Одна колонка, NBT переносится, Update/Place видны; имя файла кадра историческое, выбран Raw NBT |
-| [Template / Properties в Workspace](after/template-actions-Properties-1040.png) | Убраны повторные Properties/Position; цель, источник и Place остаются в форме с неверным количеством |
-| [Действия данных](after/data-actions-fixed-1.png) | Пять мест Apply/Cancel/Preview/Reload/Remove постоянны; нижний длинный статус обрезается — это остаток иерархии ошибок |
-| [Перенос игрока](after/player-move-compact-popover.png) | Компактная форма 304×160, оси и три команды помещаются; этот кадр не доказывает видимость длинного числового ввода |
-| [Copy / Search](after/copy-context-1040-search.png) | Происхождение и возврат видны; остаётся неверный общий текст про Nearby/Whole world. Найдена пропущенная текстовая команда Find |
-| [Copy / Paint](after/copy-context-1040-paint.png) | Категории и команды компактнее; общий уровень инструмента, операции и каталога всё ещё перегружен |
+| [Действия выделения — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Все 14 команд в двух постоянных строках, без текстовых подписей и More actions |
+| [Добавление предмета — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | X/Y/Z в одной строке с внутренними метками; выбор источника позиции и добавление — иконки |
+| [Individual / Preview, 1040 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Модель использует широкую колонку, сведения стоят рядом; узкой центральной карточки больше нет |
+| [Individual / Fields, 1040 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Модель и форма рядом, нижняя строка Update/Place сохраняется |
+| [Individual / Raw NBT, 320 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Одна колонка, NBT переносится, Update/Place видны; имя файла кадра историческое, выбран Raw NBT |
+| [Template / Properties в Workspace — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Убраны повторные Properties/Position; цель, источник и Place остаются в форме с неверным количеством |
+| [Действия данных — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Пять мест Apply/Cancel/Preview/Reload/Remove постоянны; нижний длинный статус обрезается — это остаток иерархии ошибок |
+| [Перенос игрока — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Компактная форма 304×160, оси и три команды помещаются; этот кадр не доказывает видимость длинного числового ввода |
+| [Copy / Search — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Происхождение и возврат видны; остаётся неверный общий текст про Nearby/Whole world. Найдена пропущенная текстовая команда Find |
+| [Copy / Paint — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Категории и команды компактнее; общий уровень инструмента, операции и каталога всё ещё перегружен |
 
 Повтор подтвердил локальное исправление плотности и постоянства действий.
 Две колонки по 320 pt, смешение разделов с представлениями данных и повторные
@@ -73,14 +73,14 @@
 
 | Кадр | Результат |
 |---|---|
-| [Выделение](final/selection-actions-common.png) | Сохраняются две строки из 14 иконок; широких текстовых команд нет |
-| [XYZ предмета](final/add-dropped-item.png) | Все три значения в одном ряду, внутренние цветные метки не отнимают отдельную строку |
-| [Широкий Individual](final/individual-editor-closed-minimum.png) | Preview и сведения используют доступную ширину; Update/Place остаются внизу |
-| [Copy / Select](final/copy-context-1040-select.png) | Видны имя независимой копии, источник, возврат и постоянные команды |
-| [Copy / Paint](final/copy-context-1040-paint.png) | Тот же контекст сохраняется при выборе материала; иерархия параметров ещё требует следующего UX-блока |
-| [Copy / Search](final/copy-context-1040-search.png) | Find — иконка; область This structure, происхождение и Return видны. Общего совета про отсутствующие Nearby/Whole world больше нет |
-| [Полная карта](final/world-map-loaded.png) | Режимы и навигация — компактные иконки. В строке настроек подписи Grid/Creatures сближены; сверить отступы в живой приёмке S06. Пустой GPU-холст не оценивается |
-| [Structure](final/structure-home-empty.png) | New/Open/Edit copy/Individual стоят в одном компактном ряду; Edit copy недоступен без выделения |
+| [Выделение — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Сохраняются две строки из 14 иконок; широких текстовых команд нет |
+| [XYZ предмета — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Все три значения в одном ряду, внутренние цветные метки не отнимают отдельную строку |
+| [Широкий Individual — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Preview и сведения используют доступную ширину; Update/Place остаются внизу |
+| [Copy / Select — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Видны имя независимой копии, источник, возврат и постоянные команды |
+| [Copy / Paint — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Тот же контекст сохраняется при выборе материала; иерархия параметров ещё требует следующего UX-блока |
+| [Copy / Search — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Find — иконка; область This structure, происхождение и Return видны. Общего совета про отсутствующие Nearby/Whole world больше нет |
+| [Полная карта — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Режимы и навигация — компактные иконки. В строке настроек подписи Grid/Creatures сближены; сверить отступы в живой приёмке S06. Пустой GPU-холст не оценивается |
+| [Structure — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | New/Open/Edit copy/Individual стоят в одном компактном ряду; Edit copy недоступен без выделения |
 
 Первый просмотр Search во время формирования PNG не показал верхний контекст;
 в завершённом сохранённом файле он виден, SHA-256 `3f2344ffb9e48d962f4e4c245bc3ca4dff2aeba0c12e096cbbf8e89fdd9c1a36`.
@@ -103,12 +103,12 @@ Properties и Export и повтор Item → Item name → placeholder Item nam
 
 | Кадр | Вывод |
 |---|---|
-| [Символы 1×](quality/command-icons-1x.png), [2×](quality/command-icons-2x.png) | Проверены реальные 14 команд и Sun/Bolt/Eye в обычном, выбранном и отключённом состояниях; тонкие линии читаются плотнее, широкий экспорт помещается |
-| [Действия выделения](quality/selection-actions-common.png) | Две строки иконок сохраняют ячейки и расположение; отключённый Paste различим |
-| [Properties шаблона](quality/template-actions-Properties-1040.png) | Одна подпись Name и пустое поле; лишних Item и placeholder Item name нет |
-| [Полные Fields](quality/individual-editor-fields-minimum.png) | Один выбор All/раздела и сразу дерево; повторный Disclosure All fields… убран |
-| [Одно имя](quality/property-names-item-304.png) | Name достаточно при одной доступной цели именования |
-| [Два имени, 304](quality/property-names-named-item-304.png), [640](quality/property-names-named-item-640.png) | Name объекта и Item name предмета различимы; значения Drop/Gem остаются на своих местах |
+| [Символы 1× — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md), [2× — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Проверены реальные 14 команд и Sun/Bolt/Eye в обычном, выбранном и отключённом состояниях; тонкие линии читаются плотнее, широкий экспорт помещается |
+| [Действия выделения — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Две строки иконок сохраняют ячейки и расположение; отключённый Paste различим |
+| [Properties шаблона — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Одна подпись Name и пустое поле; лишних Item и placeholder Item name нет |
+| [Полные Fields — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Один выбор All/раздела и сразу дерево; повторный Disclosure All fields… убран |
+| [Одно имя — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Name достаточно при одной доступной цели именования |
+| [Два имени, 304 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md), [640 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Name объекта и Item name предмета различимы; значения Drop/Gem остаются на своих местах |
 
 Debug владельцев прошёл 157/157 на `481dec2da4120cbc3e804d285afac7eab08c4229f72653f0e052854efb66c528`.
 После точного исправления квалификатора двух имён адресный Debug прошёл 1/1,
@@ -151,22 +151,22 @@ ca4 изменены 11 файлов UI/Composition/тестов; Engine и фо
 
 | № | Кадр | Область проверки |
 |---|---|---|
-| 1 | [Copy / Select](shots/copy-context-1040-select.png) | Полная рабочая область копии |
-| 2 | [Copy / Paint](shots/copy-context-1040-paint.png) | Полная рабочая область копии |
-| 3 | [Copy / Search](shots/copy-context-1040-search.png) | Полная рабочая область копии |
-| 4 | [Copy / Inventory](shots/copy-context-1040-data.png) | Полная рабочая область копии |
-| 5 | [Individual / Preview](shots/individual-editor-closed-minimum.png) | Отдельный IndividualWorkspace 1040×480 |
-| 6 | [Individual / Fields](shots/individual-editor-fields-minimum.png) | Отдельный IndividualWorkspace 1040×480 |
-| 7 | [Inventory](shots/individual-inventory-minimum.png) | Отдельный embedded DataWorkspace 476×386 |
-| 8 | [Add entity](shots/add-entity.png) | Отдельный EntityCreationPanel шириной 304 |
-| 9 | [Inventory / Pending](shots/data-actions-1040-pending.png) | Полная рабочая область структуры |
-| 10 | [Inventory / Invalid](shots/data-actions-1040-invalid.png) | Полная рабочая область структуры |
-| 11 | [Inventory / Applied](shots/data-actions-1040-applied.png) | Полная рабочая область структуры |
-| 12 | [Exit / Four owners](shots/exit-pending-templates-and-files.png) | Отдельный ExitSheet |
-| 13 | [Selection / More actions](shots/selection-actions-expanded.png) | Отдельная группа действий выделения |
-| 14 | [Add dropped item](shots/add-dropped-item.png) | Отдельный EntityCreationPanel шириной 304 |
-| 15 | [Map](shots/world-map-loaded.png) | Полный MapWorkspace; не приёмка GPU-показа |
-| 16 | [Wide copy / Paint](shots/copy-context-1480-paint.png) | Полная рабочая область копии |
+| 1 | [Copy / Select — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область копии |
+| 2 | [Copy / Paint — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область копии |
+| 3 | [Copy / Search — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область копии |
+| 4 | [Copy / Inventory — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область копии |
+| 5 | [Individual / Preview — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный IndividualWorkspace 1040×480 |
+| 6 | [Individual / Fields — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный IndividualWorkspace 1040×480 |
+| 7 | [Inventory — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный embedded DataWorkspace 476×386 |
+| 8 | [Add entity — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный EntityCreationPanel шириной 304 |
+| 9 | [Inventory / Pending — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область структуры |
+| 10 | [Inventory / Invalid — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область структуры |
+| 11 | [Inventory / Applied — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область структуры |
+| 12 | [Exit / Four owners — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный ExitSheet |
+| 13 | [Selection / More actions — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельная группа действий выделения |
+| 14 | [Add dropped item — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Отдельный EntityCreationPanel шириной 304 |
+| 15 | [Map — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полный MapWorkspace; не приёмка GPU-показа |
+| 16 | [Wide copy / Paint — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) | Полная рабочая область копии |
 
 ## Связь с кодом
 

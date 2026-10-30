@@ -17,6 +17,40 @@ import dev_runs
 
 
 class DevelopmentCommandsTests(unittest.TestCase):
+    def test_retention_keeps_five_owned_reports_and_preserves_running_and_foreign_data(self):
+        folder = self.root / "build/dev"
+        for number in range(dev_runs.MAX_RUNS + 2):
+            run = folder / "runs" / f"20261030T00000{number}.000000Z-fixture"
+            run.mkdir(parents=True)
+            (run / "run.json").write_text(json.dumps({"owner": dev_runs.RUN_OWNER, "status": "passed"}))
+        running = folder / "runs/running"
+        running.mkdir()
+        (running / "run.json").write_text(json.dumps({"owner": dev_runs.RUN_OWNER, "status": "running"}))
+        foreign = folder / "runs/foreign"
+        foreign.mkdir()
+        (foreign / "run.json").write_text(json.dumps({"status": "passed"}))
+        dev_runs.prune_runs(folder)
+        self.assertEqual(len(list((folder / "runs").glob("2026*"))), dev_runs.MAX_RUNS)
+        self.assertTrue(running.is_dir())
+        self.assertTrue(foreign.is_dir())
+
+    def test_successful_output_is_compacted_and_failed_evidence_is_preserved(self):
+        folder = self.root / "run"
+        folder.mkdir()
+        log = folder / "test.log"
+        log.write_bytes(b"x" * (dev_runs.MAX_LOG_BYTES + 100))
+        bundle = folder / "test.xcresult"
+        bundle.mkdir()
+        step = {"status": "failed", "log": str(log), "command": ["xcodebuild", "-resultBundlePath", str(bundle)], "tests": {"result": "Failed"}}
+        dev_runs.compact_output(step, folder)
+        self.assertTrue(bundle.exists())
+        self.assertGreater(log.stat().st_size, dev_runs.MAX_LOG_BYTES)
+        step.update(status="passed", tests={"result": "Passed"})
+        dev_runs.compact_output(step, folder)
+        self.assertFalse(bundle.exists())
+        self.assertTrue(step["log_truncated"])
+        self.assertLess(log.stat().st_size, dev_runs.MAX_LOG_BYTES + 100)
+
     def test_storage_budget_refuses_low_free_space_before_measuring_output(self):
         with patch.object(dev_runs.shutil, "disk_usage", return_value=SimpleNamespace(free=dev_runs.MIN_FREE_BYTES-1)), \
                 patch.object(dev_runs.subprocess, "run") as measure:

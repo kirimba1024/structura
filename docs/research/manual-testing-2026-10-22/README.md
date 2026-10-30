@@ -37,8 +37,8 @@ Batch сохраняет исходный вход; GUI Save перезапис�
 пустой массив. При записи `StructureSource.updatedRoot` заменяет поле новым списком.
 Тестировать нужно бинарный NBT и SNBT, GUI и batch, с сохранностью входа при отказе.
 
-[До Save](shots/09-malformed-blocks-open.png) ·
-[После Save](shots/10-malformed-blocks-saved.png) ·
+[До Save — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) ·
+[После Save — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) ·
 [Наблюдения](evidence/malformed-observations.json) ·
 [Issues после Open](evidence/malformed-open-issues.json).
 
@@ -74,11 +74,11 @@ Batch сохраняет исходный вход; GUI Save перезапис�
 3. Видны поиск, фильтр и счётчик `3 · 1/1`, но карточек эффектов нет.
 4. При высоте 700 pt появляются Area Effect Cloud, Firework Rocket и Lightning Bolt.
 
-В [кадре 480 pt](shots/11-effects-480.png) не создано ни одной цели HoverHint
-для трёх ID эффектов. В [кадре 700 pt](shots/12-effects-700.png) созданы три
+В [кадре 480 pt — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) не создано ни одной цели HoverHint
+для трёх ID эффектов. В [кадре 700 pt — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) созданы три
 карточки 73 × 44 pt, начиная с Y=406. Измерения:
 [480](evidence/effects-480-layout.json), [700](evidence/effects-700-layout.json).
-В соседней [Entities при 480 pt](shots/13-entities-480.png) первый ряд тоже обрезан:
+В соседней [Entities при 480 pt — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) первый ряд тоже обрезан:
 области сетки остаётся 37 pt при высоте карточки 44 pt.
 
 Ожидается минимум один полный выбираемый ряд в каждой вкладке при разрешённом

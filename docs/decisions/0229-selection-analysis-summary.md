@@ -24,7 +24,7 @@ RSS и footprint прошли отдельно; GUI/materials/full batch SHA-256
 без окна и показа кадра. Сборки не пересекались с измерением. Перехват zlib
 подтвердил 4 → 1 deflate уровня 9: три GUI-расчёта исчезли, полный batch остался.
 [Данные](../../measurements/analysis-summary-2026-10-26.json) и
-[архив](../../measurements/analysis-summary-2026-10-26-raw.zip) хранят команды, PID,
+[архив — сырой материал снят с хранения](0343-compact-development-history.md) хранят команды, PID,
 исходники, хеши бинарников, логи и результаты.
 
 Неизменный снимок `d99cab1a03a2`: [Debug, PID 89983](../../build/dev/runs/20261026T172756.454382Z-d679d3/run.json)

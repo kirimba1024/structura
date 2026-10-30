@@ -24,9 +24,9 @@
 | UI22:R1 | Выбрать Air → Edit selected data → Inventory: вместо отсутствия инвентаря появляется `Truncated SNBT`; рядом остаётся общий `Unsaved changes`. `InventoryWorkspace` передаёт пустой текст в `SNBT.decode`. | Различать отсутствие данных, неподдержанный инвентарь и настоящий отказ чтения. Air и обычный блок без NBT получают понятное сообщение; повреждённые данные сохраняются, причина доступна в Issues. Статус называет объект или документ, к которому относятся правки. | DataUI, DataEditing, Shell |
 | UI22:R4 | Paint → Replace → Preview: слева написано `Apply to place`, в нижней строке того же кадра — `Apply to replace`. | Обе подсказки называют одно текущее действие из общего источника. Проверить Place/Replace × Immediate/Preview, обычную кисть и размещение копии; смысл действия и Undo сохраняются. | Shell, Editing |
 
-Доказательства: [R1](structura-visual-audit-2026-10-22/shots/R1-0.png),
-[Replace слева](structura-visual-audit-2026-10-22/shots/R4-0.png),
-[Replace снизу](structura-visual-audit-2026-10-22/shots/R4-1.png).
+Доказательства: [R1 — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Replace слева — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Replace снизу — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 ## Понятность действий
 
@@ -36,11 +36,11 @@
 | UI22:R7 | В форме стоят Save changes, галочка, глаз и Reload; под ней снова галочка и Save world. Принятие в память, preview и запись приходится различать по подсказкам. | Apply получает видимую подпись; Save world/Save structure/Save player явно называют охват записи. Статусы различают непринятый ввод, принятые правки и сохранённую точку. Сохранить общую историю, Preview/Cancel, отказ Save и принятые записи при выходе. | Shell, DataEditing |
 | UI22:R9 | Paint → Entities/Items/Effects: сверху подсвечен Select, хотя открыт каталог добавления; инструкция выбора повторяется, в сцене подсвечен существующий Grass Block. | Видимый режим сообщает о подготовке размещения нового объекта; Select обозначает выбор существующего. Одна инструкция называет следующий шаг. Смена категории отменяет прежнюю кисть/Stamp и поздний шаблон; до выбора нет старого ghost. | Shell, Editing |
 
-Доказательства: [Rotate](structura-visual-audit-2026-10-22/shots/R2-0.png),
-[две полосы Save](structura-visual-audit-2026-10-22/shots/R7-0.png),
-[Apply и Cancel](structura-visual-audit-2026-10-22/shots/R7-1.png),
-[Entities](structura-visual-audit-2026-10-22/shots/R9-0.png),
-[Effects](structura-visual-audit-2026-10-22/shots/R9-1.png).
+Доказательства: [Rotate — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[две полосы Save — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Apply и Cancel — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Entities — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Effects — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 ## Компоновка и стиль
 
@@ -52,16 +52,16 @@
 | UI22:R8 | Миникарта занята крупными головами и длинными чёрными подписями Y/below surface, даже когда редактируется дом. | Компактная карта ограничивает плотность маркеров; полная подпись при выборе/наведении не перекрывает контролы и края. Сохранить фильтр и выбор, различать существ на одном X/Z и разных Y, не выдавать неизвестную высоту за поверхность. Развёрнутая карта сохраняет подробности. | Maps |
 | UI22:R10 | Properties Villager показывает около 13 дробных знаков X/Z, Age in ticks и длинный столбец флагов. | Обычный просмотр координат краток, полная точность доступна при вводе; просмотр не округляет и не переписывает исходное значение или NBT-тип. Единицы возраста понятны, редкие флаги сгруппированы, Fields/Raw NBT сохраняют полный доступ. | DataUI, DataEditing |
 
-Доказательства: [малый Paint](structura-visual-audit-2026-10-22/shots/R3-0.png),
-[малое выделение](structura-visual-audit-2026-10-22/shots/R3-1.png),
-[шрифты](structura-visual-audit-2026-10-22/shots/R5-0.png),
-[Lighting](structura-visual-audit-2026-10-22/shots/R5-1.png),
-[поле карты](structura-visual-audit-2026-10-22/shots/R5-2.png),
-[иерархия Paint](structura-visual-audit-2026-10-22/shots/R6-0.png),
-[стартовый экран](structura-visual-audit-2026-10-22/shots/R6-1.png),
-[миникарта](structura-visual-audit-2026-10-22/shots/R8-0.png),
-[большая карта](structura-visual-audit-2026-10-22/shots/R8-1.png),
-[координаты](structura-visual-audit-2026-10-22/shots/R10-0.png).
+Доказательства: [малый Paint — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[малое выделение — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[шрифты — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[Lighting — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[поле карты — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[иерархия Paint — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[стартовый экран — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[миникарта — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[большая карта — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[координаты — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 ## Пользовательские кадры: Isolated, рывок и лодки
 
@@ -70,13 +70,13 @@
 
 | ID | Доказательство и наблюдение | Исправление и оставшаяся приёмка |
 |---|---|---|
-| UI22:R11 | [Paint в Isolated](structura-visual-audit-2026-10-22/shots/U2-isolated-paint.png): `World · Isolated original`, `Save world` и карты исходного мира. Пользователь сообщает, что Paint меняет мир; код подтверждает общий EditingSession. | [0176](../decisions/0176-independent-isolated-structures.md): отдельный DocumentSession/StructureSource, свои карты/история/Save. На временном мире проверены Paint, Erase, размещение, Undo, Save и неизменность источника. Повтор живой мышью на копии A открыт. |
-| UI22:R12 | [Повреждённая геометрия](structura-visual-audit-2026-10-22/shots/U3-isolated-faces.png): земля показана открытыми плоскостями вместо замкнутых блоков. Из одного кадра точная причина пропавших граней не устанавливается. | Геометрия Isolated теперь строится из независимой копии, без соседей исходного мира. Блок из сплошного грунта получает шесть граней. Внешний вид исходного сценария после исправления нужно переснять. |
-| UI22:R13 | [Выделенная свинья](structura-visual-audit-2026-10-22/shots/U1-pig-selection.png): пользователь сообщает рывок влево-вправо при каждом выборе; статический PNG не фиксирует движение. | [0177](../decisions/0177-selection-without-premature-move.md): Move больше не включается на mouseDown до порога drag. Повторный выбор двух свиней не меняет позу, данные или историю; drag второй не переиспользует первую. Визуальный рывок требует живого повтора. |
-| UI22:R9, дополнение | [Лодки](structura-visual-audit-2026-10-22/shots/U4-boats.png): множество лодок, выделенная Boat и подсказка `Choose an entity from the palette` при активном Select. Статический кадр не доказывает дублирование одного клика. | [0179](../decisions/0179-isolated-selection-and-paint.md) относит каталог и штамп к Paint; явный Select прекращает размещение. Проверены hover без размещения и один отпечаток при повторе того же drag-сэмпла; происхождение множества лодок на пользовательском кадре не установлено. Живой повтор открыт. |
+| UI22:R11 | [Paint в Isolated — сырой материал снят с хранения](../decisions/0343-compact-development-history.md): `World · Isolated original`, `Save world` и карты исходного мира. Пользователь сообщает, что Paint меняет мир; код подтверждает общий EditingSession. | [0176](../decisions/0176-independent-isolated-structures.md): отдельный DocumentSession/StructureSource, свои карты/история/Save. На временном мире проверены Paint, Erase, размещение, Undo, Save и неизменность источника. Повтор живой мышью на копии A открыт. |
+| UI22:R12 | [Повреждённая геометрия — сырой материал снят с хранения](../decisions/0343-compact-development-history.md): земля показана открытыми плоскостями вместо замкнутых блоков. Из одного кадра точная причина пропавших граней не устанавливается. | Геометрия Isolated теперь строится из независимой копии, без соседей исходного мира. Блок из сплошного грунта получает шесть граней. Внешний вид исходного сценария после исправления нужно переснять. |
+| UI22:R13 | [Выделенная свинья — сырой материал снят с хранения](../decisions/0343-compact-development-history.md): пользователь сообщает рывок влево-вправо при каждом выборе; статический PNG не фиксирует движение. | [0177](../decisions/0177-selection-without-premature-move.md): Move больше не включается на mouseDown до порога drag. Повторный выбор двух свиней не меняет позу, данные или историю; drag второй не переиспользует первую. Визуальный рывок требует живого повтора. |
+| UI22:R9, дополнение | [Лодки — сырой материал снят с хранения](../decisions/0343-compact-development-history.md): множество лодок, выделенная Boat и подсказка `Choose an entity from the palette` при активном Select. Статический кадр не доказывает дублирование одного клика. | [0179](../decisions/0179-isolated-selection-and-paint.md) относит каталог и штамп к Paint; явный Select прекращает размещение. Проверены hover без размещения и один отпечаток при повторе того же drag-сэмпла; происхождение множества лодок на пользовательском кадре не установлено. Живой повтор открыт. |
 
-После исправления просмотрены [контекст настоящего Isolate](structura-visual-audit-2026-10-22/shots/F1-independent-context.png)
-и [мастерская 1040×684 pt](structura-visual-audit-2026-10-22/shots/F2-return-and-save.png).
+После исправления просмотрены [контекст настоящего Isolate — сырой материал снят с хранения](../decisions/0343-compact-development-history.md)
+и [мастерская 1040×684 pt — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 Возврат в узком окне становится стрелкой с подписью доступности и подсказкой,
 не перекрывая компас; Save structure виден. Это проверка компоновки: чёрный
 Metal-холст и пустой preview в этих NSHostingView-кадрах не проверяют геометрию.

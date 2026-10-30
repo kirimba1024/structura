@@ -17,6 +17,44 @@ import uuid
 GIB = 1 << 30
 MIN_FREE_BYTES = 30 * GIB
 MAX_BUILD_BYTES = 20 * GIB
+MAX_RUNS = 5
+MAX_LOG_BYTES = 256 * 1024
+RUN_OWNER = "Structura dev runner"
+
+
+def compact_output(step, run_dir):
+    if step.get("status") != "passed":
+        return
+    log = Path(step["log"])
+    size = log.stat().st_size
+    if size > MAX_LOG_BYTES:
+        with log.open("rb") as stream:
+            stream.seek(-MAX_LOG_BYTES, 2)
+            tail = stream.read()
+        log.write_bytes(b"[Earlier successful output omitted; see structured result]\n" + tail)
+        step["log_original_bytes"] = size
+        step["log_truncated"] = True
+    command = step["command"]
+    if step.get("tests") and "-resultBundlePath" in command:
+        bundle = Path(command[command.index("-resultBundlePath") + 1])
+        if bundle.parent.resolve() == run_dir.resolve() and bundle.is_dir() and not bundle.is_symlink():
+            shutil.rmtree(bundle)
+            step["result_bundle_removed"] = str(bundle)
+
+
+def prune_runs(folder):
+    completed = []
+    for path in (folder / "runs").glob("*/run.json"):
+        if path.parent.is_symlink():
+            continue
+        try:
+            value = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(value, dict) and value.get("owner") == RUN_OWNER and value.get("status") in {"passed", "failed", "changed", "inconclusive", "interrupted", "cancelled"}:
+            completed.append(path.parent)
+    for path in sorted(completed, key=lambda path: path.name, reverse=True)[MAX_RUNS:]:
+        shutil.rmtree(path)
 
 
 def require_storage_budget(root, folder=None):
@@ -24,7 +62,7 @@ def require_storage_budget(root, folder=None):
     free = shutil.disk_usage(root).free
     if free < MIN_FREE_BYTES:
         raise ValueError(f"Storage budget: {free / GIB:.1f} GiB free; need at least 30 GiB. Stop and remove completed output; do not create another cache or copy.")
-    build = Path(folder).parent if folder is not None else root / "build"
+    build = root / "build"
     if build.is_symlink():
         raise ValueError("Storage budget cannot inspect a symbolic build directory")
     used = 0
@@ -188,7 +226,7 @@ def execute(root, folder, label, make_steps):
     run_dir.mkdir(parents=True)
     before = source_snapshot(root)
     write_json(run_dir / "sources.json", before)
-    metadata = {"command": label, "status": "running", "pid": os.getpid(), "steps": [],
+    metadata = {"owner": RUN_OWNER, "command": label, "status": "running", "pid": os.getpid(), "steps": [],
                 "started_utc": stamp, "source_sha256": before["sha256"], "directory": str(run_dir),
                 "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
                 "git_status": subprocess.check_output(["git", "status", "--short"], cwd=root, text=True)}
@@ -260,6 +298,19 @@ def execute(root, folder, label, make_steps):
         metadata["exit_code"] = exit_code
         if metadata["steps"] and metadata["steps"][-1]["status"] == "running":
             metadata["steps"][-1]["status"] = metadata["status"]
+        try:
+            for step in metadata["steps"]:
+                compact_output(step, run_dir)
+        except OSError as error:
+            metadata["retention_error"] = str(error)
+            metadata["status"] = "failed"
+            exit_code = metadata["exit_code"] = 1
         write_json(report, metadata)
+        try:
+            prune_runs(folder)
+        except OSError as error:
+            metadata.update(retention_error=str(error), status="failed", exit_code=1)
+            exit_code = 1
+            write_json(report, metadata)
         print(f"Result: {metadata['status']}. Report: {report}", flush=True)
     return exit_code

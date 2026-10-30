@@ -23,4 +23,4 @@ Fill/Replace/Paste остаются точными. Высокие растен�
 Debug/Release: по 253 пакетных и 80 сценарных проверок; целевой ASan — 9 и 17,
 без пропусков. Независимый Python читает оба чанка после Save/Undo/Redo в трёх
 версиях. [Результаты и снимок](../../measurements/paired-paint-2026-10-20.json),
-[исходные журналы](../../measurements/paired-paint-2026-10-20-raw.zip).
+[исходные журналы — сырой материал снят с хранения](0343-compact-development-history.md).

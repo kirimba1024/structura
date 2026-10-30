@@ -16,4 +16,4 @@ SurfacePlacementWorkflowTests проверяет обычный Paint, пост�
 
 Debug и Release: по 68 пакетных и 10 сценарных проверок без пропусков;
 [снимки, PID и результаты](../../measurements/painted-leaves-2026-10-20.json),
-[исходные логи](../../measurements/painted-leaves-2026-10-20-raw.zip).
+[исходные логи — сырой материал снят с хранения](0343-compact-development-history.md).

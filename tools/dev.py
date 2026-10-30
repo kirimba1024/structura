@@ -119,7 +119,8 @@ def steps_for(args, run_dir):
     architecture = [sys.executable, str(TOOLS / "check-architecture.py")]
     if not args.quick:
         architecture.append("--typecheck")
-    steps = [("architecture", architecture, []),
+    steps = [("repository-policy", [sys.executable, str(TOOLS / "repository_policy.py")], []),
+             ("architecture", architecture, []),
              ("module-map", [sys.executable, str(TOOLS / "agent-map.py"), "--check"], []),
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
     if not args.quick:

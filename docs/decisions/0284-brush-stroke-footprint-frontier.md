@@ -18,4 +18,4 @@ coverage и sanitizers: r16/256 — 335,73 → 46,91 ms; диагональны�
 ограничений. Voxel и сценарии Paint/Preview/Undo прошли по 127 Debug/Release/ASan
 на неизменном `2988e8e51d2f`, без skipped.
 [Числа, бюджеты и границы](../../measurements/brush-footprint-frontier-2026-10-29.json),
-[исходные отчёты, команды, PID, binary UUID и снимки](../../measurements/brush-footprint-frontier-2026-10-29-raw.zip).
+[исходные отчёты, команды, PID, binary UUID и снимки — сырой материал снят с хранения](0343-compact-development-history.md).

@@ -20,4 +20,4 @@ Replace, Paste и удаление остаются точными. Провер
 
 Debug/Release: по 94 пакетных и 42 сценарных проверки; ASan — 10 и 10,
 без пропусков. [Снимок и результаты](../../measurements/paired-plants-2026-10-20.json),
-[исходные журналы](../../measurements/paired-plants-2026-10-20-raw.zip).
+[исходные журналы — сырой материал снят с хранения](0343-compact-development-history.md).

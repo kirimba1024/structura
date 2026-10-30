@@ -17,4 +17,4 @@ Preview/Apply/Undo/Redo/Save и независимое чтение typed NBT в
 Debug/Release: по 28 пакетных и 53 сценарных проверки без пропусков.
 18 независимых чтений после Save/Undo/Redo; terrain-файл побайтово прежний.
 [Результаты и снимок](../../measurements/creature-persistence-2026-10-20.json),
-[исходные логи](../../measurements/creature-persistence-2026-10-20-raw.zip).
+[исходные логи — сырой материал снят с хранения](0343-compact-development-history.md).

@@ -30,5 +30,5 @@ Swift-поля проверены на `fd5a6fef427f`:
 Финальное уточнение описания снимков проверено
 [quick, PID 94881](../../build/dev/runs/20261026T181338.869881Z-27b00e/run.json) и
 [реальным CLI compare](../../build/dev/runs/20261026T181531.687329Z-a4af2a/run.json)
-на `878f73694c80`. [Архив](../../measurements/performance-resources-2026-10-26-raw.zip)
+на `878f73694c80`. [Архив — сырой материал снят с хранения](0343-compact-development-history.md)
 содержит обе версии, команды, PID и логи.

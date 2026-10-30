@@ -6,7 +6,7 @@ Shell его не импортирует. В существующих Maps, Maps
 и Meshing нет изменений этого блока. XPC, окно и клиент показа ещё не реализованы.
 [Решение](../../decisions/0248-headless-world-atlas.md),
 [машинные данные](../../../measurements/world-atlas-prototype-2026-10-27.json),
-[команды, PID, логи, снимки и PNG](../../../measurements/world-atlas-prototype-2026-10-27-raw.zip).
+[команды, PID, логи, снимки и PNG — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 
 ## Что прочитано и построено
 

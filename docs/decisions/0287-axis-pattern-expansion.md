@@ -33,7 +33,7 @@ Save/reopen с пассажирами. GestureCompletionTests удерживае
 проверены теми же тремя конфигурациями. PNG совпадают между конфигурациями.
 
 [Результат и снимок](../../measurements/axis-pattern-expansion-2026-10-29.json),
-[исходники блока и сырые логи](../../measurements/axis-pattern-expansion-2026-10-29-raw.zip).
+[исходники блока и сырые логи — сырой материал снят с хранения](0343-compact-development-history.md).
 Прогон `20261029T100819.646803Z-0e16e7`, SHA-256 `91b688a0858175f8daf1f950fd8092d1ea7d17b59195337b1f95bc4967366831`.
 Основа — принятый brush2988 и восемь файлов Expand; последующие параллельные
 Enderman/JigsawStart/IsolateResume/Fluid/Replace/Stamp в этот снимок не входят.

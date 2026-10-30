@@ -231,7 +231,7 @@ Debug и Release: по 113 пакетных тестов и 53 сценария 
 
 Команды, PID, логи, результаты и SHA-256 снимков сохранены в
 [данных](../../measurements/terrain-cache-reuse-2026-10-16.json) и
-[raw-архиве](../../measurements/terrain-cache-reuse-2026-10-16-raw.zip).
+[raw-архиве — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 Отрицательный контроль света хранится отдельно от успешных финальных прогонов.
 Ресурсы Minecraft, мир, базы кэша и исполняемые bundles в архив не включены;
 точный повтор требует указанного локального входа и установки ресурсов.
@@ -249,7 +249,7 @@ NBT-ключей карты, повторная сериализация неи�
 
 Исходники приложения в этом продолжении не изменялись. Данные и прототипы —
 [JSON](../../measurements/algorithm-work-amplification-2026-10-16.json) и
-[архив воспроизведения](../../measurements/algorithm-work-amplification-2026-10-16-raw.zip).
+[архив воспроизведения — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 Снимок кода тот же: `22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c`;
 HEAD — `483d61100793c75c81ddcfa614d3144daf3b7191`.
 
@@ -658,7 +658,7 @@ QuadMerge сортирует части по Z и соединяет их в п�
 
 Итоговые числа, процессные медианы, 95% парные интервалы, команды, PID и проверки —
 [результат](../../measurements/meshing-useful-work-2026-10-16.json),
-[драйверы и журналы](../../measurements/meshing-useful-work-2026-10-16-raw.zip).
+[драйверы и журналы — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 Решение — [0103](../decisions/0103-limit-meshing-to-current-work.md).
 Первый synthetic mesh не равен физически cold Open; освобождение одного worker
 не равно input-to-present. Новые данные не заменяют живую приёмку R512 и большой кисти.
@@ -716,7 +716,7 @@ PreviewBlocks одной клетки в 64 секциях: 1,192 → 0,074 ms;
 Cancel → следующая работа: 21,494 → 0,036 ms. Ускорение всего Open,
 большого мазка и live present по этим CPU-сценариям не заявляется.
 [Числа и метод](../../measurements/meshing-no-regression-2026-10-17.json),
-[исходные данные](../../measurements/meshing-no-regression-2026-10-17-raw.zip).
+[исходные данные — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 Неизменный снимок `b55be87045f0` прошёл Debug/Release (113 пакетных и 123
 сценария приложения в каждой конфигурации; один optional fluid skip), ASan

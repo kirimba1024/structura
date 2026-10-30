@@ -54,10 +54,10 @@ fill и convert того же Litematic сохраняют оба региона
 
 1. В структуре с полом 32 × 16 открыть Search → Blocks → `stone`: 512 результатов.
 2. Выделить (0, 0, 0)…(1, 0, 1), включить `In selection`, Find:
-   [четыре результата](shots/S03-in-selection-four-results.png).
+   [четыре результата — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 3. Вернуться в сцену, снять выделение, снова открыть Search и нажать Find.
 4. `In selection` остаётся отмеченным, но уже недоступен. Поиск выдаёт
-   [512 результатов во всей структуре](shots/S04-selection-cleared-but-search-checked.png).
+   [512 результатов во всей структуре — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 
 Состояние зафиксировано независимо от кадра:
 `inSelection=true, selection=nil, total=512` в
@@ -74,11 +74,11 @@ fill и convert того же Litematic сохраняют оба региона
 ### MV22-03 P2 World diagnostics трудно прочитать при любом размере окна
 
 Открыть мир → Tools → World diagnostics. В
-[рабочей области 1040 × 480 pt](shots/P06-world-diagnostics-480.png) кнопки
+[рабочей области 1040 × 480 pt — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) кнопки
 `Open report…` и `Find locations` обрезаны до `Open re…` и `Find lo…`.
 `Use current dimension when unspecified` занимает несколько узких строк с
 переносом внутри слов. При
-[1480 × 800 pt](shots/P07-world-diagnostics-800.png) проблема сохраняется:
+[1480 × 800 pt — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) проблема сохраняется:
 панель остаётся шириной 320 pt.
 
 Ожидаются читаемые названия действий и пояснение без разрыва слов.
@@ -96,9 +96,9 @@ fill и convert того же Litematic сохраняют оба региона
 состояния документа. Причина отказа появляется в Issues, но рядом с Export её
 нет. Подсказка нижнего статуса продолжает говорить `Terrain ready`.
 
-Сравнение: [успех](shots/F03-files-after-structure-exports.png),
-[отказ sparse](shots/F04-sparse-export-refusal.png),
-[неподдерживаемый .png для модели](shots/F06-model-error-status.png).
+Сравнение: [успех — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md),
+[отказ sparse — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md),
+[неподдерживаемый .png для модели — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 Последний случай также корректно отклонён до создания файла.
 [Наблюдения](evidence/files-observations.json) содержат настоящие причины:
 `export it as .nbt to preserve them` и `Choose a .usdz, .obj, .glb, .stl, .vox file`.
@@ -115,7 +115,7 @@ fill и convert того же Litematic сохраняют оба региона
 ### MV22-05 P3 Players в структуре сообщает об отсутствии совпадений без источника
 
 Открыть самостоятельную структуру → Search → только Players → Find.
-[Категория доступна, ответ — No matches in saved player profiles](shots/S09-players-search-in-structure.png),
+[Категория доступна, ответ — No matches in saved player profiles — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md),
 хотя `session.players.world == nil` и профили не читались. Основной вход Players
 в таком документе уже недоступен с объяснением про world documents.
 

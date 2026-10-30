@@ -23,4 +23,4 @@ Fill/Replace/Paste остаются точными: Paste с воздухом з
 Debug/Release: по 260 пакетных и 88 сценарных тестов; целевой ASan — 16 и 47.
 Независимое чтение после Save/Undo/Redo проверяет 3700/3837/3955 и чужой NBT.
 [Снимок и результаты](../../measurements/paint-water-2026-10-20.json),
-[исходные логи](../../measurements/paint-water-2026-10-20-raw.zip).
+[исходные логи — сырой материал снят с хранения](0343-compact-development-history.md).

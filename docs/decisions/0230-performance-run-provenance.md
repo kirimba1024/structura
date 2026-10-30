@@ -24,5 +24,5 @@ ScenarioBenchmark записывает thermal до/после образца и
 сохранил ожидаемый inconclusive: одна пара не доказывает ускорение.
 
 [Данные маршрута](../../measurements/performance-provenance-2026-10-26.json),
-[исходники, команды, PID и логи](../../measurements/performance-provenance-2026-10-26-raw.zip).
+[исходники, команды, PID и логи — сырой материал снят с хранения](0343-compact-development-history.md).
 Финальный quick прошёл [на том же снимке, PID 93227](../../build/dev/runs/20261026T175624.437953Z-5d2c2b/run.json).

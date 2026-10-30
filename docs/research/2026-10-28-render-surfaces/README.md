@@ -47,7 +47,7 @@
 [вершины End Crystal](evidence/native-crystal.json),
 [пары карточки](evidence/offscreen-permutation-audit.json),
 [пары мира](evidence/world-permutation-audit.json),
-[исходные логи, bytecode и снимки SHA](evidence/raw.zip).
+[исходные логи, bytecode и снимки SHA — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 
 ## 1. Что именно различать
 
@@ -193,9 +193,9 @@ glass/cube; на Y=4 основание дополнительно перекр�
 
 **Доказательство на GPU:** перестановка тех же 18 граней меняет до 791 пикселя с
 дельтой канала больше 8/255 при неизменной камере 320×240. См.
-[исходный порядок](evidence/model-end_crystal-original.png) и
-[обратный порядок](evidence/model-end_crystal-reversed.png), а также
-[исходное сообщение пользователя](evidence/reported-end-crystal.png).
+[исходный порядок — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) и
+[обратный порядок — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md), а также
+[исходное сообщение пользователя — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 
 **Нужная доработка:** готовая геометрия кристалла у Meshing из native частей и
 явных преобразований; она общая для мира, карточки, picking и экспорта.
@@ -286,8 +286,8 @@ Water cauldron имеет особую поверхность воды внут�
 | frosted ice / frosted ice | 2998 | 2977 |
 
 Это число изменённых пикселей, не миллисекунды и не оценка FPS. Образец:
-[slime, исходный порядок](evidence/world-slime-pair-original.png),
-[обратный порядок](evidence/world-slime-pair-reversed.png).
+[slime, исходный порядок — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md),
+[обратный порядок — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md).
 
 **Нужная доработка:** после Z2/Z3 выбрать и проверить camera-dependent порядок
 прозрачных квадов/индексов. Статическая геометрия остаётся переиспользуемой.
@@ -332,8 +332,8 @@ ice попадают в opaque-буфер карточки; их PNG прохо�
 их двусторонними; обе становятся видимыми с одного направления. На GPU смена
 порядка меняет до **1638** сильных пикселей.
 
-См. [исходный](evidence/model-decorated-pot-original.png) и
-[обратный](evidence/model-decorated-pot-reversed.png) порядок. Это подтверждённый
+См. [исходный — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) и
+[обратный — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) порядок. Это подтверждённый
 дефект текущего показываемого меша. Точный native-контракт геометрии и материала
 pot ещё нужно захватить перед его исправлением; legacy-числа сами по себе не эталон.
 

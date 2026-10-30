@@ -16,11 +16,11 @@
    на **два блока вниз**, мерцание исчезает. Это контроль расстояния, а не смена материала.
 
 Это **Select Move**, не Paint новых листьев и не изменение `persistent` кистью.
-[Выбор](2026-10-28-leaf-preview-evidence/birch-selected.png),
-[бревно в Preview](2026-10-28-leaf-preview-evidence/birch-move-preview.png),
-[ракурс A](2026-10-28-leaf-preview-evidence/grass-near-leaves-a.png),
-[ракурс B](2026-10-28-leaf-preview-evidence/grass-near-leaves-b.png),
-[два блока ниже](2026-10-28-leaf-preview-evidence/grass-two-blocks-lower.png).
+[Выбор — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[бревно в Preview — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[ракурс A — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[ракурс B — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[два блока ниже — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 Исходные PNG сохранены без изменения; hashes и имена вложений — рядом.
 
 ## Что отделить при исправлении

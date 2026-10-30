@@ -26,7 +26,7 @@ Native map проходит настоящий prepare/encode/completion на 12
 большой Release-сценарий — 1/1. Исполняемые файлы app/test сохранены APFS-копией
 и проверены по SHA до и после; поздние Camel0336 и исправление guard R1 в
 этот исходный замер не входят. [Данные](../../measurements/memory-large-world-2026-10-30.json),
-[команды, PID, исходники и логи](../../measurements/memory-large-world-2026-10-30-raw.zip).
+[команды, PID, исходники и логи — сырой материал снят с хранения](0343-compact-development-history.md).
 
 Это завершает большой native-map Isolate-блок R2. Большая серия Open A/B/Cancel
 остаётся следующим конечным блоком; прежние маленькие сценарии сохранены.

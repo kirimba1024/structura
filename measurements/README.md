@@ -1,8 +1,14 @@
 # Замеры и доказательства
 
+30.10.2026: повторные кадры и сырые ZIP сняты с хранения по
+[решению 0343](../docs/decisions/0343-compact-development-history.md).
+Итоговые JSON и ограничения измерений сохранены; уникальные тексты вариантов —
+в одном проверенном patch, перечень — в git-retention-2026-10-30.json.
+Новые измерения сохраняют компактный итог вместо очередного полного архива.
+
 ## Первый редактор jigsaw — 27.10
 
-[Данные](jigsaw-editor-2026-10-27.json), [код снимка, команды, PID, логи и шесть offscreen-панелей](jigsaw-editor-2026-10-27-raw.zip).
+[Данные](jigsaw-editor-2026-10-27.json), [код снимка, команды, PID, логи и шесть offscreen-панелей — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 Синтетические 100 частей / 1000 соединителей, 34 000 байтов сжатых шаблонов:
 медианы трёх Release-образцов — проверка ссылок 1,84 ms, сверка всех шаблонов
 16,13 ms, поиск соединений с поворотами 7,27 ms, durable export 487,39 ms,
@@ -18,7 +24,7 @@ Debug/Release регрессии: 34+95 и 35+95 passed, один opt-in skipped
 ## Отдельный headless-атлас всего A — 27.10
 
 [Данные](world-atlas-prototype-2026-10-27.json),
-[команды, PID, логи, снимки и PNG](world-atlas-prototype-2026-10-27-raw.zip),
+[команды, PID, логи, снимки и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [разбор и ограничения](../docs/research/2026-10-27-world-atlas/prototype.md).
 Отдельный Release-процесс: первый terrain-тайл 0,814 s, весь обзор 91,632 s,
 повтор из кэша 0,833 s; пик RSS полного прохода 200,75 MiB, sampled footprint
@@ -34,7 +40,7 @@ XPC и UI. Приложение и прежние карты AtlasCore не им
 
 ## Краткий Analyze — 26.10
 
-[Данные](analysis-summary-2026-10-26.json), [исходники, команды, PID и логи](analysis-summary-2026-10-26-raw.zip),
+[Данные](analysis-summary-2026-10-26.json), [исходники, команды, PID и логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0229-selection-analysis-summary.md). 20 независимых
 Release-пар каждого размера, порядок чередуется; thermal nominal на выходе.
 Готовность текста EditingSession на прогретом Document: 4 096 клеток
@@ -47,7 +53,7 @@ Analyze больше нет deflate уровня 9; полный batch сохр�
 
 ## Общие GPU-материалы документов — 25.10
 
-[Данные](shared-gpu-materials-2026-10-25.json), [команды, PID, снимки, логи и driver](shared-gpu-materials-2026-10-25-raw.zip),
+[Данные](shared-gpu-materials-2026-10-25.json), [команды, PID, снимки, логи и driver — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0209-shared-gpu-materials.md). 20 независимых Release-пар,
 порядок чередуется, thermal nominal. Родитель и десять копий: GPU 452,3 → 97,8 MiB,
 RSS 811,1 → 443,3 MiB; десять готовых копий 4357,6 → 4196,6 ms, повторное Open
@@ -62,7 +68,7 @@ ASan — 35 passed / один opt-in skipped, quick и обычный Release bu
 
 ## Подготовка GPU-геометрии вне кадра — 25.10
 
-[Данные](geometry-preparation-2026-10-25.json), [команды, PID, исходники и логи](geometry-preparation-2026-10-25-raw.zip),
+[Данные](geometry-preparation-2026-10-25.json), [команды, PID, исходники и логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0205-off-frame-geometry-preparation.md).
 20 независимых пар трёх размеров, порядок чередуется, thermal nominal. Для 20 MiB
 ожидание encode 1,280 → 0,029 ms; сама замена 1,277 → 1,306 ms. RSS процесса около +0,3 MiB.
@@ -74,7 +80,7 @@ ASan — 21 passed; пропуски относятся к opt-in проверк
 
 ## Готовый Duplicate и точный показ принятой команды — 25.10
 
-[Данные](prepared-stamp-2026-10-25.json),[команды,PID,снимки,логи и driver](prepared-stamp-2026-10-25-raw.zip),
+[Данные](prepared-stamp-2026-10-25.json),[команды,PID,снимки,логи и driver — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0204-prepared-stamp-acceptance.md).
 20 независимых пар пяти CPU-сценариев, порядок чередуется, thermal nominal.
 Полное принятие готовой копии 4096 блоков 0,649→0,226 ms; одного блока 0,306→0,211 ms.
@@ -93,7 +99,7 @@ build дополнительно прошли на точной изолиров
 
 ## Подготовка света при переходе сцена/карта — 25.10
 
-[Данные](atmosphere-preparation-2026-10-25.json), [исходники вариантов, driver, команды, PID и логи](atmosphere-preparation-2026-10-25-raw.zip),
+[Данные](atmosphere-preparation-2026-10-25.json), [исходники вариантов, driver, команды, PID и логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0202-unused-atmosphere-preparation.md).
 20 независимых пар каждого из четырёх случаев, порядок чередуется, thermal nominal.
 Подготовка 240 кадров: сцена/карта 1,545 → 0,031 ms; яркость 1,579 → 1,485 ms;
@@ -114,7 +120,7 @@ Debug и Release: по 32 passed и четыре opt-in skipped, один неи
 
 ## Свет при перестроении terrain и уточнение кэша карты — 25.10
 
-[Данные](terrain-lighting-2026-10-25.json), [варианты исходников, driver, команды, PID и логи](terrain-lighting-2026-10-25-raw.zip),
+[Данные](terrain-lighting-2026-10-25.json), [варианты исходников, driver, команды, PID и логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение о разумном компромиссе](../docs/decisions/0199-resolved-saved-light-sampling.md).
 20 независимых пар на каждый из десяти синтетических CPU-сценариев; порядок
 чередуется, thermal nominal, параллельных сборок нет. Полный mesh со светом:
@@ -134,7 +140,7 @@ Release-приложение собрано headless на том же снимк
 
 ## Плавность полёта и изометрическая навигация — 25.10
 
-[Данные](frame-pacing-2026-10-25.json), [снимки отчётов, профили, команды, PID, логи и PNG](frame-pacing-2026-10-25-raw.zip),
+[Данные](frame-pacing-2026-10-25.json), [снимки отчётов, профили, команды, PID, логи и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [разбор причин и приоритетов](../docs/research/structura-frame-pacing-review-2026-10-25.md).
 Присланный Release R512: в первом эпизоде 43,6 FPS за 4,91 s и промежутки до
 483 ms; в следующем отчёте уже 118,94 FPS, но отдельные промежутки до 183 ms.
@@ -150,7 +156,7 @@ terrain совпадает с эталоном по каждому пиксел�
 
 ## Резерв отсечения граней и Save сущностей — 24.10
 
-[Данные](culling-and-entity-records-2026-10-24.json), [команды, PID, логи, снимки и PNG](culling-and-entity-records-2026-10-24-raw.zip),
+[Данные](culling-and-entity-records-2026-10-24.json), [команды, PID, логи, снимки и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [исследование с источниками Apple](../docs/research/structura-culling-and-entity-records-2026-10-24.md).
 Эксперимент R512 убирает около трети квадов при точном совпадении кадров.
 Медианы GPU p95 трёх процессов: вперёд 6,50 → 4,40 ms, вниз 7,37 → 6,40 ms,
@@ -169,7 +175,7 @@ Debug — 171+24, Release — 171+24, ASan — 170, без отказов и п�
 
 ## Сетка, видимость существ и алгоритмы поиска — 24.10
 
-[Данные](terrain-features-and-search-2026-10-24.json), [команды, PID, логи, снимки и PNG](terrain-features-and-search-2026-10-24-raw.zip),
+[Данные](terrain-features-and-search-2026-10-24.json), [команды, PID, логи, снимки и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [разбор и оставшиеся кандидаты](../docs/research/structura-performance-audit-2026-10-24.md).
 R512, 3024×1760, рабочая ширина 1744, M4 Pro: медиана GPU p95 трёх независимых
 Release-процессов — скрытые существа 14,64 → 5,83 ms, сетка 14,63 → 6,55 ms,
@@ -188,7 +194,7 @@ Release — 63+79, без отказов и пропусков; дополнит
 
 ## Metal при обычном запуске и локальный preview — 23.10
 
-[Данные](metal-preview-2026-10-23.json), [команды, PID, логи, снимки исходников и PNG](metal-preview-2026-10-23-raw.zip), [0188](../docs/decisions/0188-release-metal-and-local-preview.md).
+[Данные](metal-preview-2026-10-23.json), [команды, PID, логи, снимки исходников и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0188](../docs/decisions/0188-release-metal-and-local-preview.md).
 В пользовательском Release-сеансе включён `MTL_DEBUG_LAYER=1`; парный прогон одного
 бинарника даёт Encode p95 5,08 ms с ним и 0,86 ms без него, пиксели совпадают.
 Для маски одной клетки R512 три независимых процесса дают медиану GPU p95
@@ -204,7 +210,7 @@ Erase и компактная стартовая карточка провере
 
 ## Исправления плана и async-памяти — 22.10
 
-[Данные](plan-fixes-2026-10-22.json), [команды, PID, логи, исходные снимки и PNG](plan-fixes-2026-10-22-raw.zip), решения [0151–0158](../docs/decisions/README.md) и [0120](../docs/decisions/0120-preview-snapshot-across-await.md).
+[Данные](plan-fixes-2026-10-22.json), [команды, PID, логи, исходные снимки и PNG — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), решения [0151–0158](../docs/decisions/README.md) и [0120](../docs/decisions/0120-preview-snapshot-across-await.md).
 Полные Debug/Release и ASan: по 589 пакетных и 1175 сценариев приложения без отказов;
 по 59 opt-in измерений пропущены. Независимые контракты миров прошли.
 После исправления только формы тестовых снимков затронутые тесты повторены в
@@ -221,7 +227,7 @@ Preview/Apply/History, grass/snow и обе половины растения ч
 
 ## Центральные ручки, Compass и согласованные модели — 21.10
 
-[Данные](central-handles-2026-10-21.json), [команды, PID, исходники и снимки](central-handles-2026-10-21-raw.zip), [0145](../docs/decisions/0145-central-handles-and-model-consistency.md).
+[Данные](central-handles-2026-10-21.json), [команды, PID, исходники и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0145](../docs/decisions/0145-central-handles-and-model-consistency.md).
 Один неизменный снимок: Debug/Release/ASan — по 67+152, без пропусков.
 Общее начало стрелок, собственный центр смещённой головы, повторный Compass,
 слои головы, тип предмета в слоте и лимит эффектов проверены вместе с соседними
@@ -230,7 +236,7 @@ Preview/Apply/History, grass/snow и обе половины растения ч
 
 ## Переходы инструментов и цельные модели — 20.10
 
-[Данные](editor-state-2026-10-20.json), [команды, PID, снимки и логи](editor-state-2026-10-20-raw.zip), [0144](../docs/decisions/0144-editor-state-and-complete-previews.md).
+[Данные](editor-state-2026-10-20.json), [команды, PID, снимки и логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0144](../docs/decisions/0144-editor-state-and-complete-previews.md).
 Один неизменный снимок: Debug/Release — по 77+140, ASan — 8+55, без пропусков;
 Release собран без запуска. Палитра, Stamp, Immediate/Preview/Undo, Erase после Paint,
 Snap, полный предмет кровати, руки/предметы illager и Find проверены вместе.
@@ -241,24 +247,24 @@ Snap, полный предмет кровати, руки/предметы illa
 
 ## Default нового моба — 20.10
 
-[Данные](creature-persistence-2026-10-20.json), [логи](creature-persistence-2026-10-20-raw.zip), [0142](../docs/decisions/0142-new-creature-persistence.md).
+[Данные](creature-persistence-2026-10-20.json), [логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0142](../docs/decisions/0142-new-creature-persistence.md).
 По 28+53 Debug/Release: Properties, явный false, Copy, Preview/Apply/Undo/Redo/Save.
 18 независимых чтений typed entity NBT; terrain-файл не меняется. Игровая приёмка открыта.
 
 ## Листва, парные блоки и вода Paint — 20.10
 
-Семь наземных растений используют ту же пару: [данные](paired-plants-2026-10-20.json), [логи](paired-plants-2026-10-20-raw.zip), [0143](../docs/decisions/0143-paired-plant-paint.md). Debug/Release — по 94+42, ASan — 10+10; игровые тики открыты.
+Семь наземных растений используют ту же пару: [данные](paired-plants-2026-10-20.json), [логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0143](../docs/decisions/0143-paired-plant-paint.md). Debug/Release — по 94+42, ASan — 10+10; игровые тики открыты.
 
-Листва: [данные](painted-leaves-2026-10-20.json), [логи](painted-leaves-2026-10-20-raw.zip), [0139](../docs/decisions/0139-painted-leaves.md); по 68+10 Debug/Release.
-Двери/кровати: [данные](paired-paint-2026-10-20.json), [логи](paired-paint-2026-10-20-raw.zip), [0140](../docs/decisions/0140-paired-paint-placement.md); по 253+80 Debug/Release, 9+17 ASan.
-Вода: [данные](paint-water-2026-10-20.json), [логи](paint-water-2026-10-20-raw.zip), [0141](../docs/decisions/0141-retain-water-in-paint.md); по 260+88 Debug/Release, 16+47 ASan.
+Листва: [данные](painted-leaves-2026-10-20.json), [логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0139](../docs/decisions/0139-painted-leaves.md); по 68+10 Debug/Release.
+Двери/кровати: [данные](paired-paint-2026-10-20.json), [логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0140](../docs/decisions/0140-paired-paint-placement.md); по 253+80 Debug/Release, 9+17 ASan.
+Вода: [данные](paint-water-2026-10-20.json), [логи — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md), [0141](../docs/decisions/0141-retain-water-in-paint.md); по 260+88 Debug/Release, 16+47 ASan.
 Обе клетки и typed NBT кровати проходят Preview/Apply/Undo/Redo/Save;
 отказ партнёра атомарен. Файлы 3700/3837/3955 перечитаны независимо.
 Это headless-проверки; игровая приёмка 1.21.1 остаётся открытой.
 
 ## Замена материала с сохранением свойств и NBT — 20.10
 
-[Данные](material-replace-2026-10-20.json), [журналы, хеши и offscreen-снимки](material-replace-2026-10-20-raw.zip),
+[Данные](material-replace-2026-10-20.json), [журналы, хеши и offscreen-снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [контракт](../docs/decisions/0138-material-replacement.md).
 Один снимок: Debug/Release — по 285 пакетных и 118 сценариев приложения,
 независимые мировые контракты; целевой ASan — 10 пакетных и 18 сценариев, без пропусков.
@@ -273,10 +279,10 @@ Material сохраняет совместимые свойства и подд�
 
 | Блок | Данные | Исходники, команды, PID, журналы и снимки |
 |---|---|---|
-| Локальный Save | [JSON](local-save-2026-10-20.json) | [Архив](local-save-2026-10-20-raw.zip) |
-| Предсказуемый Paste и безопасный исходный режим Replace | [JSON](predictable-paste-2026-10-20.json) | [Архив](predictable-paste-2026-10-20-raw.zip) |
-| Сохранение прежней мастерской при отказе/отмене | [JSON](workshop-replacement-2026-10-20.json) | [Архив](workshop-replacement-2026-10-20-raw.zip) |
-| Контекст документа, первый экран, справка и кнопки | [JSON](product-context-2026-10-20.json) | [Архив](product-context-2026-10-20-raw.zip) |
+| Локальный Save | [JSON](local-save-2026-10-20.json) | [Архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md) |
+| Предсказуемый Paste и безопасный исходный режим Replace | [JSON](predictable-paste-2026-10-20.json) | [Архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md) |
+| Сохранение прежней мастерской при отказе/отмене | [JSON](workshop-replacement-2026-10-20.json) | [Архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md) |
+| Контекст документа, первый экран, справка и кнопки | [JSON](product-context-2026-10-20.json) | [Архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md) |
 
 Широкая приёмка: Debug — 193 пакетных и 233 сценария приложения;
 Release — 193 и 233; независимые контракты мира прошли. После последней
@@ -292,7 +298,7 @@ Release — 193 и 233; независимые контракты мира пр�
 
 ## Чужие поля палитры после Save структуры — 20.10
 
-[Данные](native-palette-2026-10-20.json), [воспроизведение, команды, PID и журналы](native-palette-2026-10-20-raw.zip),
+[Данные](native-palette-2026-10-20.json), [воспроизведение, команды, PID и журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0132-native-edited-palette-metadata.md).
 Изменённая Java `.nbt` сохраняет typed-поля неизменённой записи палитры после
 Save/Undo/Redo; неоднозначность оставляет исходный файл побайтово прежним.
@@ -301,7 +307,7 @@ Save/Undo/Redo; неоднозначность оставляет исходны
 
 ## Читаемые действия и вторичный текст — 20.10
 
-[Данные](ux-clarity-2026-10-20.json), [исходники, логи и offscreen-снимки](ux-clarity-2026-10-20-raw.zip),
+[Данные](ux-clarity-2026-10-20.json), [исходники, логи и offscreen-снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0131-readable-selection-actions.md).
 61/61 Debug и 61/61 Release на одном снимке; контекстные подписи, все прежние
 команды, стабильность при preview и видимый Show world при изоляции.
@@ -311,7 +317,7 @@ Save/Undo/Redo; неоднозначность оставляет исходны
 
 ## Повороты, установка и координаты объектов — 20.10
 
-[Данные](interaction-corrections-2026-10-20.json), [команды, снимки и журналы](interaction-corrections-2026-10-20-raw.zip),
+[Данные](interaction-corrections-2026-10-20.json), [команды, снимки и журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [схема объектов](../docs/decisions/0127-game-object-coordinates.md).
 Общие правила направления, захвата и собственных/внешних координат проверяются
 на всём каталоге 1.21.1, разных камерах и версиях NBT, временном Save/Undo и offscreen GPU.
@@ -320,7 +326,7 @@ Save/Undo/Redo; неоднозначность оставляет исходны
 
 ## Превью через async-границы — 19.10
 
-[Данные](projection-asan-2026-10-19.json), [команды, снимки и журналы](projection-asan-2026-10-19-raw.zip),
+[Данные](projection-asan-2026-10-19.json), [команды, снимки и журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0120-preview-snapshot-across-await.md).
 Исходному async-контексту ProjectionSession не хватало 32 байт; использование
 существующего immutable снимка по ссылке устраняет расхождение. Отдельно исправлена
@@ -332,7 +338,7 @@ Save/Undo/Redo; неоднозначность оставляет исходны
 
 ## Мир, GPU и постоянный холст — 18.10
 
-[Данные](world-frame-costs-2026-10-18.json), [команды, PID, логи и снимки исходников](world-frame-costs-2026-10-18-raw.zip).
+[Данные](world-frame-costs-2026-10-18.json), [команды, PID, логи и снимки исходников — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 R512, 3352 колонки, 3024×1760, M4 Pro: индексы снижают медиану GPU с 20,46 до
 14,66 ms в открытой между панелями области; полный холст — с 27,28 до 19,23 ms.
 Следующий A/B в одном процессе: компактный выход шейдера — 5,62 против 14,54 ms
@@ -346,7 +352,7 @@ R512, 3352 колонки, 3024×1760, M4 Pro: индексы снижают м�
 
 ## Текущий сквозной R512 — 17.10
 
-[Данные](r512-headless-2026-10-17.json), [команды, PID, журналы и снимки](r512-headless-2026-10-17-raw.zip).
+[Данные](r512-headless-2026-10-17.json), [команды, PID, журналы и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 Три независимых цикла на копии A; 3357 колонок, 1680×1424 offscreen completion.
 Медианы: пустой terrain-кэш — 6,58 s для 3D / 6,71 s с картами;
 готовый — 2,00 / 3,81 s. Ресурсы отдельно около 0,68 s; GPU p95 около 9,8 ms.
@@ -366,7 +372,7 @@ R512, 3352 колонки, 3024×1760, M4 Pro: индексы снижают м�
 ## Проверенные и отклонённые кандидаты кисти — 17.10
 
 [Данные](brush-sampling-candidates-2026-10-17.json),
-[исходники и журналы](brush-sampling-candidates-2026-10-17-raw.zip),
+[исходники и журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [границы](../docs/decisions/0011-brush-ghost-and-bounded-preview.md).
 Ускорение накопления клеток не перенесено в production: итоговые сравнения
 готового Voxel-модуля не прошли все гейты памяти и определённости. Сохранены
@@ -375,7 +381,7 @@ R512, 3352 колонки, 3024×1760, M4 Pro: индексы снижают м�
 ## Стабильное превью курсора — 17.10
 
 [Данные](cursor-preview-stability-2026-10-17.json),
-[исходники, драйвер и журналы](cursor-preview-stability-2026-10-17-raw.zip),
+[исходники, драйвер и журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0018-cursor-content-images.md).
 Готовое изображение сохраняется при подготовке замены; одинаковый кэшевый объект
 не публикуется повторно. 40 пар Release-процессов: 100 готовых превью 7,612 → 7,543 ms,
@@ -384,7 +390,7 @@ CPU 10,323 → 10,253 ms; latency/CPU/пик RSS прошли нулевой с�
 
 ## Пустой манипулятор — 17.10
 
-[Данные](idle-gizmo-2026-10-17.json), [probe и исходные журналы](idle-gizmo-2026-10-17-raw.zip),
+[Данные](idle-gizmo-2026-10-17.json), [probe и исходные журналы — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0105-idle-gizmo-redraws.md): 1800 пустых кадров больше
 не запрашивают перерисовку NSView; переходы выбора и изображение сохранены.
 Это подсчёт работы, не замер FPS или живого present. 42 сценария прошли Debug/Release.
@@ -392,7 +398,7 @@ CPU 10,323 → 10,253 ms; latency/CPU/пик RSS прошли нулевой с�
 ## Мешинг без измеренной регрессии — 17.10
 
 [Данные](meshing-no-regression-2026-10-17.json),
-[драйверы, команды, PID, логи и снимки](meshing-no-regression-2026-10-17-raw.zip),
+[драйверы, команды, PID, логи и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0103-limit-meshing-to-current-work.md).
 
 28 сценариев, 40 пар независимых Release-процессов для каждого, всего 2240.
@@ -428,7 +434,7 @@ ASan — 53 пакетных + 3 сценария отмены, без ошиб�
 ## Отклонённый обход света — 17.10
 
 [Данные](saved-light-halo-candidate-2026-10-17.json),
-[патч, драйверы, команды, PID, логи и снимки](saved-light-halo-candidate-2026-10-17-raw.zip),
+[патч, драйверы, команды, PID, логи и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [решение](../docs/decisions/0104-saved-light-halo-candidate.md).
 800 независимых процессов: меш 24 checkerboard-секций со светом быстрее на 13,7–17,2%, но
 контроль без света не подтвердил отсутствие регрессии. Пустой halo немного
@@ -438,7 +444,7 @@ production сохранён. Это не результат ускорения �
 ## Первая версия текущего запроса — 16.10, заменена результатом выше
 
 [Данные](meshing-useful-work-2026-10-16.json),
-[драйверы, команды, PID, логи и снимки](meshing-useful-work-2026-10-16-raw.zip),
+[драйверы, команды, PID, логи и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [исследование](../docs/research/structura-performance-and-code-quality-2026-10-16.md#работа-для-текущего-запроса),
 [решение](../docs/decisions/0103-limit-meshing-to-current-work.md).
 
@@ -475,7 +481,7 @@ testability сохранены отдельно и не входят в итог
 ## Алгоритмы и усиление работы — 16.10
 
 [Данные](algorithm-work-amplification-2026-10-16.json),
-[драйверы, команды, PID, логи и снимки](algorithm-work-amplification-2026-10-16-raw.zip),
+[драйверы, команды, PID, логи и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [разбор](../docs/research/structura-performance-and-code-quality-2026-10-16.md#дополнительное-исследование-алгоритмов).
 Исходники приложения не менялись. 17 Release-тестов, 43 числовых варианта;
 68 нативных процессов, thermal nominal. Сравнения описательные.
@@ -494,7 +500,7 @@ TerrainCache. На копии A текстуры North/East требуют 236,7
 
 ## Terrain-кэш и световые зависимости — 16.10
 
-[Данные](terrain-cache-reuse-2026-10-16.json), [журналы и снимки](terrain-cache-reuse-2026-10-16-raw.zip),
+[Данные](terrain-cache-reuse-2026-10-16.json), [журналы и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [исследование](../docs/research/structura-performance-and-code-quality-2026-10-16.md),
 [пачки used](../docs/decisions/0095-batched-terrain-cache-use.md),
 [зависимости света](../docs/decisions/0096-saved-light-halo-dependency.md).
@@ -521,7 +527,7 @@ TerrainCache. На копии A текстуры North/East требуют 236,7
 
 ## Открытие A и итоговые исправления — 15–16.10
 
-[Данные](world-opening-2026-10-15.json), [отчёты, журналы и снимки](world-opening-2026-10-15-raw.zip),
+[Данные](world-opening-2026-10-15.json), [отчёты, журналы и снимки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md),
 [подготовка источников](../docs/decisions/0091-world-opening-map-preparation.md),
 [редактор](../docs/decisions/0092-direct-building-and-stable-inspector.md).
 Read-only A, R512, 3357 колонок, отдельные Release-процессы;
@@ -716,7 +722,7 @@ Normal и Profile: ещё 99 отчётов, включая 512 000 блоков
 колонку и не подтверждает скорость полноценного мира.
 
 Замеры 07.10 сохранены в [замере](observability-2026-10-07.json) и
-[архиве](observability-2026-10-07-raw.zip). Прежний отказ полного
+[архиве — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md). Прежний отказ полного
 Release+ASan и его разбор перенесены в [историю проверок](../docs/archive/evidence-2026-10-04/2026-10-04-verification-history.md).
 После распаковки каталог `standard` пригоден как явная база для `performance.py compare`.
 Дополнительный разрез — 40 независимых процессов / 20 пар / семь новых сценариев,
@@ -726,7 +732,7 @@ Save player в level.dat/profile — 43,00 / 44,65 ms. Все образцы у�
 порог 1000 ms. CPU ≤1% подтверждён для `map-modes`, остальные шесть — inconclusive;
 регрессий по этому критерию нет. Это база новых вариантов, не A/B ускорения алгоритма.
 Итоги добавлены в тот же [замер](observability-2026-10-07.json),
-сырые новые результаты — [архив](observability-workflows-2026-10-07-raw.zip).
+сырые новые результаты — [архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 
 Продолжение M3 07.10: picking/drag/Six sides — 20 независимых пар Off/Normal,
 40 процессов, 520 отчётов и 1560 измеренных результатов с правильным oracle.
@@ -739,7 +745,7 @@ CPU ≤1% остаётся inconclusive во всех 13 окончательн�
 это сохранённая база новых маршрутов, без заявления об ускорении приложения.
 Итоги — `interaction_preview_2026_10_07` в прежнем
 [замере](observability-2026-10-07.json), JSON и логи —
-[архив](observability-interaction-2026-10-07-raw.zip).
+[архив — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 После распаковки `interaction` используется как явная база `--suite interaction`.
 Живые жесты и input-to-present остаются открытыми.
 
@@ -772,7 +778,7 @@ Release — 10 passed. Границы: 449 Swift files, 0 known references/cycli
 App/ZIP/dSYM пересобраны на том же снимке; подпись, UUID и 14 пакетных проверок
 на временных fixtures прошли без открытия окна.
 Команды, журналы, результаты, хэши исходников, замер Release и offscreen-снимки —
-[сырой архив проверки](preview-presentation-acceptance-2026-10-10-raw.zip).
+[сырой архив проверки — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 
 Уточнения 11.10: Individual по умолчанию отдаёт свободную область большой модели;
 Editor / Raw NBT открывают существующий редактор справа явно. Большой Selection
@@ -817,7 +823,7 @@ App/ZIP/dSYM пересобраны из того же снимка; 15 паке
 После сборки менялся только тест импорта; хэши исходников приложения совпадают.
 SHA-256 ZIP: `25928963983dff261f27cefe54ef352efcb88da0d2e248c4f158531082d098f0`.
 Команды, журналы, хэши, замер и шесть offscreen-снимков —
-[архив проверки 11.10](editor-workflow-acceptance-2026-10-11-raw.zip).
+[архив проверки 11.10 — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 
 Замер подготовки полного Copy/Move в Release: 262 144 клетки — прежняя проверка
 box по клеткам и Set координат 9.287 мс, текущий общий путь 0.066 мс. Для 16 384
@@ -873,7 +879,7 @@ I/O и показа; существующий Release-редактор оста�
 Медианный footprint после старшего сценария 7,58 → 7,51 MB; это выборки на границах,
 не пик внутри вызова. Итоги добавлены в [analysis-semantics](analysis-semantics-2026-10-07.json),
 исходники обеих версий, команды, SHA256 и сырые JSON —
-[архив A/B](analysis-preparation-reuse-2026-10-07-raw.zip).
+[архив A/B — сырой материал снят с хранения](../docs/decisions/0343-compact-development-history.md).
 
 Доказательства Analyze с независимым NBT-reader/union-find —
 [analysis-semantics](analysis-semantics-2026-10-07.json).

@@ -33,4 +33,4 @@ Debug и Release: по 84 пакетных и 33 проверки приложе
 Release-приложение собрано headless на том же снимке.
 
 [Измерения, команды, PID и проверки](../../measurements/terrain-lighting-2026-10-25.json),
-[исходные варианты, логи и driver](../../measurements/terrain-lighting-2026-10-25-raw.zip).
+[исходные варианты, логи и driver — сырой материал снят с хранения](0343-compact-development-history.md).

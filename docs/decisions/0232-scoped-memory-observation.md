@@ -29,6 +29,6 @@ Isolate → CPU-карта → возврат и отдельно 40 Open A/B + 
 затем отдельные процессы [Isolate](../../build/dev/runs/20261026T190458.393883Z-5a6628/run.json)
 и [Open A/B/Cancel](../../build/dev/runs/20261026T190551.963003Z-144567/run.json) прошли.
 [Данные](../../measurements/memory-lifecycle-2026-10-26.json),
-[исходники, команды, PID и логи](../../measurements/memory-lifecycle-2026-10-26-raw.zip).
+[исходники, команды, PID и логи — сырой материал снят с хранения](0343-compact-development-history.md).
 Пилотный отказ полной готовности приостановленного terrain сохранён; проверка
 уточнена по действующему контракту, а не исправлением рабочего suspend.

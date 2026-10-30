@@ -41,4 +41,4 @@ Draw completion + readback: 256 px 0.530–3.556 ms, 512 px 0.674–0.861 ms
 Снимок `9f11d58c34889f55838397322469335b62de76787e791b18220dcec4bcc595dc`,
 база `57b5b304032caa9afcbcf6845c84ac8b159ec2b5`.
 [Команды, PID, хэши, результаты и ограничения](../../measurements/native-camel-sitting-2026-10-30.json),
-[нативные эталоны, исходники, логи и кадры](../../measurements/native-camel-sitting-2026-10-30.raw.zip).
+[нативные эталоны, исходники, логи и кадры — сырой материал снят с хранения](0343-compact-development-history.md).

@@ -50,7 +50,7 @@ Back/страницы и 304 pt в 1×/2× проверены автоматич
 Полнота немаркированных mod registries без metadata не заявляется. Native Creative
 и GUI-иконки приняты отдельным блоком UI28-25/UI29-03; полные статьи WIKI28 открыты.
 [Доказательства](../../measurements/wiki-resource-search-2026-10-29.json). Исходный кадр:
-[Wiki Ghast search](2026-10-29-user-review/wiki-ghast-search.png).
+[Wiki Ghast search — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 ## UI29-03 — правильные 2D-значки ресурсов
 

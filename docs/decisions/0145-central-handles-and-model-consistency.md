@@ -31,5 +31,5 @@
 проверка живой мышью и света/соседей Minecraft остаётся отдельной приёмкой.
 
 [Данные и границы проверок](../../measurements/central-handles-2026-10-21.json),
-[команды, PID, логи, исходники и offscreen](../../measurements/central-handles-2026-10-21-raw.zip):
+[команды, PID, логи, исходники и offscreen — сырой материал снят с хранения](0343-compact-development-history.md):
 Debug/Release/ASan — по 67+152 на одном неизменном снимке, без пропусков.

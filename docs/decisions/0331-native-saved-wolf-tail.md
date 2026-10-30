@@ -47,4 +47,4 @@ Draw completion + readback 256 px: 0.520–3.897 ms (16 отсчётов);
 
 Снимок `691cb193aac96e9cb025234556c251eaf7ba138089efd36a24c840dace351968`, база `2304df337b5f39c429276c3d54a8edf27491b81d`.
 [Команды, PID, хэши, результаты и ограничения](../../measurements/native-wolf-tail-2026-10-30.json),
-[нативные эталоны, исходники, логи и кадры](../../measurements/native-wolf-tail-2026-10-30.raw.zip).
+[нативные эталоны, исходники, логи и кадры — сырой материал снят с хранения](0343-compact-development-history.md).

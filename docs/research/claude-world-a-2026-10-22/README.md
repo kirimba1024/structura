@@ -64,11 +64,11 @@ Digest внешнего конфликта вычисляется до созд�
 
 Claude сообщает о просмотре всех 73 кадров трёх туров. При этой сверке прочитаны
 отчёт, результаты и нужные участки журнала; отдельно осмотрены A1 и B1. Повторный
-просмотр всех кадров и повтор туров здесь не заявляются. [A1](frames/A1-empty-entity-region-hole.jpg)
-согласуется с отказом terrain, [A4](frames/A4-search-13758-unreadable.jpg) сохраняет
-масштаб поиска, [B1](frames/B1-hidden-creatures-hover-villager.jpg) — наведение,
-[C1](frames/C1-search-goto-behind-hill-fly.jpg) — неудачный Go to,
-[J1](frames/J1-diagnostics-layout-broken.png) — прежнюю вёрстку.
+просмотр всех кадров и повтор туров здесь не заявляются. [A1 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md)
+согласуется с отказом terrain, [A4 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) сохраняет
+масштаб поиска, [B1 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) — наведение,
+[C1 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) — неудачный Go to,
+[J1 — сырой материал снят с хранения](../../decisions/0343-compact-development-history.md) — прежнюю вёрстку.
 
 У R1 exit 0 и 32 кадра, у R2 **exit 65** и 27 кадров, у R3 exit 0 и 14 кадров.
 R2 нельзя считать зелёным: в журнале есть отказ шага `cameraBlock` с

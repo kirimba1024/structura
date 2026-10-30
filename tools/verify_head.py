@@ -4,12 +4,10 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 
-from dev_runs import execute, write_json, require_storage_budget
+from dev_runs import execute, write_json
 
 
 def git_environment():
@@ -29,103 +27,66 @@ def pushed_commits(lines):
         if len(values) != 4 or not all(re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", values[index]) for index in [1, 3]):
             raise ValueError("Invalid pre-push ref update")
         oid = values[1]
-        if set(oid) != {"0"} and oid not in result:
+        if values[2].startswith("refs/heads/") and set(oid) != {"0"} and oid not in result:
             result.append(oid)
     return result
 
 
-def verification_commands(source):
-    return [("head-quick", [str(source / "dev"), "check", "--quick"], []),
-            ("head-build", [str(source / "dev"), "build"], [])]
+def verification_commands(root, build):
+    commands = [["check", "--quick"]] + ([["build"]] if build else [])
+    for arguments in commands:
+        plan = json.loads(subprocess.check_output([str(root / "dev"), *arguments, "--dry-run"], cwd=root, text=True))
+        if not isinstance(plan, list) or not plan:
+            raise ValueError("The dev command returned an empty verification plan")
+        for name, command, inconclusive in plan:
+            if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9-]+", name) or not command or not all(isinstance(item, str) for item in command):
+                raise ValueError("The dev command returned an invalid verification plan")
+            yield "head-" + name, command, inconclusive
 
 
-def prune_copies(folder):
-    owned = []
-    for path in folder.iterdir():
-        if path.is_symlink() or not path.is_dir():
-            continue
-        marker = path / "preparation.json"
-        try:
-            if json.loads(marker.read_text()).get("owner") == "Structura exact-commit verification":
-                owned.append(path)
-        except (OSError, ValueError):
-            continue
-    for path in sorted(owned, key=lambda item: item.stat().st_mtime, reverse=True)[1:]:
-        shutil.rmtree(path)
+def clean_commit(root, commit):
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, env=git_environment(), text=True)
+    if resolve_commit(root, "HEAD") != commit or status:
+        raise ValueError("Verification requires the current clean checkout at the requested commit. No copy, checkout, or build was started.")
 
 
-def verify(root, revision="HEAD", dry_run=False):
+def verify(root, revision="HEAD", dry_run=False, build=True):
     root = Path(root).resolve()
     commit = resolve_commit(root, revision)
+    commands = [["./dev", "check", "--quick"]] + ([["./dev", "build"]] if build else [])
     if dry_run:
-        print(json.dumps({"commit": commit, "source": "clean local copy of the committed tree",
-                          "commands": [["./dev", "check", "--quick"], ["./dev", "build"]]}, indent=2))
+        print(json.dumps({"commit": commit, "source": "current clean checkout; no source copy", "commands": commands}, indent=2))
         return 0
+    clean_commit(root, commit)
     folder = root / "build/dev"
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "runner.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print("Another dev run is active. Exact-commit verification was not performed; retry after it finishes.", file=sys.stderr)
+            print("Another dev run is active. Exact-commit verification was not performed.", file=sys.stderr)
             return 1
-        require_storage_budget(root, folder)
-        copies = folder / "head-verification"
-        copies.mkdir(exist_ok=True)
-        prune_copies(copies)
-        output = Path(tempfile.mkdtemp(prefix=commit[:12] + "-", dir=copies))
-        source = output / "source"
+        environment = git_environment()
+        inherited = {name: value for name, value in os.environ.items() if name not in environment}
+        for name in inherited:
+            del os.environ[name]
+        report = {"commit": commit, "source": str(root), "source_copy": False,
+                  "scope": "quick and native build" if build else "quick checks; native build not performed"}
+
+        def steps(run_dir):
+            report["run_directory"] = str(run_dir)
+            write_json(run_dir / "exact-commit.json", report)
+            clean_commit(root, commit)
+            yield from verification_commands(root, build)
+
         try:
-            preparation = []
-            write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
-            environment = git_environment()
-            for command in [["git", "clone", "--quiet", "--local", "--shared", "--no-checkout", str(root), str(source)],
-                            ["git", "-C", str(source), "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", commit]]:
-                with (output / "prepare.log").open("a") as log:
-                    process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT)
-                    code = process.wait()
-                preparation.append({"command": command, "pid": process.pid, "exit_code": code})
-                write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
-                if code:
-                    print("Cannot prepare exact commit. Log: " + str(output / "prepare.log"), file=sys.stderr)
-                    return code
-            actual = resolve_commit(source, "HEAD")
-            status = subprocess.check_output(["git", "status", "--porcelain"], cwd=source, env=environment, text=True)
-            if actual != commit or status:
-                raise ValueError("Verification copy does not match the requested clean commit")
-            if not (source / "dev").is_file():
-                raise ValueError("The committed tree has no dev command; exact-commit verification is unavailable")
-            report = {"commit": commit, "source": str(source), "preparation": str(output / "preparation.json")}
-
-            def steps(run_dir):
-                report["run_directory"] = str(run_dir)
-                write_json(output / "verification.json", report)
-                write_json(run_dir / "exact-commit.json", report)
-                yield from verification_commands(source)
-
-            print("Verifying exact commit " + commit + " in " + str(source), flush=True)
-            inherited = {name: value for name, value in os.environ.items() if name not in environment}
-            for name in inherited:
-                del os.environ[name]
-            try:
-                result = execute(source, folder, "verify-head " + commit, steps)
-            finally:
-                os.environ.update(inherited)
-            nested = Path(report["run_directory"]) / "nested"
-            nested.mkdir()
-            for run in (source / "build/dev/runs").glob("*/run.json"):
-                target = nested / run.parent.name
-                target.mkdir()
-                for path in run.parent.iterdir():
-                    if path.is_file() and path.suffix in {".json", ".log"}:
-                        shutil.copy2(path, target / path.name)
-            report.update({"exit_code": result, "passed": result == 0, "source_retained": False})
-            write_json(output / "verification.json", report)
+            result = execute(root, folder, "verify-head " + commit + ("" if build else " --quick"), steps)
+            clean_commit(root, commit)
+            report.update({"exit_code": result, "passed": result == 0})
+            write_json(Path(report["run_directory"]) / "exact-commit.json", report)
             return result
         finally:
-            if source.exists():
-                shutil.rmtree(source)
-
+            os.environ.update(inherited)
 
 
 def run(root, revision="HEAD", updates=None, dry_run=False):
@@ -135,9 +96,9 @@ def run(root, revision="HEAD", updates=None, dry_run=False):
         commit = resolve_commit(root, value)
         if commit in verified:
             continue
-        result = verify(root, commit, dry_run)
+        result = verify(root, commit, dry_run, build=updates is None)
         if result:
-            print("Push blocked: exact commit " + commit + " has not passed build and quick checks.", file=sys.stderr)
+            print("Push blocked: exact commit " + commit + " has not passed the required verification.", file=sys.stderr)
             return result
         verified.add(commit)
     return 0
@@ -150,7 +111,7 @@ def arguments(parser):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build and check an exact committed tree without changing the working checkout.")
+    parser = argparse.ArgumentParser(description="Verify the current clean commit in place, reusing the shared build cache.")
     arguments(parser)
     options = parser.parse_args()
     try:

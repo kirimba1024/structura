@@ -17,10 +17,10 @@ WorldMap; исправление принято Debug/Release. Все исход
 На кадрах присутствуют Z −325/−263/−246, X −108/−55; камера в одном из целых кадров
 около `(-54.3, 160.1, -262.0)`. Точные промежуточные масштабы не записаны.
 Ключевые исходные PNG сохранены без обработки:
-[полосы](2026-10-28-map-regression-evidence/projection-bands.png),
-[перепад](2026-10-28-map-regression-evidence/projection-depth-jump.png),
-[подводный разрыв](2026-10-28-map-regression-evidence/projection-underwater-gap.png),
-[постройка](2026-10-28-map-regression-evidence/projection-floating-build.png).
+[полосы — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[перепад — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[подводный разрыв — сырой материал снят с хранения](../decisions/0343-compact-development-history.md),
+[постройка — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 ## Подтверждённый механизм и граница исправления
 
@@ -77,8 +77,8 @@ Read-only эталон сохранённого A построен незави�
 
 Нажатие по бумажному полю за изображением Surface телепортировало камеру; пользователь
 также связал случайный телепорт с нажатиями Zoom. Сохранены
-[область](2026-10-28-map-regression-evidence/empty-map-click.png) и
-[панель](2026-10-28-map-regression-evidence/empty-map-toolbar.png).
+[область — сырой материал снят с хранения](../decisions/0343-compact-development-history.md) и
+[панель — сырой материал снят с хранения](../decisions/0343-compact-development-history.md).
 
 Причина подтверждена кодом: промах exactPosition переходил к приблизительной
 координате, затем `resolvePoint(.success(nil))` вызывал телепорт по прежней координате.

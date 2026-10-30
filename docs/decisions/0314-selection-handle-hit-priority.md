@@ -20,6 +20,6 @@ Esc и отказ позднему MouseUp проверены; один блок
 Общий снимок содержит только UI17/Terrain/Maps, без последующего Rails WIP.
 Целевые Debug/Release и ASan, команды, PID, логи, исходный RED и частичный
 прогон сохранены в [JSON](../../measurements/selection-handle-priority-2026-10-30.json)
-и [raw](../../measurements/selection-handle-priority-2026-10-30.raw.zip).
+и [raw — сырой материал снят с хранения](0343-compact-development-history.md).
 Native NSView/NSEvent и offscreen не оценивают физический фокус окна или
 аппаратный input-to-present; они не добавляют ручную проверку в очередь ИИ.

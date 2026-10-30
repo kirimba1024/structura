@@ -35,4 +35,4 @@ Debug: 471 package и 184 hosted reference; ошибка нового теста
 quick 3/3. Побайтовые proof отделяют поздние UI/test-правки от прежних core/Save.
 Команды, PID, логи, снимки, неудачные попытки и измерения —
 [JSON](../../measurements/entity-status-hud-2026-10-29.json) и
-[raw](../../measurements/entity-status-hud-2026-10-29.raw.zip).
+[raw — сырой материал снят с хранения](0343-compact-development-history.md).

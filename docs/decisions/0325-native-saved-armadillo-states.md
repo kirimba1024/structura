@@ -38,4 +38,4 @@ Draw completion + readback 256 px: 0.504–4.368 ms (16 отсчётов);
 
 Снимок `21fb433410c9abf18c426b2a7a28056d5ea94904ebc1569d4a9d8a6d77ff1c47`, база `323979e54307b82262ea87b17b9b731c849ed33e`.
 [Результаты, команды, PID, хэши и ограничения](../../measurements/native-armadillo-2026-10-30.json),
-[нативные эталоны, исходники, логи и кадры](../../measurements/native-armadillo-2026-10-30.raw.zip).
+[нативные эталоны, исходники, логи и кадры — сырой материал снят с хранения](0343-compact-development-history.md).
