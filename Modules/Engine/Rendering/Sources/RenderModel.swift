@@ -10,7 +10,8 @@ package struct RenderModel: @unchecked Sendable {
     let translucent: (buffer: any MTLBuffer,count: Int)?
     let overlays: (buffer: any MTLBuffer,count: Int)?
     let motions: (any MTLBuffer)?
-    package var byteCount: Int { (opaque?.buffer.length ?? 0)+(translucent?.buffer.length ?? 0)+(overlays?.buffer.length ?? 0)+(motions?.length ?? 0) }
+    let blendOrder: BlendOrder?
+    package var byteCount: Int { (opaque?.buffer.length ?? 0)+(translucent?.buffer.length ?? 0)+(overlays?.buffer.length ?? 0)+(motions?.length ?? 0)+(blendOrder?.byteCount ?? 0) }
 
     static func prepare(_ value: SelectionModel,owner: UUID,device: any MTLDevice,
                         allocate: @Sendable ([PreviewVertex]) -> (any MTLBuffer)?,check: @Sendable () throws -> Void = {}) throws -> Self {
@@ -37,7 +38,8 @@ package struct RenderModel: @unchecked Sendable {
             guard let ready = value.motions.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Unable to allocate model motion") }
             motions = ready
         }
+        let order = try translucent.map { try BlendOrder.preview(value.translucent,buffer: $0.buffer,slots: RenderingResources.modelFrameSlots,device: device,motions: value.motions,check: check) } ?? nil
         try check()
-        return Self(owner: owner,opaque: opaque,translucent: translucent,overlays: overlays,motions: motions)
+        return Self(owner: owner,opaque: opaque,translucent: translucent,overlays: overlays,motions: motions,blendOrder: order)
     }
 }

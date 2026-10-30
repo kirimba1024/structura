@@ -35,6 +35,7 @@ package final class RenderMaterials: @unchecked Sendable {
     let portalSky: any MTLTexture
     let portalSurface: any MTLTexture
     let models: any MTLBuffer
+    let modelCount: Int
     let modelMargin: Float
 
     init(device: any MTLDevice, materials: MaterialLibrary) throws {
@@ -91,6 +92,7 @@ package final class RenderMaterials: @unchecked Sendable {
         }
         if !shapes.isEmpty { shapes.withUnsafeBytes { models.contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) } }
         self.models = models
+        modelCount = shapes.count
         modelMargin = shapes.reduce(Float(0)) { margin, quad in
             [quad.p0, quad.p1, quad.p2, quad.p3].reduce(margin) { value, p in max(value, -p.x, -p.y, -p.z, p.x - 1, p.y - 1, p.z - 1) }
         }

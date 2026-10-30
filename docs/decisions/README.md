@@ -353,3 +353,4 @@
 | 0353 | [Явный список типов на карте](0353-explicit-map-type-list.md) | — |
 | 0355 | [версия материала и отдельное правило соседства](0355-versioned-surface-and-neighbor-rules.md) | — |
 | 0358 | [материал сохраняется после terrain](0358-explicit-surface-flow.md) | — |
+| 0361 | [Порядок готовых прозрачных граней](0361-transparent-surface-order.md) | — |

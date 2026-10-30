@@ -66,15 +66,14 @@ import simd
         await renderer.finish()
     }
 
-    func testNativeNeighborFramesPreserveCutoutAndRecordRemainingBlendOrder() async throws {
+    func testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges() async throws {
         let materials = try TestResources.java1211Materials(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0),target = try texture(device)
-        let scenarios: [(String,String,Bool)] = [("glass","glass",true),("oak_leaves","glass",true),
-            ("slime_block","slime_block",false),("honey_block","honey_block",false),
-            ("frosted_ice","frosted_ice",false),("red_stained_glass","blue_stained_glass",false)]
+        let scenarios = [("glass","glass"),("oak_leaves","glass"),("slime_block","slime_block"),("honey_block","honey_block"),
+            ("frosted_ice","frosted_ice"),("red_stained_glass","blue_stained_glass")]
         let views: [(String,SIMD3<Double>)] = [("front",.init(0.4,0.3,-1)),("back",.init(-0.5,0.4,1)),("grazing",.init(1,0.02,0.1))]
         var results: [[String:Any]] = []
-        for (a,b,stable) in scenarios { for origin in [7,15] {
+        for (a,b) in scenarios { for origin in [7,15] {
             let started = ProcessInfo.processInfo.systemUptime
             let packets = try packets(a,b,origin: origin,materials: materials)
             let buildMS = (ProcessInfo.processInfo.systemUptime-started)*1000
@@ -94,18 +93,18 @@ import simd
                     (0..<3).contains { abs(Int(image[offset+$0])-Int(image[$0])) > 8 }
                 }.count
                 XCTAssertGreaterThan(visible,100,"\(a) / \(b) / \(name)")
-                if stable { XCTAssertEqual(changed,0,"\(a) / \(b) / \(origin) / \(name)") }
+                XCTAssertEqual(changed,0,"\(a) / \(b) / \(origin) / \(name)")
                 results.append(["first":a,"second":b,"chunk_boundary":origin == 15,"view":name,
                     "changed_pixels_above_8":changed,"visible_pixels":visible,"mesh_ms":buildMS,
                     "opaque_quads":packets.reduce(0) { $0+$1.opaque.count },"blend_quads":packets.reduce(0) { $0+$1.translucent.count },
                     "packet_bytes":packets.reduce(0) { $0+$1.byteCount }])
-                try save(image,target: target,name: "surface-b-\(a)-\(b)-boundary\(origin == 15)-\(name)")
+                try save(image,target: target,name: "surface-d-\(a)-\(b)-boundary\(origin == 15)-\(name)")
             }
         } }
         await renderer.finish()
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-            let report: [String:Any] = ["scope":"RENDER28-01/B; native materials/joins, 320x240 offscreen; blend order differences are measured for stage D, not accepted as fixed", "scenarios":results]
-            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: URL(fileURLWithPath: directory).appendingPathComponent("surface-b-frames.json"))
+            let report: [String:Any] = ["scope":"RENDER28-01/D; native material/joins, camera-sorted blend indices, 320x240 offscreen; per-column ordering does not solve intersecting geometry", "scenarios":results]
+            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: URL(fileURLWithPath: directory).appendingPathComponent("surface-d-frames.json"))
         }
     }
 

@@ -1355,5 +1355,166 @@
         "log": "<PROJECT>/build/dev/runs/20261030T183304.184954Z-0c4ec6/tool-tests.log"
       }
     ]
+  },
+  "stage_D": {
+    "status": "accepted Debug and Release; normal commit hook required",
+    "decision": "docs/decisions/0361-transparent-surface-order.md",
+    "scope": [
+      "camera-depth per-quad indices for terrain/object/card/preview",
+      "shared ready blend batch order including previews",
+      "separate world3/model2 frame slots; no per-frame VBO rebuild",
+      "greater without depth writes for blend; no negative blend depth bias",
+      "common integral camera anchor across terrain columns",
+      "protected first cold isolate drag guard and test included with Root owner consent"
+    ],
+    "limits": [
+      "Per-quad centers and mean group depths do not solve intersections or interleaving extended groups; no OIT claim.",
+      "Synthetic plane oracles and 36 native neighbor cases do not cover every material, camera, animation or resource pack.",
+      "Measurements are descriptive single-process samples at160x120, not an independent speedup comparison.",
+      "Tests ran on the shared dirty working tree; this is not an independently built clean D commit."
+    ],
+    "debug": {
+      "narrow_boundary_and_blend_preview": {
+        "run": "20261030T195204.860995Z-67550f",
+        "pid": 74117,
+        "source_sha256": "2975d615e9f2e252465038605934eb80b6f94887c96cfb7a024029960988bce4",
+        "sources_unchanged": true,
+        "status": "passed",
+        "common_hosted": 5,
+        "seconds": 18.941
+      },
+      "earlier_remaining_order_and_surface_tests": {
+        "run": "20261030T194055.993735Z-352834",
+        "pid": 73084,
+        "source_sha256": "59364090669de15c986c4920d043526479a44bb0d17a5688434be4cc6c5e60bb",
+        "common_hosted_passed": 22,
+        "common_hosted_failed": 4,
+        "note": "All four new D methods and four SurfacePolicy methods passed; Grass boundary failure fixed and rerun narrowly in67550f. Other failures belonged to parallel UI/Atlas owners."
+      },
+      "memory_sample_before_anchor_batch_delta": {
+        "quads": 8192,
+        "packet_bytes": 163840,
+        "resident_with_order_bytes": 507840,
+        "sort_cpu_ms": [
+          10.675625,
+          10.611083,
+          10.373625,
+          10.680834,
+          11.134667,
+          11.631209
+        ],
+        "gpu_ms": [
+          0.2787083212751895,
+          0.28074998408555984,
+          0.27341669192537665,
+          0.27254168526269495,
+          0.27229165425524116,
+          0.2785000251606107
+        ],
+        "first_exact_after_packet_ms": 39.38754167756997,
+        "encoding_cpu_p95_ms": 11.185209
+      }
+    },
+    "release": {
+      "command": "test Atlas AtlasCore PreviewReuseTests WorldAtlasWorkflowTests WorkspaceToolDockTests PreviewLayoutTests PatternExpansionTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests GrassLayerTests LightingRegressionTests ShaderLayoutTests LeafMovePreviewTests ColdIsolateExpansionTests LeafReplacementWorkflowTests --configuration Release",
+      "pid": 74443,
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "source_sha256": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+      "sources_unchanged": true,
+      "seconds": 585.822,
+      "exit_code": 0,
+      "run": "20261030T195546.173870Z-2e9148",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 74456,
+          "seconds": 207.818,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 75398,
+          "seconds": 377.618,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release_runtime": {
+      "sample": {
+        "encoding_cpu_p95_ms": 0.31875,
+        "first_exact_after_packet_ms": 3.4397083218209445,
+        "geometry_rebuilt_per_frame": false,
+        "gpu_ms": [
+          0.2803750103339553,
+          0.26679167058318853,
+          0.26708332006819546,
+          0.2665833162609488,
+          0.2670833491720259,
+          0.26579166296869516
+        ],
+        "packet_bytes": 163840,
+        "quads": 8192,
+        "resident_with_order_bytes": 507840,
+        "sort_cpu_ms": [
+          0.31,
+          0.30525,
+          0.304916,
+          0.3045,
+          0.304875,
+          0.305917
+        ],
+        "world_slots": 3
+      },
+      "native_neighbor_scenarios": 36,
+      "native_neighbor_max_changed_pixels_above8": 0,
+      "views": [
+        "front",
+        "back",
+        "grazing"
+      ],
+      "origins_x": [
+        7,
+        15
+      ],
+      "families": [
+        "glass/glass",
+        "leaves/glass",
+        "slime/slime",
+        "honey/honey",
+        "frosted_ice/frosted_ice",
+        "red_stained_glass/blue_stained_glass"
+      ]
+    },
+    "actual_source_sha256": {
+      "Modules/Engine/Rendering/Sources/BlendOrder.swift": "09e300619dfa3273bd881ff8a636565f93a64dddb16f9f6fbe59692f718f18a1",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "23380ac93e74a84829fdfb25e3c2f7d384e820bcac6b11d7b0905e32daa01fa8",
+      "Modules/Engine/Rendering/Sources/RenderMaterials.swift": "78d48816ba66f36b722ac56edb114af358eec523bdeb19976cab04f150d01f30",
+      "Modules/Engine/Rendering/Sources/RenderModel.swift": "3d472bdf2cd96cf2ba27eab39a03837c4a81927bea9e9da48f69eee19e78f452",
+      "Modules/Engine/Rendering/Sources/RenderPreview.swift": "415350cf201637cebbcc67d76cbf1266b97046eaa12c6ba1a8452abeb0d86d5b",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "27fb11378eb3a527c13c1ed7edf288b041784650e445e4bf31413b41efc55f4a",
+      "Modules/Engine/RenderStyle/include/RenderStyle.h": "c420ab87398a6fb95d4ce0bd38e91036540e266e41a3c5fb22d196a2b366433d",
+      "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "fa6a91d4ef9f12df2bf98e3467485be73ec8d2418ba6ca8a168dd95d468fa83b",
+      "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift": "e803f56c58766acedc6fdae7cbbd5347267c442b8cb35be32a684fc8bb00bb90",
+      "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "0b41f483c02e868f2e5065c6762d8be600e1e451a873d5ccf7c2855285d5c561",
+      "Modules/Shell/Tests/ColdIsolateExpansionTests.swift": "4287a0f06aa2239e655383396ff1f8f9f97dc3af27cc151933edb53eacf9a207"
+    },
+    "source_bytes": 217611
   }
 }

@@ -5,9 +5,11 @@ using namespace metal;
 constant bool terrainClipping [[function_constant(0)]];
 constant bool terrainMasking [[function_constant(1)]];
 constant bool terrainGrid [[function_constant(2)]];
+constant bool orderedGeometry [[function_constant(3)]];
 constant bool usesClipping = !is_function_constant_defined(terrainClipping) || terrainClipping;
 constant bool usesMasking = !is_function_constant_defined(terrainMasking) || terrainMasking;
 constant bool usesGrid = !is_function_constant_defined(terrainGrid) || terrainGrid;
+constant bool usesOrder = is_function_constant_defined(orderedGeometry) && orderedGeometry;
 
 typedef RenderTerrainQuad Quad;
 typedef RenderModelQuad ModelQuad;
@@ -38,8 +40,9 @@ struct RasterFragment {
 
 vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
-    uint instance = vertexID / 4;
+    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]],
+    const device uint *order [[buffer(6),function_constant(usesOrder)]]) {
+    uint instance = usesOrder ? order[vertexID/4] : vertexID/4;
     vertexID %= 4;
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
@@ -85,6 +88,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     if (quad.shape == RenderLegacyWaterShape) { point.y *= RenderLegacyWaterHeight; }
     float3 block = float3(RenderPositionX(quad.position), RenderPositionY(quad.position), RenderPositionZ(quad.position));
     float3 relative = block + point + origin.xyz;
+    if (origin.w != 0) { relative.xz -= camera.gridOffset; }
     RasterVertex out;
     out.position = projectPoint(relative,camera);
     if (usesClipping) {
@@ -179,10 +183,7 @@ typedef RenderObjectQuad ObjectQuad;
 float3 animatedEntityPoint(float3 point,uint index,const device PartMotion *motions,constant CameraFrame &camera) {
     if (index == 0 || (camera.flags & RenderEntityAnimation) == 0) { return point; }
     PartMotion motion = motions[index-1];
-    float phase = float(camera.animationPhase)*(6.28318530718/65535.0);
-    float angle = sin(phase)*motion.axis.w,c = cos(angle),s = sin(angle);
-    float3 v = point-motion.pivot.xyz,axis = motion.axis.xyz;
-    return motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
+    return RenderEntityMotionPoint(float4(point,1),motion.pivot,motion.axis,camera.animationPhase).xyz;
 }
 
 float3 hurtOverlay(float3 color,float opacity) {
@@ -213,8 +214,9 @@ struct ObjectFragment {
 
 vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
-    uint instance = vertexID / 4;
+    constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]],
+    const device uint *order [[buffer(6),function_constant(usesOrder)]]) {
+    uint instance = usesOrder ? order[vertexID/4] : vertexID/4;
     vertexID %= 4;
     ObjectQuad quad = quads[instance];
     uint index = vertexID, tint = quad.material.x;
@@ -347,8 +349,9 @@ struct PreviewFragment {
 };
 
 vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInput *vertices [[buffer(0)]],
-    constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]]) {
-    PreviewInput input = vertices[id];
+    constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]],
+    const device uint *order [[buffer(6),function_constant(usesOrder)]]) {
+    PreviewInput input = vertices[usesOrder ? order[id/6]*6+id%6 : id];
     float3 point = input.position.xyz;
     uint motionIndex = uint(input.texture.w) >> RenderPreviewMotionShift;
     point = animatedEntityPoint(point,motionIndex,motions,camera);

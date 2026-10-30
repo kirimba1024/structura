@@ -306,6 +306,19 @@ static inline float RenderNormalShade(float x,float y,float z) {
 
 typedef struct { float x; float y; float z; } RenderPoint;
 
+static inline RenderFloat4 RenderEntityMotionPoint(RenderFloat4 point,RenderFloat4 pivot,RenderFloat4 axis,unsigned int phase) {
+    float angle = STRUCTURA_SIN((float)phase*(6.28318530718f/65535.0f))*axis.w;
+    float c = STRUCTURA_COS(angle),s = STRUCTURA_SIN(angle);
+    float x = point.x-pivot.x,y = point.y-pivot.y,z = point.z-pivot.z;
+    float dot = axis.x*x+axis.y*y+axis.z*z;
+    RenderFloat4 result;
+    result.x = pivot.x+x*c+(axis.y*z-axis.z*y)*s+axis.x*dot*(1-c);
+    result.y = pivot.y+y*c+(axis.z*x-axis.x*z)*s+axis.y*dot*(1-c);
+    result.z = pivot.z+z*c+(axis.x*y-axis.y*x)*s+axis.z*dot*(1-c);
+    result.w = point.w;
+    return result;
+}
+
 static inline RenderPoint RenderPortalColor(unsigned int layer) {
     const float colors[16][3] = {
         {0.022087f,0.098399f,0.110818f},{0.011892f,0.095924f,0.089485f},{0.027636f,0.101689f,0.100326f},{0.046564f,0.109883f,0.114838f},

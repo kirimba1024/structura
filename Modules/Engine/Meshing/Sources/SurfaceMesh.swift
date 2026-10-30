@@ -125,6 +125,14 @@ package struct SurfaceMesh: Sendable {
     }
 
     package static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: [ModelQuad]) throws -> SurfaceFace {
+        try unpack(quad,offset: offset,modelCount: models.count) { models[$0] }
+    }
+
+    package static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: UnsafeBufferPointer<ModelQuad>) throws -> SurfaceFace {
+        try unpack(quad,offset: offset,modelCount: models.count) { models[$0] }
+    }
+
+    private static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,modelCount: Int,model: (Int) -> ModelQuad) throws -> SurfaceFace {
         let side = Int(quad.surface >> RenderTerrainFaceShift & RenderTerrainFaceMask)
         var points: [SIMD3<Float>]
         if side < 6 { points = ModelGeometry.points(side,lo: .zero,hi: SIMD3(repeating: 1)) }
@@ -154,8 +162,8 @@ package struct SurfaceMesh: Sendable {
             uv = uv.map { SIMD2(rect.lower.x+$0.x*(rect.upper.x-rect.lower.x),1-(rect.lower.y+(1-$0.y)*(rect.upper.y-rect.lower.y))) }
         } else if quad.shape >= RenderModelShapeOffset {
             let index = Int(quad.shape-RenderModelShapeOffset)
-            guard models.indices.contains(index) else { throw WorldError.invalid("Export model index is invalid") }
-            let g = models[index]
+            guard index >= 0,index < modelCount else { throw WorldError.invalid("Export model index is invalid") }
+            let g = model(index)
             points = [g.p0,g.p1,g.p2,g.p3].map { SIMD3($0.x,$0.y,$0.z) }
             uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
         } else if quad.shape == RenderLegacyWaterShape { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
