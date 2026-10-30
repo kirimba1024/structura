@@ -14,6 +14,11 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     case test = "Test"
 }
 
+package struct JigsawOperation: Sendable {
+    fileprivate let task: Task<Void, Error>
+    package var value: Void { get async throws { try await task.value } }
+}
+
 @Observable @MainActor package final class JigsawWorkspace {
     package private(set) var project: JigsawProject?
     package private(set) var file: URL?
@@ -79,7 +84,7 @@ package enum JigsawSection: String, CaseIterable, Sendable {
     @ObservationIgnored private var digest: Data?
     @ObservationIgnored private var undoStack: [JigsawProject] = []
     @ObservationIgnored private var redoStack: [JigsawProject] = []
-    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var task: Task<Void, Error>?
     @ObservationIgnored private var coalescingKey: String?
     @ObservationIgnored private var runtimeCancellation: JigsawCancellation?
     @ObservationIgnored private let worker = WorkPool(name: "Jigsaw project", count: 1, priority: .maintenance, scheduler: WorkScheduler())
@@ -237,12 +242,11 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         cachedPartRevision = revision
     }
 
-    package func createExample(id: String, name: String? = nil) {
+    @discardableResult package func createExample(id: String, name: String? = nil) -> JigsawOperation {
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields first"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields first"))
         }
-        run("Creating example pack") { check in
+        return run("Creating example pack") { check in
             var value = try JigsawExample.project(id: id, check: check)
             if let name { value.displayName = try JigsawNames.checked(name) }
             return (value, value.findings())
@@ -251,12 +255,11 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         }
     }
 
-    package func open(_ file: URL) {
+    @discardableResult package func open(_ file: URL) -> JigsawOperation {
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields first"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields first"))
         }
-        run("Opening jigsaw project") { check in
+        return run("Opening jigsaw project") { check in
             let value = try JigsawProjectFiles.read(file, check: check)
             return (value.0, value.1, value.0.findings())
         } receive: { value in
@@ -264,12 +267,11 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         }
     }
 
-    package func importPack(_ structure: URL) {
+    @discardableResult package func importPack(_ structure: URL) -> JigsawOperation {
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields first"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields first"))
         }
-        run("Importing jigsaw datapack") { check in
+        return run("Importing jigsaw datapack") { check in
             let value = try JigsawPackImport.structure(structure, check: check)
             return (value, value.findings())
         } receive: { value in
@@ -311,17 +313,16 @@ package enum JigsawSection: String, CaseIterable, Sendable {
 
     package func waitForMinecraftExamples() async { await minecraftCatalogWork.wait() }
 
-    package func importMinecraftExample(_ id: String, client: URL, name: String, accept: @escaping @MainActor () -> Bool = { true }) {
+    @discardableResult package func importMinecraftExample(_ id: String, client: URL, name: String, accept: @escaping @MainActor () -> Bool = { true }) -> JigsawOperation {
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields first"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields first"))
         }
-        do { _ = try JigsawNames.checked(name) } catch { report(error); return }
-        run("Preparing Minecraft copy") { check in
+        do { _ = try JigsawNames.checked(name) } catch { return rejected(error) }
+        return run("Preparing Minecraft copy") { check in
             let value = try JigsawMinecraftExamples.project(id, client: client, name: name, check: check)
             return (value, value.findings())
         } receive: { value in
-            guard accept() else { self.message = "Minecraft copy cancelled"; return }
+            guard accept() else { throw CancellationError() }
             self.install(value.0, findings: value.1, label: "Created " + value.0.title + " · natural generation is off")
             if let first = value.0.extras["minecraft_start_part"]?.text { self.selectedPart = first; self.graphSelection = "part:" + first }
         } failure: { error in
@@ -434,14 +435,14 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         graphCamera.radius = max(16, sqrt(d.x * d.x + d.y * d.y + d.z * d.z) / 2 + 8)
     }
 
-    package func save(to destination: URL? = nil) {
-        guard let snapshot = project, let destination = destination ?? file else { return }
+    @discardableResult package func save(to destination: URL? = nil) -> JigsawOperation {
+        guard let snapshot = project else { return rejected(WorldError.invalid("Create or open a jigsaw project first")) }
+        guard let destination = destination ?? file else { return rejected(WorldError.invalid("Choose where to save the jigsaw project first")) }
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields before saving"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields before saving"))
         }
         let expected = destination == file ? digest : nil
-        run("Saving jigsaw project", writing: true) { check in
+        return run("Saving jigsaw project", writing: true) { check in
             try JigsawProjectFiles.save(snapshot, to: destination, expected: expected, check: check)
         } receive: { fingerprint in
             self.saved = snapshot
@@ -451,24 +452,23 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         }
     }
 
-    package func export(to destination: URL, modResources: Bool = false) {
-        guard let snapshot = project else { return }
+    @discardableResult package func export(to destination: URL, modResources: Bool = false) -> JigsawOperation {
+        guard let snapshot = project else { return rejected(WorldError.invalid("Create or open a jigsaw project first")) }
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields before exporting"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields before exporting"))
         }
-        run("Exporting jigsaw pack", writing: true) { check in
+        return run("Exporting jigsaw pack", writing: true) { check in
             try JigsawProjectFiles.export(snapshot, to: destination, modResources: modResources, check: check)
         } receive: { paths in
             self.message = "Exported \(paths.count) files to " + destination.path
         }
     }
 
-    package func test(_ configuration: JigsawRuntimeConfiguration) {
-        guard !busy, let snapshot = project else { return }
+    @discardableResult package func test(_ configuration: JigsawRuntimeConfiguration) -> JigsawOperation {
+        guard !busy else { return rejected(WorldError.invalid("Finish the current jigsaw operation first")) }
+        guard let snapshot = project else { return rejected(WorldError.invalid("Create or open a jigsaw project first")) }
         guard !hasPendingInput else {
-            error = "Apply or discard pending jigsaw fields before testing"
-            return
+            return rejected(WorldError.invalid("Apply or discard pending jigsaw fields before testing"))
         }
         let projectID = identifier
         let cancellation = JigsawCancellation()
@@ -481,7 +481,7 @@ package enum JigsawSection: String, CaseIterable, Sendable {
                 self.message = message
             }
         }
-        run("Testing in Minecraft") { check in
+        return run("Testing in Minecraft") { check in
             try withoutActuallyEscaping(check) { borrowed in
                 try JigsawRuntime.run(
                     snapshot, configuration: configuration,
@@ -515,21 +515,26 @@ package enum JigsawSection: String, CaseIterable, Sendable {
         task?.cancel()
     }
 
-    package func waitUntilIdle() async { await task?.value }
+    package func waitUntilIdle() async { _ = try? await task?.value }
 
     package func report(_ error: Error) { self.error = error.localizedDescription }
 
-    private func run<T: Sendable>(
-        _ label: String, writing: Bool = false, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T, receive: @escaping @MainActor (T) -> Void,
+    private func rejected(_ error: Error) -> JigsawOperation {
+        report(error)
+        return JigsawOperation(task: Task { throw error })
+    }
+
+    @discardableResult private func run<T: Sendable>(
+        _ label: String, writing: Bool = false, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T, receive: @escaping @MainActor (T) throws -> Void,
         failure: @escaping @MainActor (Error) -> Void = { _ in }
-    ) {
-        guard !busy else { return }
+    ) -> JigsawOperation {
+        guard !busy else { return rejected(WorldError.invalid("Finish the current jigsaw operation first")) }
         busy = true
         self.writing = writing
         error = ""
         message = label + "…"
         let generation = revision
-        task = Task { [self] in
+        let operation = Task<Void, Error> { [self] in
             defer {
                 busy = false
                 self.writing = false
@@ -538,15 +543,21 @@ package enum JigsawSection: String, CaseIterable, Sendable {
             }
             do {
                 let result = try await worker.runCancellable(work)
-                guard generation == revision else { return }
+                guard generation == revision else { throw CancellationError() }
                 if !writing { try Task.checkCancellation() }
-                receive(result)
-            } catch is CancellationError { message = label + " cancelled" } catch {
+                try receive(result)
+            } catch is CancellationError {
+                message = label + " cancelled"
+                throw CancellationError()
+            } catch {
                 failure(error)
                 self.error = error.localizedDescription
                 message = label + " failed"
+                throw error
             }
         }
+        task = operation
+        return JigsawOperation(task: operation)
     }
 
     private func commit(_ value: JigsawProject, label: String, history: Bool = true) {

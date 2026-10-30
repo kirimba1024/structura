@@ -33,8 +33,7 @@ extension DocumentSession {
             guard await self.confirmJigsawReplacement() else { return }
             let previous = self.application.jigsaw.identifier
             if example {
-                self.application.jigsaw.createExample(id: id)
-                await self.application.jigsaw.waitUntilIdle()
+                try await self.application.jigsaw.createExample(id: id).value
             } else {
                 try self.application.jigsaw.create(id: id)
             }
@@ -71,10 +70,10 @@ extension DocumentSession {
             guard let client = self.client else { throw WorldError.invalid("Choose the Minecraft Java 1.21.1 client in Resources first") }
             guard await self.confirmJigsawReplacement() else { return }
             let previous = workspace.identifier, navigation = self.workspaceRevision
-            workspace.importMinecraftExample(example.id, client: client, name: name) {
+            let operation = workspace.importMinecraftExample(example.id, client: client, name: name) {
                 return !self.closing && self.client == client && self.workspaceRevision == navigation && self.workshop.isJigsawRoom && workspace.browsingMinecraftExamples
             }
-            await workspace.waitUntilIdle()
+            try await operation.value
             let imported = workspace.identifier, revision = workspace.revision
             guard imported != previous else { return }
             let accepts: @MainActor @Sendable () -> Bool = {
@@ -96,8 +95,7 @@ extension DocumentSession {
             guard await self.confirmJigsawReplacement() else { return }
             let workspace = self.application.jigsaw, previous = workspace.identifier
             if example {
-                workspace.createExample(id: named.id, name: named.title)
-                await workspace.waitUntilIdle()
+                try await workspace.createExample(id: named.id, name: named.title).value
             } else { try workspace.create(name: name) }
             await self.finishJigsawReplacement(previous)
         }
@@ -127,9 +125,7 @@ extension DocumentSession {
             panel.allowedContentTypes = [.json, .data]
             guard let file = await self.chooseFile(panel) else { return }
             let previous = self.application.jigsaw.identifier
-            self.application.jigsaw.open(file)
-            await self.application.jigsaw.waitUntilIdle()
-            if !self.application.jigsaw.error.isEmpty { throw WorldError.invalid(self.application.jigsaw.error) }
+            try await self.application.jigsaw.open(file).value
             await self.finishJigsawReplacement(previous)
         }
     }
@@ -142,8 +138,7 @@ extension DocumentSession {
             panel.allowedContentTypes = [.json]
             guard let file = await self.chooseFile(panel) else { return }
             let previous = self.application.jigsaw.identifier
-            self.application.jigsaw.importPack(file)
-            await self.application.jigsaw.waitUntilIdle()
+            try await self.application.jigsaw.importPack(file).value
             await self.finishJigsawReplacement(previous)
         }
     }
@@ -280,9 +275,7 @@ extension DocumentSession {
         }
         guard let file else { throw CancellationError() }
         guard workspace.identifier == project else { throw CancellationError() }
-        workspace.save(to: file)
-        await workspace.waitUntilIdle()
-        guard workspace.error.isEmpty else { throw WorldError.invalid(workspace.error) }
+        try await workspace.save(to: file).value
     }
 
     func synchronizeJigsawPart(saveDocument: Bool = false) async throws {
@@ -344,8 +337,7 @@ extension DocumentSession {
             config.sourceWorld = workspace.runtimeWorld
             config.seed = seed
             config.point = BlockPosition(x: workspace.runtimeX, y: workspace.runtimeY, z: workspace.runtimeZ)
-            workspace.test(config)
-            await workspace.waitUntilIdle()
+            try await workspace.test(config).value
         }
     }
 
@@ -359,8 +351,7 @@ extension DocumentSession {
             panel.nameFieldStringValue = "Jigsaw pack"
             panel.canCreateDirectories = true
             guard let target = await self.chooseFile(panel), workspace.identifier == project else { return }
-            workspace.export(to: target, modResources: modResources)
-            await workspace.waitUntilIdle()
+            try await workspace.export(to: target, modResources: modResources).value
         }
     }
 

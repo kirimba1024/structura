@@ -326,3 +326,4 @@
 | 0319 | [Namespace блоковых ресурсов из пака](0319-namespaced-block-resources.md) | принято 30.10.2026 — Claude G1; Debug/Release и ресурсные пределы проверены. |
 | 0321 | [Один владелец Save и поколение проекта](0321-single-save-owner.md) | принято 30.10.2026 — Claude G5; адреса Save и Debug/Release проверены. |
 | 0322 | [Одна правка на границах координат](0322-translated-edit-boundary-contract.md) | принято 30.10.2026 — contracts:C4; Debug/Release по 8 проверок, без пропусков, quick прошёл. |
+| 0323 | [Результат конкретной Jigsaw-операции](0323-jigsaw-operation-results.md) | принято 30.10.2026 — Claude G8; Debug/Release/ASan проверены. |
