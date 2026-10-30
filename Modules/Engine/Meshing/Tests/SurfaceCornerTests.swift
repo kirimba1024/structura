@@ -27,12 +27,12 @@ final class SurfaceCornerTests: XCTestCase {
         }
     }
 
-    func testTranslucentTerrainRetainsItsTwoSidedContractEvenWithPreservedAlpha() throws {
+    func testLegacyWaterIsTwoSidedWhileNativeBlockSurfacesCull() throws {
         for kind: UInt32 in [0,1,2,3,4,5,6,7] {
             for back in [false,true] {
                 let surface = kind<<RenderTerrainKindShift | (back ? RenderTerrainBackFace : 0)
                 let face = try SurfaceMesh.unpack(TerrainQuad(position: RenderPackPosition(0,0,0),surface: surface,tint: 0xffffff,shape: 0),offset: .zero,models: [])
-                XCTAssertEqual(face.singleSided,kind & RenderMaterialKindMask != 2)
+                XCTAssertEqual(face.singleSided,kind != 2)
                 let normal = simd_cross(face.points[1]-face.points[0],face.points[2]-face.points[0])
                 XCTAssertGreaterThan(simd_dot(normal,SIMD3<Float>(back ? 1 : -1,0,0)),0)
             }

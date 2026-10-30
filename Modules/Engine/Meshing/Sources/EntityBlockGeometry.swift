@@ -16,8 +16,6 @@ extension EntityItems {
             guard let shapes = materials.models?.quads else { return nil }
             for group in block.groups { for face in group.choose(seed).faces {
                 guard materials.textures.indices.contains(Int(face.texture)) else { return nil }
-                let texture = "block/"+materials.textures[Int(face.texture)].name
-                guard library.atlas.tiles[texture] != nil else { return nil }
                 let points: [SIMD3<Float>],uv: [SIMD2<Float>]
                 if face.shape >= RenderModelShapeOffset {
                     guard shapes.indices.contains(Int(face.shape)-Int(RenderModelShapeOffset)) else { return nil }
@@ -28,8 +26,8 @@ extension EntityItems {
                     points = ModelGeometry.points(face.direction,lo: .zero,hi: SIMD3(repeating: 1))
                     uv = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
                 }
-                result.append(ObjectQuad(points: points,uv: uv.map { library.atlas.uv($0,texture: texture,normalized: true) },
-                    tint: face.tinted ? block.tint : 0xffffffff))
+                result.append(ObjectQuad(points: points,uv: uv,tint: face.tinted ? block.tint : 0xffffffff,
+                    surface: block.surface(for: face).material).textured(face.texture))
             } }
         }
         guard !result.isEmpty else { return nil }

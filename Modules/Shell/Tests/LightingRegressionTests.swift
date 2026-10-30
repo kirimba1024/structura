@@ -207,7 +207,7 @@ final class LightingRegressionTests: XCTestCase {
         pass.colorAttachments[0].clearColor = MTLClearColorMake(0.2,0.4,0.7,1)
         let queue = try XCTUnwrap(device.makeCommandQueue()),command = try XCTUnwrap(queue.makeCommandBuffer())
         let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
-        encoder.setRenderPipelineState(pipeline); encoder.setCullMode(.none)
+        encoder.setRenderPipelineState(pipeline); encoder.setCullMode(.none); encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBytes(&quad,length: MemoryLayout<TerrainQuad>.stride,index: 0)
         encoder.setVertexBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
         encoder.setFragmentBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)

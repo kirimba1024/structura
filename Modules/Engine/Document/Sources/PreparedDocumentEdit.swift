@@ -8,6 +8,7 @@ package struct PreparedDocumentEdit: Sendable {
     let sources: [ColumnAddress: Data]
     let placedEntityID: EntityIdentity?
     package var identifier: UUID? { command.identifier }
+    package var hasChanges: Bool { command.changedBlocks > 0 || command.quarantine != nil }
     package var summary: String { command.changedBlocks == 0 ? "No changes" : command.historyEntry(index: 0).summary }
 }
 

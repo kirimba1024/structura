@@ -1,0 +1,1359 @@
+{
+  "records": [
+    {
+      "command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javac",
+        "-d",
+        "<LOCAL>/structura-surface-rules-d1hmce7v",
+        "<PROJECT>/tools/minecraft/ExtractSurfaceRules.java"
+      ],
+      "pid": 1885,
+      "exit_code": 0,
+      "seconds": 0.249
+    },
+    {
+      "command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Xmx256m",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/structura-surface-rules-d1hmce7v:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "dev.structura.tools.ExtractSurfaceRules"
+      ],
+      "pid": 1886,
+      "exit_code": 0,
+      "seconds": 2.239
+    }
+  ],
+  "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "temporary_classes_removed": true,
+  "native_checks": {
+    "version": "1.21.1",
+    "state_count": 26684,
+    "variation_count": 252,
+    "pane_pairs": 18432,
+    "cross_block_pairs": 1120422
+  },
+  "scope": "RENDER28-01/B+C native material/neighbor rules and shared surface flow; D/E remain open.",
+  "profile": {
+    "path": "Modules/Engine/Assets/Sources/BlockRenderRules.json",
+    "bytes": 41774,
+    "sha256": "5ee1d6a638ef1dcd7ce31a7ed72173bdf217edd0cce85edec150a26368cfd0a2"
+  },
+  "status": "B/C verified Debug, Release and quick; curated commit follows; D/E remain open.",
+  "native_pot": {
+    "client_sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "source_sha256": "2dce964105c3a07ca4aed5fcc0bf5c12b29df6dedb4d34394542da9650e1408d",
+    "steps": [
+      {
+        "name": "compile",
+        "pid": 12274,
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javac",
+          "-d",
+          "<LOCAL>/structura-special-8oinydq_",
+          "<PROJECT>/tools/minecraft/ExtractSpecialSurfaces.java"
+        ],
+        "seconds": 0.26740050000000004,
+        "exit_code": 0
+      },
+      {
+        "name": "capture",
+        "pid": 12275,
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "-Xmx256m",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-special-8oinydq_:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractSpecialSurfaces"
+        ],
+        "seconds": 1.7594558749999998,
+        "exit_code": 0
+      }
+    ],
+    "input": "Modules/Engine/Assets/Sources/NativePot.json",
+    "input_sha256": "5d6ddf5a2d55e8d7f6309a64e11dbc9bf9ae418f6eff33cdc5ecb55fc00b7d11",
+    "input_bytes": 4484,
+    "renderer": "ghh; constructor/final draw and LambdaMetafactory gfh.c inspected from verified client",
+    "geometry": "ghh.b/c -> fyq.a -> final fyk.a(fbi,fbm,int,int); identity block transform, north, no wobble",
+    "quads": 28,
+    "neck_maximum_y": 1.24375,
+    "material": {
+      "native_name": "entity_solid",
+      "alpha_mode": "opaque",
+      "cull_backfaces": true,
+      "mipmap": false,
+      "depth_write": true
+    },
+    "sherd_order": [
+      "back",
+      "left",
+      "right",
+      "front"
+    ],
+    "runtime_status": "Passed five-view card/world and reversed-input checks in Debug86c14e and Release600768; at most4changed pixels per comparison. Native geometry/UV/material package assertions passed.",
+    "raw_capture_sha256": "d9265af125722c8f763f5e9ac2c0d46049df44b6526546687690459de5ca80d1",
+    "quads_by_part": {
+      "neck": 12,
+      "top": 6,
+      "bottom": 6,
+      "front": 1,
+      "back": 1,
+      "left": 1,
+      "right": 1
+    },
+    "transformation": "Captured positions/UV unchanged. Runtime resource removes unstable native lambda identity and names the verified material fields; no second fixture copy."
+  },
+  "B_C_status": "Debug: initial own package63 pass+2 corrected methods, then updated rules/orbit6 pass; shared86c14e native surface/handles/leaf workflow passed, corrected wholeLighting/leaf passed in f7a83d. Counts overlap and are not summed as unique. Release600768:35 package pass+1 opt-in skip and82/82 hosted pass across B/C and agreed Art/UI. Quick0c4ec6 passed all4gates; curated commit follows.",
+  "C_contract": {
+    "material_owner": "Assets.SurfaceMaterial; alpha mode/cutoff/filter/side independent from tint and occlusion",
+    "terrain_quad_bytes": 20,
+    "object_quad_bytes": 112,
+    "preview_vertex_bytes": 48,
+    "block_item_texture": "existing shared tile array and animation buffer, original local UV; no atlas mipmap copy",
+    "dependent_layers": "villager0..3; armor4; leather overlay5; trim6; no global deduplication",
+    "cpu_filter": "Affine UV triangle footprint -> existing TextureMipmaps nearest+trilinear mip selection; lazy used 16px texture mips during one raster call only",
+    "export": "GLB native alpha/sides/filter plus explicit layer metadata; USD alpha/sides plus filter/layer metadata; blend discard and opacity cap baked in used export texture; viewer coplanar ordering/filter limitations remain",
+    "validation_status": "B/C20 selectors passed Release600768 after Debug native controls and corrected lighting/leaf fixtures. Material/cutoff/mip/side/layer flow, exports, pot5views, independent handles, alpha255 and preview/apply/remesh/undo seam checks passed. D sorting/depth and E special renderers remain open.",
+    "model_handles": {
+      "scope": "New direct UX requirement coordinated with Root: simultaneous rotating previews must not share mutable model publication",
+      "api": "prepareModel(SelectionModel) async throws -> RenderModel; drawModel(frame,model:handle)->Bool submitted; ModelFrame.transparentBackground defaults false",
+      "resources": "Immutable geometry/motion buffers per handle, shared renderer textures/queue; existing graphics worker and cancellation/finish gates; depth cache limited to 3 sizes",
+      "validation_status": "Passed Debug86c14e and Release600768: independent handles, six alternating frames/two target sizes, transparent clear alpha0/content255, two depth allocations, immutable model buffers and stopped submission false."
+    }
+  },
+  "independent_inventory_comparison": {
+    "command": "python3: all 1060 profile IDs and layers versus existing independent vanilla-render-contracts.json",
+    "assignments": 1060,
+    "groups": 15,
+    "layer_mismatches": 0,
+    "duplicate_ids": 0,
+    "reference_sha256": "fa4c3a7241962fb5fc920fcb23d14e391a9a190712958bff882c340f1c5fd04e",
+    "runtime_acceptance": false
+  },
+  "application_runs": [
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T155017.374343Z-718fa0",
+      "command": "test BlockRenderRulesTests SurfaceNeighborPolicyTests SurfaceMaterialFlowTests MaterialKindTests EndCrystalModelTests SurfaceCornerTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests EntityItemGeometryTests VillagerClothingTests EndermanCarriedBlockTests HeldItemGeometryTests SpawnerGeometryTests FluidOcclusionTests SurfacePolicyRenderingTests SnowLeavesRegressionTests GrassLayerTests LightingRegressionTests ShaderLayoutTests ModelInspectionTests LeafMovePreviewTests SpawnerRenderingTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses ResourceIconIdentityTests MapIconCoverageTests ResourceBrowserWorkflowTests UI30PresentationTests EntityStatusTests EntityStatusUITests CursorPreviewCacheTests IndividualCountInputTests IndividualWorkflowTests JigsawStartTests RotationGizmoTests EntityHeadControlTests PreviewReuseTests WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ClientArtworkTests PixelActionGlyphTests PixelActionCoverageTests MainMenuTests",
+      "pid": 14986,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "a424ebab035276ce60887c388edd0a3ee7cea12d28a790a0d3fd74826e342edf",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 8.852,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.USDZPixelTextureTests|AssetsTests\\.BlockRenderRulesTests|AssetsTests\\.EntityStatusTests|AssetsTests\\.MaterialKindTests|MeshingTests\\.EndCrystalModelTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.HeldItemGeometryTests|MeshingTests\\.SpawnerGeometryTests|MeshingTests\\.SurfaceCornerTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.SurfaceNeighborPolicyTests|MeshingTests\\.VillagerClothingTests|MeshingTests\\.WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T155017.374343Z-718fa0/package-tests.log",
+          "storage": {
+            "free_bytes": 283486642176,
+            "build_bytes": 6487642112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14996,
+          "seconds": 8.688,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "cause": "Swift type-check timeout in ObjectQuad.valid; no tests executed, no runtime acceptance"
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T155641.378945Z-d123c0",
+      "command": "test BlockRenderRulesTests SurfaceNeighborPolicyTests SurfaceMaterialFlowTests MaterialKindTests EndCrystalModelTests SurfaceCornerTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests EntityItemGeometryTests VillagerClothingTests EndermanCarriedBlockTests HeldItemGeometryTests SpawnerGeometryTests FluidOcclusionTests SurfacePolicyRenderingTests SnowLeavesRegressionTests GrassLayerTests LightingRegressionTests ShaderLayoutTests ModelInspectionTests LeafMovePreviewTests SpawnerRenderingTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses ResourceIconIdentityTests MapIconCoverageTests ResourceBrowserWorkflowTests UI30PresentationTests EntityStatusTests EntityStatusUITests CursorPreviewCacheTests IndividualCountInputTests IndividualWorkflowTests JigsawStartTests RotationGizmoTests EntityHeadControlTests PreviewReuseTests WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ClientArtworkTests PixelActionGlyphTests PixelActionCoverageTests MainMenuTests",
+      "pid": 15764,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "7c5fe94e2037ef4a26ef2e4e30ebac7355d45a170f16a66f6fee1a6473bb1ec5",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 21.934,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.USDZPixelTextureTests|AssetsTests\\.BlockRenderRulesTests|AssetsTests\\.EntityStatusTests|AssetsTests\\.MaterialKindTests|MeshingTests\\.EndCrystalModelTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.HeldItemGeometryTests|MeshingTests\\.SpawnerGeometryTests|MeshingTests\\.SurfaceCornerTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.SurfaceNeighborPolicyTests|MeshingTests\\.VillagerClothingTests|MeshingTests\\.WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T155641.378945Z-d123c0/package-tests.log",
+          "storage": {
+            "free_bytes": 283559809024,
+            "build_bytes": 6413332480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 15786,
+          "seconds": 21.436,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "cause": "Root PreviewReuseTests references Rendering.CameraSnapshot without dependency; no runtime tests executed"
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T155907.460415Z-ac0faa",
+      "command": "test BlockRenderRulesTests SurfaceNeighborPolicyTests SurfaceMaterialFlowTests MaterialKindTests EndCrystalModelTests SurfaceCornerTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests EntityItemGeometryTests VillagerClothingTests EndermanCarriedBlockTests HeldItemGeometryTests SpawnerGeometryTests FluidOcclusionTests SurfacePolicyRenderingTests SnowLeavesRegressionTests GrassLayerTests LightingRegressionTests ShaderLayoutTests ModelInspectionTests LeafMovePreviewTests SpawnerRenderingTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses ResourceIconIdentityTests MapIconCoverageTests ResourceBrowserWorkflowTests UI30PresentationTests EntityStatusTests EntityStatusUITests CursorPreviewCacheTests IndividualCountInputTests IndividualWorkflowTests JigsawStartTests RotationGizmoTests EntityHeadControlTests PreviewReuseTests WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ClientArtworkTests PixelActionGlyphTests PixelActionCoverageTests MainMenuTests",
+      "pid": 17982,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "f8757fb5c612a2a02207d3b0df5e84061020b92207e4cde313b6dad01a244a0a",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 91.729,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.USDZPixelTextureTests|AssetsTests\\.BlockRenderRulesTests|AssetsTests\\.EntityStatusTests|AssetsTests\\.MaterialKindTests|MeshingTests\\.EndCrystalModelTests|MeshingTests\\.EndermanCarriedBlockTests|MeshingTests\\.EntityItemGeometryTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.HeldItemGeometryTests|MeshingTests\\.SpawnerGeometryTests|MeshingTests\\.SurfaceCornerTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.SurfaceNeighborPolicyTests|MeshingTests\\.VillagerClothingTests|MeshingTests\\.WolfTailPoseTests/testAll144AnglesMatchNativeHealthOwnerAngerAndAttributeModifiers"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T155907.460415Z-ac0faa/package-tests.log",
+          "storage": {
+            "free_bytes": 283930492928,
+            "build_bytes": 6337912832,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18004,
+          "seconds": 91.385,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 66,
+            "passedTests": 63,
+            "failedTests": 2,
+            "skippedTests": 1,
+            "assertionFailures": 5,
+            "testFailures": [
+              {
+                "test": "-[MeshingTests.SpawnerGeometryTests testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT]",
+                "failure": "Test case failed; see full log"
+              },
+              {
+                "test": "-[MeshingTests.SurfaceNeighborPolicyTests testRootsAndPaneConnectionsUseDirectionsRatherThanAlphaMode]",
+                "failure": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T160345.092587Z-d911e4",
+      "command": "test SpawnerGeometryTests/testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT SurfaceNeighborPolicyTests/testRootsAndPaneConnectionsUseDirectionsRatherThanAlphaMode ClientArtworkTests CursorPreviewCacheTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses EntityHeadControlTests EntityStatusUITests GrassLayerTests IndividualCountInputTests IndividualWorkflowTests InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow JigsawStartTests LeafMovePreviewTests LightingRegressionTests MainMenuTests MapIconCoverageTests ModelInspectionTests PixelActionCoverageTests PixelActionGlyphTests ResourceBrowserWorkflowTests ResourceIconIdentityTests RotationGizmoTests ShaderLayoutTests SnowLeavesRegressionTests SpawnerRenderingTests SurfacePolicyRenderingTests UI30PresentationTests WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ColdIsolateExpansionTests",
+      "pid": 24502,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "59c8a6daae2d8562851faa846262cbe9bd53f439c0afe4b7bc02b86f775c669e",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 121.31,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.SpawnerGeometryTests/testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT|MeshingTests\\.SurfaceNeighborPolicyTests/testRootsAndPaneConnectionsUseDirectionsRatherThanAlphaMode"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T160345.092587Z-d911e4/package-tests.log",
+          "storage": {
+            "free_bytes": 283650052096,
+            "build_bytes": 6278496256,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 24524,
+          "seconds": 55.189,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T160345.092587Z-d911e4/debug.xcresult",
+            "-only-testing:StructuraTests/ClientArtworkTests",
+            "-only-testing:StructuraTests/ColdIsolateExpansionTests",
+            "-only-testing:StructuraTests/CursorPreviewCacheTests",
+            "-only-testing:StructuraTests/EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/GrassLayerTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MainMenuTests",
+            "-only-testing:StructuraTests/MapIconCoverageTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/SnowLeavesRegressionTests",
+            "-only-testing:StructuraTests/SpawnerRenderingTests",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests",
+            "-only-testing:StructuraTests/UI30PresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T160345.092587Z-d911e4/tests.log",
+          "storage": {
+            "free_bytes": 283647938560,
+            "build_bytes": 6279643136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 27703,
+          "seconds": 65.546,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T160818.253474Z-0caed8",
+      "command": "test ClientArtworkTests CursorPreviewCacheTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses EntityHeadControlTests EntityStatusUITests GrassLayerTests IndividualCountInputTests IndividualWorkflowTests InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow JigsawStartTests LeafMovePreviewTests LightingRegressionTests MainMenuTests MapIconCoverageTests ModelInspectionTests PixelActionCoverageTests PixelActionGlyphTests ResourceBrowserWorkflowTests ResourceIconIdentityTests RotationGizmoTests ShaderLayoutTests SnowLeavesRegressionTests SpawnerRenderingTests SurfacePolicyRenderingTests UI30PresentationTests WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ColdIsolateExpansionTests",
+      "pid": 32551,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "e60dc5e51a86c299c99b6337cfbeef27e15f0cb8d36a8f38b2578c29a6304d44",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 13.036,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T160818.253474Z-0caed8/debug.xcresult",
+            "-only-testing:StructuraTests/ClientArtworkTests",
+            "-only-testing:StructuraTests/ColdIsolateExpansionTests",
+            "-only-testing:StructuraTests/CursorPreviewCacheTests",
+            "-only-testing:StructuraTests/EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/GrassLayerTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MainMenuTests",
+            "-only-testing:StructuraTests/MapIconCoverageTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/SnowLeavesRegressionTests",
+            "-only-testing:StructuraTests/SpawnerRenderingTests",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests",
+            "-only-testing:StructuraTests/UI30PresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T160818.253474Z-0caed8/tests.log",
+          "storage": {
+            "free_bytes": 283665215488,
+            "build_bytes": 6215745536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 32586,
+          "seconds": 12.684,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "cause": "Hosted test compilation: Root UI30PresentationTests attempted to write readonly accessibilityReduceMotion environment key; no runtime"
+    },
+    {
+      "directory": "<PROJECT>/build/dev/runs/20261030T161147.988206Z-701478",
+      "command": "test ClientArtworkTests CursorPreviewCacheTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses EntityHeadControlTests EntityStatusUITests GrassLayerTests IndividualCountInputTests IndividualWorkflowTests InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow JigsawStartTests LeafMovePreviewTests LightingRegressionTests MainMenuTests MapIconCoverageTests ModelInspectionTests PixelActionCoverageTests PixelActionGlyphTests ResourceBrowserWorkflowTests ResourceIconIdentityTests RotationGizmoTests ShaderLayoutTests SnowLeavesRegressionTests SpawnerRenderingTests SurfacePolicyRenderingTests UI30PresentationTests WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput ColdIsolateExpansionTests",
+      "pid": 33556,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "23bab626511b7f3bb202a05e905017c1fe2bba83db1ec041d477b6c90d084dc7",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 34.01,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T161147.988206Z-701478/debug.xcresult",
+            "-only-testing:StructuraTests/ClientArtworkTests",
+            "-only-testing:StructuraTests/ColdIsolateExpansionTests",
+            "-only-testing:StructuraTests/CursorPreviewCacheTests",
+            "-only-testing:StructuraTests/EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/GrassLayerTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow",
+            "-only-testing:StructuraTests/InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MainMenuTests",
+            "-only-testing:StructuraTests/MapIconCoverageTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/SnowLeavesRegressionTests",
+            "-only-testing:StructuraTests/SpawnerRenderingTests",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests",
+            "-only-testing:StructuraTests/UI30PresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T161147.988206Z-701478/tests.log",
+          "storage": {
+            "free_bytes": 283294072832,
+            "build_bytes": 6132285440,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 33584,
+          "seconds": 33.629,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "cause": "Hosted test compilation: ColdIsolateExpansionTests missing import Assets for BlockCatalog; no runtime"
+    },
+    {
+      "command": "test PreviewReuseTests BlockRenderRulesTests/testOcclusionAndUnsupportedResourcesAreExplicit ClientArtworkTests CursorPreviewCacheTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses EntityHeadControlTests EntityStatusUITests GrassLayerTests IndividualCountInputTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow JigsawStartTests LeafMovePreviewTests LightingRegressionTests MainMenuTests MapIconCoverageTests ModelInspectionTests PixelActionCoverageTests PixelActionGlyphTests ResourceBrowserWorkflowTests ResourceIconIdentityTests RotationGizmoTests ShaderLayoutTests SnowLeavesRegressionTests SpawnerRenderingTests SurfacePolicyRenderingTests UI30PresentationTests ColdIsolateExpansionTests PreparedRenderModelTests LeafReplacementWorkflowTests WorkspaceToolDockTests WorldAtlasWorkflowTests UI30RevisionTests PatternExpansionTests EditProposalTests/testReplaceUsesAnyCatalogBlockAndMatchesItsExactState EditProposalTests/testExplicitExactReplacementDoesNotFlattenOtherStairOrientations InventorySearchTests SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch WorkspaceEditorModeTests ControlContractTests/testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls ControlContractTests/testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors",
+      "pid": 40733,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "0f51157daaf5ea005d0c2746640f2e582e8f5d39281444609228f4a4d7d93c38",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 7.777,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests|AssetsTests\\.BlockRenderRulesTests/testOcclusionAndUnsupportedResourcesAreExplicit"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T171317.354167Z-20290e/package-tests.log",
+          "storage": {
+            "free_bytes": 283002974208,
+            "build_bytes": 6264135680,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 40761,
+          "seconds": 7.49,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "directory": "build/dev/runs/20261030T171317.354167Z-20290e",
+      "cause": "Compile-only failure in new partial pattern placement, PlacementPlan.swift:47: integer SIMD addition must use &+; no package/hosted runtime or GPU execution."
+    },
+    {
+      "command": "test PreviewReuseTests BlockRenderRulesTests/testOcclusionAndUnsupportedResourcesAreExplicit ClientArtworkTests CursorPreviewCacheTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses EntityHeadControlTests EntityStatusUITests GrassLayerTests IndividualCountInputTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow JigsawStartTests LeafMovePreviewTests LightingRegressionTests MainMenuTests MapIconCoverageTests ModelInspectionTests PixelActionCoverageTests PixelActionGlyphTests ResourceBrowserWorkflowTests ResourceIconIdentityTests RotationGizmoTests ShaderLayoutTests SnowLeavesRegressionTests SpawnerRenderingTests SurfacePolicyRenderingTests UI30PresentationTests ColdIsolateExpansionTests PreparedRenderModelTests LeafReplacementWorkflowTests WorkspaceToolDockTests WorldAtlasWorkflowTests UI30RevisionTests PatternExpansionTests EditProposalTests/testReplaceUsesAnyCatalogBlockAndMatchesItsExactState EditProposalTests/testExplicitExactReplacementDoesNotFlattenOtherStairOrientations InventorySearchTests SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch WorkspaceEditorModeTests ControlContractTests/testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls ControlContractTests/testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors",
+      "pid": 41500,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "d134952bcc701737cdee0e84bb13dd7e1a09acc216411b55c62983e6c61f26e4",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 251.999,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests|AssetsTests\\.BlockRenderRulesTests/testOcclusionAndUnsupportedResourcesAreExplicit"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T171529.287686Z-86c14e/package-tests.log",
+          "storage": {
+            "free_bytes": 282974187520,
+            "build_bytes": 6265442304,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 41508,
+          "seconds": 61.069,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T171529.287686Z-86c14e/debug.xcresult",
+            "-only-testing:StructuraTests/ClientArtworkTests",
+            "-only-testing:StructuraTests/ColdIsolateExpansionTests",
+            "-only-testing:StructuraTests/ControlContractTests/testGroupUnavailabilityReachesHintsAndClearsWithoutMovingControls",
+            "-only-testing:StructuraTests/ControlContractTests/testToggleSelectionAndDisabledStateKeepTheirSizeAndReadableColors",
+            "-only-testing:StructuraTests/CursorPreviewCacheTests",
+            "-only-testing:StructuraTests/EditProposalTests/testExplicitExactReplacementDoesNotFlattenOtherStairOrientations",
+            "-only-testing:StructuraTests/EditProposalTests/testReplaceUsesAnyCatalogBlockAndMatchesItsExactState",
+            "-only-testing:StructuraTests/EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses",
+            "-only-testing:StructuraTests/EntityHeadControlTests",
+            "-only-testing:StructuraTests/EntityStatusUITests",
+            "-only-testing:StructuraTests/GrassLayerTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/JigsawStartTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/LeafReplacementWorkflowTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/MainMenuTests",
+            "-only-testing:StructuraTests/MapIconCoverageTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch",
+            "-only-testing:StructuraTests/PatternExpansionTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/PixelActionGlyphTests",
+            "-only-testing:StructuraTests/PreparedRenderModelTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/SnowLeavesRegressionTests",
+            "-only-testing:StructuraTests/SpawnerRenderingTests",
+            "-only-testing:StructuraTests/SurfacePolicyRenderingTests",
+            "-only-testing:StructuraTests/UI30PresentationTests",
+            "-only-testing:StructuraTests/UI30RevisionTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T171529.287686Z-86c14e/tests.log",
+          "storage": {
+            "free_bytes": 282946408448,
+            "build_bytes": 6272389120,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 43379,
+          "seconds": 190.501,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 180,
+            "passedTests": 159,
+            "failedTests": 21,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "test": "CursorPreviewCacheTests/testBlockEntityMetadataIsNotSharedBetweenTargetsOrRevisions()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "CursorPreviewCacheTests/testCachedBlockChangesDoNotPublishBlankOrIdenticalImages()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "CursorPreviewCacheTests/testCancellationAndAnEmptyPreviewDoNotReportAReadFailure()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch()",
+                "failure": "XCTAssertEqual failed: (\"Optional(2)\") is not equal to (\"Optional(1)\")"
+              },
+              {
+                "test": "CursorPreviewCacheTests/testChangingMaterialsAtTheSameTargetReplacesTheImage()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "LightingRegressionTests/testClippedFaceUsesTheSameTexelsInMetalInsteadOfStretchingTheTexture()",
+                "failure": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"0\")"
+              },
+              {
+                "test": "LightingRegressionTests/testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal()",
+                "failure": "XCTAssertGreaterThan failed: (\"124\") is not greater than (\"124\")"
+              },
+              {
+                "test": "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()",
+                "failure": "XCTAssertFalse failed"
+              },
+              {
+                "test": "ColdIsolateExpansionTests/testFirstCircleDragShowsCopiesWhileIsolateGeometryIsPendingAndKeepsCancelAndOneUndo()",
+                "failure": "XCTAssertTrue failed"
+              },
+              {
+                "test": "UI30RevisionTests/testIndependentRoomPreservesTheSourcePreviewPoseAndPendingFieldsOnEntryAndReturn()",
+                "failure": "XCTAssertEqual failed: (\"\") is not equal to (\"{Foreign:99L,Health:17.5f}\")"
+              },
+              {
+                "test": "LightingRegressionTests/testMetalGrassKeepsCutoutAndIgnoresLegacyLightBytes()",
+                "failure": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"100\")"
+              },
+              {
+                "test": "LightingRegressionTests/testModernModelTransparencyKeepsTextureAlphaInMetal()",
+                "failure": "XCTAssertEqualWithAccuracy failed: (\"255\") is not equal to (\"80\") +/- (\"1\")"
+              },
+              {
+                "test": "UI30RevisionTests/testObjectEditingStaysWithSelectAndTheFormerStructureCommandOpensOnlyIsolate()",
+                "failure": "XCTAssertEqual failed: (\"\") is not equal to (\"{id:'minecraft:chest',Foreign:99L,Items:[]}\")"
+              },
+              {
+                "test": "CursorPreviewCacheTests/testOneHundredEqualBlocksShareAnImageAcrossCoordinatesAndUnrelatedEdits()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "CursorPreviewCacheTests/testPendingReplacementKeepsTheReadyImageAndFailureClearsIt()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "CursorPreviewCacheTests/testReturningToARejectsTheLateSuccessAndFailureOfB()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "LightingRegressionTests/testSavedLightCanBeEnabledAndDisabledInMetalWithoutChangingTheMesh()",
+                "failure": "XCTAssertLessThan failed: (\"124\") is not less than (\"62\")"
+              },
+              {
+                "test": "CursorPreviewCacheTests/testSwitchingDocumentsAtTheSameCoordinateReadsTheNewTarget()",
+                "failure": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+              },
+              {
+                "test": "LightingRegressionTests/testTimePreviewDimsTerrainAndOldViewPreferencesKeepEditorLighting()",
+                "failure": "XCTAssertLessThan failed: (\"124\") is not less than (\"62\")"
+              },
+              {
+                "test": "ModelInspectionTests/testTouchingLeavesHaveOnlyOneFacePerSideOfTheirSharedPlane()",
+                "failure": "XCTAssertEqual failed: (\"6\") is not equal to (\"12\")"
+              },
+              {
+                "test": "WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput()",
+                "failure": "XCTAssertFalse failed - Close data controls"
+              }
+            ]
+          }
+        }
+      ],
+      "directory": "build/dev/runs/20261030T171529.287686Z-86c14e",
+      "cause": "First executed shared hosted boundary: 159/180 passed, 21 failed. Eight CursorPreview image/model migration, seven legacy direct Metal fixtures lacking the renderer front-facing state, one obsolete doubled leaf-face count, one exact search count, two pending-draft UX, one Wiki presentation and one dock hit; known cold-clipping failure remains included in 21.",
+      "render_followups": {
+        "production_changes": "none for these failures",
+        "direct_metal_fixture": "LightingRegressionTests encoder now explicitly matches the real renderer counterClockwise winding. All strict pixel/alpha/light assertions retained. Rerun all lighting GPU uses because empty backgrounds had allowed incidental passes.",
+        "native_leaf_fixture": "Observed native single leaf6 single-sided faces and exactly2 opposite shared-plane faces for a pair. Removes legacy reversed-geometry count; shared-plane assertion preserved. Total pair quad count is not fixed because equivalent outside faces may merge.",
+        "new_workflow_tests": "SurfacePolicyRenderingTests (4), PreparedRenderModelTests and LeafReplacementWorkflowTests passed; not rerun without a relevant change."
+      }
+    },
+    {
+      "command": "test CursorPreviewCacheTests LightingRegressionTests ModelInspectionTests/testTouchingLeavesHaveOnlyOneFacePerSideOfTheirSharedPlane ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch WorkspaceToolDockTests UI30PresentationTests ColdIsolateExpansionTests UI30RevisionTests ClientArtworkTests PixelActionCoverageTests PixelActionGlyphTests",
+      "pid": 50273,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "53664d7ca9afd6483756b6ad0651e06f2385dd77442d01b762c82abc4a3f4c1d",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 61.635,
+      "directory": "build/dev/runs/20261030T175427.677361Z-f7a83d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T175427.677361Z-f7a83d/tests.log",
+          "pid": 50285,
+          "seconds": 61.238,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 45,
+            "passedTests": 39,
+            "failedTests": 6,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "scope": "Corrected whole lighting and leaf-plane checks passed; six remaining mixed UI failures were owned separately."
+    },
+    {
+      "command": "test UI30PresentationTests UI30RevisionTests ColdIsolateExpansionTests CursorPreviewCacheTests/testCancellationAndAnEmptyPreviewDoNotReportAReadFailure WorkspaceToolDockTests GoToFramingTests SelectionFramingTests MainMenuTests RotationGizmoTests InterfaceTests/testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene",
+      "pid": 52390,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "status": "failed",
+      "sources_unchanged": true,
+      "seconds": 128.815,
+      "directory": "build/dev/runs/20261030T180716.781762Z-d74bd7",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T180716.781762Z-d74bd7/package-tests.log",
+          "pid": 52402,
+          "seconds": 26.382,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T180716.781762Z-d74bd7/tests.log",
+          "pid": 53332,
+          "seconds": 101.997,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 55,
+            "passedTests": 53,
+            "failedTests": 2,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "scope": "Four package framing and53/55 hosted checks passed; remaining Cold/Wiki are outside B/C material scope."
+    },
+    {
+      "command": "test --configuration Release BlockRenderRulesTests SurfaceNeighborPolicyTests SurfaceMaterialFlowTests MaterialKindTests SurfaceCornerTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests SpawnerGeometryTests/testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT SurfacePolicyRenderingTests PreparedRenderModelTests LeafReplacementWorkflowTests LightingRegressionTests ModelInspectionTests/testTouchingLeavesHaveOnlyOneFacePerSideOfTheirSharedPlane ShaderLayoutTests GrassLayerTests SnowLeavesRegressionTests LeafMovePreviewTests SpawnerRenderingTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses ClientArtworkTests PixelActionCoverageTests PixelActionGlyphTests MainMenuTests WorkspaceToolDockTests GoToFramingTests SelectionFramingTests WorldAtlasWorkflowTests UI30RevisionTests ResourceIconIdentityTests EntityStatusUITests JigsawStartTests SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch InterfaceTests/testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene",
+      "pid": 55216,
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "source_sha256": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "status": "passed",
+      "sources_unchanged": true,
+      "seconds": 600.655,
+      "directory": "build/dev/runs/20261030T181229.187214Z-600768",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T181229.187214Z-600768/package-tests.log",
+          "pid": 55231,
+          "seconds": 223.747,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 36,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T181229.187214Z-600768/tests.log",
+          "pid": 58700,
+          "seconds": 376.635,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "scope": "Release B/C20 selectors plus agreed Art/UI:35 package passed,1 opt-in measurement skipped;82/82 hosted passed; no source changes."
+    }
+  ],
+  "UI_followups": {
+    "classification_warning": {
+      "inventory": {
+        "blockstate_model_files": 1062,
+        "registered_blocks": 1060,
+        "entity_blockstate_models": [
+          "glow_item_frame",
+          "item_frame"
+        ]
+      },
+      "change": "Only the two known entity blockstate models are excluded from block-rule coverage warnings; unverified block IDs remain visible.",
+      "runtime_status": "Updated BlockRenderRulesTests passed Debug and Release; exactly two entity blockstate model IDs excluded, arbitrary unknown IDs remain visible."
+    },
+    "leaf_replacement": {
+      "contract": "Coordinated new basic Replace behavior: All states is the initial mode. Explicit Exact state and Material remain visible and are not overridden by selecting another source ID. No-change review previews clear geometry, show a reason and block Apply.",
+      "fixture": "LeafReplacementWorkflowTests/testDarkOakVariantsReplaceWithAirThroughPreviewMeshHoverAndOneUndo",
+      "coverage": [
+        "two saved dark oak leaf variants at x15/16",
+        "explicit exact no-match keeps document and history unchanged; initial All states mode is asserted and restored for the actual Air operation",
+        "all states to Air",
+        "accepted preview versus final mesh",
+        "stale packet rejected",
+        "hover reaches stone",
+        "one Undo and Redo"
+      ],
+      "runtime_status": "Complete LeafReplacementWorkflowTests passed Debug86c14e and Release600768: explicit Exact no-op, initial All states Air preview/Apply, exact remesh, hover, one Undo/Redo. Both updated explicit Exact EditProposal methods passed Debug."
+    }
+  },
+  "B_gpu_input_order_baseline": {
+    "path": "<LOCAL>/attachment-431ab1ac8f91",
+    "frames": 36,
+    "maximum_changed_pixels": {
+      "frosted_ice": 0,
+      "glass": 0,
+      "honey_block": 2651,
+      "oak_leaves": 0,
+      "red_stained_glass": 1444,
+      "slime_block": 366
+    },
+    "acceptance": "Native cutout samples stable; blend order differences explicitly remain for stage D."
+  },
+  "final_source_review": {
+    "scope": "B/C review slice plus UI46/UI48 and shared owner files; current dirty tree, not a standalone commit",
+    "algorithm": "SHA256(sorted UTF8 relative path + NUL + binary SHA256(file bytes))",
+    "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+    "files": [
+      {
+        "path": "Modules/Engine/Assets/Sources/BlockModelLoader.swift",
+        "bytes": 14994,
+        "sha256": "58358f34941a925b0f55cd412e66771a4c53530276ccf4fb93d8b514c69da68c"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/BlockModels.swift",
+        "bytes": 11284,
+        "sha256": "5568ff7445d15e08283b5b80e310678b3df2132138e90309f050f6d0328b86d9"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/BlockRenderRules.json",
+        "bytes": 41774,
+        "sha256": "5ee1d6a638ef1dcd7ce31a7ed72173bdf217edd0cce85edec150a26368cfd0a2"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/BlockRenderRules.swift",
+        "bytes": 3065,
+        "sha256": "002c2412fb422ffe088a10996bdc072df8e934506274ee6c4c05d56a29218d11"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/Materials.swift",
+        "bytes": 16392,
+        "sha256": "4aa13ab76ba549e8fd737a0be1237f7083a5bd7080cea4b7525ae66b64511a19"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/NativePot.json",
+        "bytes": 4484,
+        "sha256": "5d6ddf5a2d55e8d7f6309a64e11dbc9bf9ae418f6eff33cdc5ecb55fc00b7d11"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/NativePot.swift",
+        "bytes": 2211,
+        "sha256": "fd08471326533cf49550acb6d0495536ae93f69aa0567e850729417d0c9bb762"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/ObjectModels.swift",
+        "bytes": 7785,
+        "sha256": "62e8b6507c05671d08381cdab38c6999267eabf1f8f188572e3ab407540ed6c6"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/ObjectQuad.swift",
+        "bytes": 5059,
+        "sha256": "49f93755a15928bac8bdb9d475a1d07ef332254ed8eaf26c7a1c72a22d2f6497"
+      },
+      {
+        "path": "Modules/Engine/Assets/Sources/SurfaceMaterial.swift",
+        "bytes": 1902,
+        "sha256": "cc37d0c1f440f50ab7175d5a85575e800626ad8ae3900bfed2eb0e0250a38c21"
+      },
+      {
+        "path": "Modules/Engine/Assets/Tests/BlockRenderRulesTests.swift",
+        "bytes": 4002,
+        "sha256": "5dd77b2489643c986d64ab84595cad905369b9f93c38de088612c04fca424218"
+      },
+      {
+        "path": "Modules/Engine/Document/Sources/PreparedDocumentEdit.swift",
+        "bytes": 717,
+        "sha256": "359dfa9c21c8667303c345e041064ee13da1c42a8d4464070f126ff9ca7ea672"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntityBlockGeometry.swift",
+        "bytes": 1987,
+        "sha256": "582f02d4f839a0f9fadf846c303aa8ace262539292ae9b958c05ce56b2b76e2e"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntityItems.swift",
+        "bytes": 6723,
+        "sha256": "c38259fa614d094e0740d5bab68799a99f653cb9d72acb64315f6a4efe7d370f"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntitySpecialGeometry.swift",
+        "bytes": 7184,
+        "sha256": "693c15fb994e56bfe52c301abc016c5037deb71eafd29d8c024e7660a3c75a99"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/ItemGUIRaster.swift",
+        "bytes": 6761,
+        "sha256": "29bf0d2b88f577c58fa90d31171bf31a6478b742a3ae925442164781f3437daf"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/ObjectMesher.swift",
+        "bytes": 20333,
+        "sha256": "ea906e7b193167d7a380a2530d3f3f3772a7a6533888e63e5333c9d3dfcf9674"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/OrthographicRaster.swift",
+        "bytes": 12339,
+        "sha256": "491ee745209b7c208cf8b0934943374b36fbfa06af05792ea2bd5cdadc74953a"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/SelectionModel.swift",
+        "bytes": 3552,
+        "sha256": "94a15339dec98e2bf8d299bac5185583a1cad265a331a3a7f45b45464108fab7"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift",
+        "bytes": 2711,
+        "sha256": "48169989492665bcfb3650effd548f1cab279dfc099791cd3f8e5093e0893af8"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/SurfaceMesh.swift",
+        "bytes": 11296,
+        "sha256": "9bac7ab7bb64890c73370b5460e917bcb760d4225f5b287ea634a661ca2e9274"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+        "bytes": 23540,
+        "sha256": "36056581cae16922ceac95dd59c366462f890d361f7e3a026d546f94a7a74d91"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/SurfaceCornerTests.swift",
+        "bytes": 3167,
+        "sha256": "1b5c056976c373703223d84920616b9218797f45e6271fe97f194eccfcfbd69b"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/SurfaceMaterialFlowTests.swift",
+        "bytes": 7359,
+        "sha256": "8cea161e98f180b399f8acdc3bd9745919733f21aaa3a1a4084d8fb14dca7590"
+      },
+      {
+        "path": "Modules/Engine/Meshing/Tests/SurfaceNeighborPolicyTests.swift",
+        "bytes": 6098,
+        "sha256": "e31fc68ae3c95e060b25cd4edb668a125ab11e7dbb6a3e3eba53fef7a5eaf376"
+      },
+      {
+        "path": "Modules/Engine/RenderStyle/include/RenderStyle.h",
+        "bytes": 17658,
+        "sha256": "cf7a31bae433df68973c33b647456eefb35c175fb7583d254f50f9fa1866f734"
+      },
+      {
+        "path": "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+        "bytes": 76093,
+        "sha256": "9b10d4769f5b00e9e9c2f32cf195310794b5241a5501db0b5a6dece1c3b22d36"
+      },
+      {
+        "path": "Modules/Engine/Rendering/Sources/RenderModel.swift",
+        "bytes": 2506,
+        "sha256": "74f4eda1782980a4762b64a7c486cf39d2899d14adf516dd06241db2423a7a57"
+      },
+      {
+        "path": "Modules/Engine/Rendering/Sources/Terrain.metal",
+        "bytes": 39315,
+        "sha256": "74758e3e82f92b53efee6ca14dae2011123e4a24845329a33e63fde11425e6e0"
+      },
+      {
+        "path": "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift",
+        "bytes": 9034,
+        "sha256": "1e45577046f57e6211d6f10e218543f330d40db3e381008f3230bf557a03583d"
+      },
+      {
+        "path": "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift",
+        "bytes": 1337,
+        "sha256": "e01de077579290b8a0bfb6eed3484c9490e163944d28d09ab05a6b54580a19de"
+      },
+      {
+        "path": "Modules/Features/Analysis/Sources/ExportImages.swift",
+        "bytes": 4401,
+        "sha256": "35a779328aedcea67d2baa2caac1c781ef11a300fa06f681ff9c2533f8bce5f1"
+      },
+      {
+        "path": "Modules/Features/Analysis/Sources/ModelExport.swift",
+        "bytes": 10247,
+        "sha256": "3c142031138f145e61cb2c5c0e5522faa66eb20d2a7519d5fa66d7be1641b611"
+      },
+      {
+        "path": "Modules/Features/Analysis/Sources/SceneExport.swift",
+        "bytes": 8800,
+        "sha256": "0d3c1d18f6f0381765658a2ee512938ccb242bcb03954e37178cdf0cf65a1bb3"
+      },
+      {
+        "path": "Modules/Features/Analysis/Tests/CutoutExportTests.swift",
+        "bytes": 6358,
+        "sha256": "b54c99f4e09b7ec9f572b9ec609de757f07fdd24894fd723afc79e680700430e"
+      },
+      {
+        "path": "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift",
+        "bytes": 4981,
+        "sha256": "43e21f00259394a888239e02bd340a2c97695f589981485e707ea6a1e17f754b"
+      },
+      {
+        "path": "Modules/Features/Editing/Sources/EditingMaterialModel.swift",
+        "bytes": 2080,
+        "sha256": "59bd1bcff2e696673c1aae6672c199c543c19bb61eebfa1524fcd870922b23e4"
+      },
+      {
+        "path": "Modules/Features/Editing/Sources/EditingPreview.swift",
+        "bytes": 8558,
+        "sha256": "5670bf70ea5aa6e6fab331c01460424a94a6da64f43eca37cc97ea30a68a949d"
+      },
+      {
+        "path": "Modules/Package.swift",
+        "bytes": 11055,
+        "sha256": "3a9f25da28eef464d7c4c998cfbe9c0a35562fac419199653627fc0e3be6010d"
+      },
+      {
+        "path": "Modules/Shell/Tests/EditProposalTests.swift",
+        "bytes": 9765,
+        "sha256": "ca3467785151d01bee656c612c2a39829345df03c8f91ca9045daa744de9ffa5"
+      },
+      {
+        "path": "Modules/Shell/Tests/LeafReplacementWorkflowTests.swift",
+        "bytes": 8833,
+        "sha256": "db3749ba1f0c83e380cec0a5e67561f4820f8614f8c8490df2c77ed2c19834c9"
+      },
+      {
+        "path": "Modules/Shell/Tests/LightingRegressionTests.swift",
+        "bytes": 16326,
+        "sha256": "21db335c5264c4d91dc85a289559f275c9b560350a9faa56a4fbee38645228a6"
+      },
+      {
+        "path": "Modules/Shell/Tests/ModelInspectionTests.swift",
+        "bytes": 19067,
+        "sha256": "f540cbbbee32722b1c38c3901689d1283ee238b8315cef832b978cf37c9584f1"
+      },
+      {
+        "path": "Modules/Shell/Tests/PreparedRenderModelTests.swift",
+        "bytes": 3581,
+        "sha256": "45c055fb572c2bb9fad001d24f0e33c2aa5618c924c1dbcd16cb9316bb8fb456"
+      },
+      {
+        "path": "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift",
+        "bytes": 17536,
+        "sha256": "5050f3b5e40c91352261deecd00532e261fa7f0de8bba2dd663a217516bcae19"
+      },
+      {
+        "path": "tools/minecraft/ExtractSpecialSurfaces.java",
+        "bytes": 3682,
+        "sha256": "2dce964105c3a07ca4aed5fcc0bf5c12b29df6dedb4d34394542da9650e1408d"
+      },
+      {
+        "path": "tools/minecraft/ExtractSurfaceRules.java",
+        "bytes": 6739,
+        "sha256": "0cc298e4814747af77accee21354f43278631ce70c01641fe88bd702fc464af5"
+      }
+    ],
+    "source_slice_sha256": "89730ccf2e8d12cb43b9ac336fef7e8fdda90f04b3e19ef4aaa7a698af7e1494",
+    "total_bytes": 514671
+  },
+  "curated_commit_plan": {
+    "whole_files": [
+      "Modules/Engine/Assets/Sources/BlockModelLoader.swift",
+      "Modules/Engine/Assets/Sources/BlockModels.swift",
+      "Modules/Engine/Assets/Sources/BlockRenderRules.json",
+      "Modules/Engine/Assets/Sources/BlockRenderRules.swift",
+      "Modules/Engine/Assets/Sources/Materials.swift",
+      "Modules/Engine/Assets/Sources/NativePot.json",
+      "Modules/Engine/Assets/Sources/NativePot.swift",
+      "Modules/Engine/Assets/Sources/ObjectModels.swift",
+      "Modules/Engine/Assets/Sources/ObjectQuad.swift",
+      "Modules/Engine/Assets/Sources/SurfaceMaterial.swift",
+      "Modules/Engine/Assets/Tests/BlockRenderRulesTests.swift",
+      "Modules/Engine/Document/Sources/PreparedDocumentEdit.swift",
+      "Modules/Engine/Meshing/Sources/EntityBlockGeometry.swift",
+      "Modules/Engine/Meshing/Sources/EntitySpecialGeometry.swift",
+      "Modules/Engine/Meshing/Sources/ItemGUIRaster.swift",
+      "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift",
+      "Modules/Engine/Meshing/Sources/SurfaceMesh.swift",
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+      "Modules/Engine/Meshing/Tests/SurfaceCornerTests.swift",
+      "Modules/Engine/Meshing/Tests/SurfaceMaterialFlowTests.swift",
+      "Modules/Engine/Meshing/Tests/SurfaceNeighborPolicyTests.swift",
+      "Modules/Engine/RenderStyle/include/RenderStyle.h",
+      "Modules/Engine/Rendering/Sources/RenderModel.swift",
+      "Modules/Engine/Rendering/Sources/Terrain.metal",
+      "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift",
+      "Modules/Features/Analysis/Sources/ExportImages.swift",
+      "Modules/Features/Analysis/Sources/ModelExport.swift",
+      "Modules/Features/Analysis/Sources/SceneExport.swift",
+      "Modules/Features/Analysis/Tests/CutoutExportTests.swift",
+      "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift",
+      "Modules/Features/Editing/Sources/EditingMaterialModel.swift",
+      "Modules/Features/Editing/Sources/EditingPreview.swift",
+      "Modules/Shell/Tests/EditProposalTests.swift",
+      "Modules/Shell/Tests/LeafReplacementWorkflowTests.swift",
+      "Modules/Shell/Tests/LightingRegressionTests.swift",
+      "Modules/Shell/Tests/ModelInspectionTests.swift",
+      "Modules/Shell/Tests/PreparedRenderModelTests.swift",
+      "Modules/Shell/Tests/SurfacePolicyRenderingTests.swift",
+      "docs/decisions/0355-versioned-surface-and-neighbor-rules.md",
+      "docs/decisions/0358-explicit-surface-flow.md",
+      "docs/research/2026-10-28-render-surfaces/README.md",
+      "measurements/render-surfaces-2026-10-30.json",
+      "tools/minecraft/ExtractSpecialSurfaces.java",
+      "tools/minecraft/ExtractSurfaceRules.java"
+    ],
+    "partial_files": [
+      {
+        "path": "Modules/Package.swift",
+        "include": "Assets resources NativePot.json and BlockRenderRules.json only; Art PixelUI resources belong to Art."
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/EntityItems.swift",
+        "include": "Dropped-item quad.reshaped metadata preservation only; exclude Root sprite crop."
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/SelectionModel.swift",
+        "include": "Explicit material.alpha and dependent layer classification only; exclude Root halfExtent/fit changes."
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/OrthographicRaster.swift",
+        "include": "RenderStyle import, raster signatures/call args removing heuristic culling, explicit material/cutoff/filter/depth and lazy mip sampling; exclude Root thumbnail fit and fitted(image) crop."
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/ObjectMesher.swift",
+        "include": "Surface layer parameters/tags and held/carried quad.reshaped only; exclude Root articulated head pose changes."
+      },
+      {
+        "path": "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+        "include": "Object blending/texture1 binding, immutable RenderModel APIs, transparent background, bounded depth sizes and two selectionDescriptor alpha factors explicitly handed off by UI31; exclude subsequent Root cold-preview clip guard."
+      },
+      {
+        "path": "docs/decisions/README.md",
+        "include": "Only generated0355 and0358 rows; other Root/Art decision rows remain with their owners."
+      }
+    ],
+    "excluded_shared_docs": [
+      "docs/plan.md",
+      "docs/ui.md",
+      "docs/research/2026-10-30-workspace-review.md"
+    ],
+    "index": "Art owns current index; no staging or index mutations performed."
+  },
+  "quick": {
+    "command": "check --quick",
+    "pid": 63141,
+    "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+    "source_sha256": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+    "status": "passed",
+    "sources_unchanged": true,
+    "seconds": 17.081,
+    "directory": "build/dev/runs/20261030T183304.184954Z-0c4ec6",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "status": "passed",
+        "pid": 63148,
+        "seconds": 1.58,
+        "log": "<PROJECT>/build/dev/runs/20261030T183304.184954Z-0c4ec6/repository-policy.log"
+      },
+      {
+        "name": "architecture",
+        "status": "passed",
+        "pid": 63423,
+        "seconds": 5.035,
+        "log": "<PROJECT>/build/dev/runs/20261030T183304.184954Z-0c4ec6/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "status": "passed",
+        "pid": 63453,
+        "seconds": 0.1,
+        "log": "<PROJECT>/build/dev/runs/20261030T183304.184954Z-0c4ec6/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "status": "passed",
+        "pid": 63457,
+        "seconds": 10.205,
+        "log": "<PROJECT>/build/dev/runs/20261030T183304.184954Z-0c4ec6/tool-tests.log"
+      }
+    ]
+  }
+}

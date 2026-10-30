@@ -68,6 +68,15 @@ extension EditingSession {
                 })
                 let prepared = try await document.prepareEdit(edits,label: proposal.label,context: groups.isEmpty ? nil : surroundings)
                 guard previewWork.accepts(request),previewGeneration == generation,await document.matches(prepared.edit) else { return }
+                if preview != nil,!prepared.edit.hasChanges {
+                    _ = try await show(nil)
+                    guard previewWork.accepts(request),previewGeneration == generation,await document.matches(prepared.edit) else { return }
+                    let message = "No blocks would change. Cancel this preview to adjust the operation."
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot,edit: prepared.edit,generation: generation)
+                    previewFailure = message;previewDetail = message
+                    projections.preparePreview(message)
+                    return
+                }
                 guard let materials,!groups.isEmpty else {
                     presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot,edit: prepared.edit,generation: generation)
                     previewDetail = [prepared.edit.summary,grouped.1].compactMap { $0 }.joined(separator: " · ")

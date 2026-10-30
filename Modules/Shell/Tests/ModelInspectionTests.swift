@@ -178,7 +178,9 @@ final class ModelInspectionTests: XCTestCase {
         let materials = try Self.resources.get()
         let state = try BlockCatalog.resolve("minecraft:birch_leaves")
         let single = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
-        XCTAssertEqual(try SurfaceMesh.build(single,materials: materials).faces.count,12)
+        let singleMesh = try SurfaceMesh.build(single,materials: materials)
+        XCTAssertEqual(singleMesh.faces.count,6)
+        XCTAssertTrue(singleMesh.faces.allSatisfy(\.material.singleSided))
         let pair = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [state],indices: [0,0],objects: [])
         let mesh = try SurfaceMesh.build(pair,materials: materials)
         let shared = mesh.faces.filter { $0.points.allSatisfy { abs($0.x-1) < 0.0001 } }

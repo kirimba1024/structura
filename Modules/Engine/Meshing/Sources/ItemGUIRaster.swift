@@ -30,7 +30,7 @@ package enum ItemGUIRaster {
                     let light = pow(illumination(model.transform.rotate(SIMD3(0,0,1))),2.2)
                     tint.x *= light; tint.y *= light; tint.z *= light
                 }
-                var face = SurfaceFace(points: [SIMD3(0,0,0.5),SIMD3(1,0,0.5),SIMD3(1,1,0.5),SIMD3(0,1,0.5)],uv: uv,texture: -1,color: tint)
+                var face = SurfaceFace(points: [SIMD3(0,0,0.5),SIMD3(1,0,0.5),SIMD3(1,1,0.5),SIMD3(0,1,0.5)],uv: uv,texture: -1,color: tint,material: .init(alpha: .blend,cutoff: 0.1))
                 face.overlay = index > 0
                 faces.append(face)
             }
@@ -57,7 +57,7 @@ package enum ItemGUIRaster {
                         let light = illumination(normal)
                         tint.x *= pow(light,2.2); tint.y *= pow(light,2.2); tint.z *= pow(light,2.2)
                     }
-                    var ready = SurfaceFace(points: points,uv: mapped,texture: -1,color: tint)
+                    var ready = SurfaceFace(points: points,uv: mapped,texture: -1,color: tint,material: .init(alpha: .blend,cutoff: 0.1))
                     ready.singleSided = true
                     faces.append(ready)
                 }

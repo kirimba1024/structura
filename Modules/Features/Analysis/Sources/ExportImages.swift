@@ -12,6 +12,17 @@ package enum ExportImages {
     private static let enlargedImageByteLimit = 16 << 20
     private static let enlargedTexturesByteLimit = 64 << 20
 
+    package static func prepared(_ mesh: SurfaceMesh) -> SurfaceMesh {
+        SurfaceMesh(faces: mesh.faces.map { source in
+            let mode = (source.material.limitsOpacity ? 1 : 0) | (source.material.alpha == .blend && source.material.cutoff > 0 ? 2 : 0)
+            guard mode != 0 else { return source }
+            var face = source
+            face.texture = -2-((source.texture+1)*4+mode)
+            face.material = SurfaceMaterial(alpha: source.material.alpha,cutoff: 0,mipmapped: source.material.mipmapped,singleSided: source.singleSided)
+            return face
+        },limitations: mesh.limitations)
+    }
+
     package static func png(_ pixels: [UInt8],width: Int,height: Int) throws -> Data {
         guard let image = PixelImage.rgba(Data(pixels),width: width,height: height) else { throw WorldError.invalid("Invalid export image") }
         let bytes = NSMutableData()
@@ -25,11 +36,18 @@ package enum ExportImages {
         guard pixelScale > 0 else { throw WorldError.invalid("Invalid export texture scale") }
         let byteLimit = min(enlargedImageByteLimit,enlargedTexturesByteLimit/max(1,used.count))
         var result: [Int: Data] = [:]
-        func encode(_ pixels: [UInt8],width: Int,height: Int) throws -> Data {
+        func encode(_ pixels: [UInt8],width: Int,height: Int,mode: Int) throws -> Data {
             guard width > 0,height > 0,width <= Int.max/4,height <= Int.max/(width*4),pixels.count == width*height*4 else {
                 throw WorldError.invalid("Invalid export image")
             }
             var source = pixels
+            if mode != 0 {
+                let limit = UInt8((BlockSurface.legacyTranslucent.material.opacity(1)*255).rounded())
+                for index in stride(from: 3,to: source.count,by: 4) {
+                    if mode & 2 != 0,Float(source[index])/255 < BlockSurface.tripwire.material.cutoff { source[index] = 0 }
+                    if mode & 1 != 0 { source[index] = min(source[index],limit) }
+                }
+            }
             if opacity {
                 for index in stride(from: 0,to: source.count,by: 4) {
                     let value = source[index+3]
@@ -51,10 +69,14 @@ package enum ExportImages {
             }
             return try png(expanded,width: width*scale,height: height*scale)
         }
-        for (i,tile) in materials.textures.enumerated() where used.contains(i) {
-            result[i] = try encode(tile.rgba,width: TexturePixels.side,height: TexturePixels.side)
+        for id in used {
+            let source = id < -1 ? (-2-id)/4-1 : id,mode = id < -1 ? (-2-id)%4 : 0
+            if source == -1,let atlas = materials.objects?.atlas {
+                result[id] = try encode(atlas.pixels,width: atlas.width,height: atlas.height,mode: mode)
+            } else if materials.textures.indices.contains(source) {
+                result[id] = try encode(materials.textures[source].rgba,width: TexturePixels.side,height: TexturePixels.side,mode: mode)
+            }
         }
-        if used.contains(-1),let atlas = materials.objects?.atlas { result[-1] = try encode(atlas.pixels,width: atlas.width,height: atlas.height) }
         return result
     }
 }

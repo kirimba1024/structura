@@ -1,5 +1,6 @@
 import Voxel
 import Meshing
+import Assets
 import FileIO
 import WorldModel
 import Foundation
@@ -21,7 +22,7 @@ package enum SceneExport {
             imageIDs[texture] = images.count
             images.append(["bufferView":appendView(data),"mimeType":"image/png"])
         }
-        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color.w < 1):\($0.lowAlphaCutoff)" }
+        let groups = Dictionary(grouping: mesh.faces) { "\(String(format: "%03d",$0.layer)):\($0.overlay):\($0.texture):\($0.material.flags)" }
         for key in groups.keys.sorted() {
             let faces = groups[key]!,first = faces[0]
             guard bytes.count+faces.count*288 < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
@@ -41,9 +42,11 @@ package enum SceneExport {
             accessors.append(["bufferView":view,"byteOffset":0,"componentType":5126,"count":count,"type":"VEC3",
                 "min":[minimum.x,minimum.y,minimum.z],"max":[maximum.x,maximum.y,maximum.z]])
             for (offset,type) in [(12,"VEC3"),(24,"VEC2"),(32,"VEC4")] { accessors.append(["bufferView":view,"byteOffset":offset,"componentType":5126,"count":count,"type":type]) }
-            var material: [String: Any] = ["doubleSided":true,"alphaMode":first.color.w < 1 ? "BLEND" : "MASK",
-                "pbrMetallicRoughness":["baseColorTexture":["index":imageIDs[first.texture]!],"metallicFactor":0,"roughnessFactor":1]]
-            if first.color.w >= 1 { material["alphaCutoff"] = first.alphaCutoff }
+            let alphaMode = first.material.alpha == .opaque ? "OPAQUE" : first.material.alpha == .blend ? "BLEND" : "MASK"
+            var material: [String: Any] = ["doubleSided":!first.singleSided,"alphaMode":alphaMode,
+                "extras":["structuraLayer":Int(first.layer),"structuraOverlay":first.overlay],
+                "pbrMetallicRoughness":["baseColorTexture":["index":imageIDs[first.texture]!*2+(first.material.mipmapped ? 1 : 0)],"metallicFactor":0,"roughnessFactor":1]]
+            if first.material.alpha == .cutout { material["alphaCutoff"] = first.alphaCutoff }
             materials.append(material)
             primitives.append(["attributes":["POSITION":base,"NORMAL":base+1,"TEXCOORD_0":base+2,"COLOR_0":base+3],"mode":4,"material":materials.count-1])
         }
@@ -51,7 +54,8 @@ package enum SceneExport {
         while bytes.count%4 != 0 { bytes.append(0) }
         let root: [String: Any] = ["asset":["version":"2.0","generator":"Structura Swift + Metal"],"scene":0,"scenes":[["nodes":[0]]],"nodes":[["mesh":0]],
             "meshes":[["primitives":primitives]],"buffers":[["byteLength":bytes.count]],"bufferViews":views,"accessors":accessors,"images":images,
-            "textures":images.indices.map { ["source":$0,"sampler":0] },"samplers":[["magFilter":9728,"minFilter":9728,"wrapS":10497,"wrapT":10497]],"materials":materials]
+            "textures":images.indices.flatMap { [["source":$0,"sampler":0],["source":$0,"sampler":1]] },
+            "samplers":[["magFilter":9728,"minFilter":9728,"wrapS":10497,"wrapT":10497],["magFilter":9728,"minFilter":9986,"wrapS":10497,"wrapT":10497]],"materials":materials]
         var json = try JSONSerialization.data(withJSONObject: root,options: [.sortedKeys])
         while json.count%4 != 0 { json.append(32) }
         guard bytes.count+json.count < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
@@ -62,7 +66,7 @@ package enum SceneExport {
     }
 
     package static func usda(_ mesh: SurfaceMesh,to file: URL) throws {
-        let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color):\($0.lowAlphaCutoff)" }
+        let groups = Dictionary(grouping: mesh.faces) { "\(String(format: "%03d",$0.layer)):\($0.overlay):\($0.texture):\($0.color):\($0.material.flags)" }
         let usda = try ExportFile(file)
         try usda.write("#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n")
         func list<T>(_ values: some Sequence<T>,_ text: (T) -> String) throws {
@@ -75,7 +79,7 @@ package enum SceneExport {
         }
         for (index,key) in groups.keys.sorted().enumerated() {
             let faces = groups[key]!,first = faces[0],name = "Material\(index)"
-            try usda.write("    def Mesh \"Mesh\(index)\" (prepend apiSchemas = [\"MaterialBindingAPI\"]) {\n        uniform token subdivisionScheme = \"none\"\n        bool doubleSided = true\n        point3f[] points = [")
+            try usda.write("    def Mesh \"Mesh\(index)\" (prepend apiSchemas = [\"MaterialBindingAPI\"]) {\n        uniform token subdivisionScheme = \"none\"\n        bool doubleSided = \(!first.singleSided)\n        custom int structuraLayer = \(first.layer)\n        custom bool structuraOverlay = \(first.overlay)\n        point3f[] points = [")
             try list(faces.lazy.flatMap(\.points)) { "(\($0.x), \($0.y), \($0.z))" }
             try usda.write("]\n        int[] faceVertexCounts = [")
             try list(0..<faces.count) { _ in "4" }
@@ -92,8 +96,8 @@ package enum SceneExport {
                     def Shader "Surface" {
                         uniform token info:id = "UsdPreviewSurface"
                         color3f inputs:diffuseColor.connect = </Structura/\(name)/Texture.outputs:rgb>
-                        float inputs:opacity.connect = </Structura/\(name)/Texture.outputs:a>
-                        float inputs:opacityThreshold = \(first.color.w < 1 ? 0 : first.alphaCutoff)
+                        \(first.material.alpha == .opaque ? "float inputs:opacity = 1" : "float inputs:opacity.connect = </Structura/\(name)/Texture.outputs:a>")
+                        float inputs:opacityThreshold = \(first.material.alpha == .cutout ? first.alphaCutoff : 0)
                         float inputs:roughness = 1
                         token outputs:surface
                     }
@@ -104,6 +108,7 @@ package enum SceneExport {
                         float2 inputs:st.connect = </Structura/\(name)/UV.outputs:result>
                         token inputs:wrapS = "repeat"
                         token inputs:wrapT = "repeat"
+                        custom bool structuraMipmapped = \(first.material.mipmapped)
                         float4 inputs:scale = (\(first.color.x), \(first.color.y), \(first.color.z), \(first.color.w))
                         float3 outputs:rgb
                         float outputs:a

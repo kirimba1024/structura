@@ -11,6 +11,7 @@ package enum ModelFormat: String, CaseIterable, Sendable {
 
     package var loss: String? {
         switch self {
+        case .obj: "OBJ viewers choose alpha cutoff, sidedness, filtering and layer order; these may differ from Structura"
         case .stl: "STL keeps the shape only, without colors or textures"
         case .vox: "VOX keeps colored cubes; block shapes, textures and creatures are left out"
         default: nil
@@ -68,7 +69,7 @@ package enum ModelExport {
         }
         var simplified: [String] = []
         func surface() throws -> SurfaceMesh {
-            let mesh = try SurfaceMesh.build(value,materials: materials)
+            let mesh = ExportImages.prepared(try SurfaceMesh.build(value,materials: materials))
             guard !mesh.faces.isEmpty else { throw WorldError.invalid("The selection has no visible blocks to export") }
             guard !strict || mesh.limitations.isEmpty else {
                 throw WorldError.invalid("Some models are approximate: \(mesh.limitations.prefix(12).joined(separator: ", ")). Allow loss to export them")
@@ -119,7 +120,7 @@ package enum ModelExport {
         guard name.hasPrefix("texture-"),name.hasSuffix(".png") else { return false }
         let stem = name.dropFirst("texture-".count).dropLast(".png".count)
         let digits = stem.hasSuffix("-opacity") ? stem.dropLast("-opacity".count) : stem
-        guard let index = Int(digits),index >= 0 else { return false }
+        guard let index = Int(digits),index >= 0 || index < -1 else { return false }
         return name == textureName(index) || name == opacityName(index)
     }
 

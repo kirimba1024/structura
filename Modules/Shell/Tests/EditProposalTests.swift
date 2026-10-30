@@ -22,7 +22,8 @@ import XCTest
         _ = try await fixture.document.fill(BlockSelection(second,second),with: vertical,id: UUID())
         fixture.editing.select(BlockSelection(first,second))
         fixture.editing.materialModel.replaceIdentifier = horizontal.identifier
-        XCTAssertEqual(fixture.editing.materialModel.replaceMatch,.exactState)
+        XCTAssertEqual(fixture.editing.materialModel.replaceMatch,.allStates)
+        fixture.editing.materialModel.replaceMatch = .exactState
         fixture.editing.materialModel.blockIdentifier = "glass"
         fixture.editing.propose(erase: false,replace: true)
         XCTAssertNotNil(fixture.editing.preview)
@@ -41,7 +42,7 @@ import XCTest
         await fixture.editing.finish(drainRendering: false)
     }
 
-    func testDefaultReplacementDoesNotFlattenOtherStairOrientations() async throws {
+    func testExplicitExactReplacementDoesNotFlattenOtherStairOrientations() async throws {
         let fixture = try ProposalFixture(); defer { fixture.remove() }
         let editing = fixture.editing
         var states: [BlockState] = []
@@ -58,7 +59,8 @@ import XCTest
         editing.select(BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: states.count,y: 1,z: 1)))
         editing.materialModel.replaceIdentifier = "oak_stairs"
         editing.materialModel.blockIdentifier = "spruce_stairs"
-        XCTAssertEqual(editing.materialModel.replaceMatch,.exactState)
+        XCTAssertEqual(editing.materialModel.replaceMatch,.allStates)
+        editing.materialModel.replaceMatch = .exactState
         editing.propose(erase: false,replace: true)
         XCTAssertNotNil(editing.preview)
         editing.apply(); await editing.waitForAction()

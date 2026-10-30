@@ -37,6 +37,10 @@ struct ReplaceSelectionPanel: View {
                     }),materials: editing.exportMaterials,kind: "block",catalogFirst: true,showsIdentifier: false,
                         labelOverride: editing.materialModel.replaceAll ? "Choose block…" : nil)
                 }
+                if !editing.materialModel.replaceAll {
+                    PixelPicker(title: "Match source",selection: $editing[dynamicMember: \.materialModel.replaceMatch],values: ReplaceMatchMode.allCases)
+                        .hoverHint("Exact state matches every saved property, including leaf distance and persistence. All states matches every variant of this block. Material preserves compatible properties in the destination.")
+                }
                 Text("To").font(Appearance.note)
                 HStack(spacing: Appearance.grid) {
                     ResourcePicker(identifier: Binding(get: { editing.materialModel.blockIdentifier },set: {

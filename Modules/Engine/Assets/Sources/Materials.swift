@@ -29,12 +29,14 @@ package struct BlockMaterial: Sendable {
     package let faces: [UInt16]
     package let tint: UInt32
     package let kind: MaterialKind
+    package let surface: BlockSurface
     package var isOpaque: Bool { kind == .opaque }
     package var isCross: Bool { kind == .cross }
-    package init(faces: [UInt16], tint: UInt32, kind: MaterialKind) {
+    package init(faces: [UInt16], tint: UInt32, kind: MaterialKind,surface: BlockSurface? = nil) {
         self.faces = faces
         self.tint = tint
         self.kind = kind
+        self.surface = surface ?? .legacy(kind)
     }
 }
 
@@ -60,15 +62,17 @@ package struct MaterialLibrary: Sendable {
     package let atmosphere: AtmosphereResources
     package let sourceArchives: [URL]
     package let portals: PortalResources?
+    package let surfaceRules: BlockRenderRules?
 
     package init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
-         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = [],portals: PortalResources? = nil,creativeCatalog: CreativeCatalog? = nil) {
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources(),sourceArchives: [URL] = [],portals: PortalResources? = nil,creativeCatalog: CreativeCatalog? = nil,surfaceRules: BlockRenderRules? = nil) {
         self.guide = guide
         self.creativeCatalog = creativeCatalog
         self.sourceArchives = sourceArchives
         self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])+atmosphere.issues
         self.atmosphere = atmosphere
         self.portals = portals
+        self.surfaceRules = surfaceRules
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
@@ -81,7 +85,8 @@ package struct MaterialLibrary: Sendable {
             return rgb/max(1,count)
         }
         var hash = SHA256()
-        hash.update(data: Data("namespace-exact-materials-portals-and-empty-models-3".utf8))
+        hash.update(data: Data("versioned-surface-materials-and-neighbors-4".utf8))
+        if let surfaceRules { hash.update(data: surfaceRules.fingerprint) }
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
@@ -111,6 +116,7 @@ package struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Reading resource packs"))
         let archive = try ZipArchive(url: jar,packs: packs)
         let version = try MinecraftClient.resourceVersion(archive) ?? MinecraftClient.preferredVersion
+        let surfaceRules = try BlockRenderRules.load(version: version)
         let creativeCatalog = try CreativeCatalog.load(archive,version: version)
         let names = archive.entries.keys.compactMap { path in
             BlockResource.identifier(path,category: "textures/block",suffix: ".png").map { (path,$0) }
@@ -158,12 +164,18 @@ package struct MaterialLibrary: Sendable {
         let translucent = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).contains { (1..<255).contains(textures[i].rgba[$0]) } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque,translucent: translucent) { try archive.read($0) }
         let models = try loader.load(states: archive.entries.keys.filter { BlockResource.identifier($0,category: "blockstates",suffix: ".json") != nil },progress: progress)
+        if let surfaceRules {
+            let unknown = surfaceRules.unsupportedModels(models.rules.keys)
+            if !unknown.isEmpty { resourceIssues.append("Surface appearance is approximate for \(unknown.count) blocks without verified rules for Minecraft \(surfaceRules.version): \(unknown.prefix(5).joined(separator: ", ")). Loaded models and data are kept.") }
+        } else {
+            resourceIssues.append("Native surface rules are unavailable for Minecraft \(version). Surface appearance uses the loaded models and may differ from the game; data is kept.")
+        }
         let objects = try ObjectModels.load(archive,additionalTextures: portalTextures,progress: progress)
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
         if creativeCatalog == nil { resourceIssues.append("Creative categories are unavailable for Minecraft \(version); resources remain searchable by name and ID") }
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs,portals: portals,creativeCatalog: creativeCatalog)
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive),sourceArchives: [jar]+packs,portals: portals,creativeCatalog: creativeCatalog,surfaceRules: surfaceRules)
     }
 
     package func isAnimatedTexture(_ layer: Int) -> Bool {
@@ -258,7 +270,10 @@ package struct MaterialLibrary: Sendable {
                 side = candidate; top = candidate; bottom = candidate; break
             }
         }
-        return BlockMaterial(faces: [layer(side),layer(side),layer(bottom),layer(top),layer(side),layer(side)], tint: Self.linearTint(tint), kind: kind)
+        let native = surfaceRules?.rules[state.name]?.surface
+        let fluid = ["water","bubble_column","lava"].contains(name)
+        if !fluid,kind != .cross,let native { kind = native.kind }
+        return BlockMaterial(faces: [layer(side),layer(side),layer(bottom),layer(top),layer(side),layer(side)], tint: Self.linearTint(tint), kind: kind,surface: fluid ? .legacy(kind) : native)
     }
 
     package static func linearTint(_ color: UInt32) -> UInt32 {

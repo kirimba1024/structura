@@ -46,7 +46,7 @@ let package = Package(
             resources: [.process("BlockStates.json"), .process("JavaBlockEntityDefaults.nbt.gz"), .process("JavaHorizontalConnections.json.gz"), .process("JavaCircuitConnections.json.gz"), .process("JavaBlockSchemas.json.gz"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
         .testTarget(name: "FormatsTests", dependencies: ["Formats", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Formats/Tests", resources: [.copy("Fixtures")]),
         .target(name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
-            resources: [.process("ObjectModels.json"), .process("ResourceNotes.json"), .process("ResourceArticles.json"), .process("CreativeCatalogs.json"), .copy("Wiki")]),
+            resources: [.process("ObjectModels.json"), .process("NativePot.json"), .process("ResourceNotes.json"), .process("ResourceArticles.json"), .process("CreativeCatalogs.json"), .process("BlockRenderRules.json"), .copy("Wiki")]),
         .target(name: "Voxel", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets"], path: "Engine/Voxel/Sources"),
         .target(name: "Meshing", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "RenderStyle"], path: "Engine/Meshing/Sources"),
         .target(name: "MapsCore", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Meshing"], path: "Engine/MapsCore/Sources"),

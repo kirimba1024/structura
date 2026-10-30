@@ -44,9 +44,10 @@ package struct ModelFace: Sendable {
     package let tinted: Bool
     package var doubleSided = false
     package var translucent = false
+    package var forceTranslucent = false
     package var overlay = false
     package var ambientCorners = SIMD4<UInt8>(0,1,2,3)
-    package init(shape: UInt32, texture: UInt16, direction: Int, cull: Int?, coverage: FaceMask, tinted: Bool, doubleSided: Bool = false, translucent: Bool = false, overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0,1,2,3)) {
+    package init(shape: UInt32, texture: UInt16, direction: Int, cull: Int?, coverage: FaceMask, tinted: Bool, doubleSided: Bool = false, translucent: Bool = false, overlay: Bool = false, ambientCorners: SIMD4<UInt8> = SIMD4<UInt8>(0,1,2,3),forceTranslucent: Bool? = nil) {
         self.shape = shape
         self.texture = texture
         self.direction = direction
@@ -55,6 +56,7 @@ package struct ModelFace: Sendable {
         self.tinted = tinted
         self.doubleSided = doubleSided
         self.translucent = translucent
+        self.forceTranslucent = forceTranslucent ?? translucent
         self.overlay = overlay
         self.ambientCorners = ambientCorners
     }
@@ -66,12 +68,14 @@ package struct BakedModel: Sendable {
     package let occlusion: [FaceMask]
     package let missing: Bool
     package let contained: Bool
-    package init(faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool) {
+    package let nativeOcclusion: [FaceMask]?
+    package init(faces: [ModelFace], boundary: [FaceMask], occlusion: [FaceMask], missing: Bool, contained: Bool,nativeOcclusion: [FaceMask]? = nil) {
         self.faces = faces
         self.boundary = boundary
         self.occlusion = occlusion
         self.missing = missing
         self.contained = contained
+        self.nativeOcclusion = nativeOcclusion
     }
 }
 
@@ -156,6 +160,9 @@ package struct RenderBlock: Sendable {
     package let fallback: BlockMaterial?
     package let approximate: Bool
     package let contained: Bool
+    package let surfaceRule: BlockRenderRule?
+    package let surface: BlockSurface
+    package let joinDirections: UInt8
     package var isAir: Bool { groups.isEmpty && fallback == nil }
 
     package static let air = RenderBlock(groups: [],occlusion: Array(repeating: FaceMask(),count: 6),
@@ -173,6 +180,10 @@ package struct RenderBlock: Sendable {
             self = .air; return
         }
         let material = materials.material(state)
+        let rule = materials.surfaceRules?.rules[state.name]
+        surfaceRule = rule
+        surface = material.surface
+        joinDirections = rule?.joinDirections(state) ?? (material.kind == .translucent ? 63 : 0)
         kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
         if !water, state.name != "minecraft:lava",
            let groups = modelGroups, groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
@@ -181,19 +192,20 @@ package struct RenderBlock: Sendable {
             var opaque = Array(repeating: FaceMask(),count: 6), bounds = opaque
             for group in groups {
                 for face in 0..<6 {
-                    let guaranteed = group.choices.reduce(FaceMask.full) { $0.intersection($1.model.occlusion[face]) }
+                    let guaranteed = group.choices.reduce(FaceMask.full) { $0.intersection(rule == nil ? $1.model.occlusion[face] : ($1.model.nativeOcclusion ?? $1.model.boundary)[face]) }
                     opaque[face] = opaque[face].union(guaranteed)
                     let coverage = group.choices.reduce(FaceMask.full) { $0.intersection($1.model.boundary[face]) }
                     bounds[face] = bounds[face].union(coverage)
                 }
             }
-            occlusion = kind == .translucent ? Array(repeating: FaceMask(),count: 6) : opaque
+            occlusion = rule.map { $0.canOcclude ? opaque : Array(repeating: FaceMask(),count: 6) }
+                ?? (kind == .translucent ? Array(repeating: FaceMask(),count: 6) : opaque)
             boundary = bounds
             var backs = Array(repeating: FaceMask(),count: 6)
             for group in groups {
                 for side in 0..<6 {
                     let guaranteed = group.choices.reduce(FaceMask.full) { mask,choice in
-                        let coverage = choice.model.faces.filter { $0.doubleSided && $0.cull == side }
+                        let coverage = choice.model.faces.filter { rule == nil && $0.doubleSided && $0.cull == side }
                             .reduce(FaceMask()) { $0.union($1.coverage) }
                         return mask.intersection(coverage)
                     }
@@ -204,9 +216,9 @@ package struct RenderBlock: Sendable {
             approximate = groups.contains { $0.choices.contains { $0.model.missing } }
         } else {
             groups = []; fallback = material; contained = true
-            occlusion = Array(repeating: material.isOpaque && FluidKind.of(state) == 0 ? .full : FaceMask(),count: 6)
+            occlusion = Array(repeating: (rule?.canOcclude ?? material.isOpaque) && FluidKind.of(state) == 0 ? .full : FaceMask(),count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
-            doubleSidedBoundary = Array(repeating: kind == .cutout && !material.isCross ? .full : FaceMask(),count: 6)
+            doubleSidedBoundary = Array(repeating: rule == nil && kind == .cutout && !material.isCross ? .full : FaceMask(),count: 6)
             approximate = !water && state.name != "minecraft:lava"
         }
     }
@@ -214,8 +226,16 @@ package struct RenderBlock: Sendable {
     private init(groups: [ModelGroup],occlusion: [FaceMask],boundary: [FaceMask],kind: MaterialKind,tint: UInt32,
                  water: Bool,fallback: BlockMaterial?,approximate: Bool) {
         self.doubleSidedBoundary = Array(repeating: FaceMask(),count: 6)
+        self.surfaceRule = nil; self.surface = .legacy(kind); self.joinDirections = 0
         self.groups = groups; self.occlusion = occlusion; self.boundary = boundary; self.kind = kind
         self.tint = tint; self.water = water; self.fallback = fallback; self.approximate = approximate; self.contained = true
+    }
+
+    package func surface(for face: ModelFace) -> BlockSurface {
+        if face.forceTranslucent { return .translucent }
+        if face.overlay,surfaceRule != nil { return .cutoutMipped }
+        if surfaceRule != nil { return surface }
+        return face.translucent ? .translucent : surface
     }
 }
 

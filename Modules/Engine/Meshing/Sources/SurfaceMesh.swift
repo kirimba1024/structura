@@ -30,21 +30,30 @@ package struct Corners<Element: Sendable>: RandomAccessCollection, Sendable {
 package struct SurfaceFace: Sendable {
     package let points: Corners<SIMD3<Float>>
     package let uv: Corners<SIMD2<Float>>
-    package let texture: Int
+    package var texture: Int
     package let color: SIMD4<Float>
     package let ambient: SIMD4<Float>?
     package var overlay = false
-    package var singleSided = false
-    package var lowAlphaCutoff = false
-    package var alphaCutoff: Float { lowAlphaCutoff ? 0.1 : 0.5 }
+    package var layer: UInt8 = 0
+    package var material: SurfaceMaterial
+    package var singleSided: Bool {
+        get { material.singleSided }
+        set { material.flags = material.flags & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided) | (newValue ? RenderSurfaceSingleSided : RenderSurfaceTwoSided) }
+    }
+    package var lowAlphaCutoff: Bool {
+        get { material.flags & RenderSurfaceLowAlphaCutoff != 0 }
+        set { material.flags = newValue ? material.flags | RenderSurfaceLowAlphaCutoff : material.flags & ~RenderSurfaceLowAlphaCutoff }
+    }
+    package var alphaCutoff: Float { material.cutoff }
     package var motion: EntityPartMotion?
     package var previewFlags: Float {
-        (singleSided ? RenderPreviewSingleSided : RenderPreviewTwoSided)+(lowAlphaCutoff ? RenderPreviewLowAlphaCutoff : 0)
+        Float(material.flags | UInt32(layer)<<RenderObjectLayerShift)
     }
 
-    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
+    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil,material: SurfaceMaterial = .init(alpha: .cutout)) {
         self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
         self.ambient = ambient.map { SIMD4($0[0],$0[1],$0[2],$0[3]) }
+        self.material = material
     }
 
     package func color(at corner: Int) -> SIMD4<Float> {
@@ -151,21 +160,17 @@ package struct SurfaceMesh: Sendable {
             uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
         } else if quad.shape == RenderLegacyWaterShape { points = points.map { SIMD3($0.x,$0.y*RenderLegacyWaterHeight,$0.z) } }
         let block = SIMD3(Float(RenderPositionX(quad.position)),Float(RenderPositionY(quad.position)),Float(RenderPositionZ(quad.position)))
-        let kind = quad.surface >> RenderTerrainKindShift
-        let alpha: Float = kind & RenderPreserveTextureAlpha != 0 ? 1 : kind & RenderMaterialKindMask == 2 ? 0.62 : 1
+        let material = SurfaceMaterial(flags: RenderSurfaceFlagsForTerrain(quad.surface >> RenderTerrainKindShift & 7))
         let corners = (0..<4).map { Int(RenderTerrainCorner(quad.surface,UInt32($0))) }
-        var face = SurfaceFace(points: corners.map { points[$0]+block+offset },uv: corners.map { uv[$0] },texture: Int(quad.surface & RenderTextureMask),
-            color: color(quad.tint,shade: shade,alpha: alpha),ambient: corners.map { AmbientOcclusion.factor(quad.surface,corner: $0) })
-        face.singleSided = kind & RenderMaterialKindMask != 2
-        return face
+        return SurfaceFace(points: corners.map { points[$0]+block+offset },uv: corners.map { uv[$0] },texture: Int(quad.surface & RenderTextureMask),
+            color: color(quad.tint,shade: shade,alpha: 1),ambient: corners.map { AmbientOcclusion.factor(quad.surface,corner: $0) },material: material)
     }
 
     package static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>,motions: [EntityPartMotion] = []) -> SurfaceFace {
         let g = object.geometry
         var face = SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
-            texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
-        face.singleSided = object.singleSided
-        face.lowAlphaCutoff = object.lowAlphaCutoff
+            texture: object.texture ?? -1,color: color(object.material.x,shade: g.p0.w,alpha: 1),material: object.surface)
+        face.layer = object.surfaceLayer
         if object.motionIndex > 0,motions.indices.contains(Int(object.motionIndex)-1) { face.motion = motions[Int(object.motionIndex)-1].translated(offset) }
         return face
     }

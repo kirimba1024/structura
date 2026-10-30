@@ -116,10 +116,9 @@ package enum TerrainMesher {
                         id = UInt32(blocks.count); states[state] = id
                         let block = cachedBlocks?.block(state) ?? RenderBlock(state: state,materials: materials)
                         blocks.append(block); blockStates.append(state)
-                        if block.kind == .translucent {
-                            let fluid = block.water ? "minecraft:water" : state.name
-                            if fluids[fluid] == nil { fluids[fluid] = UInt32(fluids.count+1) }
-                            joins.append(fluids[fluid]!)
+                        if block.joinDirections != 0 {
+                            if fluids[state.name] == nil { fluids[state.name] = UInt32(fluids.count+1) }
+                            joins.append(fluids[state.name]!)
                         } else { joins.append(0) }
                     }
                     if input.address == column.address && blocks[Int(id)].approximate { approximations.insert(state.name) }
@@ -207,7 +206,8 @@ package enum TerrainMesher {
                     func hidden(_ face: Int,_ coverage: FaceMask) -> Bool {
                         let otherID = halo[center+offsets[face]], other = blocks[Int(otherID)]
                         return other.occlusion[face^1].contains(coverage) ||
-                            (block.kind == .translucent && joins[Int(otherID)] == joins[Int(id)] && other.boundary[face^1].contains(coverage))
+                            (block.joinDirections & UInt8(1 << face) != 0 && other.joinDirections & UInt8(1 << (face^1)) != 0 &&
+                                joins[Int(otherID)] == joins[Int(id)] && other.boundary[face^1].contains(coverage))
                     }
                     func appendBack(_ quad: TerrainQuad,face: Int,coverage: FaceMask) {
                         let other = blocks[Int(surfaceHalo[center+offsets[face]])]
@@ -246,18 +246,18 @@ package enum TerrainMesher {
                     if let material = block.fallback {
                         if material.isCross {
                             for face in 6...7 { for reverse in [UInt32(0),RenderTerrainBackFace] {
-                                opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<RenderTerrainFaceShift | MaterialKind.cross.rawValue<<RenderTerrainKindShift | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0,light: light(face)))
+                                opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<RenderTerrainFaceShift | block.surface.rawValue<<RenderTerrainKindShift | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0,light: light(face)))
                             } }
                             continue
                         }
                         let shape: UInt32 = block.water && !blocks[Int(halo[center+SectionHalo.layer])].water ? 1 : 0
                         for face in 0..<6 where !hidden(face,.full) {
                             let tint = material.faces[face] == grassLayer ? MaterialLibrary.grassTint : material.tint
-                            let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<RenderTerrainFaceShift | block.kind.rawValue<<RenderTerrainKindShift | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape,light: light(face))
+                            let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<RenderTerrainFaceShift | block.surface.rawValue<<RenderTerrainKindShift | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape,light: light(face))
                             if block.kind == .translucent { translucent.append(quad) }
                             else {
                                 opaque.append(quad)
-                                if block.kind == .cutout { appendBack(quad,face: face,coverage: .full) }
+                                if block.surfaceRule == nil,block.kind == .cutout { appendBack(quad,face: face,coverage: .full) }
                             }
                         }
                     } else {
@@ -267,15 +267,15 @@ package enum TerrainMesher {
                             for face in model.faces {
                                 if let side = face.cull, hidden(side,face.coverage) { continue }
                                 let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction,corners: face.ambientCorners) : 0
-                                let kind = face.translucent ? MaterialKind.translucent.rawValue | RenderPreserveTextureAlpha : block.kind.rawValue
-                                let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<RenderTerrainFaceShift | kind<<RenderTerrainKindShift | lighting,
+                                let surface = block.surface(for: face)
+                                let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<RenderTerrainFaceShift | surface.rawValue<<RenderTerrainKindShift | lighting,
                                     tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape,
                                     light: light(face.direction,boundary: face.cull != nil,corners: face.ambientCorners))
                                 if face.overlay { overlays.append(quad) }
-                                else if face.translucent || block.kind == .translucent { translucent.append(quad) }
+                                else if surface.material.alpha == .blend { translucent.append(quad) }
                                 else {
                                     opaque.append(quad)
-                                    if face.doubleSided {
+                                    if block.surfaceRule == nil,face.doubleSided {
                                         if let side = face.cull { appendBack(quad,face: side,coverage: face.coverage) }
                                         else { opaque.append(quad.reversed) }
                                     }

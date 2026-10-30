@@ -130,19 +130,19 @@ package final class BlockModelLoader {
         return value
     }
 
-    private func texture(_ name: String,textures: [String:ModelTexture]) throws -> (layer: UInt16,translucent: Bool) {
+    private func texture(_ name: String,textures: [String:ModelTexture]) throws -> (layer: UInt16,translucent: Bool,forced: Bool) {
         var name = name, seen = Set<String>(),forced = false
         while name.hasPrefix("#") || textures[name] != nil {
             let key = name.hasPrefix("#") ? String(name.dropFirst()) : name
             guard seen.insert(key).inserted, seen.count < 32 else { throw WorldError.invalid("Cyclic model texture reference") }
-            guard let next = textures[key] else { return (0,false) }
+            guard let next = textures[key] else { return (0,false,false) }
             name = next.sprite
             forced = forced || next.forceTranslucent
         }
         let identifier = ResourceIdentifier(name)
         let path = identifier.path.hasPrefix("block/") ? String(identifier.path.dropFirst(6)) : identifier.path
         let layer = layers[BlockResource.layerKey(ResourceIdentifier(identifier.namespace+":"+path))] ?? 0
-        return (layer,forced || translucent.contains(layer))
+        return (layer,forced || translucent.contains(layer),forced)
     }
 
     private func model(_ application: ModelApplication) throws -> BakedModel {
@@ -213,7 +213,7 @@ package final class BlockModelLoader {
                 faces.append(ModelFace(shape: shape,texture: layer,direction: direction,cull: cull == direction && !coverage.isEmpty ? cull : nil,
                                        coverage: coverage,tinted: (input.tintindex ?? -1) >= 0,
                                        doubleSided: !solid && (hi-lo).min() > 0.0001,translucent: resolved.translucent,
-                                       ambientCorners: SIMD4(ambientCorners[0],ambientCorners[1],ambientCorners[2],ambientCorners[3])))
+                                       ambientCorners: SIMD4(ambientCorners[0],ambientCorners[1],ambientCorners[2],ambientCorners[3]),forceTranslucent: resolved.forced))
                 facePoints.append(points)
                 if solid { opaqueFaces.insert(points) }
             }
@@ -222,8 +222,16 @@ package final class BlockModelLoader {
             faces[index].overlay = true
             faces[index].doubleSided = false
         }
+        var nativeOcclusion: [FaceMask]?
+        if faces.contains(where: \.forceTranslucent) {
+            var masks = Array(repeating: FaceMask(),count: 6)
+            for (face,points) in zip(faces,facePoints) where !face.forceTranslucent {
+                masks[face.direction] = masks[face.direction].union(ModelGeometry.mask(points,face: face.direction,covering: false))
+            }
+            nativeOcclusion = masks
+        }
         let result = BakedModel(faces: faces,boundary: boundary,occlusion: occlusion,
-            missing: (faces.isEmpty && source.elements == nil) || faces.contains { $0.texture == 0 },contained: contained)
+            missing: (faces.isEmpty && source.elements == nil) || faces.contains { $0.texture == 0 },contained: contained,nativeOcclusion: nativeOcclusion)
         baked[key] = result
         return result
     }

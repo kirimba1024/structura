@@ -351,3 +351,5 @@
 | 0351 | [Общие инструменты и самостоятельный вход в Isolate](0351-shared-editor-room-tools.md) | — |
 | 0352 | [нативная статическая сборка End Crystal](0352-native-static-end-crystal.md) | — |
 | 0353 | [Явный список типов на карте](0353-explicit-map-type-list.md) | — |
+| 0355 | [версия материала и отдельное правило соседства](0355-versioned-surface-and-neighbor-rules.md) | — |
+| 0358 | [материал сохраняется после terrain](0358-explicit-surface-flow.md) | — |

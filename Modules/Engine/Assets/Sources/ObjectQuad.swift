@@ -6,19 +6,38 @@ package struct ObjectQuad: Sendable {
     package let geometry: ModelQuad
     package let material: SIMD4<UInt32>
 
-    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff,singleSided: Bool = false,lowAlphaCutoff: Bool = false) {
+    package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff,singleSided: Bool = false,lowAlphaCutoff: Bool = false,surface: SurfaceMaterial? = nil) {
         let cross = simd_cross(points[1]-points[0],points[2]-points[0])
         let normal = simd_length_squared(cross) > 1e-12 ? simd_normalize(cross) : SIMD3<Float>(0,1,0)
         let shade = RenderNormalShade(normal.x,normal.y,normal.z)
         geometry = ModelQuad(p0: SIMD4(points[0],shade),p1: SIMD4(points[1],shade),p2: SIMD4(points[2],shade),p3: SIMD4(points[3],shade),
                              uv0: uv[0],uv1: uv[1],uv2: uv[2],uv3: uv[3])
-        material = SIMD4(tint,singleSided ? RenderObjectSingleSided : 0,lowAlphaCutoff ? RenderObjectLowAlphaCutoff : 0,0)
+        let surface = surface ?? SurfaceMaterial(alpha: .cutout,cutoff: lowAlphaCutoff ? 0.1 : 0.5,singleSided: singleSided)
+        material = SIMD4(tint,surface.singleSided ? RenderObjectSingleSided : 0,surface.flags & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided),0)
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
     package var singleSided: Bool { material.y & RenderObjectSingleSided != 0 }
     package var lowAlphaCutoff: Bool { material.z & RenderObjectLowAlphaCutoff != 0 }
+    package var surface: SurfaceMaterial {
+        SurfaceMaterial(flags: material.z & RenderSurfaceFlagsMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided) | (singleSided ? RenderSurfaceSingleSided : RenderSurfaceTwoSided))
+    }
     package var isCreature: Bool { material.z & RenderObjectCreature != 0 }
+    package var surfaceLayer: UInt8 { UInt8(material.z >> RenderObjectLayerShift & 255) }
+    package var texture: Int? { material.z >> 16 == 0 ? nil : Int(material.z >> 16)-1 }
+    package func textured(_ texture: UInt16) -> Self {
+        precondition(texture < UInt16.max)
+        var values = material; values.z = values.z & 65535 | (UInt32(texture)+1)<<16
+        return Self(geometry: geometry,material: values)
+    }
+    package func layered(_ layer: UInt8) -> Self {
+        var values = material; values.z = values.z & ~(255 << RenderObjectLayerShift) | UInt32(layer)<<RenderObjectLayerShift
+        return Self(geometry: geometry,material: values)
+    }
+    package func reshaped(_ points: [SIMD3<Float>]) -> Self {
+        let shape = Self(points: points,uv: [geometry.uv0,geometry.uv1,geometry.uv2,geometry.uv3])
+        return Self(geometry: shape.geometry,material: material)
+    }
     package func lit(_ light: UInt8?) -> Self {
         guard let light else { return self }
         var values = material
@@ -36,8 +55,8 @@ package struct ObjectQuad: Sendable {
         values.w = RenderPackPosition(UInt32(point.x),Int32(point.y),UInt32(point.z))
         return Self(geometry: geometry,material: values)
     }
-    package func creature() -> Self {
-        var values = material; values.z |= RenderObjectCreature
+    package func creature(_ enabled: Bool = true) -> Self {
+        var values = material; values.z = enabled ? values.z | RenderObjectCreature : values.z & ~RenderObjectCreature
         return Self(geometry: geometry,material: values)
     }
     package func translated(_ offset: SIMD3<Float>) -> Self {
@@ -57,9 +76,12 @@ package struct ObjectQuad: Sendable {
     }
     package var points: [SIMD4<Float>] { [geometry.p0,geometry.p1,geometry.p2,geometry.p3] }
     package var valid: Bool {
-        points.allSatisfy { p in (0..<4).allSatisfy { p[$0].isFinite && abs(p[$0]) <= 65536 } } &&
-        [geometry.uv0,geometry.uv1,geometry.uv2,geometry.uv3].allSatisfy { uv in
-            uv.x.isFinite && uv.y.isFinite && uv.x >= 0 && uv.y >= 0 && uv.x <= 1 && uv.y <= 1
+        guard points.allSatisfy({ p in (0..<4).allSatisfy { p[$0].isFinite && abs(p[$0]) <= 65536 } }) else { return false }
+        let tiled = texture != nil
+        return [geometry.uv0,geometry.uv1,geometry.uv2,geometry.uv3].allSatisfy { uv in
+            guard uv.x.isFinite,uv.y.isFinite else { return false }
+            if tiled { return abs(uv.x) <= 65536 && abs(uv.y) <= 65536 }
+            return uv.x >= 0 && uv.y >= 0 && uv.x <= 1 && uv.y <= 1
         }
     }
 }

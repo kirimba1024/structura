@@ -130,6 +130,35 @@ STRUCTURA_CONSTANT unsigned int RenderEntityAnimation = 1u << 6;
 STRUCTURA_CONSTANT unsigned int RenderSavedLighting = 1u << 7;
 STRUCTURA_CONSTANT unsigned int RenderMaterialKindMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreserveTextureAlpha = 4u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceTwoSided = 1u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceSingleSided = 2u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceLowAlphaCutoff = 4u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceBlend = 8u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceOpaque = 16u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceMipmap = 32u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceLegacyOpacity = 64u;
+STRUCTURA_CONSTANT unsigned int RenderSurfaceFlagsMask = 127u;
+STRUCTURA_CONSTANT float RenderLegacyOpacityLimit = 0.62f;
+
+static inline unsigned int RenderSurfaceFlagsForTerrain(unsigned int mode) {
+    switch (mode & 7u) {
+        case 2u: return RenderSurfaceTwoSided | RenderSurfaceBlend | RenderSurfaceMipmap | RenderSurfaceLegacyOpacity;
+        case 4u: return RenderSurfaceSingleSided | RenderSurfaceOpaque | RenderSurfaceMipmap;
+        case 5u: return RenderSurfaceSingleSided | RenderSurfaceLowAlphaCutoff;
+        case 6u: return RenderSurfaceSingleSided | RenderSurfaceBlend | RenderSurfaceMipmap;
+        case 7u: return RenderSurfaceSingleSided | RenderSurfaceBlend | RenderSurfaceMipmap | RenderSurfaceLowAlphaCutoff;
+        default: return RenderSurfaceSingleSided | RenderSurfaceMipmap;
+    }
+}
+
+static inline float RenderSurfaceAlphaCutoff(unsigned int flags) {
+    if ((flags & RenderSurfaceOpaque) != 0u || ((flags & RenderSurfaceBlend) != 0u && (flags & RenderSurfaceLowAlphaCutoff) == 0u)) return 0.0f;
+    return (flags & RenderSurfaceLowAlphaCutoff) != 0u ? 0.1f : 0.5f;
+}
+
+static inline float RenderSurfaceOpacity(float alpha,unsigned int flags) {
+    return (flags & RenderSurfaceBlend) == 0 ? 1.0f : (flags & RenderSurfaceLegacyOpacity) != 0 ? (alpha < RenderLegacyOpacityLimit ? alpha : RenderLegacyOpacityLimit) : alpha;
+}
 STRUCTURA_CONSTANT unsigned int RenderFaceClipFlag = 0x20000000u;
 STRUCTURA_CONSTANT unsigned int RenderPositionLocalBits = 8u;
 STRUCTURA_CONSTANT unsigned int RenderPositionYBits = 16u;
@@ -192,6 +221,7 @@ STRUCTURA_CONSTANT unsigned int RenderObjectMotionShift = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectCreature = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSavedLight = 2u;
 STRUCTURA_CONSTANT unsigned int RenderObjectLowAlphaCutoff = 4u;
+STRUCTURA_CONSTANT unsigned int RenderObjectLayerShift = 8u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewModeMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewRemoved = 1u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewCommitted = 2u;

@@ -129,7 +129,7 @@ package enum TerrainPacketCodec {
             }
             initialized = h.objects
         }
-        guard objects.allSatisfy({ $0.valid && $0.motionIndex == 0 }) else { throw invalid() }
+        guard objects.allSatisfy({ $0.valid && $0.motionIndex == 0 && ($0.texture.map { $0 < layerCount } ?? true) }) else { throw invalid() }
         var packet = try TerrainPacket(address: address,opaque: quads(4+headerSize,h.opaque),
             translucent: quads(4+headerSize+h.opaque*quadStride,h.translucent),minimumY: h.minimumY,maximumY: h.maximumY,
             sourceFingerprint: h.fingerprint,approximateStates: Set(h.approximations),objects: objects,entityRanges: h.entityRanges,

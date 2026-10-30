@@ -39,7 +39,7 @@ package enum ReplaceMatchMode: String,CaseIterable {
     package var morphologyRadius = 1
     package var replaceIdentifier = defaultIdentifier
     package var replaceAll = true
-    package var replaceMatch = ReplaceMatchMode.exactState
+    package var replaceMatch = ReplaceMatchMode.allStates
     package var filterExpression = ""
     package var mixture = ""
     package var mixtureSeed = 1

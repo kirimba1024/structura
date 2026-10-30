@@ -11,11 +11,13 @@ package struct ObjectFace: Decodable, Sendable {
     package let direction: String
     package let vertices: [[Float]]
     package let tint: [UInt8]?
-    package init(texture: String, direction: String, vertices: [[Float]], tint: [UInt8]?) {
+    package let surface: SurfaceMaterial?
+    package init(texture: String, direction: String, vertices: [[Float]], tint: [UInt8]?,surface: SurfaceMaterial? = nil) {
         self.texture = texture
         self.direction = direction
         self.vertices = vertices
         self.tint = tint
+        self.surface = surface
     }
 }
 
@@ -69,7 +71,7 @@ package struct ObjectModels: Sendable {
         let items = try ItemTextureModels.load(archive,atlas: atlas,tints: creative?.itemTints ?? [:],progress: progress)
         let hats = exactModels ? VillagerHat.load(archive) : (hats: [:],issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("native-entity-block-items-and-bounds-30".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("explicit-object-surfaces-layers-and-block-tiles-31".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         hash.update(data: items.fingerprint)
         for key in atlas.tiles.keys.sorted() {
@@ -85,6 +87,11 @@ package struct ObjectModels: Sendable {
             hash.update(data: Data(icon.pixels))
         }
         var blocks = exactModels ? catalog.blocks : [:]
+        if exactModels {
+            let pot = try NativePot.load()
+            blocks["decorated_pot"] = ["":pot.faces]
+            hash.update(data: pot.fingerprint)
+        }
         blocks.removeValue(forKey: "piston_head")
         if let single = blocks["ender_chest"]?["type=single"] { blocks["ender_chest"] = ["":single] }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
@@ -108,7 +115,7 @@ package struct ObjectModels: Sendable {
         let vertices = face.vertices
         let color = face.tint.map { value in UInt32(value[0]) | UInt32(value[1])<<8 | UInt32(value[2])<<16 | 0xff000000 } ?? 0xffffffff
         return ObjectQuad(points: vertices.map { SIMD3($0[0],$0[1],$0[2]) },
-            uv: vertices.map { atlas.uv(SIMD2($0[3],$0[4]),texture: texture ?? face.texture) },tint: tint ?? MaterialLibrary.linearTint(color))
+            uv: vertices.map { atlas.uv(SIMD2($0[3],$0[4]),texture: texture ?? face.texture) },tint: tint ?? MaterialLibrary.linearTint(color),surface: face.surface)
     }
 
     package func key(_ state: BlockState) -> String {

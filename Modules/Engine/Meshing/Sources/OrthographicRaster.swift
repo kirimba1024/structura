@@ -1,5 +1,6 @@
 import Voxel
 import Assets
+import RenderStyle
 import WorldModel
 import Foundation
 import simd
@@ -50,7 +51,7 @@ package enum OrthographicRaster {
         let center = yaw != nil && !fit ? mesh.bounds.map { rotate(($0.lower+$0.upper)/2) } ?? .zero : (lower+upper)/2
         let diameter = yaw != nil && !fit ? mesh.bounds.map { simd_length($0.upper-$0.lower) } ?? 1 : max(upper.x-lower.x,upper.y-lower.y)
         let scale = Float(side-12)/max(0.01,diameter)
-        return try raster(mesh,materials: materials,width: side,height: side,cullBackfaces: true) { p in
+        return try raster(mesh,materials: materials,width: side,height: side) { p in
             let point = rotate(p)-center
             return SIMD3(point.x*scale+Float(side)/2,point.y*scale+Float(side)/2,point.z)
         }
@@ -58,19 +59,21 @@ package enum OrthographicRaster {
 
     package static func itemGUI(_ mesh: SurfaceMesh,materials: MaterialLibrary,transform: ItemGUITransform,side: Int = 32) throws -> RasterImage {
         guard (16...128).contains(side) else { throw WorldError.invalid("Invalid item icon size") }
-        return try raster(mesh,materials: materials,width: side,height: side,cullBackfaces: true,blendTextures: true) { point in
+        return try raster(mesh,materials: materials,width: side,height: side) { point in
             let p = transform.apply(point)
             return SIMD3((p.x+0.5)*Float(side),(0.5-p.y)*Float(side),-p.z)
         }
     }
 
-    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,cullBackfaces: Bool = false,blendTextures: Bool = false,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
+    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
         var pixels = [UInt8](repeating: 0,count: width*height*4),depth = [Float](repeating: .infinity,count: width*height)
+        var mipmaps: [Int:[[UInt8]]] = [:]
         let origin = project(.zero)
         let x = project(SIMD3(1,0,0))-origin,y = project(SIMD3(0,1,0))-origin,z = project(SIMD3(0,0,1))-origin
         let winding: Float = simd_dot(simd_cross(x,y),z) < 0 ? -1 : 1
         let ordered = mesh.faces.sorted {
-            if ($0.color.w < 1) != ($1.color.w < 1) { return $0.color.w >= 1 }
+            if ($0.material.alpha == .blend) != ($1.material.alpha == .blend) { return $0.material.alpha != .blend }
+            if $0.layer != $1.layer { return $0.layer < $1.layer }
             if $0.overlay != $1.overlay { return !$0.overlay }
             return project($0.points.reduce(.zero,+)/4).z > project($1.points.reduce(.zero,+)/4).z
         }
@@ -90,14 +93,31 @@ package enum OrthographicRaster {
                 texture = materials.textures[face.texture].rgba; tw = 16; th = 16
             }
             guard tw > 0,th > 0,tw <= Int.max/4/th,texture.count == tw*th*4 else { throw WorldError.invalid("Invalid projection texture dimensions") }
+            let levels: [[UInt8]]
+            if face.material.mipmapped,face.texture >= 0 {
+                if mipmaps[face.texture] == nil { mipmaps[face.texture] = TextureMipmaps.build(texture) }
+                levels = mipmaps[face.texture]!
+            } else { levels = [texture] }
+            func sample(_ uv: SIMD2<Float>,level: Int) -> SIMD4<Float> {
+                let w = tw >> level,h = th >> level
+                let x = min(w-1,max(0,Int(floor((uv.x-floor(uv.x))*Float(w))))),y = min(h-1,max(0,Int(floor((uv.y-floor(uv.y))*Float(h)))))
+                let index = (x+y*w)*4,bytes = levels[level]
+                return SIMD4(Float(bytes[index]),Float(bytes[index+1]),Float(bytes[index+2]),Float(bytes[index+3]))
+            }
             for triangle in [[0,1,2],[0,2,3]] {
                 let a = projected[triangle[0]],b = projected[triangle[1]],c = projected[triangle[2]]
                 let area = (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
                 guard area.isFinite else { throw WorldError.invalid("Projection geometry exceeds its numeric range") }
-                if abs(area) < 0.00001 || (face.singleSided || cullBackfaces && face.texture >= 0 && face.color.w >= 1) && area*winding >= 0 { continue }
+                if abs(area) < 0.00001 || face.singleSided && area*winding >= 0 { continue }
                 let x0 = Int(max(0,min(Float(width),floor(min(a.x,b.x,c.x))))),x1 = Int(min(Float(width-1),max(-1,ceil(max(a.x,b.x,c.x)))))
                 let y0 = Int(max(0,min(Float(height),floor(min(a.y,b.y,c.y))))),y1 = Int(min(Float(height-1),max(-1,ceil(max(a.y,b.y,c.y)))))
                 guard x0 <= x1,y0 <= y1 else { continue }
+                let ua = face.uv[triangle[0]],ub = face.uv[triangle[1]]-ua,uc = face.uv[triangle[2]]-ua
+                let dx = (ub*(c.y-a.y)-uc*(b.y-a.y))/area*SIMD2(Float(tw),Float(th))
+                let dy = (uc*(b.x-a.x)-ub*(c.x-a.x))/area*SIMD2(Float(tw),Float(th))
+                let footprint = max(length(dx),length(dy))
+                guard footprint.isFinite else { throw WorldError.invalid("Projection texture coordinates exceed their numeric range") }
+                let lod = min(Float(levels.count-1),log2(max(1,footprint))),level = Int(lod),fraction = lod-Float(level)
                 for y in y0...y1 { for x in x0...x1 {
                     let px = Float(x)+0.5,py = Float(y)+0.5
                     let v = ((px-a.x)*(c.y-a.y)-(py-a.y)*(c.x-a.x))/area
@@ -108,20 +128,28 @@ package enum OrthographicRaster {
                     guard z <= depth[index]+0.00001 else { continue }
                     let uv = face.uv[triangle[0]]*u+face.uv[triangle[1]]*v+face.uv[triangle[2]]*w
                     guard uv.x.isFinite,uv.y.isFinite else { throw WorldError.invalid("Projection texture coordinates exceed their numeric range") }
-                    let tx = min(tw-1,max(0,Int(floor((uv.x-floor(uv.x))*Float(tw))))),ty = min(th-1,max(0,Int(floor((uv.y-floor(uv.y))*Float(th)))))
-                    let sample = (tx+ty*tw)*4
+                    var texel = sample(uv,level: level)
+                    if fraction > 0 {
+                        let next = sample(uv,level: level+1)
+                        for channel in 0..<3 {
+                            func linear(_ x: Float) -> Float { let x = x/255;return x <= 0.04045 ? x/12.92 : pow((x+0.055)/1.055,2.4) }
+                            let color = linear(texel[channel])*(1-fraction)+linear(next[channel])*fraction
+                            texel[channel] = (color <= 0.0031308 ? color*12.92 : 1.055*pow(color,1/2.4)-0.055)*255
+                        }
+                        texel.w = texel.w*(1-fraction)+next.w*fraction
+                    }
                     let tint = face.color(at: triangle[0])*u+face.color(at: triangle[1])*v+face.color(at: triangle[2])*w
-                    let alpha = Float(texture[sample+3])/255*face.color.w
-                    guard blendTextures || face.color.w < 1 ? alpha > 0 : alpha >= face.alphaCutoff else { continue }
-                    let opacity = blendTextures || face.color.w < 1 ? alpha : 1
+                    let alpha = texel.w/255*face.color.w
+                    guard alpha >= face.material.cutoff else { continue }
+                    let opacity = RenderSurfaceOpacity(alpha,face.material.flags)
                     let oldAlpha = Float(pixels[index*4+3])/255,newAlpha = opacity+oldAlpha*(1-opacity)
                     for channel in 0..<3 {
-                        let color = Float(texture[sample+channel])*pow(max(0,tint[channel]),1/2.2)
+                        let color = texel[channel]*pow(max(0,tint[channel]),1/2.2)
                         let blended = (color*opacity+Float(pixels[index*4+channel])*oldAlpha*(1-opacity))/max(newAlpha,0.0001)
                         pixels[index*4+channel] = UInt8(min(255,max(0,blended.rounded())))
                     }
                     pixels[index*4+3] = UInt8(clamping: Int(newAlpha*255))
-                    if face.color.w >= 1 && (!blendTextures || alpha >= 1) { depth[index] = z }
+                    if face.material.alpha != .blend { depth[index] = z }
                 } }
             }
         }

@@ -128,7 +128,7 @@ package struct ObjectMesher {
                 return index
             }
             let clothing = VillagerClothing(entity,models: library)
-            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil,hidesHead: Bool = false) -> [ObjectQuad] {
+            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil,hidesHead: Bool = false,surfaceLayer: UInt8 = 0) -> [ObjectQuad] {
                 let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
@@ -141,7 +141,7 @@ package struct ObjectMesher {
                 let needsPose = animate || only != nil || clothing != nil || EntityModelParts.requiresPose(entity.data)
                 func quad(_ vertices: [[Float]],motion: EntityPartMotion?) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0],$0[1],$0[2])) }
-                    return ObjectQuad(points: points,uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken").motion(motionIndex(motion))
+                    return ObjectQuad(points: points,uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken").motion(motionIndex(motion)).layered(surfaceLayer)
                 }
                 if kind == "ender_dragon",let hierarchy,let geometry = DragonModel.geometry(hierarchy,phase: entity.data["DragonPhase"]?.integer) {
                     return geometry.map { quad($0,motion: nil) }
@@ -157,7 +157,7 @@ package struct ObjectMesher {
                 try append(mesh(appearance.layer,appearance.texture,only: body),offset: position)
                 if let clothing {
                     packet.issues.formUnion(clothing.issues)
-                    for layer in clothing.layers { try append(mesh(appearance.layer,layer.texture,hidesHead: layer.hidesHead),offset: position) }
+                    for (index,layer) in clothing.layers.enumerated() { try append(mesh(appearance.layer,layer.texture,hidesHead: layer.hidesHead,surfaceLayer: UInt8(index+1)),offset: position) }
                 }
             }
             if entity.id == "minecraft:enderman",let saved = entity.data["carriedBlockState"] {
@@ -171,10 +171,10 @@ package struct ObjectMesher {
                     }
                     let parts = block ?? unavailableGeometry(lower: SIMD3(-0.5,0,-0.5),upper: SIMD3(0.5,1,0.5))
                     try append(parts.map { quad in
-                        ObjectQuad(points: quad.points.map { vertex in
+                        quad.reshaped(quad.points.map { vertex in
                             let p = EndermanPose.blockTransform*SIMD4(vertex.x+0.5,vertex.y,vertex.z+0.5,1)
                             return point(SIMD3(p.x,p.y,p.z)*16)
-                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x,singleSided: quad.singleSided)
+                        })
                     },offset: position)
                 }
             }
@@ -200,8 +200,8 @@ package struct ObjectMesher {
                 }
                 let color = item["components"]?["minecraft:dyed_color"]?["rgb"]?.integer ?? item["tag"]?["display"]?["color"]?.integer
                 let tint = material == "leather" ? MaterialLibrary.linearTint(Self.rgb(color ?? 10511680)) : 0xffffffff
-                try append(mesh(layer,texture,tint: tint,only: armorParts[slot]),offset: position)
-                if material == "leather" { try append(mesh(layer,texture+"_overlay",only: armorParts[slot]),offset: position) }
+                try append(mesh(layer,texture,tint: tint,only: armorParts[slot],surfaceLayer: 4),offset: position)
+                if material == "leather" { try append(mesh(layer,texture+"_overlay",only: armorParts[slot],surfaceLayer: 5),offset: position) }
                 if let trim = item["components"]?["minecraft:trim"] ?? item["tag"]?["Trim"] {
                     guard let patternName = trim["pattern"]?.text ?? trim["pattern"]?["asset_id"]?.text,
                           let materialName = trim["material"]?.text ?? trim["material"]?["asset_name"]?.text else {
@@ -214,16 +214,16 @@ package struct ObjectMesher {
                     let base = "trims/models/armor/"+pattern.path+(slot == 1 ? "_leggings" : "")+"_"+trimMaterial.path
                     let darker = trimMaterial.path == (material == "golden" ? "gold" : material) && library.atlas.tiles[base+"_darker"] != nil
                     let trimTexture = base+(darker ? "_darker" : "")
-                    if library.atlas.tiles[trimTexture] != nil { try append(mesh(layer,trimTexture,only: armorParts[slot]),offset: position) }
+                    if library.atlas.tiles[trimTexture] != nil { try append(mesh(layer,trimTexture,only: armorParts[slot],surfaceLayer: 6),offset: position) }
                     else { approximate.insert("Armor trim: "+id) }
                 }
             }
             if (kind == "pig" || kind == "strider"),entity.data["Saddle"]?.integer == 1 {
-                try append(mesh(kind.uppercased()+"_SADDLE","entity/"+kind+"/"+kind+"_saddle"),offset: position)
+                try append(mesh(kind.uppercased()+"_SADDLE","entity/"+kind+"/"+kind+"_saddle",surfaceLayer: 1),offset: position)
             }
             if (kind == "cat" || kind == "wolf"),entity.data["Owner"] != nil {
                 let color = max(0,min(15,entity.data["CollarColor"]?.integer ?? 14))
-                try append(mesh(kind == "cat" ? "CAT_COLLAR" : appearance.layer,"entity/"+kind+"/"+kind+"_collar",tint: BlockObjectDetails.dyes[color]),offset: position)
+                try append(mesh(kind == "cat" ? "CAT_COLLAR" : appearance.layer,"entity/"+kind+"/"+kind+"_collar",tint: BlockObjectDetails.dyes[color],surfaceLayer: 1),offset: position)
             }
             if kind != "armor_stand" || entity.data["ShowArms"]?.integer == 1 {
                 for (slot,item) in equipment.hands.prefix(2).enumerated() where item["id"]?.text != nil && item["id"]?.text != "minecraft:air" {
@@ -239,11 +239,11 @@ package struct ObjectMesher {
                     }
                     let motion = animate ? motionIndex(ArticulatedModel.motion(root,name: arm,data: entity.data)) : 0
                     let held = parts.map { quad in
-                        ObjectQuad(points: quad.points.map { vertex in
+                        quad.reshaped(quad.points.map { vertex in
                             let local = mouth ? SIMD4(1+vertex.x*8,4.5-vertex.z*8,-8+(vertex.y-0.5)*8,1) : SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
                             let p = anchor*local
                             return point(SIMD3(p.x,p.y,p.z))
-                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x).motion(motion)
+                        }).motion(motion)
                     }
                     try append(held,offset: position)
                 }

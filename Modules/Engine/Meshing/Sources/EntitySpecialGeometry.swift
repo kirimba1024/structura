@@ -47,8 +47,7 @@ extension EntityItems {
                     let x = p.x*0.5,y = (p.y-0.5)*0.5
                     return SIMD3(c*x-s*y,s*x+c*y,p.z*0.5+0.02)
                 }
-                let g = quad.geometry
-                return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
+                return quad.reshaped(points)
             } ?? []
             return frame+orient(content,entity: entity,scale: 1)
         }
@@ -96,8 +95,7 @@ extension EntityItems {
                 let x = p.x*scale,y = (p.y*cp-p.z*sp)*scale,z = (p.y*sp+p.z*cp)*scale
                 return SIMD3(cy*x-sy*z,y,sy*x+cy*z)+offset
             }
-            let g = quad.geometry
-            return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
+            return quad.reshaped(points)
         }
     }
 

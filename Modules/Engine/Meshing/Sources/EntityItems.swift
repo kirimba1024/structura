@@ -92,8 +92,7 @@ package struct EntityItems {
             let angle = (entity.yaw+45)*Float.pi/180,c = cos(angle),s = sin(angle)
             return quads.map { quad in
                 let points = quad.points.map { p in SIMD3((c*p.x-s*p.z)*0.5,p.y*0.5,(s*p.x+c*p.z)*0.5) }
-                let g = quad.geometry
-                return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
+                return quad.reshaped(points)
             }
         }
         return nil
