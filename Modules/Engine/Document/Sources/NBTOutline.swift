@@ -31,11 +31,7 @@ package struct NBTRow: Identifiable, Hashable, Sendable {
 package enum NBTOutline {
     package static let rowLimit = 5000
 
-    package static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>) -> [NBTRow] {
-        (try? rows(root,expanded: expanded,check: {})) ?? []
-    }
-
-    package static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>,paths: [[NBTPath.Component]]? = nil,allExpanded: Bool = false,check: () throws -> Void) throws -> [NBTRow] {
+    package static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>,paths: [[NBTPath.Component]]? = nil,allExpanded: Bool = false,check: () throws -> Void = {}) throws -> [NBTRow] {
         var result: [NBTRow] = []
         func visit(_ node: NBT,path: [NBTPath.Component]) throws {
             try eachChild(node,check: check) { component,child in
@@ -57,11 +53,7 @@ package enum NBTOutline {
         return result
     }
 
-    package static func matches(_ root: NBT,text: String,limit: Int = 200) -> [NBTRow] {
-        (try? matches(root,text: text,limit: limit,check: {})) ?? []
-    }
-
-    package static func matches(_ root: NBT,text: String,limit: Int = 200,paths: [[NBTPath.Component]]? = nil,check: () throws -> Void) throws -> [NBTRow] {
+    package static func matches(_ root: NBT,text: String,limit: Int = 200,paths: [[NBTPath.Component]]? = nil,check: () throws -> Void = {}) throws -> [NBTRow] {
         let words = text.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }
         var result: [NBTRow] = []

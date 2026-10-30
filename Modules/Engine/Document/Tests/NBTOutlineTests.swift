@@ -16,10 +16,10 @@ final class NBTOutlineTests: XCTestCase {
         "CustomName":.string("Loot")
     ])
 
-    func testRowsFollowExpansionAndSortedKeys() {
-        XCTAssertEqual(NBTOutline.rows(chest,expanded: []).map(\.label),["CustomName","Items","id","x","y","z"])
+    func testRowsFollowExpansionAndSortedKeys() throws {
+        XCTAssertEqual(try NBTOutline.rows(chest,expanded: []).map(\.label),["CustomName","Items","id","x","y","z"])
         let items: [NBTPath.Component] = [.key("Items")],second = items+[.index(1)]
-        let rows = NBTOutline.rows(chest,expanded: [items,second])
+        let rows = try NBTOutline.rows(chest,expanded: [items,second])
         XCTAssertEqual(rows.map(\.label),["CustomName","Items","[0]","[1]","Slot","components","count","id","id","x","y","z"])
         XCTAssertEqual(rows[1].summary,"2 entries"); XCTAssertEqual(rows[3].summary,"4 fields minecraft:shulker_box"); XCTAssertEqual(NBTOutline.display(.list(type: 8,[.string("a")])),"1 entry")
         XCTAssertEqual(rows[4].depth,3); XCTAssertEqual(rows[4].pathText,"Items[1].Slot")
@@ -34,12 +34,12 @@ final class NBTOutlineTests: XCTestCase {
         XCTAssertThrowsError(try NBTOutline.rows(chest,expanded: [],allExpanded: true,check: { throw CancellationError() }))
     }
 
-    func testFindReachesCollapsedFieldsAndValues() {
-        let names = NBTOutline.matches(chest,text: "custom name").map(\.pathText)
+    func testFindReachesCollapsedFieldsAndValues() throws {
+        let names = try NBTOutline.matches(chest,text: "custom name").map(\.pathText)
         XCTAssertEqual(names,["CustomName","Items[1].components.minecraft:custom_name"])
-        XCTAssertEqual(NBTOutline.matches(chest,text: "Tools").map(\.pathText),["Items[1].components.minecraft:custom_name"])
-        XCTAssertEqual(NBTOutline.matches(chest,text: "diamond").first?.pathText,"Items[0].id")
-        XCTAssertTrue(NBTOutline.matches(chest,text: "   ").isEmpty)
+        XCTAssertEqual(try NBTOutline.matches(chest,text: "Tools").map(\.pathText),["Items[1].components.minecraft:custom_name"])
+        XCTAssertEqual(try NBTOutline.matches(chest,text: "diamond").first?.pathText,"Items[0].id")
+        XCTAssertTrue(try NBTOutline.matches(chest,text: "   ").isEmpty)
     }
 
     func testSetKeepsTypesAndExactLongs() throws {
