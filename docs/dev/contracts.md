@@ -12,6 +12,7 @@
 | MapEditContractTests: C3 | Принятые Fill→Undo/Redo доставляются в MapSession; pixels/depths/known двух реальных map pipelines равны полному пересчёту, включая возврат после 13 срезов и реального LRU-вытеснения; временный NBT не записывается |
 | ReadOnlyToolsContractTests: C7 | Inspect/Search/Copy/Preview/Cancel/Export на принятой dirty-структуре сохраняют все блоки и typed NBT, revision/digest, полную историю и исходные bytes; Export читается отдельно |
 | PalettePackingContractTests: C8 | Восемь временных NBT/Litematic с перестановкой палитры, воздухом вне нуля и unused entries: все 4096 клеток и typed NBT равны после Fill/Save/reopen; активных состояний 16→17 |
+| EditSequenceContractTests: C10 | 13 действий: одинаковый Fill и Replace без совпадений сохраняют полный history/digest/revision/dirty/Redo и все исходные файлы; настоящая правка заменяет только прежнюю ветку, повтор Fill не добавляет действие |
 | world_contracts.py | DataVersion 3465/3955 × gzip/zlib/raw: один блок → Save; все клетки двух секций, typed NBT, соседние payload, контейнер/предметы, POI, metadata, профили и сущности с пассажиром |
 | world_save_crash_contracts.py | 28 SIGKILL до/после region/POI/entities/.mcc, удаления .mcc и обмена entities-каталога; новое открытие, полный typed NBT, UUID/Passengers и допустимые частичные состояния |
 

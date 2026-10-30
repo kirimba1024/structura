@@ -1,0 +1,363 @@
+{
+  "id": "contracts:C10",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0329-no-op-history-contract.md",
+  "snapshot": {
+    "source": "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint",
+    "parent": "5cbe0bd4c3c88fe47a89e8fb333c5d9224cf4505",
+    "sha256": "d38127a59a81010899a3a3c7ddcbd93f3f3c2e1be842c670ff016c46970e8788",
+    "files": {
+      "Modules/Engine/WorldFiles/Tests/EditContractDriver.swift": "c3c8a6503ff32442e717b4a1274e3ed743341bc0a59e7c2aa6f158c6da929342",
+      "Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift": "8a485e54a2b75b95de5419cd209a5c9ccbe58de95d79a8b7e452d271d552ff76"
+    },
+    "peers": {
+      "C7": {
+        "Modules/Shell/Tests/ReadOnlyToolsContractTests.swift": "5edc78341af2855c8ca3794c2f93d6cf560182bd54129669e5b93109103ab9a0",
+        "tools/dev.py": "a79dab47b010f776baccca3687740d1fb42ba038efa5f1493876d2d2fdf30204",
+        "tools/test_dev.py": "585e86ea0ca1449d68b8fd25e2ac722f0ca89fa23dccb8e6f9c62c2d78ba6b3a"
+      }
+    },
+    "peer_preflight": "<PROJECT>/build/dev/runs/20261030T014110.210057Z-91e3c9"
+  },
+  "scenario": {
+    "cells": 256,
+    "actions": 13,
+    "no_ops": [
+      "same exact Fill with Redo available",
+      "Replace with no matching state and Redo available",
+      "repeat exact Fill after a real branch edit"
+    ],
+    "checks": [
+      "all memory and disk cells versus plain reference model",
+      "full history identity, cursor and saved marker",
+      "full view digest and revision",
+      "dirty, undo, redo, editedPages, busy, saving",
+      "all source file paths and bytes after every action",
+      "only former Redo branch replaced; retained action identity stays"
+    ],
+    "files": "synthetic temporary world only"
+  },
+  "validation": {
+    "shared_final": {
+      "command": "0327 C7 and 0329 C10 joint final Debug Release targeted ASan and quick",
+      "status": "passed",
+      "pid": 51461,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|DocumentTests\\.PreparedEditTests|WorldFilesTests\\.DocumentBaselineSaveTests|WorldFilesTests\\.DocumentSequenceTests|WorldFilesTests\\.EditSequenceContractTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug-package-tests.log",
+          "pid": 51470,
+          "seconds": 89.235,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 139,
+            "passedTests": 139,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug.xcresult",
+            "-only-testing:StructuraTests/NativeOperationsTests",
+            "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug-tests.log",
+          "pid": 53032,
+          "seconds": 49.198,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|DocumentTests\\.PreparedEditTests|WorldFilesTests\\.DocumentBaselineSaveTests|WorldFilesTests\\.DocumentSequenceTests|WorldFilesTests\\.EditSequenceContractTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release-package-tests.log",
+          "pid": 53717,
+          "seconds": 142.374,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 139,
+            "passedTests": 139,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release.xcresult",
+            "-only-testing:StructuraTests/NativeOperationsTests",
+            "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release-tests.log",
+          "pid": 54895,
+          "seconds": 267.842,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.EditSequenceContractTests/testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/asan-package-tests.log",
+          "pid": 55581,
+          "seconds": 45.482,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/architecture.log",
+          "pid": 57070,
+          "seconds": 5.246,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/module-map.log",
+          "pid": 57099,
+          "seconds": 0.129,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/tool-tests.log",
+          "pid": 57101,
+          "seconds": 10.551,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261030T014413.866538Z",
+      "source_sha256": "d38127a59a81010899a3a3c7ddcbd93f3f3c2e1be842c670ff016c46970e8788",
+      "directory": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429",
+      "head": "5cbe0bd4c3c88fe47a89e8fb333c5d9224cf4505",
+      "git_status": " M Modules/Engine/RenderStyle/include/RenderStyle.h\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Rendering/Sources/ModelReaction.swift\n M Modules/Engine/Rendering/Sources/Terrain.metal\n M Modules/Engine/WorldFiles/Tests/EditContractDriver.swift\n M Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Tests/WeekendReviewTests.swift\n M docs/proposals/README.md\n M tools/dev.py\n M tools/test_dev.py\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeWolfTail.json\n?? Modules/Engine/Meshing/Tests/WolfTailPoseTests.swift\n?? Modules/Shell/Tests/NativeHurtPreviewTests.swift\n?? Modules/Shell/Tests/ReadOnlyToolsContractTests.swift\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n",
+      "sources_unchanged": true,
+      "seconds": 610.349,
+      "exit_code": 0
+    },
+    "scope": {
+      "debug-package-tests": [
+        "testCoordinateSeamsKeepEditHistoryAndSavedContentTranslationInvariant",
+        "testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch",
+        "testSequenceSeed17",
+        "testSequenceSeed3955",
+        "testSequenceSeedA17E"
+      ],
+      "release-package-tests": [
+        "testCoordinateSeamsKeepEditHistoryAndSavedContentTranslationInvariant",
+        "testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch",
+        "testSequenceSeed17",
+        "testSequenceSeed3955",
+        "testSequenceSeedA17E"
+      ],
+      "asan-package-tests": [
+        "testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch"
+      ]
+    },
+    "target": {
+      "command": "0329 C10 no-op history first target",
+      "status": "passed",
+      "pid": 49827,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.EditSequenceContractTests/testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T014203.669429Z-51ea11/package-tests.log",
+          "pid": 49833,
+          "seconds": 38.077,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261030T014203.669429Z",
+      "source_sha256": "b975625e161ba4592c3c0b4b1222ac208ea51e2f271f4ce5efccab394467416c",
+      "directory": "<PROJECT>/build/dev/runs/20261030T014203.669429Z-51ea11",
+      "head": "5cbe0bd4c3c88fe47a89e8fb333c5d9224cf4505",
+      "git_status": " M Modules/Engine/RenderStyle/include/RenderStyle.h\n M Modules/Engine/Rendering/Sources/MetalRenderer.swift\n M Modules/Engine/Rendering/Sources/ModelReaction.swift\n M Modules/Engine/Rendering/Sources/Terrain.metal\n M Modules/Engine/WorldFiles/Tests/EditContractDriver.swift\n M Modules/Engine/WorldFiles/Tests/EditSequenceContractTests.swift\n M Modules/Features/Editing/Composition/IsolateToolsPanel.swift\n M Modules/Shell/Sources/App/ModelStudyWorkspace.swift\n M Modules/Shell/Tests/WeekendReviewTests.swift\n M docs/proposals/README.md\n M tools/dev.py\n M tools/test_dev.py\n?? Modules/Shell/Tests/NativeHurtPreviewTests.swift\n?? Modules/Shell/Tests/ReadOnlyToolsContractTests.swift\n?? docs/proposals/2026-10-29-live-world-companion.md\n?? docs/research/2026-10-28-render-surfaces/evidence/files.json\n?? docs/research/2026-10-28-render-surfaces/evidence/model-leaf-single-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/reproduction-check.json\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-original.png\n?? docs/research/2026-10-28-render-surfaces/evidence/world-leaf-glass-reversed.png\n?? logs/\n",
+      "sources_unchanged": true,
+      "seconds": 38.408,
+      "exit_code": 0
+    },
+    "target_to_joint_affected_production_deltas": []
+  },
+  "review": {
+    "status": "reviewed",
+    "findings": [],
+    "checks": [
+      "Reuses independent ReferenceEdits and existing world driver",
+      "Both no-ops occur with live Redo after two actions and Undo",
+      "No-op assertions include unchanged full history, state digest and source files",
+      "Real new edit retains first commandID and replaces only previous second branch",
+      "Undo/Redo replay both surviving actions after repeated exact Fill",
+      "No asynchronous test assertion helper added"
+    ]
+  },
+  "limits": [
+    "Small synthetic temporary world, 256-cell domain",
+    "Product history and operations unchanged",
+    "No GUI interaction or performance claim"
+  ],
+  "orchestration": {
+    "initial_attempt": "runner was busy; no tests started",
+    "successful_queue": {
+      "pid": 49827,
+      "status": "acquired",
+      "source": "b975625e161ba4592c3c0b4b1222ac208ea51e2f271f4ce5efccab394467416c",
+      "command": "0329 C10 no-op history first target",
+      "queued_utc": "2026-10-30T01:42:03.669062+00:00",
+      "acquired_utc": "2026-10-30T01:42:03.669339+00:00"
+    }
+  },
+  "raw": {
+    "path": "measurements/no-op-history-contract-2026-10-30.raw.zip",
+    "bytes": 446212,
+    "sha256": "d098c74b7df8aa8eb4da3fb3edc473006afbb4116e4a389d30b2401bd620cf35"
+  }
+}

@@ -114,6 +114,60 @@ final class EditSequenceContractTests: XCTestCase {
     func testSequenceSeed3955() async throws { try await run(seed: 3955) }
     func testSequenceSeedA17E() async throws { try await run(seed: 0xA17E) }
 
+    func testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch() async throws {
+        let driver = try EditContractDriver(domain: domain)
+        defer { driver.remove() }
+        var model = ReferenceEdits(domain)
+        let area = ContractBox(origin: .init(x: -2, y: -1, z: -2), size: .init(x: 4, y: 2, z: 4))
+        let oldBranch = ContractBox(origin: .init(x: -1, y: 0, z: -1), size: .init(x: 1, y: 1, z: 1))
+        let newBranch = ContractBox(origin: .init(x: 0, y: -1, z: 0), size: .init(x: 1, y: 1, z: 1))
+        let sourceFiles = try driver.sourceFiles()
+        let actions: [ContractAction] = [
+            .fill(area, states[1]), .fill(oldBranch, states[3]), .undo,
+            .fill(area, states[1]), .replace(domain, states[2], states[3]),
+            .redo, .undo, .fill(newBranch, states[2]), .fill(newBranch, states[2]),
+            .undo, .undo, .redo, .redo,
+        ]
+        for (step, action) in actions.enumerated() {
+            let context = "step \(step): \(action)"
+            let before = await driver.document.snapshot()
+            let status = await driver.document.status()
+            let history = await driver.document.history()
+            try await driver.perform(action)
+            model.apply(action)
+            let actual = try await driver.observe()
+            XCTAssertEqual(actual.cells, model.cells, context)
+            XCTAssertEqual(actual.disk, model.saved, context)
+            XCTAssertEqual(actual.canUndo, model.cursor > 0, context)
+            XCTAssertEqual(actual.canRedo, model.cursor + 1 < model.history.count, context)
+            XCTAssertEqual(actual.dirty, model.cells != model.saved, context)
+            XCTAssertEqual(try driver.sourceFiles(), sourceFiles, context)
+            let currentHistory = await driver.document.history()
+            if [3, 4, 8].contains(step) {
+                let current = await driver.document.snapshot()
+                let currentStatus = await driver.document.status()
+                XCTAssertEqual(current.stateDigest, before.stateDigest, context)
+                XCTAssertEqual(current.revision, before.revision, context)
+                XCTAssertEqual(currentHistory, history, context)
+                XCTAssertEqual(currentStatus.editedPages, status.editedPages, context)
+                XCTAssertEqual(currentStatus.isDirty, status.isDirty, context)
+                XCTAssertEqual(currentStatus.canUndo, status.canUndo, context)
+                XCTAssertEqual(currentStatus.canRedo, status.canRedo, context)
+                XCTAssertEqual(currentStatus.busy, status.busy, context)
+                XCTAssertEqual(currentStatus.saving, status.saving, context)
+            }
+            if step == 7 {
+                XCTAssertEqual(currentHistory.entries.count, 2, context)
+                XCTAssertEqual(currentHistory.cursor, 2, context)
+                XCTAssertEqual(currentHistory.entries.first, history.entries.first, context)
+                XCTAssertNotNil(currentHistory.entries.last?.commandID, context)
+                XCTAssertNotNil(history.entries.last?.commandID, context)
+                XCTAssertNotEqual(currentHistory.entries.last?.commandID, history.entries.last?.commandID, context)
+            }
+        }
+    }
+
+
     func testCoordinateSeamsKeepEditHistoryAndSavedContentTranslationInvariant() async throws {
         var control: [ContractObservation] = []
         for (boundary, y) in [(0, 15), (-16, -1), (16, -1), (512, 15)] {

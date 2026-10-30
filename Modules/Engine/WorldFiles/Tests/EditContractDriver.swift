@@ -9,7 +9,7 @@ import WorldModel
 final class EditContractDriver {
     private let world: URL
     private let domain: ContractBox
-    private var document: WorldDocument
+    private(set) var document: WorldDocument
 
     init(domain: ContractBox) throws {
         self.domain = domain
@@ -81,6 +81,19 @@ final class EditContractDriver {
         let status = await document.status()
         return ContractObservation(cells: cells, disk: disk, canUndo: status.canUndo, canRedo: status.canRedo, dirty: status.isDirty)
     }
+
+    func sourceFiles() throws -> [String: Data] {
+        let entries = try FileManager.default.subpathsOfDirectory(atPath: world.path)
+        var files: [String: Data] = [:]
+        for name in entries {
+            let file = world.appendingPathComponent(name)
+            if try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
+                files[name] = try Data(contentsOf: file)
+            }
+        }
+        return files
+    }
+
 
     func remove() { try? FileManager.default.removeItem(at: world) }
 

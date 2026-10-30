@@ -333,3 +333,4 @@
 | 0326 | [Карта после правки, истории и вытеснения](0326-map-edit-history-and-eviction-contract.md) | принято 30.10.2026 — contracts:C3; новый контракт и 28 соседних map проверок прошли Debug/Release, без пропусков, quick прошёл. |
 | 0327 | [Просмотр сохраняет принятую несохранённую правку](0327-read-only-tools-contract.md) | принято 30.10.2026 — contracts:C7; Debug/Release/ASan, общий неизменный снимок. |
 | 0328 | [Смысл правки при перестановке палитры](0328-palette-packing-edit-contract.md) | принято 30.10.2026 — contracts:C8; Debug/Release по 24 проверки, целевой ASan 2/2, без пропусков, quick прошёл. |
+| 0329 | [Пустая правка сохраняет Redo](0329-no-op-history-contract.md) | принято 30.10.2026 — contracts:C10; ядро Debug/Release по 139, оболочка по 12, целевой ASan 1/1, без пропусков, quick прошёл. |
