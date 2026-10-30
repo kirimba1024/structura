@@ -9,6 +9,7 @@
 | EditSequenceContractTests: C4 | Один 12-шаговый маршрут на четырёх переносах через X/Z −17/−16, −1/0, 15/16, 511/512 и Y −1/0, 15/16; все 256 клеток памяти/диска, dirty и Undo/Redo сверяются с моделью и относительным контрольным результатом |
 | LatestProfileContractTests | A→B и A→B→A: старый успех/отказ сохраняет новый NBT-ввод, статус, dirty и Issues; не завершает отдельно задержанную новую загрузку A |
 | SearchCancellationTests: C5 | A→B и A→B→A: старые строки/ошибка не заменяют актуальный результат и выбранную строку, не завершают новую загрузку и не добавляют Issues; пять прежних Stop/partial случаев сохранены |
+| MapEditContractTests: C3 | Принятые Fill→Undo/Redo доставляются в MapSession; pixels/depths/known двух реальных map pipelines равны полному пересчёту, включая возврат после 13 срезов и реального LRU-вытеснения; временный NBT не записывается |
 | world_contracts.py | DataVersion 3465/3955 × gzip/zlib/raw: один блок → Save; все клетки двух секций, typed NBT, соседние payload, контейнер/предметы, POI, metadata, профили и сущности с пассажиром |
 | world_save_crash_contracts.py | 28 SIGKILL до/после region/POI/entities/.mcc, удаления .mcc и обмена entities-каталога; новое открытие, полный typed NBT, UUID/Passengers и допустимые частичные состояния |
 

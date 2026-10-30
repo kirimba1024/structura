@@ -1,0 +1,415 @@
+{
+  "id": "contracts:C3",
+  "date": "2026-10-30",
+  "status": "passed",
+  "decision": "docs/decisions/0326-map-edit-history-and-eviction-contract.md",
+  "parent": "323979e54307b82262ea87b17b9b731c849ed33e",
+  "source_sha256": "21fb433410c9abf18c426b2a7a28056d5ea94904ebc1569d4a9d8a6d77ff1c47",
+  "owned_sha256": {
+    "Modules/Shell/Tests/MapEditContractTests.swift": "4cdee81d0769f119504c987a5ff358658b818a846841b77b518ba243c9641ad8",
+    "Modules/Shell/Tests/MapEditContractDriver.swift": "6d0d2efeaffbdf745e29cfc5dd2ef7eab141e53f0495f86fa9a218ec91085c3f",
+    "tools/dev.py": "be917bde847883060c868923fb4073b8096985dfb3779af73765342b9521c584",
+    "tools/test_dev.py": "dc3c3873d0b30b3787d20e7b7c4c78c35e9201a06752b4bfd155b5f0c5bf3040"
+  },
+  "scenario": {
+    "structure_size": [
+      16,
+      16,
+      16
+    ],
+    "edit_lower": [
+      6,
+      6,
+      6
+    ],
+    "edit_upper": [
+      9,
+      7,
+      9
+    ],
+    "slice": 6,
+    "eviction_planes": 13,
+    "frame_cache_limit": 12
+  },
+  "validation": {
+    "shared_run": {
+      "command": "0325 saved armadillo pose final",
+      "status": "passed",
+      "pid": 30549,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|AtlasCoreTests|AtlasTests|MeshingTests|MeshingTests\\.ArmadilloPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/debug-package-tests.log",
+          "pid": 30555,
+          "seconds": 183.521,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 211,
+            "passedTests": 207,
+            "failedTests": 0,
+            "skippedTests": 4,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/debug/debug.xcresult",
+            "-only-testing:StructuraTests/ArmadilloPoseRenderingTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapRasterCacheTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSessionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/debug-tests.log",
+          "pid": 31845,
+          "seconds": 54.096,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 56,
+            "passedTests": 56,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|AtlasCoreTests|AtlasTests|MeshingTests|MeshingTests\\.ArmadilloPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/release-package-tests.log",
+          "pid": 32494,
+          "seconds": 190.89,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 211,
+            "passedTests": 207,
+            "failedTests": 0,
+            "skippedTests": 4,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/release/release.xcresult",
+            "-only-testing:StructuraTests/ArmadilloPoseRenderingTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/MapEditContractTests",
+            "-only-testing:StructuraTests/MapRasterCacheTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/MapSessionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+            "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/release-tests.log",
+          "pid": 33514,
+          "seconds": 254.766,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 56,
+            "passedTests": 56,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests|AtlasTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/asan-package-tests.log",
+          "pid": 34394,
+          "seconds": 54.339,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/architecture.log",
+          "pid": 35780,
+          "seconds": 5.315,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/module-map.log",
+          "pid": 35789,
+          "seconds": 0.14,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/source-joint/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199/tool-tests.log",
+          "pid": 35791,
+          "seconds": 10.324,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261030T010503.639823Z",
+      "source_sha256": "21fb433410c9abf18c426b2a7a28056d5ea94904ebc1569d4a9d8a6d77ff1c47",
+      "directory": "<PROJECT>/build/dev/runs/20261030T010503.639823Z-a85199",
+      "head": "323979e54307b82262ea87b17b9b731c849ed33e",
+      "git_status": " M AGENTS.md\n M Modules/Engine/Assets/Sources/ObjectModels.json\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/AtlasCore/AGENTS.md\n M Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift\n M Modules/Engine/AtlasCore/Sources/AtlasTile.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M Modules/Features/Maps/AGENTS.md\n M Modules/Features/Maps/Composition/MapPanel.swift\n M Modules/Package.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/Launcher.swift\n M Modules/Shell/Sources/App/WorkspaceNavigation.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Tools/AtlasPrototype/Sources/AtlasMain.swift\n M tools/atlas-measure.py\n M tools/dev.py\n M tools/minecraft/ExtractYoungModels.java\n M tools/test_dev.py\n?? Modules/Engine/Meshing/Sources/ArmadilloPose.swift\n?? Modules/Engine/Meshing/Tests/ArmadilloPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeArmadilloPoses.json\n?? Modules/Features/Atlas/\n?? Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift\n?? Modules/Shell/Sources/App/DocumentAtlas.swift\n?? Modules/Shell/Tests/ArmadilloPoseRenderingTests.swift\n?? Modules/Shell/Tests/MapEditContractDriver.swift\n?? Modules/Shell/Tests/MapEditContractTests.swift\n?? Modules/Shell/Tests/WorldAtlasWorkflowTests.swift\n?? tools/minecraft/ExtractArmadilloPose.java\n?? tools/minecraft/extract-armadillo-poses.py\n",
+      "sources_unchanged": true,
+      "seconds": 753.836,
+      "exit_code": 0
+    },
+    "scope": {
+      "debug": {
+        "MapEditContractTests": {
+          "passed": 1,
+          "methods": [
+            "testAcceptedEditUndoRedoAndFrameEvictionMatchFreshCompleteRasters"
+          ]
+        },
+        "MapSessionTests": {
+          "passed": 16,
+          "methods": [
+            "testAnOldDocumentChangeCannotLowerTheSurfaceRevision",
+            "testApproximatePointPickingReadsTheExactSurface",
+            "testCancelledPointPickingCannotPublishItsLateRead",
+            "testCavesAndSlicesKeepTheChosenZoomBeyondLocalDataCoverage",
+            "testChangingMapModeRejectsThePendingPointRead",
+            "testCrossSectionKeepsGroundVisibleAboveTheWorldAndTracksLatestFlightPosition",
+            "testNavigationKeepsWorldAnchorAndCanBeUsedWithoutDocumentSession",
+            "testPointResolutionDistinguishesEmptyDataFailureCancellationAndNotGenerated",
+            "testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts",
+            "testRetiredDocumentCannotRestoreItsMapAfterBackgroundWorkFinishes",
+            "testRetiredPointPickingCannotPublishIntoTheNextDocument",
+            "testReturningFromCavesRestoresTheSurfaceMinimap",
+            "testSameCameraPositionRefreshesTheCrossSectionAfterAnEdit",
+            "testSliceAndProjectionCoverTheWorldHeightWhenCameraIsAboveTerrain",
+            "testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom",
+            "testStructureSurfaceHeightFollowsGrowthAndUndoEvenWithoutChangedColumns"
+          ]
+        },
+        "MapReuseTests": {
+          "passed": 5,
+          "methods": [
+            "testApproximateCaveClickReadsTheChosenFloorAndSlice",
+            "testDistantEditsKeepReadyMapWithoutReads",
+            "testKnownEmptyPixelsCoverFallbackAndApproximateDepthCannotBeUsedAsExact",
+            "testPanAndLocalEditOnlyRebuildTheAffectedSurfaceTile",
+            "testSurfaceTilesMatchDirectRasterAcrossModesScalesAndNegativeCoordinates"
+          ]
+        },
+        "MapRasterCacheTests": {
+          "passed": 7,
+          "methods": [
+            "testCachesStayBoundedAndCancellationDoesNotAcceptUnfinishedProduct",
+            "testChunkAndBandAssemblyMatchesFreshRastersWithClippedEdgesMissingColumnsAndReversedAxes",
+            "testFullRadiusPreparationReusesUnchangedBandsWithBoundedSources",
+            "testHistoryReusesTilesAndKeepsExactHeightsWhenWindowMovesAndSourcesChange",
+            "testMovingSurfaceAndSideWindowReusesOverlappingTiles",
+            "testOnlyChangedColumnOrAffectedSideBandIsRecomputedAndEntityOnlyRevisionReusesTerrain",
+            "testReservedRasterSurvivesEvictionWithoutUnpackingColumnsAgain"
+          ]
+        }
+      },
+      "release": {
+        "MapEditContractTests": {
+          "passed": 1,
+          "methods": [
+            "testAcceptedEditUndoRedoAndFrameEvictionMatchFreshCompleteRasters"
+          ]
+        },
+        "MapSessionTests": {
+          "passed": 16,
+          "methods": [
+            "testAnOldDocumentChangeCannotLowerTheSurfaceRevision",
+            "testApproximatePointPickingReadsTheExactSurface",
+            "testCancelledPointPickingCannotPublishItsLateRead",
+            "testCavesAndSlicesKeepTheChosenZoomBeyondLocalDataCoverage",
+            "testChangingMapModeRejectsThePendingPointRead",
+            "testCrossSectionKeepsGroundVisibleAboveTheWorldAndTracksLatestFlightPosition",
+            "testNavigationKeepsWorldAnchorAndCanBeUsedWithoutDocumentSession",
+            "testPointResolutionDistinguishesEmptyDataFailureCancellationAndNotGenerated",
+            "testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts",
+            "testRetiredDocumentCannotRestoreItsMapAfterBackgroundWorkFinishes",
+            "testRetiredPointPickingCannotPublishIntoTheNextDocument",
+            "testReturningFromCavesRestoresTheSurfaceMinimap",
+            "testSameCameraPositionRefreshesTheCrossSectionAfterAnEdit",
+            "testSliceAndProjectionCoverTheWorldHeightWhenCameraIsAboveTerrain",
+            "testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom",
+            "testStructureSurfaceHeightFollowsGrowthAndUndoEvenWithoutChangedColumns"
+          ]
+        },
+        "MapReuseTests": {
+          "passed": 5,
+          "methods": [
+            "testApproximateCaveClickReadsTheChosenFloorAndSlice",
+            "testDistantEditsKeepReadyMapWithoutReads",
+            "testKnownEmptyPixelsCoverFallbackAndApproximateDepthCannotBeUsedAsExact",
+            "testPanAndLocalEditOnlyRebuildTheAffectedSurfaceTile",
+            "testSurfaceTilesMatchDirectRasterAcrossModesScalesAndNegativeCoordinates"
+          ]
+        },
+        "MapRasterCacheTests": {
+          "passed": 7,
+          "methods": [
+            "testCachesStayBoundedAndCancellationDoesNotAcceptUnfinishedProduct",
+            "testChunkAndBandAssemblyMatchesFreshRastersWithClippedEdgesMissingColumnsAndReversedAxes",
+            "testFullRadiusPreparationReusesUnchangedBandsWithBoundedSources",
+            "testHistoryReusesTilesAndKeepsExactHeightsWhenWindowMovesAndSourcesChange",
+            "testMovingSurfaceAndSideWindowReusesOverlappingTiles",
+            "testOnlyChangedColumnOrAffectedSideBandIsRecomputedAndEntityOnlyRevisionReusesTerrain",
+            "testReservedRasterSurvivesEvictionWithoutUnpackingColumnsAgain"
+          ]
+        }
+      }
+    },
+    "target": {
+      "directory": "<PROJECT>/build/dev/runs/20261030T010118.613168Z-9896df",
+      "source": "2d0b0fe51d2133f79ccb976c502b652c0ea628d1d17576f475109c4f0b701eea"
+    },
+    "owned_sources_unchanged": true
+  },
+  "review": {
+    "status": "reviewed before first target",
+    "checks": [
+      "Fixture 16x16x16 has one known column and one section; no large-world/cartesian sweep",
+      "Fill changes32 cells inside existing bounds, source data always comes from WorldDocument",
+      "MapSession.documentChanged receives real fill/undo/redo outputs before publication",
+      "Fresh raster uses current document columns and actual frame geometry",
+      "WorldMap uses the production MapProjectionCache, no injected reduced budget or fake PageChange",
+      "Initial cache hit and later miss establish actual eviction after13 distinct plane keys",
+      "Both consumers compare all pixels/depth/known data; original NBT bytes remain unchanged",
+      "All scopes stay test/tool-only; no new production test hooks or code comments",
+      "Driver retires both map pipelines and removes only its temporary directory on test completion"
+    ],
+    "unresolved_findings": [],
+    "findings_fixed": [
+      {
+        "run": "791e59",
+        "cause": "Fixture used UInt16 while BlockClipboard requires UInt32 indices",
+        "change": "One fixture element type changed; no test executed in failed compiler run"
+      }
+    ],
+    "target_passed": "9896df: MapEditContractTests 1/1, source2d0b0fe5 unchanged"
+  },
+  "limits": [
+    "Synthetic temporary structure, one known column/section",
+    "C3 production APIs, budgets and map implementation unchanged",
+    "No new C3 sanitizer or performance claim; shared Atlas sanitizer belongs to its own scope"
+  ],
+  "raw": {
+    "path": "measurements/map-edit-contract-2026-10-30.raw.zip",
+    "bytes": 778759,
+    "sha256": "4fe3f9df0b4161945661d0514e60549db68441bfcf21a8be1a9f00b1657bb135"
+  }
+}
