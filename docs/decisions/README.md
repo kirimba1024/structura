@@ -346,3 +346,4 @@
 | 0344 | [весь viewport карты и компактные команды](0344-full-map-workspace.md) | — |
 | 0345 | [один каталог выбора ресурсов](0345-shared-resource-selection.md) | — |
 | 0346 | [устойчивое преобразование размещаемой копии](0346-stable-transformed-placement.md) | — |
+| 0350 | [точный инвентарь Wiki и схема v1](0350-wiki-manifest-schema.md) | — |

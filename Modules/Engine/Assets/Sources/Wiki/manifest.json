@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "edition": "java",
+  "clientVersion": "1.21.1",
+  "clientSHA256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "registrySHA256": "ed5ec89c3c2148ec21f4e02088948e36638d4caf9c0d6517849441959aaa5f58",
+  "entityAliasesSHA256": "bf0ab708c6d31ae6d91097b63fafb3b19c0a40ad56903deea6ae6cb2ffe3c777",
+  "resourceFiles": [
+    "blocks.json",
+    "items.json",
+    "entities.json",
+    "effects.json"
+  ],
+  "recipeFile": "recipes.json",
+  "topics": [
+    {
+      "articleID": "minecraft:topic/planks",
+      "title": "Planks",
+      "review": {
+        "editorialState": "unassigned",
+        "visualState": "unreviewed",
+        "sources": []
+      },
+      "familyID": "minecraft:planks"
+    },
+    {
+      "articleID": "minecraft:topic/fence_gate",
+      "title": "Fence Gate",
+      "review": {
+        "editorialState": "unassigned",
+        "visualState": "unreviewed",
+        "sources": []
+      },
+      "familyID": "minecraft:fence_gates"
+    },
+    {
+      "articleID": "minecraft:topic/crafting",
+      "title": "Crafting",
+      "review": {
+        "editorialState": "unassigned",
+        "visualState": "unreviewed",
+        "sources": []
+      }
+    }
+  ],
+  "files": {
+    "recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
+    "blocks.json": "fd02b28b263eaa4b299dda31ae56d8463e60d6dcc0d508890ac6761d5722bd81",
+    "items.json": "871aece195118c18cd24cfe62291a39e089f446b0315c9b6360d2e105f6c3b42",
+    "entities.json": "2a12998213bc763b67150003bc84e2d62a27f9bfc9a3b13f7800305dc72abe2c",
+    "effects.json": "d7b1d772f1d8c3ad3ac27d50c0407d6ff6557b821db60a3ea46691a9475a776e"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "scope": "WIKI28-01 inventory and schema only; no article content or GUI integration",
+  "inventory_check": {
+    "command": [
+      "python3",
+      "tools/minecraft/wiki-manifest.py",
+      "--client",
+      "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar"
+    ],
+    "pid": 91523,
+    "exit_code": 0,
+    "seconds": 0.131,
+    "result": {
+      "acceptedResources": 0,
+      "bytes": 779566,
+      "dynamicRecipes": 32,
+      "plannedArticles": 1630,
+      "recipes": 1290,
+      "registryCounts": {
+        "block": 1060,
+        "effect": 39,
+        "entity": 130,
+        "item": 1333
+      },
+      "registryMemberships": 2562,
+      "resourceRecords": 1649,
+      "uniqueResourceIDs": 1620
+    }
+  },
+  "tests": {
+    "status": "passed",
+    "configuration": "Debug",
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "suite": "WikiManifestTests",
+        "name": "testAllCurrentClientBookTargetsAndAliasesRemainReachable",
+        "seconds": 0.369
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testBundledInventoryExactlyMatchesTheFourIndependentRegistries",
+        "seconds": 0.073
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testChangedBytesAreRejectedBeforeDecode",
+        "seconds": 0.001
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testInvalidReferencesKindsAndAliasConflictsAreRejectedEvenWithFreshHashes",
+        "seconds": 0.247
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testNamespaceIsPreservedWhenASeparateProfileAddsAResource",
+        "seconds": 0.064
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testRecipeInventoryIncludesAllFixedResultsAndExplicitDynamicCases",
+        "seconds": 0.148
+      },
+      {
+        "suite": "WikiManifestTests",
+        "name": "testSameIdentifierInDifferentRegistriesDoesNotShareAnArticle",
+        "seconds": 0.063
+      },
+      {
+        "suite": "WikiSchemaTests",
+        "name": "testBlockedWorkNeedsAReasonAndIdentifiersKeepTheirNamespace",
+        "seconds": 0.0
+      },
+      {
+        "suite": "WikiSchemaTests",
+        "name": "testBrokenArticleReferencesAndMisleadingRecipesAreRejected",
+        "seconds": 0.073
+      },
+      {
+        "suite": "WikiSchemaTests",
+        "name": "testDynamicRecipeKeepsItsReasonWithoutAnInventedGridOrResult",
+        "seconds": 0.063
+      },
+      {
+        "suite": "WikiSchemaTests",
+        "name": "testSchemaValidationCannotSubstituteForIndependentEditorialAndVisualReview",
+        "seconds": 0.065
+      },
+      {
+        "suite": "WikiSchemaTests",
+        "name": "testTypedArticleRoundTripKeepsSlotsTagsUnitsAndVariantScope",
+        "seconds": 0.066
+      }
+    ],
+    "command": "test EmptyIsolateTests IsolateResumeTests IsolatedStructureTests IsolateWorkspaceTests IsolatedWorkspaceChromeTests JigsawRoomTests WorkspaceEditorModeTests PlacementIsolationTests MapFilterTests WikiManifestTests WikiSchemaTests EndCrystalModelTests CutoutExportTests SurfaceCornerTests NativeEntityIdentityTests EndCrystalRenderingTests NativeHurtPreviewTests ModelInspectionTests EntityPreviewTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testSearchKeepsModePaddingAndPutsItsOwnActionsBelowTheModes InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted InterfaceTests/testIsolatedContextKeepsDataAndReturnsToSourceForSearchAndPaintAtBothWindowSizes",
+    "runner_pid": 92490,
+    "package_pid": 92503,
+    "run": "build/dev/runs/20261030T131157.631663Z-72d745",
+    "log": "build/dev/runs/20261030T131157.631663Z-72d745/package-tests.log",
+    "source_sha256": "ab88a9ecc7edb19279b3eeb16a081d8dd78900d748231bb831638d83e43a6016",
+    "sources_unchanged": true,
+    "head_before": "437d6a0769d3e04dc9faf7036336955ef2b0286d",
+    "shared_package_result": {
+      "result": "Passed",
+      "totalTestCount": 27,
+      "passedTests": 27,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "shared_run_status": "failed",
+    "shared_run_limitation": "The separate hosted UI step failed in PlacementIsolationTests; the package step, including all 12 Wiki tests, passed."
+  },
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/Wiki/blocks.json": "fd02b28b263eaa4b299dda31ae56d8463e60d6dcc0d508890ac6761d5722bd81",
+    "Modules/Engine/Assets/Sources/Wiki/effects.json": "d7b1d772f1d8c3ad3ac27d50c0407d6ff6557b821db60a3ea46691a9475a776e",
+    "Modules/Engine/Assets/Sources/Wiki/entities.json": "2a12998213bc763b67150003bc84e2d62a27f9bfc9a3b13f7800305dc72abe2c",
+    "Modules/Engine/Assets/Sources/Wiki/items.json": "871aece195118c18cd24cfe62291a39e089f446b0315c9b6360d2e105f6c3b42",
+    "Modules/Engine/Assets/Sources/Wiki/manifest.json": "f52964c9c839873be617151bd9f190cbcbf5966089f3880fca2cc38f1f1b42ff",
+    "Modules/Engine/Assets/Sources/Wiki/recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
+    "Modules/Engine/Assets/Sources/WikiArticle.swift": "39fa9a51600d585f6298b13e2402fe6b91376087456f7f45f97239f30fe610e2",
+    "Modules/Engine/Assets/Sources/WikiManifest.swift": "d25af42bacc519ec2c658a733d8321cd5f05ad16ff9df66eafba730c1586f5c0",
+    "Modules/Engine/Assets/Sources/WikiSchema.swift": "9608eed580353ad6470c86b496ea9839875a53a6c83ef894dcf8cdd16944c9ba",
+    "Modules/Engine/Assets/Tests/WikiManifestTests.swift": "0fb65e051b30141318c4380dbedf309d49d15dd2b1d1c1d3a738fd907e38d05b",
+    "Modules/Engine/Assets/Tests/WikiSchemaTests.swift": "31b1c63177e80ac1a87279044b18f1bbcb4f7de4f5951901c8f28d084e6724d3",
+    "Modules/Package.swift": "3ec67847aa6dbdd90b9f92df53cd7575ba21bf12897b374bc716ea161ebec6f1",
+    "tools/minecraft/wiki-manifest.py": "391b1db1a42d4214fe9ae912e4061c86a418328e5adec2081450d84a46226a08"
+  },
+  "data_bytes": 779566
+}
