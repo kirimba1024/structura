@@ -1,6 +1,6 @@
 {
   "date": "2026-10-30",
-  "status": "history rewritten and verified; publication pending",
+  "status": "history rewritten, verified and published",
   "source_patch": "measurements/retired-variants-2026-10-30.patch",
   "source_patch_sha256": "8cf98ae8a091551767cc61ee051d1e3a08fa1e0591340d2f690e9a43dfc45517",
   "unique_sources": [
@@ -8532,5 +8532,14 @@
   ],
   "commit_map": "measurements/git-commit-map-2026-10-30.tsv",
   "original_signed_commits": "measurements/git-signatures-before-2026-10-30.json",
-  "signature_note": "Rewriting changes commit identities. Two original signed commit objects are retained verbatim; rewritten commits do not inherit their old cryptographic signatures."
+  "signature_note": "Rewriting changes commit identities. Two original signed commit objects are retained verbatim; rewritten commits do not inherit their old cryptographic signatures.",
+  "publication_checkpoint": {
+    "refs": {
+      "refs/heads/main": "f0df59ceb9ea5f3ee61096b7d86f888d214e5612",
+      "refs/tags/ui/review-verification-2026-10-24": "148d15256d3b74bf138fbd7cb73e32b680503186",
+      "refs/tags/ux/gizmo-approved-2026-10-24": "59c5c2c4a6530325e610629ff29357f807ee2529"
+    },
+    "remote_verified": true
+  },
+  "temporary_history_backup_and_tool_removed": true
 }
