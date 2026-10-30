@@ -60,7 +60,10 @@ class ExactCommitVerificationTests(unittest.TestCase):
         self.assertEqual(report["commit"], commit)
         self.assertFalse(report["passed"])
         source = Path(report["source"])
-        self.assertEqual((source / "Modules/Engine/WorldModel/Sources/Value.swift").read_text(), "bad\n")
+        self.assertFalse(source.exists())
+        self.assertFalse(report["source_retained"])
+        run = json.loads((Path(report["run_directory"]) / "run.json").read_text())
+        self.assertEqual(run["steps"][-1]["exit_code"], 4)
         self.assertEqual(self.value.read_text(), "good\n")
 
     def test_dev_dry_run_reports_the_exact_commit_without_creating_a_copy(self):
@@ -71,6 +74,13 @@ class ExactCommitVerificationTests(unittest.TestCase):
         self.assertEqual(report["commit"], self.git("rev-parse", "HEAD"))
         self.assertEqual(report["commands"], [["./dev", "check", "--quick"], ["./dev", "build"]])
         self.assertFalse((self.root / "build").exists())
+
+    def test_verification_source_is_removed_when_preparation_validation_raises(self):
+        commit = self.git("rev-parse", "HEAD")
+        with patch.object(verify_head, "resolve_commit", side_effect=[commit, ValueError("validation failed")]):
+            with self.assertRaisesRegex(ValueError, "validation failed"):
+                self.run_verification()
+        self.assertFalse(list((self.root / "build/dev/head-verification").glob("*/source")))
 
     def test_dirty_index_and_untracked_files_are_preserved_and_not_verified(self):
         commit = self.git("rev-parse", "HEAD")
@@ -84,10 +94,11 @@ class ExactCommitVerificationTests(unittest.TestCase):
         self.assertEqual(self.git("diff", "--cached"), staged)
         self.assertEqual(self.value.read_text(), "bad\n")
         self.assertEqual((self.root / "untracked.txt").read_text(), "local\n")
-        copy = next((self.root / "build/dev/head-verification").glob("*/source"))
-        self.assertFalse((copy / "untracked.txt").exists())
-        self.assertEqual((copy / "Modules/Engine/WorldModel/Sources/Value.swift").read_text(), "good\n")
-        self.assertEqual((copy / "build/actions").read_text().splitlines(), ["check --quick", "build"])
+        report = json.loads(next((self.root / "build/dev/head-verification").glob("*/verification.json")).read_text())
+        self.assertFalse(Path(report["source"]).exists())
+        run = json.loads((Path(report["run_directory"]) / "run.json").read_text())
+        self.assertEqual([step["command"][1:] for step in run["steps"]], [["check", "--quick"], ["build"]])
+        self.assertEqual(run["head"], commit)
 
     def test_foreign_hook_git_environment_does_not_change_verified_commit_or_receipt(self):
         first = self.git("rev-parse", "HEAD")

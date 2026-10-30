@@ -1,0 +1,13 @@
+{
+  "status": "acquired",
+  "pid": 13756,
+  "source": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+  "queued_utc": "2026-10-30T04:41:06.568457+00:00",
+  "command": [
+    "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+    "build/investigations/2026-10-30-memory-working-set-0334/run-large-native-map.py",
+    "--attempt",
+    "1"
+  ],
+  "acquired_utc": "2026-10-30T04:41:06.622103+00:00"
+}

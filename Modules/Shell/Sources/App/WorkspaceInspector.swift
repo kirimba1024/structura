@@ -49,7 +49,7 @@ struct WorkspaceInspector: View {
                     .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
             }.padding(.horizontal,Appearance.panelPadding)
-            if session.isIsolatedWorkspace { IsolateToolsPanel(session: session,editing: editing).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
+            if session.isIsolatedWorkspace { IsolateToolsPanel(session: session,editing: editing,showsPlayback: !externalModel).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
             if editing.isStamping || editing.selectionModel.region != nil || session.canOrbitScene && !externalModel || editing.selectedEntity.map({ EntityEquipmentEditing.supports($0.data) }) == true {
             PixelActionGroup {
                 if editing.isStamping {

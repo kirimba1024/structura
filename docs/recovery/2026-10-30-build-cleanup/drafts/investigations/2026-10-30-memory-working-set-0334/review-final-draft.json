@@ -1,0 +1,20 @@
+{
+  "scope": "R2 large world native-map isolation measurement only; production behavior unchanged",
+  "source": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+  "review": [
+    "Input requires an independently prepared marked temporary world; complete original and copied world manifests verified before/after; child Save only outside the world",
+    "R512 ready terrain at least1024 columns; full1280x720 native graphics driver, independent43x22x28 child capture and128x128 child GPU drain",
+    "Three warmups before20 cycles; exact source history, dirty state and camera checked after each; Undo/Redo verified; previous child editor/renderer release required",
+    "Process totals sampled every10ms off GUI; lower-bound peak and sample gaps preserved; RSS/footprint retained growth budget16MiB; resource byte totals not summed into RSS",
+    "Native MapMetalRenderer actual prepare/encode/completion; cumulative upload traffic labeled separately from allocated output textures; no retained frames array",
+    "Shared bounded free texture slot driver already Debug/ASan green09e; f12 changes only the gated large map radius31.5 and report scope",
+    "One accepted Release test bundle reused after R1 without a rebuild; source and executable hashes verified; distinct process and raw run command/PID/log/result retained"
+  ],
+  "pending": [
+    "Final Release functional0e07c0",
+    "Peer R1 isolated600s before R2 process",
+    "Large20 actual process, memory budget and original/copy verification",
+    "Decision0334 and measurement evidence, scoped normal commit"
+  ],
+  "subsequent_scope": "Large world Open A/B/Cancel remains a separate endpoint; small-world series is preserved"
+}

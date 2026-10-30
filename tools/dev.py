@@ -31,7 +31,7 @@ GROUPS = {
 
 def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
     variant = configuration.lower() + ("-asan" if asan else "")
-    command = ["xcodebuild", "-quiet", "-project", str(ROOT / "Structura.xcodeproj"),
+    command = ["xcodebuild", "-jobs", "2", "-quiet", "-project", str(ROOT / "Structura.xcodeproj"),
                "-scheme", "Structura", "-destination", "platform=macOS,arch=arm64", "-configuration", configuration,
                "-derivedDataPath", str(ROOT / "build/dev/derived" / variant), "CODE_SIGNING_ALLOWED=NO"]
     if configuration == "Release" and action == "test":
@@ -131,7 +131,7 @@ def steps_for(args, run_dir):
 
 def package_test_command(configuration, modules=(), asan=False):
     variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
-    command = ["swift", "test", "--package-path", str(ROOT / "Modules"), "--scratch-path",
+    command = ["swift", "test", "--jobs", "2", "--package-path", str(ROOT / "Modules"), "--scratch-path",
                str(ROOT / "build/dev/derived" / variant), "--configuration", configuration.lower()]
     if modules:
         command.extend(["--filter", "|".join(re.escape(name) for name in sorted(set(modules)))])

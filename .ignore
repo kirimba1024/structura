@@ -2,7 +2,6 @@ docs/archive/
 docs/research/
 measurements/
 fixtures/
-libs/
 build/
 build/legacy-swiftmetal/
 Modules/.build/

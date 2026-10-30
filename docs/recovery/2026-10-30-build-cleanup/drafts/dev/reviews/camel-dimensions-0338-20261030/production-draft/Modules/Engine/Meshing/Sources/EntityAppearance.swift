@@ -1,0 +1,99 @@
+import Voxel
+import Minecraft
+import Assets
+import WorldModel
+import Foundation
+
+package struct EntityAppearance {
+    package static func isBaby(_ data: NBT) -> Bool {
+        EntityBounds.isBaby(data)
+    }
+    package struct Placement {
+        let c: Float
+        let s: Float
+        let scale: Float
+        let baseline: Float
+        package func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
+            let x = -vertex.x/16*scale,z = vertex.z/16*scale
+            return SIMD3(c*x-s*z,(baseline-vertex.y)/16*scale,s*x+c*z)
+        }
+    }
+    package func placement(yaw: Float) -> Placement {
+        let angle = yaw*Float.pi/180
+        return Placement(c: cos(angle),s: sin(angle),scale: scale,baseline: baseline)
+    }
+    package let layer: String
+    package let texture: String
+    package let scale: Float
+    package let baby: Bool
+    package let exactBaby: Bool
+    package let baseline: Float
+
+    package init?(_ entity: WorldEntity,models: ObjectModels) {
+        guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
+        let kind = entity.id.minecraftPath, data = entity.data
+        var layer: String, texture: String, scale: Float = 1
+        let details: [String:(String,String,Float)] = [
+            "end_crystal":("END_CRYSTAL","entity/end_crystal/end_crystal",4),
+            "evoker_fangs":("EVOKER_FANGS","entity/illager/evoker_fangs",38),
+            "leash_knot":("LEASH_KNOT","entity/lead_knot",0),
+            "llama_spit":("LLAMA_SPIT","entity/llama/spit",0),
+            "shulker_bullet":("SHULKER_BULLET","entity/shulker/spark",0),
+            "trident":("TRIDENT","entity/trident",0),
+            "wind_charge":("WIND_CHARGE","entity/projectiles/wind_charge",0),
+            "breeze_wind_charge":("WIND_CHARGE","entity/projectiles/wind_charge",0),
+            "wither_skull":("WITHER_SKULL","entity/wither/wither",0)]
+        if let detail = details[kind] { layer = detail.0; texture = detail.1 }
+        else if kind == "boat" || kind == "chest_boat" {
+            let wood = data["Type"]?.text ?? "oak"
+            layer = "minecraft:\(kind)/\(wood)#main"; texture = "entity/\(kind)/\(wood)"
+        } else if kind.hasSuffix("minecart") {
+            guard models.models[kind.uppercased()] != nil else { return nil }
+            layer = "MINECART"; texture = "entity/minecart"
+        } else {
+            guard let model = models.creatures[kind] else { return nil }
+            layer = model.layer; texture = model.texture
+        }
+        func number(_ key: String) -> Int { max(-65536,min(65536,data[key]?.integer ?? 0)) }
+        func variant(_ key: String,_ names: [String]) -> String { names[max(0,min(names.count-1,number(key)))] }
+        let named = (data["variant"]?.text ?? data["Variant"]?.text ?? "").minecraftPath
+        switch kind {
+        case "axolotl": texture = "entity/axolotl/axolotl_"+variant("Variant",["lucy","wild","gold","cyan","blue"])
+        case "cat": texture = "entity/cat/"+(named.isEmpty ? variant("CatType",["tabby","black","red","siamese","british_shorthair","calico","persian","ragdoll","white","jellie","all_black"]) : named)
+        case "fox":
+            texture = (data["Type"]?.text == "snow" ? "entity/fox/snow_fox" : "entity/fox/fox") + (data["Sleeping"]?.integer == 1 ? "_sleep" : "")
+        case "frog": texture = "entity/frog/"+(named.isEmpty ? "temperate" : named)+"_frog"
+        case "horse": texture = "entity/horse/horse_"+["white","creamy","chestnut","brown","black","gray","darkbrown"][min(6,number("Variant") & 255)]
+        case "llama", "trader_llama": texture = "entity/llama/"+variant("Variant",["creamy","white","brown","gray"])
+        case "mooshroom": texture = "entity/cow/"+(data["Type"]?.text ?? "red")+"_mooshroom"
+        case "parrot": texture = "entity/parrot/parrot_"+variant("Variant",["red_blue","blue","green","yellow_blue","grey"])
+        case "rabbit":
+            let name = number("RabbitType") == 99 ? "caerbannog" : variant("RabbitType",["brown","white","black","white_splotched","gold","salt"])
+            texture = "entity/rabbit/"+((data["CustomName"]?.text?.lowercased().contains("toast") ?? false) ? "toast" : name)
+        case "wolf":
+            texture = "entity/wolf/wolf"+(named.isEmpty || named == "pale" ? "" : "_"+named)
+            if number("AngerTime") > 0 { texture += "_angry" }
+            else if data["Owner"] != nil { texture += "_tame" }
+        case "pufferfish": layer = ["PUFFERFISH_SMALL","PUFFERFISH_MEDIUM","PUFFERFISH_BIG"][min(2,max(0,number("PuffState")))]
+        case "cave_spider": scale = 0.7
+        case "giant": scale = 6
+        case "elder_guardian": scale = 2.35
+        case "ghast": scale = 4.5
+        case "wither_skeleton": scale = 1.2
+        case "slime", "magma_cube": scale = Float(min(16,max(1,number("Size")+1)))
+        case "phantom": scale = 1+Float(max(0,number("Size")))*0.15
+        default: break
+        }
+        baby = Self.isBaby(data)
+        exactBaby = baby && models.models[layer+"_BABY"] != nil
+        let smallStand = kind == "armor_stand" && (data["Small"]?.integer ?? data["small"]?.integer ?? 0) != 0
+        self.scale = (baby && !exactBaby) || smallStand ? scale*0.5 : scale
+        guard models.models[layer] != nil else { return nil }
+        if models.atlas.tiles[texture] == nil {
+            guard let fallback = models.creatures[kind]?.texture, models.atlas.tiles[fallback] != nil else { return nil }
+            texture = fallback
+        }
+        self.layer = layer; self.texture = texture
+        baseline = details[kind]?.2 ?? (kind == "boat" || kind == "chest_boat" ? 0 : kind.hasSuffix("minecart") ? 24 : 24.016)
+    }
+}

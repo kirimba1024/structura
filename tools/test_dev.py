@@ -17,6 +17,35 @@ import dev_runs
 
 
 class DevelopmentCommandsTests(unittest.TestCase):
+    def test_storage_budget_refuses_low_free_space_before_measuring_output(self):
+        with patch.object(dev_runs.shutil, "disk_usage", return_value=SimpleNamespace(free=dev_runs.MIN_FREE_BYTES-1)), \
+                patch.object(dev_runs.subprocess, "run") as measure:
+            with self.assertRaisesRegex(ValueError, "need at least 30 GiB"):
+                dev_runs.require_storage_budget(self.root)
+            measure.assert_not_called()
+
+    def test_storage_budget_refuses_oversized_build_without_deleting_it(self):
+        build = self.root / "build"
+        build.mkdir()
+        marker = build / "keep.txt"
+        marker.write_text("preserve")
+        with patch.object(dev_runs.shutil, "disk_usage", return_value=SimpleNamespace(free=40*dev_runs.GIB)), \
+                patch.object(dev_runs.subprocess, "run", return_value=SimpleNamespace(stdout=str(21*dev_runs.GIB//1024)+"\tbuild\n")):
+            with self.assertRaisesRegex(ValueError, "limit is 20 GiB"):
+                dev_runs.require_storage_budget(self.root)
+        self.assertEqual(marker.read_text(), "preserve")
+
+    def test_storage_measurement_failure_refuses_heavy_work(self):
+        (self.root / "build").mkdir()
+        with patch.object(dev_runs.shutil, "disk_usage", return_value=SimpleNamespace(free=40*dev_runs.GIB)):
+            for output in ("", "not-a-size\tbuild\n"):
+                with self.subTest(output=output), patch.object(dev_runs.subprocess, "run", return_value=SimpleNamespace(stdout=output)):
+                    with self.assertRaisesRegex(ValueError, "invalid build size"):
+                        dev_runs.require_storage_budget(self.root)
+            with patch.object(dev_runs.subprocess, "run", side_effect=subprocess.TimeoutExpired("du", 60)):
+                with self.assertRaisesRegex(ValueError, "within 60 seconds"):
+                    dev_runs.require_storage_budget(self.root)
+
     def test_release_launch_avoids_metal_debug_overhead_and_debug_launch_keeps_validation(self):
         schemes = dev.ROOT / "Structura.xcodeproj/xcshareddata/xcschemes"
         for name in ["Structura", "StructuraPerformance"]:

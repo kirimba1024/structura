@@ -124,7 +124,7 @@ PNG не включены: приложение читает текстуры и
 Геометрия существ получена отражением `ModelPart` из 1.21.1. Имена полей сверены
 с официальным client mapping SHA-1 `2244b6f072256667bcd9a73df124d6c58de77992`.
 Иерархические преобразования запечены, UV сохранены. Особые блоки перенесены из
-`libs/structura-render/.../entity_shapes.py`, `shape_geometry.py` и `signs.py`:
+`../structura-py/structura-render/.../entity_shapes.py`, `shape_geometry.py` и `signs.py`:
 геометрические варианты сохранены, общий поворот выполняет Swift.
 
 Перегенерация — инструмент разработки, не часть запуска или сборки `.app`.
@@ -142,10 +142,10 @@ Document даже при добавлении ребра или исключен
 интерполяции учитываются; неоднозначные имена пропускаются. Исключения не означают готовую
 ациклическую архитектуру. `test_architecture.py` проверяет эти правила на небольших входах.
 Нужны локальная установка Minecraft 1.21.1, её официальный `client.txt`, Java 21+
-и `.venv` из `requirements-dev.txt` (библиотеки core и render):
+и отдельное Python-окружение соседнего structura-py (библиотеки core и render):
 
 ```sh
-.venv/bin/python tools/minecraft/extract-object-models.py --mappings /path/to/client.txt
+../structura-py/.venv/bin/python ../structura-py/tools/minecraft/extract-object-models.py --swift-project "$PWD" --mappings /path/to/client.txt
 python3 tools/minecraft/extract-young-models.py --mappings /path/to/client.txt
 ```
 
@@ -218,7 +218,7 @@ inputs и metadata. В приложение не добавлен Python или 
 локальному client JAR. `LegacyStates.json` получен из BlockStateData и DataFixer Minecraft1.21.1 (до
 DataVersion3955), затем проверен по каталогу свойств. 4016 numeric ID/metadata
 записей; неподдержанные sentinel/старые leaves не подменяются воздухом.
-`extract-bedrock-states.py` воспроизводит `BedrockStates.json.gz` — 14215 состояний Bedrock1.21.0 (version18153475), полученных
+Внешний `../structura-py/tools/minecraft/extract-bedrock-states.py --swift-project /path/to/structura` воспроизводит `BedrockStates.json.gz` — 14215 состояний Bedrock1.21.0 (version18153475), полученных
 из установленного PyMCTranslate367 через прежний bridge. 1504 записей требуют
 контекста или меняют состояния: strict их отклоняет, allow-loss перечисляет
 причины. Strict reverse использует только записи без потерь; allow-loss допускает
@@ -226,9 +226,9 @@ DataVersion3955), затем проверен по каталогу свойст
 Условия исходных переводных данных сохранены в Resources/Licenses/Amulet.txt
 (Amulet Team License1.0.0, Required Notice: Copyright Amulet Team).
 
-`extract-bedrock-history.py` строит `BedrockHistorical.json.gz`: 18 отдельных
+Внешний `../structura-py/tools/minecraft/extract-bedrock-history.py --swift-project /path/to/structura` строит `BedrockHistorical.json.gz`: 18 отдельных
 схем 1.10–1.20.80 как deltas относительно 1.21.0, включая исчезнувшие состояния.
-`extract-java-history.py` строит `JavaHistorical.json.gz`: 30 DataVersions
+Внешний `../structura-py/tools/minecraft/extract-java-history.py --swift-project /path/to/structura` строит `JavaHistorical.json.gz`: 30 DataVersions
 1.13–1.20.5, 14 deduplicated schemas, defaults/valid properties и перевод в3955.
 Оба используют установленный PyMCTranslate367 через legacy bridge только при
 разработке; runtime Swift читает собственные bounded gzip/JSON таблицы.

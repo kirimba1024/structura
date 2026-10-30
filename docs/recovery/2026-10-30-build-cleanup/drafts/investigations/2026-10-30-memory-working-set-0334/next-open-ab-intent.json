@@ -1,0 +1,28 @@
+{
+  "scope": "Next separate R2 endpoint after large native-map isolation acceptance; preparation only",
+  "finite_result": "Large-world20 Open A/B/Cancel cycles after3 warmups,40 accepted opens and20 immediate cancels through the same DocumentSession owner",
+  "inputs": "Two independently owned temporary Java world copies with distinct canonical URLs and complete before/after file hashes; original A remains read-only",
+  "working_set": {
+    "radius_blocks": 512,
+    "minimum_ready_columns_each": 1024,
+    "scene_offscreen_viewport": [
+      1280,
+      720
+    ],
+    "materials": "One explicitly prepared installed Java1.21.1 profile shared across opens"
+  },
+  "acceptance": [
+    "Wait accepted opening, terrain demand, exact loaded+missing=requested with no errors and GPU completion",
+    "Previous editing and renderer owners release after each accepted replacement; immediate cancel preserves current owner, history and camera",
+    "Capture sampled whole-process RSS/footprint/compressed and lower-bound peaks; old/new geometry, queues and ready timing separately",
+    "Post-warm20-cycle RSS and footprint growth each<=16MiB; no whole-cache purge, Undo loss or hidden lower range",
+    "No implicit writes to either temporary source world; report actual loaded columns and bytes rather than equating file input size with resident memory"
+  ],
+  "implementation_boundary": "Extend only MemoryLifecycleMeasurementsTests.swift in a later immutable source; current Root Memory1/f12 stays frozen until native-map measurement acceptance",
+  "validation": "Small shared lifecycle helper functional coverage Debug/Release and targeted ASan before the gated large Release measurement; save one exact source, command/PID/log/result and products hashes",
+  "not_started": [
+    "No second large copy prepared",
+    "No next-stage Root edits",
+    "No new compilation or measurement"
+  ]
+}

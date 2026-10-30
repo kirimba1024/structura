@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-30T04:03:48.893574+00:00",
+  "reason": "Completed own G2/C7 Release and R2 native-cycle Debug/ASan accepted; final shared bundle resides in a separate peer-owned cache",
+  "removed_generated_only": [
+    {
+      "path": "build/dev/reviews/memory-working-set-0334-20261030/compiler-cache/xcode-debug",
+      "allocated_bytes_before": 1108172800
+    },
+    {
+      "path": "build/dev/reviews/memory-working-set-0334-20261030/compiler-cache/xcode-debug-asan",
+      "allocated_bytes_before": 1467314176
+    },
+    {
+      "path": "build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-release",
+      "allocated_bytes_before": 1642184704
+    }
+  ],
+  "preserved": "All immutable source snapshots, run logs, xcresults, prepared world copies and accepted shared Release bundle",
+  "free_bytes_after": 7618560000
+}

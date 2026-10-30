@@ -1,0 +1,10 @@
+{
+  "manifest": "build/dev/reviews/full-route-r512-0333-20261030/snapshot.json",
+  "source": "<PROJECT>/build/dev/reviews/full-route-r512-0333-20261030/source-measurement",
+  "sha256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+  "parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+  "owned": {
+    "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "2ef702a7336e2199f50f9f6be5f34ee87fe97ce5e7f1a68158ec9039282f90fe"
+  },
+  "status": "Independent full-source and ownedSHA verification passed; waiting for functional Release and isolation"
+}

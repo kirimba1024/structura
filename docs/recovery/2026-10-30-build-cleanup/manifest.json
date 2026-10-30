@@ -1,0 +1,400 @@
+{
+  "purpose": "Coarse preservation before user-authorized removal of all Structura build output",
+  "saved": [
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/intent.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/intent.json",
+      "bytes": 1905,
+      "sha256": "a886929c8b0d0a1568077ebcc486842978c612af62ccbc8c811db855faceceb7"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelDimensions.java",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelDimensions.java",
+      "bytes": 4519,
+      "sha256": "0efc2b8de7a4e0236f25724f75242de4b43e91d1f5aa05ba3981234c63d13d81"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/checkpoint.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/checkpoint.json",
+      "bytes": 2065,
+      "sha256": "abf4faec18c7bdbcb9a80d6212a489a0992062581277a60e7e12330e48c34a54"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/CamelDimensionsRenderingTests.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/CamelDimensionsRenderingTests.swift",
+      "bytes": 6558,
+      "sha256": "37a8dd578e5a9cb257aa6643a2ac957d7edd23ddee283cd3df3453f3453f9ce9"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelPose.java",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelPose.java",
+      "bytes": 4991,
+      "sha256": "8fc87fc25005fb9cf1af8932832368d3ae2c8953ad8ca669ed0f20c25c3d7408"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/extract-camel-dimensions.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/extract-camel-dimensions.py",
+      "bytes": 4044,
+      "sha256": "f20ec8c4a8269fb0417da6007916c438cde6a186b4513e0ca8e34ab82072a788"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/CamelDimensionsTests.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/CamelDimensionsTests.swift",
+      "bytes": 7389,
+      "sha256": "b10ec12748f1f1198bce1bb63829870ebb689bb334085f7902f78f1392e1bd72"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Voxel/Sources/EntityBounds.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Voxel/Sources/EntityBounds.swift",
+      "bytes": 5966,
+      "sha256": "4a6868cefcf996c2b5781a783cac0f9c31d21593667b00ddae7d7d7cad26a9fe"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift",
+      "bytes": 10943,
+      "sha256": "3caadc236966a1f07f2e7590e1e4e108deb7a6b99fb708e6c119af9f6159a29e"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Tests/CamelPoseTests.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Tests/CamelPoseTests.swift",
+      "bytes": 10029,
+      "sha256": "ef7cfcb3d4b3d5a804b8732b05a721b185bc466df1b76af3ee8e2f6b19790a65"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/NamedEntityPose.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/NamedEntityPose.swift",
+      "bytes": 3473,
+      "sha256": "be0978a3fce5f0eba64531b4e5a55975ef79ff77d8eb1ecd2f3606d3f3e78f4b"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/CamelPose.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/CamelPose.swift",
+      "bytes": 1743,
+      "sha256": "617cf5f4d0fbcfe5f79c513e6483686fbd23e6782512672d0da83d5496e996a0"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/EntityAppearance.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Meshing/Sources/EntityAppearance.swift",
+      "bytes": 5676,
+      "sha256": "0230649f7325c717595a65ae61bef5eb672cbf909801a6cdcfba948f751079f8"
+    },
+    {
+      "source": "build/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Assets/Sources/ObjectModels.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/production-draft/Modules/Engine/Assets/Sources/ObjectModels.swift",
+      "bytes": 7469,
+      "sha256": "d3942f7f8d660beabbe4f981d091596af5a2adc01963b6ebd2a053be44785557"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/reproduction-result.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/reproduction-result.json",
+      "bytes": 259,
+      "sha256": "f0c041a426f56a62c755fb50432f044b1991deff8248eeb0fac2972b4bf11265"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/ProbeCamelDimensions.java",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/ProbeCamelDimensions.java",
+      "bytes": 4517,
+      "sha256": "9ff59614640129cc62c9dc1c1ce66ced279cbcbf6bed667a16a15efb276825f8"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/capture.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/capture.py",
+      "bytes": 2298,
+      "sha256": "3306ad744ba0e5bb061c682e448e7b984159c0d26b96f1beb4d51b06f453d369"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/initial/native.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/initial/native.json",
+      "bytes": 179939,
+      "sha256": "84458fbe9fc4b4165e9c2dc5601c05375f14d3137391e887bb95ce4e904e3d20"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/initial/processes.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/initial/processes.json",
+      "bytes": 49843,
+      "sha256": "4275607c128bb9256f368d9f5f8d946e9be6f8fdda70b8d6531edc19a78e18c0"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/reproduced/provenance.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/reproduced/provenance.json",
+      "bytes": 50278,
+      "sha256": "c8f788ec6ce45bf2d2b9555ed2d873645194b1b96a2e2088bf8ce62d2c50b2db"
+    },
+    {
+      "source": "build/investigations/2026-10-30-camel-dimensions-0338/reproduced/NativeCamelDimensions.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/reproduced/NativeCamelDimensions.json",
+      "bytes": 179939,
+      "sha256": "84458fbe9fc4b4165e9c2dc5601c05375f14d3137391e887bb95ce4e904e3d20"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/accepted-release-clone.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/accepted-release-clone.json",
+      "bytes": 11674,
+      "sha256": "08ca0dde822ddcf54898c8aa59c0d70ddc9098e39d94d169daba5e4949802bf6"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/preparation.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/preparation.json",
+      "bytes": 2491,
+      "sha256": "fca6b252b454e0317e31d7419d8fcecf15b4708df157e5fd201199ffacaada91"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/temporary-saves-manifest.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/temporary-saves-manifest.json",
+      "bytes": 3936,
+      "sha256": "228c328d0698cc0b6af76c0fe2c9d7ef7a3133690b9a3a975a1bf72f5d157be9"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/run.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/run.py",
+      "bytes": 1381,
+      "sha256": "923562cd0e22b1b01c025a942b8f62222dd1262334b792ca814c66fade06a2fd"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/world-copy.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/world-copy.py",
+      "bytes": 2064,
+      "sha256": "ffb1fb7ab6129fc7a013c1f8637b45e4d17c5ecee665dbfe95756e1bc64ea49e"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/native-commit-scope.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/native-commit-scope.json",
+      "bytes": 1204,
+      "sha256": "1fc20e21344dcc5d44a495233120220d31923e9aa737820413514f7089ef6ae0"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/next-open-ab-intent.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/next-open-ab-intent.json",
+      "bytes": 1894,
+      "sha256": "29af2a80fbbd8fdf2e3dce1ab2644c6ac16432510428f9e95b34eeee308e6c75"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/run-large-native-map.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/run-large-native-map.py",
+      "bytes": 5666,
+      "sha256": "8b9dbab060a2cf9c029787172f566ca9953cf165e07cb44dcf4ec5d43a4b95a7"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/measurement-intent.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/measurement-intent.json",
+      "bytes": 1475,
+      "sha256": "1b44c69b4e2bf352d21d1d7b731ee81b0de51e1799f75dfef175f82d59852ff1"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/decision-draft.md",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/decision-draft.md",
+      "bytes": 2804,
+      "sha256": "6aae7cf2c30289c1512fa2d3aa13edbb276a736478771f0ed729eadc5b76cc45"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/native-cycle-snapshot.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/native-cycle-snapshot.json",
+      "bytes": 1199,
+      "sha256": "dd2ee788d15a21c0a07787766d77c3593fcdc9c4415c930953fb9205965402ed"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/final-measurement-reference.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/final-measurement-reference.json",
+      "bytes": 606,
+      "sha256": "82b0f4d7cee4ce07330e94d2f7448c14103c6794646d07a264de7c8fc4754726"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/ready-cycle-sources.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/ready-cycle-sources.json",
+      "bytes": 1228,
+      "sha256": "b260e924256e29b822459348391245d972843d2df8973d3ed59c5ac14c955734"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/joint-buffered-reference.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/joint-buffered-reference.json",
+      "bytes": 621,
+      "sha256": "8605369bff0273ff3bfdd10b5c7866bc381c03c9cd35f296b1520f4db602ee5c"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/ready-measurement-sources.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/ready-measurement-sources.json",
+      "bytes": 712,
+      "sha256": "236faf52236d62bf1401ce8c7c67759dc142914922ed6c52951440a18fea5649"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/package-native-proof.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/package-native-proof.py",
+      "bytes": 3961,
+      "sha256": "b13993e32d4e668a0d44c093949fac479db606c0d7c82e49b855e78fc481bb32"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/freeze.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/freeze.py",
+      "bytes": 1887,
+      "sha256": "afa654e00e015b0056e7f0429b34171ebcbec8e418171d99f458b4d6351f0728"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/analyse-large-native-map.py",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/analyse-large-native-map.py",
+      "bytes": 3476,
+      "sha256": "f2be6d9b5e7c116c382819a41b389ff25237e6edb944f4e6ce7f1a8da28bfca1"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/current-state.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/current-state.json",
+      "bytes": 2973,
+      "sha256": "e09608d09b42721fe9b4049882fb61a31eba7f566a4f576c85e96b15ffc740ca"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/native-full-snapshot.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/native-full-snapshot.json",
+      "bytes": 1116,
+      "sha256": "9ac86b8533fe30005ea4c762e64f141af13dd8dd324e59b170788aff57696b70"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/accepted-release-products.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/accepted-release-products.json",
+      "bytes": 500,
+      "sha256": "b76a452bce1a8e70d7dbc0aba54256f89501dbb2adb706fcc9109f92f939b6af"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/native-full-both-run.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/native-full-both-run.json",
+      "bytes": 184,
+      "sha256": "0c0cf02efca48c07ce7046928fee016d813f5bb63e1ab03790375c6bf9caee62"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/review-final-draft.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/review-final-draft.json",
+      "bytes": 1710,
+      "sha256": "a046de4433aca27211cc294678bf977747e69fd1f348079e1f12d0eb08434fb3"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/completed-cache-retirement.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/completed-cache-retirement.json",
+      "bytes": 848,
+      "sha256": "a19d3671cf324b062c434ac9735c3547d310d69e5121d98a1adf2c69def38646"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/measurement-draft.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/measurement-draft.json",
+      "bytes": 6493,
+      "sha256": "78d900ffa133ba5862cf1e158c567000c2166c9afc1bd014984dd297fee0eb22"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/review-final.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/review-final.json",
+      "bytes": 2179,
+      "sha256": "b7e56f3ac3e29ed9ceb3a95084b46b7b9afd08f4752258d7d7dd72a9b6ec2dae"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1-queue.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1-queue.json",
+      "bytes": 427,
+      "sha256": "54e3a58d500c365a966235084fcbbc591f9eb023d8dad975e8b16bb9a94b2a79"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/native-commit-process.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/native-commit-process.json",
+      "bytes": 1673,
+      "sha256": "173496c1e9ecc64248d61602770c7a9d5f7c4bca97457909c51ed65421774711"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/next-open-ab/MemoryLifecycleMeasurementsTests.swift",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/next-open-ab/MemoryLifecycleMeasurementsTests.swift",
+      "bytes": 36705,
+      "sha256": "fd027129f6c9bb359792190adcba16adc22a24f9e2c8e009f8bca5b82bf913dc"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/next-open-ab/draft-state.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/next-open-ab/draft-state.json",
+      "bytes": 1187,
+      "sha256": "9aefb065f13583036b5555be74441ebea258c64c0422ee88464290307404f294"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/next-open-ab/parse-process.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/next-open-ab/parse-process.json",
+      "bytes": 649,
+      "sha256": "a7642fe8ebcacfe35ee5c9bc4edf73d6a4d2a271950e6f57319fd5168f515ed3"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/provenance.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/provenance.json",
+      "bytes": 3072,
+      "sha256": "c2038d75300d45e34e89f1c659803beb96094ad00103367d2f75a8c97a021bc8"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/large-world-native-map-isolation.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/large-world-native-map-isolation.json",
+      "bytes": 302913,
+      "sha256": "94b20c2fe3551fa5be6eda012e05c297ffcb6fb22420f0d7d4f0e83601b5ea0d"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/products-after.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/products-after.json",
+      "bytes": 286,
+      "sha256": "616d76e97a7d5d7246869634b1695ee1c22ee9ea82d8d29f84cf8ec1b717068a"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-before.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-before.json",
+      "bytes": 113912,
+      "sha256": "9085a5ef2bc23007c8b93b4e8b47602d0d83e09e9a970b38e260b5250450a7b2"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-after.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-after.json",
+      "bytes": 113912,
+      "sha256": "9085a5ef2bc23007c8b93b4e8b47602d0d83e09e9a970b38e260b5250450a7b2"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/target-run.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/target-run.json",
+      "bytes": 327,
+      "sha256": "30092629bc4beea6fc4acb4a0ee0e80647cccc3206e398288eefa5f595906c8a"
+    },
+    {
+      "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/analysis.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/analysis.json",
+      "bytes": 2857,
+      "sha256": "7dd3708a3ff68b2da0ac8eb7f928ba9f9c430bd40d7cbd56b2bb65ff7f65121a"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/cleanup-generated.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/cleanup-generated.json",
+      "bytes": 1547,
+      "sha256": "2da67d21280e47e267121fc0b611cb3a606caebc686fdea84799d1c2c0ef5dce"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/cleanup-more-compiler.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/cleanup-more-compiler.json",
+      "bytes": 10440,
+      "sha256": "2bb8524c24f27764877da13852535021b8576255f5b092405f0e1448e11920bd"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/git-build-check.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/git-build-check.json",
+      "bytes": 131,
+      "sha256": "593a2129eddc03c92358459eee66ab75e42281efb67458c54ff86289c47e6ef5"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/tracked-secret-check.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/tracked-secret-check.json",
+      "bytes": 179,
+      "sha256": "f7286f9c7903ba999941f528fcf827b40148bef744c47d0c2cc81076cf7ea3eb"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/codesign-verified-unsandboxed.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/codesign-verified-unsandboxed.json",
+      "bytes": 1182,
+      "sha256": "3c8fe81bb041edfa1675484c2852514779377a976445bdee399ee72900275bb2"
+    },
+    {
+      "source": "build/dev/reviews/disk-audit-20261030/security-launch-items.json",
+      "saved": "docs/recovery/2026-10-30-build-cleanup/security-launch-items.json",
+      "bytes": 1104,
+      "sha256": "b2083172c50238955d847b831f728f6247d66903b00cf9340e05c83416fea7ca"
+    }
+  ],
+  "skipped_large": [],
+  "pid": 25094,
+  "saved_bytes": 1186045,
+  "status": "preserved",
+  "utc": "2026-10-30T05:37:36.422782+00:00"
+}

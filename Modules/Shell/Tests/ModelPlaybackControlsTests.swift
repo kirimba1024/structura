@@ -1,0 +1,155 @@
+import AppKit
+import CoreText
+import Editing
+import Formats
+import PixelUI
+import Rendering
+import SwiftUI
+import WorldModel
+import XCTest
+@testable import Shell
+
+@MainActor final class ModelPlaybackControlsTests: XCTestCase {
+    func testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged() async throws {
+        let prepared = try livingFixture(),fixture = prepared.fixture; defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entities = prepared.entities
+        let first = try XCTUnwrap(entities.first),second = try XCTUnwrap(entities.last)
+        let source = try Data(contentsOf: fixture.file)
+        editing.select(first); await editing.waitForSelection()
+        for width in [304.0,320.0] {
+            session.modelPlayback.select(.still)
+            let host = makeHost(ModelPlaybackControls(session: session,editing: editing,idleAvailable: true,reduceMotion: false),width: width,height: 36)
+            try await settle(host)
+            let menu = try animationMenu(host)
+            XCTAssertEqual(menu.itemTitles,["Still","Idle","Hurt"])
+            choose("Idle",in: menu); try await settle(host)
+            XCTAssertEqual(session.modelPlayback.clip,.idle)
+            XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Pause animation\n") == true })
+            session.modelPlayback.toggle(); try await settle(host)
+            XCTAssertTrue(session.modelPlayback.paused)
+            XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Play animation\n") == true })
+            choose("Hurt",in: menu); await session.modelPlayback.preparation.wait()
+            session.modelPlayback.seek(0.25); try await settle(host)
+            XCTAssertEqual(hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Animation position\n") == true }.count,1)
+            let middle = try pixels(host)
+            session.modelPlayback.seek(0.4); try await settle(host)
+            XCTAssertNotEqual(try pixels(host),middle)
+            XCTAssertEqual(session.modelPlayback.time(),0.4,accuracy: 0.001)
+            XCTAssertTrue(session.modelPlayback.paused)
+            for control in [menu as NSView]+hints(host) {
+                let frame = control.convert(control.bounds,to: host)
+                XCTAssertGreaterThanOrEqual(frame.minX,-0.5); XCTAssertLessThanOrEqual(frame.maxX,width+0.5)
+                XCTAssertGreaterThanOrEqual(frame.minY,-0.5); XCTAssertLessThanOrEqual(frame.maxY,36.5)
+            }
+            XCTAssertEqual(menu.bounds.height,28,accuracy: 0.5)
+            try save(host,name: "animation-controls-\(Int(width))-hurt")
+            editing.select(second); try await settle(host)
+            XCTAssertEqual(session.modelPlayback.clip,.still); XCTAssertEqual(menu.titleOfSelectedItem,"Still")
+            editing.select(first)
+            let reduced = makeHost(ModelPlaybackControls(session: session,editing: editing,idleAvailable: true,reduceMotion: true),width: width,height: 36)
+            try await settle(reduced)
+            let reducedMenu = try animationMenu(reduced)
+            XCTAssertEqual(reducedMenu.itemTitles,["Still"]); XCTAssertFalse(reducedMenu.isEnabled)
+            XCTAssertTrue(hints(reduced).contains { $0.accessibilityHelp()?.contains("Reduce Motion is on") == true })
+            XCTAssertFalse(hints(reduced).contains { $0.accessibilityHelp()?.hasPrefix("Animation position\n") == true })
+            try save(reduced,name: "animation-controls-\(Int(width))-reduced")
+        }
+        session.modelPlayback.select(.still)
+        let limited = makeHost(ModelPlaybackControls(session: session,editing: editing,idleAvailable: false,reduceMotion: false),width: 304,height: 36)
+        try await settle(limited)
+        XCTAssertEqual(try animationMenu(limited).itemTitles,["Still","Hurt"])
+        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("no supported idle animation") == true })
+        let itemData = try SNBT.decode("{id:'minecraft:item',UUID:[I;5,6,7,8],Pos:[1d,1d,1d],Item:{id:'minecraft:stone',count:1}}")
+        editing.select(try XCTUnwrap(WorldEntity.read(.list(type: 10,[itemData])).first)); try await settle(limited)
+        XCTAssertEqual(try animationMenu(limited).itemTitles,["Still"])
+        XCTAssertTrue(hints(limited).contains { $0.accessibilityHelp()?.contains("needs saved health data") == true })
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        await session.shutdown()
+    }
+
+    func testIsolateAndLargeModelUseTheSameNativeMenuAndHurtAddress() async throws {
+        let prepared = try livingFixture(),fixture = prepared.fixture; defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session,original = try XCTUnwrap(root.editing)
+        let source = try Data(contentsOf: fixture.file)
+        original.select(try XCTUnwrap(prepared.entities.first))
+        await original.waitForSelection(); root.isolateSelection(); await root.workshop.waitUntilReady()
+        let session = try XCTUnwrap(root.workshop.activeEditor),editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(editing.selectedEntity)
+        editing.projections.shown = true; editing.projections.mode = .model
+        await editing.projections.waitUntilIdle()
+        XCTAssertNotNil(editing.projections.model)
+        for large in [false,true] {
+            session.modelPlayback.select(.still)
+            let view = large ? AnyView(ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections)) : AnyView(IsolateToolsPanel(session: session,editing: editing))
+            let host = makeHost(view,width: large ? 1040 : 304,height: large ? 480 : 76)
+            try await settle(host)
+            let menu = try animationMenu(host)
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                XCTAssertEqual(menu.itemTitles,["Still"]); XCTAssertFalse(menu.isEnabled)
+                continue
+            }
+            XCTAssertEqual(menu.itemTitles,["Still","Idle","Hurt"])
+            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Hurt reaction\n") == true || $0.accessibilityHelp()?.hasPrefix("Idle animation\n") == true })
+            choose("Hurt",in: menu); await session.modelPlayback.preparation.wait()
+            session.modelPlayback.seek(0.25); try await settle(host)
+            XCTAssertEqual(session.modelPlayback.hurtKey(in: editing),try EntityTree.digest(EntityTree.renderNode(entity.data)))
+            XCTAssertEqual(menu.titleOfSelectedItem,"Hurt")
+            let sliders = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Animation position\n") == true }
+            XCTAssertEqual(sliders.count,1)
+            try save(host,name: large ? "animation-controls-large-model" : "animation-controls-isolate")
+        }
+        XCTAssertEqual(editing.selectedEntity?.data,entity.data)
+        XCTAssertFalse(editing.statusModel.isDirty); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        await root.shutdown()
+    }
+
+    private func livingFixture() throws -> (fixture: EditorFeedbackFixture,entities: [WorldEntity]) {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
+        var value = fixture.value
+        value.entities = try (value.entities ?? []).map { node in
+            guard case .compound(var fields) = node else { throw WorldError.invalid("Expected a fixture entity") }
+            fields["Health"] = .float(20)
+            return .compound(fields)
+        }
+        try StructureFormat.write(value,to: fixture.file)
+        return (fixture,try WorldEntity.read(.list(type: 10,value.entities ?? [])))
+    }
+    private func makeHost<V: View>(_ view: V,width: Double,height: Double) -> NSHostingView<AnyView> {
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let host = NSHostingView(rootView: AnyView(view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())))
+        host.appearance = NSAppearance(named: .aqua)
+        host.frame = CGRect(x: 0,y: 0,width: width,height: height)
+        return host
+    }
+    private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
+    private func hints(_ view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
+    private func animationMenu(_ view: NSView) throws -> NSPopUpButton {
+        let menus = descendants(view).compactMap { $0 as? NSPopUpButton }.filter { $0.itemTitles.first == "Still" }
+        XCTAssertEqual(menus.count,1)
+        return try XCTUnwrap(menus.first)
+    }
+    private func choose(_ title: String,in menu: NSPopUpButton) {
+        menu.selectItem(withTitle: title); menu.sendAction(menu.action,to: menu.target)
+    }
+    private func settle(_ host: NSView) async throws {
+        host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+    }
+    private func pixels(_ host: NSView) throws -> Data {
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds,to: bitmap)
+        return Data(bytes: try XCTUnwrap(bitmap.bitmapData),count: bitmap.bytesPerRow*bitmap.pixelsHigh)
+    }
+    private func save(_ host: NSView,name: String) throws {
+        guard let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        for scale in [1,2] {
+            let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(host.bounds.width)*scale,pixelsHigh: Int(host.bounds.height)*scale,bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
+            bitmap.size = host.bounds.size; host.cacheDisplay(in: host.bounds,to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: folder).appendingPathComponent(name+"-\(scale)x.png"))
+        }
+    }
+}

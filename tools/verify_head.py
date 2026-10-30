@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-from dev_runs import execute, write_json
+from dev_runs import execute, write_json, require_storage_budget
 
 
 def git_environment():
@@ -69,57 +69,63 @@ def verify(root, revision="HEAD", dry_run=False):
         except BlockingIOError:
             print("Another dev run is active. Exact-commit verification was not performed; retry after it finishes.", file=sys.stderr)
             return 1
+        require_storage_budget(root, folder)
         copies = folder / "head-verification"
         copies.mkdir(exist_ok=True)
         prune_copies(copies)
         output = Path(tempfile.mkdtemp(prefix=commit[:12] + "-", dir=copies))
         source = output / "source"
-        preparation = []
-        write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
-        environment = git_environment()
-        for command in [["git", "clone", "--quiet", "--local", "--shared", "--no-checkout", str(root), str(source)],
-                        ["git", "-C", str(source), "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", commit]]:
-            with (output / "prepare.log").open("a") as log:
-                process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT)
-                code = process.wait()
-            preparation.append({"command": command, "pid": process.pid, "exit_code": code})
-            write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
-            if code:
-                print("Cannot prepare exact commit. Log: " + str(output / "prepare.log"), file=sys.stderr)
-                return code
-        actual = resolve_commit(source, "HEAD")
-        status = subprocess.check_output(["git", "status", "--porcelain"], cwd=source, env=environment, text=True)
-        if actual != commit or status:
-            raise ValueError("Verification copy does not match the requested clean commit")
-        if not (source / "dev").is_file():
-            raise ValueError("The committed tree has no dev command; exact-commit verification is unavailable")
-        report = {"commit": commit, "source": str(source), "preparation": str(output / "preparation.json")}
-
-        def steps(run_dir):
-            report["run_directory"] = str(run_dir)
-            write_json(output / "verification.json", report)
-            write_json(run_dir / "exact-commit.json", report)
-            yield from verification_commands(source)
-
-        print("Verifying exact commit " + commit + " in " + str(source), flush=True)
-        inherited = {name: value for name, value in os.environ.items() if name not in environment}
-        for name in inherited:
-            del os.environ[name]
         try:
-            result = execute(source, folder, "verify-head " + commit, steps)
+            preparation = []
+            write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
+            environment = git_environment()
+            for command in [["git", "clone", "--quiet", "--local", "--shared", "--no-checkout", str(root), str(source)],
+                            ["git", "-C", str(source), "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", commit]]:
+                with (output / "prepare.log").open("a") as log:
+                    process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT)
+                    code = process.wait()
+                preparation.append({"command": command, "pid": process.pid, "exit_code": code})
+                write_json(output / "preparation.json", {"owner": "Structura exact-commit verification", "commit": commit, "steps": preparation})
+                if code:
+                    print("Cannot prepare exact commit. Log: " + str(output / "prepare.log"), file=sys.stderr)
+                    return code
+            actual = resolve_commit(source, "HEAD")
+            status = subprocess.check_output(["git", "status", "--porcelain"], cwd=source, env=environment, text=True)
+            if actual != commit or status:
+                raise ValueError("Verification copy does not match the requested clean commit")
+            if not (source / "dev").is_file():
+                raise ValueError("The committed tree has no dev command; exact-commit verification is unavailable")
+            report = {"commit": commit, "source": str(source), "preparation": str(output / "preparation.json")}
+
+            def steps(run_dir):
+                report["run_directory"] = str(run_dir)
+                write_json(output / "verification.json", report)
+                write_json(run_dir / "exact-commit.json", report)
+                yield from verification_commands(source)
+
+            print("Verifying exact commit " + commit + " in " + str(source), flush=True)
+            inherited = {name: value for name, value in os.environ.items() if name not in environment}
+            for name in inherited:
+                del os.environ[name]
+            try:
+                result = execute(source, folder, "verify-head " + commit, steps)
+            finally:
+                os.environ.update(inherited)
+            nested = Path(report["run_directory"]) / "nested"
+            nested.mkdir()
+            for run in (source / "build/dev/runs").glob("*/run.json"):
+                target = nested / run.parent.name
+                target.mkdir()
+                for path in run.parent.iterdir():
+                    if path.is_file() and path.suffix in {".json", ".log"}:
+                        shutil.copy2(path, target / path.name)
+            report.update({"exit_code": result, "passed": result == 0, "source_retained": False})
+            write_json(output / "verification.json", report)
+            return result
         finally:
-            os.environ.update(inherited)
-        nested = Path(report["run_directory"]) / "nested"
-        nested.mkdir()
-        for run in (source / "build/dev/runs").glob("*/run.json"):
-            target = nested / run.parent.name
-            target.mkdir()
-            for path in run.parent.iterdir():
-                if path.is_file() and path.suffix in {".json", ".log"}:
-                    shutil.copy2(path, target / path.name)
-        report.update({"exit_code": result, "passed": result == 0})
-        write_json(output / "verification.json", report)
-        return result
+            if source.exists():
+                shutil.rmtree(source)
+
 
 
 def run(root, revision="HEAD", updates=None, dry_run=False):

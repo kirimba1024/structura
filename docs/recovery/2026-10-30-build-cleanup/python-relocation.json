@@ -1,0 +1,65 @@
+{
+  "status": "moved_and_verified",
+  "repositories": [
+    {
+      "name": "structura-core",
+      "from": "<PROJECT>/libs/structura-core",
+      "to": "<PROJECT>-py/structura-core",
+      "verified": {
+        "head": "fac403e45d4b419b99e810126888f55a9dd0a83b",
+        "refs": "fac403e45d4b419b99e810126888f55a9dd0a83b refs/heads/main\nfac403e45d4b419b99e810126888f55a9dd0a83b refs/remotes/origin/HEAD\nfac403e45d4b419b99e810126888f55a9dd0a83b refs/remotes/origin/main\na6cfbd5c0d40ca0daaed2b53cec8bc5fd78887b0 refs/tags/v0.1.0\n37e6ef04dc809d70eec5f57dc67ca83f1e4f170b refs/tags/v0.2.0\n41b85af304fa7ddbba2e07c8e57feb966b218f47 refs/tags/v0.2.1\nd143f76dd23a64a450124bfa176f0a4bb77adcae refs/tags/v0.2.2\n8b0f1b0735822f437781616c60e57b9c744c9c58 refs/tags/v0.2.3\ndfd85b70e2bdb618c72a6d32e8fdf05299f55e68 refs/tags/v0.3.0\n70f0c201d18e31556a6175fb6067dc69d4454bb1 refs/tags/v0.4.0\n5eac3d0be7921dd319d0c0a58e8f8ba6abea8287 refs/tags/v0.5.0\ncd9086efadb4cd12086d3bba98febcdbe65abb74 refs/tags/v0.6.0\nee8b726d8dcabd2ef392d3f10837d7a37be12473 refs/tags/v0.6.1\n1dbea0991ca1761601d7eeb01655932643d69619 refs/tags/v0.6.2\n1492d9ef19d622c6ff915db698b1cee3e1a2d1e5 refs/tags/v0.6.3",
+        "status": "",
+        "origin": "https://github.com/kirimba1024/structura-core.git",
+        "tree": {
+          "sha256": "0ea09ff2218ebf27bb6b029eef4410fd5fda04aee063dea1b9ea2ea1ce73cc0f",
+          "files": 229
+        }
+      }
+    },
+    {
+      "name": "structura-render",
+      "from": "<PROJECT>/libs/structura-render",
+      "to": "<PROJECT>-py/structura-render",
+      "verified": {
+        "head": "8356b61174037ac674677403e703c21f40830ac6",
+        "refs": "8356b61174037ac674677403e703c21f40830ac6 refs/heads/main\n8356b61174037ac674677403e703c21f40830ac6 refs/remotes/origin/HEAD\n8356b61174037ac674677403e703c21f40830ac6 refs/remotes/origin/main\n31c925f53adc987fc638bb4a01a166ed2fe3b638 refs/tags/v0.1.0\nf6a1f9c64c453b346b24f197bf176977ee810a47 refs/tags/v0.2.0\n996d2a3b862470065592779db528f7d484eea0d2 refs/tags/v0.2.1\n7f0720a6a3e9ee6166741d157523d6e12cc2341c refs/tags/v0.2.2\n51237141370c6d99f48b9b41f9792cf82f8a01b3 refs/tags/v0.3.0\n71ce51e7ef0cdb556bb946c659cd5bfbd39f4229 refs/tags/v0.3.1\n3e4243cdb5090dcd86c1840cd87953a57ffb105f refs/tags/v0.3.2\n8be7859ddf260e7de5ea276667b1a1dd89e0d08c refs/tags/v0.4.0\n6b18f25574d10473677561c6b69b3a54e60c3f14 refs/tags/v0.5.0\n98f01fde7d310e115a99b65dc6d1795d4473175e refs/tags/v0.5.1\n26fb9bfe10082097f5fd34b00fd3ac5cfec1faff refs/tags/v0.6.0\nd58c5d1e11c6d5bb0a833a86d48e0273124078d2 refs/tags/v0.7.0\nc3f16e968a088d3be5469b7e43c2fb3c9cab80fb refs/tags/v0.8.0\n983503265d2d06f9d4af77ee2c49417842df829d refs/tags/v0.8.1\n585e799e8ebea073785cd618e457b9ac57fcbddc refs/tags/v0.8.2\n0f57b911243bf1f44b624803cec59e9b3be7a098 refs/tags/v0.8.3",
+        "status": "",
+        "origin": "https://github.com/kirimba1024/structura-render.git",
+        "tree": {
+          "sha256": "ae993f3d170449c1245d37533238d0a5007eef9b426ecf1bf71afc7f8d24c19c",
+          "files": 207
+        }
+      }
+    }
+  ],
+  "moved_generators": [
+    "extract-bedrock-history.py",
+    "extract-bedrock-states.py",
+    "extract-java-history.py",
+    "extract-object-models.py"
+  ],
+  "no_clone": true,
+  "no_download": true,
+  "no_push_or_publish": true,
+  "tail_cleanup": {
+    "removed": [
+      "obsolete libs/ search exclusion",
+      "obsolete edit/geo local Git submodule sections",
+      "obsolete Claude .venv-edit command permission",
+      "8 KiB Ruff cache"
+    ],
+    "updated": [
+      "product library links",
+      "launcher documentation"
+    ],
+    "preserved": [
+      "standard-library Python development tools",
+      "generated Swift assets",
+      "Swift legacy-data import compatibility",
+      "historical provenance references"
+    ],
+    "launcher_checked": "Structura.command --dry-run: Swift Release build then launch, no Python library dependencies",
+    "no_build_started": true,
+    "build_directory_absent": true
+  }
+}

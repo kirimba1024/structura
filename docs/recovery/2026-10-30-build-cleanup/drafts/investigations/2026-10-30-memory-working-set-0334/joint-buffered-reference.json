@@ -1,0 +1,10 @@
+{
+  "manifest": "build/dev/reviews/full-route-r512-0333-20261030/snapshot.json",
+  "source": "<PROJECT>/build/dev/reviews/full-route-r512-0333-20261030/source-joint-smoke",
+  "sha256": "e753e46c69626d7600b5440dba490c8e89412fba8a8e7be7093f2a025936af83",
+  "owned": {
+    "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "d8c0b777d8958ec377c579e25c2a4cc09506420acfd53dabf2d0bd12d98586c9"
+  },
+  "first_attempt": "build/dev/runs/20261030T034234.411399Z-9ff8cd",
+  "first_attempt_status": "environment failure before compilation/tests; sandbox denied Clang and SwiftPM cache writes"
+}

@@ -1,0 +1,403 @@
+{
+  "on_disk_blob_bytes_by_path_prefix": {
+    ".agents": 138,
+    ".claude": 3114,
+    ".gitignore": 623,
+    ".gitmodules": 273,
+    ".ignore": 200,
+    ".swift-format": 1103,
+    "AGENTS.md": 6464,
+    "App": 83,
+    "Modules": 6746113,
+    "README.md": 6756,
+    "RESTRUCTURE.md": 29491,
+    "Structura.command": 276,
+    "Structura.xcodeproj": 1336,
+    "dev": 157,
+    "docs": 225769452,
+    "fixtures": 69232943,
+    "logs": 1351,
+    "measurements": 201597363,
+    "requirements-dev.txt": 436,
+    "tools": 332008,
+    "RESTRUCTURE-files.tsv": 35089,
+    "swiftmetal": 772384,
+    "DEVELOPMENT.md": 13125,
+    "EXPERIENCE.md": 16556,
+    "UI.md": 17916,
+    "theory": 5017243,
+    ".github": 881,
+    "notes": 148977,
+    "sources": 44000270,
+    "info.txt": 112919,
+    "tests": 45396,
+    "canonical": 1301202,
+    "pipelines": 31079,
+    "archive": 33807,
+    "assets": 560232,
+    "old-chat.txt": 6719
+  },
+  "largest_blobs": [
+    {
+      "disk_bytes": 17320444,
+      "bytes": 17343293,
+      "path": "measurements/world-atlas-ui-2026-10-30-raw.zip",
+      "oid": "550e370e75369e1c767026dbb4b9c22883844b96"
+    },
+    {
+      "disk_bytes": 13880390,
+      "bytes": 13883047,
+      "path": "measurements/culling-and-entity-records-2026-10-24-raw.zip",
+      "oid": "bc5a01c389ea848f7af5dd148b4c5c314771a454"
+    },
+    {
+      "disk_bytes": 10910580,
+      "bytes": 10931855,
+      "path": "measurements/world-atlas-prototype-2026-10-27-raw.zip",
+      "oid": "91e51a7925eefeca52d4f690aebef556337134fe"
+    },
+    {
+      "disk_bytes": 10768200,
+      "bytes": 10817422,
+      "path": "measurements/preview-presentation-acceptance-2026-10-10-raw.zip",
+      "oid": "35bc60cae783aaffb60a9ccf930339111c4521f9"
+    },
+    {
+      "disk_bytes": 9691404,
+      "bytes": 9699282,
+      "path": "measurements/terrain-features-and-search-2026-10-24-raw.zip",
+      "oid": "82c38ad9b6135d416b5225fd934d0bb73d4b8245"
+    },
+    {
+      "disk_bytes": 9444026,
+      "bytes": 9459817,
+      "path": "measurements/world-opening-2026-10-15-raw.zip",
+      "oid": "93dcdd412ffc5c64e5fd8f56a638d0d65e0b0c02"
+    },
+    {
+      "disk_bytes": 8720522,
+      "bytes": 8719573,
+      "path": "measurements/user-journey-acceptance-2026-10-09-raw.zip",
+      "oid": "6c68fa43655fd8d6723c8694c9a8d07211e315a1"
+    },
+    {
+      "disk_bytes": 8083213,
+      "bytes": 15172662,
+      "path": "fixtures/schematics-structpro/Water/[Lupin]KonhyuForthosewholikedTubeWorld.nbt",
+      "oid": "558827f11b934c0223c5050c1cba820af79c87a8"
+    },
+    {
+      "disk_bytes": 7985191,
+      "bytes": 13286566,
+      "path": "measurements/meshing-no-regression-2026-10-17-raw.zip",
+      "oid": "5ac594eb70366949698fb1bda52c4d4eb1db290c"
+    },
+    {
+      "disk_bytes": 7095586,
+      "bytes": 7187522,
+      "path": "measurements/world-quarantine-2026-10-13-raw.zip",
+      "oid": "51b779a2ebcc8cdc2c4727777a7bdfa8051577ad"
+    },
+    {
+      "disk_bytes": 7004437,
+      "bytes": 7099961,
+      "path": "measurements/bulk-fill-default-data-2026-10-29.raw.zip",
+      "oid": "9a72748fbd5bca02931aab7247b10d2ed35e4228"
+    },
+    {
+      "disk_bytes": 6794601,
+      "bytes": 6806903,
+      "path": "docs/research/2026-10-24-user-review/evidence/99-camera-motion-fps.png",
+      "oid": "475518b75dd1bdb35ad497c174c93c5167699f90"
+    },
+    {
+      "disk_bytes": 6268198,
+      "bytes": 6280998,
+      "path": "docs/research/2026-10-24-user-review/evidence/98-cave-black-stripe.png",
+      "oid": "df4fa92d14a984086034be4b1555f6230c1e9af7"
+    },
+    {
+      "disk_bytes": 5994878,
+      "bytes": 6006780,
+      "path": "docs/research/2026-10-24-user-review/evidence/96-camera-motion-lag.png",
+      "oid": "5b65631a95da2b5dbfe95303d539a5c7b5d53077"
+    },
+    {
+      "disk_bytes": 5676576,
+      "bytes": 5688132,
+      "path": "docs/research/2026-10-24-user-review/evidence/97-cave-lighting.png",
+      "oid": "a1b13d8bef7fb4bca2f43c2fc81e7d6c55865a6e"
+    },
+    {
+      "disk_bytes": 5315958,
+      "bytes": 5336106,
+      "path": "docs/research/2026-10-25-user-review/evidence/large-move.png",
+      "oid": "3ce2b24c5c8c2acdf6ccc35ae30c55abfe12a7ec"
+    },
+    {
+      "disk_bytes": 5173875,
+      "bytes": 5216030,
+      "path": "docs/research/2026-10-24-user-review/evidence/25-local-id-9f320424d4c8.png",
+      "oid": "d18b4bfa19e1eb6a4b1dd229543f36bdd1459e97"
+    },
+    {
+      "disk_bytes": 4927182,
+      "bytes": 5015773,
+      "path": "measurements/plan-fixes-2026-10-22-raw.zip",
+      "oid": "2efc8d7119603fcfb421f61c6dab7d54cc0baf96"
+    },
+    {
+      "disk_bytes": 4754854,
+      "bytes": 4797005,
+      "path": "measurements/compact-action-groups-2026-10-30.raw.zip",
+      "oid": "deb546b1c4dcfdccea29a4b454b68c0302b7369d"
+    },
+    {
+      "disk_bytes": 4746964,
+      "bytes": 5027421,
+      "path": "fixtures/schematics-structpro/Underwater/[Rexusbe]archerypvparena.nbt",
+      "oid": "e17d035d8265f1d6ddb5871c462c4e65554c791a"
+    },
+    {
+      "disk_bytes": 4320399,
+      "bytes": 4328210,
+      "path": "docs/research/2026-10-24-user-review/evidence/95-painted-glass-lag.png",
+      "oid": "29d6d6c0baaf91e308d52e7d9832ae9ef7f1c071"
+    },
+    {
+      "disk_bytes": 4258643,
+      "bytes": 23293462,
+      "path": "fixtures/schematics-structpro/Water/[Oedipus98]AtlantisMainCity.nbt",
+      "oid": "afa61fa3ddc34c0ca9e129534f71f6401aaa7159"
+    },
+    {
+      "disk_bytes": 4210809,
+      "bytes": 4926146,
+      "path": "fixtures/schematics-structpro/Underwater/[Ranchncraftn]PirateBay.nbt",
+      "oid": "c8fc2cd15af56cccc09d1d4b837abbd5f6749835"
+    },
+    {
+      "disk_bytes": 3894858,
+      "bytes": 4042814,
+      "path": "measurements/open-undo-save-2026-10-12-raw.zip",
+      "oid": "5b9d50c08102ed99890deff523f2cae8a4191e03"
+    },
+    {
+      "disk_bytes": 3812913,
+      "bytes": 3846530,
+      "path": "docs/research/structura-visual-audit-2026-10-22/shots/U4-boats.png",
+      "oid": "a9672e35012555966f514d815dead07346d702b5"
+    },
+    {
+      "disk_bytes": 3785191,
+      "bytes": 3817194,
+      "path": "docs/research/2026-10-28-leaf-preview-evidence/grass-two-blocks-lower.png",
+      "oid": "4b16edb2d63c3b4e41b5e501f67e96142842313e"
+    },
+    {
+      "disk_bytes": 3749460,
+      "bytes": 3778010,
+      "path": "docs/research/2026-10-24-user-review/evidence/01-local-id-63cf793bf8df.png",
+      "oid": "3d7b4f06c0888645c39005c7fa08e2698e29aec3"
+    },
+    {
+      "disk_bytes": 3709893,
+      "bytes": 3743469,
+      "path": "docs/research/2026-10-28-leaf-preview-evidence/grass-near-leaves-a.png",
+      "oid": "8283efb270770ec14492658321a5fc489d88d670"
+    },
+    {
+      "disk_bytes": 3679054,
+      "bytes": 3710725,
+      "path": "docs/research/2026-10-28-leaf-preview-evidence/grass-near-leaves-b.png",
+      "oid": "9a4a91666d1ff6c78a61cbaa71c18142d3eb8d3a"
+    },
+    {
+      "disk_bytes": 3623309,
+      "bytes": 3648719,
+      "path": "docs/research/claude-world-a-deep-2026-10-22/frames/T2-uuid-search.png",
+      "oid": "f6050625f2391c434fb71f38071ee39f8163789d"
+    },
+    {
+      "disk_bytes": 3488923,
+      "bytes": 3642905,
+      "path": "measurements/jigsaw-editor-2026-10-27-raw.zip",
+      "oid": "ede3363a589883449882409241a2e1213919f3ba"
+    },
+    {
+      "disk_bytes": 3196163,
+      "bytes": 3225907,
+      "path": "docs/research/2026-10-28-leaf-preview-evidence/birch-move-preview.png",
+      "oid": "ce3f471f06499f9d940c537d678ca18d2d50b9fb"
+    },
+    {
+      "disk_bytes": 3182700,
+      "bytes": 3212887,
+      "path": "docs/research/2026-10-28-leaf-preview-evidence/birch-selected.png",
+      "oid": "d8ba589cf4e42d370d9c7276fd35f784185ff918"
+    },
+    {
+      "disk_bytes": 3088544,
+      "bytes": 3131397,
+      "path": "docs/research/2026-10-24-user-review/evidence/07-local-id-e28c7be09afa.png",
+      "oid": "bdd7e1bc614d394347bd9ddf5af6b026cbb4f5d0"
+    },
+    {
+      "disk_bytes": 3009281,
+      "bytes": 3061069,
+      "path": "docs/research/2026-10-24-user-review/evidence/23-local-id-5cf32b11d989.png",
+      "oid": "2509e83eeea1487418aff56cd61c410650bc9ed2"
+    },
+    {
+      "disk_bytes": 3008430,
+      "bytes": 3014689,
+      "path": "measurements/minecraft-jigsaw-import-2026-10-29.raw.zip",
+      "oid": "59409941d59a395462f0d6c536529ff2010ce2e6"
+    },
+    {
+      "disk_bytes": 2971505,
+      "bytes": 4091444,
+      "path": "fixtures/schematics-structpro/Common/Castle/Normal/[Dean0162]BigChurch.nbt",
+      "oid": "f34e18250a7388a87dee0dc90755130b75c38d25"
+    },
+    {
+      "disk_bytes": 2822738,
+      "bytes": 3419316,
+      "path": "fixtures/schematics-structpro/Underwater/[IChuckyI]PrisonRankMine.nbt",
+      "oid": "217d6fe08c8d85b62b0621a50e23ef4f7c8e2a30"
+    },
+    {
+      "disk_bytes": 2808053,
+      "bytes": 2903948,
+      "path": "measurements/save-failure-2026-10-13-raw.zip",
+      "oid": "497f206c9de850d6b3b5de89f2c6e0a3694de789"
+    },
+    {
+      "disk_bytes": 2593648,
+      "bytes": 2635069,
+      "path": "docs/research/structura-visual-audit-2026-10-22/shots/U3-isolated-faces.png",
+      "oid": "d0fcd9c40822504fbad46edc98482455ce14dd29"
+    },
+    {
+      "disk_bytes": 2567981,
+      "bytes": 2858137,
+      "path": "measurements/interaction-corrections-2026-10-20-raw.zip",
+      "oid": "c2557a4edcbd7c9e895179d0eb8bebb8caccb65d"
+    },
+    {
+      "disk_bytes": 2551657,
+      "bytes": 9301751,
+      "path": "fixtures/schematics-structpro/Water/[Mbernacka76]FloatingLandBaal44.nbt",
+      "oid": "64209d5e6c405908caa649e02d5056d7e7315f40"
+    },
+    {
+      "disk_bytes": 2543517,
+      "bytes": 2584418,
+      "path": "docs/research/structura-visual-audit-2026-10-22/shots/U2-isolated-paint.png",
+      "oid": "2867ac660003e52f754b47f0def55c9e243ed793"
+    },
+    {
+      "disk_bytes": 2537782,
+      "bytes": 2578929,
+      "path": "measurements/projection-asan-2026-10-19-raw.zip",
+      "oid": "0198874b825645f4568183fa093e1bb068642f36"
+    },
+    {
+      "disk_bytes": 2293490,
+      "bytes": 5512910,
+      "path": "fixtures/schematics-structpro/Underwater/[Zertoren3132]UnderwaterBasebyZertoren3132.nbt",
+      "oid": "09e2688f840ed241a18e7faabfe035ca02557af8"
+    },
+    {
+      "disk_bytes": 2291008,
+      "bytes": 2328539,
+      "path": "docs/research/2026-10-24-user-review/evidence/82-local-id-a918ecc396b0.png",
+      "oid": "1f0875cf234ee46c3a9feac6ede2d3a95348c5f1"
+    },
+    {
+      "disk_bytes": 2227437,
+      "bytes": 4045256,
+      "path": "fixtures/schematics-structpro/Water/[Kylethenile]MedievalCastle.nbt",
+      "oid": "bb19870c0b4f6790b2fb99435e087acb22ba5a17"
+    },
+    {
+      "disk_bytes": 2213041,
+      "bytes": 2246427,
+      "path": "measurements/wiki-resource-search-2026-10-29.raw.zip",
+      "oid": "9cf61d191355bd6cd51181d80d4265c608b20815"
+    },
+    {
+      "disk_bytes": 2137165,
+      "bytes": 2150120,
+      "path": "docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/shots/23-panels-hidden.jpg",
+      "oid": "ca204b14cd7a56056239d31bab04afc3d67e762b"
+    },
+    {
+      "disk_bytes": 2125343,
+      "bytes": 2165557,
+      "path": "measurements/recent-world-write-open-2026-10-13-raw.zip",
+      "oid": "8acf896006e0b87cd1f9758619ebf21666abcf02"
+    },
+    {
+      "disk_bytes": 2075131,
+      "bytes": 2242896,
+      "path": "measurements/terrain-lighting-2026-10-25-raw.zip",
+      "oid": "4a9ca469ebe6a367d4221121c7943f694cc7c442"
+    },
+    {
+      "disk_bytes": 2034190,
+      "bytes": 2037195,
+      "path": "measurements/individual-usability-acceptance-2026-10-09-raw.zip",
+      "oid": "3d48ac0b25c4b59d494f35aaf8f47c87b16c1e34"
+    },
+    {
+      "disk_bytes": 2007639,
+      "bytes": 2046604,
+      "path": "measurements/full-route-r512-2026-10-30.raw.zip",
+      "oid": "8cb9ae2f0dc0797ab34c668fc9094cdb8ce1c2db"
+    },
+    {
+      "disk_bytes": 1761490,
+      "bytes": 1782413,
+      "path": "sources/schematics-structpro/Common/Temple/Nature/[Dean0162]JungleVillage.schematic",
+      "oid": "171fff4e7801f6a59168c7525e1c943cb4658813"
+    },
+    {
+      "disk_bytes": 1735919,
+      "bytes": 3357668,
+      "path": "measurements/brush-sampling-candidates-2026-10-17-raw.zip",
+      "oid": "bf7683959cc5b6af9c5ff58754fd9fdbdb936d7f"
+    },
+    {
+      "disk_bytes": 1718564,
+      "bytes": 1761454,
+      "path": "docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/shots/09-house.jpg",
+      "oid": "0403d6e4bfaa7e46290f58ea4f762c332b08bdd3"
+    },
+    {
+      "disk_bytes": 1715940,
+      "bytes": 1759093,
+      "path": "docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/shots/30-bug-no-gizmo-after-player.jpg",
+      "oid": "93bb82a7e563543babd045ea2ad65ddd55a88f0c"
+    },
+    {
+      "disk_bytes": 1700969,
+      "bytes": 1741944,
+      "path": "docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/shots/12-erase-selection.jpg",
+      "oid": "4d66d393c14ad8f4c57e2c29dc5c2233d49933a3"
+    },
+    {
+      "disk_bytes": 1653552,
+      "bytes": 1688355,
+      "path": "docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/shots/14-duplicate-rotated.jpg",
+      "oid": "4204cd96219e249e4eb61dc61e9cc43a145c09d7"
+    },
+    {
+      "disk_bytes": 1653504,
+      "bytes": 1732154,
+      "path": "measurements/native-camel-sitting-2026-10-30.raw.zip",
+      "oid": "f5347fb141cc195fff0065e9beeebbd2b5e0d6af"
+    }
+  ],
+  "note": "Pack delta chains/shared metadata make this attribution approximate; no history has been rewritten."
+}

@@ -1,0 +1,235 @@
+{
+  "purpose": "User-authorized cleanup of completed generated compiler caches",
+  "pid": 22591,
+  "started_utc": "2026-10-30T05:21:39.311674+00:00",
+  "status": "complete",
+  "free_before": 71680000000,
+  "paths": [
+    {
+      "path": "build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/neighbour-sides-rev29-03-20261029/source/build/dev/derived",
+      "free_after": 80281600000
+    },
+    {
+      "path": "build/dev/evidence/jigsaw-work/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/evidence/jigsaw-work/source/build/dev/derived",
+      "free_after": 88473600000
+    },
+    {
+      "path": "build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/build/dev/derived",
+      "free_after": 96256000000
+    },
+    {
+      "path": "build/dev/reviews/claude2-20261027/candidate/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude2-20261027/candidate/source/build/dev/derived",
+      "free_after": 104038400000
+    },
+    {
+      "path": "build/dev/snapshots/exact-contracts-20261027/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/snapshots/exact-contracts-20261027/build/dev/derived",
+      "free_after": 111411200000
+    },
+    {
+      "path": "build/dev/snapshots/player-support-search/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/snapshots/player-support-search/build/dev/derived",
+      "free_after": 117145600000
+    },
+    {
+      "path": "build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/structure-block-defaults-rev29-01-20261029/source/build/dev/derived",
+      "free_after": 122880000000
+    },
+    {
+      "path": "build/dev/reviews/replace-selection-20261029/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/replace-selection-20261029/source/build/dev/derived",
+      "free_after": 128204800000
+    },
+    {
+      "path": "build/dev/reviews/isolate-r4-20261029/snapshot/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/isolate-r4-20261029/snapshot/build/dev/derived",
+      "free_after": 132300800000
+    },
+    {
+      "path": "build/dev/reviews/expand-edit28-01-20261029/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/expand-edit28-01-20261029/source/build/dev/derived",
+      "free_after": 135987200000
+    },
+    {
+      "path": "build/dev/snapshots/architecture-20261026/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/snapshots/architecture-20261026/build/dev/derived",
+      "free_after": 139673600000
+    },
+    {
+      "path": "build/dev/evidence/dup27-work/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/evidence/dup27-work/source/build/dev/derived",
+      "free_after": 141721600000
+    },
+    {
+      "path": "build/dev/evidence/dup27-01/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/evidence/dup27-01/source/build/dev/derived",
+      "free_after": 144179200000
+    },
+    {
+      "path": "build/dev/reviews/save-crash-20261012T193756Z/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/save-crash-20261012T193756Z/derived",
+      "free_after": 146227200000
+    },
+    {
+      "path": "build/dev/reviews/visual-audit-20261022/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/visual-audit-20261022/derived",
+      "free_after": 147865600000
+    },
+    {
+      "path": "build/dev/reviews/claude2-20261027/baseline/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude2-20261027/baseline/source/build/dev/derived",
+      "free_after": 149504000000
+    },
+    {
+      "path": "build/dev/reviews/claude-blocks-20261027/final/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude-blocks-20261027/final/derived",
+      "free_after": 150732800000
+    },
+    {
+      "path": "build/dev/reviews/world-quarantine-20261013/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/world-quarantine-20261013/derived",
+      "free_after": 151552000000
+    },
+    {
+      "path": "build/dev/reviews/world-opening-20261013/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/world-opening-20261013/derived",
+      "free_after": 152780800000
+    },
+    {
+      "path": "build/dev/reviews/compact-controls-20261023/workspace-verified/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/compact-controls-20261023/workspace-verified/build/dev/derived",
+      "free_after": 153600000000
+    },
+    {
+      "path": "build/dev/reviews/compact-controls-20261023/workspace/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/compact-controls-20261023/workspace/build/dev/derived",
+      "free_after": 154828800000
+    },
+    {
+      "path": "build/dev/reviews/workspace-design-20261023/workspace/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/workspace-design-20261023/workspace/build/dev/derived",
+      "free_after": 155648000000
+    },
+    {
+      "path": "build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/investigations/2026-10-28-depth-artifacts/source-snapshot/build/dev/derived",
+      "free_after": 156467200000
+    },
+    {
+      "path": "build/dev/head-verification/c3502745df72-uo0_1o9v/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/head-verification/c3502745df72-uo0_1o9v/source/build/dev/derived",
+      "free_after": 157286400000
+    },
+    {
+      "path": "build/dev/head-verification/21c97f02f661-f34bj1ir/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/head-verification/21c97f02f661-f34bj1ir/source/build/dev/derived",
+      "free_after": 158105600000
+    },
+    {
+      "path": "build/dev/reviews/save-failure-20261013/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/save-failure-20261013/derived",
+      "free_after": 158105600000
+    },
+    {
+      "path": "build/dev/reviews/claude3-20261027/candidate/source/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude3-20261027/candidate/source/derived",
+      "free_after": 158515200000
+    },
+    {
+      "path": "build/dev/reviews/claude3-20261027/baseline/source/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude3-20261027/baseline/source/derived",
+      "free_after": 158515200000
+    },
+    {
+      "path": "build/dev/reviews/claude-blocks-20261027/candidate/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude-blocks-20261027/candidate/derived",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/claude-blocks-20261027/baseline/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/claude-blocks-20261027/baseline/derived",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/palette-packing-contract-0328-20261030/source/build/dev/derived",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/palette-packing-contract-0328-20261030/source/build/dev/derived",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/camel-sitting-0336-20261030/compiler-cache",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/memory-working-set-0334-20261030/compiler-cache",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/memory-working-set-0334-20261030/compiler-cache",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/wolf-tail-0331-20261030/compiler-cache",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/compiler-cache",
+      "free_after": 158924800000
+    },
+    {
+      "path": "build/dev/reviews/read-only-contract-0327-20261030/compiler-cache",
+      "status": "removed",
+      "resolved": "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache",
+      "free_after": 158924800000
+    }
+  ],
+  "preserved": [
+    "repository source files",
+    ".git",
+    "all source snapshots",
+    "all run metadata/logs/xcresults",
+    "all measurement archives",
+    "worlds"
+  ],
+  "free_after": 158924800000,
+  "finished_utc": "2026-10-30T05:22:39.880554+00:00"
+}

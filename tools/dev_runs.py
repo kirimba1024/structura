@@ -7,10 +7,46 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import subprocess
 import sys
 import time
 import uuid
+
+
+GIB = 1 << 30
+MIN_FREE_BYTES = 30 * GIB
+MAX_BUILD_BYTES = 20 * GIB
+
+
+def require_storage_budget(root, folder=None):
+    root = Path(root)
+    free = shutil.disk_usage(root).free
+    if free < MIN_FREE_BYTES:
+        raise ValueError(f"Storage budget: {free / GIB:.1f} GiB free; need at least 30 GiB. Stop and remove completed output; do not create another cache or copy.")
+    build = Path(folder).parent if folder is not None else root / "build"
+    if build.is_symlink():
+        raise ValueError("Storage budget cannot inspect a symbolic build directory")
+    used = 0
+    if build.exists():
+        try:
+            result = subprocess.run(["du", "-skx", str(build)], capture_output=True, text=True, check=True, timeout=60)
+        except subprocess.TimeoutExpired as error:
+            raise ValueError("Storage budget could not measure build within 60 seconds; heavy work was not started.") from error
+        size = result.stdout.split(maxsplit=1)
+        if not size or not size[0].isdigit():
+            raise ValueError("Storage budget received an invalid build size; heavy work was not started.")
+        used = int(size[0]) * 1024
+    if used > MAX_BUILD_BYTES:
+        raise ValueError(f"Storage budget: build uses {used / GIB:.1f} GiB; limit is 20 GiB. Preserve the compact useful result and remove completed output before continuing.")
+    return {"free_bytes": free, "build_bytes": used, "minimum_free_bytes": MIN_FREE_BYTES, "maximum_build_bytes": MAX_BUILD_BYTES}
+
+
+def resource_heavy(command):
+    if not command:
+        return False
+    name = Path(command[0]).name
+    return name in {"xcodebuild", "swift", "swiftc"} or "--typecheck" in command or any(Path(value).name == "performance.py" for value in command)
 
 
 def source_snapshot(root):
@@ -168,6 +204,9 @@ def execute(root, folder, label, make_steps):
             write_json(report, metadata)
             print(f"Running {name}. Log: {step['log']}", flush=True)
             step_started = time.monotonic()
+            if resource_heavy(command):
+                step["storage"] = require_storage_budget(root, folder)
+                write_json(report, metadata)
             with Path(step["log"]).open("w") as log:
                 process = subprocess.Popen(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 step["pid"] = process.pid

@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "fixture_sha256": "84458fbe9fc4b4165e9c2dc5601c05375f14d3137391e887bb95ce4e904e3d20",
+  "profiles": 4,
+  "renderer_mesh_cases": 12,
+  "provenance": "build/investigations/2026-10-30-camel-dimensions-0338/reproduced/provenance.json"
+}

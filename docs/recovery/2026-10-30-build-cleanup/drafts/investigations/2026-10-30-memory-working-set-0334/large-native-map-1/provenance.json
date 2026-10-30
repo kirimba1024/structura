@@ -1,0 +1,52 @@
+{
+  "source": {
+    "manifest": "build/dev/reviews/full-route-r512-0333-20261030/snapshot.json",
+    "source": "<PROJECT>/build/dev/reviews/full-route-r512-0333-20261030/source-measurement",
+    "sha256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+    "parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+    "owned": {
+      "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift": "2ef702a7336e2199f50f9f6be5f34ee87fe97ce5e7f1a68158ec9039282f90fe"
+    },
+    "status": "Independent full-source and ownedSHA verification passed; waiting for functional Release and isolation"
+  },
+  "release_functional_run": {
+    "directory": "<PROJECT>/build/dev/runs/20261030T035617.348356Z-0e07c0",
+    "source": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f"
+  },
+  "release_products": {
+    "Build/Products/Release/Structura.app/Contents/MacOS/Structura": "d43dc8a68929ebbee3fd25322cb5cceca838a5bc95e7c633d65707f484abfc89",
+    "Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests": "8d12c917c1ef39b014a5980702f2ca4b3d06792d069377233d3e82823f1e7333"
+  },
+  "environment": {
+    "STRUCTURA_PERFORMANCE": "1",
+    "STRUCTURA_MEMORY_WORLD": "<LOCAL>/structura-r512-9d3r22qa/world",
+    "STRUCTURA_PERFORMANCE_OUTPUT": "<PROJECT>/build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1",
+    "STRUCTURA_PERFORMANCE_SOURCE_SHA256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+    "MTL_DEBUG_LAYER": "0",
+    "MTL_SHADER_VALIDATION": "0",
+    "MTL_CAPTURE_ENABLED": "0"
+  },
+  "world": {
+    "command": [
+      "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+      "build/investigations/2026-10-30-memory-working-set-0334/world-copy.py",
+      "prepare",
+      "--source",
+      "<LOCAL>/Library/Application Support/minecraft/saves/A",
+      "--output",
+      "build/investigations/2026-10-30-memory-working-set-0334/world-preparation"
+    ],
+    "pid": 93724,
+    "date": "2026-10-30T03:46:07.599652+00:00",
+    "purpose": "R2 native-map memory on an independent temporary world",
+    "source": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "world": "<LOCAL>/structura-r512-9d3r22qa/world",
+    "copy_manifest": "<PROJECT>/build/investigations/2026-10-30-memory-working-set-0334/world-preparation/world-copy.json",
+    "input_sha256": "5e94beeea7e10ac424038b1d300dfcee0dbe067f2e017540655f6fcfb0226d05",
+    "input_bytes": 2043514683,
+    "marker": ".structura-memory-copy",
+    "marker_sha256": "aadb2bb4b48857c3e25fe290233998dc83a9d820c79e48891ac914ae4bc74383",
+    "status": "prepared"
+  },
+  "condition": "Prepared copy and page caches warm; accepted f12 Release app/test products independently cloned before the R1 guard-only rebuild; separate measurement process, no new build and no native physical presentation"
+}

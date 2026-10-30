@@ -1,0 +1,157 @@
+{
+  "purpose": "Whole-process warmed large-world native-map isolation memory baseline",
+  "status": "Native map20 accepted; large Open A/B/Cancel is the next separate endpoint",
+  "compiled_parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+  "source_sha256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+  "configuration": "Release",
+  "materials": "Installed Java1.21.1; world DataVersion3955; prepared resources, no downloads",
+  "input": {
+    "bytes": 2043514683,
+    "full_manifest_sha256": "5e94beeea7e10ac424038b1d300dfcee0dbe067f2e017540655f6fcfb0226d05",
+    "source_and_copy_unchanged_before_and_after": true,
+    "radius_blocks": 512,
+    "ready_columns": 3357,
+    "requested_columns": 3357,
+    "capture_dimensions": [
+      43,
+      22,
+      28
+    ],
+    "scene_viewport": [
+      1280,
+      720
+    ],
+    "child_viewport": [
+      128,
+      128
+    ],
+    "native_map_radius_chunks": 31.5
+  },
+  "scenario": {
+    "run": {
+      "directory": "<PROJECT>/build/dev/runs/20261030T044108.987475Z-107b85",
+      "source": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+      "pid": 13756,
+      "output": "<PROJECT>/build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1"
+    },
+    "run_status": "passed",
+    "sources_unchanged": true,
+    "report_status": "complete",
+    "reason": null,
+    "process_id": 13781,
+    "completed_cycles": 20,
+    "warmups": 3,
+    "sampling": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1327267840,
+        "physical_footprint_bytes": 1823950600,
+        "rss_bytes": 1323892736,
+        "virtual_bytes": 501526790144
+      },
+      "attempted_samples": 253,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1327267840,
+        "physical_footprint_bytes": 1899480840,
+        "rss_bytes": 1322811392,
+        "virtual_bytes": 501526102016
+      },
+      "elapsed_ms": 3220.7038333581295,
+      "interval_ms": 10,
+      "max_gap_ms": 15.188916673650965,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 1900922632,
+      "max_observed_rss_bytes": 1325039616,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 0
+    },
+    "retained_growth_bytes": {
+      "rss": 1081344,
+      "footprint": -75530240
+    },
+    "budget_bytes": 16777216,
+    "budget_passed": true,
+    "native_map_radius_chunks": 31.5,
+    "ready_columns_before_warmup": 3357,
+    "terrain_loaded_range": [
+      3357,
+      3357
+    ],
+    "isolated_geometry_bytes_range": [
+      266996,
+      266996
+    ],
+    "device_allocated_bytes_range": [
+      523304960,
+      524353536
+    ],
+    "return_ms_median": 30.48564583878033,
+    "return_ms_first_five_median": 29.83820834197104,
+    "return_ms_last_five_median": 30.84787499392405,
+    "capture_ms_median": 30.40597916697152,
+    "temporary_save_ms_median": 51.61033332115039,
+    "max_waiting_jobs_after_ready": 0,
+    "max_running_jobs_after_ready": 0,
+    "all_previous_owners_released": true,
+    "native_map_last": {
+      "cumulative_uploaded_bytes": 4190208,
+      "last_upload_bytes": 4190208,
+      "output_texture_allocated_bytes": 11993088,
+      "texture_allocations": 3,
+      "uploads": 1
+    },
+    "thermal_state_after": 0,
+    "scope": "Headless offscreen full scene, independent child GPU drain and real native map prepare/encode/completion; no physical presentation",
+    "world_verification_records": [
+      "<PROJECT>/build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-before.json",
+      "<PROJECT>/build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-after.json"
+    ],
+    "accepted_products_unchanged": true
+  },
+  "source_geometry_bytes_range": [
+    413836472,
+    413836472
+  ],
+  "gpu_in_flight_after_ready": 0,
+  "actual_temporary_saves": 23,
+  "native_map_cache": "The same accepted projection is reused;23 native map prepare/encode/completion calls,one real cached upload after initial preparation. Uploaded traffic and allocated render targets have separate fields.",
+  "retention_verdict": "Passed16MiB RSS/footprint growth budget after3warmups in20cycles; no relative speedup claim",
+  "coverage": "Scoped sampler starts after warmup. Initial Open/material preparation are outside this peak. Sampled peak is a lower bound; actual gaps are preserved. Offscreen scope has no native physical presentation.",
+  "source_scope": "Exact accepted f12 snapshot and products from parent57b5; later Camel0336 and R1 guard-only rebuild are not substituted into this baseline.",
+  "release_products": {
+    "Build/Products/Release/Structura.app/Contents/MacOS/Structura": "d43dc8a68929ebbee3fd25322cb5cceca838a5bc95e7c633d65707f484abfc89",
+    "Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests": "8d12c917c1ef39b014a5980702f2ca4b3d06792d069377233d3e82823f1e7333"
+  },
+  "validation": {
+    "debug": {
+      "run": "<PROJECT>/build/dev/runs/20261030T035121.996975Z-9f7eee",
+      "source_sha256": "09e0783328764ff8b83d16171db766e2ea7731ab1f94e74f58bec94f0029199c",
+      "passed": 3,
+      "skipped_performance": 4
+    },
+    "asan": {
+      "run": "<PROJECT>/build/dev/runs/20261030T034840.823973Z-97d6ef",
+      "source_sha256": "09e0783328764ff8b83d16171db766e2ea7731ab1f94e74f58bec94f0029199c",
+      "passed": 3,
+      "skipped_performance": 4
+    },
+    "release": {
+      "run": "<PROJECT>/build/dev/runs/20261030T035617.348356Z-0e07c0",
+      "source_sha256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+      "passed": 3,
+      "skipped_performance": 4
+    },
+    "large_release": {
+      "run": "<PROJECT>/build/dev/runs/20261030T044108.987475Z-107b85",
+      "source_sha256": "f12f9295e381dee5a38097401fadacbfa2a59493f24484b4777e681cdbc61b9f",
+      "passed": 1,
+      "skipped": 0,
+      "sources_unchanged": true
+    }
+  },
+  "validation_delta": "Debug/ASan source09e and Releasef12 share the same driver and functional path; only the gated large native map radius31.5 and its report scope changed.",
+  "raw_archive": "memory-large-world-2026-10-30-raw.zip"
+}
