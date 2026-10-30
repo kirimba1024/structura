@@ -15,6 +15,7 @@ package enum ArticulatedModel {
         var t = SavedAnimalPose.transform(part.transform,name: name,data: data)
         t = ArmadilloPose.transform(t,name: name,data: data,inverted: inverted)
         t = WolfPose.transform(t,name: name,data: data)
+        t = CamelPose.transform(t,name: name,data: data,inverted: inverted)
         t = EndermanPose.transform(t,name: name,data: data)
         t = ShulkerPose.transform(t,name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name
@@ -32,7 +33,7 @@ package enum ArticulatedModel {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
-        } else if !SavedAnimalPose.locksHead(data),!ArmadilloPose.active(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
+        } else if !SavedAnimalPose.locksHead(data),!ArmadilloPose.active(data),!CamelPose.active(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * (inverted ? -1 : 1) * .pi/180
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))

@@ -1,0 +1,1545 @@
+{
+  "date": "2026-10-30",
+  "block": "AN1 native saved camel sitting",
+  "decision": "0336",
+  "snapshot": {
+    "source": "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3",
+    "parent": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+    "sha256": "9f11d58c34889f55838397322469335b62de76787e791b18220dcec4bcc595dc",
+    "files": {
+      "Modules/Engine/Meshing/Sources/CamelPose.swift": "1a997f5268ed1005ca176a101b6f5c59f11f974249f4496fba0a10d4f76022e6",
+      "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "96a3facda7d734bc9579083c04d6245cb34bd0b9d1f9783651e27a6efa96d391",
+      "Modules/Engine/Meshing/Sources/EntityModelParts.swift": "86e635d939774a9814cc1c7af0b91062bf5b7856c044b5cb80ca5f4ad59c16e4",
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": "138672912623b4baa8e7128bc33b9f409824e1d5c1455c15564c19a8869e63a0",
+      "Modules/Engine/Assets/Sources/ObjectModels.json": "86c369c8ec065c1269912fc7d2e994c33eb58e4eedd9a941ee899a1de602f603",
+      "Modules/Engine/Meshing/Tests/CamelPoseTests.swift": "93619751545bdee5bcf916aa19d238adcf1a5660a92a94695d9fd59e4d4dba38",
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json": "a69e2bc4956ea3b7ee94c9659a52fbfdfb42cb12e7bc1edc90ed94cf8041763a",
+      "tools/minecraft/ExtractYoungModels.java": "cc1abfab26f9e215af08641c7187c2de1f3cdd507d0a40848104c56e706304ca",
+      "Modules/Shell/Tests/CamelPoseRenderingTests.swift": "e2871d69faad4947c5dacb1c2553f236f92b77446d4cab37251b2a585eec04c7",
+      "tools/minecraft/ExtractCamelPose.java": "8fc87fc25005fb9cf1af8932832368d3ae2c8953ad8ca669ed0f20c25c3d7408",
+      "tools/minecraft/extract-camel-poses.py": "47c0bf15f8c76d0ac2c3266e89d2a8d2247464ff5f633857fc66d008e384a704"
+    },
+    "peers": {}
+  },
+  "preflight": {
+    "command": "0336 Camel +0337 shared animation menu preflight",
+    "status": "passed",
+    "pid": 3082,
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.CamelPoseTests",
+          "--jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T040438.644211Z-4cb887/debug-package-tests.log",
+        "pid": 3087,
+        "seconds": 124.541,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 6,
+          "passedTests": 6,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/jigsaw-operation-results-20261030/source/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261030T040438.644211Z-4cb887/debug/debug.xcresult",
+          "-only-testing:StructuraTests/CamelPoseRenderingTests",
+          "test",
+          "-jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T040438.644211Z-4cb887/debug-tests.log",
+        "pid": 4865,
+        "seconds": 119.046,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "started_utc": "20261030T040438.644211Z",
+    "source_sha256": "9f11d58c34889f55838397322469335b62de76787e791b18220dcec4bcc595dc",
+    "directory": "<PROJECT>/build/dev/runs/20261030T040438.644211Z-4cb887",
+    "head": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+    "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.json\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M tools/minecraft/ExtractYoungModels.java\n?? Modules/Engine/Meshing/Sources/CamelPose.swift\n?? Modules/Engine/Meshing/Tests/CamelPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json\n?? Modules/Shell/Tests/CamelPoseRenderingTests.swift\n?? tools/minecraft/ExtractCamelPose.java\n?? tools/minecraft/extract-camel-poses.py\n",
+    "sources_unchanged": true,
+    "seconds": 245.406,
+    "exit_code": 0
+  },
+  "final": {
+    "command": "0336 native saved Camel final",
+    "status": "passed",
+    "pid": 7203,
+    "steps": [
+      {
+        "name": "debug-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests|MeshingTests",
+          "--jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/debug-package-tests.log",
+        "pid": 7307,
+        "seconds": 151.418,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 195,
+          "passedTests": 191,
+          "failedTests": 0,
+          "skippedTests": 4,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/jigsaw-operation-results-20261030/source/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/debug/debug.xcresult",
+          "-only-testing:StructuraTests/ArmadilloPoseRenderingTests",
+          "-only-testing:StructuraTests/CamelPoseRenderingTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/ModelInspectionTests",
+          "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+          "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+          "-only-testing:StructuraTests/WolfPoseRenderingTests",
+          "-only-testing:StructuraTests/WolfTailPoseRenderingTests",
+          "test",
+          "-jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/debug-tests.log",
+        "pid": 7524,
+        "seconds": 129.875,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 33,
+          "passedTests": 33,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "AssetsTests|MeshingTests",
+          "--jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/release-package-tests.log",
+        "pid": 8535,
+        "seconds": 236.786,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 195,
+          "passedTests": 191,
+          "failedTests": 0,
+          "skippedTests": 4,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/jigsaw-operation-results-20261030/source/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/release/release.xcresult",
+          "-only-testing:StructuraTests/ArmadilloPoseRenderingTests",
+          "-only-testing:StructuraTests/CamelPoseRenderingTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/ModelInspectionTests",
+          "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+          "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+          "-only-testing:StructuraTests/WolfPoseRenderingTests",
+          "-only-testing:StructuraTests/WolfTailPoseRenderingTests",
+          "test",
+          "-jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/release-tests.log",
+        "pid": 9713,
+        "seconds": 328.578,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 33,
+          "passedTests": 33,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "asan-tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/reviews/jigsaw-operation-results-20261030/source/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/asan/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CamelPoseRenderingTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "test",
+          "-jobs",
+          "2"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/asan-tests.log",
+        "pid": 10688,
+        "seconds": 154.918,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 14,
+          "passedTests": 14,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/architecture.log",
+        "pid": 11730,
+        "seconds": 5.236,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/module-map.log",
+        "pid": 11733,
+        "seconds": 0.123,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-hosted3/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af/tool-tests.log",
+        "pid": 11735,
+        "seconds": 10.637,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261030T041422.549092Z",
+    "source_sha256": "9f11d58c34889f55838397322469335b62de76787e791b18220dcec4bcc595dc",
+    "directory": "<PROJECT>/build/dev/runs/20261030T041422.549092Z-2123af",
+    "head": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+    "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.json\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M tools/minecraft/ExtractYoungModels.java\n?? Modules/Engine/Meshing/Sources/CamelPose.swift\n?? Modules/Engine/Meshing/Tests/CamelPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json\n?? Modules/Shell/Tests/CamelPoseRenderingTests.swift\n?? tools/minecraft/ExtractCamelPose.java\n?? tools/minecraft/extract-camel-poses.py\n",
+    "sources_unchanged": true,
+    "seconds": 1019.191,
+    "exit_code": 0
+  },
+  "counts": {
+    "debug-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 195,
+      "passedTests": 191,
+      "failedTests": 0,
+      "skippedTests": 4,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "debug-tests": {
+      "result": "Passed",
+      "totalTestCount": 33,
+      "passedTests": 33,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "release-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 195,
+      "passedTests": 191,
+      "failedTests": 0,
+      "skippedTests": 4,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "release-tests": {
+      "result": "Passed",
+      "totalTestCount": 33,
+      "passedTests": 33,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "asan-tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "architecture": null,
+    "module-map": null,
+    "tool-tests": null
+  },
+  "native": {
+    "minecraft": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": "8fc87fc25005fb9cf1af8932832368d3ae2c8953ad8ca669ed0f20c25c3d7408",
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-cp",
+          "<LOCAL>/structura-camel-pose-tadrq1o7:<LOCAL>/structura-camel-pose-tadrq1o7/client-probe.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "-d",
+          "<LOCAL>/structura-camel-pose-tadrq1o7",
+          "<PROJECT>/tools/minecraft/ExtractCamelPose.java"
+        ],
+        "cwd": "<LOCAL>/structura-camel-pose-tadrq1o7",
+        "pid": 93531,
+        "exit_code": 0,
+        "seconds": 0.7286351250000003,
+        "log": "compile.log"
+      },
+      {
+        "command": [
+          "/usr/bin/javap",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/structura-camel-pose-tadrq1o7:<LOCAL>/structura-camel-pose-tadrq1o7/client-probe.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "cgv"
+        ],
+        "cwd": "<LOCAL>/structura-camel-pose-tadrq1o7",
+        "pid": 93543,
+        "exit_code": 0,
+        "seconds": 0.2642379159999999,
+        "log": "cgv.txt"
+      },
+      {
+        "command": [
+          "/usr/bin/javap",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/structura-camel-pose-tadrq1o7:<LOCAL>/structura-camel-pose-tadrq1o7/client-probe.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "fuu"
+        ],
+        "cwd": "<LOCAL>/structura-camel-pose-tadrq1o7",
+        "pid": 93550,
+        "exit_code": 0,
+        "seconds": 0.2274901250000001,
+        "log": "fuu.txt"
+      },
+      {
+        "command": [
+          "/usr/bin/javap",
+          "-p",
+          "-c",
+          "-classpath",
+          "<LOCAL>/structura-camel-pose-tadrq1o7:<LOCAL>/structura-camel-pose-tadrq1o7/client-probe.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "chi"
+        ],
+        "cwd": "<LOCAL>/structura-camel-pose-tadrq1o7",
+        "pid": 93551,
+        "exit_code": 0,
+        "seconds": 0.27471241599999985,
+        "log": "chi.txt"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-cp",
+          "<LOCAL>/structura-camel-pose-tadrq1o7:<LOCAL>/structura-camel-pose-tadrq1o7/client-probe.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "ExtractCamelPose"
+        ],
+        "cwd": "<LOCAL>/structura-camel-pose-tadrq1o7",
+        "pid": 93563,
+        "exit_code": 0,
+        "seconds": 1.7015250000000002,
+        "log": "capture.log"
+      }
+    ],
+    "fixture_sha256": "a69e2bc4956ea3b7ee94c9659a52fbfdfb42cb12e7bc1edc90ed94cf8041763a"
+  },
+  "native_young_generator": {
+    "status": "passed",
+    "comparison": "Exact native hierarchy; absent visible is true by ModelPart default",
+    "native_sha256": "ca67290ef4010cb4b0e51ddfb4bcf8e1e370e8dacab84ccd54fb90777562ce3d"
+  },
+  "review": {
+    "scope": "Saved Camel canonical standing/sitting rests, saddle/reins and young hierarchy",
+    "runtime_review": "Native80 matrices/full meshes/visibility passed; old standingbodybug reproduced. Head clamp owned once; genericheadpath excludesCamel; allsurfaces use ArticulatedModel. CatalogonlyCAMEL_BABY addition; fingerprint26to27. No data mutation or new dependencies.",
+    "initial_test_findings": [
+      "NamedEntityPose deliberately excludes Camel pending specialrenderer/dimensions; test now preserves this existing contract",
+      "SurfaceMesh includes saved passenger; assert Camel138 plus independently meshed pig rather than138 for combined tree"
+    ],
+    "remaining": [
+      "Transitions need world gameTime and are not inferred",
+      "Camel Dinnerbone/Grumm needs native specialdimensions/renderer before support",
+      "Passenger seat positioning/riding pose stays separate; Passengers only drives Camel reins visibility in this block"
+    ],
+    "evidence": "Local1.21.1 native80fixture byteidentical reproduction; baby hierarchy exact with omittedvisible=true normalization",
+    "preflight": "4cb887 source9f11d58c unchanged: core6/6, hosted2/2;24CamelPNG exact repeats at1x/2x, source/history preserved",
+    "visual_review": "Contact sheet checked: adult/young standing vsfolded legs/sitting; saddle/reins visible; saved passenger rendered separately atits savedPos. Passenger seat/ridingpose remains a separate AN1 task; no position inferred."
+  },
+  "frames": {
+    "debug": {
+      "camel-sitting-age-24000-sittingfalse-bare-view0-1x.png": {
+        "sha256": "db0f20f74f4896d9de89818f21ea8513c3bcffd59972624959516a608370c40c",
+        "width": 256,
+        "height": 256,
+        "bytes": 4093
+      },
+      "camel-sitting-age-24000-sittingfalse-bare-view0-2x.png": {
+        "sha256": "c23e3cdf7d20e131fecb071acb24e48ef163181f8479e7020c9de048efa593fa",
+        "width": 512,
+        "height": 512,
+        "bytes": 10468
+      },
+      "camel-sitting-age-24000-sittingfalse-ridden-view0-1x.png": {
+        "sha256": "46cf05f0e9e0fd74a31f796a1191e2a7c627ee71214b8b26691215835af28930",
+        "width": 256,
+        "height": 256,
+        "bytes": 5988
+      },
+      "camel-sitting-age-24000-sittingfalse-ridden-view0-2x.png": {
+        "sha256": "6c897b20c6c4456b07292f7ad2a16a63fe2512148d659536a122d5f33aab2762",
+        "width": 512,
+        "height": 512,
+        "bytes": 13811
+      },
+      "camel-sitting-age-24000-sittingfalse-saddle-view0-1x.png": {
+        "sha256": "ab77562d778054a7702c27779d1471845928a35c9e1c2f86bafd62aad2ca4ede",
+        "width": 256,
+        "height": 256,
+        "bytes": 4552
+      },
+      "camel-sitting-age-24000-sittingfalse-saddle-view0-2x.png": {
+        "sha256": "3118a3debe44e58287583d60925e5b8e925c65abb77633d6ce0c5b7eb0c49b7a",
+        "width": 512,
+        "height": 512,
+        "bytes": 11337
+      },
+      "camel-sitting-age-24000-sittingtrue-bare-view0-1x.png": {
+        "sha256": "a501c0eaaf6fac5412acebc4d0ea9464e9e3cce7ace4691d760b164b929c6633",
+        "width": 256,
+        "height": 256,
+        "bytes": 3533
+      },
+      "camel-sitting-age-24000-sittingtrue-bare-view0-2x.png": {
+        "sha256": "227afa8d09c09b62637882f1fbeeec1b610d9224282baed45d08a552c5c3cbb2",
+        "width": 512,
+        "height": 512,
+        "bytes": 9522
+      },
+      "camel-sitting-age-24000-sittingtrue-ridden-view0-1x.png": {
+        "sha256": "c8ef2f4ba5f576afb01264e9d3446dd78e6abf2e48396138b54f4ee179d0485c",
+        "width": 256,
+        "height": 256,
+        "bytes": 5500
+      },
+      "camel-sitting-age-24000-sittingtrue-ridden-view0-2x.png": {
+        "sha256": "bed3df920c71d815fe50da330695244bb79425d605bef9c78f5832cb00aced83",
+        "width": 512,
+        "height": 512,
+        "bytes": 13282
+      },
+      "camel-sitting-age-24000-sittingtrue-saddle-view0-1x.png": {
+        "sha256": "eab6fc24c6575294f14002a0264cd8c4e84fa300e1a268a0691f4c8c02f1adb9",
+        "width": 256,
+        "height": 256,
+        "bytes": 3880
+      },
+      "camel-sitting-age-24000-sittingtrue-saddle-view0-2x.png": {
+        "sha256": "55580069c93065310acae3f02f793fe6a1b98c14428e8dfd32112465cffaa733",
+        "width": 512,
+        "height": 512,
+        "bytes": 10370
+      },
+      "camel-sitting-age0-sittingfalse-bare-view0-1x.png": {
+        "sha256": "0a44500680fd53a8c0916202c6d6234d57743eacbe4b9762c85f85a89bcd0c51",
+        "width": 256,
+        "height": 256,
+        "bytes": 5246
+      },
+      "camel-sitting-age0-sittingfalse-bare-view0-2x.png": {
+        "sha256": "3fc98cd7004639991201a5e6c3e6bab177a2ffffa4ebb51421e51115db37961f",
+        "width": 512,
+        "height": 512,
+        "bytes": 12249
+      },
+      "camel-sitting-age0-sittingfalse-ridden-view0-1x.png": {
+        "sha256": "c3259d7bdb076c0ed8186fbeb25d53a0eb2d4bb5f9d7bd2214ccf2e8dbffd51b",
+        "width": 256,
+        "height": 256,
+        "bytes": 6542
+      },
+      "camel-sitting-age0-sittingfalse-ridden-view0-2x.png": {
+        "sha256": "ce47f5161c5983d1cbb9d00948fca75e176b2b1725f4b7d2a459195d18ac4fe7",
+        "width": 512,
+        "height": 512,
+        "bytes": 14439
+      },
+      "camel-sitting-age0-sittingfalse-saddle-view0-1x.png": {
+        "sha256": "bb0cfebecc2199cae5de26cf05fab8a5a204536adbd2a49a3dae86dd56c81071",
+        "width": 256,
+        "height": 256,
+        "bytes": 5830
+      },
+      "camel-sitting-age0-sittingfalse-saddle-view0-2x.png": {
+        "sha256": "f249ee8873f80b994889fd2ef56e6098ded950e0887188c3b6beed8bba941bf5",
+        "width": 512,
+        "height": 512,
+        "bytes": 13152
+      },
+      "camel-sitting-age0-sittingtrue-bare-view0-1x.png": {
+        "sha256": "4496db1c10b46e21a6d245cb62146a82d91d2cfe4ca67c361a54b097d92bf2d4",
+        "width": 256,
+        "height": 256,
+        "bytes": 4703
+      },
+      "camel-sitting-age0-sittingtrue-bare-view0-2x.png": {
+        "sha256": "064d7029191ca35a3e3b48161e3a0f3fe1ad25fcf795d9c04fcd408dd49f2a54",
+        "width": 512,
+        "height": 512,
+        "bytes": 11026
+      },
+      "camel-sitting-age0-sittingtrue-ridden-view0-1x.png": {
+        "sha256": "a165939e1605aa23894338ea9fea30041b637e19272008bd563f6af484775e0a",
+        "width": 256,
+        "height": 256,
+        "bytes": 6329
+      },
+      "camel-sitting-age0-sittingtrue-ridden-view0-2x.png": {
+        "sha256": "eb5dcf857da3b5002d48b89f55962357598aae6092446c0d39f11146c4eba5be",
+        "width": 512,
+        "height": 512,
+        "bytes": 13975
+      },
+      "camel-sitting-age0-sittingtrue-saddle-view0-1x.png": {
+        "sha256": "3ab510704c9916fb2ae656fcb2a3e61edbbb72c3b0fd31176243987cdb88f3f7",
+        "width": 256,
+        "height": 256,
+        "bytes": 5250
+      },
+      "camel-sitting-age0-sittingtrue-saddle-view0-2x.png": {
+        "sha256": "26eac11dbd5b79317c8568b705e483efc2ab6632eb65a850557953b8df294bf5",
+        "width": 512,
+        "height": 512,
+        "bytes": 12104
+      }
+    },
+    "release": {
+      "camel-sitting-age-24000-sittingfalse-bare-view0-1x.png": {
+        "sha256": "db0f20f74f4896d9de89818f21ea8513c3bcffd59972624959516a608370c40c",
+        "width": 256,
+        "height": 256,
+        "bytes": 4093
+      },
+      "camel-sitting-age-24000-sittingfalse-bare-view0-2x.png": {
+        "sha256": "c23e3cdf7d20e131fecb071acb24e48ef163181f8479e7020c9de048efa593fa",
+        "width": 512,
+        "height": 512,
+        "bytes": 10468
+      },
+      "camel-sitting-age-24000-sittingfalse-ridden-view0-1x.png": {
+        "sha256": "46cf05f0e9e0fd74a31f796a1191e2a7c627ee71214b8b26691215835af28930",
+        "width": 256,
+        "height": 256,
+        "bytes": 5988
+      },
+      "camel-sitting-age-24000-sittingfalse-ridden-view0-2x.png": {
+        "sha256": "6c897b20c6c4456b07292f7ad2a16a63fe2512148d659536a122d5f33aab2762",
+        "width": 512,
+        "height": 512,
+        "bytes": 13811
+      },
+      "camel-sitting-age-24000-sittingfalse-saddle-view0-1x.png": {
+        "sha256": "ab77562d778054a7702c27779d1471845928a35c9e1c2f86bafd62aad2ca4ede",
+        "width": 256,
+        "height": 256,
+        "bytes": 4552
+      },
+      "camel-sitting-age-24000-sittingfalse-saddle-view0-2x.png": {
+        "sha256": "3118a3debe44e58287583d60925e5b8e925c65abb77633d6ce0c5b7eb0c49b7a",
+        "width": 512,
+        "height": 512,
+        "bytes": 11337
+      },
+      "camel-sitting-age-24000-sittingtrue-bare-view0-1x.png": {
+        "sha256": "a501c0eaaf6fac5412acebc4d0ea9464e9e3cce7ace4691d760b164b929c6633",
+        "width": 256,
+        "height": 256,
+        "bytes": 3533
+      },
+      "camel-sitting-age-24000-sittingtrue-bare-view0-2x.png": {
+        "sha256": "227afa8d09c09b62637882f1fbeeec1b610d9224282baed45d08a552c5c3cbb2",
+        "width": 512,
+        "height": 512,
+        "bytes": 9522
+      },
+      "camel-sitting-age-24000-sittingtrue-ridden-view0-1x.png": {
+        "sha256": "c8ef2f4ba5f576afb01264e9d3446dd78e6abf2e48396138b54f4ee179d0485c",
+        "width": 256,
+        "height": 256,
+        "bytes": 5500
+      },
+      "camel-sitting-age-24000-sittingtrue-ridden-view0-2x.png": {
+        "sha256": "bed3df920c71d815fe50da330695244bb79425d605bef9c78f5832cb00aced83",
+        "width": 512,
+        "height": 512,
+        "bytes": 13282
+      },
+      "camel-sitting-age-24000-sittingtrue-saddle-view0-1x.png": {
+        "sha256": "eab6fc24c6575294f14002a0264cd8c4e84fa300e1a268a0691f4c8c02f1adb9",
+        "width": 256,
+        "height": 256,
+        "bytes": 3880
+      },
+      "camel-sitting-age-24000-sittingtrue-saddle-view0-2x.png": {
+        "sha256": "55580069c93065310acae3f02f793fe6a1b98c14428e8dfd32112465cffaa733",
+        "width": 512,
+        "height": 512,
+        "bytes": 10370
+      },
+      "camel-sitting-age0-sittingfalse-bare-view0-1x.png": {
+        "sha256": "0a44500680fd53a8c0916202c6d6234d57743eacbe4b9762c85f85a89bcd0c51",
+        "width": 256,
+        "height": 256,
+        "bytes": 5246
+      },
+      "camel-sitting-age0-sittingfalse-bare-view0-2x.png": {
+        "sha256": "3fc98cd7004639991201a5e6c3e6bab177a2ffffa4ebb51421e51115db37961f",
+        "width": 512,
+        "height": 512,
+        "bytes": 12249
+      },
+      "camel-sitting-age0-sittingfalse-ridden-view0-1x.png": {
+        "sha256": "c3259d7bdb076c0ed8186fbeb25d53a0eb2d4bb5f9d7bd2214ccf2e8dbffd51b",
+        "width": 256,
+        "height": 256,
+        "bytes": 6542
+      },
+      "camel-sitting-age0-sittingfalse-ridden-view0-2x.png": {
+        "sha256": "ce47f5161c5983d1cbb9d00948fca75e176b2b1725f4b7d2a459195d18ac4fe7",
+        "width": 512,
+        "height": 512,
+        "bytes": 14439
+      },
+      "camel-sitting-age0-sittingfalse-saddle-view0-1x.png": {
+        "sha256": "bb0cfebecc2199cae5de26cf05fab8a5a204536adbd2a49a3dae86dd56c81071",
+        "width": 256,
+        "height": 256,
+        "bytes": 5830
+      },
+      "camel-sitting-age0-sittingfalse-saddle-view0-2x.png": {
+        "sha256": "f249ee8873f80b994889fd2ef56e6098ded950e0887188c3b6beed8bba941bf5",
+        "width": 512,
+        "height": 512,
+        "bytes": 13152
+      },
+      "camel-sitting-age0-sittingtrue-bare-view0-1x.png": {
+        "sha256": "4496db1c10b46e21a6d245cb62146a82d91d2cfe4ca67c361a54b097d92bf2d4",
+        "width": 256,
+        "height": 256,
+        "bytes": 4703
+      },
+      "camel-sitting-age0-sittingtrue-bare-view0-2x.png": {
+        "sha256": "064d7029191ca35a3e3b48161e3a0f3fe1ad25fcf795d9c04fcd408dd49f2a54",
+        "width": 512,
+        "height": 512,
+        "bytes": 11026
+      },
+      "camel-sitting-age0-sittingtrue-ridden-view0-1x.png": {
+        "sha256": "a165939e1605aa23894338ea9fea30041b637e19272008bd563f6af484775e0a",
+        "width": 256,
+        "height": 256,
+        "bytes": 6329
+      },
+      "camel-sitting-age0-sittingtrue-ridden-view0-2x.png": {
+        "sha256": "eb5dcf857da3b5002d48b89f55962357598aae6092446c0d39f11146c4eba5be",
+        "width": 512,
+        "height": 512,
+        "bytes": 13975
+      },
+      "camel-sitting-age0-sittingtrue-saddle-view0-1x.png": {
+        "sha256": "3ab510704c9916fb2ae656fcb2a3e61edbbb72c3b0fd31176243987cdb88f3f7",
+        "width": 256,
+        "height": 256,
+        "bytes": 5250
+      },
+      "camel-sitting-age0-sittingtrue-saddle-view0-2x.png": {
+        "sha256": "26eac11dbd5b79317c8568b705e483efc2ab6632eb65a850557953b8df294bf5",
+        "width": 512,
+        "height": 512,
+        "bytes": 12104
+      }
+    }
+  },
+  "cross_configuration_differences": {},
+  "costs": {
+    "debug": {
+      "mesh_and_selection_model_ms": {
+        "n": 12,
+        "minimum": 0.790584,
+        "maximum": 1.784625
+      },
+      "draw_completion_readback_256px_ms": {
+        "n": 12,
+        "minimum": 0.794375,
+        "maximum": 4.32
+      },
+      "draw_completion_readback_512px_ms": {
+        "n": 12,
+        "minimum": 1.39025,
+        "maximum": 1.678
+      }
+    },
+    "release": {
+      "mesh_and_selection_model_ms": {
+        "n": 12,
+        "minimum": 0.087584,
+        "maximum": 0.206708
+      },
+      "draw_completion_readback_256px_ms": {
+        "n": 12,
+        "minimum": 0.529917,
+        "maximum": 3.556125
+      },
+      "draw_completion_readback_512px_ms": {
+        "n": 12,
+        "minimum": 0.67375,
+        "maximum": 0.861209
+      }
+    }
+  },
+  "raw_cost_samples": {
+    "debug": [
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.843958,
+        "mesh_faces": 72,
+        "sitting": 0,
+        "state": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 1.182625,
+        "mesh_faces": 120,
+        "sitting": 0,
+        "state": 1
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 1.784625,
+        "mesh_faces": 180,
+        "sitting": 0,
+        "state": 2
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 4.32,
+        "scale": 1,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.915083,
+        "scale": 1,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.874208,
+        "scale": 1,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.520542,
+        "scale": 2,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.640125,
+        "scale": 2,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.654209,
+        "scale": 2,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.812041,
+        "mesh_faces": 72,
+        "sitting": 1,
+        "state": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 1.178,
+        "mesh_faces": 120,
+        "sitting": 1,
+        "state": 1
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 1.757042,
+        "mesh_faces": 180,
+        "sitting": 1,
+        "state": 2
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.109083,
+        "scale": 1,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.861334,
+        "scale": 1,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.849666,
+        "scale": 1,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.514167,
+        "scale": 2,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.675917,
+        "scale": 2,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 1.663208,
+        "scale": 2,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.790584,
+        "mesh_faces": 72,
+        "sitting": 0,
+        "state": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 1.170208,
+        "mesh_faces": 120,
+        "sitting": 0,
+        "state": 1
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 1.768625,
+        "mesh_faces": 180,
+        "sitting": 0,
+        "state": 2
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.936458,
+        "scale": 1,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.794375,
+        "scale": 1,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.88225,
+        "scale": 1,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.39025,
+        "scale": 2,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.678,
+        "scale": 2,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.676,
+        "scale": 2,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.832166,
+        "mesh_faces": 72,
+        "sitting": 1,
+        "state": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 1.173791,
+        "mesh_faces": 120,
+        "sitting": 1,
+        "state": 1
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 1.76275,
+        "mesh_faces": 180,
+        "sitting": 1,
+        "state": 2
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.053541,
+        "scale": 1,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.846542,
+        "scale": 1,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.865583,
+        "scale": 1,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.63775,
+        "scale": 2,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.654417,
+        "scale": 2,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 1.64425,
+        "scale": 2,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      }
+    ],
+    "release": [
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.15425,
+        "mesh_faces": 72,
+        "sitting": 0,
+        "state": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.136125,
+        "mesh_faces": 120,
+        "sitting": 0,
+        "state": 1
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.206708,
+        "mesh_faces": 180,
+        "sitting": 0,
+        "state": 2
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 3.556125,
+        "scale": 1,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.657125,
+        "scale": 1,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.640666,
+        "scale": 1,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.722084,
+        "scale": 2,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.793583,
+        "scale": 2,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.70825,
+        "scale": 2,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.103625,
+        "mesh_faces": 72,
+        "sitting": 1,
+        "state": 0
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.113834,
+        "mesh_faces": 120,
+        "sitting": 1,
+        "state": 1
+      },
+      {
+        "age": 0,
+        "mesh_and_model_ms": 0.163458,
+        "mesh_faces": 180,
+        "sitting": 1,
+        "state": 2
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.689333,
+        "scale": 1,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.529917,
+        "scale": 1,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.626625,
+        "scale": 1,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.718709,
+        "scale": 2,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.777125,
+        "scale": 2,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": 0,
+        "ready_gpu_readback_ms": 0.861209,
+        "scale": 2,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.102666,
+        "mesh_faces": 72,
+        "sitting": 0,
+        "state": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.110583,
+        "mesh_faces": 120,
+        "sitting": 0,
+        "state": 1
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.160792,
+        "mesh_faces": 180,
+        "sitting": 0,
+        "state": 2
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.686375,
+        "scale": 1,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.546125,
+        "scale": 1,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.561917,
+        "scale": 1,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.67375,
+        "scale": 2,
+        "sitting": 0,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.757125,
+        "scale": 2,
+        "sitting": 0,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.827583,
+        "scale": 2,
+        "sitting": 0,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.087584,
+        "mesh_faces": 72,
+        "sitting": 1,
+        "state": 0
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.10975,
+        "mesh_faces": 120,
+        "sitting": 1,
+        "state": 1
+      },
+      {
+        "age": -24000,
+        "mesh_and_model_ms": 0.157084,
+        "mesh_faces": 180,
+        "sitting": 1,
+        "state": 2
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.636708,
+        "scale": 1,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.616334,
+        "scale": 1,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.573375,
+        "scale": 1,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.708959,
+        "scale": 2,
+        "sitting": 1,
+        "state": 0,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.75475,
+        "scale": 2,
+        "sitting": 1,
+        "state": 1,
+        "view": 0
+      },
+      {
+        "age": -24000,
+        "ready_gpu_readback_ms": 0.808792,
+        "scale": 2,
+        "sitting": 1,
+        "state": 2,
+        "view": 0
+      }
+    ]
+  },
+  "limits": [
+    "Canonical rest pose at native pose-clock64/animation tick0; missing world gameTime is not inferred",
+    "Cameras fit each age; native baby mesh references verify size independently",
+    "CPU samples include SurfaceMesh+SelectionModel; resource loading and GPU upload excluded",
+    "GPU samples include draw completion and readback after setModel; upload and presentation excluded",
+    "One sample per state/age/view/scale, descriptive costs only; no acceleration claim",
+    "Scoped ASan covers hosted Camel geometry/frames/source-history and EntityPreview; no separate duplicate package ASan build"
+  ],
+  "earlier_runs": {
+    "red": {
+      "command": "0336 native camel sitting red",
+      "status": "failed",
+      "pid": 93875,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-red/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.CamelPoseTests/testSavedSittingMovesTheBodyToItsNativeRestPosition"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T034746.635164Z-d4a2ab/debug-package-tests.log",
+          "pid": 94485,
+          "seconds": 53.005,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.CamelPoseTests testSavedSittingMovesTheBodyToItsNativeRestPosition]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261030T034746.635164Z",
+      "source_sha256": "589768e0f7b0302fe4967420b78eba36a00f2c31673fbe54e312a7df68cba519",
+      "directory": "<PROJECT>/build/dev/runs/20261030T034746.635164Z-d4a2ab",
+      "head": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+      "git_status": "?? Modules/Engine/Meshing/Tests/CamelPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json\n",
+      "sources_unchanged": true,
+      "seconds": 54.188,
+      "exit_code": 1
+    },
+    "core": {
+      "command": "0336 native camel sitting core",
+      "status": "failed",
+      "pid": 93874,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-green/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.CamelPoseTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T035006.183790Z-6f5724/debug-package-tests.log",
+          "pid": 96818,
+          "seconds": 74.431,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 4,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "assertionFailures": 48,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.CamelPoseTests testNamedHeadInputIsMirroredBeforeTheNativeAsymmetricClamp]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.CamelPoseTests testNativeSaddleAndReinsFaceCountsHaveOneVisibilityOwner]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "started_utc": "20261030T035006.183790Z",
+      "source_sha256": "d17c76996bfa0240718924aef5571fa04372cbe901b23d8ba827efca4ae812db",
+      "directory": "<PROJECT>/build/dev/runs/20261030T035006.183790Z-6f5724",
+      "head": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.json\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M tools/minecraft/ExtractYoungModels.java\n?? Modules/Engine/Meshing/Sources/CamelPose.swift\n?? Modules/Engine/Meshing/Tests/CamelPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json\n",
+      "sources_unchanged": true,
+      "seconds": 75.812,
+      "exit_code": 1
+    },
+    "core-repaired": {
+      "command": "0336 native camel sitting core-repaired",
+      "status": "failed",
+      "pid": 99573,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/source-repaired/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/reviews/camel-sitting-0336-20261030/compiler-cache/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.CamelPoseTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261030T035336.757214Z-bed691/debug-package-tests.log",
+          "pid": 99578,
+          "seconds": 32.493,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "started_utc": "20261030T035336.757214Z",
+      "source_sha256": "7a82268bbae14983a7b85ab55e78f0bcac134eaef91865c3f878f07ee7b8f252",
+      "directory": "<PROJECT>/build/dev/runs/20261030T035336.757214Z-bed691",
+      "head": "57b5b304032caa9afcbcf6845c84ac8b159ec2b5",
+      "git_status": " M Modules/Engine/Assets/Sources/ObjectModels.json\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Meshing/Sources/ArticulatedModel.swift\n M Modules/Engine/Meshing/Sources/EntityModelParts.swift\n M tools/minecraft/ExtractYoungModels.java\n?? Modules/Engine/Meshing/Sources/CamelPose.swift\n?? Modules/Engine/Meshing/Tests/CamelPoseTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json\n",
+      "sources_unchanged": true,
+      "seconds": 33.256,
+      "exit_code": 1
+    }
+  }
+}

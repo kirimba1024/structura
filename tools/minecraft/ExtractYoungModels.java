@@ -113,10 +113,11 @@ public final class ExtractYoungModels {
                 hierarchies.append(",\"young_body\":");
                 group(hierarchies,model,root,ageable,"b",1/(float)field(ageable,model,"h"),(float)field(ageable,model,"i"),0);
                 hierarchies.append("}}");
-            } else if (Class.forName("fue").isInstance(model)) {
+            } else if (Class.forName("fue").isInstance(model) || value[0].equals("CAMEL_BABY")) {
                 if (!hierarchies.isEmpty()) hierarchies.append(',');
                 Class<?> young = Class.forName("fue");
-                float scale = (float)field(young,model,"a"),offset = (float)field(young,model,"b");
+                float scale = value[0].equals("CAMEL_BABY") ? 0.45f : (float)field(young,model,"a");
+                float offset = value[0].equals("CAMEL_BABY") ? 1.834375f*16 : (float)field(young,model,"b");
                 hierarchies.append('"').append(value[0]).append("\":{\"transform\":[0,").append(scale*offset)
                     .append(",0,0,0,0,").append(scale).append(',').append(scale).append(',').append(scale)
                     .append("],\"cubes\":[],\"children\":{\"young\":");
