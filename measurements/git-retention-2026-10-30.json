@@ -1,6 +1,6 @@
 {
   "date": "2026-10-30",
-  "status": "compact sources verified; raw files retired; history rewrite pending",
+  "status": "history rewritten and verified; publication pending",
   "source_patch": "measurements/retired-variants-2026-10-30.patch",
   "source_patch_sha256": "8cf98ae8a091551767cc61ee051d1e3a08fa1e0591340d2f690e9a43dfc45517",
   "unique_sources": [
@@ -8342,5 +8342,195 @@
   "source_replay_verified": 531,
   "current_removed_files": 548,
   "current_removed_bytes": 450170603,
-  "updated_markdown_links": 251
+  "updated_markdown_links": 251,
+  "verification": {
+    "old_head": "12417028d4ed614a568d590b922089970345ffc1",
+    "new_head": "303d02a2fb7d25aacc4d3697caac9dd805b26773",
+    "verified_commits": 829,
+    "verified_standalone_tree_snapshots": 33,
+    "preserved_commit_messages_authors_dates_parents": true,
+    "preserved_all_unfiltered_file_hashes": true,
+    "preserved_other_worktree_index_and_bindings": true,
+    "signed_originals_retained": 2,
+    "fsck": "passed",
+    "backup_bytes": 556929202,
+    "git_disk_kib": 160804
+  },
+  "git_filter_repo": {
+    "version": "v2.47.0",
+    "commit": "6f79afc8c90c592a3052e6cc53c2ca8907515bca",
+    "url": "https://raw.githubusercontent.com/newren/git-filter-repo/6f79afc8c90c592a3052e6cc53c2ca8907515bca/git-filter-repo",
+    "bytes": 210911,
+    "sha256": "67447413e273fc76809289111748870b6f6072f08b17efe94863a92d810b7d94"
+  },
+  "standalone_tree_snapshots": [
+    {
+      "old": "64d980aa136c5fe85baf6b55101f1c6b1fd14ed5",
+      "new": "1009941eab6f139e92628e279900f2af130ca83a",
+      "preserved_tree_sha256": "ee05909b6e48de6ac56d651622a5e7a09d43a76a6a15ae64a4d5a82999f9ec3d"
+    },
+    {
+      "old": "98bca1852143ca216c94345b13f16c29477923e3",
+      "new": "2d70fc295e237afd8294bc83e17f16bf7eba4363",
+      "preserved_tree_sha256": "1c06a287cfa63689aef354b7fb0f724c7dfe7b6c1d223725526015f179153dc7"
+    },
+    {
+      "old": "ae84c13e4056b121670cc7950d943ba594d3bbff",
+      "new": "146edbbb6f8768b54ec24af2fbd9c93b1b228775",
+      "preserved_tree_sha256": "62d970dd462351aff49854f0c03a7a2ba2f4e05d6d52c641ab8fcd3ec44ac68d"
+    },
+    {
+      "old": "2ec6cfa0686803de4f0f73943704d9ad010a199a",
+      "new": "d6bfa27b13cd35c724d56b586da807fb3c67e192",
+      "preserved_tree_sha256": "fe2627664fc7f9b9a52eab169be0a637ecc88aec0d6043404dbd967b52e775b2"
+    },
+    {
+      "old": "8e8e43a0c91d1cb2bc0db3a47d697f7ca9167903",
+      "new": "909774466736bff1ce2dbfda4c5b1be4d1c22a85",
+      "preserved_tree_sha256": "2fc7a557035df1db59325627997b7703aaf541875803908fb6a65ea4fd349e8a"
+    },
+    {
+      "old": "acc80a39655a5471f2b5d251f855acffe85da5a0",
+      "new": "ff3742e9778601832068894264856c34697a4555",
+      "preserved_tree_sha256": "118e97ea38d5cdbb497669af7f7661ec98ddb3171685d5e594d7c43131234f29"
+    },
+    {
+      "old": "3bfeef57d917b5dd71d68fa44c47f42456b232f3",
+      "new": "5130712aae945c6fdf883dc01fd9a579814796a7",
+      "preserved_tree_sha256": "1906bb22bb6ce70531edc811a427484c5cc64e5c1144f6bf8191d2a753a254a4"
+    },
+    {
+      "old": "18148d409f33a66ab91295633c175e5d735ace6f",
+      "new": "c6f41adddf4be05363925d281db38e92cf90261f",
+      "preserved_tree_sha256": "e0a4b5e3faeab1dee077bad4bcd82654092e492b4a9284bd832a2078dacfd1c3"
+    },
+    {
+      "old": "31ff378aadf38c8d72af80775c0fea29bee02aee",
+      "new": "9afa7c6dcc68d04d5e5e75f29cea7d6a40a76d4e",
+      "preserved_tree_sha256": "e43fc552fd960d09e71ebf08f51b2fd6b04f4fe6d26e3b68b51d24a546de9123"
+    },
+    {
+      "old": "2cf85b00eabe5d359ea16bbddbc8ffcf9edada1e",
+      "new": "9e3094b191db99453a214dab3da9be7c73308439",
+      "preserved_tree_sha256": "6b2899e2649ae40a72ef6b1f17dde1bac23e1bb1c99b88f195c2af676796e48f"
+    },
+    {
+      "old": "cfbd3a7e38c720347d03e4b054f4a82c1f210d31",
+      "new": "fe3b6b8779b2651aa68a03d5488c4c8c33dfd2cc",
+      "preserved_tree_sha256": "ffc1d149c05d1a949b2de46eb114099382ed0cb420f944996877d8d9597da38c"
+    },
+    {
+      "old": "04e9967c3427521f1cebc7baa05e9de94199dafe",
+      "new": "25a6dfeed2ea999e068363493ecbb259d5899dd8",
+      "preserved_tree_sha256": "f7a25581107a038c9615795119dc06ee6013b781c32d1ef2991f8b1d397c37ca"
+    },
+    {
+      "old": "5bac4c694ea2ef55a670d59a5616f9037e5d9c43",
+      "new": "43f29a9553379d5d12148142dffc2d898eb485ab",
+      "preserved_tree_sha256": "a1a6094dfe75c4235073fc45b0dcda714b514e205f0090c735fce72f51897ce0"
+    },
+    {
+      "old": "d663e38f515935cc9d61221026ddfde194f5ab15",
+      "new": "36ff7b3be18447dc8e30c45ce1e8f89c8af75785",
+      "preserved_tree_sha256": "4247240ca3b7778e5387d2dbe73271f050d9e5381dc47ffd03e89b308eb96b0d"
+    },
+    {
+      "old": "bd9ce69274fae1ffc3a205d3bb76d96bf171a251",
+      "new": "ce6e57ea06244041319cd2b278f0d927018926b4",
+      "preserved_tree_sha256": "36f2a9dbfe2ba658f361a445b135db62946c1d8db9a7a045ec6d41f214cf37aa"
+    },
+    {
+      "old": "64d980aa136c5fe85baf6b55101f1c6b1fd14ed5",
+      "new": "1009941eab6f139e92628e279900f2af130ca83a",
+      "preserved_tree_sha256": "ee05909b6e48de6ac56d651622a5e7a09d43a76a6a15ae64a4d5a82999f9ec3d"
+    },
+    {
+      "old": "cfbd3a7e38c720347d03e4b054f4a82c1f210d31",
+      "new": "fe3b6b8779b2651aa68a03d5488c4c8c33dfd2cc",
+      "preserved_tree_sha256": "ffc1d149c05d1a949b2de46eb114099382ed0cb420f944996877d8d9597da38c"
+    },
+    {
+      "old": "7dc0b39f50be56ad1678ca3791029693bf4e615a",
+      "new": "a09f313f66596e7eb124306cd9029c673dd313c9",
+      "preserved_tree_sha256": "d777f109697a6e840d8b1016dcc1b3218118d3bdb9d171dc3d5df8f30167ab19"
+    },
+    {
+      "old": "52a268817733023617da991a60f066c2f5c283a1",
+      "new": "20e5d2b921b1cfc27af7d814853264dc31438bbc",
+      "preserved_tree_sha256": "27af06fcf8346cf84eb24c485450d1f76b2ce13fbdce4ccc351086356dc0a7c1"
+    },
+    {
+      "old": "9908256035ebd69e00a0fc09632f6f2ffedfa68c",
+      "new": "15ce7af43318d992c0e55042ec6970313ab2cf18",
+      "preserved_tree_sha256": "e75c19fe2f28ebb5cfd70e4cebfe664de1dbf831bbd52c377dcfe8c219257e16"
+    },
+    {
+      "old": "bd9ce69274fae1ffc3a205d3bb76d96bf171a251",
+      "new": "ce6e57ea06244041319cd2b278f0d927018926b4",
+      "preserved_tree_sha256": "36f2a9dbfe2ba658f361a445b135db62946c1d8db9a7a045ec6d41f214cf37aa"
+    },
+    {
+      "old": "fc1f4055e4f1c09c0392c6545c79126a1f8c0828",
+      "new": "23d18ac7291e6ea180970eb610c54ec6e1044b10",
+      "preserved_tree_sha256": "35c7e15a4aeb3cca39b3fca7003fced531b6482383bf9716624b07f183c94e08"
+    },
+    {
+      "old": "ecdafc1fe5ede32fb011cf2f4482bd3e4271a50f",
+      "new": "f8481ed6b27629ad8e56258aa9333efb167cd8e0",
+      "preserved_tree_sha256": "5777ef6c8b7c782b466303579896b5c929daf352d5ff45bd26c10eee21f71bcf"
+    },
+    {
+      "old": "bd9ce69274fae1ffc3a205d3bb76d96bf171a251",
+      "new": "ce6e57ea06244041319cd2b278f0d927018926b4",
+      "preserved_tree_sha256": "36f2a9dbfe2ba658f361a445b135db62946c1d8db9a7a045ec6d41f214cf37aa"
+    },
+    {
+      "old": "d0842e8e98ac42e97e4235774638a35c68535d23",
+      "new": "82cf5db9da058158319702401adbecccee55d058",
+      "preserved_tree_sha256": "aeace55d7300396a9383fcc46bfc1762fc3dd6eeb3959a622e9b81ea093896bf"
+    },
+    {
+      "old": "93b9050e339e4fe79579c888efb57fdc4b788160",
+      "new": "adb106580c8183a3248c4a8b620e57f0a9fc316b",
+      "preserved_tree_sha256": "175e80673a38df2d208a49820c7caaae83cf95b7a60415bc11da72715f283c42"
+    },
+    {
+      "old": "19846bdce2885808e42d32ab58dabfb5345dc3f5",
+      "new": "460740df6ed64e4cd70f636284623f14f6dda3b6",
+      "preserved_tree_sha256": "b95d1f746a49727dc8e37b1389a934ff6b6c95fee6d19d539852092d53f9bdc5"
+    },
+    {
+      "old": "5eda0af300f125b64e5611d1769e0f0ec011f94a",
+      "new": "19e75be77b7903a185ff5ff1577e1d7a76ce4b15",
+      "preserved_tree_sha256": "713656d430a1a65f1d836e5edc3118565bbff3a44d3d445d8620cfc29ec06629"
+    },
+    {
+      "old": "e62bbfbca2d5b7d8d4d2cbc93cb279acfe8f87c3",
+      "new": "0b9bd2d3b71d6b3337818710b0d4a98cf8073e10",
+      "preserved_tree_sha256": "bfb82a2dff32494990d35378282ce2c61d09dd13acd83c1dd33d13badbe42436"
+    },
+    {
+      "old": "341486f211626710ddc92dd8dc7852c8376b4878",
+      "new": "cff8fda13abf60ec586b05e3437593fb9ec3c2c2",
+      "preserved_tree_sha256": "5974fd396942f12cb2bbb8b224dcb32cfea4b70b0a807f2f9b0246f5cf5880db"
+    },
+    {
+      "old": "64d980aa136c5fe85baf6b55101f1c6b1fd14ed5",
+      "new": "1009941eab6f139e92628e279900f2af130ca83a",
+      "preserved_tree_sha256": "ee05909b6e48de6ac56d651622a5e7a09d43a76a6a15ae64a4d5a82999f9ec3d"
+    },
+    {
+      "old": "f0129f8be90f4125a65ceed272d7cf66fbae3244",
+      "new": "052a973539ff015dc665e931c369809f6499c530",
+      "preserved_tree_sha256": "7c9173640d5fa77d38c4092d14c658be4136f601d95bbcbda797946630280d7f"
+    },
+    {
+      "old": "f0129f8be90f4125a65ceed272d7cf66fbae3244",
+      "new": "052a973539ff015dc665e931c369809f6499c530",
+      "preserved_tree_sha256": "7c9173640d5fa77d38c4092d14c658be4136f601d95bbcbda797946630280d7f"
+    }
+  ],
+  "commit_map": "measurements/git-commit-map-2026-10-30.tsv",
+  "original_signed_commits": "measurements/git-signatures-before-2026-10-30.json",
+  "signature_note": "Rewriting changes commit identities. Two original signed commit objects are retained verbatim; rewritten commits do not inherit their old cryptographic signatures."
 }
