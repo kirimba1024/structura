@@ -292,7 +292,7 @@ class DevelopmentCommandsTests(unittest.TestCase):
         package, hosted, all_tests = dev.route_tests(["contracts"])
         self.assertEqual(package, ["DataEditingTests.LatestProfileContractTests", "WorldFilesTests.EditSequenceContractTests",
                                    "WorldFilesTests.PalettePackingContractTests", "WorldOracleTests.WorldOracleTests"])
-        self.assertEqual(hosted, ["StructuraTests/MapEditContractTests", "StructuraTests/SearchCancellationTests"])
+        self.assertEqual(hosted, ["StructuraTests/MapEditContractTests", "StructuraTests/ReadOnlyToolsContractTests", "StructuraTests/SearchCancellationTests"])
         self.assertFalse(all_tests)
         for configuration, asan in [("Debug", False), ("Release", False), ("Debug", True)]:
             args = SimpleNamespace(command="test", groups=["contracts"], configuration=configuration, asan=asan)

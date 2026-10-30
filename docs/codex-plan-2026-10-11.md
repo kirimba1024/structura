@@ -797,7 +797,7 @@ Save 10 000 сущностей около 95 ms. Это не новая откр
 
 Цель contracts — небольшой набор понятных свойств, сохраняющих смысл при смене
 алгоритмов и владельцев. Ядро: базовая защита C1/C2/C6/C12 и расширения
-C7/C10; [C8 принят](decisions/0328-palette-packing-edit-contract.md), [C3 принят](decisions/0326-map-edit-history-and-eviction-contract.md), [C4 принят](decisions/0322-translated-edit-boundary-contract.md), [C5 принят](decisions/0324-latest-profile-and-search-contracts.md), порядок — в [plan.md](plan.md). C9/C11/C13–C17 описывают
+C10; [C7 принят](decisions/0327-read-only-tools-contract.md), [C8 принят](decisions/0328-palette-packing-edit-contract.md), [C3 принят](decisions/0326-map-edit-history-and-eviction-contract.md), [C4 принят](decisions/0322-translated-edit-boundary-contract.md), [C5 принят](decisions/0324-latest-profile-and-search-contracts.md), порядок — в [plan.md](plan.md). C9/C11/C13–C17 описывают
 следующие идеи; наличие идеи не означает найденный пробел или дефект.
 Перед реализацией сверить существующие проверки и добавить только недостающий случай.
 Текущая база — [contracts](dev/contracts.md); принятые расширения отмечены ниже,
@@ -1433,7 +1433,7 @@ C3, карты Debug/Release и соответствующий маршрут R1
 
 <a id="queue-contracts"></a>
 
-**contracts — ядро долговечных проверок / Document, WorldFiles, DataEditing, Maps, Shell.** Сохранять базу C1/C2/C6/C12: Undo/Save, чужие данные, повтор после сбоя и полный отказ недопустимой правки. [C4 принят](decisions/0322-translated-edit-boundary-contract.md). [C5 принят](decisions/0324-latest-profile-and-search-contracts.md). [C3 принят](decisions/0326-map-edit-history-and-eviction-contract.md). [C8 принят](decisions/0328-palette-packing-edit-contract.md). Расширять по порядку C7 → C10: чтение без изменений, пустая правка без потери Redo. Приоритет — риск потери данных, охват и малая цена на существующих fixtures/drivers. [Обоснование, условия и следующие идеи C9/C11/C13–C17](codex-plan-2026-10-11.md#810-долгоживущие-проверки-поведения); один недостающий случай за конечный блок.
+**contracts — ядро долговечных проверок / Document, WorldFiles, DataEditing, Maps, Shell.** Сохранять базу C1/C2/C6/C12: Undo/Save, чужие данные, повтор после сбоя и полный отказ недопустимой правки. [C4 принят](decisions/0322-translated-edit-boundary-contract.md). [C5 принят](decisions/0324-latest-profile-and-search-contracts.md). [C3 принят](decisions/0326-map-edit-history-and-eviction-contract.md). [C8 принят](decisions/0328-palette-packing-edit-contract.md). [C7 принят](decisions/0327-read-only-tools-contract.md). Расширять по порядку C10: пустая правка без потери Redo. Приоритет — риск потери данных, охват и малая цена на существующих fixtures/drivers. [Обоснование, условия и следующие идеи C9/C11/C13–C17](codex-plan-2026-10-11.md#810-долгоживущие-проверки-поведения); один недостающий случай за конечный блок.
 
 <a id="queue-maintenance"></a>
 

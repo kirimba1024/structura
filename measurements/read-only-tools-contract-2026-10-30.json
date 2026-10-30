@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "date": "2026-10-30",
+  "status": "accepted",
+  "scope": "C7: Inspect, Search, Copy, real transform Preview, Cancel and Export preserve an accepted unsaved edit.",
+  "decision": "docs/decisions/0327-read-only-tools-contract.md",
+  "source": "d38127a59a81010899a3a3c7ddcbd93f3f3c2e1be842c670ff016c46970e8788",
+  "parent": "5cbe0bd4c3c88fe47a89e8fb333c5d9224cf4505",
+  "owned_sources": {
+    "Modules/Shell/Tests/ReadOnlyToolsContractTests.swift": "5edc78341af2855c8ca3794c2f93d6cf560182bd54129669e5b93109103ab9a0",
+    "tools/dev.py": "a79dab47b010f776baccca3687740d1fb42ba038efa5f1493876d2d2fdf30204",
+    "tools/test_dev.py": "585e86ea0ca1449d68b8fd25e2ac722f0ca89fa23dccb8e6f9c62c2d78ba6b3a"
+  },
+  "preflight": "build/dev/runs/20261030T014110.210057Z-91e3c9",
+  "final_run": "build/dev/runs/20261030T014413.866538Z-f0c429",
+  "asan_run": "build/dev/runs/20261030T015517.733993Z-bff144",
+  "asan_steps": [
+    {
+      "name": "debug-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-debug-asan",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-enableAddressSanitizer",
+        "YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T015517.733993Z-bff144/debug/debug-asan.xcresult",
+        "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T015517.733993Z-bff144/debug-tests.log",
+      "pid": 57676,
+      "seconds": 60.718,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "sources_unchanged": true,
+  "steps": [
+    {
+      "name": "debug-package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "DocumentTests|DocumentTests\\.PreparedEditTests|WorldFilesTests\\.DocumentBaselineSaveTests|WorldFilesTests\\.DocumentSequenceTests|WorldFilesTests\\.EditSequenceContractTests"
+      ],
+      "pid": 51470,
+      "status": "passed",
+      "seconds": 89.235,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 139,
+        "passedTests": 139,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug-package-tests.log"
+    },
+    {
+      "name": "debug-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug.xcresult",
+        "-only-testing:StructuraTests/NativeOperationsTests",
+        "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+        "test"
+      ],
+      "pid": 53032,
+      "status": "passed",
+      "seconds": 49.198,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 12,
+        "passedTests": 12,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/debug-tests.log"
+    },
+    {
+      "name": "release-package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-release",
+        "--configuration",
+        "release",
+        "--filter",
+        "DocumentTests|DocumentTests\\.PreparedEditTests|WorldFilesTests\\.DocumentBaselineSaveTests|WorldFilesTests\\.DocumentSequenceTests|WorldFilesTests\\.EditSequenceContractTests"
+      ],
+      "pid": 53717,
+      "status": "passed",
+      "seconds": 142.374,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 139,
+        "passedTests": 139,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release-package-tests.log"
+    },
+    {
+      "name": "release-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release.xcresult",
+        "-only-testing:StructuraTests/NativeOperationsTests",
+        "-only-testing:StructuraTests/ReadOnlyToolsContractTests",
+        "test"
+      ],
+      "pid": 54895,
+      "status": "passed",
+      "seconds": 267.842,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 12,
+        "passedTests": 12,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/release-tests.log"
+    },
+    {
+      "name": "asan-package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/build/dev/derived/swift-debug-asan",
+        "--configuration",
+        "debug",
+        "--filter",
+        "WorldFilesTests\\.EditSequenceContractTests/testNoOpFillAndUnmatchedReplaceKeepRedoAndOnlyRealEditsReplaceItsBranch",
+        "--sanitize",
+        "address"
+      ],
+      "pid": 55581,
+      "status": "passed",
+      "seconds": 45.482,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/asan-package-tests.log"
+    },
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools/check-architecture.py"
+      ],
+      "pid": 57070,
+      "status": "passed",
+      "seconds": 5.246,
+      "exit_code": 0,
+      "tests": null,
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/architecture.log"
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools/agent-map.py",
+        "--check"
+      ],
+      "pid": 57099,
+      "status": "passed",
+      "seconds": 0.129,
+      "exit_code": 0,
+      "tests": null,
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/module-map.log"
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/no-op-history-contract-0329-20261030/source-joint/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "pid": 57101,
+      "status": "passed",
+      "seconds": 10.551,
+      "exit_code": 0,
+      "tests": null,
+      "log": "<PROJECT>/build/dev/runs/20261030T014413.866538Z-f0c429/tool-tests.log"
+    }
+  ],
+  "invariants": [
+    "Entire accepted block states and typed block/entity NBT match after each stage",
+    "Document revision, state digest and complete command history including cursor and saved cursor remain identical",
+    "Document and presentation dirty state remain true",
+    "Original NBT file bytes remain identical",
+    "Copy and independently decoded Export match the accepted selection, not the discarded transform Preview"
+  ],
+  "test_scope": {
+    "configurations": [
+      "Debug",
+      "Release",
+      "Debug-ASan"
+    ],
+    "new_hosted_scenarios_per_configuration": 1,
+    "source_dimensions": [
+      32,
+      8,
+      8
+    ],
+    "stages": 6,
+    "preview_changed_blocks_positive": true,
+    "chest_foreign_type": "TAG_Long",
+    "entity_foreign_type": "TAG_Long"
+  },
+  "intermediate_results": [
+    {
+      "run": "build/dev/runs/20261030T013957.380153Z-77a1f9",
+      "status": "compile-failed",
+      "reason": "New test lacked Meshing import and testable Document access; only imports repaired before the successful preflight. No behavioral failure claimed."
+    }
+  ],
+  "limits": [
+    "No production implementation changed.",
+    "The joint campaign ASan step covers C10; a separate ASan hosted run on the same source covers C7.",
+    "This is an automatic headless contract; no physical input or native window was used."
+  ],
+  "raw_archive": "measurements/read-only-tools-contract-2026-10-30.raw.zip",
+  "raw_archive_sha256": "6571ae03d82eaae910311bc0dd255353172456e4edbc890eaa578ce23cd2270d"
+}
