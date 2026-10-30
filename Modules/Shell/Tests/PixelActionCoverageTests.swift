@@ -1,10 +1,12 @@
 import AppKit
+import Assets
 import PixelUI
 import SwiftUI
 import XCTest
+@testable import Shell
 
 @MainActor final class PixelActionCoverageTests: XCTestCase {
-    func testCommandsAndInlineSymbolChoicesHaveTheirOwnPixels() throws {
+    func testCommandsAndInlineSymbolChoicesHaveReviewedArtworkSources() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let files = try XCTUnwrap(FileManager.default.enumerator(at: root.appendingPathComponent("Modules"),includingPropertiesForKeys: nil,options: .skipsHiddenFiles))
         let quoted = try NSRegularExpression(pattern: #""([a-z][a-z0-9.]*)""#)
@@ -15,7 +17,7 @@ import XCTest
             let source = try String(contentsOf: file,encoding: .utf8)
             for match in direct.matches(in: source,range: NSRange(source.startIndex...,in: source)) {
                 let name = String(source[try XCTUnwrap(Range(match.range(at: 1),in: source))])
-                XCTAssertNotNil(PixelActionSymbols.rows(name),file.lastPathComponent+": "+name)
+                XCTAssertNotNil(PixelActionSymbols.definition(name),file.lastPathComponent+": "+name)
                 checked.insert(name)
             }
             let functions = try helper.matches(in: source,range: NSRange(source.startIndex...,in: source)).map {
@@ -28,7 +30,7 @@ import XCTest
                 for match in quoted.matches(in: text,range: NSRange(text.startIndex...,in: text)) {
                     let name = String(text[try XCTUnwrap(Range(match.range(at: 1),in: text))])
                     guard NSImage(systemSymbolName: name,accessibilityDescription: nil) != nil else { continue }
-                    XCTAssertNotNil(PixelActionSymbols.rows(name),file.lastPathComponent+": "+name)
+                    XCTAssertNotNil(PixelActionSymbols.definition(name),file.lastPathComponent+": "+name)
                     checked.insert(name)
                 }
             }
@@ -56,29 +58,55 @@ import XCTest
         return bodies
     }
 
-    func testNeighbouringToolMeaningsStayDistinct() throws {
+    func testNeighbouringToolMeaningsStayDistinct() async throws {
+        let artwork = try await NativeCommandTestImages.load().images
         let groups = [
             ["cursorarrow","paintbrush","eraser","mountain.2","magnifyingglass","cube.transparent","puzzlepiece.extension","book"],
             ["move.3d","doc.on.doc","crop","cube","paintbrush.pointed","plus.square.on.square","doc.on.clipboard","camera.viewfinder","curlybraces","square.and.arrow.up","shippingbox.and.arrow.backward","trash"],
             ["info.circle","chart.bar","square.grid.2x2","wand.and.stars"],
             ["arrow.up","arrow.down","equal","water.waves","circle","square"],
-            ["scope","viewfinder","camera.viewfinder","selection.pin.in.out"],
+            ["scope","viewfinder","selection.pin.in.out"],
             ["house","building.2","mountain.2","puzzlepiece.extension"],
             ["sunrise","sun.max","sunset","moon"]]
         for group in groups {
-            let images = try group.map { try XCTUnwrap(PixelActionSymbols.rows($0)) }
+            let images = try group.map { name in
+                let renderer = ImageRenderer(content: ActionIcon(name,size: 20).environment(\.actionIconImages,artwork))
+                return try XCTUnwrap(TexturePixel.rgba(try XCTUnwrap(renderer.cgImage)))
+            }
             XCTAssertEqual(Set(images).count,group.count,group.joined(separator: ", "))
         }
-        XCTAssertEqual(PixelActionSymbols.rows("arrow.clockwise"),PixelActionSymbols.rows("rotate.right"))
-        XCTAssertEqual(PixelActionSymbols.rows("arrow.backward"),PixelActionSymbols.rows("arrow.left"))
+        XCTAssertEqual(PixelActionSymbols.definition("camera.viewfinder"),PixelActionSymbols.definition("viewfinder"))
+        XCTAssertEqual(PixelActionSymbols.definition("arrow.clockwise"),PixelActionSymbols.definition("rotate.right"))
+        XCTAssertEqual(PixelActionSymbols.definition("arrow.backward"),PixelActionSymbols.definition("arrow.left"))
     }
 
-    func testUnmappedSymbolRemainsVisibleAndTextLabelsKeepContentWidth() throws {
-        let renderer = ImageRenderer(content: ActionIcon("unmapped.command").foregroundStyle(.black))
+    func testEveryKnownCommandHasASpecificSystemFallbackBeforeArtworkIsPrepared() {
+        let outside = "folder.fill"
+        XCTAssertNil(PixelActionSymbols.definition(outside))
+        XCTAssertEqual(PixelActionSymbols.systemSymbol(outside),outside)
+        let actual = ImageRenderer(content: ActionIcon(outside,size: 20))
+        let expected = ImageRenderer(content: Image(systemName: outside).resizable().scaledToFit().symbolRenderingMode(.monochrome).frame(width: 20,height: 20))
+        XCTAssertNotNil(actual.cgImage);XCTAssertNotNil(expected.cgImage)
+        XCTAssertEqual(actual.cgImage.flatMap(TexturePixel.rgba),expected.cgImage.flatMap(TexturePixel.rgba))
+        for name in PixelActionSymbols.names.sorted() {
+            let system = PixelActionSymbols.systemSymbol(name)
+            XCTAssertNotNil(NSImage(systemSymbolName: system,accessibilityDescription: nil),name+": "+system)
+            if !name.hasPrefix("questionmark") { XCTAssertFalse(system.hasPrefix("questionmark"),name) }
+        }
+        for name in ["folder","structura.save","camera","eyedropper","eraser"] {
+            XCTAssertNil(ActionIconImages().image(name,size: 20))
+            let renderer = ImageRenderer(content: ActionIcon(name,size: 20))
+            XCTAssertNotNil(renderer.cgImage,name)
+        }
+    }
+
+    func testUnmappedSymbolRemainsVisibleAndTextLabelsKeepContentWidth() async throws {
+        let images = try await NativeCommandTestImages.load().images
+        let renderer = ImageRenderer(content: ActionIcon("unmapped.command").environment(\.actionIconImages,images).foregroundStyle(.black))
         XCTAssertEqual(try XCTUnwrap(renderer.cgImage).width,16)
         let empty = NSHostingView(rootView: ActionIcon(""))
         XCTAssertEqual(empty.fittingSize,.zero)
-        let label = NSHostingView(rootView: ActionLabel("Help",symbol: "questionmark.circle").font(.system(size: 12)).fixedSize())
+        let label = NSHostingView(rootView: ActionLabel("Help",symbol: "questionmark.circle").environment(\.actionIconImages,images).font(.system(size: 12)).fixedSize())
         XCTAssertGreaterThan(label.fittingSize.width,30)
         XCTAssertLessThan(label.fittingSize.width,64)
         XCTAssertLessThanOrEqual(label.fittingSize.height,28)

@@ -56,7 +56,7 @@ struct WorkspaceInspector: View {
                     IconActionButton("flag.checkered",title: "Finish duplication",detail: "End repeated placement and return to Select. Copies already placed stay in the document and can be undone.") { session.finishDuplication() }
                 }
                 if let region = editing.selectionModel.region,let a = region.selected.a {
-                    IconActionButton("arrow.uturn.backward",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
+                    IconActionButton("arrow.left",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
                 }
 
                 if session.canOrbitScene,!externalModel {
@@ -202,7 +202,7 @@ struct WorkspaceInspector: View {
                 HStack(spacing: 4) {
                     if session.paletteTab == .blocks {
                         IconActionButton("plus",title: "Place blocks",detail: "Add blocks against the pointed face, building outward from the existing surface.",selected: editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = true }
-                        IconActionButton("arrow.triangle.2.circlepath",title: "Replace blocks",detail: "Change the blocks under the pointer without adding a layer in front of the surface.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
+                    IconActionButton("paintbrush.pointed",title: "Replace blocks",detail: "Change the blocks under the pointer without adding a layer in front of the surface.",selected: !editing.brushModel.placeBlocks) { editing.brushModel.placeBlocks = false }
                         Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
                             .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
                     }

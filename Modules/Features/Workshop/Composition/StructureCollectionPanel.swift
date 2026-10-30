@@ -247,7 +247,7 @@ private struct StructureCollectionTile: View {
                     })) {
                         ForEach(CollectionReview.allCases,id: \.self) { Text($0.title).tag($0) }
                     }.labelsHidden().font(Appearance.note).accessibilityLabel("Review "+entry.name)
-                    IconActionButton("shippingbox",title: "In pack",detail: "Mark this structure as included in your pack.",
+                    IconActionButton("structura.pack",title: "In pack",detail: "Mark this structure as included in your pack.",
                                      selected: collection.note(for: entry.id).inPack) {
                         var note = collection.note(for: entry.id); note.inPack.toggle(); collection.mark(note,for: entry.id)
                     }

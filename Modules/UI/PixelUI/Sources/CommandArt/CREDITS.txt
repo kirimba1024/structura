@@ -1,0 +1,73 @@
+Menu Icons by Vellidragon (Tammy Spahn)
+Source: https://opengameart.org/content/menu-icons-0
+License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+The author's soft variant is split into16x16 images; its magenta colour key becomes transparency.
+Original Icons_byVellidragon.png SHA-256: e80f13afe8bb3ae0cb84fae6c5a0070937db98c53c542f79a9a85bcd36f08d4e
+
+Fugue Icons (C)2011 Yusuke Kamiyamane
+Source: https://p.yusukekamiyamane.com/
+Original README: https://github.com/unikent/fugue-icons/blob/master/README.txt
+License: Creative Commons Attribution3.0 https://creativecommons.org/licenses/by/3.0/
+Selected PNG files are unchanged. No files covered by the README's separate geotag, language, open-share, opml, share or xfn exceptions are included.
+
+Ready 16x16 tiles retain their original grid; composed icons use a 16x16 grid. Display uses four transparency levels and nearest-neighbour scaling. RGB colours are preserved.
+
+Selected files:
+fugue/animal-dog.png
+fugue/arrow-045.png
+fugue/arrow-circle.png
+fugue/arrow-circle-225-left.png
+fugue/arrow-circle-double.png
+fugue/arrow-in.png
+fugue/arrow-out.png
+fugue/arrow-stop-090.png
+fugue/arrow-stop-270.png
+fugue/arrow-switch.png
+fugue/asterisk-yellow.png
+fugue/balance.png
+fugue/box.png
+fugue/broom.png
+fugue/building.png
+fugue/camera.png
+fugue/chain.png
+fugue/chart.png
+fugue/cross.png
+fugue/cursor.png
+fugue/document--pencil.png
+fugue/document--plus.png
+fugue/document-export.png
+fugue/document-import.png
+fugue/eraser.png
+fugue/external.png
+fugue/eye.png
+fugue/flag.png
+fugue/funnel.png
+fugue/gear.png
+fugue/home.png
+fugue/image-crop.png
+fugue/layer-resize-actual.png
+fugue/layers-stack.png
+fugue/magnifier.png
+fugue/map.png
+fugue/node.png
+fugue/pencil.png
+fugue/pin.png
+fugue/pipette-color.png
+fugue/plus-small.png
+fugue/selection.png
+fugue/selection-select.png
+fugue/speaker-volume-control-mute.png
+fugue/tick.png
+fugue/ui-layered-pane.png
+fugue/ui-layout-panel.png
+menu/copy.png
+menu/delete.png
+menu/help.png
+menu/import.png
+menu/info.png
+menu/move.png
+menu/open.png
+menu/paste.png
+menu/redo.png
+menu/save.png
+menu/undo.png

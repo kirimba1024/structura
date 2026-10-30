@@ -27,7 +27,7 @@ struct ClipboardPanel: View {
                     PixelActionGroup {
                     IconActionButton("selection.pin.in.out",title:"Restore selection",detail:"Select the original copied area again. This does not paste or change blocks.") { session.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
-                    IconActionButton("arrow.uturn.backward",title:"Paste at original position",detail:"Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",disabledReason: editing.originalPasteUnavailable) { session.pasteClipboard(atOriginalPosition: true) }
+                    IconActionButton("doc.on.clipboard",title:"Paste at original position",detail:"Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",disabledReason: editing.originalPasteUnavailable) { session.pasteClipboard(atOriginalPosition: true) }
                     if clipboard.dataVersion < MinecraftTarget.dataVersion {
                         let restriction = JavaTranslation.upgradeRestriction(clipboard)
                         IconActionButton("arrow.up.circle",title:"Upgrade to Java \(MinecraftTarget.name)",detail:"Translate the clipboard to this Java version.",disabledReason: restriction ?? (editing.fileBusy ? "Wait for the current file operation." : nil)) { editing.upgradeClipboard() }

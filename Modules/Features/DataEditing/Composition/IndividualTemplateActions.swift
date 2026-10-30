@@ -32,7 +32,7 @@ struct IndividualTemplateActions: View {
 
     private func place(in destination: DocumentSession,target: IndividualPlacementTarget) -> some View {
         let world = destination.editing?.structure == nil
-        return IconActionButton(world ? "globe" : "shippingbox",title: world ? "Place in world" : "Place in structure",
+        return IconActionButton(world ? "globe" : "cube.transparent",title: world ? "Place in world" : "Place in structure",
                                 detail: "Destination: "+destination.documentContextTitle+". Validate this template and its pending fields, then choose a position in the scene. The source stays unchanged; Undo belongs to the destination.",
                                 enabled: individual.canPlace(in: session,target: target)) {
             individual.place(in: session,target: target)

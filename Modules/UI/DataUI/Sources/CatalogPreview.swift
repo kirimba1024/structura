@@ -74,7 +74,7 @@ package struct CatalogThumbnail: View {
             }
         } else if let image { picture(image) }
         else {
-            ActionIcon(kind == "player" ? "person" : kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "item" ? "shippingbox" : "questionmark.square.dashed")
+            ActionIcon(kind == "player" ? "person" : kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "item" ? "structura.items" : "questionmark.square.dashed")
                 .font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk)
                 .accessibilityLabel(name+" · Preview unavailable").hoverHint(name+" · Preview unavailable")
         }

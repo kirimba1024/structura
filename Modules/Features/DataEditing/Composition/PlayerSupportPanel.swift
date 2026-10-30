@@ -65,7 +65,7 @@ struct PlayerSupportPanel: View {
             }
             PixelActionGroup {
                 IconActionButton("camera",title: "Use camera",detail: "Fill the destination from the current camera position and dimension. The player stays unchanged until Apply move.") { setDestination(PlayerDestination(position: session.camera.position, dimension: session.dimensionID)) }.frame(width: Appearance.controlHeight)
-                IconActionButton("arrow.uturn.backward",title: "Use last death",detail: "Fill the destination from this player's saved last death location. The player stays unchanged until Apply move.",disabledReason: death == nil ? deathNote : nil) { if let death { setDestination(death) } }.frame(width: Appearance.controlHeight)
+                IconActionButton("clock.arrow.circlepath",title: "Use last death",detail: "Fill the destination from this player's saved last death location. The player stays unchanged until Apply move.",disabledReason: death == nil ? deathNote : nil) { if let death { setDestination(death) } }.frame(width: Appearance.controlHeight)
                 IconActionButton("checkmark",title: "Apply move",detail: "Change the profile's position and dimension in memory. Undo is available; Save player writes it.",enabled: !readOnly) { move() }.frame(width: Appearance.controlHeight)
             }
             if !message.isEmpty { Text(message).font(Appearance.note).lineLimit(2).hoverHint(message).frame(maxWidth: .infinity,alignment: .topLeading) }

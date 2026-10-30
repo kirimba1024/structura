@@ -16,7 +16,7 @@ struct StructureHome: View {
                 IconActionButton("plus",title: "New structure",detail: "Create an empty structure. Choose a file on its first Save.") { session.applicationRoot.workshop.createEmpty() }
                 IconActionButton("folder",title: "Open structure",detail: "Edit a structure file as a separate document. Place in world starts a copy only when you choose it explicitly.") { session.applicationRoot.workshop.openFile() }
                 IconActionButton("square.grid.2x2",title: "Structure collection",detail: "Browse a folder of structures, filter and review them, then open one in the workshop.") { session.workshop.browseCollection() }
-                IconActionButton("square.and.pencil",title: "Isolate selection",detail: "Capture the selection as an independent structure with its own history and Save.",
+                IconActionButton("cube.transparent",title: "Isolate selection",detail: "Capture the selection as an independent structure with its own history and Save.",
                     disabledReason: session.editing?.selection == nil && session.editing?.virtualStructure == nil ? "Select an area or prepare a structure first." : nil) { session.applicationRoot.workshop.editSelected() }
                 IconActionButton("cube",hint: WorkspaceCommand.individual.hint) { session.openIndividual(useSelection: false) }
             }
@@ -25,7 +25,7 @@ struct StructureHome: View {
                 HStack(spacing: Appearance.grid) {
                     Text(editor.documentContextTitle).lineLimit(1)
                     IconActionButton("cube",title: "Edit structure",detail: "Return to this structure.") { session.workshop.resume(editor) }
-                    IconActionButton("arrow.up.doc",title: "Place in document",detail: "Prepare a copy for explicit placement in the destination.") {
+                    IconActionButton("doc.on.clipboard",title: "Place in document",detail: "Prepare a copy for explicit placement in the destination.") {
                         Task {
                             session.workshop.resume(editor)
                             do { try await session.workshop.placeInDocument() }

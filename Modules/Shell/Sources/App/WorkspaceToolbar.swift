@@ -35,7 +35,7 @@ struct WorkspaceToolbar: View {
         PixelActionGroup {
             if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil && !session.isLocalWorkspace {
                 let title = session.returnDocumentTitle
-                IconActionButton("arrow.uturn.backward",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
+                IconActionButton("arrow.left",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
             }
             if !session.isLocalWorkspace { SceneLightingControls(session: session) }
             SceneModeControls(session: session).controls

@@ -1,30 +1,35 @@
 import AppKit
+import Assets
 import CoreGraphics
 import PixelUI
 import SwiftUI
 import XCTest
+@testable import Shell
 
 @MainActor final class PixelActionGlyphTests: XCTestCase {
-    func testPrimaryActionsUseDistinctOwnPixelsAtOneAndTwoTimes() throws {
-        let required: Set<String> = ["cursorarrow","paintbrush","eraser","mountain.2","magnifyingglass","cube.transparent",
-            "puzzlepiece.extension","book","eye","bolt.fill","checkmark","xmark","structura.save"]
-        XCTAssertTrue(required.isSubset(of: PixelActionSymbols.names))
-        var unique = Set<[UInt16]>()
-        for name in PixelActionSymbols.names.sorted() {
-            let rows = try XCTUnwrap(PixelActionSymbols.rows(name))
-            if PixelActionSymbols.canonicalNames.contains(name) { XCTAssertTrue(unique.insert(rows).inserted,name) }
-            XCTAssertEqual(rows.count,16,name)
-            let small = try pixels(name,scale: 1),large = try pixels(name,scale: 2)
-            XCTAssertGreaterThan(small.filter { $0 != 0 }.count,10,name)
-            XCTAssertTrue(small.allSatisfy { $0 == 0 || $0 == 255 },name)
-            for y in 0..<16 { for x in 0..<16 { for dy in 0..<2 { for dx in 0..<2 {
-                XCTAssertEqual(large[x*2+dx+(y*2+dy)*32],small[x+y*16],name)
-            } } } }
+    func testPreparedArtworkKeepsNativePixelStepsAtTwoTimesScale() async throws {
+        let prepared = try await NativeCommandTestImages.load()
+        XCTAssertEqual(prepared.issues,[])
+        XCTAssertEqual(Set(prepared.images.regular.keys),Set(PixelActionSymbols.names.filter { PixelActionSymbols.definition($0)?.source != .system }))
+        for name in PixelActionSymbols.canonicalNames.sorted() where PixelActionSymbols.definition(name)?.source != .system {
+            let small = try pixels(name,images: prepared.images,scale: 1),large = try pixels(name,images: prepared.images,scale: 2)
+            let image = try XCTUnwrap(prepared.images.regular[name]),source = try XCTUnwrap(TexturePixel.rgba(image))
+            XCTAssertEqual(image.width,16,name);XCTAssertEqual(image.height,16,name)
+            XCTAssertTrue(stride(from: 3,to: source.count,by: 4).allSatisfy { [0,85,170,255].contains(source[$0]) },name)
+            XCTAssertTrue(stride(from: 3,to: small.count,by: 4).contains { small[$0] > 0 },name)
+            for y in 0..<16 { for x in 0..<16 { for dy in 0..<3 { for dx in 0..<3 { for channel in 0..<4 {
+                XCTAssertEqual(large[((x*3+dx)+(y*3+dy)*48)*4+channel],large[(x*3+y*3*48)*4+channel],name)
+            } } } } }
         }
-        XCTAssertNil(PixelActionSymbols.rows("unmapped.symbol"))
+        let brush = try XCTUnwrap(prepared.images.regular["paintbrush"]),data = try XCTUnwrap(TexturePixel.rgba(brush))
+        XCTAssertEqual(data,Data(try XCTUnwrap(prepared.artwork.textures["item/brush"]).pixels))
+        var colors = Set<[UInt8]>()
+        for i in stride(from: 0,to: data.count,by: 4) where data[i+3] != 0 { colors.insert(Array(data[i..<i+3])) }
+        XCTAssertGreaterThan(colors.count,4)
     }
 
-    func testOwnGlyphsKeepTheSharedButtonSizeHintsAndSelectedDisabledStates() async throws {
+    func testButtonsKeepTheirSizeHintsAndSelectedDisabledStates() async throws {
+        let images = try await NativeCommandTestImages.load().images
         let all = PixelActionSymbols.canonicalNames.sorted()
         for first in stride(from: 0,to: all.count,by: 24) {
             let names = Array(all.dropFirst(first).prefix(24)),rows = (names.count+3)/4
@@ -34,15 +39,13 @@ import XCTest
                     HStack(spacing: 4) {
                         Text(name).font(.system(size: 9)).lineLimit(2).frame(width: 64,height: 28,alignment: .leading)
                         ForEach(0..<3,id: \.self) { state in
-                            IconActionButton(name,title: name,detail: "Pixel action",selected: state == 1,disabledReason: state == 2 ? "Unavailable" : nil) {}
+                            IconActionButton(name,title: name,detail: "Minecraft action",selected: state == 1,disabledReason: state == 2 ? "Unavailable" : nil) {}
                         }
                     }.padding(2)
                 }
-            }.padding(8).background(Appearance.paper).foregroundStyle(Appearance.ink).hoverHints())
-            host.frame = CGRect(x: 0,y: 0,width: width,height: height)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(120))
-            host.layoutSubtreeIfNeeded()
+            }.padding(8).background(Appearance.paper).foregroundStyle(Appearance.ink).environment(\.actionIconImages,images).hoverHints())
+            host.frame = CGRect(x: 0,y: 0,width: width,height: height);host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(120));host.layoutSubtreeIfNeeded()
             let buttons = targets(host).filter { PixelActionSymbols.names.contains($0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) ?? "") }
             XCTAssertEqual(buttons.count,names.count*3)
             for name in names {
@@ -56,24 +59,47 @@ import XCTest
                     let image = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: width*scale,pixelsHigh: height*scale,
                         bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
                     image.size = host.bounds.size;host.cacheDisplay(in: host.bounds,to: image)
-                    try XCTUnwrap(image.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: folder).appendingPathComponent("pixel-action-states-\(first/24+1)-\(scale)x.png"))
+                    try XCTUnwrap(image.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: folder).appendingPathComponent("command-action-states-\(first/24+1)-\(scale)x.png"))
                 }
             }
         }
     }
 
-    private func pixels(_ name: String,scale: CGFloat) throws -> [UInt8] {
-        let renderer = ImageRenderer(content: ActionIcon(name).foregroundStyle(Color.black).frame(width: 16,height: 16))
-        renderer.scale = scale
-        let image = try XCTUnwrap(renderer.cgImage),side = Int(16*scale)
-        XCTAssertEqual(image.width,side); XCTAssertEqual(image.height,side)
-        var bytes = [UInt8](repeating: 0,count: side*side*4)
-        try bytes.withUnsafeMutableBytes { buffer in
-            let context = try XCTUnwrap(CGContext(data: buffer.baseAddress,width: side,height: side,bitsPerComponent: 8,bytesPerRow: side*4,
-                space: CGColorSpaceCreateDeviceRGB(),bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.interpolationQuality = .none; context.draw(image,in: CGRect(x: 0,y: 0,width: side,height: side))
+    func testActionGroupsCaptureReadyAndSpecificSystemArtwork() async throws {
+        let images = try await NativeCommandTestImages.load().images
+        let names = ["cursorarrow","paintbrush","eraser","mountain.2","magnifyingglass","cube.transparent","puzzlepiece.extension","book"]
+        let files = ["folder","square.and.arrow.down","structura.save","doc.on.doc","plus.square.on.square","doc.on.clipboard","arrow.uturn.backward","arrow.uturn.forward"]
+        let toolbar = VStack(spacing: 4) {
+            PixelActionGroup {
+                ForEach(names,id: \.self) { name in IconActionButton(name,title: name,detail: "Editor command",selected: name == "cursorarrow") {} }
+            }
+            PixelActionGroup {
+                ForEach(files,id: \.self) { name in IconActionButton(name,title: name,detail: "File command") {} }
+            }
+            PixelActionGroup {
+                IconActionButton("eye",title: "Preview",detail: "Preview") {}
+                IconActionButton("checkmark",title: "Apply",detail: "Apply") {}
+                IconActionButton("xmark",title: "Cancel",detail: "Cancel") {}
+            }
+        }.padding(8).background(Appearance.paper).frame(width: 300)
+        if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            for (variant,bank) in [("ready",images),("system",ActionIconImages())] {
+                for scale in [1,2,4] {
+                    let renderer = ImageRenderer(content: toolbar.environment(\.actionIconImages,bank));renderer.scale = CGFloat(scale)
+                    let image = try XCTUnwrap(renderer.cgImage),representation = NSBitmapImageRep(cgImage: image)
+                    try XCTUnwrap(representation.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: folder).appendingPathComponent("command-controls-\(variant)-\(scale)x.png"))
+                }
+            }
         }
-        return stride(from: 3,to: bytes.count,by: 4).map { bytes[$0] }
+        XCTAssertTrue(names.allSatisfy { images.regular[$0] != nil })
+    }
+
+    private func pixels(_ name: String,images: ActionIconImages,scale: CGFloat) throws -> [UInt8] {
+        let renderer = ImageRenderer(content: ActionIcon(name,size: 24).environment(\.actionIconImages,images).foregroundStyle(Color.black))
+        renderer.scale = scale
+        let image = try XCTUnwrap(renderer.cgImage)
+        XCTAssertEqual(image.width,Int(24*scale));XCTAssertEqual(image.height,Int(24*scale))
+        return Array(try XCTUnwrap(TexturePixel.rgba(image)))
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 package struct IconActionButton: View {
@@ -22,9 +23,9 @@ package struct IconActionButton: View {
 
     package var body: some View {
         Button(action: action) {
-            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).symbolRenderingMode(.monochrome).frame(width: 20,height: 20).frame(maxWidth: .infinity)
+            ActionIcon(symbol,size: 24).frame(width: 24,height: 24).frame(maxWidth: .infinity)
         }
-            .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: Appearance.grid,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+            .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: 2,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
             .hoverHint(title+"\n"+detail,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .disabled(!enabled).disabled(reason: disabledReason)
@@ -37,13 +38,44 @@ package struct IconActionButton: View {
 
 package struct ActionIcon: View {
     private let symbol: String
-    package init(_ symbol: String) { self.symbol = symbol }
+    private let size: CGFloat
+    @Environment(\.actionIconImages) private var images
+    @Environment(\.isEnabled) private var enabled
+    package init(_ symbol: String,size: CGFloat = 16) { self.symbol = symbol;self.size = size }
     package var body: some View {
         if !symbol.isEmpty {
-            PixelActionGlyph(PixelActionSymbols.rows(symbol) == nil ? "questionmark.square.dashed" : symbol)
-                .fill(style: FillStyle(antialiased: false)).frame(width: 16,height: 16)
-                .contentShape(Rectangle())
+            Group {
+                if let image = images.image(symbol,size: size) {
+                    Image(decorative: image,scale: 1).renderingMode(.original).resizable().interpolation(.none)
+                } else {
+                    let name = PixelActionSymbols.systemSymbol(symbol)
+                    Image(systemName: NSImage(systemSymbolName: name,accessibilityDescription: nil) == nil ? "square.dashed" : name)
+                        .resizable().scaledToFit().symbolRenderingMode(.monochrome)
+                }
+            }.frame(width: size,height: size).opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
         }
+    }
+}
+
+package struct ActionIconImages: Sendable {
+    package var compact: [String:CGImage] = [:]
+    package var regular: [String:CGImage] = [:]
+    package var large: [String:CGImage] = [:]
+    package init() {}
+    package func image(_ name: String,size: CGFloat) -> CGImage? {
+        let values = size <= 16 ? compact : size >= 32 ? large : regular
+        return values[name]
+    }
+}
+
+private struct ActionIconImagesKey: EnvironmentKey {
+    static let defaultValue = ActionIconImages()
+}
+
+extension EnvironmentValues {
+    package var actionIconImages: ActionIconImages {
+        get { self[ActionIconImagesKey.self] }
+        set { self[ActionIconImagesKey.self] = newValue }
     }
 }
 
@@ -52,6 +84,6 @@ package struct ActionLabel: View {
     private let symbol: String
     package init(_ title: String,symbol: String) { self.title = title;self.symbol = symbol }
     package var body: some View {
-        HStack(spacing: 4) { ActionIcon(symbol);Text(title) }.accessibilityElement(children: .combine)
+        HStack(spacing: 4) { ActionIcon(symbol,size: 24);Text(title) }.accessibilityElement(children: .combine)
     }
 }

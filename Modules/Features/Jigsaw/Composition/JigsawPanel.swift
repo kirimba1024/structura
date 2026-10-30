@@ -39,7 +39,7 @@ struct JigsawPanel: View {
                     session.showMinecraftJigsawExamples()
                 }
                 IconActionButton(
-                    "square.and.arrow.down", title: "Save jigsaw project…", detail: "Save parts, pools and generation settings to the project file."
+                    "structura.save", title: "Save jigsaw project…", detail: "Save parts, pools and generation settings to the project file."
                 ) { session.saveJigsawProject() }
                 .disabled(
                     workspace.project == nil || !workspace.isDirty && session.applicationRoot.jigsawDocument?.editing?.hasUnsavedChanges != true

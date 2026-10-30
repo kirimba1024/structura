@@ -15,7 +15,7 @@ struct JigsawMinecraftExamplesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    IconActionButton("arrow.uturn.backward", title: "Back to project", detail: "Keep the current project and leave the example list.") {
+                    IconActionButton("arrow.left", title: "Back to project", detail: "Keep the current project and leave the example list.") {
                         workspace.cancel()
                         workspace.stopBrowsingMinecraftExamples()
                     }
@@ -52,8 +52,7 @@ struct JigsawMinecraftExamplesView: View {
                         Button { session.importMinecraftJigsawExample(example) } label: {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack(spacing: 8) {
-                                    PixelActionGlyph(example.id.contains("village") ? "house" : "building.2")
-                                        .fill(reason == nil ? Appearance.accent : Appearance.secondaryInk, style: FillStyle(antialiased: false)).frame(width: 32, height: 32).accessibilityHidden(true)
+                                    ActionIcon(example.id.contains("village") ? "house" : "building.2",size: 32).accessibilityHidden(true)
                                     Text(example.title).font(Appearance.body).lineLimit(2)
                                 }
                                 Text(reason ?? "A ready-made set of buildings to explore. Click to make your own copy.")

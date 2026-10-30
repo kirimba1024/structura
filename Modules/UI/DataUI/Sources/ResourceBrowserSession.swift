@@ -21,7 +21,7 @@ package enum ResourceCatalogKind: String,CaseIterable,Identifiable,Sendable {
     package var symbol: String {
         switch self {
         case .block: "cube"
-        case .item: "shippingbox"
+        case .item: "structura.items"
         case .entity: "pawprint"
         case .effect: "heart"
         case .worldEffect: "sparkles"

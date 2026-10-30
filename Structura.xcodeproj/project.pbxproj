@@ -81,6 +81,7 @@
 				A00000000000000000000015 /* Sources */,
 				A00000000000000000000016 /* Frameworks */,
 				A00000000000000000000017 /* Resources */,
+				A00000000000000000000031 /* Embed package resources */,
 			);
 			buildRules = (
 			);
@@ -104,6 +105,7 @@
 				A00000000000000000000025 /* Sources */,
 				A00000000000000000000026 /* Frameworks */,
 				A00000000000000000000027 /* Resources */,
+				A00000000000000000000032 /* Embed package resources */,
 			);
 			buildRules = (
 			);
@@ -179,6 +181,51 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A00000000000000000000031 /* Embed package resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/tools/embed_resource_bundles.py",
+				"$(SRCROOT)/tools/package_targets.py",
+				"$(SRCROOT)/Modules/Package.swift",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Assets.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Formats.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Maps.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_PixelUI.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Rendering.bundle",
+			);
+			name = "Embed package resources";
+			outputPaths = ("$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp");
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 \"$SRCROOT/tools/embed_resource_bundles.py\" --products \"$BUILT_PRODUCTS_DIR\" --resources \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" --stamp \"$DERIVED_FILE_DIR/StructuraResourceBundles.stamp\"\n";
+		};
+		A00000000000000000000032 /* Embed package resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/tools/embed_resource_bundles.py",
+				"$(SRCROOT)/tools/package_targets.py",
+				"$(SRCROOT)/Modules/Package.swift",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Assets.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Formats.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Maps.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_PixelUI.bundle",
+				"$(BUILT_PRODUCTS_DIR)/Structura_Rendering.bundle",
+			);
+			name = "Embed package resources";
+			outputPaths = ("$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp");
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 \"$SRCROOT/tools/embed_resource_bundles.py\" --products \"$BUILT_PRODUCTS_DIR\" --resources \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" --stamp \"$DERIVED_FILE_DIR/StructuraResourceBundles.stamp\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A00000000000000000000015 /* Sources */ = {

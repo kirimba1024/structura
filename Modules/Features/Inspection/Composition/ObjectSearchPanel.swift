@@ -79,9 +79,9 @@ struct ObjectSearchPanel: View {
         switch kind {
         case .all: "square.grid.2x2"
         case .creatures: "pawprint"
-        case .items: "leaf"
+        case .items: "structura.items"
         case .blocks: "cube"
-        case .blockData: "shippingbox"
+        case .blockData: "structura.blockdata"
         case .inventory: "archivebox"
         case .players: "person"
         }

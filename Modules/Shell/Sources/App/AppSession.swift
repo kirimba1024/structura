@@ -16,6 +16,7 @@ import Observation
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
     @ObservationIgnored weak var document: DocumentSession?
     @ObservationIgnored let resources = ResourceMaterials()
+    @ObservationIgnored let commandArtwork = CommandArtworkStore()
     @ObservationIgnored let renderMaterials = RenderMaterialStore()
     @ObservationIgnored lazy var exit = ApplicationExit(application: self)
     @ObservationIgnored lazy var workshop = StructureWorkshop(application: self)

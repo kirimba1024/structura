@@ -75,7 +75,7 @@ struct PendingNBTDraftsPanel: View {
                             Spacer()
                             Text(editing.statusModel.isDirty || editing.isNewStructure ? "Unsaved accepted edits" : "Accepted edits saved").font(Appearance.note)
                         }
-                        IconActionButton("square.and.arrow.down",title: EditorCommand.save.title(in: editing),detail: "Write this document's accepted edits. Pending object input must be reviewed and applied or discarded first; saved player profiles remain separate.",enabled: canSaveDocument) { EditorCommand.save.perform(in: editing) }.frame(width: Appearance.controlHeight)
+                        IconActionButton(EditorCommand.save.symbol,title: EditorCommand.save.title(in: editing),detail: "Write this document's accepted edits. Pending object input must be reviewed and applied or discarded first; saved player profiles remain separate.",enabled: canSaveDocument) { EditorCommand.save.perform(in: editing) }.frame(width: Appearance.controlHeight)
                         if editing.preview != nil || session.entityTransform.hasPlayerPreview { PanelNote("A preview is waiting for Apply or Cancel in the scene.") }
                     }
                     ForEach(drafts.pending) { draft in

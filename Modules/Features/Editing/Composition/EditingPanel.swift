@@ -155,7 +155,7 @@ struct EditingPanel: View {
             ForEach(editing.fragments) { item in
                 HStack(spacing: Appearance.grid) {
                     Text(item.name+(item.legacy ? " (legacy)" : "")).lineLimit(1)
-                    IconActionButton("shippingbox",title: "Load fragment · "+item.name,detail: "Load this saved fragment onto the clipboard. The current document stays unchanged until a copy is placed.") { editing.loadFragment(item) }
+                    IconActionButton("square.and.arrow.down",title: "Load fragment · "+item.name,detail: "Load this saved fragment onto the clipboard. The current document stays unchanged until a copy is placed.") { editing.loadFragment(item) }
                 }
             }
         }

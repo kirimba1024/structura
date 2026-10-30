@@ -48,7 +48,7 @@ struct WelcomeScreen: View {
             if session.client == nil {
                 Text("Minecraft textures are required. Choose an installed Java client to get started.")
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
-                WelcomeAction(symbol: "shippingbox",title: "Choose Minecraft client…",detail: "Use textures and models from an installed client JAR.") { session.chooseClient() }.disabled(busy)
+                WelcomeAction(symbol: "slider.horizontal.3",title: "Choose Minecraft client…",detail: "Use textures and models from an installed client JAR.") { session.chooseClient() }.disabled(busy)
             }
             if busy { OpeningProgressNotice(session: opening) }
             if let failure = session.openingFailure { OpeningFailureNotice(session: session,failure: failure) }

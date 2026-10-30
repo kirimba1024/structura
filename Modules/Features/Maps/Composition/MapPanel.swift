@@ -108,7 +108,7 @@ struct MapWorkspace: View {
         }
         PixelIconToggle("grid",title: "Grid",detail: "Show chunk boundaries across the map.",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 }))
         if session.maps.mode != .isometric {
-            PixelIconToggle("person.crop.rectangle",title: "Entity names",detail: "Show background entity names. Hovered and selected entities keep their names when this is off.",isOn: Binding(get: { session.maps.names },set: { session.maps.names = $0 }))
+            PixelIconToggle("structura.names",title: "Entity names",detail: "Show background entity names. Hovered and selected entities keep their names when this is off.",isOn: Binding(get: { session.maps.names },set: { session.maps.names = $0 }))
             PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title })
         }
     }

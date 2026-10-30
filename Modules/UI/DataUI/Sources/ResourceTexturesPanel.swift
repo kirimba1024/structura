@@ -100,7 +100,7 @@ private struct TextureInspector: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                IconActionButton("square.and.arrow.down",title: "Save original PNG",detail: "Export the original image, including transparency and animation frames, at its original resolution.",enabled: export != nil) { export?(texture) }
+                IconActionButton("structura.save",title: "Save original PNG",detail: "Export the original image, including transparency and animation frames, at its original resolution.",enabled: export != nil) { export?(texture) }
                 IconActionButton("doc.on.doc",title: "Copy image",detail: "Copy the original PNG to the clipboard.") { copy(texture.png,type: .png,message: "Image copied") }
                 IconActionButton("eyedropper",title: "Copy pixel color",detail: "Click the image to pin a pixel, then copy its hexadecimal RGBA color.",enabled: pixel != nil) {
                     if let pixel { copy(Data(pixel.hex.utf8),type: .string,message: "Color copied") }

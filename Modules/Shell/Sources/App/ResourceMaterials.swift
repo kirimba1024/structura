@@ -4,7 +4,7 @@ import Darwin
 import Foundation
 import WorldModel
 
-private struct ResourceStamp: Equatable, Sendable {
+struct ResourceStamp: Equatable, Sendable {
     let path: String
     let device: dev_t
     let inode: ino_t

@@ -33,7 +33,8 @@ def read_targets(root=ROOT):
         path = re.search(r'path:\s*"([^"]+)"', body)
         if not name or not path:
             raise ValueError("Targets must declare literal names and paths")
-        target = {"name": name[1], "path": path[1], "test": match[1] == "testTarget"}
+        target = {"name": name[1], "path": path[1], "test": match[1] == "testTarget",
+                  "has_resources": re.search(r"\bresources\s*:", body) is not None}
         for field in ("dependencies", "sources"):
             array = re.search(r"\b" + field + r":\s*\[([^\]]*)\]", body)
             target[field] = re.findall(r'"([^"]+)"', array[1]) if array else []

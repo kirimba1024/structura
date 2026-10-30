@@ -11,7 +11,7 @@ struct JigsawRoomView: View {
             VStack(spacing: 0) {
                 HStack(spacing: 4) {
                     IconActionButton(
-                        "arrow.uturn.backward", title: "Return to source",
+                        "arrow.left", title: "Return to source",
                         detail: "Return to the previous document. The jigsaw project and its part keep their own edits."
                     ) { session.workshop.returnToDocument() }
                     Text("Jigsaw · " + (session.application.jigsaw.project?.title ?? "New project")).font(Appearance.note).lineLimit(1)

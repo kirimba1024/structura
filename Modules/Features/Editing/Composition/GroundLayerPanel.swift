@@ -20,7 +20,7 @@ struct GroundLayerPanel: View {
                     ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement],materials: editing.exportMaterials,kind: "block")
                 }
                 PixelActionGroup {
-                    IconActionButton("arrow.triangle.2.circlepath",title:"Replace layer",detail:"Replace matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: false) }
+                    IconActionButton("paintbrush.pointed",title:"Replace layer",detail:"Replace matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: false) }
                     IconActionButton("eraser",title:"Erase layer",detail:"Erase matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview.") { editing.changeGroundLayer(erase: true) }
                 }.buttonStyle(PixelButtonStyle(expands: true))
                     .hoverHint("Material layers\nChange matching materials inside the selection and Y range, keeping blocks with data and entity positions. Use source coordinates; a virtual copy without an origin uses local Y.")

@@ -20,7 +20,7 @@ struct ObjectIdentityHeader: View {
         switch identity.kind {
         case "Entity", "Creature": "pawprint"
         case "Player": "person"
-        case "Dropped item": "shippingbox"
+        case "Dropped item": "structura.items"
         case "Effect": "sparkles"
         case "World region", "Structure region": "selection.pin.in.out"
         default: "cube"

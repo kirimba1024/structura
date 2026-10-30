@@ -55,7 +55,7 @@ let package = Package(
         .target(name: "Streaming", dependencies: ["RenderStyle", "FileIO", "Minecraft", "WorldModel", "Assets", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
         .target(name: "Rendering", dependencies: ["WorldModel", "Assets", "Voxel", "Meshing", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
             resources: [.process("Terrain.metal")]),
-        .target(name: "PixelUI", path: "UI/PixelUI/Sources", resources: [.process("Monocraft.ttf"), .process("OFL.txt")]),
+        .target(name: "PixelUI", path: "UI/PixelUI/Sources", resources: [.process("Monocraft.ttf"), .process("OFL.txt"), .copy("CommandArt")]),
         .target(name: "DataUI", dependencies: ["DataEditing", "Analysis", "PixelUI", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "Concurrency"], path: "UI/DataUI/Sources"),
         .target(name: "Maps", dependencies: ["RenderStyle", "Minecraft", "WorldModel", "Assets", "Meshing", "MapsCore", "Document", "Streaming", "Concurrency", "PixelUI"], path: "Features/Maps/Sources", resources: [.process("Map.metal")]),
         .target(name: "Inspection", dependencies: ["Diagnostics", "WorldFiles", "Rendering", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "Concurrency"], path: "Features/Inspection/Sources"),

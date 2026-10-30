@@ -47,7 +47,7 @@ struct WorkspaceDocumentContext: View {
     var body: some View {
         HStack(spacing: 4) {
             if session.isWorkshop,showsReturn {
-                IconActionButton("arrow.uturn.backward",title: session.returnDocumentTitle,detail: session.returnDocumentDetail) { session.showWorld() }.frame(width: 28)
+                IconActionButton("arrow.left",title: session.returnDocumentTitle,detail: session.returnDocumentDetail) { session.showWorld() }.frame(width: 28)
             }
             Button { shown.toggle() } label: {
                 HStack(spacing: 4) {

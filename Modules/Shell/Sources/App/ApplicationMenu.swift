@@ -15,7 +15,8 @@ import AppKit
         rootSession = session
         super.init()
         section("Structura") { menu in
-            menu.addItem(withTitle: "About Structura",action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent: "")
+            let about = menu.addItem(withTitle: "About Structura",action: #selector(CommandArtworkCredits.show(_:)),keyEquivalent: "")
+            about.target = CommandArtworkCredits.shared
             menu.addItem(.separator())
             menu.addItem(withTitle: "Hide Structura",action: #selector(NSApplication.hide(_:)),keyEquivalent: "h")
             menu.addItem(withTitle: "Show All",action: #selector(NSApplication.unhideAllApplications(_:)),keyEquivalent: "")

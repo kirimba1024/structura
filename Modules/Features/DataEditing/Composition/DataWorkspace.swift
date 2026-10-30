@@ -274,7 +274,7 @@ struct DataWorkspace: View {
     private var actions: some View {
         PixelActionGroup {
             if context.target == .player {
-                IconActionButton("square.and.arrow.down",hint: EditorCommand.save.hint(in: session),
+                IconActionButton(EditorCommand.save.symbol,hint: EditorCommand.save.hint(in: session),
                                  disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.save.disabledReason(in: session),action: savePlayer).frame(width: Appearance.controlHeight)
                 if session.individual.context?.id == context.id {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
