@@ -219,6 +219,14 @@ extension DocumentSession {
 
     func openIndividual(useSelection: Bool = true) {
         guard WorkspaceCommand.individual.enabled(in: self) else { return }
+        if workshop.isJigsawRoom {
+            if !editsJigsawPart {
+                guard let source = leaveIsolatedWorkspaceForMainMode() else { return }
+                source.openIndividual(useSelection: useSelection)
+                return
+            }
+            application.jigsaw.graphExpanded = false
+        }
         if toolWorkspace == .individual { showScene(); return }
         showWorkspace(.tools(.individual))
         if useSelection,hasIndividualSelection { individual.inspect(in: self) }
@@ -227,6 +235,14 @@ extension DocumentSession {
 
     func openStructure() {
         guard WorkspaceCommand.structure.enabled(in: self) else { return }
+        if workshop.isJigsawRoom {
+            if !editsJigsawPart {
+                guard let source = leaveIsolatedWorkspaceForMainMode() else { return }
+                source.openStructure()
+                return
+            }
+            application.jigsaw.graphExpanded = false
+        }
         let root = applicationRoot
         if isWorkshop { showScene() }
         else if root.workshop.editor != nil { root.workshop.resume() }

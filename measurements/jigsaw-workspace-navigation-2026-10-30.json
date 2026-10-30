@@ -1,0 +1,534 @@
+{
+  "schema": 1,
+  "date": "2026-10-30",
+  "status": "accepted",
+  "scope": "G2/G3: Individual and Structure reveal their intended workspace from an empty Jigsaw room or an edited part without changing document ownership or accepted contents.",
+  "decision": "docs/decisions/0332-jigsaw-individual-structure-navigation.md",
+  "source": "3c6c166b0c8aebda6a211d06ea903cb06c80d88ec441d800952952ecbba679b0",
+  "full_source": "691cb193aac96e9cb025234556c251eaf7ba138089efd36a24c840dace351968",
+  "parent": "2304df337b5f39c429276c3d54a8edf27491b81d",
+  "owned_sources": {
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "837e31ebc21f2e3ac734657dc4728941bab7fe507a1c99865ee97b273532562d",
+    "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift": "2d535df86c033af88806bd71746ca02d4972f59956b64d77b6ff0dde170e74cc"
+  },
+  "final_delta_from_full": [
+    "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift"
+  ],
+  "delta_run": "build/dev/runs/20261030T025549.359380Z-5345f3",
+  "delta_steps": [
+    {
+      "name": "debug-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/debug/debug.xcresult",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/debug-tests.log",
+      "pid": 76059,
+      "seconds": 41.715,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "release-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/release/release.xcresult",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/release-tests.log",
+      "pid": 76653,
+      "seconds": 253.52,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "debug-asan-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/read-only-contract-0327-20261030/compiler-cache/xcode-debug-asan",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-enableAddressSanitizer",
+        "YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/debug-asan/debug-asan.xcresult",
+        "-only-testing:StructuraTests/EntityIdlePreviewTests",
+        "-only-testing:StructuraTests/IsolateWorkspaceTests",
+        "-only-testing:StructuraTests/NativeHurtPreviewTests",
+        "-only-testing:StructuraTests/ShaderLayoutTests",
+        "-only-testing:StructuraTests/WeekendReviewTests/testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/debug-asan-tests.log",
+      "pid": 77643,
+      "seconds": 23.227,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 16,
+        "passedTests": 16,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "name": "architecture",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/tools/check-architecture.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/architecture.log",
+      "pid": 77683,
+      "seconds": 5.296,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "module-map",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/tools/agent-map.py",
+        "--check"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/module-map.log",
+      "pid": 77686,
+      "seconds": 0.125,
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "<PROJECT>/build/dev/reviews/workspace-owner-contract-0332-20261030/async-checkpoint/source/tools",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3/tool-tests.log",
+      "pid": 77688,
+      "seconds": 10.252,
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "asan_diagnosis": {
+    "observed": "heap-buffer-overflow WRITE1 in __asan_memset at test+0x248; Swift async task frame7552 bytes; atos source line0, no production stack frames",
+    "possible_factors": [
+      "Large async locals in test coroutine",
+      "Original cohort reused the same DerivedData for Debug and ASan"
+    ],
+    "next": "Unchanged691cb failing case in dedicated ASan directory first; do not alter published source or repeat green D/R",
+    "artifact": "asan-stderr.txt",
+    "initial_run": "build/dev/runs/20261030T022933.018893Z-f850e3",
+    "isolated_reproduction": {
+      "run": "build/dev/runs/20261030T024849.475545Z-a9b63d",
+      "source": "691cb193aac96e9cb025234556c251eaf7ba138089efd36a24c840dace351968",
+      "outcome": "Same heap-buffer-overflow WRITE1 at test prologue+0x248,7552-byte async allocation; separate ASan cache and one named test.",
+      "stderr": "asan-isolated-stderr.txt"
+    },
+    "delta": {
+      "snapshot": "async-checkpoint-snapshot.json",
+      "source": "3c6c166b0c8aebda6a211d06ea903cb06c80d88ec441d800952952ecbba679b0",
+      "changed": "Only test fixture retention via existing AsyncTestCheckpoint; no assertion removed, runtime owners identical to691cb"
+    },
+    "resolution": {
+      "preflight": "build/dev/runs/20261030T025350.257602Z-d31611",
+      "final_run": "<PROJECT>/build/dev/runs/20261030T025549.359380Z-5345f3",
+      "final_status": "passed",
+      "debug": 2,
+      "release": 2,
+      "asan": 16,
+      "quick": 3,
+      "runtime_change": false
+    }
+  },
+  "red_run": "build/dev/runs/20261030T021237.405140Z-efa3d0",
+  "preflight": "build/dev/runs/20261030T021846.708763Z-c715c9",
+  "final_run": "build/dev/runs/20261030T022933.018893Z-f850e3",
+  "verified_new_cases": [
+    {
+      "configuration": "debug",
+      "test": "testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded",
+      "status": "Passed"
+    },
+    {
+      "configuration": "debug",
+      "test": "testIndividualAndStructureLeaveAnEmptyJigsawRoomWithoutChangingItsSource",
+      "status": "Passed"
+    },
+    {
+      "configuration": "release",
+      "test": "testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded",
+      "status": "Passed"
+    },
+    {
+      "configuration": "release",
+      "test": "testIndividualAndStructureLeaveAnEmptyJigsawRoomWithoutChangingItsSource",
+      "status": "Passed"
+    },
+    {
+      "configuration": "debug-asan",
+      "test": "testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded",
+      "status": "Passed"
+    },
+    {
+      "configuration": "debug-asan",
+      "test": "testIndividualAndStructureLeaveAnEmptyJigsawRoomWithoutChangingItsSource",
+      "status": "Passed"
+    }
+  ],
+  "sources_unchanged": true,
+  "full_run_status": "failed",
+  "accepted_runtime_validation": {
+    "source": "691cb193aac96e9cb025234556c251eaf7ba138089efd36a24c840dace351968",
+    "debug_release": "Each185 passed+4 optional skips package,66/66 hosted; runtime files unchanged in final delta."
+  },
+  "full_steps": [
+    {
+      "name": "debug-package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/source-joint/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/compiler-cache/swift-debug",
+        "--configuration",
+        "debug",
+        "--filter",
+        "AssetsTests|MeshingTests|MeshingTests\\.WolfTailPoseTests"
+      ],
+      "pid": 69366,
+      "status": "passed",
+      "seconds": 212.617,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 189,
+        "passedTests": 185,
+        "failedTests": 0,
+        "skippedTests": 4,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/debug-package-tests.log"
+    },
+    {
+      "name": "debug-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/debug/debug.xcresult",
+        "-only-testing:StructuraTests/EntityIdlePreviewTests",
+        "-only-testing:StructuraTests/EntityPreviewTests",
+        "-only-testing:StructuraTests/EntityStatusUITests",
+        "-only-testing:StructuraTests/IsolateWorkspaceTests",
+        "-only-testing:StructuraTests/IsolatedStructureTests/testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress",
+        "-only-testing:StructuraTests/JigsawRoomTests/testJigsawKeepsWorldStructureAndIsolateIndependentAcrossTwentyReturns",
+        "-only-testing:StructuraTests/LightingRegressionTests",
+        "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+        "-only-testing:StructuraTests/NativeHurtPreviewTests",
+        "-only-testing:StructuraTests/RenderContractCaptureTests",
+        "-only-testing:StructuraTests/RenderingTests",
+        "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+        "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+        "-only-testing:StructuraTests/ShaderLayoutTests",
+        "-only-testing:StructuraTests/WeekendReviewTests/testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose",
+        "-only-testing:StructuraTests/WolfPoseRenderingTests",
+        "-only-testing:StructuraTests/WolfTailPoseRenderingTests",
+        "-only-testing:StructuraTests/WorkspaceContextTests/testIsolatedExplicitStructureReturnsToItsOwnDocumentBeforeTheWorld",
+        "-only-testing:StructuraTests/WorkspaceEditorModeTests/testEveryTopLevelTransitionHasOneActiveToolAndOneInputRoute",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "pid": 70815,
+      "status": "passed",
+      "seconds": 70.491,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 66,
+        "passedTests": 66,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/debug-tests.log"
+    },
+    {
+      "name": "release-package-tests",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/source-joint/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/compiler-cache/swift-release",
+        "--configuration",
+        "release",
+        "--filter",
+        "AssetsTests|MeshingTests|MeshingTests\\.WolfTailPoseTests"
+      ],
+      "pid": 71498,
+      "status": "passed",
+      "seconds": 190.162,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 189,
+        "passedTests": 185,
+        "failedTests": 0,
+        "skippedTests": 4,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/release-package-tests.log"
+    },
+    {
+      "name": "release-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/release/release.xcresult",
+        "-only-testing:StructuraTests/EntityIdlePreviewTests",
+        "-only-testing:StructuraTests/EntityPreviewTests",
+        "-only-testing:StructuraTests/EntityStatusUITests",
+        "-only-testing:StructuraTests/IsolateWorkspaceTests",
+        "-only-testing:StructuraTests/IsolatedStructureTests/testIsolatingAnUnsavedWorkshopPreservesItsSourceAndReturnAddress",
+        "-only-testing:StructuraTests/JigsawRoomTests/testJigsawKeepsWorldStructureAndIsolateIndependentAcrossTwentyReturns",
+        "-only-testing:StructuraTests/LightingRegressionTests",
+        "-only-testing:StructuraTests/NamedEntityPoseRenderingTests",
+        "-only-testing:StructuraTests/NativeHurtPreviewTests",
+        "-only-testing:StructuraTests/RenderContractCaptureTests",
+        "-only-testing:StructuraTests/RenderingTests",
+        "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+        "-only-testing:StructuraTests/SavedAnimalPoseRenderingTests",
+        "-only-testing:StructuraTests/ShaderLayoutTests",
+        "-only-testing:StructuraTests/WeekendReviewTests/testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose",
+        "-only-testing:StructuraTests/WolfPoseRenderingTests",
+        "-only-testing:StructuraTests/WolfTailPoseRenderingTests",
+        "-only-testing:StructuraTests/WorkspaceContextTests/testIsolatedExplicitStructureReturnsToItsOwnDocumentBeforeTheWorld",
+        "-only-testing:StructuraTests/WorkspaceEditorModeTests/testEveryTopLevelTransitionHasOneActiveToolAndOneInputRoute",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "pid": 72479,
+      "status": "passed",
+      "seconds": 277.095,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 66,
+        "passedTests": 66,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/release-tests.log"
+    },
+    {
+      "name": "asan-tests",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/build/dev/reviews/wolf-tail-0331-20261030/source-joint/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/reviews/armadillo-pose-0325-20261030/compiler-cache/xcode-debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-enableAddressSanitizer",
+        "YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/asan/debug-asan.xcresult",
+        "-only-testing:StructuraTests/EntityIdlePreviewTests",
+        "-only-testing:StructuraTests/IsolateWorkspaceTests",
+        "-only-testing:StructuraTests/NativeHurtPreviewTests",
+        "-only-testing:StructuraTests/ShaderLayoutTests",
+        "-only-testing:StructuraTests/WeekendReviewTests/testAnimationPlaybackPausesScrubsAndReturnsToTheSavedPose",
+        "-only-testing:StructuraTests/WorkspaceOwnerContractTests",
+        "test"
+      ],
+      "pid": 73065,
+      "status": "failed",
+      "seconds": 112.167,
+      "exit_code": 65,
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 16,
+        "passedTests": 15,
+        "failedTests": 1,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+            "targetName": "StructuraTests",
+            "testIdentifier": 15,
+            "testIdentifierString": "WorkspaceOwnerContractTests/testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceOwnerContractTests/testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded",
+            "testName": "testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded()"
+          }
+        ]
+      },
+      "log": "<PROJECT>/build/dev/runs/20261030T022933.018893Z-f850e3/asan-tests.log"
+    }
+  ],
+  "coverage": [
+    "Empty-room I/U return to the retained source, clear Jigsaw mode and preserve camera, complete history, state digest, dirty flag and source bytes",
+    "An edited part collapses its graph for I/U, retains its project Save owner and live Individual inspection of the selected emerald block",
+    "Part and retained source keep independent revisions/digests/history/cameras; no implicit Save creates the retained structure file",
+    "Existing explicit→Isolate→explicit→root, twenty Jigsaw returns, Save-owner and 8×8 main-mode scenarios stay green"
+  ],
+  "fixture_correction": {
+    "reason": "The inactive retained document also resolves Save against the shown global project. Comparing its current SaveOwner against the active part is not a valid invariant. The fixture now asserts the active part owns project Save and retains that same owner through I/U.",
+    "behavioral_RED": "The same executed run independently failed both graph-collapse assertions at line63 and empty-room route assertions at lines24/25/29; full test-details preserved.",
+    "rerun_reason": "Green changes only the production route and this invalid fixture precondition; the actual failed route assertions remain intact."
+  },
+  "red_failures": {
+    "testIndividualAndStructureLeaveAnEmptyJigsawRoomWithoutChangingItsSource-red-details.json": [
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 24
+      },
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 25
+      },
+      {
+        "message": "XCTAssertEqual failed: (\"Optional(Shell.WorkspaceEditorMode.jigsaw)\") is not equal to (\"Optional(Shell.WorkspaceEditorMode.select)\")",
+        "line": 29
+      },
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 24
+      },
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 25
+      },
+      {
+        "message": "XCTAssertTrue failed",
+        "line": 27
+      },
+      {
+        "message": "XCTAssertEqual failed: (\"Optional(Shell.WorkspaceEditorMode.jigsaw)\") is not equal to (\"Optional(Shell.WorkspaceEditorMode.select)\")",
+        "line": 29
+      }
+    ],
+    "testIndividualAndStructureKeepTheEditedPartAndItsSaveOwnerWhenTheGraphWasExpanded-red-details.json": [
+      {
+        "message": "XCTAssertNotEqual failed: (\"jigsaw(local-id-6b47bd7999ca)\") is equal to (\"jigsaw(local-id-6b47bd7999ca)\")",
+        "line": 58
+      },
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 63
+      },
+      {
+        "message": "XCTAssertFalse failed",
+        "line": 63
+      }
+    ]
+  },
+  "limits": [
+    "No physical key/mouse/focus input or visible native window was used.",
+    "No new navigation framework or Isolate implementation was added."
+  ],
+  "raw_archive": "measurements/jigsaw-workspace-navigation-2026-10-30.raw.zip",
+  "raw_archive_sha256": "e0a971a37821338612e0267554394c19180292e484e3271353be0e02dda4bfb2"
+}
