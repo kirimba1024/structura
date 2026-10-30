@@ -203,7 +203,7 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
 - Верблюд с `LastPoseTick < 0` сидит; [броненосец 0325](../decisions/0325-native-saved-armadillo-states.md) со `state` scared/unrolling свёрнут (native1.21.1);
   шалкер открывает крышку по `Peek` 0–100; эндермен с `carriedBlockState` держит
   блок, руки вперёд; имя Dinnerbone или Grumm — вверх ногами.
-- Рядом — хвост волка по Health, Owner и AngerTime.
+- [Хвост волка по Health, Owner и AngerTime — 0331](../decisions/0331-native-saved-wolf-tail.md) принят: нативные max-health modifiers, взрослый/детёныш и сидячая поза.
 
 Не делать: не менять NBT; неизвестное значение — прежняя стоячая поза; модовые
 поля не угадывать.

@@ -20,15 +20,7 @@ package enum ResourceKnowledge {
 
     package static func entity(_ entity: WorldEntity) -> EntityFacts {
         let data = entity.data
-        let health = (data["Health"] ?? data["health"])?.number.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
-        var maximum: Double?
-        if case .list(_,let attributes)? = data["attributes"] ?? data["Attributes"] {
-            for attribute in attributes {
-                let name = (attribute["id"] ?? attribute["Name"])?.text ?? ""
-                if ["minecraft:max_health","minecraft:generic.max_health","generic.max_health","generic.maxHealth"].contains(name),
-                   let value = (attribute["base"] ?? attribute["Base"])?.number,value.isFinite,value > 0 { maximum = value }
-            }
-        }
+        let saved = savedHealth(data),health = saved.value.flatMap { $0 >= 0 ? $0 : nil },maximum = saved.maximum
         var facts: [Fact] = []
         if let health {
             facts.append(Fact(title: "Health",text: String(format: "%g HP",health)))
@@ -44,6 +36,20 @@ package enum ResourceKnowledge {
         if data["NoAI"]?.integer == 1 { facts.append(Fact(title: "Behavior",text: "AI is disabled for this individual.")) }
         if data["Invulnerable"]?.integer == 1 { facts.append(Fact(title: "Protection",text: "Marked invulnerable.")) }
         return EntityFacts(facts: facts,health: health,maximumHealth: maximum)
+    }
+
+    package static func savedHealth(_ data: NBT) -> (value: Double?,maximum: Double?,attribute: NBT?) {
+        let value = (data["Health"] ?? data["health"])?.number.flatMap { $0.isFinite ? $0 : nil }
+        var maximum: Double?,source: NBT?
+        if case .list(_,let attributes)? = data["attributes"] ?? data["Attributes"] {
+            for attribute in attributes {
+                let name = (attribute["id"] ?? attribute["Name"])?.text ?? ""
+                guard ["minecraft:max_health","minecraft:generic.max_health","generic.max_health","generic.maxHealth"].contains(name) else { continue }
+                source = attribute
+                if let base = (attribute["base"] ?? attribute["Base"])?.number,base.isFinite,base > 0 { maximum = base }
+            }
+        }
+        return (value,maximum,source)
     }
 
     static func summary(name: String,kinds: Set<String>,properties: [String:[String]]) -> String {
