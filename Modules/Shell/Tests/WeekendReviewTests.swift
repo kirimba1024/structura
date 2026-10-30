@@ -162,9 +162,8 @@ import ImageIO
         playback.select(.still,at: 40)
         XCTAssertNil(playback.hurtProgress(at: 50))
         XCTAssertEqual(playback.time(at: 50),0)
-        XCTAssertEqual(ModelReaction(progress: nil),ModelReaction(progress: 0))
-        XCTAssertEqual(ModelReaction(progress: 0),ModelReaction(progress: 1))
-        XCTAssertGreaterThan(ModelReaction(progress: 0.4).angle,0)
+        XCTAssertEqual(ModelReaction(progress: nil),ModelReaction(progress: 1))
+        XCTAssertEqual(ModelReaction(progress: 0),ModelReaction(progress: 0.8))
         XCTAssertGreaterThan(ModelReaction(progress: 0.4).flash,0)
         XCTAssertEqual(ModelReaction(progress: .nan),ModelReaction(progress: nil))
     }

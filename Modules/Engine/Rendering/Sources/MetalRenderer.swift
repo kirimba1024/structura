@@ -556,7 +556,7 @@ package actor MetalRenderer: TerrainDestination {
         var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,0),flags: animationFlags,animationPhase: phase)
         camera.viewport = SIMD4(Float(frame.texture.width),Float(frame.texture.height),0,0)
         let reaction = ModelReaction(progress: frame.hurtProgress)
-        camera.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
+        camera.modelReaction = SIMD4(0,reaction.flash,0,0)
         camera.modelPivot = SIMD4(frame.center,0)
         var origin = SIMD4(-frame.eye,0)
         encoder.setCullMode(.none)
@@ -744,7 +744,7 @@ package actor MetalRenderer: TerrainDestination {
             frame.animationPhase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
             if submission.animatedEntities { frame.flags |= RenderEntityAnimation }
             let reaction = ModelReaction(progress: submission.hurtProgress)
-            frame.modelReaction = SIMD4(reaction.angle,reaction.flash,0,0)
+            frame.modelReaction = SIMD4(0,reaction.flash,0,0)
             frame.modelPivot = SIMD4(SIMD3<Float>((isolation.lower.vector+isolation.upper.vector+1)/2-camera.position),0)
         }
         frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)

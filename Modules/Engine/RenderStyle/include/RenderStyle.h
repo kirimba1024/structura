@@ -27,6 +27,8 @@ typedef enum STRUCTURA_CLOSED_ENUM RenderMaterialKind : unsigned int {
 
 #undef STRUCTURA_CLOSED_ENUM
 
+enum { RenderHurtOriginalAlpha = 178 };
+
 typedef struct { unsigned int position; unsigned int surface; unsigned int tint; unsigned int shape; unsigned int light; } RenderTerrainQuad;
 typedef struct { RenderFloat4 positions[4]; RenderFloat2 uvs[4]; } RenderModelQuad;
 typedef struct { RenderModelQuad geometry; RenderUInt4 material; } RenderObjectQuad;

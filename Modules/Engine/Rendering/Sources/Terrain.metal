@@ -182,14 +182,33 @@ float3 animatedEntityPoint(float3 point,uint index,const device PartMotion *moti
     return motion.pivot.xyz+v*c+cross(axis,v)*s+axis*dot(axis,v)*(1-c);
 }
 
-float3 reactedEntityPoint(float3 point,constant CameraFrame &camera) {
-    float2 offset = point.xy-camera.modelPivot.xy;
-    float c = cos(camera.modelReaction.x),s = sin(camera.modelReaction.x);
-    point.xy = camera.modelPivot.xy+float2(offset.x*c-offset.y*s,offset.x*s+offset.y*c);
-    return point;
+float3 hurtOverlay(float3 color,float opacity) {
+    if (opacity <= 0) { return color; }
+    float3 value = clamp(color,0.0,1.0);
+    float3 encoded = select(value*12.92,1.055*powr(value,float3(1.0/2.4))-0.055,value > 0.0031308);
+    encoded = mix(encoded,float3(1.0,0.0,0.0),opacity);
+    return select(encoded/12.92,powr((encoded+0.055)/1.055,float3(2.4)),encoded > 0.04045);
 }
 
-vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
+struct ObjectVertex {
+    float4 position [[position]];
+    float clipping [[clip_distance,function_constant(usesClipping)]] [8];
+    float2 uv;
+    float4 tintFog;
+    float3 light;
+    float3 maskPoint [[function_constant(usesMasking)]];
+    uint material [[flat]];
+};
+struct ObjectFragment {
+    float4 position [[position]];
+    float2 uv;
+    float4 tintFog;
+    float3 light;
+    float3 maskPoint [[function_constant(usesMasking)]];
+    uint material [[flat]];
+};
+
+vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
     constant float4 &origin [[buffer(2)]],const device PartMotion *motions [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
     uint instance = vertexID / 4;
@@ -198,8 +217,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     uint index = vertexID, tint = quad.material.x;
     float4 point = quad.geometry.positions[index];
     float3 relative = animatedEntityPoint(point.xyz,quad.material.y >> RenderObjectMotionShift,motions,camera)+origin.xyz;
-    if ((quad.material.z & RenderObjectCreature) != 0 && camera.modelReaction.x != 0) { relative = reactedEntityPoint(relative,camera); }
-    RasterVertex out;
+    ObjectVertex out;
     out.position = projectPoint(relative,camera);
     uint shading = camera.flags;
     bool hidden = (shading & RenderHideCreatures) != 0 && (quad.material.z & RenderObjectCreature) != 0;
@@ -213,24 +231,24 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     }
     uint owner = quad.material.w;
     if (usesMasking) { out.maskPoint = (quad.material.z & RenderObjectCreature) != 0 ? float3(1e20) : float3(RenderPositionX(owner),RenderPositionY(owner),RenderPositionZ(owner))+maskOffset.xyz; }
-    if (usesGrid) { out.gridCoordinate = float2(0); }
     out.uv = quad.geometry.uvs[index];
     out.material = 1 << 16 | ((quad.material.y & RenderObjectSingleSided) << 19) | ((quad.material.z & RenderObjectCreature) << 20);
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
-    out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w)*light;
+    out.light = (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
+    out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w);
     return out;
 }
 
-fragment float4 objectFragment(RasterFragment in [[stage_in]],bool frontFacing [[front_facing]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+fragment float4 objectFragment(ObjectFragment in [[stage_in]],bool frontFacing [[front_facing]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
     if ((in.material & (1 << 19)) != 0 && !frontFacing) { discard_fragment(); }
     if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     float4 color = atlas.sample(pixelSampler,in.uv);
     if (color.a < 0.5) { discard_fragment(); }
     color.rgb *= in.tintFog.rgb;
-    if ((in.material & (1 << 20)) != 0) { color.rgb = mix(color.rgb,float3(1.0,0.15,0.15),camera.modelReaction.y); }
+    if ((in.material & (1 << 20)) != 0) { color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y); }
+    color.rgb *= in.light;
     if (camera.fog.w > 0) { color.rgb = mix(color.rgb,camera.fog.rgb,saturate(in.tintFog.w)); }
     return float4(color.rgb,1);
 }
@@ -317,7 +335,6 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     float3 point = input.position.xyz;
     uint motionIndex = uint(input.texture.w) >> RenderPreviewMotionShift;
     point = animatedEntityPoint(point,motionIndex,motions,camera);
-    if (camera.modelReaction.x != 0) { point = reactedEntityPoint(point,camera); }
     float3 relative = point+origin.xyz;
     if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
         float2 offset = relative.xz-camera.previewRotation.xy;
@@ -355,7 +372,7 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [
     }
     if (color.a < (in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
     if (!portal) { color.rgb *= in.color.rgb; }
-    color.rgb = mix(color.rgb,float3(1.0,0.15,0.15),camera.modelReaction.y);
+    color.rgb = hurtOverlay(color.rgb,camera.modelReaction.y);
     color.a = in.color.a < 1.0 ? min(color.a,in.color.a) : 1.0;
     return color;
 }
