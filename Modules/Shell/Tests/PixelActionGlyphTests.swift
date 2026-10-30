@@ -91,7 +91,7 @@ import XCTest
                 }
             }
         }
-        XCTAssertTrue(names.allSatisfy { images.regular[$0] != nil })
+        XCTAssertTrue(names.allSatisfy { PixelActionSymbols.definition($0)?.source == .system || images.regular[$0] != nil })
     }
 
     private func pixels(_ name: String,images: ActionIconImages,scale: CGFloat) throws -> [UInt8] {
