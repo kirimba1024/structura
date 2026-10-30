@@ -22,7 +22,7 @@ package enum WorldAtlasProcess {
         AsyncThrowingStream(bufferingPolicy: .bufferingNewest(128)) { continuation in
             let owner = Owner()
             continuation.onTermination = { @Sendable _ in owner.cancel() }
-            Task.detached(priority: .background) {
+            Task.detached(priority: .utility) {
                 await gate.acquire(owner)
                 defer { owner.finish() }
                 do {
@@ -40,7 +40,7 @@ package enum WorldAtlasProcess {
                     let errors = Pipe()
                     process.executableURL = executable
                     process.arguments = ["--atlas-worker", file.path]
-                    process.qualityOfService = .background
+                    process.qualityOfService = .utility
                     process.standardOutput = output
                     process.standardError = errors
                     try owner.start(process)
@@ -71,6 +71,7 @@ package enum WorldAtlasProcess {
                                 complete = true
                             }
                             if case .indexed(let index) = event { try index.validate() }
+                            if case .footprint(let footprint) = event { try footprint.validate() }
                             if case .tile(let key) = event { _ = try AtlasTileKey(x: key.x, z: key.z, level: key.level, side: key.side) }
                             if case .progress(let value) = event { try value.validate() }
                             if case .failed(let reason) = event { failure = reason }

@@ -1,0 +1,1761 @@
+{
+  "schema": 1,
+  "date": "2026-10-30",
+  "task": "UI30-40 bounded progressive-overview checkpoint",
+  "status": "bounded_debug_release_small_after_and_large_startup_passed",
+  "decision": "docs/decisions/0360-progressive-saved-world-overview.md",
+  "fixture": {
+    "recipe": "256 columns in four distant 8x8 groups, 16 sections, hilly grass/water/glass/oak canopy, Java 3955",
+    "generator_sha256": "0c7532ffce763469ce543dcdfd32f8ca865d49f1410a4898971abd8d7923f326",
+    "sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+    "files": [
+      {
+        "path": "level.dat",
+        "bytes": 68,
+        "sha256": "dbef8808580b28a9e52150374bf056a4d0b3da12e4862286c806aa14ad079b74"
+      },
+      {
+        "path": "region/r.-4.-4.mca",
+        "bytes": 270336,
+        "sha256": "168ef53c3449460056532f287dfa3681de875c2710004fc7c109c1cdf382a58b"
+      },
+      {
+        "path": "region/r.-4.4.mca",
+        "bytes": 270336,
+        "sha256": "b1403ce38f72ed2f9dcbce9769dc851ad757c6aca95ddb814d95d209b98cdb8e"
+      },
+      {
+        "path": "region/r.4.-4.mca",
+        "bytes": 270336,
+        "sha256": "41ad275505b44f9f70bc83b1fd5a557595de6ae62e92e226f8f790318fad44fe"
+      },
+      {
+        "path": "region/r.4.4.mca",
+        "bytes": 270336,
+        "sha256": "c14bac85eaecb384970cf158965db1e67a76ce6057e57a4aebe00358092565ab"
+      }
+    ]
+  },
+  "request_quota_bytes": 134217728,
+  "scope": [
+    "One source check and one reusable header catalog before resources; final source check retained.",
+    "Saved chunk footprint is provisional, not terrain acceptance or navigation.",
+    "Distributed 16-column work slices, bounded active accumulators and partial atomic publication.",
+    "Same-key image cache invalidation rejects previous loads; Stop retains visible coverage."
+  ],
+  "validation": [
+    {
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests ShaderLayoutTests LightingRegressionTests GrassLayerTests SnowLeavesRegressionTests LeafMovePreviewTests ColdIsolateExpansionTests PreparedRenderModelTests LeafReplacementWorkflowTests PreviewLayoutTests WorkspaceToolDockTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow PixelActionGlyphTests PixelActionCoverageTests",
+      "pid": 70218,
+      "status": "failed",
+      "source_sha256": "c26ca14e80cab1a336cfd10dfb0b8403097c5e63e083091c11bb0958283c1e44",
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 25.843,
+      "run": "20261030T193009.309212Z-c16092",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 70229,
+          "status": "failed",
+          "seconds": 25.303,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    {
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests ShaderLayoutTests LightingRegressionTests GrassLayerTests SnowLeavesRegressionTests LeafMovePreviewTests ColdIsolateExpansionTests PreparedRenderModelTests LeafReplacementWorkflowTests PreviewLayoutTests WorkspaceToolDockTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow PixelActionGlyphTests PixelActionCoverageTests",
+      "pid": 70610,
+      "status": "failed",
+      "source_sha256": "8f16e13b55328df4a95bebcc909f154790259791600bf60023272104d5771a70",
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 58.171,
+      "run": "20261030T193140.511931Z-c03c71",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 70624,
+          "status": "failed",
+          "seconds": 57.82,
+          "tests": null
+        }
+      ],
+      "sources_unchanged": true
+    },
+    {
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests ShaderLayoutTests LightingRegressionTests GrassLayerTests SnowLeavesRegressionTests LeafMovePreviewTests ColdIsolateExpansionTests PreparedRenderModelTests LeafReplacementWorkflowTests PreviewLayoutTests WorkspaceToolDockTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow PixelActionGlyphTests PixelActionCoverageTests",
+      "pid": 71499,
+      "status": "failed",
+      "source_sha256": "3c4c5168b7095354b14c9cc9a6050a99f6225c42c25d07c9e86554e438e47b53",
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 271.51,
+      "run": "20261030T193344.063851Z-c5cd42",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 71510,
+          "status": "passed",
+          "seconds": 23.971,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 71820,
+          "status": "failed",
+          "seconds": 247.232,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 51,
+            "passedTests": 23,
+            "failedTests": 28,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 48,
+                "testIdentifierString": "WorldAtlasWorkflowTests/testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasWorkflowTests/testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation",
+                "testName": "testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 49,
+                "testIdentifierString": "WorldAtlasWorkflowTests/testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasWorkflowTests/testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain",
+                "testName": "testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed - Provisional layout must be visible while terrain is unavailable",
+                "targetName": "StructuraTests",
+                "testIdentifier": 51,
+                "testIdentifierString": "WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop",
+                "testName": "testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop()"
+              }
+            ]
+          }
+        }
+      ],
+      "sources_unchanged": true
+    },
+    {
+      "command": "test SurfaceOrderRenderingTests/testFrameSlotsKeepIndependentOrdersAndAnimatedCentersFollowTheRenderedMotion SurfaceOrderRenderingTests/testLargeMergedFacesAtHighYKeepTheSamePerspectiveAndOrthographicOrdering SurfaceOrderRenderingTests/testObjectsCardsAndPreviewsSortDepthAndKeepCoincidentLayersWithoutRebuildingGeometry SurfaceOrderRenderingTests/testTransparencyAllocationIsBudgetedAndTheOrderBuffersAreReusedAcrossFrameSlots SurfacePolicyRenderingTests GrassLayerTests LeafMovePreviewTests ColdIsolateExpansionTests LeafReplacementWorkflowTests PreviewLayoutTests WorkspaceToolDockTests InterfaceTests/testLightingAndLocalPreviewActionsFitTheInspectorWithoutAWindow WorldAtlasWorkflowTests/testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation WorldAtlasWorkflowTests/testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop",
+      "pid": 73084,
+      "status": "failed",
+      "source_sha256": "59364090669de15c986c4920d043526479a44bb0d17a5688434be4cc6c5e60bb",
+      "sources_unchanged": true,
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 70.3,
+      "run": "20261030T194055.993735Z-352834",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 73095,
+          "status": "failed",
+          "seconds": 69.947,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 26,
+            "passedTests": 22,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed - Provisional layout must be visible while terrain is unavailable",
+                "targetName": "StructuraTests",
+                "testIdentifier": 26,
+                "testIdentifierString": "WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop",
+                "testName": "testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels SurfaceOrderRenderingTests/testBlendPreviewBehindWorldBlendMatchesAppliedTerrain PreviewLayoutTests WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop",
+      "pid": 74117,
+      "status": "passed",
+      "source_sha256": "2975d615e9f2e252465038605934eb80b6f94887c96cfb7a024029960988bce4",
+      "sources_unchanged": true,
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 18.941,
+      "run": "20261030T195204.860995Z-67550f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 74126,
+          "status": "passed",
+          "seconds": 18.734,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Atlas AtlasCore PreviewReuseTests WorldAtlasWorkflowTests WorkspaceToolDockTests PreviewLayoutTests PatternExpansionTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests GrassLayerTests LightingRegressionTests ShaderLayoutTests LeafMovePreviewTests ColdIsolateExpansionTests LeafReplacementWorkflowTests --configuration Release",
+      "pid": 74443,
+      "status": "passed",
+      "source_sha256": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+      "sources_unchanged": true,
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 585.822,
+      "run": "20261030T195546.173870Z-2e9148",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 74456,
+          "status": "passed",
+          "seconds": 207.818,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 75398,
+          "status": "passed",
+          "seconds": 377.618,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "profiles_before": [
+    {
+      "label": "baseline-worker-cold-canonical",
+      "status": "passed",
+      "command": [
+        "/usr/sbin/taskpolicy",
+        "-b",
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "/private/tmp/structura-atlas40/request.json"
+      ],
+      "parent_pid": 67092,
+      "pid": 67093,
+      "binary_sha256": "09695095c3ab5e260a9e00a4a0a87c8537985b816dc3ab94d92a3d0b6d567abd",
+      "binary_source_snapshot": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "world_unchanged_before": true,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "seconds": 6.947441542,
+      "cpu_seconds": 6.8434539999999995,
+      "peak_rss_bytes": 189071360,
+      "exit_code": 0,
+      "first_tile_seconds": 5.95921575,
+      "four_quadrants_seconds": 6.582696917,
+      "events": [
+        {
+          "at": 0.041596709,
+          "phase": "resources",
+          "completed": 0
+        },
+        {
+          "at": 5.722450834,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 5.738763,
+          "indexed": {
+            "totalTiles": 4,
+            "level": 2,
+            "side": 256,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "columns": 256
+          }
+        },
+        {
+          "at": 5.95921575,
+          "tile": {
+            "x": -2,
+            "level": 2,
+            "z": -2,
+            "side": 256
+          }
+        },
+        {
+          "at": 5.959267917,
+          "phase": "building",
+          "completed": 1
+        },
+        {
+          "at": 6.168295167,
+          "tile": {
+            "z": -2,
+            "side": 256,
+            "x": 2,
+            "level": 2
+          }
+        },
+        {
+          "at": 6.38243825,
+          "tile": {
+            "z": 2,
+            "side": 256,
+            "x": -2,
+            "level": 2
+          }
+        },
+        {
+          "at": 6.582696917,
+          "tile": {
+            "x": 2,
+            "level": 2,
+            "z": 2,
+            "side": 256
+          }
+        },
+        {
+          "at": 6.582727875,
+          "phase": "finishing",
+          "completed": 4
+        },
+        {
+          "at": 6.897288709,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 6.9060305,
+          "completed": {
+            "columns": 256,
+            "side": 256,
+            "notGenerated": 0,
+            "issues": [],
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "level": 2,
+            "created": 815079366.879039,
+            "failed": 0,
+            "sourceFingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+            "world": "file:///private/tmp/structura-atlas40/world",
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "tiles": [
+              {
+                "x": -2,
+                "z": -2,
+                "level": 2,
+                "side": 256
+              },
+              {
+                "x": 2,
+                "z": -2,
+                "level": 2,
+                "side": 256
+              },
+              {
+                "x": -2,
+                "z": 2,
+                "level": 2,
+                "side": 256
+              },
+              {
+                "x": 2,
+                "z": 2,
+                "level": 2,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": -1,
+                "level": 3,
+                "side": 256
+              },
+              {
+                "x": 1,
+                "z": -1,
+                "level": 3,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": 1,
+                "level": 3,
+                "side": 256
+              },
+              {
+                "x": 1,
+                "z": 1,
+                "level": 3,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": -1,
+                "level": 4,
+                "side": 256
+              },
+              {
+                "x": 0,
+                "z": -1,
+                "level": 4,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": 0,
+                "level": 4,
+                "side": 256
+              },
+              {
+                "x": 0,
+                "z": 0,
+                "level": 4,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": -1,
+                "level": 5,
+                "side": 256
+              },
+              {
+                "x": 0,
+                "z": -1,
+                "level": 5,
+                "side": 256
+              },
+              {
+                "x": -1,
+                "z": 0,
+                "level": 5,
+                "side": 256
+              },
+              {
+                "x": 0,
+                "z": 0,
+                "level": 5,
+                "side": 256
+              }
+            ],
+            "version": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-worker-warm-canonical",
+      "status": "passed",
+      "command": [
+        "/usr/sbin/taskpolicy",
+        "-b",
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "/private/tmp/structura-atlas40/request.json"
+      ],
+      "parent_pid": 67145,
+      "pid": 67146,
+      "binary_sha256": "09695095c3ab5e260a9e00a4a0a87c8537985b816dc3ab94d92a3d0b6d567abd",
+      "binary_source_snapshot": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "world_unchanged_before": true,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "seconds": 6.319765959,
+      "cpu_seconds": 5.9944120000000005,
+      "peak_rss_bytes": 189284352,
+      "exit_code": 0,
+      "first_tile_seconds": 6.194241375,
+      "four_quadrants_seconds": 6.20851675,
+      "events": [
+        {
+          "at": 0.040955542,
+          "phase": "resources",
+          "completed": 0
+        },
+        {
+          "at": 6.170861167,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 6.186247541999999,
+          "indexed": {
+            "side": 256,
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "level": 2,
+            "columns": 256,
+            "totalTiles": 4,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ]
+          }
+        },
+        {
+          "at": 6.194241375,
+          "tile": {
+            "x": -2,
+            "z": -2,
+            "level": 2,
+            "side": 256
+          }
+        },
+        {
+          "at": 6.198986209,
+          "tile": {
+            "x": 2,
+            "level": 2,
+            "side": 256,
+            "z": -2
+          }
+        },
+        {
+          "at": 6.203668542,
+          "tile": {
+            "side": 256,
+            "z": 2,
+            "level": 2,
+            "x": -2
+          }
+        },
+        {
+          "at": 6.20851675,
+          "tile": {
+            "x": 2,
+            "z": 2,
+            "level": 2,
+            "side": 256
+          }
+        },
+        {
+          "at": 6.276187167,
+          "completed": {
+            "side": 256,
+            "failed": 0,
+            "issues": [],
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "world": "file:///private/tmp/structura-atlas40/world",
+            "columns": 256,
+            "notGenerated": 0,
+            "created": 815079389.004831,
+            "sourceFingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+            "version": 1,
+            "level": 2,
+            "tiles": [
+              {
+                "z": -2,
+                "side": 256,
+                "level": 2,
+                "x": -2
+              },
+              {
+                "z": -2,
+                "side": 256,
+                "level": 2,
+                "x": 2
+              },
+              {
+                "z": 2,
+                "side": 256,
+                "level": 2,
+                "x": -2
+              },
+              {
+                "z": 2,
+                "side": 256,
+                "level": 2,
+                "x": 2
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 3,
+                "x": -1
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 3,
+                "x": 1
+              },
+              {
+                "z": 1,
+                "side": 256,
+                "level": 3,
+                "x": -1
+              },
+              {
+                "z": 1,
+                "side": 256,
+                "level": 3,
+                "x": 1
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 4,
+                "x": -1
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 4,
+                "x": 0
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "level": 4,
+                "x": -1
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "level": 4,
+                "x": 0
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 5,
+                "x": -1
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "level": 5,
+                "x": 0
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "level": 5,
+                "x": -1
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "level": 5,
+                "x": 0
+              }
+            ],
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69"
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-worker-warm-default-process",
+      "status": "passed",
+      "command": [
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "/private/tmp/structura-atlas40/request.json"
+      ],
+      "parent_pid": 67218,
+      "pid": 67219,
+      "binary_sha256": "09695095c3ab5e260a9e00a4a0a87c8537985b816dc3ab94d92a3d0b6d567abd",
+      "binary_source_snapshot": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "world_unchanged_before": true,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "seconds": 5.779860458,
+      "cpu_seconds": 5.641596000000001,
+      "peak_rss_bytes": 189218816,
+      "exit_code": 0,
+      "first_tile_seconds": 5.622684958,
+      "four_quadrants_seconds": 5.638663208,
+      "events": [
+        {
+          "at": 0.028045833,
+          "phase": "resources",
+          "completed": 0
+        },
+        {
+          "at": 5.586372292,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 5.613147458,
+          "indexed": {
+            "level": 2,
+            "columns": 256,
+            "totalTiles": 4,
+            "side": 256,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69"
+          }
+        },
+        {
+          "at": 5.622684958,
+          "tile": {
+            "z": -2,
+            "side": 256,
+            "level": 2,
+            "x": -2
+          }
+        },
+        {
+          "at": 5.628163625,
+          "tile": {
+            "level": 2,
+            "side": 256,
+            "z": -2,
+            "x": 2
+          }
+        },
+        {
+          "at": 5.63344275,
+          "tile": {
+            "level": 2,
+            "x": -2,
+            "side": 256,
+            "z": 2
+          }
+        },
+        {
+          "at": 5.638663208,
+          "tile": {
+            "z": 2,
+            "side": 256,
+            "level": 2,
+            "x": 2
+          }
+        },
+        {
+          "at": 5.737284583,
+          "completed": {
+            "version": 1,
+            "tiles": [
+              {
+                "side": 256,
+                "z": -2,
+                "x": -2,
+                "level": 2
+              },
+              {
+                "side": 256,
+                "z": -2,
+                "x": 2,
+                "level": 2
+              },
+              {
+                "side": 256,
+                "z": 2,
+                "x": -2,
+                "level": 2
+              },
+              {
+                "side": 256,
+                "z": 2,
+                "x": 2,
+                "level": 2
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": -1,
+                "level": 3
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": 1,
+                "level": 3
+              },
+              {
+                "side": 256,
+                "z": 1,
+                "x": -1,
+                "level": 3
+              },
+              {
+                "side": 256,
+                "z": 1,
+                "x": 1,
+                "level": 3
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": -1,
+                "level": 4
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": 0,
+                "level": 4
+              },
+              {
+                "side": 256,
+                "z": 0,
+                "x": -1,
+                "level": 4
+              },
+              {
+                "side": 256,
+                "z": 0,
+                "x": 0,
+                "level": 4
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": -1,
+                "level": 5
+              },
+              {
+                "side": 256,
+                "z": -1,
+                "x": 0,
+                "level": 5
+              },
+              {
+                "side": 256,
+                "z": 0,
+                "x": -1,
+                "level": 5
+              },
+              {
+                "side": 256,
+                "z": 0,
+                "x": 0,
+                "level": 5
+              }
+            ],
+            "world": "file:///private/tmp/structura-atlas40/world",
+            "columns": 256,
+            "issues": [],
+            "side": 256,
+            "sourceFingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+            "notGenerated": 0,
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "failed": 0,
+            "level": 2,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "created": 815079460.17107
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-prototype-phases",
+      "status": "passed",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-atlas-prototype",
+        "build",
+        "--world",
+        "/private/tmp/structura-atlas40/world",
+        "--output",
+        "/private/tmp/structura-atlas40/baseline-prototype-phases",
+        "--input-sha256",
+        "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+        "--cache",
+        "/private/tmp/structura-atlas40/tiles",
+        "--client",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "--level",
+        "3",
+        "--tile-size",
+        "256",
+        "--workers",
+        "1"
+      ],
+      "parent_pid": 67235,
+      "pid": 67236,
+      "binary_sha256": "a59ae0aa8fe2fa9c9b40e65e87ace6f8573235b0bc53d9678d5a23ede03f7e21",
+      "binary_source_snapshot": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "world_unchanged_before": true,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "seconds": 1.548850417,
+      "cpu_seconds": 1.04559,
+      "peak_rss_bytes": 188350464,
+      "exit_code": 0,
+      "events": [],
+      "prototype": {
+        "configuration": {
+          "level": 3,
+          "limit": null,
+          "reuse_cache": false,
+          "tile_side": 256,
+          "workers": 1
+        },
+        "catalog_columns": 256,
+        "regions": 4,
+        "input_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+        "input_validation": "Externally verified read-only source manifest; the runner must compare the same manifest after execution.",
+        "resources_seconds": 0.8441586249973625,
+        "catalog_seconds": 0.0006887500057928264,
+        "first_terrain_from_start_seconds": 0.8832909166812897,
+        "overview_ready_from_start_seconds": 1.0321637083252426,
+        "thermal_state_after_resources": 0,
+        "build": {
+          "firstTerrainSeconds": 0.03844354167813435,
+          "wallSeconds": 0.14056100000743754,
+          "pyramidSeconds": 0.04620983335189521,
+          "appearancesBuilt": 5,
+          "patternsBuilt": 6,
+          "patternHits": 38138,
+          "limitations": []
+        },
+        "tile_totals": {
+          "columns": 256,
+          "decoded": 256,
+          "notGenerated": 0,
+          "failed": 0,
+          "sourceBytes": 148397,
+          "readSeconds": 0.006607333431020379,
+          "cacheReadSeconds": 0,
+          "sectionsDecoded": 3840,
+          "sectionDecodeSeconds": 0.014830874308245257,
+          "decodeSeconds": 0.018997208448126912,
+          "surfaceSeconds": 0.09284058323828503,
+          "writeSeconds": 0.02040125004714355
+        },
+        "section_decode_is_within_surface_seconds": true
+      }
+    },
+    {
+      "label": "baseline-prototype-phases-background",
+      "status": "passed",
+      "command": [
+        "/usr/sbin/taskpolicy",
+        "-b",
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-atlas-prototype",
+        "build",
+        "--world",
+        "/private/tmp/structura-atlas40/world",
+        "--output",
+        "/private/tmp/structura-atlas40/baseline-prototype-phases-background",
+        "--input-sha256",
+        "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+        "--cache",
+        "/private/tmp/structura-atlas40/tiles",
+        "--client",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "--level",
+        "3",
+        "--tile-size",
+        "256",
+        "--workers",
+        "1"
+      ],
+      "parent_pid": 67415,
+      "pid": 67416,
+      "binary_sha256": "a59ae0aa8fe2fa9c9b40e65e87ace6f8573235b0bc53d9678d5a23ede03f7e21",
+      "binary_source_snapshot": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "world_unchanged_before": true,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "seconds": 7.011213375,
+      "cpu_seconds": 6.8396360000000005,
+      "peak_rss_bytes": 186957824,
+      "exit_code": 0,
+      "events": [],
+      "prototype": {
+        "configuration": {
+          "level": 3,
+          "limit": null,
+          "reuse_cache": false,
+          "tile_side": 256,
+          "workers": 1
+        },
+        "catalog_columns": 256,
+        "regions": 4,
+        "input_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+        "input_validation": "Externally verified read-only source manifest; the runner must compare the same manifest after execution.",
+        "resources_seconds": 5.752997750008944,
+        "catalog_seconds": 0.004056208330439404,
+        "first_terrain_from_start_seconds": 5.992224750021705,
+        "overview_ready_from_start_seconds": 6.873392791691003,
+        "thermal_state_after_resources": 0,
+        "build": {
+          "firstTerrainSeconds": 0.23517079168232158,
+          "wallSeconds": 0.8940651250013616,
+          "pyramidSeconds": 0.21901279166922905,
+          "appearancesBuilt": 5,
+          "patternsBuilt": 6,
+          "patternHits": 38138,
+          "limitations": []
+        },
+        "tile_totals": {
+          "columns": 256,
+          "decoded": 256,
+          "notGenerated": 0,
+          "failed": 0,
+          "sourceBytes": 148397,
+          "readSeconds": 0.08421979169361293,
+          "cacheReadSeconds": 0,
+          "sectionsDecoded": 3840,
+          "sectionDecodeSeconds": 0.11203445895807818,
+          "decodeSeconds": 0.1337698747520335,
+          "surfaceSeconds": 0.5650620833912399,
+          "writeSeconds": 0.09946583333658054
+        },
+        "section_decode_is_within_surface_seconds": true
+      }
+    }
+  ],
+  "profiles_after": [
+    {
+      "label": "after-worker-cold-default",
+      "status": "passed",
+      "command": [
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "/private/tmp/structura-atlas40/request.json"
+      ],
+      "parent_pid": 76247,
+      "binary_sha256": "8a0e5b60e7af36e32781591a1c744f977ace7bd966791ae78657bae36085f086",
+      "binary_source_snapshot": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "events": [
+        {
+          "at": 0.24873175000000003,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 0.262743667,
+          "phase": "catalog",
+          "completed": 0
+        },
+        {
+          "at": 0.2639885,
+          "footprint": {
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "origin": [
+              -2048,
+              -2048
+            ],
+            "step": 64,
+            "width": 66,
+            "height": 66,
+            "columns": 256
+          },
+          "density_sha256": "d528469ffc1b62d63bc883e4aa9049718ec40528bdd890c1beaace03d4ce11c6"
+        },
+        {
+          "at": 0.264022667,
+          "phase": "resources",
+          "completed": 0
+        },
+        {
+          "at": 1.11826975,
+          "indexed": {
+            "side": 256,
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "columns": 256,
+            "level": 2,
+            "totalTiles": 4
+          }
+        },
+        {
+          "at": 1.127973292,
+          "phase": "building",
+          "completed": 16
+        },
+        {
+          "at": 1.133812542,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": -2,
+            "z": 2
+          }
+        },
+        {
+          "at": 1.146004667,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": 2,
+            "z": -2
+          }
+        },
+        {
+          "at": 1.158101875,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": 2,
+            "z": 2
+          }
+        },
+        {
+          "at": 1.169984333,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": -2,
+            "z": -2
+          }
+        },
+        {
+          "at": 1.244599167,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": -2,
+            "z": 2
+          }
+        },
+        {
+          "at": 1.257767125,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": 2,
+            "z": -2
+          }
+        },
+        {
+          "at": 1.270775125,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": 2,
+            "z": 2
+          }
+        },
+        {
+          "at": 1.27810725,
+          "phase": "finishing",
+          "completed": 256
+        },
+        {
+          "at": 1.283797625,
+          "tile": {
+            "side": 256,
+            "level": 2,
+            "x": -2,
+            "z": -2
+          }
+        },
+        {
+          "at": 1.354995292,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 1.358754333,
+          "completed": {
+            "failed": 0,
+            "side": 256,
+            "created": 815083693.698921,
+            "level": 2,
+            "world": "file:///private/tmp/structura-atlas40/world",
+            "tiles": [
+              {
+                "side": 256,
+                "level": 2,
+                "x": -2,
+                "z": -2
+              },
+              {
+                "side": 256,
+                "level": 2,
+                "x": 2,
+                "z": -2
+              },
+              {
+                "side": 256,
+                "level": 2,
+                "x": -2,
+                "z": 2
+              },
+              {
+                "side": 256,
+                "level": 2,
+                "x": 2,
+                "z": 2
+              },
+              {
+                "side": 256,
+                "level": 3,
+                "x": -1,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 3,
+                "x": 1,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 3,
+                "x": -1,
+                "z": 1
+              },
+              {
+                "side": 256,
+                "level": 3,
+                "x": 1,
+                "z": 1
+              },
+              {
+                "side": 256,
+                "level": 4,
+                "x": -1,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 4,
+                "x": 0,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 4,
+                "x": -1,
+                "z": 0
+              },
+              {
+                "side": 256,
+                "level": 4,
+                "x": 0,
+                "z": 0
+              },
+              {
+                "side": 256,
+                "level": 5,
+                "x": -1,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 5,
+                "x": 0,
+                "z": -1
+              },
+              {
+                "side": 256,
+                "level": 5,
+                "x": -1,
+                "z": 0
+              },
+              {
+                "side": 256,
+                "level": 5,
+                "x": 0,
+                "z": 0
+              }
+            ],
+            "sourceFingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+            "notGenerated": 0,
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "columns": 256,
+            "issues": [],
+            "version": 1
+          }
+        }
+      ],
+      "world_unchanged_before": true,
+      "pid": 76248,
+      "first_spatial_seconds": 0.2639885,
+      "first_tile_seconds": 1.133812542,
+      "four_quadrants_seconds": 1.169984333,
+      "exit_code": 0,
+      "cpu_seconds": 1.11323,
+      "peak_rss_bytes": 198180864,
+      "seconds": 1.417240708,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "max_observed_cache_bytes_at_base_tile_events": 8652662,
+      "completed_seconds": 1.358754333,
+      "resource_phase_seconds": 0.8639506250000001
+    },
+    {
+      "label": "after-worker-warm-default",
+      "status": "passed",
+      "command": [
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "/private/tmp/structura-atlas40/request.json"
+      ],
+      "parent_pid": 76346,
+      "binary_sha256": "8a0e5b60e7af36e32781591a1c744f977ace7bd966791ae78657bae36085f086",
+      "binary_source_snapshot": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+      "fixture_sha256": "74dce1768bf9310153fcde972090df213af34ea61dd4858f433967b55786ce5a",
+      "events": [
+        {
+          "at": 0.011888083,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 0.018389249999999996,
+          "phase": "catalog",
+          "completed": 0
+        },
+        {
+          "at": 0.018993667,
+          "footprint": {
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "origin": [
+              -2048,
+              -2048
+            ],
+            "step": 64,
+            "width": 66,
+            "height": 66,
+            "columns": 256
+          },
+          "density_sha256": "d528469ffc1b62d63bc883e4aa9049718ec40528bdd890c1beaace03d4ce11c6"
+        },
+        {
+          "at": 0.019021083,
+          "phase": "resources",
+          "completed": 0
+        },
+        {
+          "at": 0.862647125,
+          "indexed": {
+            "totalTiles": 4,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "side": 256,
+            "columns": 256,
+            "level": 2
+          }
+        },
+        {
+          "at": 0.8680948749999999,
+          "phase": "building",
+          "completed": 64
+        },
+        {
+          "at": 0.8681078329999999,
+          "tile": {
+            "z": 2,
+            "side": 256,
+            "x": -2,
+            "level": 2
+          }
+        },
+        {
+          "at": 0.868557833,
+          "tile": {
+            "z": -2,
+            "side": 256,
+            "x": 2,
+            "level": 2
+          }
+        },
+        {
+          "at": 0.868778292,
+          "tile": {
+            "z": 2,
+            "side": 256,
+            "x": 2,
+            "level": 2
+          }
+        },
+        {
+          "at": 0.8689925,
+          "phase": "finishing",
+          "completed": 256
+        },
+        {
+          "at": 0.868995458,
+          "tile": {
+            "z": -2,
+            "side": 256,
+            "x": -2,
+            "level": 2
+          }
+        },
+        {
+          "at": 0.881548,
+          "phase": "checking",
+          "completed": 0
+        },
+        {
+          "at": 0.887663375,
+          "completed": {
+            "level": 2,
+            "failed": 0,
+            "world": "file:///private/tmp/structura-atlas40/world",
+            "columns": 256,
+            "version": 1,
+            "bounds": [
+              -2048,
+              -2048,
+              2175,
+              2175
+            ],
+            "sourceFingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+            "sourceKey": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+            "tiles": [
+              {
+                "z": -2,
+                "side": 256,
+                "x": -2,
+                "level": 2
+              },
+              {
+                "z": -2,
+                "side": 256,
+                "x": 2,
+                "level": 2
+              },
+              {
+                "z": 2,
+                "side": 256,
+                "x": -2,
+                "level": 2
+              },
+              {
+                "z": 2,
+                "side": 256,
+                "x": 2,
+                "level": 2
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": -1,
+                "level": 3
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": 1,
+                "level": 3
+              },
+              {
+                "z": 1,
+                "side": 256,
+                "x": -1,
+                "level": 3
+              },
+              {
+                "z": 1,
+                "side": 256,
+                "x": 1,
+                "level": 3
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": -1,
+                "level": 4
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": 0,
+                "level": 4
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "x": -1,
+                "level": 4
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "x": 0,
+                "level": 4
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": -1,
+                "level": 5
+              },
+              {
+                "z": -1,
+                "side": 256,
+                "x": 0,
+                "level": 5
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "x": -1,
+                "level": 5
+              },
+              {
+                "z": 0,
+                "side": 256,
+                "x": 0,
+                "level": 5
+              }
+            ],
+            "side": 256,
+            "issues": [],
+            "notGenerated": 0,
+            "created": 815083704.910342
+          }
+        }
+      ],
+      "world_unchanged_before": true,
+      "pid": 76347,
+      "first_spatial_seconds": 0.018993667,
+      "first_tile_seconds": 0.8681078329999999,
+      "four_quadrants_seconds": 0.868995458,
+      "exit_code": 0,
+      "cpu_seconds": 0.8828739999999999,
+      "peak_rss_bytes": 190005248,
+      "seconds": 0.94615525,
+      "world_unchanged_after": true,
+      "binary_unchanged": true,
+      "max_observed_cache_bytes_at_base_tile_events": 34612493,
+      "completed_seconds": 0.887663375,
+      "resource_phase_seconds": 0.8490737919999999
+    }
+  ],
+  "resource_limits": {
+    "worker_processes": 1,
+    "active_accumulators_shared_bytes": 134217728,
+    "footprint_data_bytes": 16384,
+    "footprint_rgba_bytes": 65536,
+    "image_cache_bytes": 67108864,
+    "image_request_tiles": 64,
+    "event_queue": 128,
+    "pending_protocol_bytes": 2097152,
+    "default_disk_quota_bytes": 536870912,
+    "measured_baseline_fixture_cache_bytes": 34612493
+  },
+  "limits": [
+    "First-spatial and first-tile timestamps describe worker publication, not physical display latency.",
+    "The prototype foreground/background diagnostic uses the same prototype binary and LOD3; it is not a matched LOD2 worker comparison.",
+    "The initial full source hash remains ahead of the footprint.",
+    "RSS includes materials and runtime; the accumulator limit is not a total-process RSS limit.",
+    "Headless worker profiles use direct CLI launches; UI child-process policy and physical presentation latency are separate from these timings.",
+    "The large A startup measures checking/catalog/footprint/Stop only. First real terrain, distributed terrain completion and physical display latency on A are not measured.",
+    "OS file-cache state on A was not controlled. Source size/mtime/inode metadata matched before/after; no second external full-byte hash was performed."
+  ],
+  "source_files_sha256": {
+    "Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift": "5b15759a3bd4d703160c1e85a4cc323a0deb7e22ec78af009146ca11c943abec",
+    "Modules/Engine/AtlasCore/Sources/AtlasCatalog.swift": "2fa25fb9b3f6b6980025e4060fa9c1cb9782439273fd2243ef34b391f34dd074",
+    "Modules/Engine/AtlasCore/Sources/AtlasFootprint.swift": "270a7e30dca673adfb8fdd5154d0dc8072118454c0411674ada51c34efc1d8ab",
+    "Modules/Engine/AtlasCore/Sources/AtlasTile.swift": "6b221ca3a04a0b017cfa5a5449ea83f52dab4d74f182e823ee2189507d54da05",
+    "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "97e3d3bf3611de175b0bba2738bd706b57ff662966dcf2d2719bcbbe29cc58b2",
+    "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "73d23da294dc86e2123b10febfa993c2885bb0e8011126779ea0244025ced837",
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "ccaa0d029596b6c0a847cf0be32b070a4f5f2041745f0f276b34d3fba3453412",
+    "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "c87609a44ce74717df0e70aaf99e0c440adf5c569825329dd1c218c55609936c",
+    "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "7efa573ac395b99fa1a7eb9bb74d8471cdc3ce27e2e94ab419b83ae062d58700",
+    "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "d326972bd4fdcb576ec06e03e5e3763486eaa910f9e4d3fd39f49573e03fce99",
+    "Modules/Engine/AtlasCore/Tests/AtlasProgressTests.swift": "6a486c37125ea798c4a48cb41371b434039b27742c4df6187554b59e9b3f7c86",
+    "Modules/Features/Atlas/Tests/WorldAtlasIntegrityTests.swift": "a74ac463aed70f783809edef156fa979d78987e3572dfc775289dff66a52f23b",
+    "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "0212fa7282ec201cbaa0c5e83fdedfb06abb79ecd62fc2d399189f6d68a21c0d",
+    "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "a3f94ecfa6f210ca6b6a39100c85180488aa24d4d8d3a519ebf50f79ce89a1b5",
+    "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "e648d8010ad94e15a8efa9f97d72850ad93f5838e86a2f3595afdffb23e9084a",
+    "Modules/Package.swift": "db35a807aa2f73f264f28d9ff145758018073af94349b6c1336e7de4e03cd25f"
+  },
+  "source_files_snapshot": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+  "cache_cleanup": {
+    "bytes": 34612493,
+    "files": 19,
+    "owner_and_symlinks_checked": true,
+    "removed": true,
+    "peak_note": "Base-tile event samples omit the subsequent pyramid writes; final size was measured after the warm process, not inferred from event samples."
+  },
+  "matched_warm": {
+    "before_label": "baseline-worker-warm-default-process",
+    "after_label": "after-worker-warm-default",
+    "source_fingerprint": "e8131a8b196276089f085477dd43cf517afcd8588d643cda73dd46edf27f1650",
+    "source_key": "a7041eb92b0fe0b2a9e795e143d9a83288d3338d63b17fb4ec8e6d25074a1a69",
+    "level": 2,
+    "tile_side": 256,
+    "base_and_parent_tiles": 16,
+    "workers": 1,
+    "same_fixture_bytes_and_materials": true,
+    "samples_per_case": 1
+  },
+  "reproduction_scripts": {
+    "<LOCAL>/attachment-fa381877325e": "0c7532ffce763469ce543dcdfd32f8ca865d49f1410a4898971abd8d7923f326",
+    "<LOCAL>/attachment-31c190f76101": "080d3569b205b49f69b57e4195f55569e1183dcad045b787172ecafd08ebde3a",
+    "<LOCAL>/attachment-4ffe46865e7f": "e303ed2fc1ecbb29d7bfb405b3b07fcc846ccdbbf192b759e18961c9a274dcfc"
+  },
+  "artifacts": {
+    "directory": "<LOCAL>/attachment-88b6bc76de54",
+    "validation_run": "20261030T195546.173870Z-2e9148",
+    "files_sha256": {
+      "world-atlas-footprint-304-1x.png": "926ebe8cd80d50c2b47cc44858f67cec847fa49bd83dfd0c4ec768fa4e5ef261",
+      "world-atlas-footprint-304-2x.png": "99a92096e886ae0b50a06de7ab489e2911b5201ae7f2a02ffec498aab9cce0fb",
+      "world-atlas-footprint-960-1x.png": "16116b3f0f8857a1371c5bfab2e96b2b3f87fc79232bda117c5f77650341b16d",
+      "world-atlas-footprint-960-2x.png": "660df3a1c4c33dc2bff6da674d2799e35f1c8269129f03d9bbe7356d6ab8f0e8"
+    },
+    "visual_review": "3041x and9601x inspected; quality chat independently checked9601x and3042x. Saved chunk layout is visible and labelled unverified."
+  },
+  "large_world_startup": {
+    "status": "stopped_at_footprint",
+    "command": [
+      "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "--atlas-worker",
+      "/private/tmp/structura-atlas40/request-A.json"
+    ],
+    "parent_pid": 77672,
+    "binary_sha256": "8a0e5b60e7af36e32781591a1c744f977ace7bd966791ae78657bae36085f086",
+    "binary_source_snapshot": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "metadata_before": {
+      "files": 255,
+      "bytes": 1970350255,
+      "size_mtime_inode_sha256": "07a75e652de5bd8a9a841d0400113912a995763d446d0383a68f7b19a0483979"
+    },
+    "events": [
+      {
+        "at": 0.010731667,
+        "phase": "checking"
+      },
+      {
+        "at": 1.25138225,
+        "phase": "catalog"
+      },
+      {
+        "at": 1.305167667,
+        "footprint": true
+      },
+      {
+        "at": 1.305234125,
+        "phase": "resources"
+      }
+    ],
+    "scope": "One read-only startup. SIGTERM immediately at footprint or 28.5s; SIGKILL by30s. No external full content hash, no terrain run.",
+    "pid": 77674,
+    "last_progress": {
+      "completed": 0,
+      "phase": "resources"
+    },
+    "first_spatial_seconds": 1.305167667,
+    "footprint": {
+      "bounds": [
+        -3280,
+        -3248,
+        4191,
+        3759
+      ],
+      "origin": [
+        -3328,
+        -3264
+      ],
+      "step": 64,
+      "width": 118,
+      "height": 110,
+      "columns": 194319,
+      "density_sha256": "49adc87bfae09401dcfe9ac272b538793fa4c1cea7da69234f8c9db6fa856eab"
+    },
+    "stop_reason": "footprint",
+    "exit_code": 130,
+    "cpu_seconds": 0.947256,
+    "peak_rss_bytes": 38567936,
+    "process_exit_seconds": 1.329840917,
+    "seconds": 1.329900875,
+    "forced_kill": false,
+    "stop_to_exit_seconds": 0.02467324999999998,
+    "metadata_after": {
+      "files": 255,
+      "bytes": 1970350255,
+      "size_mtime_inode_sha256": "07a75e652de5bd8a9a841d0400113912a995763d446d0383a68f7b19a0483979"
+    },
+    "metadata_unchanged": true,
+    "binary_unchanged": true,
+    "cache_files": [
+      {
+        "name": "atlas.owner",
+        "bytes": 30
+      }
+    ],
+    "cache_removed": true,
+    "terrain_tiles_published": 0
+  },
+  "temporary_cleanup": {
+    "fixture_bytes_removed": 1081412,
+    "profile_cache_bytes_removed": 34612493,
+    "large_startup_cache_bytes_removed": 30,
+    "source_world_A_copied": false,
+    "source_world_A_written": false,
+    "small_reports_and_scripts_only": true
+  }
+}

@@ -44,5 +44,10 @@ package actor WorldAtlasImages {
         order = []
         bytes = 0
     }
+    package func invalidate(_ tile: AtlasTileKey, source: String) {
+        let key = Key(source: source, tile: tile)
+        if let removed = values.removeValue(forKey: key) { bytes -= removed.byteCount }
+        order.removeAll { $0 == key }
+    }
     package var retainedBytes: Int { bytes }
 }

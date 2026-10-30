@@ -96,6 +96,26 @@ package struct AtlasCatalog: Sendable {
             jobs: jobs.keys.sorted().map { AtlasJob(key: $0, columns: jobs[$0]!) }, issues: issues, regions: regions.count,
             emptyRegions: empty, columns: count, bounds: [lowX, lowZ, highX, highZ], fingerprint: hash.finalize().map { String(format: "%02x", $0) }.joined())
     }
+
+    package func coarsened(to level: Int, check: () throws -> Void = {}) throws -> Self {
+        guard let first = jobs.first, level >= first.key.level else { throw WorldError.invalid("Invalid atlas catalog scale") }
+        _ = try AtlasTileKey(x: 0, z: 0, level: level, side: first.key.side)
+        var grouped: [AtlasTileKey: [ColumnAddress]] = [:]
+        var visited = 0
+        for job in jobs {
+            for address in job.columns {
+                if visited & 1023 == 0 { try check() }
+                let key = try AtlasTileKey(
+                    x: floorDiv(address.x * 16, first.key.side << level), z: floorDiv(address.z * 16, first.key.side << level),
+                    level: level, side: first.key.side)
+                grouped[key, default: []].append(address)
+                visited += 1
+            }
+        }
+        return Self(
+            jobs: grouped.keys.sorted().map { AtlasJob(key: $0, columns: grouped[$0]!) }, issues: issues, regions: regions,
+            emptyRegions: emptyRegions, columns: columns, bounds: bounds, fingerprint: fingerprint)
+    }
 }
 
 package enum AtlasPaths {

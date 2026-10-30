@@ -7,6 +7,7 @@ import WorldModel
 
 @Observable @MainActor package final class WorldAtlasSession {
     package private(set) var index: WorldAtlasIndex?
+    package private(set) var footprint: AtlasFootprint?
     package private(set) var manifest: WorldAtlasManifest?
     package private(set) var images: [AtlasTileKey: WorldAtlasImage] = [:]
     package private(set) var imageRevision: UInt64 = 0
@@ -65,6 +66,7 @@ import WorldModel
         pointFailure = nil
         manifest = nil
         if changed {
+            footprint = nil
             images = [:]
             imageRevision &+= 1
             imageSource = nil
@@ -90,11 +92,18 @@ import WorldModel
                     guard work.accepts(ticket) else { return }
                     switch event {
                     case .progress(let value): progress = value
+                    case .footprint(let value):
+                        footprint = value
+                        fitIfNeeded()
                     case .indexed(let value):
                         if index?.sourceKey != value.sourceKey { available = [] }
                         index = value
                         fitIfNeeded()
                     case .tile(let key):
+                        loading.cancel()
+                        demand &+= 1
+                        if let source = index?.sourceKey { await store.invalidate(key, source: source) }
+                        guard work.accepts(ticket) else { return }
                         available.insert(key)
                         requestImages()
                     case .completed(let value):
@@ -139,6 +148,7 @@ import WorldModel
         imageSource = nil
         available = []
         index = nil
+        footprint = nil
         manifest = nil
         request = nil
         executable = nil
@@ -158,6 +168,7 @@ import WorldModel
                 imageSource = nil
                 available = []
                 index = nil
+                footprint = nil
                 manifest = nil
                 failure = nil
                 stopped = false
@@ -203,8 +214,8 @@ import WorldModel
     }
 
     private func fitIfNeeded() {
-        guard needsFit, size.x > 32, size.y > 32, let index else { return }
-        viewport.fit(bounds: index.bounds, size: size)
+        guard needsFit, size.x > 32, size.y > 32, let bounds = index?.bounds ?? footprint?.bounds else { return }
+        viewport.fit(bounds: bounds, size: size)
         needsFit = false
     }
     private func requestImages() {

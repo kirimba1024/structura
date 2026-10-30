@@ -6,6 +6,72 @@ import TestSupport
 import XCTest
 
 @MainActor final class WorldAtlasSessionTests: XCTestCase {
+    func testProvisionalFootprintSupportsPanZoomAndStopButNeverTerrainNavigation() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let footprint = try AtlasFootprint(catalog: AtlasCatalog.read(world: world, level: 2, side: 256))
+        let event = try JSONEncoder().encode(WorldAtlasEvent.footprint(footprint)).base64EncodedString()
+        let executable = root.appendingPathComponent("pending.py")
+        try "#!/usr/bin/env python3\nimport base64,time\nprint('STRUCTURA_ATLAS '+base64.b64decode('\(event)').decode(),flush=True)\ntime.sleep(10)\n".write(
+            to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        let session = WorldAtlasSession()
+        session.open(
+            WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache")),
+            executable: executable)
+        for _ in 0..<100 {
+            if session.footprint != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.footprint, footprint)
+        XCTAssertNil(session.index)
+        XCTAssertTrue(session.images.isEmpty)
+        XCTAssertFalse(session.canNavigate)
+        XCTAssertNil(session.surface(at: .init(360, 240)))
+        let before = session.viewport
+        session.pan(.init(20, 30))
+        session.zoom(2)
+        XCTAssertNotEqual(session.viewport, before)
+        session.cancel()
+        await WorldAtlasProcess.waitUntilIdle()
+        XCTAssertEqual(session.footprint, footprint)
+        XCTAssertFalse(session.canNavigate)
+        session.retire()
+        XCTAssertNil(session.footprint)
+    }
+
+    func testPublishedSameKeyTileReplacesItsCachedImage() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 128)
+        let store = try AtlasTileStore(directory: root, sourceKey: "images", world: world)
+        var accumulator = AtlasTileAccumulator(key: key)
+        var surface = AtlasSurface()
+        surface.colors = .init(repeating: .init(1, 0, 0, 1), count: 256)
+        try accumulator.add(surface, at: .init(x: 0, z: 0))
+        try store.write(accumulator.finish(sourceKey: "images", columns: 1))
+        let images = WorldAtlasImages()
+        let initial = try await images.load([key], root: root, source: "images", world: world)
+        let first = try XCTUnwrap(initial[key])
+        surface.colors = .init(repeating: .init(0, 1, 0, 1), count: 256)
+        try accumulator.add(surface, at: .init(x: 1, z: 0))
+        try store.write(accumulator.finish(sourceKey: "images", columns: 2))
+        await images.invalidate(key, source: "images")
+        let updated = try await images.load([key], root: root, source: "images", world: world)
+        let second = try XCTUnwrap(updated[key])
+        XCTAssertNotEqual(second.id, first.id)
+        XCTAssertNotEqual(second.rgba, first.rgba)
+        XCTAssertEqual(second.known.filter { $0 > 0 }.count, 2 * 16)
+    }
     private func completeScript(_ manifest: WorldAtlasManifest, root: URL, finalOnly: Bool = false, delay: Double = 0) throws -> URL {
         let index = WorldAtlasIndex(
             sourceKey: manifest.sourceKey, level: manifest.level, bounds: manifest.bounds, columns: manifest.columns, totalTiles: manifest.tiles.count)

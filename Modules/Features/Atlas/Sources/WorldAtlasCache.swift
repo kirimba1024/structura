@@ -90,7 +90,12 @@ package final class WorldAtlasCache: @unchecked Sendable {
     }
 
     private func requireChild(_ file: URL) throws {
-        guard file.standardizedFileURL.path.hasPrefix(root.path + "/"), file.resolvingSymlinksInPath().path.hasPrefix(root.resolvingSymlinksInPath().path + "/")
+        let parent = file.deletingLastPathComponent()
+        let normalized = parent.standardizedFileURL.appendingPathComponent(file.lastPathComponent)
+        let resolved = parent.resolvingSymlinksInPath().path
+        let resolvedRoot = root.resolvingSymlinksInPath().path
+        guard normalized.path.hasPrefix(root.standardizedFileURL.path + "/"),
+            resolved == resolvedRoot || resolved.hasPrefix(resolvedRoot + "/")
         else {
             throw WorldError.invalid("Atlas cache entries must stay inside their derived cache folder")
         }

@@ -7,6 +7,18 @@ import WorldModel
 import XCTest
 
 final class WorldAtlasIntegrityTests: XCTestCase {
+    func testFreshTemporaryCacheAliasIsAcceptedButEscapingParentSymlinkIsRejected() throws {
+        let root = URL(fileURLWithPath: "/private/tmp").appendingPathComponent(UUID().uuidString)
+        let world = try makeTestWorld()
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let cache = try WorldAtlasCache(root: root, world: world, limit: 32 << 20)
+        XCTAssertNoThrow(try cache.reserve(1, at: root.appendingPathComponent("new.atlas")))
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("escape"), withDestinationURL: world)
+        XCTAssertThrowsError(try cache.reserve(1, at: root.appendingPathComponent("escape/new.atlas")))
+    }
     func testCacheClearRefusesToRemoveASelectedClientInsideTheCache() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

@@ -75,6 +75,9 @@ package struct AtlasTile: Codable, Sendable {
 }
 
 package struct AtlasTileAccumulator {
+    package static func workingBytes(side: Int) -> Int {
+        side * side * (MemoryLayout<SIMD4<Double>>.stride + MemoryLayout<Double>.stride + 2 * MemoryLayout<UInt64>.stride)
+    }
     package let key: AtlasTileKey
     private var colors: [SIMD4<Double>]
     private var counts: [UInt64]
@@ -223,7 +226,8 @@ package struct AtlasTileStore: Sendable {
     }
     private static func requireRegularCacheFile(_ file: URL) throws {
         if let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
-            attributes[.type] as? FileAttributeType != .typeRegular {
+            attributes[.type] as? FileAttributeType != .typeRegular
+        {
             throw WorldError.invalid("Atlas cache tiles must be regular files")
         }
     }

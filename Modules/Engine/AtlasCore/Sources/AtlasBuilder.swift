@@ -39,11 +39,13 @@ package struct AtlasBuildResult: Codable, Sendable {
 package enum AtlasBuilder {
     package static func build(
         world: URL, catalog: AtlasCatalog, materials: MaterialLibrary, store: AtlasTileStore,
-        workers: Int, reuse: Bool, limit: Int? = nil,
+        workers: Int, reuse: Bool, limit: Int? = nil, partialInterval: Double? = nil,
         published: @escaping @Sendable (AtlasTileRecord) -> Void = { _ in },
         progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }
     ) async throws -> AtlasBuildResult {
-        guard (1...4).contains(workers), limit.map({ $0 > 0 }) ?? true else { throw WorldError.invalid("Invalid atlas worker count or column limit") }
+        guard (1...4).contains(workers), limit.map({ $0 > 0 }) ?? true,
+            partialInterval.map({ $0.isFinite && $0 >= 0.1 }) ?? true
+        else { throw WorldError.invalid("Invalid atlas worker count, column limit or publication interval") }
         let started = ProcessInfo.processInfo.systemUptime
         var remaining = limit ?? Int.max
         let jobs = catalog.jobs.compactMap { job -> AtlasJob? in
@@ -52,15 +54,36 @@ package enum AtlasBuilder {
             remaining -= columns.count
             return AtlasJob(key: job.key, columns: columns)
         }
-        let collected = AtlasCollection(total: jobs.count, started: started, published: published, progress: progress)
+        let collected = AtlasCollection(
+            total: jobs.count, totalColumns: jobs.reduce(0) { $0 + $1.columns.count }, progressive: partialInterval != nil, started: started,
+            published: published, progress: progress)
         let stats = try await withThrowingTaskGroup(of: AtlasWorkerStatistics.self) { group in
             for worker in 0..<min(workers, jobs.count) {
                 group.addTask {
                     let raster = AtlasSurfaceRaster(materials: materials)
-                    for index in stride(from: worker, to: jobs.count, by: workers) {
-                        try Task.checkCancellation()
-                        let record = try Self.tile(jobs[index], world: world, raster: raster, store: store, reuse: reuse)
-                        await collected.accept(record)
+                    let reader = AnvilReader(world: world)
+                    let assigned = Array(stride(from: worker, to: jobs.count, by: workers))
+                    let ordered = partialInterval == nil ? assigned : Self.distributed(assigned)
+                    let side = jobs.first?.key.side ?? 256
+                    let activeLimit = partialInterval == nil ? 1 : max(1, (128 << 20) / (AtlasTileAccumulator.workingBytes(side: side) * workers))
+                    var lastPublication = 0.0
+                    for start in stride(from: 0, to: ordered.count, by: activeLimit) {
+                        let active = ordered[start..<min(ordered.count, start + activeLimit)].map { AtlasTileWork(job: jobs[$0], store: store, reuse: reuse) }
+                        var done = Set<Int>()
+                        while done.count < active.count {
+                            for (index, tile) in active.enumerated() where !done.contains(index) {
+                                try Task.checkCancellation()
+                                let count = try tile.advance(partialInterval == nil ? Int.max : 16, reader: reader, raster: raster)
+                                await collected.advance(count)
+                                let now = ProcessInfo.processInfo.systemUptime
+                                if tile.complete || !tile.published || partialInterval.map({ now - lastPublication >= $0 }) == true {
+                                    let record = try tile.publish()
+                                    await collected.accept(record, complete: tile.complete)
+                                    lastPublication = ProcessInfo.processInfo.systemUptime
+                                }
+                                if tile.complete { done.insert(index) }
+                            }
+                        }
                     }
                     return AtlasWorkerStatistics(
                         appearances: raster.appearancesBuilt, patterns: raster.patternsBuilt,
@@ -80,6 +103,22 @@ package enum AtlasBuilder {
             wallSeconds: baseSeconds, pyramidSeconds: ProcessInfo.processInfo.systemUptime - parentStart, parentTiles: parents,
             appearancesBuilt: stats.reduce(0) { $0 + $1.appearances }, patternsBuilt: stats.reduce(0) { $0 + $1.patterns },
             patternHits: stats.reduce(0) { $0 + $1.hits }, limitations: Set(stats.flatMap(\.limitations)).sorted())
+    }
+
+    private static func distributed(_ values: [Int]) -> [Int] {
+        var ranges = [0..<values.count]
+        var next = 0
+        var result: [Int] = []
+        while next < ranges.count {
+            let range = ranges[next]
+            next += 1
+            guard !range.isEmpty else { continue }
+            let middle = range.lowerBound + range.count / 2
+            result.append(values[middle])
+            ranges.append(range.lowerBound..<middle)
+            ranges.append(middle + 1..<range.upperBound)
+        }
+        return result
     }
 
     package static func sourceKey(inputFingerprint: String, materials: MaterialLibrary, limit: Int?) -> String {
@@ -136,40 +175,68 @@ package enum AtlasBuilder {
         return parents
     }
 
-    private static func tile(_ job: AtlasJob, world: URL, raster: AtlasSurfaceRaster, store: AtlasTileStore, reuse: Bool) throws -> AtlasTileRecord {
-        var issues: [AtlasIssue] = []
+}
+
+private final class AtlasTileWork {
+    let job: AtlasJob
+    let store: AtlasTileStore
+    private var accumulator: AtlasTileAccumulator?
+    private var cached: AtlasTileRecord?
+    private var issues: [AtlasIssue] = []
+    private var decoded = 0
+    private var notGenerated = 0
+    private var failed = 0
+    private var bytes = 0
+    private var read = 0.0
+    private var decode = 0.0
+    private var surface = 0.0
+    private var sectionsDecoded = 0
+    private var sectionDecode = 0.0
+    private var write = 0.0
+    private var processed = 0
+    private(set) var published = false
+    var complete: Bool { processed == job.columns.count }
+
+    init(job: AtlasJob, store: AtlasTileStore, reuse: Bool) {
+        self.job = job
+        self.store = store
         if reuse {
             let at = ProcessInfo.processInfo.systemUptime
             do {
                 if let tile = try store.read(job.key) {
-                    return AtlasTileRecord(
+                    cached = AtlasTileRecord(
                         key: job.key, file: store.file(job.key).path, cached: true, columns: tile.columns, decoded: 0,
                         notGenerated: tile.notGenerated, failed: tile.failed, knownSourceCells: tile.knownSourceCells,
                         sourceBytes: 0, readSeconds: 0, cacheReadSeconds: ProcessInfo.processInfo.systemUptime - at,
                         sectionsDecoded: 0, sectionDecodeSeconds: 0, decodeSeconds: 0, surfaceSeconds: 0, writeSeconds: 0, issues: tile.issues)
+                    return
                 }
             } catch { issues.append(AtlasIssue(error, phase: "cache", location: job.key.name)) }
         }
-        let reader = AnvilReader(world: world)
-        var accumulator = AtlasTileAccumulator(key: job.key)
-        var decoded = 0
-        var notGenerated = 0
-        var failed = 0
-        var bytes = 0
-        var read = 0.0
-        var decode = 0.0
-        var surface = 0.0
-        var sectionsDecoded = 0
-        var sectionDecode = 0.0
-        for address in job.columns {
+        accumulator = AtlasTileAccumulator(key: job.key)
+    }
+
+    func advance(_ count: Int, reader: AnvilReader, raster: AtlasSurfaceRaster) throws -> Int {
+        if cached != nil {
+            let remaining = job.columns.count - processed
+            processed = job.columns.count
+            return remaining
+        }
+        guard var accumulator else { return 0 }
+        self.accumulator = nil
+        defer { self.accumulator = accumulator }
+        let end = processed + min(count, job.columns.count - processed)
+        let initial = processed
+        while processed < end {
+            let address = job.columns[processed]
             try Task.checkCancellation()
             do {
                 try autoreleasepool {
-                    let source = try timed(&read) { try reader.source(address) }
+                    let source = try Self.timed(&read) { try reader.source(address) }
                     guard let source else { throw WorldError.invalid("Catalogued chunk disappeared during the atlas read") }
                     bytes += source.payload.count
-                    let column = try timed(&decode) { try AtlasTerrainSource(source, address: address) }
-                    try timed(&surface) {
+                    let column = try Self.timed(&decode) { try AtlasTerrainSource(source, address: address) }
+                    try Self.timed(&surface) {
                         let result = try raster.render(column, check: { try Task.checkCancellation() })
                         try accumulator.add(result, at: address)
                     }
@@ -181,17 +248,23 @@ package enum AtlasBuilder {
                 failed += 1
                 if issues.count < 64 { issues.append(AtlasIssue(error, phase: "terrain", location: "\(address.x),\(address.z)")) }
             }
+            processed += 1
         }
+        return processed - initial
+    }
+
+    func publish() throws -> AtlasTileRecord {
+        published = true
+        if let cached { return cached }
         try Task.checkCancellation()
-        let at = ProcessInfo.processInfo.systemUptime
-        let tile = accumulator.finish(sourceKey: store.sourceKey, columns: job.columns.count, notGenerated: notGenerated, failed: failed, issues: issues)
-        try store.write(tile)
+        guard let accumulator else { throw WorldError.invalid("Atlas tile preparation is unavailable") }
+        let tile = accumulator.finish(sourceKey: store.sourceKey, columns: processed, notGenerated: notGenerated, failed: failed, issues: issues)
+        try Self.timed(&write) { try store.write(tile) }
         return AtlasTileRecord(
-            key: job.key, file: store.file(job.key).path, cached: false, columns: job.columns.count, decoded: decoded,
+            key: job.key, file: store.file(job.key).path, cached: false, columns: tile.columns, decoded: decoded,
             notGenerated: notGenerated, failed: failed, knownSourceCells: tile.knownSourceCells, sourceBytes: bytes,
             readSeconds: read, cacheReadSeconds: 0, sectionsDecoded: sectionsDecoded, sectionDecodeSeconds: sectionDecode,
-            decodeSeconds: decode, surfaceSeconds: surface, writeSeconds: ProcessInfo.processInfo.systemUptime - at,
-            issues: issues)
+            decodeSeconds: decode, surfaceSeconds: surface, writeSeconds: write, issues: issues)
     }
 
     private static func timed<T>(_ seconds: inout Double, _ operation: () throws -> T) rethrows -> T {
@@ -210,22 +283,34 @@ private struct AtlasWorkerStatistics: Sendable {
 
 private actor AtlasCollection {
     let total: Int
+    let totalColumns: Int
+    let progressive: Bool
     let started: Double
     let published: @Sendable (AtlasTileRecord) -> Void
     let progress: @Sendable (Int, Int) -> Void
     var records: [AtlasTileRecord] = []
     var first: Double?
-    init(total: Int, started: Double, published: @escaping @Sendable (AtlasTileRecord) -> Void, progress: @escaping @Sendable (Int, Int) -> Void) {
+    var processed = 0
+    init(
+        total: Int, totalColumns: Int, progressive: Bool, started: Double, published: @escaping @Sendable (AtlasTileRecord) -> Void,
+        progress: @escaping @Sendable (Int, Int) -> Void
+    ) {
         self.total = total
+        self.totalColumns = totalColumns
+        self.progressive = progressive
         self.started = started
         self.published = published
         self.progress = progress
     }
-    func accept(_ record: AtlasTileRecord) {
-        records.append(record)
+    func accept(_ record: AtlasTileRecord, complete: Bool = true) {
+        if complete { records.append(record) }
         if first == nil, record.knownSourceCells > 0 { first = ProcessInfo.processInfo.systemUptime - started }
         published(record)
-        progress(records.count, total)
+        if complete, !progressive { progress(records.count, total) }
+    }
+    func advance(_ count: Int) {
+        processed += count
+        if progressive { progress(processed, totalColumns) }
     }
     func snapshot() -> ([AtlasTileRecord], Double?) { (records, first) }
 }

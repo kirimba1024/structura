@@ -9,6 +9,17 @@ package enum WorldAtlasWorker {
         _ request: WorldAtlasRequest, materials: MaterialLibrary,
         publish: @escaping @Sendable (WorldAtlasEvent) -> Void = { _ in }
     ) async throws -> WorldAtlasManifest {
+        let preparation = try prepare(request, publish: publish)
+        return try await build(request, materials: materials, preparation: preparation, publish: publish)
+    }
+
+    private struct Preparation: Sendable {
+        let source: WorldAtlasSource
+        let catalog: AtlasCatalog
+        let cache: WorldAtlasCache
+    }
+
+    private static func prepare(_ request: WorldAtlasRequest, publish: @Sendable (WorldAtlasEvent) -> Void) throws -> Preparation {
         try request.validate()
         let check: @Sendable () throws -> Void = { try Task.checkCancellation() }
         publish(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
@@ -22,11 +33,24 @@ package enum WorldAtlasWorker {
         var catalog = try AtlasCatalog.read(world: request.world, level: level, side: 256, check: check)
         while estimatedBytes(catalog: catalog) > request.quotaBytes / 2, level < 16 {
             level += 1
-            catalog = try AtlasCatalog.read(world: request.world, level: level, side: 256, check: check)
+            catalog = try catalog.coarsened(to: level, check: check)
         }
         guard estimatedBytes(catalog: catalog) <= request.quotaBytes / 2 else {
             throw WorldError.invalid("The saved world's overview exceeds the atlas storage budget")
         }
+        publish(.footprint(try AtlasFootprint(catalog: catalog, check: check)))
+        return Preparation(source: source, catalog: catalog, cache: cache)
+    }
+
+    private static func build(
+        _ request: WorldAtlasRequest, materials: MaterialLibrary, preparation: Preparation,
+        publish: @escaping @Sendable (WorldAtlasEvent) -> Void
+    ) async throws -> WorldAtlasManifest {
+        let check: @Sendable () throws -> Void = { try Task.checkCancellation() }
+        let source = preparation.source
+        let catalog = preparation.catalog
+        let cache = preparation.cache
+        guard let level = catalog.jobs.first?.key.level else { throw WorldError.invalid("No saved terrain chunks were indexed") }
         let sourceKey = AtlasBuilder.sourceKey(inputFingerprint: source.fingerprint, materials: materials, limit: nil)
         let index = WorldAtlasIndex(
             sourceKey: sourceKey, level: level, side: 256, bounds: catalog.bounds, columns: catalog.columns, totalTiles: catalog.jobs.count)
@@ -36,7 +60,7 @@ package enum WorldAtlasWorker {
         let store = try AtlasTileStore(directory: request.cache, sourceKey: sourceKey, world: request.world, willWrite: { try cache.reserve($0, at: $1) })
         let result = try await AtlasBuilder.build(
             world: request.world, catalog: catalog, materials: materials, store: store, workers: 1,
-            reuse: trusted != nil, published: { publish(.tile($0.key)) }
+            reuse: trusted != nil, partialInterval: 1, published: { publish(.tile($0.key)) }
         ) { done, total in
             publish(.progress(WorldAtlasProgress(phase: done == total ? .finishing : .building, completed: done, total: total)))
         }
@@ -63,13 +87,14 @@ package enum WorldAtlasWorker {
             guard data.count <= 65_536 else { throw WorldError.invalid("The world atlas request exceeds its limit") }
             let request = try JSONDecoder().decode(WorldAtlasRequest.self, from: data)
             try request.validate()
-            let task = Task.detached(priority: .background) {
+            let task = Task.detached(priority: .utility) {
+                let preparation = try prepare(request, publish: { output.send($0) })
                 output.send(.progress(WorldAtlasProgress(phase: .resources, completed: 0, total: nil)))
                 let materials = try MaterialLibrary.load(from: request.client, packs: request.packs) { step in
                     try Task.checkCancellation()
                     output.send(.progress(WorldAtlasProgress(phase: .resources, completed: step.completed, total: step.total)))
                 }
-                return try await build(request, materials: materials, publish: { output.send($0) })
+                return try await build(request, materials: materials, preparation: preparation, publish: { output.send($0) })
             }
             signal(SIGTERM, SIG_IGN)
             signal(SIGINT, SIG_IGN)
@@ -109,12 +134,14 @@ package enum WorldAtlasWorker {
     private final class Output: @unchecked Sendable {
         private let lock = NSLock()
         private var lastProgress = 0.0
+        private var lastPhase: WorldAtlasProgress.Phase?
         func send(_ event: WorldAtlasEvent) {
             lock.withLock {
-                if case .progress = event {
+                if case .progress(let progress) = event {
                     let now = ProcessInfo.processInfo.systemUptime
-                    guard now - lastProgress >= 0.1 else { return }
+                    guard lastPhase != progress.phase || now - lastProgress >= 0.1 else { return }
                     lastProgress = now
+                    lastPhase = progress.phase
                 }
                 guard let data = try? JSONEncoder().encode(event) else { return }
                 FileHandle.standardOutput.write(Data("STRUCTURA_ATLAS ".utf8) + data + Data([10]))
