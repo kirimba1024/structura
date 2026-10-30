@@ -292,12 +292,12 @@ class DevelopmentCommandsTests(unittest.TestCase):
         package, hosted, all_tests = dev.route_tests(["contracts"])
         self.assertEqual(package, ["DataEditingTests.LatestProfileContractTests", "WorldFilesTests.EditSequenceContractTests",
                                    "WorldOracleTests.WorldOracleTests"])
-        self.assertEqual(hosted, [])
+        self.assertEqual(hosted, ["StructuraTests/SearchCancellationTests"])
         self.assertFalse(all_tests)
         for configuration, asan in [("Debug", False), ("Release", False), ("Debug", True)]:
             args = SimpleNamespace(command="test", groups=["contracts"], configuration=configuration, asan=asan)
             steps = dev.steps_for(args, self.root / "run")
-            self.assertEqual([step[0] for step in steps], ["package-tests", "world-contracts"])
+            self.assertEqual([step[0] for step in steps], ["package-tests", "world-contracts", "tests"])
             command = steps[1][1]
             variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
             self.assertEqual(command[command.index("--oracle") + 1],

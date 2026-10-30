@@ -327,3 +327,4 @@
 | 0321 | [Один владелец Save и поколение проекта](0321-single-save-owner.md) | принято 30.10.2026 — Claude G5; адреса Save и Debug/Release проверены. |
 | 0322 | [Одна правка на границах координат](0322-translated-edit-boundary-contract.md) | принято 30.10.2026 — contracts:C4; Debug/Release по 8 проверок, без пропусков, quick прошёл. |
 | 0323 | [Результат конкретной Jigsaw-операции](0323-jigsaw-operation-results.md) | принято 30.10.2026 — Claude G8; Debug/Release/ASan проверены. |
+| 0324 | [Поздний ответ после возврата к тому же выбору](0324-latest-profile-and-search-contracts.md) | принято 30.10.2026 — contracts:C5; по 4 profile и 7 search проверок Debug/Release/ASan, без пропусков, quick прошёл. |

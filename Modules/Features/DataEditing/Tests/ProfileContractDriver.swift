@@ -9,6 +9,7 @@ import XCTest
 struct ProfileContractState: Equatable {
     let player: String?
     let text: String
+    let status: String
     let loading: Bool
     let dirty: Bool
     let issues: [String]
@@ -19,9 +20,10 @@ struct ProfileContractState: Equatable {
     private let session: PlayerSession
     private let a = ProfileContractGate(name: "Profile A read is pending")
     private let b = ProfileContractGate(name: "Profile B read is pending")
+    private let nextA = ProfileContractGate(name: "Returned profile A read is pending")
     private let ids = (0..<3).map { String(format: "00000000-0000-0000-0000-%012x", $0) }
 
-    init(delayingB: Bool) throws {
+    init(delayingB: Bool, delayingSecondA: Bool = false) throws {
         world = FileManager.default.temporaryDirectory.appendingPathComponent("structura-profile-contract-" + UUID().uuidString)
         let directory = world.appendingPathComponent("playerdata")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -37,10 +39,17 @@ struct ProfileContractState: Equatable {
         try JSONSerialization.data(withJSONObject: names).write(to: world.appendingPathComponent("usercache.json"))
         let a = a
         let b = b
+        let nextA = nextA, reads = ProfileContractReads()
         let ids = ids
         let worker = WorkPool(name: "Contract profile read", count: 1)
         session = PlayerSession(readProfile: { reference in
-            if reference.id == ids[1] { try await a.hold() }
+            if reference.id == ids[1] {
+                switch await reads.nextA() {
+                case 1: try await a.hold()
+                case 2 where delayingSecondA: try await nextA.hold()
+                default: break
+                }
+            }
             if reference.id == ids[2], delayingB { try await b.hold() }
             return try await worker.run { try PlayerStorage.load(reference) }
         })
@@ -49,7 +58,7 @@ struct ProfileContractState: Equatable {
 
     var state: ProfileContractState {
         ProfileContractState(
-            player: session.selected?.name, text: session.text, loading: session.busy,
+            player: session.selected?.name, text: session.text, status: session.status, loading: session.busy,
             dirty: session.hasUnsavedChanges, issues: session.readIssues.map(\.description))
     }
 
@@ -70,16 +79,20 @@ struct ProfileContractState: Equatable {
     func enter(_ text: String) { session.text = text }
     func waitForA() async throws { try await wait(a.started) }
     func waitForB() async throws { try await wait(b.started) }
+    func waitForSecondA() async throws { try await wait(nextA.started) }
     func finishA(failing: Bool = false) async { await a.release(failing: failing) }
     func finishB() async { await b.release() }
+    func finishSecondA() async { await nextA.release() }
 
     func remove() {
         session.reset()
         let a = a
         let b = b
+        let nextA = nextA
         Task {
             await a.release()
             await b.release()
+            await nextA.release()
         }
         try? FileManager.default.removeItem(at: world)
     }
@@ -89,6 +102,11 @@ struct ProfileContractState: Equatable {
             throw WorldError.invalid("A contract read did not reach its gate")
         }
     }
+}
+
+private actor ProfileContractReads {
+    private var count = 0
+    func nextA() -> Int { count += 1; return count }
 }
 
 private actor ProfileContractGate {

@@ -13,7 +13,7 @@ from package_targets import read_targets, source_files
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 GROUPS = {
-    "contracts": ["EditSequenceContractTests", "LatestProfileContractTests", "WorldOracleTests"],
+    "contracts": ["EditSequenceContractTests", "LatestProfileContractTests", "SearchCancellationTests", "WorldOracleTests"],
     "fast": ["Minecraft", "WorldModel", "Concurrency", "FileIO", "Formats", "Document", "WorldFiles", "Diagnostics", "MalformedWorldDataTests",
              "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"],
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests", "ServerWorldTests"],
