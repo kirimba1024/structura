@@ -80,7 +80,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
 }
 
 enum WorkspaceDestination {
-    case scene(PointerTool),map(MapProjection?),tools(ToolSection),data(DataEditorContext)
+    case scene(PointerTool),map(MapProjection?),atlas,tools(ToolSection),data(DataEditorContext)
 }
 
 enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate,jigsaw,wiki }
@@ -163,6 +163,7 @@ extension DocumentSession {
 
     func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
+        if case .atlas = destination { closeAtlas(); return }
         if workshop.capturingIsolation { workshop.cancelIsolationCapture(); return }
         if lightingShown { lightingShown = false; return }
         if palettePlacement.running { palettePlacement.cancel(); return }
@@ -179,6 +180,7 @@ extension DocumentSession {
         case .tools(.wiki): if !wiki.goBack() { choosePointerTool(.select) }
         case .tools: closeTools()
         case .map: toggleMap()
+        case .atlas: closeAtlas()
         case .scene:
             if cancelGhost() { return }
             if selectedPointerTool != .select {
@@ -206,6 +208,7 @@ extension DocumentSession {
         case .data: closeDataEditor()
         case .tools: closeTools()
         case .map: toggleMap()
+        case .atlas: closeAtlas()
         }
         return true
     }

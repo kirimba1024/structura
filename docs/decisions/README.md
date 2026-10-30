@@ -324,6 +324,7 @@
 | 0317 | [Paint/Erase соединяет половины сундуков](0317-painted-double-chest-connections.md) | принято 30.10.2026 — INTEGRITY28-09. Debug/Release: по 484 core и 181 editor; ASan: 11; один optional skip/config, quick прошёл. |
 | 0318 | [Общие центрированные группы действий](0318-common-compact-action-groups.md) | принято 30.10.2026 — 0288; Debug 665 passed, Release 665 passed, по одному optional skip; quick 3/3. |
 | 0319 | [Namespace блоковых ресурсов из пака](0319-namespaced-block-resources.md) | принято 30.10.2026 — Claude G1; Debug/Release и ресурсные пределы проверены. |
+| 0320 | [World atlas в приложении](0320-world-atlas-workspace.md) | принято 30.10.2026 — MAP28-02; Debug/Release/ASan, 18 offscreen-кадров и полный read-only A проверены. |
 | 0321 | [Один владелец Save и поколение проекта](0321-single-save-owner.md) | принято 30.10.2026 — Claude G5; адреса Save и Debug/Release проверены. |
 | 0322 | [Одна правка на границах координат](0322-translated-edit-boundary-contract.md) | принято 30.10.2026 — contracts:C4; Debug/Release по 8 проверок, без пропусков, quick прошёл. |
 | 0323 | [Результат конкретной Jigsaw-операции](0323-jigsaw-operation-results.md) | принято 30.10.2026 — Claude G8; Debug/Release/ASan проверены. |

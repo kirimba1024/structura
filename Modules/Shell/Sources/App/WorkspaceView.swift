@@ -32,6 +32,7 @@ struct WorkspaceView: View {
                         switch session.destination {
                         case .scene: EmptyView()
                         case .map: MapWorkspace(session: session)
+                        case .atlas: WorldAtlasWorkspace(session: session)
                         case .tools,.data: EmptyView()
                         }
                     }

@@ -1,0 +1,258 @@
+import AppKit
+import Assets
+import Atlas
+import AtlasCore
+import Formats
+import Minecraft
+import PixelUI
+import SwiftUI
+import TestSupport
+import WorldFiles
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class WorldAtlasWorkflowTests: XCTestCase {
+    func testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain() async throws {
+        let world = try makeTestWorld()
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let metadata: NBT = .compound([
+            "Data": .compound(["DataVersion": .int(Int32(MinecraftTarget.dataVersion)), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])
+        ])
+        let level = world.appendingPathComponent("level.dat")
+        let levelBytes = try Deflater.encode(NBTWriter.encode(metadata), gzip: true)
+        try levelBytes.write(to: level)
+        let pending: NBT = .compound([
+            "DataVersion": .int(Int32(MinecraftTarget.dataVersion)), "xPos": .int(1), "zPos": .int(0), "Status": .string("minecraft:structure_starts"),
+        ])
+        try AnvilWriter.write([ColumnAddress(x: 1, z: 0): try NBTWriter.encode(pending)], to: world.appendingPathComponent("region"))
+        let session = DocumentSession(
+            options: try LaunchOptions([
+                "--no-cache", "--diagnostics", "off", "--assets", root.appendingPathComponent("client.jar").path, "--logs",
+                root.appendingPathComponent("logs").path,
+            ]))
+        session.open(world, preparedMaterials: materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        let before = try WorldAtlasSource.read(world: world)
+        session.camera.position = SIMD3(1, 70, 1)
+        editing.select(BlockSelection(.zero, .init(x: 4, y: 2, z: 4)))
+        let selection = editing.selection
+        let history = editing.statusModel.history.entries.count
+        let camera = session.camera.position
+        let (cache, executable) = try await prepare(world: world, root: root)
+        session.openAtlas(cache: cache, executable: executable)
+        assertAtlas(session)
+        await session.atlas.wait()
+        XCTAssertTrue(session.atlas.canNavigate, session.atlas.status)
+        session.escapeWorkspace()
+        XCTAssertTrue(session.showsScene)
+        XCTAssertEqual(session.camera.position, camera)
+        XCTAssertEqual(editing.selection, selection)
+        XCTAssertEqual(editing.statusModel.history.entries.count, history)
+        session.openAtlas(cache: cache, executable: executable)
+        await session.atlas.wait()
+        session.atlas.resize(SIMD2(720, 480))
+        session.atlas.viewport = WorldAtlasViewport(center: SIMD2(7.5, 7.5), blocksPerPoint: 1)
+        session.atlas.pan(.zero)
+        await session.atlas.wait()
+        session.goToAtlasPoint(SIMD2(0, 0))
+        assertAtlas(session)
+        XCTAssertNotNil(session.atlas.pointFailure)
+        XCTAssertEqual(session.camera.position, camera)
+        session.goToAtlasPoint(SIMD2(360, 240))
+        await session.maps.waitForPicking()
+        XCTAssertTrue(session.showsScene, session.atlas.pointFailure ?? "")
+        XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
+        let coarse = try coarseScript(cache: cache, world: world, root: root)
+        session.openAtlas(cache: cache, executable: coarse)
+        await session.atlas.wait()
+        session.atlas.viewport = WorldAtlasViewport(center: SIMD2(20.5, 4.5), blocksPerPoint: 32)
+        session.atlas.pan(.zero)
+        await session.atlas.wait()
+        XCTAssertTrue(session.atlas.canNavigate, session.atlas.status)
+        XCTAssertNotNil(session.atlas.surface(at: SIMD2(360, 240)), "\(session.atlas.images.keys.sorted()) · \(session.atlas.status)")
+        let issues = session.issues.occurrenceCount
+        let knownCamera = session.camera.position
+        session.goToAtlasPoint(SIMD2(360, 240))
+        await session.maps.waitForPicking()
+        assertAtlas(session)
+        XCTAssertNotNil(session.atlas.pointFailure)
+        XCTAssertEqual(session.camera.position, knownCamera)
+        XCTAssertEqual(session.issues.occurrenceCount, issues)
+        session.escapeWorkspace()
+        XCTAssertEqual(editing.selection, selection)
+        XCTAssertEqual(editing.statusModel.history.entries.count, history)
+        XCTAssertEqual(try WorldAtlasSource.read(world: world), before)
+        XCTAssertEqual(try Data(contentsOf: level), levelBytes)
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow() async throws {
+        PixelUI.registerFonts()
+        let world = try makeTestWorld()
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--logs", root.appendingPathComponent("logs").path]))
+        let (cache, executable) = try await prepare(world: world, root: root)
+        session.atlas.open(WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: cache), executable: executable)
+        await session.atlas.wait()
+        XCTAssertTrue(session.atlas.canNavigate)
+        for width in [304, 960] {
+            let host = NSHostingView(
+                rootView: WorldAtlasWorkspace(session: session).font(Appearance.body).buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink)
+                    .preferredColorScheme(.light).hoverHints())
+            host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: 480)
+            host.appearance = NSAppearance(named: .aqua)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            await session.atlas.wait()
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            XCTAssertNil(host.window)
+            let targets = hints(host)
+            for title in ["Back · Esc", "Refresh saved world", "Stop atlas", "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache"] {
+                let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
+                let frame = target.convert(target.bounds, to: host)
+                XCTAssertEqual(frame.width, 28, accuracy: 0.1)
+                XCTAssertEqual(frame.height, 28, accuracy: 0.1)
+                XCTAssertTrue(host.bounds.contains(frame))
+            }
+            for scale in [1.0, 2.0] {
+                let bitmap = try XCTUnwrap(
+                    NSBitmapImageRep(
+                        bitmapDataPlanes: nil, pixelsWide: Int(Double(width) * scale), pixelsHigh: Int(480 * scale), bitsPerSample: 8, samplesPerPixel: 4,
+                        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+                bitmap.size = host.bounds.size
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                let colors = stride(from: 180, to: 400, by: 8).compactMap {
+                    bitmap.colorAt(x: bitmap.pixelsWide / 2, y: Int(Double($0) * scale))?.usingColorSpace(.deviceRGB)
+                }
+                XCTAssertTrue(colors.contains { $0.redComponent > $0.blueComponent + 0.1 }, "Known stone coverage must reach the displayed canvas")
+                if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: path).appendingPathComponent("world-atlas-\(width)-\(Int(scale))x.png"))
+                }
+            }
+        }
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard() async throws {
+        let world = try makeTestWorld(block: "minecraft:air")
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off"]))
+        let (cache, executable) = try await prepare(world: world, root: root)
+        session.atlas.open(WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: cache), executable: executable)
+        await session.atlas.wait()
+        let host = NSHostingView(
+            rootView: WorldAtlasWorkspace(session: session).font(Appearance.body).buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink)
+                .preferredColorScheme(.light).hoverHints())
+        host.frame = CGRect(x: 0, y: 0, width: 304, height: 480)
+        host.appearance = NSAppearance(named: .aqua)
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        await session.atlas.wait()
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNil(host.window)
+        let paper = try XCTUnwrap(NSColor(Appearance.paper).usingColorSpace(.deviceRGB))
+        for scale in [1.0, 2.0] {
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(304 * scale), pixelsHigh: Int(480 * scale), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                    isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = host.bounds.size
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            for y in [220, 244, 268] {
+                let color = try XCTUnwrap(bitmap.colorAt(x: Int(152 * scale), y: Int(Double(y) * scale))?.usingColorSpace(.deviceRGB))
+                XCTAssertEqual(color.redComponent, paper.redComponent, accuracy: 0.01)
+                XCTAssertEqual(color.greenComponent, paper.greenComponent, accuracy: 0.01)
+                XCTAssertEqual(color.blueComponent, paper.blueComponent, accuracy: 0.01)
+            }
+            let a = try XCTUnwrap(bitmap.colorAt(x: Int(12 * scale), y: Int(220 * scale))?.usingColorSpace(.deviceRGB))
+            let b = try XCTUnwrap(bitmap.colorAt(x: Int(12 * scale), y: Int(244 * scale))?.usingColorSpace(.deviceRGB))
+            XCTAssertGreaterThan(abs(a.redComponent - b.redComponent), 0.02)
+            if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: path).appendingPathComponent("world-atlas-empty-304-\(Int(scale))x.png"))
+            }
+        }
+        XCTAssertNil(session.atlas.surface(at: SIMD2(152, 240)))
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    private func assertAtlas(_ session: DocumentSession, file: StaticString = #filePath, line: UInt = #line) {
+        if case .atlas = session.destination {} else { XCTFail("World atlas must remain visible", file: file, line: line) }
+    }
+
+    private func temporaryDirectory() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
+    }
+
+    private func prepare(world: URL, root: URL) async throws -> (URL, URL) {
+        let cache = root.appendingPathComponent("cache")
+        let manifest = try await WorldAtlasWorker.build(
+            WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: cache), materials: materials())
+        return (cache, try script(manifest, root: root))
+    }
+
+    private func coarseScript(cache: URL, world: URL, root: URL) throws -> URL {
+        let manifest = try XCTUnwrap(WorldAtlasCache.latest(root: cache, world: world))
+        let store = try AtlasTileStore(directory: cache, sourceKey: manifest.sourceKey, world: world)
+        var tile = try XCTUnwrap(store.read(try XCTUnwrap(manifest.tiles.first)))
+        for level in 3...5 {
+            var parent = AtlasTileAccumulator(key: try AtlasTileKey(x: 0, z: 0, level: level, side: 256))
+            try parent.add(tile)
+            tile = parent.finish(sourceKey: manifest.sourceKey, columns: manifest.columns, notGenerated: manifest.notGenerated)
+        }
+        try store.write(tile)
+        XCTAssertNotNil(WorldAtlasImage(tile).surface(x: 20, z: 4))
+        let coarse = WorldAtlasManifest(
+            world: manifest.world, sourceFingerprint: manifest.sourceFingerprint, sourceKey: manifest.sourceKey,
+            level: 5, bounds: manifest.bounds, tiles: [tile.key], columns: manifest.columns, notGenerated: manifest.notGenerated)
+        try WorldAtlasCache(root: cache, world: world, limit: 512 << 20).save(coarse)
+        return try script(coarse, root: root)
+    }
+
+    private func script(_ manifest: WorldAtlasManifest, root: URL) throws -> URL {
+        let index = WorldAtlasIndex(
+            sourceKey: manifest.sourceKey, level: manifest.level, bounds: manifest.bounds, columns: manifest.columns, totalTiles: manifest.tiles.count)
+        let events = [WorldAtlasEvent.indexed(index)] + manifest.tiles.map(WorldAtlasEvent.tile) + [.completed(manifest)]
+        var text = "#!/usr/bin/env python3\nimport base64\n"
+        for event in events {
+            let data = Data("STRUCTURA_ATLAS ".utf8) + (try JSONEncoder().encode(event))
+            text += "print(base64.b64decode('" + data.base64EncodedString() + "').decode(), flush=True)\n"
+        }
+        let executable = root.appendingPathComponent(UUID().uuidString + ".py")
+        try text.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        return executable
+    }
+
+    private func hints(_ view: NSView) -> [HoverHintTarget] {
+        if let hint = view as? HoverHintTarget { return [hint] }
+        return view.subviews.flatMap { hints($0) }
+    }
+
+    private func materials() -> MaterialLibrary {
+        MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: (0..<256).flatMap { _ in [UInt8(180), 100, 50, 255] })], layers: ["stone": 0])
+    }
+}

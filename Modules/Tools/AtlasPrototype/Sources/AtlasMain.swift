@@ -158,10 +158,9 @@ private struct AtlasOptions: Sendable {
             let store = try AtlasTileStore(directory: options.cache, sourceKey: sourceKey, world: options.world)
             let result = try await AtlasBuilder.build(
                 world: options.world, catalog: catalog, materials: materials, store: store,
-                workers: options.workers, reuse: options.reuse, limit: options.limit
-            ) { done, total in
+                workers: options.workers, reuse: options.reuse, limit: options.limit, progress: { done, total in
                 FileHandle.standardError.write(Data("Atlas tiles \(done)/\(total)\n".utf8))
-            }
+            })
             report["build"] = try object(result)
             report["memory_after_build"] = ProcessMemory.read()?.fields as Any? ?? NSNull()
             report["first_terrain_from_start_seconds"] = result.firstTerrainSeconds.map { resources + index + $0 } as Any? ?? NSNull()

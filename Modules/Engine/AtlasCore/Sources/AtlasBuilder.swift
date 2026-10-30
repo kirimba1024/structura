@@ -40,6 +40,7 @@ package enum AtlasBuilder {
     package static func build(
         world: URL, catalog: AtlasCatalog, materials: MaterialLibrary, store: AtlasTileStore,
         workers: Int, reuse: Bool, limit: Int? = nil,
+        published: @escaping @Sendable (AtlasTileRecord) -> Void = { _ in },
         progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }
     ) async throws -> AtlasBuildResult {
         guard (1...4).contains(workers), limit.map({ $0 > 0 }) ?? true else { throw WorldError.invalid("Invalid atlas worker count or column limit") }
@@ -51,7 +52,7 @@ package enum AtlasBuilder {
             remaining -= columns.count
             return AtlasJob(key: job.key, columns: columns)
         }
-        let collected = AtlasCollection(total: jobs.count, started: started, progress: progress)
+        let collected = AtlasCollection(total: jobs.count, started: started, published: published, progress: progress)
         let stats = try await withThrowingTaskGroup(of: AtlasWorkerStatistics.self) { group in
             for worker in 0..<min(workers, jobs.count) {
                 group.addTask {
@@ -210,17 +211,20 @@ private struct AtlasWorkerStatistics: Sendable {
 private actor AtlasCollection {
     let total: Int
     let started: Double
+    let published: @Sendable (AtlasTileRecord) -> Void
     let progress: @Sendable (Int, Int) -> Void
     var records: [AtlasTileRecord] = []
     var first: Double?
-    init(total: Int, started: Double, progress: @escaping @Sendable (Int, Int) -> Void) {
+    init(total: Int, started: Double, published: @escaping @Sendable (AtlasTileRecord) -> Void, progress: @escaping @Sendable (Int, Int) -> Void) {
         self.total = total
         self.started = started
+        self.published = published
         self.progress = progress
     }
     func accept(_ record: AtlasTileRecord) {
         records.append(record)
         if first == nil, record.knownSourceCells > 0 { first = ProcessInfo.processInfo.systemUptime - started }
+        published(record)
         progress(records.count, total)
     }
     func snapshot() -> ([AtlasTileRecord], Double?) { (records, first) }

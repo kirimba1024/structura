@@ -14,7 +14,10 @@ struct MapPanel: View {
             MapCanvas(session: session,frame: session.maps.frame,image: session.maps.image,projection: .top,labelExclusions: [expandFrame])
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
-                    IconActionButton("arrow.up.left.and.arrow.down.right",title: "Expand map · M",detail: "Open this document's map with its view and zoom. M or Esc returns to the scene.") { session.toggleMap() }.padding(4)
+                    PixelActionGroup {
+                        IconActionButton("arrow.up.left.and.arrow.down.right",title: "Expand map · M",detail: "Open this document's map with its view and zoom. M or Esc returns to the scene.") { session.toggleMap() }
+                        IconActionButton("globe",title: "World atlas",detail: "Open an independent overview of this dimension's saved terrain, beyond the local map radius.",disabledReason: session.atlasDisabledReason) { session.openAtlas() }
+                    }.padding(4)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("minimap")) } action: { expandFrame = $0 }
                 }
                 .coordinateSpace(name: "minimap")

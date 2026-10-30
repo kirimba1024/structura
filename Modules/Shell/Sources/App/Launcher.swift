@@ -1,4 +1,5 @@
 import Batch
+import Atlas
 import PixelUI
 import Voxel
 import Meshing
@@ -64,6 +65,12 @@ import SwiftUI
 public enum Launcher {
     @MainActor public static func main() {
         do {
+            if CommandLine.arguments.dropFirst().first == "--atlas-worker" {
+                guard CommandLine.arguments.count == 3 else { throw CocoaError(.fileReadInvalidFileName) }
+                let file = URL(fileURLWithPath: CommandLine.arguments[2])
+                Task.detached(priority: .background) { exit(await WorldAtlasWorker.run(requestFile: file)) }
+                dispatchMain()
+            }
             let options = try LaunchOptions()
             WorkScheduler.shared.configure(options.diagnostics,profile: DiagnosticLogging.profile)
             if let batch = options.batch {

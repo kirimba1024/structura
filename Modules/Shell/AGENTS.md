@@ -8,6 +8,7 @@ Compass использует toggle у FlightCamera.align: повтор по у�
 Open сначала получает DocumentContent, затем готовит сцену; ошибка/Cancel сохраняют прежнюю мастерскую.
 Isolate захватывает read-only снимок в самостоятельную локальную структуру со своими Undo и Save; исходный документ и его камера сохраняются. StructureWorkshop хранит обычную структуру, Isolate и одну часть Jigsaw с отдельными адресами возврата; замена проверяет Save/Don’t Save/Cancel. Пустая Jigsaw-комната не показывает исходный viewport и не принимает его команды правки; её граф и меню принадлежат проекту.
 ScenePlayerSession владеет подготовкой, публикацией и отменой модели игрока; DocumentSession передаёт текущий редактор и renderer.
+DocumentAtlas связывает Atlas с сохранённым миром, возвратом и проверяемой точкой; Launcher направляет worker до NSApplication.
 
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).
 Из корня: `./dev map Shell`; тесты — `./dev test opening editing save NavigationRegressionTests`.

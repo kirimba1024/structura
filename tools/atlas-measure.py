@@ -65,7 +65,7 @@ def source_snapshot():
             if dependency not in application:
                 application.add(dependency)
                 pending.append(dependency)
-    if application & {"AtlasCore", "AtlasPrototype"}:
+    if "AtlasPrototype" in application:
         raise ValueError("Application depends on the atlas prototype")
     paths = {ROOT / "Modules/Package.swift", Path(__file__).resolve()}
     for target in reached:

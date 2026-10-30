@@ -67,6 +67,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
+| Atlas | [Modules/Features/Atlas](Modules/Features/Atlas/AGENTS.md) |
 | AtlasPrototype | [Modules/Tools/AtlasPrototype](Modules/Tools/AtlasPrototype/AGENTS.md) |
 | Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
 | DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |

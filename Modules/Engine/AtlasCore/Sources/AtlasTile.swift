@@ -174,8 +174,9 @@ package struct AtlasTileAccumulator {
 package struct AtlasTileStore: Sendable {
     package let directory: URL
     package let sourceKey: String
+    private let willWrite: (@Sendable (Int, URL) throws -> Void)?
 
-    package init(directory: URL, sourceKey: String, world: URL) throws {
+    package init(directory: URL, sourceKey: String, world: URL, willWrite: (@Sendable (Int, URL) throws -> Void)? = nil) throws {
         try AtlasPaths.requireOutside(directory, world: world)
         guard !sourceKey.isEmpty, sourceKey.utf8.count <= 128,
             sourceKey.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95 })
@@ -183,6 +184,7 @@ package struct AtlasTileStore: Sendable {
             throw WorldError.invalid("Invalid atlas cache namespace")
         }
         self.sourceKey = sourceKey
+        self.willWrite = willWrite
         self.directory = directory.appendingPathComponent(sourceKey)
         try AtlasPaths.requireOutside(self.directory, world: world)
         try FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true)
@@ -193,6 +195,7 @@ package struct AtlasTileStore: Sendable {
     package func read(_ key: AtlasTileKey) throws -> AtlasTile? {
         try autoreleasepool {
             let file = file(key)
+            try Self.requireRegularCacheFile(file)
             guard FileManager.default.fileExists(atPath: file.path) else { return nil }
             let handle = try FileHandle(forReadingFrom: file)
             defer { try? handle.close() }
@@ -210,7 +213,18 @@ package struct AtlasTileStore: Sendable {
             try tile.validate(key: tile.key, sourceKey: sourceKey)
             let encoder = PropertyListEncoder()
             encoder.outputFormat = .binary
-            try encoder.encode(tile).write(to: file(tile.key), options: .atomic)
+            let file = file(tile.key)
+            try Self.requireRegularCacheFile(file)
+            let data = try encoder.encode(tile)
+            guard data.count <= 4 << 20 else { throw WorldError.invalid("Atlas cache tile exceeds its write limit") }
+            try willWrite?(data.count, file)
+            try data.write(to: file, options: .atomic)
+        }
+    }
+    private static func requireRegularCacheFile(_ file: URL) throws {
+        if let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
+            attributes[.type] as? FileAttributeType != .typeRegular {
+            throw WorldError.invalid("Atlas cache tiles must be regular files")
         }
     }
 }

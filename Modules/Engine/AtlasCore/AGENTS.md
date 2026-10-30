@@ -1,7 +1,7 @@
 # AtlasCore
 
 Read-only индекс Java/Anvil, компактная поверхность и тайлы отдельного мирового атласа.
-Подготовка используется только headless AtlasPrototype; приложение от неё не зависит.
+Подготовка используется headless AtlasPrototype и отдельным worker владельца Atlas.
 Нет WorldStore, Maps, MapsCore, GUI и Metal; собственные кэши и lifetime процесса.
 Кодеки WorldFiles/Formats и чистое растрирование Meshing переиспользуются без изменений.
 
@@ -10,5 +10,5 @@ Read-only индекс Java/Anvil, компактная поверхность �
 Статистика удержания не заменяет измеренный RSS/footprint.
 
 Перед изменением: [продукт](../../../docs/product/README.md), [разработка](../../../docs/dev.md).
-Проверки: `./dev test AtlasCore`; Debug/Release. Карты приложения проверяются отдельно
-при будущем подключении. Клиент и A только читаются; окна не запускаются.
+Проверки: `./dev test AtlasCore Atlas`; Debug/Release. Связи экрана и навигации — Shell.
+Клиент и A только читаются; окна не запускаются.

@@ -5,6 +5,7 @@
 
 Sources компилируется Maps; Composition рядом компилируется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.
+WorldAtlasWorkspace получает готовые изображения от Atlas; локальный радиус и WorldStore не расширяются.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Maps`; тесты — `./dev test maps`.

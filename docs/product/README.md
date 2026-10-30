@@ -18,7 +18,7 @@ Cavern и основание для естественной посадки в �
 |---|---|---|
 | Открыть мир, лететь, сменить документ | [Открытие](open-and-fly.md) | есть; автоматический охват — в сценарии / App, Streaming |
 | Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; автоматический охват — в сценарии / Maps |
-| Обзор всего сохранённого мира | [Headless-прототип](../research/2026-10-27-world-atlas/prototype.md) | измерен на A; UI ещё нет / AtlasCore, AtlasPrototype |
+| Обзор всего сохранённого мира | [World atlas](maps.md), [0320](../decisions/0320-world-atlas-workspace.md) | pan/zoom, Cancel, проверенный кэш и переход; headless/offscreen Debug/Release/ASan / Atlas, AtlasCore, Maps |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
 | Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
 | Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |

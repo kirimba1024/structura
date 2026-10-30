@@ -3,6 +3,7 @@ import Analysis
 import Document
 import Editing
 import Maps
+import Atlas
 import Inspection
 import Voxel
 import Meshing
@@ -155,6 +156,9 @@ struct DocumentOpenFailure {
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
+    let atlas = WorldAtlasSession()
+    var atlasReturn: WorkspaceDestination?
+    var atlasWorld: URL? { workspace?.source.structure == nil ? workspace?.source.world : nil }
     private(set) var cameraPresentation = CameraPresentation(FlightCamera())
     @ObservationIgnored var camera = FlightCamera() {
         didSet {
@@ -422,6 +426,8 @@ struct DocumentOpenFailure {
     func waitForOpening() async { await retryingOpening?.value; await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        atlas.retire()
+        atlasReturn = nil
         terrainDemand.cancel()
         palettePlacement.cancel(); lightingShown = false; framingMessage = nil
         destination = .scene(.select); lastSceneTool = .select
@@ -788,6 +794,8 @@ struct DocumentOpenFailure {
     func showWorkspace(_ destination: WorkspaceDestination) {
         guard canNavigateWorkspace else { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
+        if isLocalWorkspace || workshop.isJigsawRoom,case .atlas = destination { return }
+        if case .atlas = destination {} else { atlas.cancel() }
         replacementShown = false
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
@@ -805,6 +813,7 @@ struct DocumentOpenFailure {
         self.destination = destination
         if case .scene(let tool) = destination,tool != .select { modelStudyShown = false }
         if case .map = destination { modelStudyShown = false }
+        if case .atlas = destination { modelStudyShown = false }
         if case .tools = destination { modelStudyShown = false }
         switch destination {
         case .scene(let tool):
@@ -816,6 +825,7 @@ struct DocumentOpenFailure {
             maps.update(position: camera.position,sideVisible: false)
             maps.shown = true
             maps.focus(projection)
+        case .atlas: break
         case .tools,.data: revealSidePanels()
         }
     }
@@ -1104,6 +1114,7 @@ struct DocumentOpenFailure {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        atlas.retire()
         generation += 1
         if ownsSharedContext { individual.cancel(); catalog.stop() }
         if !isWorkshop { workshop.opening?.cancelOpening() }
