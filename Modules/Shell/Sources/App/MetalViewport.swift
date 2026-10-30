@@ -368,7 +368,10 @@ private struct SceneBackdropState: Equatable {
         if session.editing?.isolation != nil {
             frame.animatedEntities = session.modelPlayback.clip == .idle
             frame.entityTime = session.modelPlayback.time()
-            frame.hurtProgress = session.modelPlayback.hurtProgress()
+            if let editing = session.editing {
+                frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
+                frame.hurtProgress = frame.hurtEntityKey == nil ? nil : session.modelPlayback.hurtProgress()
+            }
         }
         frame.biome = session.environment.biome(at: camera.position)
         frame.effectTime = session.effectPlayback.time()

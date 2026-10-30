@@ -1114,6 +1114,7 @@ struct DocumentOpenFailure {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        modelPlayback.select(.still)
         atlas.retire()
         generation += 1
         if ownsSharedContext { individual.cancel(); catalog.stop() }

@@ -337,3 +337,4 @@
 | 0330 | [Вид обычного Hurt по overlay клиента](0330-native-hurt-overlay.md) | принято 30.10.2026 — вид Hurt; адресация реакции остаётся открытой. |
 | 0331 | [Сохранённое положение хвоста волка](0331-native-saved-wolf-tail.md) | принято 30.10.2026 — AN1; Debug 251 passed, Release 251 passed; по 4 необязательных замера пропущено. |
 | 0332 | [Individual и Structure из Jigsaw](0332-jigsaw-individual-structure-navigation.md) | принято 30.10.2026 — G2/G3; Debug/Release/ASan на общем неизменном снимке. |
+| 0335 | [Hurt принадлежит выбранной сущности](0335-selected-entity-hurt.md) | принято 30.10.2026 — точный экземпляр Hurt; общий AN4 ещё открыт. |

@@ -48,6 +48,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var animatedEntities = false
     package var entityTime: Double?
     package var hurtProgress: Float?
+    package var hurtEntityKey: Data?
     package var visibleArea: SIMD4<Int>?
     package var requestedAt: Double?
     package var callbackAt: Double?
@@ -743,8 +744,6 @@ package actor MetalRenderer: TerrainDestination {
             let time = submission.entityTime ?? 0
             frame.animationPhase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
             if submission.animatedEntities { frame.flags |= RenderEntityAnimation }
-            let reaction = ModelReaction(progress: submission.hurtProgress)
-            frame.modelReaction = SIMD4(0,reaction.flash,0,0)
             frame.modelPivot = SIMD4(SIMD3<Float>((isolation.lower.vector+isolation.upper.vector+1)/2-camera.position),0)
         }
         frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)
@@ -837,6 +836,20 @@ package actor MetalRenderer: TerrainDestination {
             }
             return calls
         }
+        var hurtFrame = frame
+        hurtFrame.modelReaction.y = ModelReaction(progress: submission.hurtProgress).flash
+        let hurtKey = submission.isolation != nil && hurtFrame.modelReaction.y > 0 ? submission.hurtEntityKey : nil
+        func drawObjects(_ buffer: any MTLBuffer,range: Range<Int>,hurt: Range<Int>?) -> Int {
+            let stride = MemoryLayout<ObjectQuad>.stride
+            guard let hurt else { return drawQuads(buffer,count: range.count,first: range.lowerBound,stride: stride) }
+            let lower = max(range.lowerBound,hurt.lowerBound),upper = min(range.upperBound,hurt.upperBound)
+            guard lower < upper else { return drawQuads(buffer,count: range.count,first: range.lowerBound,stride: stride) }
+            var calls = drawQuads(buffer,count: lower-range.lowerBound,first: range.lowerBound,stride: stride)
+            encoder.setFragmentBytes(&hurtFrame,length: MemoryLayout<CameraFrame>.stride,index: 1)
+            calls += drawQuads(buffer,count: upper-lower,first: lower,stride: stride)
+            encoder.setFragmentBuffer(uniforms[slot],offset: 0,index: 1)
+            return calls+drawQuads(buffer,count: range.upperBound-upper,first: upper,stride: stride)
+        }
         for passIndex in 0..<4 {
             let transparent = passIndex == 3,overlay = passIndex == 1,objects = passIndex == 2
             if transparent,let objects = sceneObjects,submission.isolation == nil || submission.isolatesSceneObjects {
@@ -880,10 +893,13 @@ package actor MetalRenderer: TerrainDestination {
                 } else {
                     ranges = objects ? submission.isolatedTerrain != nil ? EntityMeshRange.visible(geometry.entityRanges,count: part.count,excluding: preview?.entities ?? []) : geometry.previewObjectRanges : nil
                 }
-                if let ranges {
-                    for range in ranges { sample.drawCalls += drawQuads(part.buffer,count: range.count,first: range.lowerBound,stride: MemoryLayout<ObjectQuad>.stride); sample.quads += range.count }
+                if objects {
+                    let hurt = hurtKey.flatMap { key in geometry.entityRanges.first { $0.key == key }?.quads }
+                    for range in ranges ?? [0..<part.count] {
+                        sample.drawCalls += drawObjects(part.buffer,range: range,hurt: hurt); sample.quads += range.count
+                    }
                 } else {
-                    sample.drawCalls += drawQuads(part.buffer,count: part.count,stride: objects ? MemoryLayout<ObjectQuad>.stride : MemoryLayout<TerrainQuad>.stride)
+                    sample.drawCalls += drawQuads(part.buffer,count: part.count,stride: MemoryLayout<TerrainQuad>.stride)
                     sample.quads += part.count
                 }
             }

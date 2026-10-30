@@ -68,7 +68,7 @@ import SwiftUI
         return (enabled ? playback?.time(at: time) ?? time : 0,
                 enabled && session.viewOptions.animatedTextures,
                 enabled && (playback.map { $0.clip == .idle } ?? (!projections.rotationPaused && session.viewOptions.animatedTextures)) && projections.model?.motions.isEmpty == false,
-                enabled ? playback?.hurtProgress(at: time) : nil)
+                enabled && !projections.running ? session.editing.flatMap { playback?.modelHurtProgress(in: $0,revision: projections.modelRevision,at: time) } : nil)
     }
 
     override func viewDidMoveToWindow() {

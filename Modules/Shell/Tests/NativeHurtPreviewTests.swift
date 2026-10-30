@@ -67,7 +67,7 @@ import XCTest
         let blockObject = ObjectQuad(points: points(offset: 1.5),uv: uv)
         let address = ColumnAddress(x: 0,z: 0)
         _ = await renderer.retain([address],revision: 1)
-        let packet = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [],objects: [actor,blockObject])
+        let packet = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [],objects: [actor,blockObject],entityRanges: [.init(key: Data([1]),quads: 0..<1)])
         let accepted = try await renderer.install(packet)
         XCTAssertNotNil(accepted)
         let isolated = try await renderer.prepareIsolation([packet])
@@ -81,7 +81,7 @@ import XCTest
             frame.view.showsCreatures = !hidden; frame.view.animatedTextures = false
             frame.view.savedLighting = false; frame.view.distanceFog = false
             if night { frame.view.dayTime = 18000 }
-            frame.time = 0; frame.hurtProgress = progress
+            frame.time = 0; frame.hurtProgress = progress; frame.hurtEntityKey = Data([1])
             await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
                 Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } }
             }

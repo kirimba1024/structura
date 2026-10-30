@@ -112,6 +112,8 @@ import simd
         frame.animatedEntities = true; frame.entityTime = 0.8
         let idle = try await SceneCapture.pixels(frame,in: session)
         XCTAssertNotEqual(still,idle)
+        session.selectModelClip(.hurt); await session.modelPlayback.preparation.wait()
+        frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
         frame.animatedEntities = false; frame.hurtProgress = 0.25
         let hurt = try await SceneCapture.pixels(frame,in: session)
         XCTAssertNotEqual(still,hurt)

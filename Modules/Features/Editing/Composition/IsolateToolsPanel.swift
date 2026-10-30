@@ -23,7 +23,7 @@ struct IsolateToolsPanel: View {
                 PixelActionGroup {
                     IconActionButton("figure.stand",title: "Still",detail: "Inspect the saved pose without animation.",selected: session.modelPlayback.clip == .still) { session.modelPlayback.select(.still) }
                     IconActionButton("waveform.path",title: "Idle animation",detail: "Preview this model's idle motion. Saved entity fields stay unchanged.",enabled: !reduceMotion && editing.isolatedTerrain?.hasAnimatedEntities == true,selected: session.modelPlayback.clip == .idle) { session.modelPlayback.select(.idle) }
-                    IconActionButton("bolt.heart",title: "Hurt reaction",detail: "Preview the red damage overlay without changing health or saved fields.",enabled: !reduceMotion && (ResourceKnowledge.entity(entity).health != nil || ResourceKnowledge.entity(entity).maximumHealth != nil),selected: session.modelPlayback.clip == .hurt) { session.modelPlayback.select(.hurt) }
+                    IconActionButton("bolt.heart",title: "Hurt reaction",detail: "Preview the red damage overlay without changing health or saved fields.",enabled: !reduceMotion && (ResourceKnowledge.entity(entity).health != nil || ResourceKnowledge.entity(entity).maximumHealth != nil),selected: session.modelPlayback.clip == .hurt) { session.selectModelClip(.hurt) }
                     IconActionButton(session.modelPlayback.paused ? "play.fill" : "pause.fill",title: session.modelPlayback.paused ? "Play animation" : "Pause animation",detail: "Pause or resume this visual preview.",enabled: !reduceMotion && session.modelPlayback.clip != .still) { session.modelPlayback.toggle() }
                 }
             }
