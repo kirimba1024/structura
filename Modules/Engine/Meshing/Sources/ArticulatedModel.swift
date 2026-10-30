@@ -12,7 +12,10 @@ package enum ArticulatedModel {
     private static func local(_ part: ModelPart,name: String,data: NBT,rootChild: Bool,inverted: Bool) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
-        var t = ShulkerPose.transform(EndermanPose.transform(SavedAnimalPose.transform(part.transform,name: name,data: data),name: name,data: data),name: name,data: data)
+        var t = SavedAnimalPose.transform(part.transform,name: name,data: data)
+        t = ArmadilloPose.transform(t,name: name,data: data,inverted: inverted)
+        t = EndermanPose.transform(t,name: name,data: data)
+        t = ShulkerPose.transform(t,name: name,data: data)
         let poseName = name == "hat" && rootChild ? "head" : name
         if data["id"]?.text == "minecraft:wolf",data["Sitting"]?.integer == 1 {
             switch name {
@@ -40,7 +43,7 @@ package enum ArticulatedModel {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
-        } else if !SavedAnimalPose.locksHead(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
+        } else if !SavedAnimalPose.locksHead(data),!ArmadilloPose.active(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * (inverted ? -1 : 1) * .pi/180
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))
@@ -88,7 +91,7 @@ package enum ArticulatedModel {
             let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1,inverted: inverted)
             let motion = animate && !armorStand && !EndermanPose.carrying(data) ? Self.motion(matrix,name: name) ?? inherited : nil
             let selected = only == nil || included || only!.contains(name)
-            let hidden = armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)
+            let hidden = !ArmadilloPose.drawsCubes(name,data: data) || armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)
             if selected && !hidden {
                 for cube in part.cubes { for face in cube.quads where face.count == 4 && face.allSatisfy({ $0.count == 5 }) {
                     let vertices = face.map { vertex in

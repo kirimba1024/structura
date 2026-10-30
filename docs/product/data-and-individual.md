@@ -239,6 +239,9 @@ Sitting волка, кошки и попугая; Sitting, Sleeping и Crouching
 [Peek и AttachFace](../decisions/0305-native-saved-shulker-pose.md) показывают открытие
 шалкера и крепление к полу, потолку или стене. Мир, Preview, точный выбор и экспорт
 используют эту неподвижную геометрию; просмотр сохраняет исходные поля и их NBT-типы.
+[state броненосца](../decisions/0325-native-saved-armadillo-states.md) выбирает
+открытую или свёрнутую native-позу взрослого и детёныша. Rolling/unrolling
+показаны в начальном кадре; неизвестное значение, включая rolled, даёт idle.
 [Dinnerbone/Grumm](../decisions/0312-saved-upside-down-entity-names.md) переворачивает
 73 обычные модели вместе с предметами/бронёй, с native-высотой и наклоном головы.
 Исходные координаты, UUID и NBT сохраняются. Специальные renderer-ветки,

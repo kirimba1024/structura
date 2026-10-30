@@ -200,7 +200,7 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
 - Пассажир из `Passengers`: гуманоид на лошади, в лодке или вагонетке — ванильная
   поза езды (ноги −1,41 рад и ±π/10, руки −π/5); так же наездники-скелеты и
   цыплята-жокеи.
-- Верблюд с `LastPoseTick < 0` сидит; броненосец со `state` scared/rolled свёрнут;
+- Верблюд с `LastPoseTick < 0` сидит; [броненосец 0325](../decisions/0325-native-saved-armadillo-states.md) со `state` scared/unrolling свёрнут (native1.21.1);
   шалкер открывает крышку по `Peek` 0–100; эндермен с `carriedBlockState` держит
   блок, руки вперёд; имя Dinnerbone или Grumm — вверх ногами.
 - Рядом — хвост волка по Health, Owner и AngerTime.

@@ -113,6 +113,15 @@ public final class ExtractYoungModels {
                 hierarchies.append(",\"young_body\":");
                 group(hierarchies,model,root,ageable,"b",1/(float)field(ageable,model,"h"),(float)field(ageable,model,"i"),0);
                 hierarchies.append("}}");
+            } else if (Class.forName("fue").isInstance(model)) {
+                if (!hierarchies.isEmpty()) hierarchies.append(',');
+                Class<?> young = Class.forName("fue");
+                float scale = (float)field(young,model,"a"),offset = (float)field(young,model,"b");
+                hierarchies.append('"').append(value[0]).append("\":{\"transform\":[0,").append(scale*offset)
+                    .append(",0,0,0,0,").append(scale).append(',').append(scale).append(',').append(scale)
+                    .append("],\"cubes\":[],\"children\":{\"young\":");
+                ExtractNativeModels.part(hierarchies,root);
+                hierarchies.append("}}");
             } else if (value[0].equals("LLAMA_BABY") || value[0].equals("TRADER_LLAMA_BABY")) {
                 if (!hierarchies.isEmpty()) hierarchies.append(',');
                 hierarchies.append('"').append(value[0]).append("\":{\"transform\":[0,0,0,0,0,0,1,1,1],\"cubes\":[],\"children\":{\"young_head\":");

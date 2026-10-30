@@ -328,4 +328,5 @@
 | 0322 | [Одна правка на границах координат](0322-translated-edit-boundary-contract.md) | принято 30.10.2026 — contracts:C4; Debug/Release по 8 проверок, без пропусков, quick прошёл. |
 | 0323 | [Результат конкретной Jigsaw-операции](0323-jigsaw-operation-results.md) | принято 30.10.2026 — Claude G8; Debug/Release/ASan проверены. |
 | 0324 | [Поздний ответ после возврата к тому же выбору](0324-latest-profile-and-search-contracts.md) | принято 30.10.2026 — contracts:C5; по 4 profile и 7 search проверок Debug/Release/ASan, без пропусков, quick прошёл. |
+| 0325 | [Сохранённые состояния броненосца](0325-native-saved-armadillo-states.md) | принято 30.10.2026 — AN1; Debug 263 passed, Release 263 passed; по 4 необязательных замера пропущено. |
 | 0326 | [Карта после правки, истории и вытеснения](0326-map-edit-history-and-eviction-contract.md) | принято 30.10.2026 — contracts:C3; новый контракт и 28 соседних map проверок прошли Debug/Release, без пропусков, quick прошёл. |
