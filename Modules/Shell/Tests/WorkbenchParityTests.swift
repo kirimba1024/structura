@@ -128,7 +128,7 @@ final class WorkbenchParityTests: XCTestCase {
             XCTAssertNotNil(EntityIcons.key(entity,models: models))
         }
         let boat = try WorldEntity.read(.list(type: 10,[creature("boat",at: .zero)]))[0]
-        XCTAssertNil(EntityIcons.icon(boat,models: models))
+        XCTAssertNotNil(EntityIcons.icon(boat,models: models))
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             for id in ["zombie","pig","creeper","horse","squid","bat","player","sheep","cat","wolf","villager","chicken","cow","skeleton","spider","parrot"] {
                 let entity = try WorldEntity.read(.list(type: 10,[creature(id,at: .zero)]))[0]

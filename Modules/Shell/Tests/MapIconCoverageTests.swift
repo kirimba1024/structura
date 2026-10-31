@@ -14,6 +14,34 @@ import CoreText
 @testable import Shell
 
 final class MapIconCoverageTests: XCTestCase {
+    func testAllSavedBoatVariantsHaveDistinctNativeItemMarkersWithoutLosingNamespaces() async throws {
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
+        let woods = ["oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo"]
+        var entities: [WorldEntity] = [],expected: [String] = []
+        for kind in ["boat","chest_boat"] { for wood in woods {
+            let fields: NBT = .compound(["id":.string("minecraft:"+kind),"Type":.string(wood),"Pos":.list(type: 6,[.double(4.25),.double(10),.double(4.75)]),"Foreign":.long(42)])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[fields])).first)
+            let suffix = wood == "bamboo" ? (kind == "boat" ? "raft" : "chest_raft") : kind
+            let texture = "item/"+wood+"_"+suffix
+            XCTAssertEqual(EntityIcons.key(entity,models: models),"item|"+texture)
+            let icon = try XCTUnwrap(EntityIcons.icon(entity,models: models),texture)
+            XCTAssertGreaterThan(icon.pixels.filter { $0 != 0 }.count,20)
+            XCTAssertLessThanOrEqual(max(icon.width,icon.height),26)
+            entities.append(entity); expected.append("item|"+texture)
+        } }
+        let map = WorldMap(store: WorldStore(world: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),materials: materials,height: .overworld) { _ in }
+        let geometry = MapGeometry(bounds: .init(.zero,.init(x: 15,y: 95,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let (markers,images) = await map.markers(entities,geometry: geometry)
+        XCTAssertEqual(markers.compactMap(\.icon),expected)
+        XCTAssertEqual(images.count,18)
+        XCTAssertTrue(markers.allSatisfy { $0.entity?.data["Foreign"] == .long(42) })
+        for (identifier,type) in [("example:boat",NBT.string("oak")),("minecraft:boat",.string("example:wood")),("minecraft:boat",.int(3))] {
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string(identifier),"Type":type,"Pos":.list(type: 6,[.double(0),.double(0),.double(0)])])])).first)
+            XCTAssertNil(EntityIcons.key(entity,models: models)); XCTAssertNil(EntityIcons.icon(entity,models: models))
+        }
+        await map.stop()
+    }
+
     func testMinecartMarkersUseTheirItemTexturesAndKeepPackIconsAndNamespaces() async throws {
         let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
         func entity(_ id: String) throws -> WorldEntity {

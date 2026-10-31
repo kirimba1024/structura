@@ -1,0 +1,118 @@
+import Assets
+import AppKit
+import DataUI
+import Formats
+import Meshing
+import TestSupport
+import WorldModel
+import XCTest
+
+@MainActor final class ResourceIconIdentityTests: XCTestCase {
+    func testEveryCandleCakeUsesItsBlockModelInsteadOfAFlatTextureFallback() throws {
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
+        let identifiers = try BlockCatalog.shared.get().blocks.keys.filter { $0.hasSuffix("candle_cake") }.sorted()
+        XCTAssertEqual(identifiers.count,17)
+        var colors: [[UInt8]] = []
+        for id in identifiers {
+            XCTAssertNil(models.itemVisuals[id]); XCTAssertNil(materials.creativeCatalog?.blockItems?[id])
+            let mesh = try XCTUnwrap(InventoryItemIcon.mesh(id,kind: "block",materials: materials))
+            XCTAssertGreaterThan(mesh.faces.count,6)
+            let icon = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "block",materials: materials))
+            XCTAssertEqual(icon.width,64); XCTAssertEqual(icon.height,64)
+            XCTAssertTrue(stride(from: 3,to: icon.pixels.count,by: 4).contains { icon.pixels[$0] == 0 })
+            XCTAssertTrue(stride(from: 3,to: icon.pixels.count,by: 4).contains { icon.pixels[$0] > 0 })
+            if id == "minecraft:red_candle_cake" || id == "minecraft:blue_candle_cake" { colors.append(icon.pixels) }
+        }
+        XCTAssertEqual(colors.count,2)
+        if colors.count == 2 { XCTAssertTrue(colors[0] != colors[1]) }
+    }
+
+    func testChickenFoodAndCreatureKeepTheirOwnImagesAndWitherKeepsItsRegistryKind() throws {
+        let materials = try TestResources.java1211Materials()
+        let item = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:chicken",kind: "item",materials: materials))
+        let creature = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:chicken",kind: "entity",materials: materials))
+        XCTAssertEqual(item.pixels,try InventoryItemIcon.image("minecraft:chicken",materials: materials)?.pixels)
+        XCTAssertNotEqual(item.pixels,creature.pixels)
+        let mob = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither",kind: "entity",materials: materials))
+        let effect = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither",kind: "effect",materials: materials))
+        XCTAssertNotEqual(mob.pixels,effect.pixels)
+        for kind in ["block","item","entity","effect"] {
+            XCTAssertNil(try InventoryItemIcon.catalog("example:chicken",kind: kind,materials: materials))
+        }
+    }
+
+    func testChangingRegistryKindClearsThePreviousModelBeforeTheNewResultArrives() async throws {
+        let materials = try TestResources.java1211Materials(),preview = CatalogPreview()
+        await preview.load("minecraft:wither",kind: "entity",materials: materials,motion: false)
+        XCTAssertFalse(preview.frames.isEmpty)
+        XCTAssertTrue(preview.matches("minecraft:wither",kind: "entity",materials: materials))
+        XCTAssertFalse(preview.matches("minecraft:wither",kind: "effect",materials: materials))
+        XCTAssertFalse(preview.matches("minecraft:wither",kind: "entity",materials: nil))
+        let replacing = Task { await preview.load("minecraft:wither",kind: "effect",materials: materials,motion: false) }
+        await Task.yield()
+        XCTAssertTrue(preview.frames.isEmpty)
+        await replacing.value
+        XCTAssertEqual(preview.frames.count,1)
+        XCTAssertFalse(preview.isModel)
+        XCTAssertTrue(preview.matches("minecraft:wither",kind: "effect",materials: materials))
+    }
+
+    func testReadyPreviewIsReusedAndItsResolutionViewsAndIconChoiceStayDistinct() async throws {
+        let materials = try TestResources.java1211Materials(),preview = CatalogPreview()
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,side: 64)
+        let first = try XCTUnwrap(preview.frames.first)
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,side: 64)
+        XCTAssertTrue(preview.frames.first === first); XCTAssertFalse(preview.running)
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,views: 4,side: 64)
+        XCTAssertEqual(preview.frames.count,4)
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,side: 128)
+        XCTAssertEqual(preview.frames.count,1)
+        XCTAssertGreaterThan(try XCTUnwrap(preview.frames.first).height,first.height)
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,iconOnly: true,side: 128)
+        XCTAssertEqual(preview.frames.count,1); XCTAssertFalse(preview.isModel)
+        let icon = try XCTUnwrap(preview.frames.first)
+        await preview.load("minecraft:skeleton",kind: "entity",materials: materials,motion: false,iconOnly: true,side: 128)
+        XCTAssertTrue(preview.frames.first === icon)
+    }
+
+    func testAllSelectedClientRegistryEntriesHaveRecognizableImagesOrExplicitInvisibleTypes() throws {
+        let materials = try TestResources.java1211Materials(),manifest = try XCTUnwrap(WikiManifest.bundled(clientVersion: "1.21.1"))
+        let invisible: Set<String> = ["minecraft:air","minecraft:cave_air","minecraft:void_air"]
+        var totals: [String:Int] = [:],missing: [String] = []
+        for record in manifest.records { for kind in record.kinds {
+            let kind = kind.rawValue
+            guard ["block","item","entity","effect"].contains(kind) else { continue }
+            totals[kind,default: 0] += 1
+            if invisible.contains(record.resourceID) { continue }
+            do {
+                let image = try InventoryItemIcon.catalog(record.resourceID,kind: kind,materials: materials)
+                let visible = image.map { value in stride(from: 3,to: value.pixels.count,by: 4).contains { value.pixels[$0] != 0 } } ?? false
+                if !visible {
+                    let fallback = InventoryItemIcon.placeholder(record.resourceID,kind: kind)
+                    if fallback.flatMap({ NSImage(systemSymbolName: $0,accessibilityDescription: nil) }) == nil { missing.append(kind+" "+record.resourceID) }
+                }
+            } catch { missing.append(kind+" "+record.resourceID+" · "+error.localizedDescription) }
+        } }
+        print("RESOURCE_ICON_COVERAGE \(totals.sorted { $0.key < $1.key }) missing=\(missing.count)")
+        XCTAssertTrue(missing.isEmpty,missing.joined(separator: ", "))
+    }
+
+    func testContentDependentTypesKeepAnHonestSymbolAndTheActualStackTakesPrecedence() async throws {
+        let materials = try TestResources.java1211Materials()
+        for id in ["minecraft:item","minecraft:ominous_item_spawner"] {
+            let empty = WorldEntity(id: id,position: .zero,yaw: 0,data: .compound(["id":.string(id),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)])]))
+            XCTAssertNil(try InventoryItemIcon.entity(empty,materials: materials))
+            let symbol = try XCTUnwrap(InventoryItemIcon.placeholder(id,kind: "entity"))
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol,accessibilityDescription: nil))
+            let data: NBT = .compound(["id":.string(id),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)]),"item":.compound(["id":.string("minecraft:diamond"),"count":.int(12),"Foreign":.long(99)])])
+            let filled = WorldEntity(id: id,position: .zero,yaw: 0,data: data)
+            XCTAssertEqual(try InventoryItemIcon.entity(filled,materials: materials)?.pixels,try InventoryItemIcon.image("minecraft:diamond",materials: materials)?.pixels)
+            XCTAssertEqual(filled.data,data)
+        }
+        let preview = CatalogPreview()
+        await preview.load("minecraft:moving_piston",kind: "block",materials: materials,motion: false)
+        XCTAssertFalse(preview.frames.isEmpty); XCTAssertFalse(preview.isModel)
+        XCTAssertNil(InventoryItemIcon.typeSymbol("example:moving_piston",kind: "block"))
+        XCTAssertNil(InventoryItemIcon.placeholder("example:item",kind: "entity"))
+    }
+}

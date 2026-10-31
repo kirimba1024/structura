@@ -6,6 +6,11 @@ import simd
 import Foundation
 
 package struct EntityAppearance {
+    package static func boatWood(_ data: NBT) -> String? {
+        if let type = data["Type"] { return type.text }
+        return "oak"
+    }
+
     package static func isBaby(_ data: NBT) -> Bool {
         (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
     }
@@ -52,7 +57,7 @@ package struct EntityAppearance {
             "wither_skull":("WITHER_SKULL","entity/wither/wither",0)]
         if let detail = details[kind] { layer = detail.0; texture = detail.1 }
         else if kind == "boat" || kind == "chest_boat" {
-            let wood = data["Type"]?.text ?? "oak"
+            guard let wood = Self.boatWood(data) else { return nil }
             layer = "minecraft:\(kind)/\(wood)#main"; texture = "entity/\(kind)/\(wood)"
         } else if kind.hasSuffix("minecart") {
             guard models.models[kind.uppercased()] != nil else { return nil }

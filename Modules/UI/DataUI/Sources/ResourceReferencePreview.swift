@@ -9,13 +9,14 @@ package struct ResourceReferencePreview: View {
     private let resourceKind: String?
     @Bindable private var preview: CatalogPreview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var loading = true
+    private var matches: Bool { preview.matches(entry.id,kind: kind,materials: materials) }
+    private var loading: Bool { preview.running || !matches }
     private struct Request: Equatable { let id: String; let kind: String; let materials: Data?; let motion: Bool }
 
     private var kind: String { resourceKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item") }
     private var modelHint: String {
         if loading { return "3D overview\nPreparing the local model. The saved object stays unchanged." }
-        if preview.frames.isEmpty { return "3D overview\nNo supported local model is available for this resource." }
+        if !preview.isModel { return "3D overview\nNo supported local model is available for this resource. The 2D icon identifies its type; actual contents belong to each saved instance." }
         return reduceMotion ? "3D overview\nAutomatic rotation is off because Reduce Motion is enabled."
             : "3D overview\nThe local model rotates automatically. The saved object stays unchanged."
     }
@@ -31,20 +32,19 @@ package struct ResourceReferencePreview: View {
             VStack(spacing: 4) {
                 Text("3D model").font(Appearance.note).frame(height: 16).accessibilityHidden(true)
                 Group {
-                    if !loading,preview.frames.isEmpty { Text("No model").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
-                    else { CatalogThumbnail(image: preview.frames.first,name: entry.name,frames: preview.frames,kind: kind) }
+                    if matches,preview.isModel { CatalogThumbnail(image: preview.frames.first,name: entry.name,frames: preview.frames,kind: kind,identifier: entry.id) }
+                    else if loading { Color.clear }
+                    else { Text("No model").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
                 }.frame(width: 64,height: 64).padding(4).background(Appearance.input).border(Appearance.muted)
                     .overlay {
-                        if loading { ProgressView().controlSize(.mini).padding(4).background(Appearance.input) }
+                        if loading,(!matches || preview.frames.isEmpty) { ProgressView().controlSize(.mini).padding(4).background(Appearance.input) }
                     }
                     .hoverHint(modelHint)
             }.accessibilityElement(children: .ignore)
-                .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : preview.frames.isEmpty ? " · No 3D model" : " · 3D model"))
+                .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : !preview.isModel ? " · No 3D model" : " · 3D model"))
         }.frame(width: 152,height: 92,alignment: .topLeading).foregroundStyle(Appearance.ink)
             .task(id: Request(id: entry.id,kind: kind,materials: materials?.fingerprint,motion: !reduceMotion)) {
-                loading = true
                 await preview.load(entry.id,kind: kind,materials: materials,motion: !reduceMotion,views: 1,side: 128)
-                if !Task.isCancelled { loading = false }
             }
     }
 

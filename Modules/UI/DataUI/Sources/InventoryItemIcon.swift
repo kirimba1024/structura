@@ -8,6 +8,7 @@ import Foundation
 
 package enum InventoryItemIcon {
     package static func typeSymbol(_ id: String,kind: String?) -> String? {
+        if kind == "block",id == "minecraft:moving_piston" { return "minecraft:piston" }
         guard kind == "entity" else { return nil }
         switch id {
         case "minecraft:block_display": return "minecraft:structure_block"
@@ -19,7 +20,18 @@ package enum InventoryItemIcon {
         }
     }
 
+    package static func placeholder(_ id: String?,kind: String?) -> String? {
+        guard kind == "entity" else { return nil }
+        switch id {
+        case "minecraft:item": return "square.stack.3d.up"
+        case "minecraft:ominous_item_spawner": return "sparkles"
+        default: return nil
+        }
+    }
+
     package static func catalog(_ id: String,kind: String?,materials: MaterialLibrary,models: Bool = false) throws -> RasterImage? {
+        let kinds = materials.guide?.entry(id)?.kinds ?? []
+        let kind = kind == "worldEffect" ? "entity" : kind ?? (kinds.contains("block") ? "block" : kinds.contains("item") ? "item" : kinds.contains("entity") ? "entity" : kinds.contains("effect") ? "effect" : "item")
         if let symbol = typeSymbol(id,kind: kind) { return try image(symbol,materials: materials) }
         if kind == "effect",let atlas = materials.objects?.atlas {
             let resource = ResourceIdentifier(id),prefix = resource.namespace == "minecraft" ? "" : resource.namespace+":"
@@ -28,20 +40,37 @@ package enum InventoryItemIcon {
             }
             return nil
         }
-        if kind == "entity",EntityEffect.supports(id),let entity = try? IndividualTemplate.create(kind: .entity,identifier: id,dataVersion: MinecraftTarget.dataVersion).clipboard().entities?.first,
-           let world = try WorldEntity.read(.list(type: 10,[entity])).first,let effect = try EntityEffect.read(world) {
-            return EffectThumbnail.image(effect)
+        if kind == "entity" {
+            let node: NBT = .compound(["id":.string(id),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)])])
+            guard let entity = try WorldEntity.read(.list(type: 10,[node])).first else { return nil }
+            if let effect = try EntityEffect.read(entity) { return EffectThumbnail.image(effect) }
+            if !models { return try self.entity(entity,materials: materials) }
         }
         if !models {
-            if let image = try image(id,materials: materials) { return image }
+            let visualID = materials.creativeCatalog?.blockItems?[id] ?? id
+            let blockModelOnly = kind == "block" && materials.objects?.itemVisuals[visualID] == nil
+            if !blockModelOnly,let image = try image(id,materials: materials) { return image }
             guard kind == "block",materials.guide?.entry(id)?.kinds.contains("block") == true else { return nil }
         }
-        guard let mesh = try mesh(id,kind: kind,materials: materials),!mesh.faces.isEmpty else { return try image(id,materials: materials) }
-        return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: 0.64)
+        guard let mesh = try mesh(id,kind: kind,materials: materials),!mesh.faces.isEmpty else { return nil }
+        return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: 0.64,fit: true)
+    }
+
+    package static func entity(_ entity: WorldEntity,materials: MaterialLibrary) throws -> RasterImage? {
+        guard let models = materials.objects else { return nil }
+        if ["minecraft:item","minecraft:ominous_item_spawner"].contains(entity.id),let id = (entity.data["Item"] ?? entity.data["item"])?["id"]?.text { return try image(id,materials: materials) }
+        if let icon = EntityIcons.icon(entity,models: models) { return RasterImage(width: icon.width,height: icon.height,pixels: icon.pixels) }
+        if let effect = try EntityEffect.read(entity) { return EffectThumbnail.image(effect) }
+        let mesh = try SurfaceMesh.build(entity: EntityTransform.aligned(entity),materials: materials)
+        guard !mesh.faces.isEmpty,!mesh.limitations.contains(MeshApproximation.entity(entity.id)) else {
+            return try typeSymbol(entity.id,kind: "entity").flatMap { try image($0,materials: materials) }
+        }
+        return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: .pi+0.64,fit: true)
     }
 
     package static func mesh(_ id: String,kind: String?,materials: MaterialLibrary) throws -> SurfaceMesh? {
         guard kind != "effect",kind != "player",typeSymbol(id,kind: kind) == nil else { return nil }
+        if kind == "entity",placeholder(id,kind: kind) != nil { return nil }
         if kind == "item",try BlockCatalog.shared.get().blocks[id] == nil {
             guard let models = materials.objects,
                   let quads = EntityItems(library: models,materials: materials).stack(.compound(["id":.string(id)])),!quads.isEmpty else { return nil }
@@ -55,12 +84,6 @@ package enum InventoryItemIcon {
 
     package static func image(_ id: String,materials: MaterialLibrary) throws -> RasterImage? {
         let resource = ResourceIdentifier(id)
-        if let models = materials.objects,models.icons[resource.identifier] != nil || resource.namespace == "minecraft" && models.creatures[resource.path] != nil {
-            let node: NBT = .compound(["id":.string(id),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)])])
-            if let entity = try WorldEntity.read(.list(type: 10,[node])).first,let icon = EntityIcons.icon(entity,models: models) {
-                return RasterImage(width: icon.width,height: icon.height,pixels: icon.pixels)
-            }
-        }
         let visualID = materials.creativeCatalog?.blockItems?[resource.identifier] ?? resource.identifier
         let special: SurfaceMesh?
         if let models = materials.objects,models.itemVisuals[visualID]?.contains(where: \.special) == true,
@@ -72,12 +95,6 @@ package enum InventoryItemIcon {
             },limitations: [])
         } else { special = nil }
         if let image = try ItemGUIRaster.image(visualID,materials: materials,special: special) { return image }
-        if let atlas = materials.objects?.atlas {
-            let prefix = resource.namespace == "minecraft" ? "" : resource.namespace+":"
-            if let icon = atlas.icon(prefix+"mob_effect/"+resource.path) ?? atlas.icon(prefix+"gui/sprites/mob_effect/"+resource.path) {
-                return RasterImage(width: icon.width,height: icon.height,pixels: icon.pixels)
-            }
-        }
         let texture = (resource.namespace == "minecraft" ? "" : resource.namespace+":")+"item/"+resource.path
         if materials.objects?.itemVisuals[id] == nil,let image = materials.objects?.atlas.icon(texture) {
             return RasterImage(width: image.width,height: image.height,pixels: image.pixels)

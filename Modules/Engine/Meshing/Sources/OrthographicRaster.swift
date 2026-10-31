@@ -45,15 +45,41 @@ package enum OrthographicRaster {
         let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
         let up = simd_cross(right,forward)
         func rotate(_ p: SIMD3<Float>) -> SIMD3<Float> { SIMD3(simd_dot(p,right),-simd_dot(p,up),simd_dot(p,forward)) }
-        let points = mesh.faces.flatMap { $0.points.map(rotate) }
-        var lower = points.first ?? .zero,upper = lower
-        for point in points { lower = min(lower,point); upper = max(upper,point) }
-        let center = yaw != nil && !fit ? mesh.bounds.map { rotate(($0.lower+$0.upper)/2) } ?? .zero : (lower+upper)/2
-        let diameter = yaw != nil && !fit ? mesh.bounds.map { simd_length($0.upper-$0.lower) } ?? 1 : max(upper.x-lower.x,upper.y-lower.y)
+        let origin = mesh.bounds.map { ($0.lower+$0.upper)/2 } ?? .zero
+        var lower = SIMD3<Float>(repeating: .infinity),upper = SIMD3<Float>(repeating: -.infinity)
+        var radial: Float = 0,vertical: Float = 0
+        for face in mesh.faces { for p in face.points {
+            let rotated = rotate(p),local = p-origin
+            lower = min(lower,rotated); upper = max(upper,rotated)
+            radial = max(radial,length(SIMD2(local.x,local.z)))
+            vertical = max(vertical,abs(local.y))
+        } }
+        if mesh.faces.isEmpty { lower = .zero; upper = .zero }
+        let stable = yaw != nil && !fit
+        let center = stable ? rotate(origin) : (lower+upper)/2
+        let diameter = stable ? 2*max(radial,vertical*abs(up.y)+radial*length(SIMD2(up.x,up.z))) : max(upper.x-lower.x,upper.y-lower.y)
         let scale = Float(side-12)/max(0.01,diameter)
         return try raster(mesh,materials: materials,width: side,height: side) { p in
             let point = rotate(p)-center
             return SIMD3(point.x*scale+Float(side)/2,point.y*scale+Float(side)/2,point.z)
+        }
+    }
+
+    package static func fitted(_ images: [RasterImage],padding: Int = 4) -> [RasterImage] {
+        guard let first = images.first,images.allSatisfy({ $0.width == first.width && $0.height == first.height }) else { return images }
+        var minX = first.width,minY = first.height,maxX = -1,maxY = -1
+        for image in images { for y in 0..<image.height { for x in 0..<image.width where image.pixels[(x+y*image.width)*4+3] > 0 {
+            minX = min(minX,x); minY = min(minY,y); maxX = max(maxX,x); maxY = max(maxY,y)
+        } } }
+        guard maxX >= minX,maxY >= minY else { return [] }
+        minX = max(0,minX-padding); minY = max(0,minY-padding)
+        maxX = min(first.width-1,maxX+padding); maxY = min(first.height-1,maxY+padding)
+        let width = maxX-minX+1,height = maxY-minY+1
+        guard width != first.width || height != first.height else { return images }
+        return images.map { image in
+            var pixels: [UInt8] = []; pixels.reserveCapacity(width*height*4)
+            for y in minY...maxY { pixels.append(contentsOf: image.pixels[((minX+y*image.width)*4)..<((maxX+1+y*image.width)*4)]) }
+            return RasterImage(width: width,height: height,pixels: pixels)
         }
     }
 

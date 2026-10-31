@@ -111,7 +111,7 @@ package struct InventoryGridPanel: View {
                 IconActionButton("checkmark",title: "Update item",detail: "Validate the item ID and quantity in this inventory draft.",disabledReason: editor.item.isEmpty ? "Choose an item first" : nil) { acceptInput() }
                 IconActionButton("trash",title: "Remove item",detail: "Remove this stack from the inventory draft. "+acceptance,disabledReason: entries[editor.selected] == nil && !editor.hasInputChanges ? "This slot is empty" : nil) { update(0); overlay = nil }
                 if copyItem != nil {
-                    IconActionButton("square.and.pencil",title: "Edit item copy",detail: "Open an independent copy in Individual. The original slot stays unchanged.",disabledReason: entries[editor.selected] == nil ? "Choose a stored item to copy" : nil) { copySelectedItem(); overlay = nil }
+                    IconActionButton("square.and.pencil",title: "Edit item copy",detail: "Edit an independent copy's properties, quantity and NBT. The original slot stays unchanged.",disabledReason: entries[editor.selected] == nil ? "Choose a stored item to copy" : nil) { copySelectedItem(); overlay = nil }
                 }
             }.disabled(reason: editor.busy ? "Wait for the current inventory update to finish" : nil)
             if !entityEquipment { otherSlot }

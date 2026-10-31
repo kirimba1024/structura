@@ -42,7 +42,7 @@ package struct ModelOrbit: Equatable, Sendable {
         let distance = max(0.05,horizontalLimit,verticalLimit)
         return center+direction*distance/Float(scale)
     }
-    package init(azimuth: Double = 35.0, elevation: Double = 29.0) {
+    package init(azimuth: Double = 35.0, elevation: Double = ModelOrbit.initialElevation) {
         self.azimuth = azimuth
         self.elevation = elevation
     }

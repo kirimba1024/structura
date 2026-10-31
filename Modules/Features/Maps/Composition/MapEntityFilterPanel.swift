@@ -38,7 +38,7 @@ struct MapEntityFilterPanel: View {
                     }
                 }.frame(width: 188)
             }
-        }.padding(Appearance.grid).background(Appearance.paper).border(Appearance.muted).font(Appearance.body)
+        }.padding(Appearance.grid).background(Appearance.paper).border(Appearance.muted).font(Appearance.body).foregroundStyle(Appearance.ink)
     }
 
     private func add(_ identifier: String) {

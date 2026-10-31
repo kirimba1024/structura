@@ -143,8 +143,15 @@ package enum EntityIcons {
 
     private static func itemTexture(_ entity: WorldEntity,models: ObjectModels) -> String? {
         let id = ResourceIdentifier(entity.id)
-        guard id.namespace == "minecraft",models.creatures[id.path] == nil else { return nil }
-        let texture = "item/"+id.path
+        guard id.namespace == "minecraft" else { return nil }
+        if id.path == "boat" || id.path == "chest_boat" {
+            guard let wood = EntityAppearance.boatWood(entity.data) else { return nil }
+            let kind = wood == "bamboo" ? (id.path == "boat" ? "raft" : "chest_raft") : id.path
+            let texture = "item/"+wood+"_"+kind
+            return models.atlas.tiles[texture] == nil ? nil : texture
+        }
+        guard models.creatures[id.path] == nil else { return nil }
+        let texture = "item/"+(id.path == "breeze_wind_charge" ? "wind_charge" : id.path)
         return models.atlas.tiles[texture] == nil ? nil : texture
     }
 

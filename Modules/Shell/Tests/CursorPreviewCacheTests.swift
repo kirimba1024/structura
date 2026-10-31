@@ -37,7 +37,9 @@ import CoreGraphics
         XCTAssertNil(preview.image); XCTAssertFalse(preview.running)
         XCTAssertTrue(preview.message.isEmpty); XCTAssertTrue(issues.issues.isEmpty)
         let empty = CursorPreviewFixture(state: .air)
-        _ = try await empty.show(0,in: preview)
+        preview.update(CursorPreviewFixture.request(0),revision: 0,document: empty.document,materials: empty.resources)
+        await preview.waitUntilIdle()
+        XCTAssertNil(preview.image); XCTAssertNil(preview.model); XCTAssertFalse(preview.running)
         XCTAssertTrue(preview.message.isEmpty); XCTAssertTrue(issues.issues.isEmpty)
     }
 

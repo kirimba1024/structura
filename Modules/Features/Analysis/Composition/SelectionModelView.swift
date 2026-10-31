@@ -25,6 +25,9 @@ import SwiftUI
     private var presentationID: UUID?
     private var failedRevision: Int?
     private var installed = -1
+    private var prepared: RenderModel?
+    private weak var installedRenderer: MetalRenderer?
+    private var generation: UInt64 = 0
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     var playback: ModelPlayback?
     private var submitting = false
@@ -109,13 +112,13 @@ import SwiftUI
     }
 
     func metalDisplayLink(_ link: CAMetalDisplayLink,needsUpdate update: CAMetalDisplayLink.Update) {
+        guard !isHiddenOrHasHiddenAncestor,let renderer = session.renderer,!submitting else { return }
         let time = CACurrentMediaTime(),rotating = advanceMotion(at: time)
-        guard let renderer = session.renderer,!submitting else { return }
-        let revision = projections.modelRevision,install = revision != installed
+        let revision = projections.modelRevision,install = revision != installed || installedRenderer !== renderer || prepared == nil
         guard revision != failedRevision else { presentationID = nil; return }
         guard let model = projections.model else {
             presentationID = nil
-            if install { installed = revision; drawn = nil; Task { try? await renderer.setModel(nil,revision: UInt64(revision)) } }
+            if install { installed = revision; drawn = nil; prepared = nil; installedRenderer = renderer }
             return
         }
         let size = bounds.size
@@ -129,41 +132,49 @@ import SwiftUI
         }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: motion.textures,animatedEntities: motion.entities,time: motion.time,hurtProgress: motion.hurt,transparentBackground: transparentBackground)
+        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,halfExtent: model.halfExtent,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: motion.textures,animatedEntities: motion.entities,time: motion.time,hurtProgress: motion.hurt,transparentBackground: transparentBackground)
         if presentationID == nil { presentationID = UUID() }
         frame.presentationID = presentationID
         frame.presentationIsPrimary = !session.showsScene
         frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
         frame.requestedAt = time
         let nextDrawn = (revision,orbit,size,animation,projections.mode)
+        let ticket = generation
         Task { [self] in
             defer { submitting = false }
             do {
-                if install { try await renderer.setModel(model,revision: UInt64(revision)) }
-                guard session.renderer === renderer,projections.modelRevision == revision else { return }
-                installed = revision; drawn = nextDrawn
-                await renderer.drawModel(frame,onFailure: { [weak self] message in
+                let ready = try await preparedModel(model,revision: revision,renderer: renderer,install: install,generation: ticket)
+                guard generation == ticket,session.renderer === renderer,projections.modelRevision == revision else { return }
+                let accepted = await renderer.drawModel(frame,model: ready,onFailure: { [weak self] message in
                     Task { @MainActor [weak self] in
-                        guard let self,self.session.renderer === renderer,self.projections.modelRevision == revision else { return }
+                        guard let self,self.generation == ticket,self.session.renderer === renderer,self.projections.modelRevision == revision else { return }
                         self.failedRevision = revision; self.drawn = nil
                         self.projections.modelFailed(WorldError.invalid(message),revision: revision)
                         self.session.issues.report(message)
                     }
                 })
+                if accepted,generation == ticket,session.renderer === renderer,projections.modelRevision == revision { drawn = nextDrawn }
             } catch {
-                guard session.renderer === renderer,projections.modelRevision == revision else { return }
+                guard !(error is CancellationError),generation == ticket,session.renderer === renderer,projections.modelRevision == revision else { return }
                 failedRevision = revision; drawn = nil
                 projections.modelFailed(error,revision: revision)
                 session.issues.report("Unable to display the selection model: "+error.localizedDescription)
-                try? await renderer.setModel(nil,revision: UInt64(revision))
-                await renderer.drawModel(frame)
+                prepared = nil
             }
         }
     }
 
+    private func preparedModel(_ model: SelectionModel,revision: Int,renderer: MetalRenderer,install: Bool,generation: UInt64) async throws -> RenderModel {
+        if !install,let prepared { return prepared }
+        let ready = try await renderer.prepareModel(model)
+        guard self.generation == generation,session.renderer === renderer,projections.modelRevision == revision else { throw CancellationError() }
+        prepared = ready; installed = revision; installedRenderer = renderer; drawn = nil
+        return ready
+    }
+
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2 { orbit = ModelOrbit(); projections.rotationPaused = true; return }
-        if allowsRotation { projections.rotationPaused = true; dragging = true; NSCursor.closedHand.push() }
+        if event.clickCount == 2 { orbit = ModelOrbit(); return }
+        if allowsRotation { dragging = true; NSCursor.closedHand.push() }
     }
     override func mouseDragged(with event: NSEvent) { if allowsRotation,projections.mode == .model { orbit.drag(dx: event.deltaX,dy: event.deltaY) } }
     override func mouseUp(with event: NSEvent) { if dragging { dragging = false; NSCursor.pop() } }
@@ -172,7 +183,7 @@ import SwiftUI
         orbit.zoom(event.scrollingDeltaY*(event.hasPreciseScrollingDeltas ? 1 : 8))
     }
     override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow == nil { detachInput(); link?.invalidate(); link = nil; if dragging { dragging = false; NSCursor.pop() } }
+        if newWindow == nil { generation &+= 1; detachInput(); link?.invalidate(); link = nil; prepared = nil; installedRenderer = nil; installed = -1; if dragging { dragging = false; NSCursor.pop() } }
         super.viewWillMove(toWindow: newWindow)
     }
     private func detachInput() {
@@ -195,6 +206,7 @@ struct SelectionModelView: NSViewRepresentable {
     }
     func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { configure(nsView) }
     private func configure(_ view: SelectionModelCanvas) {
+        view.isHidden = projections.model == nil
         view.transparentBackground = transparentBackground
         view.reduceMotion = reduceMotion; view.allowsRotation = allowsRotation; view.playback = playback
     }

@@ -41,7 +41,7 @@ package struct ResourceReference: View {
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
             HStack(alignment: .top,spacing: 12) {
-                CatalogThumbnail(image: preview.frames.first,name: entry.name,smooth: true).frame(width: 96,height: 96)
+                CatalogThumbnail(image: preview.frames.first,name: entry.name,kind: kind,smooth: true,identifier: entry.id).frame(width: 96,height: 96)
                 if embedded {
                     VStack(alignment: .leading,spacing: 6) {
                         Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)

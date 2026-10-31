@@ -101,7 +101,7 @@ package struct ResourceBrowser: View {
                         } label: {
                             VStack(spacing: 0) {
                                 CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.identifier) ? nil : browser.images[entry.identifier],name: entry.name,
-                                frames: preview.identifier == entry.identifier ? preview.frames : [],kind: entry.kind)
+                                frames: preview.identifier == entry.identifier ? preview.frames : [],kind: entry.kind,identifier: entry.identifier)
                                     .frame(width: usesModels ? 44 : 32,height: usesModels ? 44 : 32)
                                     .frame(width: 48,height: 48)
                                 if showsNames {

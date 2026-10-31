@@ -72,6 +72,112 @@ import simd
         XCTAssertEqual(entity.data,.compound(fields))
     }
 
+    func testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea() async throws {
+        registerFont()
+        let materials = try TestResources.java1211Materials(),art = try await NativeCommandTestImages.load().images
+        let cases = [("raw_gold","item",true),("bone","item",true),("red_candle_cake","block",true),("moving_piston","block",false),
+            ("skeleton","entity",true),("ender_dragon","entity",true),("boat","entity",true),("breeze_wind_charge","entity",false),
+            ("item","entity",false),("ominous_item_spawner","entity",false),("wither","effect",false),("wither","entity",true)]
+        let entries = try cases.map { try XCTUnwrap(materials.guide?.entry("minecraft:"+$0.0)) }
+        let previews = cases.map { _ in CatalogPreview() }
+        let host = NSHostingView(rootView: AnyView(Color.clear))
+        host.frame = CGRect(x: 0,y: 0,width: 560,height: 568)
+        let window = NSWindow(contentRect: host.bounds,styleMask: [.titled],backing: .buffered,defer: false)
+        window.isReleasedWhenClosed = false; window.contentView = host
+        defer { window.contentView = nil; window.close() }
+        for (index,preview) in previews.enumerated() {
+            host.rootView = AnyView(ResourceReferencePreview(entry: entries[index],materials: materials,preview: preview,kind: cases[index].1)
+                .id(index).environment(\.actionIconImages,art).hoverHints())
+            for _ in 0..<100 {
+                host.layoutSubtreeIfNeeded()
+                if !preview.running,preview.matches(entries[index].id,kind: cases[index].1,materials: materials) { break }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            guard !preview.running,preview.matches(entries[index].id,kind: cases[index].1,materials: materials) else {
+                return XCTFail("Wiki preview did not finish: "+cases[index].0)
+            }
+        }
+        let root = VStack(spacing: 12) {
+            ForEach(0..<4,id: \.self) { row in HStack(spacing: 12) {
+            ForEach(0..<3,id: \.self) { column in
+                let index = row*3+column
+                VStack(spacing: 4) {
+                    Text(entries[index].name+" · "+cases[index].1).font(Appearance.note).lineLimit(1)
+                    ResourceReferencePreview(entry: entries[index],materials: materials,preview: previews[index],kind: cases[index].1)
+                }.frame(width: 168,height: 118).padding(4).background(Appearance.paper)
+            } }
+            }
+        }.padding(8).foregroundStyle(Appearance.ink).background(Appearance.paper).environment(\.actionIconImages,art).hoverHints()
+        host.rootView = AnyView(root.frame(width: 560,height: 568)); host.layoutSubtreeIfNeeded()
+        for _ in 0..<100 {
+            host.layoutSubtreeIfNeeded()
+            if previews.enumerated().allSatisfy({ index,preview in
+                !preview.running && preview.matches(entries[index].id,kind: cases[index].1,materials: materials)
+            }) { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        for (index,preview) in previews.enumerated() {
+            let name = cases[index].0
+            XCTAssertFalse(preview.running,name)
+            XCTAssertTrue(preview.matches(entries[index].id,kind: cases[index].1,materials: materials),name)
+            XCTAssertEqual(preview.isModel,cases[index].2,name)
+            if cases[index].2 {
+                XCTAssertTrue([1,72].contains(preview.frames.count),name)
+                XCTAssertEqual(Set(preview.frames.map { "\($0.width)×\($0.height)" }).count,1,name)
+                let image = try XCTUnwrap(preview.frames.first,name)
+                var minX = image.width,minY = image.height,maxX = -1,maxY = -1
+                for frame in preview.frames {
+                    let pixels = try XCTUnwrap(frame.dataProvider?.data) as Data
+                    for y in 0..<frame.height { for x in 0..<frame.width where pixels[(x+y*frame.width)*4+3] != 0 {
+                        minX = min(minX,x); minY = min(minY,y); maxX = max(maxX,x); maxY = max(maxY,y)
+                    } }
+                }
+                XCTAssertGreaterThanOrEqual(max(maxX-minX+1,maxY-minY+1),Int(Double(max(image.width,image.height))*0.8),name)
+                XCTAssertGreaterThanOrEqual(minX,3,name); XCTAssertGreaterThanOrEqual(minY,3,name)
+                XCTAssertLessThan(maxX,image.width-3,name); XCTAssertLessThan(maxY,image.height-3,name)
+            } else { XCTAssertLessThanOrEqual(preview.frames.count,1,name) }
+        }
+        try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+        try save(host,name: "resource-models-and-type-symbols")
+    }
+
+    func testMapTypeListAndCompletedStatusUseCompactContentWithoutEmptyRows() async throws {
+        registerFont()
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,art = try await NativeCommandTestImages.load().images
+        let progress = LoadingProgress(name: "Terrain",step: .init(title: "Reading",total: 2048),at: 10)
+        progress.update(.init(title: "Meshing",completed: 2048,total: 2048),at: 22)
+        progress.update(.init(title: "Upload",completed: 2048,total: 2048),at: 52)
+        progress.finish(.completed,at: 54.75)
+        for name in ["filter-empty","filter-selected","status-saved","status-terrain"] {
+            let view: AnyView
+            let width: CGFloat,maximum: CGFloat
+            if name.hasPrefix("filter") {
+                if name == "filter-selected" {
+                    for id in ["minecraft:boat","minecraft:skeleton","workshop:very_long_saved_creature_type"] { session.maps.entityFilter.add(id) }
+                }
+                view = AnyView(MapEntityFilterPanel(session: session))
+                width = 244; maximum = name == "filter-empty" ? 52 : 152
+            } else {
+                let terrain = name == "status-terrain"
+                view = AnyView(LoadingDetailsPanel(title: terrain ? "Terrain ready" : "Saved",messages: terrain ? ["Terrain ready","Prepared 2,048 columns"] : ["Saved","Saved"],progress: terrain ? progress.snapshot : nil,now: 90,close: {}))
+                width = 344; maximum = terrain ? 220 : 80
+            }
+            let host = NSHostingView(rootView: view.font(Appearance.body).environment(\.actionIconImages,art).hoverHints())
+            host.frame = CGRect(x: 0,y: 0,width: width,height: 360)
+            let window = NSWindow(contentRect: host.bounds,styleMask: [.titled],backing: .buffered,defer: false)
+            window.isReleasedWhenClosed = false; window.contentView = host
+            try await Task.sleep(for: .milliseconds(180)); host.layoutSubtreeIfNeeded()
+            let height = host.fittingSize.height
+            XCTAssertGreaterThan(height,28,name); XCTAssertLessThanOrEqual(height,maximum,name)
+            window.setContentSize(CGSize(width: width,height: height)); host.layoutSubtreeIfNeeded()
+            try save(host,name: name)
+            window.contentView = nil; window.close()
+        }
+        await session.shutdown()
+    }
+
     private func capture(_ texture: any MTLTexture) throws -> CGImage {
         var pixels = [UInt8](repeating: 0,count: texture.width*texture.height*4)
         texture.getBytes(&pixels,bytesPerRow: texture.width*4,from: MTLRegionMake2D(0,0,texture.width,texture.height),mipmapLevel: 0)

@@ -16,11 +16,12 @@ package struct ResourceIcon: View {
     package let side: CGFloat
     @State private var image: CGImage?
     private var request: ResourceIconImages.Key {
-        ResourceIconImages.Key(identifier: identifier,kind: kind,appearance: entity.flatMap { value in materials?.objects.flatMap { EntityIcons.key(value,models: $0) } } ?? "",materials: materials?.fingerprint ?? Data())
+        let appearance = entity.flatMap { value in materials?.objects.flatMap { EntityIcons.key(value,models: $0) } }
+        return ResourceIconImages.Key(identifier: identifier,kind: kind,appearance: appearance ?? "",content: appearance == nil ? entity?.data : nil,materials: materials?.fingerprint ?? Data())
     }
 
     package var body: some View {
-        CatalogThumbnail(image: image,name: ObjectNames.display(identifier),kind: kind)
+        CatalogThumbnail(image: image,name: ObjectNames.display(identifier),kind: kind,identifier: identifier)
             .frame(width: side,height: side).accessibilityHidden(true)
             .task(id: request) {
                 image = nil
@@ -42,14 +43,29 @@ package struct ResourceIcon: View {
         let identifier: String
         let kind: String?
         let appearance: String
+        let content: NBT?
         let materials: Data
     }
     private struct Entry { let image: CGImage?; var used: UInt64 }
     private static var values: [Key:Entry] = [:]
     private static var pending: [Key:Task<RasterImage?,Never>] = [:]
     private static var clock: UInt64 = 0
+    private static var instanceWork = 0
 
     static func image(_ key: Key,materials: MaterialLibrary,entity: WorldEntity?) async -> CGImage? {
+        if let entity,key.appearance.isEmpty {
+            while instanceWork >= 4 {
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return nil }
+            }
+            guard !Task.isCancelled else { return nil }
+            instanceWork += 1
+            defer { instanceWork -= 1 }
+            let raster = try? await WorkPool.inventory.runCancellable { check in
+                try check()
+                return try InventoryItemIcon.entity(entity,materials: materials)
+            }
+            return raster.flatMap { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
+        }
         clock &+= 1
         if let cached = values[key] { values[key]?.used = clock; return cached.image }
         while pending.count >= 32,pending[key] == nil {
@@ -59,9 +75,7 @@ package struct ResourceIcon: View {
         guard !Task.isCancelled else { return nil }
         let work = pending[key] ?? Task {
             try? await WorkPool.inventory.run {
-                if let entity,let models = materials.objects,let icon = EntityIcons.icon(entity,models: models) {
-                    return RasterImage(width: icon.width,height: icon.height,pixels: icon.pixels)
-                }
+                if let entity { return try InventoryItemIcon.entity(entity,materials: materials) }
                 let identifier = (try? BlockState(identifier: key.identifier))?.name ?? key.identifier
                 return try InventoryItemIcon.catalog(identifier,kind: key.kind,materials: materials)
             }

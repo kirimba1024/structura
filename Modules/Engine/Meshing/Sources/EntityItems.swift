@@ -58,8 +58,15 @@ package struct EntityItems {
             ObjectQuad(points: points,uv: uv.map { library.atlas.uv($0,texture: texture,normalized: true) })
         }
         let thickness: Float = 0.03125+depth
-        let front = [SIMD3<Float>(-0.5,0,thickness),SIMD3(0.5,0,thickness),SIMD3(0.5,1,thickness),SIMD3(-0.5,1,thickness)]
-        let uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
+        var minX = width,minY = height,maxX = -1,maxY = -1
+        for y in 0..<height { for x in 0..<width where library.atlas.pixels[(Int(tile.origin.x)+x+(Int(tile.origin.y)+y)*library.atlas.width)*4+3] > 0 {
+            minX = min(minX,x); maxX = max(maxX,x); minY = min(minY,y); maxY = max(maxY,y)
+        } }
+        guard maxX >= minX,maxY >= minY else { return [] }
+        let u0 = Float(minX)/Float(width),u1 = Float(maxX+1)/Float(width)
+        let v0 = Float(minY)/Float(height),v1 = Float(maxY+1)/Float(height)
+        let front = [SIMD3<Float>(u0-0.5,1-v1,thickness),SIMD3(u1-0.5,1-v1,thickness),SIMD3(u1-0.5,1-v0,thickness),SIMD3(u0-0.5,1-v0,thickness)]
+        let uv: [SIMD2<Float>] = [SIMD2(u0,v1),SIMD2(u1,v1),SIMD2(u1,v0),SIMD2(u0,v0)]
         var result = [quad(front,uv),quad(front.reversed().map { SIMD3($0.x,$0.y,-$0.z) },Array(uv.reversed()))]
         for y in 0..<height { for x in 0..<width where opaque(x,y) {
             let left = Float(x)/Float(width)-0.5,right = Float(x+1)/Float(width)-0.5,top = 1-Float(y)/Float(height),bottom = 1-Float(y+1)/Float(height)

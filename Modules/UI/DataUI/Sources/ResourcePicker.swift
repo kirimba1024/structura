@@ -100,7 +100,8 @@ package struct ResourcePicker: View {
             if let image = images[id] {
                 Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit()
             } else {
-                Text(id.isEmpty ? "+" : "?").foregroundStyle(Appearance.secondaryInk)
+                if id.isEmpty { Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk) }
+                else { CatalogThumbnail(image: nil,name: ObjectNames.display(id),kind: kind,identifier: id) }
             }
         }.frame(width: 26, height: 26)
     }
