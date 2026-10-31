@@ -13,7 +13,7 @@ package struct EntityHealthRow: View {
     package var body: some View {
         let hearts = String(format: "%g",health/2)
         let points = String(format: "%g",health)+(maximum.map { String(format: " / %g",$0) } ?? "")+" HP"
-        HStack(spacing: 3) {
+        HStack(alignment: .firstTextBaseline,spacing: 3) {
             ActionIcon("heart.fill",gameArtwork: true).foregroundStyle(.red).frame(width: 14,height: 14).accessibilityHidden(true)
             Text(Self.hearts(health,maximum: maximum)).lineLimit(1)
             if !compact { Text(points).lineLimit(1) }
@@ -40,7 +40,7 @@ package struct EntityHealthRow: View {
         ceil((text as NSString).size(withAttributes: [.font:font]).width)+2
     }
     private static func preferredName(_ status: EntityStatus) -> CGFloat {
-        min(180,max(48,textWidth(status.name,font: NSFont(name: "Monocraft",size: 13.5) ?? .systemFont(ofSize: 13.5))))
+        min(180,max(24,textWidth(status.name,font: NSFont(name: "Monocraft",size: 13.5) ?? .systemFont(ofSize: 13.5))))
     }
     private static func savedHealthWidth(_ status: EntityStatus) -> CGFloat {
         status.health.map { 17+textWidth(EntityHealthRow.hearts($0,maximum: status.maximumHealth)) } ?? 0
@@ -48,7 +48,7 @@ package struct EntityHealthRow: View {
     private static func depthWidth(_ status: EntityStatus) -> CGFloat { status.belowSurface.map { textWidth("↓\($0)") } ?? 0 }
     private static func symbolsWidth(_ count: Int) -> CGFloat { CGFloat(count*20-(count > 0 ? 4 : 0)) }
     private static func detailsWidth(_ status: EntityStatus,omitted: Int) -> CGFloat {
-        guard status.health != nil || !status.states.isEmpty || !status.effects.isEmpty || !status.equipment.isEmpty || status.unpreparedEffects > 0 else { return 0 }
+        guard omitted > 0 || !status.effects.isEmpty || !status.equipment.isEmpty || status.unpreparedEffects > 0 else { return 0 }
         return max(16,omitted > 0 ? textWidth("+\(omitted)") : 16)
     }
     private static func naturalWidth(_ status: EntityStatus) -> CGFloat {
@@ -59,6 +59,12 @@ package struct EntityHealthRow: View {
         return preferredName(status)+savedHealthWidth(status)+depthWidth(status)+symbolsWidth(symbols)+details+CGFloat(components-1)*4
     }
     package static func preferredWidth(_ status: EntityStatus) -> CGFloat { min(EntityStatusCard.width,naturalWidth(status)) }
+    package static func minimumWidth(_ status: EntityStatus) -> CGFloat {
+        let omitted = max(0,status.states.filter { $0.symbol != "arrow.down" }.count-1)+status.effects.count+status.equipment.count+status.unpreparedEffects
+        let details = detailsWidth(status,omitted: omitted)
+        let components = 1+(status.health == nil ? 0 : 1)+(status.belowSurface == nil ? 0 : 1)+(details > 0 ? 1 : 0)
+        return preferredName(status)+savedHealthWidth(status)+depthWidth(status)+details+CGFloat(components-1)*4
+    }
 
     package init(_ status: EntityStatus,width: CGFloat) {
         self.width = max(96,width)
@@ -97,8 +103,8 @@ package struct EntityStatusCard: View {
     package var body: some View {
         let layout = EntityStatusLayout(status,width: availableWidth)
         VStack(alignment: .leading,spacing: 0) {
-            HStack(spacing: 4) {
-                Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail).frame(width: layout.nameWidth,alignment: .leading)
+            HStack(alignment: .firstTextBaseline,spacing: 4) {
+                Text(status.name).font(Appearance.body).lineLimit(1).truncationMode(.tail).frame(width: layout.nameWidth)
                     .accessibilityLabel(status.name+(selected ? " · Selected entity" : " · Hovered entity")).hoverHint(status.name)
                 if let health = status.health { EntityHealthRow(health: health,maximum: status.maximumHealth,compact: true).frame(width: layout.healthWidth,alignment: .leading) }
                 if layout.inline,layout.state != nil || layout.effects+layout.equipment > 0 { symbols(layout) }
@@ -124,6 +130,9 @@ package struct EntityStatusCard: View {
             .shadow(color: .black,radius: 0,x: -1,y: -1).shadow(color: .black,radius: 0,x: 1,y: 1)
             .shadow(color: .black,radius: 0,x: 1,y: -1).shadow(color: .black,radius: 0,x: -1,y: 1)
             .popover(isPresented: $details) { EntityStatusDetails(status: status,materials: materials) }
+            .onChange(of: layout.detailsWidth) { _,width in
+                if width == 0 { details = false; overDetails = false; retainTarget?(false) }
+            }
             .onChange(of: details) { _,value in retainTarget?(overDetails || value) }
             .onDisappear { retainTarget?(false) }
     }
@@ -207,31 +216,43 @@ package struct EntityStatusDetails: View {
 }
 
 @MainActor package enum EntityStatusPlacement {
-    package static func frame(target: CGRect,status: EntityStatus,in bounds: CGRect,excluding: [CGRect] = []) -> CGRect? {
+    package static func frame(target: CGRect,status: EntityStatus,in bounds: CGRect,excluding: [CGRect] = [],maximumGap: CGFloat? = nil) -> CGRect? {
         let area = bounds.insetBy(dx: 8,dy: 8)
         let preferred = EntityStatusCard.width(status,available: bounds.width)
         guard area.width >= 160,!target.isNull,!target.isInfinite else { return nil }
-        for width in [preferred,min(preferred,240),min(preferred,176)] {
+        let minimum = min(preferred,EntityStatusLayout.minimumWidth(status))
+        let name = EntityStatusLayout(status,width: preferred).nameWidth
+        let anchored = min(preferred,max(minimum,area.maxX-target.midX+name/2))
+        var widths: [CGFloat] = []
+        for width in [anchored,min(anchored,max(minimum,240)),min(anchored,max(minimum,176))] where !widths.contains(width) { widths.append(width) }
+        for width in widths {
             let height = EntityStatusCard.height(status,width: width)
-            if let frame = frame(target: target,size: CGSize(width: width,height: height),in: bounds,excluding: excluding) { return frame }
+            let name = EntityStatusLayout(status,width: width).nameWidth
+            if let frame = frame(target: target,size: CGSize(width: width,height: height),in: bounds,excluding: excluding,anchorX: name/2,maximumGap: maximumGap) { return frame }
         }
         return nil
     }
 
-    package static func frame(target: CGRect,size: CGSize,in bounds: CGRect,excluding: [CGRect] = []) -> CGRect? {
+    package static func frame(target: CGRect,size: CGSize,in bounds: CGRect,excluding: [CGRect] = [],anchorX: CGFloat? = nil,maximumGap: CGFloat? = nil) -> CGRect? {
         let area = bounds.insetBy(dx: 8,dy: 8),width = size.width,height = size.height
         guard width > 0,height > 0,area.width >= width,area.height >= height,!target.isNull,!target.isInfinite else { return nil }
-        var points = [CGPoint(x: target.midX-width/2,y: target.minY-height-4),
-            CGPoint(x: target.maxX+6,y: target.midY-height/2),CGPoint(x: target.midX-width/2,y: target.maxY+4),
+        let x = target.midX-(anchorX ?? width/2)
+        var points = [CGPoint(x: x,y: target.minY-height-4),
+            CGPoint(x: target.maxX+6,y: target.midY-height/2),CGPoint(x: x,y: target.maxY+4),
             CGPoint(x: target.minX-width-6,y: target.midY-height/2)]
         for obstacle in excluding.lazy.filter({ $0.insetBy(dx: -width,dy: -height).intersects(target) }).prefix(32) {
-            points.append(CGPoint(x: target.midX-width/2,y: obstacle.maxY+4))
-            points.append(CGPoint(x: target.midX-width/2,y: obstacle.minY-height-4))
+            points.append(CGPoint(x: x,y: obstacle.maxY+4))
+            points.append(CGPoint(x: x,y: obstacle.minY-height-4))
             points.append(CGPoint(x: obstacle.maxX+4,y: target.midY-height/2))
             points.append(CGPoint(x: obstacle.minX-width-4,y: target.midY-height/2))
         }
         for point in points {
             let rect = CGRect(x: min(max(area.minX,point.x),area.maxX-width),y: min(max(area.minY,point.y),area.maxY-height),width: width,height: height)
+            if let maximumGap {
+                let name = CGRect(x: rect.minX,y: rect.minY,width: min(width,anchorX.map { $0*2 } ?? width),height: height)
+                let dx = max(0,target.minX-name.maxX,name.minX-target.maxX),dy = max(0,target.minY-name.maxY,name.minY-target.maxY)
+                if hypot(dx,dy) > maximumGap { continue }
+            }
             if !rect.intersects(target.insetBy(dx: -2,dy: -2)),!excluding.contains(where: { $0.intersects(rect) }) { return rect }
         }
         return nil
