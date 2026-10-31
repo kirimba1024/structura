@@ -181,17 +181,23 @@ import simd
             let size = CGSize(width: label+cell*2,height: cell*CGFloat(axes.count)+GizmoMetrics.rotationTitleHeight)
             let occupied = handles.compactMap { handle in handle.expansion.map { hypot($0.x-handle.start.x,$0.y-handle.start.y)+GizmoMetrics.expansionRadius } }.max() ?? GizmoMetrics.arrowLength
             let gap = occupied+GizmoMetrics.margin
-            let candidates = [CGPoint(x: anchor.x+gap,y: anchor.y-size.height/2),CGPoint(x: anchor.x-gap-size.width,y: anchor.y-size.height/2),
+            let origins: [CGPoint] = [CGPoint(x: anchor.x+gap,y: anchor.y-size.height/2),CGPoint(x: anchor.x-gap-size.width,y: anchor.y-size.height/2),
                               CGPoint(x: anchor.x-size.width/2,y: anchor.y+gap),CGPoint(x: anchor.x-size.width/2,y: anchor.y-gap-size.height)]
+            let candidates: [CGRect] = origins.map { point in
+                CGRect(x: max(area.minX,min(area.maxX-size.width,point.x)),y: max(area.minY,min(area.maxY-size.height,point.y)),width: size.width,height: size.height)
+            }
+            let points: [CGPoint] = handles.map(\.end)+handles.compactMap(\.expansion)
+            var controls: [CGRect] = points.map { CGRect(origin: $0,size: .zero).insetBy(dx: -Self.handleHitRadius,dy: -Self.handleHitRadius) }
+            if let look = projection.look { controls.append(look.rect) }
             var sourceBounds = CGRect.null
             if let source = moveSource {
                 for x in [source.lower.x,source.upper.x] { for y in [source.lower.y,source.upper.y] { for z in [source.lower.z,source.upper.z] {
                     if let point = projection.project(SIMD3(x,y,z)) { sourceBounds = sourceBounds.union(CGRect(origin: point,size: .zero)) }
                 } } }
             }
-            let preferred = candidates.first { area.contains(CGRect(origin: $0,size: size)) && !sourceBounds.intersects(CGRect(origin: $0,size: size)) }
-                ?? candidates.first { area.contains(CGRect(origin: $0,size: size)) } ?? candidates[0]
-            let origin = CGPoint(x: max(area.minX,min(area.maxX-size.width,preferred.x)),y: max(area.minY,min(area.maxY-size.height,preferred.y)))
+            let preferred: CGRect = candidates.first { rect in !sourceBounds.intersects(rect) && !controls.contains { $0.intersects(rect) } }
+                ?? candidates.first { rect in !controls.contains { $0.intersects(rect) } } ?? candidates[0]
+            let origin = preferred.origin
             for (row,axis) in axes.enumerated() {
                 for (column,quarters) in [1,-1].enumerated() {
                     let rect = CGRect(x: origin.x+label+CGFloat(column)*cell,y: origin.y+CGFloat(axes.count-row-1)*cell,width: cell,height: cell)

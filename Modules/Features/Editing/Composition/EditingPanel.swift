@@ -93,7 +93,7 @@ struct EditingPanel: View {
                 HStack {
                     IconActionButton("link",title:"Connected",detail:"Select connected blocks from the current selection. This changes only the selection.") { editing.selectConnected(planar: false) }
                     IconActionButton("square",title:"Plane",detail:"Select connected blocks in the chosen axis plane. This changes only the selection.") { editing.selectConnected(planar: true) }
-                    PixelPicker(title: "Plane axis",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 64)
+                    PixelPicker(title: "Plane axis",selection: $editing.transformAxis,values: BlockAxis.allCases)
                 }
                 PixelActionGroup {
                     IconActionButton("square.3.layers.3d",title:"Surface",detail:"Select the highest block in each column. This changes only the selection.") { editing.selectSurface() }

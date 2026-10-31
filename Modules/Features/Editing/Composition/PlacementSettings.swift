@@ -51,10 +51,10 @@ struct PlacementSettings: View {
     var transforms: some View {
         let unavailable = editing.preview?.isPlacement == true && !editing.isStamping && !editing.rotationAxes.contains(editing.transformAxis)
         return HStack(spacing: 4) {
-            if showsTransformFields { PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases).frame(width: 60)
+            if showsTransformFields { PixelPicker(title: "",selection: $editing.transformAxis,values: BlockAxis.allCases)
                 .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
             IconActionButton("rotate.right",title: "Rotate copy 90°",detail: "Turn the clipboard copy around the chosen axis.",disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil) { editing.transform(mirror: false) } }
-            PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases).frame(width: 60)
+            PixelPicker(title: "",selection: $editing.mirrorAxis,values: BlockAxis.allCases)
                 .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
             IconActionButton("arrow.left.and.right",title: "Mirror copy",detail: "Reflect the clipboard copy around the chosen axis.") { editing.transform(mirror: true) }
         }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
