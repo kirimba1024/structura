@@ -52,6 +52,7 @@ struct WorkspaceDocumentContext: View {
             }
             if compact {
                 IconActionButton("info.circle",title: "Document details",detail: title+"\n"+explanation) { shown.toggle() }
+                    .frame(width: Appearance.controlHeight)
                     .hintPopover(isPresented: $shown) { details }
             } else {
             Button { shown.toggle() } label: {
