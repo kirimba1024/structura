@@ -2,6 +2,7 @@ import Voxel
 import Meshing
 import Formats
 import Assets
+import Document
 import WorldModel
 import Foundation
 import simd
