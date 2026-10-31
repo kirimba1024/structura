@@ -75,6 +75,14 @@ import WorldModel
         begin(request, executable: executable)
     }
 
+    package func reopen(world: URL,client: URL,packs: [URL]) -> Bool {
+        guard let request,let executable,request.world == world.standardizedFileURL,
+            request.client == client.standardizedFileURL,request.packs == packs.map(\.standardizedFileURL)
+        else { return false }
+        open(request,executable: executable)
+        return true
+    }
+
     private func begin(_ request: WorldAtlasRequest, executable: URL) {
         let changed = self.request?.world != request.world
         cancel()

@@ -2000,5 +2000,19 @@
     "remaining": "Compile and run the prepared regressions after checks are allowed. All used generations stay protected even if quota is exhausted. Early coherent coarse terrain coverage, full large-world completion and actual cold/warm frames remain open.",
     "review_followup": "Static review found that retaining a busy lock file alone did not protect its data during Clear. Replaced the separate per-entry loop with GC generation classification and one exclusive lease around every generation path; added live-second-session and symlink/foreign regressions. Not executed.",
     "metadata_read_wait": "Readers use the same bounded cancellable metadata-lock wait as cleanup, rather than reporting an immediate image failure during normal metadata writes. Cancelled image batches are checked before returning their payload."
+  },
+  "retained_m_reentry_2026_10_31": {
+    "status": "Prepared source; no tests, builds, app launches or world runs.",
+    "d1_commit": "b20b0bebbd9687ed2e71a2bd1f70dc7bde9a7974",
+    "behavior": "Default M/globe reentry asks the current AtlasSession to reopen its retained request/executable for the same world, client and ordered packs. Explicit overrides and a different/retired context use the normal open path.",
+    "regression_sources": "Existing workflow now covers Atlas M to 3D and real repeated M with retained viewport/image IDs/manifest date, local mode M reopening and Esc to 3D. Session coverage rejects other worlds/clients/packs and retirement. Other existing Shell test changes are excluded from this patch.",
+    "candidate_source_sha256": {
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "06d3b7319466c711c1ffab0874c836f14239c335e7b08f009075e074b429e2ac",
+      "Modules/Shell/Sources/App/DocumentAtlas.swift": "cd985c9821850e40b172e207d77711592447b1b568a02ef973c78f0e5d22fbf7",
+      "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "8039236354eab7d05d5eb50a429dd669b3fb862fb440b5467a3d7a9ce22b1324"
+    },
+    "workflow_candidate_sha256": "7c4251c9257b6dc4e1ef0230108fead4cc0025453f9c06968b2c876363c695a5",
+    "workflow_patch_sha256": "89266fb5e33c3fd1d126f39c43e153ef786077d3de29024f9ac20c7ad0aba62e",
+    "runtime_verification": "Deferred; the dependency injection fixture and real M route have not been executed."
   }
 }

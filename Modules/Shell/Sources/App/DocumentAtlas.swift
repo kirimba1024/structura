@@ -18,6 +18,7 @@ extension DocumentSession {
     }
 
     func openAtlas(cache: URL? = nil, executable: URL? = nil) {
+        let retained = cache == nil && executable == nil
         guard atlasDisabledReason == nil, let world = atlasWorld, let client,
             let executable = executable ?? Bundle.main.executableURL
         else { return }
@@ -34,6 +35,7 @@ extension DocumentSession {
         lightingShown = false
         showWorkspace(.atlas,preservingPreview: true)
         atlas.issue = { [weak self] in self?.issues.report($0, code: "atlas.preparation") }
+        if retained,atlas.reopen(world: world,client: client,packs: resourcePacks) { return }
         atlas.open(WorldAtlasRequest(world: world, client: client, packs: resourcePacks, cache: base), executable: executable)
     }
 
