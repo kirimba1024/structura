@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-30",
+  "scope": "Five review fixes: menu lifetime, shared head pitch rules, mounted look, camel expectation, typed native matrices",
+  "git_base": "437d6a0769d3e04dc9faf7036336955ef2b0286d",
+  "source_sha256": "234d9f7e81aecb8cbb0a37b1e202d12dd54dfbaf10b7da590d17995249641047",
+  "files_sha256": {
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "626b1c72b25e61e06cc9b7e7b1ccda30b449346ee0d8279cb32614d34533b7bb",
+    "Modules/Shell/Tests/MainMenuTests.swift": "60ae0161991f771e0e6bf78b8daeddb1465509d795871a683ed9be4cfd6131a6",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "909c4f6b49c12abbe3f98551d6fcba12aa9f5bd22b664f3904f071c3983c0a6f",
+    "Modules/Engine/Meshing/Sources/EntityHeadPose.swift": "d731672ab6f0be67a17121051f39aad070c8b6e83f66a8ac5a5bb98ba0928d78",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "6e281f46e922e2698c054583ac6ee5cdc7f4a6862c41747f9b69832e10066f60",
+    "Modules/Engine/Meshing/Sources/CamelPose.swift": "7470308fcfa4a86741b8975e666635b0ba60c804dc1de043c8d465f7134f47dd",
+    "Modules/Engine/Meshing/Sources/ArmadilloPose.swift": "b9a230b96b9872be2d4dcc90754b0c1891aecd8c9b48566989eda8b96952b50e",
+    "Modules/Engine/Voxel/Sources/EntityLook.swift": "6011b2d8fb334bafbf07b86e24c26476638d35d8d91b0454c86e0297f106aaef",
+    "Modules/Features/Editing/Composition/EntityTransformSession.swift": "4b7c54295897320c3525de82df2fb3c9f811956d0f45a984f5a4be9281e6268e",
+    "Modules/Engine/Meshing/Tests/EntityHeadPoseTests.swift": "167dcc932714ea3303f144b92b0281c1aa4a010517b04d80835511eaa020a68f",
+    "Modules/Shell/Tests/EntityHeadControlTests.swift": "5a21ee3df20d3b93da9a16994b854951634d7f477d6f6377447e28affc0a092d"
+  },
+  "runs": [
+    {
+      "command": "test EntityHeadPoseTests CamelPoseTests ArmadilloPoseTests ShulkerPoseTests NamedEntityPoseTests ArticulatedHeadTests EntityHeadControlTests RotationGizmoTests CurrentInteractionTests EntityLookTests CommandAvailabilityTests MainMenuTests ApplicationExitTests PlayerCloseTests SaveResponsivenessTests QueuedSaveTests ClientArtworkTests PixelActionGlyphTests PixelActionCoverageTests",
+      "pid": 83247,
+      "status": "passed",
+      "seconds": 70.155,
+      "report": "build/dev/runs/20261030T122501.841445Z-f7ee3a/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 83256,
+          "seconds": 20.165,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261030T122501.841445Z-f7ee3a/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 83430,
+          "seconds": 49.431,
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261030T122501.841445Z-f7ee3a/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test EntityHeadPoseTests CamelPoseTests ArmadilloPoseTests ShulkerPoseTests NamedEntityPoseTests ArticulatedHeadTests EntityHeadControlTests RotationGizmoTests CurrentInteractionTests EntityLookTests CommandAvailabilityTests MainMenuTests ApplicationExitTests PlayerCloseTests SaveResponsivenessTests QueuedSaveTests ClientArtworkTests PixelActionGlyphTests PixelActionCoverageTests --configuration Release",
+      "pid": 83823,
+      "status": "passed",
+      "seconds": 524.943,
+      "report": "build/dev/runs/20261030T122937.570992Z-451d00/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 83834,
+          "seconds": 204.975,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261030T122937.570992Z-451d00/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "pid": 85495,
+          "seconds": 319.497,
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261030T122937.570992Z-451d00/tests.log"
+        }
+      ]
+    }
+  ],
+  "quick": {
+    "command": "check --quick",
+    "pid": 86114,
+    "status": "passed",
+    "seconds": 15.751,
+    "checks": [
+      "repository-policy",
+      "architecture",
+      "module-map",
+      "tool-tests"
+    ],
+    "report": "build/dev/runs/20261030T124043.835931Z-4d9391/run.json"
+  },
+  "current_snapshot_validation": "Historical Debug/Release results for the recorded hashes only. Five of the eleven recorded source files changed before consolidation; current code is source-reviewed and awaiting an authorized targeted run."
+}

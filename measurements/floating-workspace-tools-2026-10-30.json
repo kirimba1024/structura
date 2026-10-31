@@ -510,5 +510,157 @@
       "build_kib_after": 6539052,
       "test_step_seconds": 84.04
     }
-  }
+  },
+  "wiki_preview_completion": {
+    "date": "2026-10-31",
+    "status": "Targeted Debug scope passed; shared Select/Isolate UI and complete hover acceptance remain open.",
+    "decision": "docs/decisions/0356-typed-resource-previews-and-stable-fit.md",
+    "changes": [
+      "Keep compatible ready frames during resolution/view-count replacement and cancellation.",
+      "Match Wiki resource ID, registry kind and material fingerprint before displaying old frames.",
+      "Fit every static resource model to its projected geometry; rotating sequences keep a shared crop."
+    ],
+    "validation": [
+      {
+        "run": "20261031T074815.829907Z-80ed07",
+        "command": "test CatalogPreviewTests WikiPreviewTests ResourceIconIdentityTests UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+        "pid": 90333,
+        "status": "failed",
+        "seconds": 11.144,
+        "source_sha256": "54787b4563fed4a45ef56e0db23e0442dacd99c768f612a812a1c837286ad57c",
+        "sources_unchanged": true,
+        "interpretation": "Compilation stopped on the read-only SwiftUI Reduce Motion environment key; no tests executed.",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 90349,
+            "status": "failed",
+            "seconds": 10.71,
+            "log": "build/dev/runs/20261031T074815.829907Z-80ed07/tests.log",
+            "tests": {
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "run": "20261031T074915.537933Z-40d73c",
+        "command": "test CatalogPreviewTests WikiPreviewTests ResourceIconIdentityTests UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+        "pid": 90537,
+        "status": "failed",
+        "seconds": 37.69,
+        "source_sha256": "edf2536cad880a56603a20ce21dae6b54cd6f936d71878440233545d66bdc2c3",
+        "sources_unchanged": true,
+        "interpretation": "19/20 passed; the gallery queued twelve rotating previews simultaneously and exceeded its five-second deadline.",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 90546,
+            "status": "failed",
+            "seconds": 37.337,
+            "log": "build/dev/runs/20261031T074915.537933Z-40d73c/tests.log",
+            "tests": {
+              "totalTestCount": 20,
+              "passedTests": 19,
+              "failedTests": 1,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "run": "20261031T075056.467030Z-29d1a6",
+        "command": "test UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+        "pid": 90674,
+        "status": "failed",
+        "seconds": 29.883,
+        "source_sha256": "830610237e4054a6d19b8b01969f1ef6c2f6c12181d702c9898732da84f585df",
+        "sources_unchanged": true,
+        "interpretation": "Sequential real Wiki requests completed; the first-angle fill check failed for Ender Dragon (79 vs 80).",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 90685,
+            "status": "failed",
+            "seconds": 29.547,
+            "log": "build/dev/runs/20261031T075056.467030Z-29d1a6/tests.log",
+            "tests": {
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0
+            }
+          }
+        ]
+      },
+      {
+        "run": "20261031T075214.919328Z-c26b60",
+        "command": "test UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+        "pid": 90786,
+        "status": "passed",
+        "seconds": 22.613,
+        "source_sha256": "6d1398a44a2ea749aeba9148eb041df7cd00144ed3173a725c5bc567947c1c06",
+        "sources_unchanged": true,
+        "interpretation": "Final gallery passed: typed terminal states, uniform frame dimensions, shared orbit fill and unclipped padding; 1x/2x images reviewed.",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 90794,
+            "status": "passed",
+            "seconds": 22.389,
+            "log": "build/dev/runs/20261031T075214.919328Z-c26b60/tests.log",
+            "tests": {
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          }
+        ]
+      }
+    ],
+    "total_runner_seconds": 101.33,
+    "only_source_change_between_19_passed_and_final_gallery": [
+      "Modules/Shell/Tests/UI30PresentationTests.swift"
+    ],
+    "final_snapshot_matches_current_sources": false,
+    "files_sha256": {
+      "Modules/UI/DataUI/Sources/CatalogPreview.swift": "ac4a7509a06a9020990ab4443bf8befbd62c7aa09e0d12b2727cb8b1fa81a282",
+      "Modules/UI/DataUI/Sources/ResourceReferencePreview.swift": "9b605add41541d63a12be0ca1332196070167ccc09e7f066fb16194a48eb1d09",
+      "Modules/Shell/Tests/CatalogPreviewTests.swift": "5a91c0541405771252fa7cafea28fe44421b2ab5be431abd8d53043cdca5129e",
+      "Modules/Shell/Tests/WikiPreviewTests.swift": "05c1fd9c093fda0ad8d233b2c003c96f77d50c4cc34b6cf789ac616a0ec5ee28",
+      "Modules/Shell/Tests/ResourceIconIdentityTests.swift": "9f1bea694ad4b07b7aab51c5236f296086d934a03d1ae480ce10b2b7dafc4cc9",
+      "Modules/Shell/Tests/UI30PresentationTests.swift": "fe98250d7292e938fc6ccaf44e2d09dd56f981690a9fd1f3105221be82f7b12a"
+    },
+    "images": [
+      {
+        "path": "build/dev/preview-review/resource-models-and-type-symbols-1x.png",
+        "bytes": 106049,
+        "sha256": "a9a3392a9725ba7d2ef3030bcff821a0c399ee67e50572b88e8d0c712e133a0a"
+      },
+      {
+        "path": "build/dev/preview-review/resource-models-and-type-symbols-2x.png",
+        "bytes": 253680,
+        "sha256": "83f539a6c8960de023554a30822a07363908f201f603ef4467c02e5ab376deb0"
+      }
+    ],
+    "limits": [
+      "No combined final UI Debug/Release run is claimed.",
+      "The gallery covers twelve representative resources; the separate ResourceIconIdentityTests case checks the selected 1.21.1 registry icons.",
+      "Full hover composition/placement and full large-atlas completion/reopen remain separate work."
+    ],
+    "resources": {
+      "project_copies": 0,
+      "new_cache_roots": 0,
+      "world_runs": 0,
+      "full_matrices": 0,
+      "failed_xcresults_removed_after_diagnostics": true,
+      "successful_xcresult_removed_by_runner": true
+    },
+    "current_snapshot_note": "Recorded hashes are historical. UI30PresentationTests and the consolidated UI changed after that gallery; no current combined acceptance is claimed."
+  },
+  "current_snapshot_validation": "Historical runs below validate only their recorded sources and scope. The consolidated 31 October changes have not been built or tested; launches remain paused by the user."
 }

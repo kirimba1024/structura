@@ -21,7 +21,7 @@ Cavern и основание для естественной посадки в �
 | Обзор всего сохранённого мира | [World atlas](maps.md), [0320](../decisions/0320-world-atlas-workspace.md) | pan/zoom, Cancel, проверенный кэш и переход; headless/offscreen Debug/Release/ASan / Atlas, AtlasCore, Maps |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
 | Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
-| Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |
+| Select: Properties, NBT, инвентари и игроки; структуры в Isolate | [Данные](data-and-individual.md), [0359](../decisions/0359-select-and-isolate-workspaces.md) | перенесено в общий UI; текущая совместная приёмка отложена / DataEditing, DataUI, Formats |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
 | Создать и выпустить jigsaw пак структур | [Части, пулы, worldgen и тестирование](jigsaw-structure-packs.md) | редактор и экспорт 1.21.1 есть; автоматический серверный прогон JIG27 отложен |
 | Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
