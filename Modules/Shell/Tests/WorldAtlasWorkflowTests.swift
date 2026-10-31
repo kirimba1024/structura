@@ -121,6 +121,29 @@ import XCTest
         await WorldAtlasProcess.waitUntilIdle()
     }
 
+    func testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        XCTAssertNotNil(session.atlasDisabledReason)
+        for content in [AnyView(MapPanel(session: session)), AnyView(MapWorkspace(session: session, usesMetal: false))] {
+            let host = NSHostingView(rootView: content.font(Appearance.body).hoverHints())
+            host.frame = .init(x: 0, y: 0, width: 1040, height: 650)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(150))
+            host.layoutSubtreeIfNeeded()
+            let targets = hints(host)
+            let atlas = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("World atlas\n") == true })
+            XCTAssertTrue(host.bounds.contains(atlas.convert(atlas.bounds, to: host)))
+            XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Map navigation\n") == true })
+            if targets.contains(where: { $0.accessibilityHelp()?.hasPrefix("Document information\n") == true }) {
+                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.contains(MapWorkspace.navigationHelp) == true })
+            }
+        }
+        await session.shutdown()
+    }
+
     func testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow() async throws {
         PixelUI.registerFonts()
         let world = try makeTestWorld()
@@ -147,7 +170,7 @@ import XCTest
             try await Task.sleep(for: .milliseconds(100))
             XCTAssertNil(host.window)
             let targets = hints(host)
-            for title in ["Back · Esc", "Refresh saved world", "Stop atlas", "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache"] {
+            for title in ["Back · Esc", "Refresh saved world", "Pause atlas", "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache"] {
                 let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
                 let frame = target.convert(target.bounds, to: host)
                 XCTAssertEqual(frame.width, 28, accuracy: 0.1)
@@ -222,6 +245,73 @@ import XCTest
         XCTAssertNil(session.atlas.surface(at: SIMD2(152, 240)))
         await session.shutdown()
         await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop() async throws {
+        let world = try makeTestWorld()
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off"]))
+        let earlyHost = NSHostingView(
+            rootView: WorldAtlasWorkspace(session: session).font(Appearance.body).buttonStyle(PixelButtonStyle())
+                .foregroundStyle(Appearance.ink).preferredColorScheme(.light).hoverHints())
+        earlyHost.frame = CGRect(x: 0, y: 0, width: 304, height: 480)
+        earlyHost.layoutSubtreeIfNeeded()
+        let footprint = try AtlasFootprint(catalog: AtlasCatalog.read(world: world, level: 2, side: 256))
+        let encoded = try JSONEncoder().encode(WorldAtlasEvent.footprint(footprint)).base64EncodedString()
+        let executable = root.appendingPathComponent("pending.py")
+        try "#!/usr/bin/env python3\nimport base64,time\nprint('STRUCTURA_ATLAS '+base64.b64decode('\(encoded)').decode(),flush=True)\ntime.sleep(10)\n"
+            .write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        session.atlas.open(
+            WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache")),
+            executable: executable)
+        for _ in 0..<100 {
+            if session.atlas.footprint != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.atlas.footprint, footprint)
+        XCTAssertNil(session.atlas.index)
+        XCTAssertFalse(session.atlas.canNavigate)
+        session.atlas.cancel()
+        await WorldAtlasProcess.waitUntilIdle()
+        for width in [304, 960] {
+            let host =
+                width == 304
+                ? earlyHost
+                : NSHostingView(
+                    rootView: WorldAtlasWorkspace(session: session).font(Appearance.body)
+                        .buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink).preferredColorScheme(.light).hoverHints())
+            host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: 480)
+            host.appearance = NSAppearance(named: .aqua)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            host.layoutSubtreeIfNeeded()
+            XCTAssertNil(host.window)
+            for scale in [1.0, 2.0] {
+                let bitmap = try XCTUnwrap(
+                    NSBitmapImageRep(
+                        bitmapDataPlanes: nil, pixelsWide: Int(Double(width) * scale), pixelsHigh: Int(480 * scale),
+                        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+                bitmap.size = host.bounds.size
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                let colors = stride(from: 180, to: 400, by: 8).compactMap {
+                    bitmap.colorAt(x: bitmap.pixelsWide / 2, y: Int(Double($0) * scale))?.usingColorSpace(.deviceRGB)
+                }
+                XCTAssertTrue(colors.contains { $0.blueComponent > $0.redComponent + 0.08 }, "Provisional layout must be visible while terrain is unavailable")
+                if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: path).appendingPathComponent("world-atlas-footprint-\(width)-\(Int(scale))x.png"))
+                }
+            }
+        }
+        XCTAssertFalse(session.atlas.canNavigate)
+        XCTAssertTrue(session.atlas.images.isEmpty)
+        XCTAssertEqual(session.atlas.footprint, footprint)
+        await session.shutdown()
     }
 
     private func assertAtlas(_ session: DocumentSession, file: StaticString = #filePath, line: UInt = #line) {
