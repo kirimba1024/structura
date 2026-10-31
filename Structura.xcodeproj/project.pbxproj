@@ -187,7 +187,8 @@
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			inputPaths = (
 				"$(SRCROOT)/tools/embed_resource_bundles.py",
 				"$(SRCROOT)/tools/package_targets.py",
@@ -199,7 +200,9 @@
 				"$(BUILT_PRODUCTS_DIR)/Structura_Rendering.bundle",
 			);
 			name = "Embed package resources";
-			outputPaths = ("$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp");
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp",
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 \"$SRCROOT/tools/embed_resource_bundles.py\" --products \"$BUILT_PRODUCTS_DIR\" --resources \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" --stamp \"$DERIVED_FILE_DIR/StructuraResourceBundles.stamp\"\n";
@@ -208,7 +211,8 @@
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			inputPaths = (
 				"$(SRCROOT)/tools/embed_resource_bundles.py",
 				"$(SRCROOT)/tools/package_targets.py",
@@ -220,7 +224,9 @@
 				"$(BUILT_PRODUCTS_DIR)/Structura_Rendering.bundle",
 			);
 			name = "Embed package resources";
-			outputPaths = ("$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp");
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/StructuraResourceBundles.stamp",
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 \"$SRCROOT/tools/embed_resource_bundles.py\" --products \"$BUILT_PRODUCTS_DIR\" --resources \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" --stamp \"$DERIVED_FILE_DIR/StructuraResourceBundles.stamp\"\n";

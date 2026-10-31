@@ -40,45 +40,10 @@ package enum WolfPose {
         guard owner,data["Health"] != nil else { return (nil,false) }
         let saved = ResourceKnowledge.savedHealth(data)
         guard let health = saved.value else { return (nil,false) }
-        guard let maximum = Self.maximum(saved.attribute) else { return (nil,true) }
+        guard let maximum = saved.attribute == nil ? 8 : ResourceKnowledge.attributeValue(saved.attribute) else { return (nil,true) }
         let limit = Float(max(1,min(1024,maximum))),value = Float(max(0,min(Double(limit),health)))
         return ((0.55-((limit-value)/limit)*0.4)*Float.pi,false)
     }
 
-    private static func maximum(_ attribute: NBT?) -> Double? {
-        guard let attribute else { return 8 }
-        guard let base = (attribute["base"] ?? attribute["Base"])?.number,base.isFinite else { return nil }
-        guard let stored = attribute["modifiers"] ?? attribute["Modifiers"] else { return base }
-        guard case .list(let type,let modifiers) = stored,type == 10 || modifiers.isEmpty,modifiers.count <= 1024 else { return nil }
-        var additions = 0.0,multipliers: [Double] = [],totals: [Double] = [],identities: Set<String> = []
-        for modifier in modifiers {
-            let identity: String
-            if let id = modifier["id"]?.text,let canonical = modifierIdentity(id) { identity = canonical }
-            else if case .ints(let value)? = modifier["UUID"],value.count == 4 { identity = value.map(String.init).joined(separator: ",") }
-            else if let id = modifier["UUID"]?.text,let uuid = UUID(uuidString: id) { identity = uuid.uuidString }
-            else { return nil }
-            guard identities.insert(identity).inserted,let amount = (modifier["amount"] ?? modifier["Amount"])?.number,amount.isFinite else { return nil }
-            let operation = modifier["operation"]?.text ?? modifier["Operation"]?.integer.flatMap { (0...2).contains($0) ? ["add_value","add_multiplied_base","add_multiplied_total"][$0] : nil }
-            switch operation {
-            case "add_value": additions += amount
-            case "add_multiplied_base": multipliers.append(amount)
-            case "add_multiplied_total": totals.append(amount)
-            default: return nil
-            }
-        }
-        let adjusted = base+additions
-        var result = adjusted
-        for amount in multipliers { result += adjusted*amount }
-        for amount in totals { result *= 1+amount }
-        return result.isFinite ? result : nil
-    }
 
-    private static func modifierIdentity(_ text: String) -> String? {
-        guard text.utf8.count <= 1024 else { return nil }
-        let id = ResourceIdentifier(text)
-        func valid(_ value: String,path: Bool) -> Bool {
-            !value.isEmpty && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || [45,46,95].contains($0) || path && $0 == 47 }
-        }
-        return valid(id.namespace,path: false) && valid(id.path,path: true) ? id.identifier : nil
-    }
 }
