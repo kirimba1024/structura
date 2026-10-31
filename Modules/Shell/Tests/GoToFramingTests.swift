@@ -2,6 +2,7 @@ import Document
 import Editing
 import Formats
 import Meshing
+import Rendering
 import TestSupport
 import Voxel
 import WorldModel
@@ -108,8 +109,11 @@ import simd
         let latest = SIMD3<Double>(24.5,3.5,24.5)
         let first = session.goToObject(SIMD3(8.5,3.5,8.5)),second = session.goToObject(latest)
         await first?.value; await second?.value
-        let direction = simd_normalize(latest-session.camera.position)
-        XCTAssertGreaterThan(simd_dot(direction,SIMD3<Double>(session.camera.forward)),0.999)
+        let size = session.sceneViewportSize
+        let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(size.width/size.height),inputAt: nil)
+        let projected = camera.project(latest)
+        XCTAssertNotNil(projected)
+        XCTAssertEqual(projected?.x ?? .nan,Float((session.scenePanelWidth-session.sceneRightPanelWidth)/size.width),accuracy: 0.001)
         XCTAssertNil(session.framingMessage)
     }
 

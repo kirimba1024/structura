@@ -316,7 +316,62 @@ import simd
             try assertFits(box, in: size, session: session)
         }
         session.choosePointerTool(.select)
-        let size = CGSize(width: 1040,height: 650)
+        let wide = CGSize(width: 1440,height: 480)
+        let layout = WorkspaceSelectionLayout(size: wide,rightInset: 320,selectionShown: true)
+        let options = CGRect(x: 128,y: 84,width: 304,height: 180)
+        let overlays = [
+            "overlay.tools": CGRect(x: 8,y: 52,width: 36,height: 300),
+            "overlay.actions": CGRect(x: 48,y: 84,width: 68,height: 300),
+            "overlay.context.options": options,
+            "overlay.selection.model": layout.model,
+            "overlay.selection.controls.a": CGRect(x: 624,y: 192,width: 240,height: 28),
+            "overlay.selection.controls.b": CGRect(x: 624,y: 224,width: 240,height: 28),
+            "overlay.selection.controls.rotate": CGRect(x: 624,y: 256,width: 196,height: 36)
+        ]
+        session.sceneViewportSize = wide
+        session.toolControlsShown = true; session.toolControlsContext = session.activeToolControlsContext
+        session.sceneOverlayFrames = overlays
+        session.frameSelection(); await session.waitForFraming()
+        try assertFits(box,in: wide,session: session,left: options.maxX,right: wide.width-layout.model.minX+8)
+        session.camera.position.x += 5
+        session.frameSelection()
+        session.sceneOverlayFrames["overlay.target"] = CGRect(x: 872,y: 180,width: 224,height: 72)
+        await session.waitForFraming()
+        try assertFits(box,in: wide,session: session,left: options.maxX,right: wide.width-layout.model.minX+8)
+        let beforeRemoval = session.cameraPresentation
+        session.sceneOverlayFrames = overlays.filter { !$0.key.hasPrefix("overlay.selection.") }
+        XCTAssertEqual(session.cameraPresentation,beforeRemoval)
+        session.frameSelection(); await session.waitForFraming()
+        try assertFits(box,in: wide,session: session,left: options.maxX)
+        session.camera.position.x += 5
+        let beforeAppearance = session.cameraPresentation
+        session.frameSelection()
+        session.sceneOverlayFrames = overlays
+        await session.waitForFraming()
+        XCTAssertEqual(session.cameraPresentation,beforeAppearance,"An arriving overlay rejects an in-flight fit for the old free area")
+        let narrow = CGSize(width: 1040,height: 480)
+        let narrowLayout = WorkspaceSelectionLayout(size: narrow,rightInset: 320,selectionShown: true)
+        session.sceneViewportSize = narrow
+        session.sceneOverlayFrames["overlay.selection.model"] = narrowLayout.model
+        for (key,rect) in overlays where key.hasPrefix("overlay.selection.controls.") {
+            session.sceneOverlayFrames[key] = CGRect(x: narrowLayout.model.minX,y: rect.minY,width: min(rect.width,narrowLayout.model.width),height: rect.height)
+        }
+        session.sceneOverlayFrames["overlay.context.options"] = CGRect(x: 128,y: 296,width: 304,height: 176)
+        let obstructed = session.cameraPresentation
+        session.frameSelection(); await session.waitForFraming()
+        XCTAssertEqual(session.cameraPresentation,obstructed)
+        XCTAssertEqual(editing.selection,box)
+        XCTAssertEqual(session.framingMessage,"Close selection options or hide side panels to frame the selection.")
+        session.toolControlsShown = false
+        session.frameSelection(); await session.waitForFraming()
+        try assertFits(box,in: narrow,session: session,left: 124,right: narrow.width-narrowLayout.model.minX+8)
+        let beforeHiding = session.cameraPresentation
+        session.sidePanelsShown = false
+        XCTAssertEqual(session.cameraPresentation,beforeHiding)
+        session.frameSelection(); await session.waitForFraming()
+        try assertFits(box,in: narrow,session: session,right: 0)
+        session.sidePanelsShown = true; session.sceneOverlayFrames = [:]
+        let size = CGSize(width: 1440,height: 650)
         session.sceneViewportSize = size
         let host = host(WorkspaceView(session: session),size: size)
         await settle(host)
@@ -327,9 +382,11 @@ import simd
         let contextFrames = session.sceneOverlayFrames.filter { $0.key.hasPrefix("overlay.context.") }.map(\.value)
         XCTAssertFalse(contextFrames.isEmpty)
         let context = contextFrames.reduce(CGRect.null) { $0.union($1) }
+        let selection = session.sceneOverlayFrames.filter { $0.key.hasPrefix("overlay.selection.") }.values.reduce(CGRect.null) { $0.union($1) }
+        XCTAssertFalse(selection.isNull)
         session.frameSelection()
         await session.waitForFraming()
-        try assertFits(box,in: size,session: session,left: context.maxX)
+        try assertFits(box,in: size,session: session,left: context.maxX,right: size.width-selection.minX+8)
         XCTAssertEqual(session.scenePanelWidth,0)
         session.camera.position.x += 5
         let pending = session.cameraPresentation
@@ -342,17 +399,17 @@ import simd
         await session.shutdown()
     }
 
-    private func assertFits(_ box: BlockSelection, in size: CGSize, session: DocumentSession,left: CGFloat = 0) throws {
+    private func assertFits(_ box: BlockSelection, in size: CGSize, session: DocumentSession,left: CGFloat = 0,right: CGFloat = 320) throws {
         let camera = CameraSnapshot(position: session.camera.position, forward: session.camera.forward, aspect: Float(size.width / size.height), inputAt: nil)
         let dimensions = SIMD3<Double>(box.dimensions)
         let center = try XCTUnwrap(camera.project(box.lower.vector + dimensions / 2))
-        XCTAssertEqual((Double(center.x) + 1) * size.width / 2, (left + size.width - 320) / 2, accuracy: 0.5)
+        XCTAssertEqual((Double(center.x) + 1) * size.width / 2, (left + size.width - right) / 2, accuracy: 0.5)
         for mask in 0..<8 {
             let point = box.lower.vector + SIMD3<Double>(mask & 1 == 0 ? 0 : dimensions.x, mask & 2 == 0 ? 0 : dimensions.y, mask & 4 == 0 ? 0 : dimensions.z)
             let projected = try XCTUnwrap(camera.project(point))
             let x = (Double(projected.x) + 1) * size.width / 2
             XCTAssertGreaterThanOrEqual(x, left)
-            XCTAssertLessThanOrEqual(x, size.width - 320)
+            XCTAssertLessThanOrEqual(x, size.width - right)
             XCTAssertGreaterThanOrEqual(projected.y, -1)
             XCTAssertLessThanOrEqual(projected.y, 1)
         }

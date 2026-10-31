@@ -887,7 +887,7 @@ struct DocumentOpenFailure {
     }
 
     private func framingCandidates(for box: BlockSelection) -> [SelectionFraming.Candidate] {
-        let viewport = sceneViewportSize,left = framingLeftInset,right = sceneRightPanelWidth
+        let viewport = sceneViewportSize,left = framingLeftInset,right = framingRightInset
         return SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),
             visibleAspect: Double(max(1,viewport.width-left-right)/max(1,viewport.height)),tangent: Double(CameraSnapshot.tangent),
             viewportAspect: Double(max(1,viewport.width)/max(1,viewport.height)),horizontalOffset: Double((left-right)/max(1,viewport.width)))
@@ -900,14 +900,39 @@ struct DocumentOpenFailure {
         return rect.isNull ? nil : rect
     }
 
-    private var framingLeftInset: CGFloat { max(scenePanelWidth,framingContext?.maxX ?? 0) }
+    private var framingSelectionOverlay: CGRect? {
+        guard sidePanelsShown,showsScene,!maps.shown,!atlasShown,let editing,
+              WorkspaceSelectionOverlay.hasSelection(in: self,editing: editing) else { return nil }
+        let rect = sceneOverlayFrames.filter { $0.key == "overlay.selection.model" || $0.key.hasPrefix("overlay.selection.controls.") }
+            .values.reduce(CGRect.null) { $0.union($1) }
+        return rect.isNull || rect.isEmpty ? nil : rect
+    }
+
+    private var framingLeftInset: CGFloat {
+        var inset = max(scenePanelWidth,framingContext?.maxX ?? 0)
+        if framingSelectionOverlay != nil,
+           let controls = sceneOverlayFrames.filter({ $0.key == "overlay.tools" || $0.key == "overlay.actions" }).values.map(\.maxX).max() {
+            inset = max(inset,controls+Appearance.grid*2)
+        }
+        return inset
+    }
+
+    private var framingRightInset: CGFloat {
+        guard let overlay = framingSelectionOverlay else { return sceneRightPanelWidth }
+        return max(sceneRightPanelWidth,sceneViewportSize.width-overlay.minX+Appearance.grid*2)
+    }
 
     private func frame(_ box: BlockSelection,target: Bool = false,playerID: String? = nil) {
         guard let editing else { return }
         let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
         let searchGeneration = editing.search.generation,revision = editing.documentRevision
         let playerRevision = scenePlayer.revision
-        let viewport = sceneViewportSize,left = framingLeftInset,right = sceneRightPanelWidth
+        let viewport = sceneViewportSize,left = framingLeftInset,right = framingRightInset
+        guard viewport.width-left-right > 0 else {
+            framing.cancel()
+            framingMessage = "Close selection options or hide side panels to frame the selection."
+            return
+        }
         let context = framingContext,contextID = activeToolControlsContext
         let candidates = framingCandidates(for: box)
         framingMessage = "Finding a clear view…"
@@ -926,7 +951,7 @@ struct DocumentOpenFailure {
                 guard framing.accepts(ticket),self.editing === editing,editing.selectionRequest == request,cameraPresentation == initialCamera,
                       playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID,
                       editing.search.generation == searchGeneration,currentRevision == revision,sceneViewportSize == viewport,
-                      framingLeftInset == left,sceneRightPanelWidth == right,framingContext == context,
+                      framingLeftInset == left,framingRightInset == right,framingContext == context,
                       activeToolControlsContext == contextID else { if framing.accepts(ticket) { framingMessage = nil }; return }
                 let unavailable = target ? "No clear view of this target · Load the area or use Cut/Layer" : "Selection is enclosed · Isolate to inspect it clearly"
                 guard let result else { framingMessage = unavailable; return }
