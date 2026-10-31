@@ -121,7 +121,11 @@ import TestSupport
                 XCTAssertEqual(edit.selection.lower,origin+(plan.step &* SIMD3(repeating: index+1)))
                 XCTAssertEqual(edit.clipboard?.objects.first?.data["Custom"],.long(9))
             }
-            if stride > 1 { XCTAssertNil(try PatternExpansion.placement(from: source,along: axis,by: sign*(stride-1))) }
+            if stride > 1 {
+                let partial = try XCTUnwrap(PatternExpansion.placement(from: source,along: axis,by: sign*(stride-1)))
+                XCTAssertEqual(partial.extent.dimensions[axis.index],stride-1)
+                XCTAssertEqual(try partial.edits().first?.selection.dimensions[axis.index],stride-1)
+            }
         } }
         XCTAssertNil(try PatternExpansion.placement(from: source,along: .x,by: 0))
         XCTAssertEqual(source.source?.selection,selection)
@@ -143,14 +147,164 @@ import TestSupport
         XCTAssertThrowsError(try PatternExpansion.placement(from: objectPlan([entity("minecraft:player",uuid: 4)]),along: .x,by: 1))
     }
 
+    func testPartialLayersKeepTheCorrectEdgeAndTypedContentsWithoutSplittingObjects() throws {
+        let near = try SNBT.decode("{id:'minecraft:cow',UUID:[I;1,2,3,4],Pos:[0.25d,0.25d,0.25d],Foreign:99L,Passengers:[{id:'minecraft:parrot',UUID:[I;5,6,7,8],Pos:[0.5d,0.5d,0.5d]}]}")
+        let far = try SNBT.decode("{id:'minecraft:sheep',UUID:[I;9,10,11,12],Pos:[2.25d,2.25d,2.25d],Foreign:77L}")
+        let chest = BlockEntity(position: .zero,data: .compound(["id":.string("minecraft:chest"),"Custom":.long(9),"Items":.list(type: 10,[])]))
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:chest",properties: [:])],indices: [1]+Array(repeating: 0,count: 26),objects: [chest],entities: [near,far])
+        for axis in BlockAxis.allCases { for sign in [-1,1] {
+            let plan = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value,origin: .zero),along: axis,by: sign*4))
+            let edits = try plan.edits()
+            XCTAssertEqual(edits.count,2)
+            let tail = try XCTUnwrap(edits.last?.clipboard)
+            XCTAssertEqual(tail.size[axis.index],1)
+            XCTAssertEqual(plan.extent.dimensions[axis.index],4)
+            XCTAssertEqual(tail.entities?.count,1)
+            XCTAssertEqual(tail.entities?.first?["Foreign"],.long(sign > 0 ? 99 : 77))
+            XCTAssertEqual(tail.entities?.first?["Passengers"]?.items.count ?? 0,sign > 0 ? 1 : 0)
+            XCTAssertEqual(tail.objects.count,sign > 0 ? 1 : 0)
+            if sign > 0 { XCTAssertEqual(tail.objects.first?.data["Custom"],.long(9)) }
+            try tail.validate()
+        } }
+        XCTAssertEqual(value.entities,[near,far]); XCTAssertEqual(value.objects,[chest])
+    }
+
+    func testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile() throws {
+        let value = try partialPattern()
+        for axis in BlockAxis.allCases { for sign in [-1,1] {
+            var plan = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value,origin: .zero),along: axis,by: sign*4))
+            for transform in [BlockTransform(axis: axis,mirror: true)]+Array(repeating: BlockTransform(axis: .y,mirror: false),count: 4) {
+                let before = try XCTUnwrap(plan.tail),size = plan.clipboard.size
+                let changed = try plan.transformed(transform),after = try XCTUnwrap(changed.tail)
+                XCTAssertEqual(changed.step,plan.step); XCTAssertEqual(changed.repeatCount,plan.repeatCount)
+                for y in 0..<before.clipboard.size.y { for z in 0..<before.clipboard.size.z { for x in 0..<before.clipboard.size.x {
+                    let point = BlockPosition(x: x,y: y,z: z),mapped = transform.point(point+before.offset,size: size)
+                    let local = BlockPosition(x: mapped.x-after.offset.x,y: mapped.y-after.offset.y,z: mapped.z-after.offset.z)
+                    let state = try XCTUnwrap(before.clipboard.state(point))
+                    XCTAssertEqual(after.clipboard.state(local),try transform.state(state,allowed: [:]))
+                } } }
+                let expected = try before.clipboard.objects.map { object in
+                    try transform.blockEntity(object.translated(by: BlockPosition.zero+before.offset,dataVersion: value.dataVersion),size: size,dataVersion: value.dataVersion)
+                }
+                let actual = try after.clipboard.objects.map { try $0.translated(by: BlockPosition.zero+after.offset,dataVersion: value.dataVersion) }
+                XCTAssertEqual(actual,expected)
+                XCTAssertTrue(actual.allSatisfy { $0.data["Custom"]?.tag == 4 && $0.data["Flag"] == .byte(1) })
+                plan = changed
+            }
+        } }
+    }
+
+    func testPartialPreviewTransformsThroughCopyControlsAndTheGizmoWithOneUndoRedo() async throws {
+        let value = try partialPattern()
+        for gizmo in [false,true] {
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+                DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+            }
+            let editing = EditingSession(document: document) { _ in }
+            editing.retainClipboard(value); editing.setApplyImmediately(false)
+            var expected = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value,origin: .zero),along: .x,by: -1))
+            editing.preview = .placement(expected); editing.placement.freezePlacement()
+            await editing.previewWork.wait()
+            let before = await document.snapshot().stateDigest
+            let transforms = gizmo ? [BlockTransform(axis: .y,mirror: false)] : [BlockTransform(axis: .x,mirror: true),BlockTransform(axis: .y,mirror: false)]
+            for transform in transforms {
+                expected = try expected.transformed(transform)
+                if gizmo {
+                    editing.blockTransform.rotate(1,in: editing); editing.blockTransform.finish(in: editing,immediately: false)
+                    await editing.blockTransform.waitUntilIdle()
+                } else {
+                    editing.transformAxis = transform.axis; editing.mirrorAxis = transform.axis
+                    editing.transform(mirror: transform.mirror); await editing.waitForAction()
+                }
+                await editing.previewWork.wait()
+                let actual = try XCTUnwrap(editing.preview?.placement),tail = try XCTUnwrap(actual.tail),wanted = try XCTUnwrap(expected.tail)
+                XCTAssertEqual(actual.origin,expected.origin); XCTAssertEqual(tail.offset,wanted.offset)
+                XCTAssertEqual(tail.clipboard.size,wanted.clipboard.size); XCTAssertEqual(tail.clipboard.indices,wanted.clipboard.indices)
+                XCTAssertEqual(tail.clipboard.palette,wanted.clipboard.palette); XCTAssertEqual(tail.clipboard.objects,wanted.clipboard.objects)
+            }
+            let edits = try expected.edits()
+            editing.apply(); await editing.waitForAction()
+            let history = await document.history(),accepted = await document.snapshot().stateDigest
+            XCTAssertEqual(history.entries.count,1)
+            for edit in edits {
+                let actual = try await document.readSelection(edit.selection),wanted = try XCTUnwrap(edit.clipboard)
+                XCTAssertEqual(actual.indices.map { actual.palette[Int($0)] },wanted.indices.map { wanted.palette[Int($0)] })
+                XCTAssertEqual(actual.objects,wanted.objects)
+            }
+            editing.undo(); await editing.waitForAction()
+            let undone = await document.snapshot().stateDigest
+            XCTAssertEqual(undone,before)
+            editing.redo(); await editing.waitForAction()
+            let redone = await document.snapshot().stateDigest
+            XCTAssertEqual(redone,accepted)
+            await editing.finish()
+        }
+    }
+
+    func testPasteOptionsPreservePartialContentsUntilTheRepeatLayoutChanges() async throws {
+        let value = try partialPattern()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+            DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let editing = EditingSession(document: document) { _ in }
+        editing.retainClipboard(value); editing.setApplyImmediately(false)
+        let original = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value,origin: .zero),along: .x,by: 4))
+        editing.preview = .placement(original); await editing.previewWork.wait()
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: original.repeatCount,step: original.step,filter: "stone"))
+        let filtered = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertNotNil(filtered.tail); XCTAssertEqual(filtered.tail?.offset,original.tail?.offset)
+        XCTAssertEqual(filtered.extent,original.extent); XCTAssertEqual(filtered.label,"Expand")
+        for (copies,step) in [(3,original.step),(original.repeatCount,SIMD3(0,0,4))] {
+            editing.preview = .placement(original); await editing.previewWork.wait()
+            try editing.updatePasteOptions(PasteOptions(copies: copies,step: step))
+            let repeated = try XCTUnwrap(editing.preview?.placement)
+            XCTAssertNil(repeated.tail); XCTAssertEqual(repeated.label,"Repeat")
+            let edits = try repeated.edits()
+            XCTAssertEqual(edits.count,copies)
+            XCTAssertTrue(edits.allSatisfy { $0.clipboard?.size == value.size })
+        }
+        await editing.finish()
+    }
+
     func testLargePatternsUseTheirWholeSizeAndKeepTheExistingColumnBudget() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1024,1,1),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: [UInt32](repeating: 0,count: 1024),objects: [])
         let source = PlacementPlan(clipboard: value,origin: .zero)
-        XCTAssertNil(try PatternExpansion.placement(from: source,along: .x,by: 1023))
+        let partial = try XCTUnwrap(PatternExpansion.placement(from: source,along: .x,by: 1023))
+        XCTAssertEqual(partial.extent.dimensions.x,1023)
+        XCTAssertEqual(try partial.edits().first?.clipboard?.size.x,1023)
         let one = try XCTUnwrap(PatternExpansion.placement(from: source,along: .x,by: 1024))
         XCTAssertEqual(one.step,SIMD3(1024,0,0)); XCTAssertEqual(one.repeatCount,1)
         XCTAssertEqual(try PatternExpansion.placement(from: source,along: .x,by: -2048)?.repeatCount,2)
         XCTAssertThrowsError(try PatternExpansion.placement(from: source,along: .x,by: 3072))
+    }
+
+    func testOneBlockDragsOnALargeSelectionAddOnlyTheRequestedLayerWithOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(64,4,8)); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),bounds = fixture.value.selection(at: .zero)
+        let bytes = try Data(contentsOf: fixture.file)
+        for axis in BlockAxis.allCases { for sign in [-1,1] {
+            editing.select(bounds); editing.setApplyImmediately(false)
+            let before = await editing.document.snapshot().stateDigest
+            editing.blockTransform.expand(along: axis,by: sign,in: editing)
+            editing.blockTransform.finish(in: editing,immediately: false)
+            await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+            let plan = try XCTUnwrap(editing.preview?.placement,editing.previewFailure ?? editing.statusModel.message)
+            XCTAssertEqual(plan.extent.dimensions[axis.index],1)
+            let layer = try XCTUnwrap(plan.edits().first)
+            XCTAssertEqual(layer.selection.dimensions[axis.index],1)
+            XCTAssertEqual(layer.selection.lower[axis],sign > 0 ? fixture.value.size[axis.index] : -1)
+            editing.apply(); await editing.waitForAction()
+            XCTAssertEqual(editing.statusModel.history.entries.count,1)
+            XCTAssertEqual(editing.statusModel.history.entries.first?.label,"Expand")
+            let pasted = try await editing.document.readSelection(layer.selection),source = try XCTUnwrap(layer.clipboard)
+            XCTAssertEqual(pasted.indices.map { pasted.palette[Int($0)] },source.indices.map { source.palette[Int($0)] })
+            editing.undo(); await editing.waitForAction()
+            let restored = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(restored,before)
+        } }
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await fixture.session.shutdown()
     }
 
     func testSingleChestExpandsAlongEverySignedAxisWithOneUndoRedo() async throws {
@@ -375,6 +529,15 @@ import TestSupport
         XCTAssertTrue(view.cancelGesture())
         view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: circle.x+90,y: circle.y)))
         XCTAssertEqual(finishes,0); XCTAssertEqual(expansions,0)
+    }
+
+    private func partialPattern() throws -> BlockClipboard {
+        let chest = try BlockCatalog.resolve("chest[facing=north]"),stone = try BlockCatalog.resolve("stone"),gold = try BlockCatalog.resolve("gold_block")
+        var indices = [UInt32](repeating: 0,count: 27); indices[0] = 1; indices[26] = 1; indices[13] = 2
+        let objects = [BlockPosition.zero,BlockPosition(x: 2,y: 2,z: 2)].enumerated().map { index,point in
+            BlockEntity(position: point,data: .compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[]),"Custom":.long(Int64(index+1)),"Flag":.byte(1)]))
+        }
+        return BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 3),palette: [stone,chest,gold],indices: indices,objects: objects)
     }
 
     private func objectPlan(_ nodes: [NBT]) -> PlacementPlan {

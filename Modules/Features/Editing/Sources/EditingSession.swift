@@ -687,7 +687,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func transform(mirror: Bool,quarters: Int = 1) {
-        guard !busy,let value = placement.stamp?.clipboard ?? preview?.placement?.clipboard ?? clipboard else { return }
+        guard !busy,let value = preview?.placement?.clipboard ?? placement.stamp?.clipboard ?? clipboard else { return }
+        let original = preview?.placement ?? PlacementPlan(clipboard: value,origin: .zero)
         placement.freezeStamping()
         let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis,mirror: mirror),allowed = allowedStates,files = files
         let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor,ticket = clipboardTicket
@@ -695,20 +696,21 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let count = mirror ? 1 : (quarters%4+4)%4
         prepareAction(mirror ? "Mirror" : "Rotate") { _,_ in
             try await files.run {
-                var result = value,anchor = originalAnchor
+                var result = original,anchor = originalAnchor
                 for _ in 0..<count {
-                    anchor = transform.point(anchor,size: result.size)
+                    anchor = transform.point(anchor,size: result.clipboard.size)
                     result = try result.transformed(transform,allowed: allowed)
                 }
                 return (result,anchor)
             }
-        } receive: { result,anchor in
+        } receive: { transformed,anchor in
             guard self.clipboardTicket == ticket else { return }
+            let result = transformed.clipboard
             var proposal: EditProposal?
-            if var plan = self.preview?.placement {
-                let point = plan.origin,position = plan.position
+            if let current = self.preview?.placement {
+                var plan = transformed
+                let point = current.origin,position = current.position
                 let origin = followsCursor ? point+originalAnchor-anchor : point
-                plan.clipboard = result
                 plan.origin = origin
                 if result.isEntityOnly { plan = try plan.movingEntity(to: position) }
                 let current = EditProposal.placement(plan)

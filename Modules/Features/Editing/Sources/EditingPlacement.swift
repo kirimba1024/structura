@@ -29,9 +29,9 @@ package struct PasteOptions: Equatable,Sendable {
         guard (1...EditLimits.copies).contains(copies),[step.x,step.y,step.z].allSatisfy(CoordinateLimits.horizontal.contains) else {
             throw WorldError.invalid("Choose 1–\(EditLimits.copies) copies and a step inside the world border")
         }
-        var plan = original
+        var plan = original.repeating(copies,step: step)
         plan.predicate = try BlockExpression.predicate(filter)
-        plan.includeAir = includeAir; plan.repeatCount = copies; plan.step = step
+        plan.includeAir = includeAir
         _ = try EditProposal.placement(plan).validatedEdits()
         return plan
     }

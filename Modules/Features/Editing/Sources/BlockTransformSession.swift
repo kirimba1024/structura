@@ -111,29 +111,28 @@ import Observation
                 if let expansion = motion.expansion {
                     let repeated = try await editing.previewPool.runCancellable { check in
                         try check()
-                        return try PatternExpansion.placement(from: original,along: BlockAxis.allCases[expansion.x],by: expansion.y)
+                        return try PatternExpansion.placement(from: original,along: BlockAxis.allCases[expansion.x],by: expansion.y,check: check)
                     }
                     guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
                     candidate = repeated; failed = false
                     editing.placement.freezePlacement()
                     editing.keepPlacing = false
                     editing.preview = repeated.map(EditProposal.placement)
-                    editing.statusModel.message = repeated.map { "Expand · \($0.repeatCount) copies · Release to finish" } ?? "Expand · Drag farther to repeat the pattern"
+                    editing.statusModel.message = repeated.map { "Expand · \($0.extent.dimensions[expansion.x]) blocks along "+BlockAxis.allCases[expansion.x].rawValue+" · Release to finish" } ?? "Expand · Drag to add blocks"
                     return
                 }
                 let nextRotation = motion.rotation ?? self.rotation
                 let nextTurns = motion.turns ?? self.turns
                 if nextRotation != self.rotation {
                     let allowed = editing.allowedStates
-                    let clipboard = try await editing.previewPool.runCancellable { check in
-                        var clipboard = original.clipboard
+                    placed = try await editing.previewPool.runCancellable { check in
+                        var plan = original
                         for axis in nextRotation.steps {
                             try check()
-                            clipboard = try clipboard.transformed(BlockTransform(axis: axis,mirror: false),allowed: allowed)
+                            plan = try plan.transformed(BlockTransform(axis: axis,mirror: false),allowed: allowed)
                         }
-                        return clipboard
+                        return plan
                     }
-                    placed.clipboard = clipboard
                 }
                 let offset = motion.anchored ? nextRotation.originOffset(size: original.clipboard.size) : .zero
                 let reference = motion.positionAnchored ? motion.positionRotation.originOffset(size: original.clipboard.size) : .zero
