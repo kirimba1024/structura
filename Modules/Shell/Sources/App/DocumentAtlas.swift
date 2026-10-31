@@ -1,6 +1,7 @@
 import Atlas
 import Foundation
 import Maps
+import Meshing
 import WorldModel
 
 extension DocumentSession {
