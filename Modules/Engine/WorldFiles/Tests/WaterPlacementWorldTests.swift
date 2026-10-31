@@ -8,7 +8,7 @@ import XCTest
 @testable import Document
 
 final class WaterPlacementWorldTests: XCTestCase {
-    private let points = (4...7).map { BlockPosition(x: $0, y: 1, z: 4) }
+    private let points = (4...9).map { BlockPosition(x: $0, y: 1, z: 4) }
 
     private func seed(_ fixture: SaveWorldFixture, address: ColumnAddress, states: [(BlockPosition, BlockState)]) throws {
         var root = try SaveWorldFixture.fields(fixture.root(address))
@@ -67,17 +67,22 @@ final class WaterPlacementWorldTests: XCTestCase {
     func testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead() async throws {
         let water = try BlockCatalog.resolve("water")
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
-        let source = [water, water, water, fence]
+        let source = [water, try BlockCatalog.resolve("water[level=7]"), try BlockCatalog.resolve("water[level=8]"), water, fence,
+            try BlockCatalog.resolve("stone")]
         let choices = [
             try SurfacePlacement.choice("oak_stairs[facing=west,half=top]"),
             try SurfacePlacement.choice("oak_slab"),
+            try SurfacePlacement.choice("oak_stairs"),
             try SurfacePlacement.choice("oak_stairs[waterlogged=false]"),
             BlockPattern.Entry(state: .air, weight: 1, retainsWater: true),
+            try SurfacePlacement.choice("sea_pickle"),
         ]
         let expected = [
             try BlockCatalog.resolve("oak_stairs[facing=west,half=top,waterlogged=true]"),
-            try BlockCatalog.resolve("oak_slab[waterlogged=true]"),
+            try BlockCatalog.resolve("oak_slab[waterlogged=false]"),
+            try BlockCatalog.resolve("oak_stairs[waterlogged=false]"),
             try BlockCatalog.resolve("oak_stairs[waterlogged=false]"), water,
+            try BlockCatalog.resolve("sea_pickle[waterlogged=false]"),
         ]
         for version in [3700, 3837, 3955] {
             let fixture = try SaveWorldFixture(version: version)
@@ -88,10 +93,10 @@ final class WaterPlacementWorldTests: XCTestCase {
             let document = fixture.document()
             let edits = zip(points, choices).map { edit($0.1, at: $0.0) }
             let prepared = try await document.prepareEdit(edits, label: "Water placement", context: [SaveWorldFixture.first])
-            XCTAssertEqual(prepared.edit.command.changedBlocks, 4)
+            XCTAssertEqual(prepared.edit.command.changedBlocks, points.count)
             XCTAssertEqual(try Data(contentsOf: file), bytes)
             let applied = try await document.apply(prepared.edit, id: UUID())
-            XCTAssertEqual(applied?.changedBlocks, 4)
+            XCTAssertEqual(applied?.changedBlocks, points.count)
             let history = await document.history()
             XCTAssertEqual(history.entries.count, 1)
             XCTAssertEqual(history.entries.first?.commandID, prepared.edit.command.identifier)
@@ -116,7 +121,7 @@ final class WaterPlacementWorldTests: XCTestCase {
         let first = points[0]
         let other = BlockPosition(x: 16, y: 1, z: 4)
         try seed(fixture, address: first.column, states: [(first, water)])
-        try seed(fixture, address: other.column, states: [(other, water)])
+        try seed(fixture, address: other.column, states: [(other, try BlockCatalog.resolve("water[level=8]"))])
         var root = try SaveWorldFixture.fields(fixture.root(other.column))
         root["DataVersion"] = .int(3465)
         try AnvilWriter.write([other.column: NBTWriter.encode(.compound(root))], to: fixture.world.appendingPathComponent("region"))

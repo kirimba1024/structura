@@ -20,11 +20,13 @@ extension SurfacePlacement {
     package static func waterState(_ choice: BlockPattern.Entry, replacing source: BlockState, dataVersion: Int) throws -> BlockState {
         guard choice.retainsWater else { return choice.state }
         let target = choice.state
-        let restores = target.isAir && (source.properties["waterlogged"] == "true" || FluidKind.of(source) == 1 && !["minecraft:water","minecraft:bubble_column"].contains(source.name))
-        let fills = target.properties["waterlogged"] == "false" && FluidKind.of(source) == 1
-        guard restores || fills else { return target }
+        let water = FluidKind.of(source) == 1
+        let restores = target.isAir && (source.properties["waterlogged"] == "true" || water && !["minecraft:water","minecraft:bubble_column"].contains(source.name))
+        let waterlogged = target.properties["waterlogged"]
+        let adjustsWater = waterlogged == "true" || waterlogged == "false" && water
+        guard restores || adjustsWater else { return target }
         let registry = try JavaBlockRegistry.schema(dataVersion: dataVersion)
-        guard registry.definitions?[source.name] != nil else {
+        guard let definition = registry.definitions?[source.name] else {
             throw WorldError.invalid("Retaining water needs verified properties for \(source.name) in DataVersion \(dataVersion)")
         }
         if let reason = registry.restriction(source) { throw WorldError.invalid(reason) }
@@ -33,7 +35,8 @@ extension SurfacePlacement {
             result = BlockState(name: "minecraft:water", properties: ["level": "0"])
         } else {
             var properties = target.properties
-            properties["waterlogged"] = "true"
+            let sourceWater = water && (source.name != "minecraft:water" || (source.properties["level"] ?? definition.defaults["level"]) == "0")
+            properties["waterlogged"] = sourceWater ? "true" : "false"
             result = BlockState(name: target.name, properties: properties)
         }
         if let reason = registry.restriction(result) { throw WorldError.invalid(reason) }
