@@ -375,3 +375,4 @@
 | 0373 | [Ранние цвета Atlas из уже прочитанной поверхности](0373-coarse-colors-from-read-atlas-samples.md) | — |
 | 0374 | [Осмотр операции и точечная обратная команда](0374-history-operation-inspection-and-inverse.md) | — |
 | 0375 | [Двумерные эффекты и видимый Copy to Isolate](0375-effect-artwork-and-visible-isolate-copy.md) | — |
+| 0376 | [Цена сортировки прозрачной воды](0376-native-water-sort-cost.md) | — |
