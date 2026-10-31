@@ -44,7 +44,7 @@ struct HistoryPanel: View {
 
     private func contents(_ history: DocumentHistory) -> some View {
         VStack(alignment: .leading,spacing: 4) {
-            HistoryRows(history: history,chosen: $chosen) { index in
+            HistoryRows(history: history,chosen: Binding(get: { selectedIndex(history) },set: { chosen = $0 })) { index in
                 row(index,text: index == 0 ? "History start" : history.entries[index-1].summary,history: history)
                     .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
             }
@@ -53,9 +53,11 @@ struct HistoryPanel: View {
             .onChange(of: history.cursor) { _,_ in chosen = nil }
             .onChange(of: history.entries) { _,_ in chosen = nil }
             PixelActionGroup {
-                let target = chosen ?? history.cursor
-                IconActionButton("clock.arrow.circlepath",title: target == history.cursor ? "Restore chosen state" : title(target: target,cursor: history.cursor),
-                    detail: "Choose a history row, then restore that state. Later rows remain available until the next edit. Save writes the resulting accepted contents.",
+                commandButton(.undo,history: history)
+                commandButton(.redo,history: history)
+                let target = selectedIndex(history)
+                IconActionButton("clock.arrow.circlepath",title: "Restore to this state",
+                    detail: restoreDetail(target: target,cursor: history.cursor),
                     disabledReason: target == history.cursor ? "Choose another history row first" : (target < history.cursor ? EditorCommand.undo : .redo).disabledReason(in: editing)) { editing.restoreHistory(to: target) }
                 IconActionButton("trash",title:"Clear history…",detail:"Review clearing the undo history. Accepted document contents stay in memory; this does not save them.") { clearing = history }
                     .disabled(!editing.canClearHistory)
@@ -65,6 +67,7 @@ struct HistoryPanel: View {
 
     private func row(_ index: Int,text: String,history: DocumentHistory) -> some View {
         let entry = index > 0 ? history.entries[index-1] : nil
+        let selected = selectedIndex(history) == index
         return Button { chosen = index } label: {
             HStack(spacing: 4) {
                 Text("\(index)").monospacedDigit().frame(width: 36,alignment: .trailing)
@@ -72,29 +75,50 @@ struct HistoryPanel: View {
                 Text(entry?.countsBlocks == true && entry!.changedBlocks > 0 ? entry!.changedBlocks.formatted() : "")
                     .font(Appearance.note).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 40,alignment: .trailing)
                 HStack(spacing: 4) {
-                    Image(systemName: "checkmark.circle").opacity(history.savedCursor == index ? 1 : 0).frame(width: 12)
-                    Image(systemName: "arrowtriangle.right.fill").opacity(history.cursor == index ? 1 : 0).frame(width: 12)
-                }.font(.system(size: 10)).frame(width: 28)
+                    Text("Saved").opacity(history.savedCursor == index ? 1 : 0).frame(width: 32).accessibilityHidden(history.savedCursor != index)
+                    Text("Now").opacity(history.cursor == index ? 1 : 0).frame(width: 24).accessibilityHidden(history.cursor != index)
+                }.font(.system(size: 10,weight: .medium)).foregroundStyle(Appearance.secondaryInk).frame(width: 64)
             }.padding(.horizontal,4).frame(height: 40)
                 .foregroundStyle(index > history.cursor ? Appearance.secondaryInk : Appearance.ink)
-                .background(chosen == index || history.cursor == index ? Appearance.highlight : Appearance.input)
-                .border(chosen == index || history.cursor == index ? Appearance.accent : Appearance.muted.opacity(0.6),width: 1)
+                .background(selected ? Appearance.highlight : Appearance.input)
+                .border(selected ? Appearance.accent : Appearance.muted.opacity(0.6),width: 1)
                 .padding(.vertical,2).contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .hoverHint("History state \(index) · "+text+"\nChoose this row, then confirm to return to this state. Later rows stay available until the next edit."
+            .hoverHint("History state \(index) · "+text+"\nSelect this row without changing the document. Restore to this state is a separate action; later rows remain available until the next edit."
                 + (history.savedCursor == index ? "\nSaved state." : "") + (history.cursor == index ? "\nCurrent state." : ""))
-            .accessibilityLabel("History state \(index) · "+text+(history.savedCursor == index ? " · Saved" : "")+(history.cursor == index ? " · Now" : "")).id(index)
+            .accessibilityLabel("History state \(index) · "+text+(history.savedCursor == index ? " · Saved state" : "")+(history.cursor == index ? " · Current state" : ""))
+            .accessibilityAddTraits(selected ? .isSelected : []).id(index)
     }
 
-    private func title(target: Int,cursor: Int) -> String {
+    private func selectedIndex(_ history: DocumentHistory) -> Int {
+        if let chosen,(0...history.entries.count).contains(chosen) { return chosen }
+        return min(history.entries.count,max(0,history.cursor))
+    }
+
+    @ViewBuilder private func commandButton(_ command: EditorCommand,history: DocumentHistory) -> some View {
+        let hint = command.hint(in: editing)+(command == .undo ? "\nRight-click for Undo all to History start, independently of Saved." : "")
+        let button = IconActionButton(command.symbol,hint: hint,disabledReason: command.disabledReason(in: editing)) { command.perform(in: editing) }
+        if command == .undo {
+            button.contextMenu {
+                Button("Undo all to History start") {
+                    guard EditorCommand.undo.disabledReason(in: editing) == nil else { return }
+                    editing.restoreHistory(to: 0)
+                }.disabled(EditorCommand.undo.disabledReason(in: editing) != nil)
+                    .help("Undo \(history.cursor) accepted actions to the start of available history. This is independent of Saved; later actions remain available for Redo until the next edit.")
+            }
+        } else { button }
+    }
+
+    private func restoreDetail(target: Int,cursor: Int) -> String {
         let count = abs(target-cursor)
-        return "\(target < cursor ? "Undo" : "Redo") \(count) action\(count == 1 ? "" : "s")"
+        guard count > 0 else { return "Select another row to restore a different history state. This does not save the document." }
+        return "Return to history state \(target) by \(target < cursor ? "undoing" : "redoing") \(count) accepted action\(count == 1 ? "" : "s"). Later rows remain available until the next edit. This does not save the document."
     }
 }
 
 private struct HistoryRows<Content: View>: NSViewRepresentable {
     let history: DocumentHistory
-    @Binding var chosen: Int?
+    @Binding var chosen: Int
     let row: (Int) -> Content
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -114,8 +138,7 @@ private struct HistoryRows<Content: View>: NSViewRepresentable {
         if previous.history != history || context.coordinator.lastChosen != chosen || view.table.numberOfRows == 0 {
             view.table.reloadData()
         }
-        if let chosen,(0..<view.table.numberOfRows).contains(chosen) { view.table.selectRowIndexes(IndexSet(integer: chosen),byExtendingSelection: false) }
-        else { view.table.deselectAll(nil) }
+        if (0..<view.table.numberOfRows).contains(chosen) { view.table.selectRowIndexes(IndexSet(integer: chosen),byExtendingSelection: false) }
         context.coordinator.lastChosen = chosen
         if previous.history.cursor != history.cursor || previous.history.entries != history.entries || !context.coordinator.loaded {
             view.reveal = history.cursor; view.needsLayout = true
@@ -155,6 +178,7 @@ private final class HistoryScrollView: NSScrollView {
         column.minWidth = 0; column.resizingMask = .autoresizingMask; table.addTableColumn(column)
         table.style = .plain; table.headerView = nil; table.rowHeight = 44; table.intercellSpacing = .zero
         table.selectionHighlightStyle = .none; table.backgroundColor = backgroundColor
+        table.allowsMultipleSelection = false; table.allowsEmptySelection = false
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
         documentView = table
     }

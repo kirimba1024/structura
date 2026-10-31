@@ -393,7 +393,7 @@ import CoreText
         session.openTools(.history)
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
             editing.statusModel.history = DocumentHistory(entries: entries,cursor: 80,savedCursor: 72)
-            for cursor in [80,6,72,0] {
+            for cursor in [80,6,12,72,0] {
                 _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,
                     name: "history-height-\(Int(size.width))-\(cursor)",inspect: { host in
                         @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
@@ -412,6 +412,17 @@ import CoreText
                         XCTAssertTrue(visible.insetBy(dx: -1,dy: -1).contains(row),"\(row) outside \(visible)")
                         let clear = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Clear history…\n") == true })
                         XCTAssertTrue(host.bounds.contains(clear.convert(clear.bounds,to: host)))
+                        let table = try XCTUnwrap(scroll.documentView as? NSTableView)
+                        XCTAssertEqual(table.selectedRowIndexes,IndexSet(integer: cursor))
+                        if cursor == 12 {
+                            let before = editing.statusModel.history,revision = editing.documentRevision
+                            table.selectRowIndexes(IndexSet(integer: 7),byExtendingSelection: false)
+                            table.scrollRowToVisible(7)
+                            host.layoutSubtreeIfNeeded()
+                            XCTAssertEqual(table.selectedRowIndexes,IndexSet(integer: 7))
+                            XCTAssertEqual(editing.statusModel.history,before)
+                            XCTAssertEqual(editing.documentRevision,revision)
+                        }
                     },afterLayout: {
                         editing.statusModel.history.cursor = cursor
                         if cursor == 72 {
