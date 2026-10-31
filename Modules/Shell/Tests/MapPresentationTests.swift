@@ -16,6 +16,54 @@ import Combine
 @testable import Shell
 
 @MainActor final class MapPresentationTests: XCTestCase {
+    func testCursorCoordinatesFollowReadyDepthAndRejectUnknownOrStaleFramesInEveryProjection() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        session.maps.shown = true; session.maps.mode = .projection
+        let size = CGSize(width: 320,height: 180)
+        for projection in MapProjection.allCases {
+            let geometry = MapGeometry(bounds: .init(.init(x: -7,y: -5,z: -3),.init(x: -6,y: -4,z: -2)),projection: projection,mode: .projection,plane: 0)
+            let frame = MapFrame(origin: .init(x: -1,z: -1),width: 2,pixels: Data(repeating: 255,count: 16),loaded: 1,total: 1,
+                geometry: geometry,depths: [1,1,1,1],known: Data(repeating: 255,count: 4),documentRevision: 0)
+            let expected = geometry.position(x: 1,y: 0,depth: 1),unit = frame.coordinates(expected)
+            let point = CGPoint(x: unit.x*size.width,y: unit.y*size.height)
+            let canvas = MapCanvas(session: session,frame: frame,image: nil,projection: projection,usesMetal: false)
+            XCTAssertEqual(canvas.cursorCoordinates(at: point,size: size,region: frame.region),expected,projection.rawValue)
+            var unknown = frame; unknown.known = Data(count: 4)
+            var stale = frame; stale.documentRevision = 1
+            var approximate = frame; approximate.isApproximate = true
+            var transparent = frame; transparent.pixels = Data(count: 16)
+            var future = frame; future.revision = 1
+            for rejected in [unknown,stale,approximate,transparent,future] {
+                let canvas = MapCanvas(session: session,frame: rejected,image: nil,projection: projection,usesMetal: false)
+                XCTAssertNil(canvas.cursorCoordinates(at: point,size: size,region: frame.region),projection.rawValue)
+            }
+            XCTAssertNil(canvas.cursorCoordinates(at: CGPoint(x: size.width,y: 0),size: size,region: frame.region))
+        }
+        await session.shutdown()
+    }
+
+    func testLocalZoomKeepsBroadCoverageAndItsAnchorWithoutShrinkingKnownTerrainToAPoint() {
+        let geometry = MapGeometry(bounds: .init(.init(x: 0,y: -64,z: 0),.init(x: 1023,y: 319,z: 1023)),projection: .top,mode: .surface,plane: 0)
+        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 1024,pixels: Data(),loaded: 1,total: 1,geometry: geometry,
+            coverage: [.init(x: 100,y: 200,width: 128,height: 128),.init(x: 228,y: 200,width: 128,height: 128)])
+        XCTAssertEqual(MapInteraction.boundedSpan(128,frame: frame),128)
+        XCTAssertEqual(MapInteraction.boundedSpan(.infinity,frame: frame),2048)
+        XCTAssertEqual(MapInteraction.boundedSpan(1e9,frame: frame,mini: true),1024)
+        XCTAssertEqual(MapInteraction.boundedSpan(0.01,frame: frame),4)
+        let maps = MapSession()
+        maps.shown = true
+        let size = CGSize(width: 640,height: 400),anchor = SIMD2(0.15,0.85)
+        let before = maps.region(.top,size: size).position(anchor)
+        maps.scroll(.zoom(1e-9),size: size,projection: .top,anchor: anchor,frame: frame)
+        let after = maps.region(.top,size: size)
+        XCTAssertEqual(maps.region(.top).span,2048)
+        XCTAssertEqual(after.position(anchor).x,before.x,accuracy: 1e-8)
+        XCTAssertEqual(after.position(anchor).z,before.z,accuracy: 1e-8)
+        maps.shown = false
+        maps.navigateMini(.zoom(1e-9),at: .zero,projection: .top,size: size,anchor: anchor,frame: frame)
+        XCTAssertEqual(maps.miniRegion(at: .zero,projection: .top,size: size,frame: frame).span,1024)
+    }
+
     func testEveryVisibleDotGetsAWhiteTitleAndNamesCanHideAllTitlesWithoutChangingTheFrame() async throws {
         let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
         session.maps.shown = true; session.maps.radius = 1.5; session.maps.pinnedCenter = SIMD3(32,0,32); session.maps.creatures = .dots

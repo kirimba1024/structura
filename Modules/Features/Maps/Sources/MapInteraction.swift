@@ -1,4 +1,5 @@
 import Meshing
+import MapsCore
 import Foundation
 
 package enum MapScrollMotion: Sendable {
@@ -7,6 +8,21 @@ package enum MapScrollMotion: Sendable {
 }
 
 package enum MapInteraction {
+    package static func boundedSpan(_ span: Double,frame: MapFrame?,mini: Bool = false) -> Double {
+        var source = LocalMapGeometry.span
+        if let frame,frame.width > 0,frame.height > 0 {
+            let region = frame.region
+            var coverage = CGRect.null
+            for rect in frame.coverage where rect.width > 0 && rect.height > 0 {
+                coverage = coverage.union(CGRect(x: Double(rect.x),y: Double(rect.y),width: Double(rect.width),height: Double(rect.height)))
+            }
+            source = coverage.isNull ? max(region.span,region.height)
+                : max(Double(coverage.width)/Double(frame.width)*region.span,Double(coverage.height)/Double(frame.height)*region.height)
+        }
+        let minimum = mini ? 16.0 : 4.0,maximum = max(minimum,source*(mini ? 4 : 8))
+        return span.isFinite ? min(maximum,max(minimum,span)) : maximum
+    }
+
     package static func scroll(_ delta: SIMD2<Double>,precise: Bool,zoom: Bool) -> MapScrollMotion? {
         guard delta.x.isFinite,delta.y.isFinite,delta != .zero else { return nil }
         if precise,!zoom { return .pan(delta) }

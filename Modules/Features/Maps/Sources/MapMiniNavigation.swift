@@ -9,7 +9,7 @@ extension MapSession {
         let aspect = Double(size.height/max(1,size.width))
         let plane = crossSections.first { $0.projection == projection }
         let initial = projection == .top && isStructureMap ? frame?.region : nil
-        let span = miniSpans[projection] ?? initial?.span ?? plane?.span ?? 192
+        let span = MapInteraction.boundedSpan(miniSpans[projection] ?? initial?.span ?? plane?.span ?? 192,frame: frame,mini: true)
         if let center = miniCenters[projection] {
             return MapViewRegion(center: center,span: span,projection: projection,verticalSpan: span*aspect)
         }
@@ -29,7 +29,8 @@ extension MapSession {
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
-            let next = region.zoomed(by: scale,at: anchor,minimumSpan: 16)
+            let span = MapInteraction.boundedSpan(region.span/scale,frame: frame,mini: true)
+            let next = region.zoomed(by: region.span/span,at: anchor,minimumSpan: 16)
             miniSpans[projection] = next.span
             miniCenters[projection] = next.center
         }
