@@ -33,7 +33,8 @@ package enum PixelActionSymbols {
         "structura.save":"externaldrive.badge.checkmark","structura.items":"diamond.fill",
         "structura.blockdata":"curlybraces.square","structura.names":"tag",
         "structura.pack":"shippingbox","tree":"point.3.connected.trianglepath.dotted",
-        "move.3d":"arrow.up.and.down.and.arrow.left.and.right"
+        "move.3d":"arrow.up.and.down.and.arrow.left.and.right",
+        "camera.viewfinder":"viewfinder"
     ]
     package static func bundledURL(_ name: String) -> URL? {
         let parts = name.split(separator: "/",omittingEmptySubsequences: false)

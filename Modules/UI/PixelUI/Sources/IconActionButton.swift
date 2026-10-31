@@ -23,9 +23,9 @@ package struct IconActionButton: View {
 
     package var body: some View {
         Button(action: action) {
-            ActionIcon(symbol,size: 24).frame(width: 24,height: 24).frame(maxWidth: .infinity)
+            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20).frame(maxWidth: .infinity)
         }
-            .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: 2,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+            .buttonStyle(PixelButtonStyle(expands: true,selected: selected,horizontalPadding: Appearance.grid,borderColor: borderColor)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
             .hoverHint(title+"\n"+detail,priority: 1).accessibilityLabel(title).accessibilityHint(explanation)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .disabled(!enabled).disabled(reason: disabledReason)
@@ -38,22 +38,30 @@ package struct IconActionButton: View {
 
 package struct ActionIcon: View {
     private let symbol: String
-    private let size: CGFloat
+    private let size: CGFloat?
+    private let gameArtwork: Bool
     @Environment(\.actionIconImages) private var images
     @Environment(\.isEnabled) private var enabled
-    package init(_ symbol: String,size: CGFloat = 16) { self.symbol = symbol;self.size = size }
+    package init(_ symbol: String,size: CGFloat? = nil,gameArtwork: Bool = false) { self.symbol = symbol;self.size = size;self.gameArtwork = gameArtwork }
     package var body: some View {
         if !symbol.isEmpty {
             Group {
-                if let image = images.image(symbol,size: size) {
+                if gameArtwork,let image = images.image(symbol,size: size ?? 16) {
                     Image(decorative: image,scale: 1).renderingMode(.original).resizable().interpolation(.none)
+                        .frame(width: size ?? 16,height: size ?? 16)
+                } else if let size {
+                    systemImage.font(.system(size: min(size,16),weight: .medium)).frame(width: size,height: size)
                 } else {
-                    let name = PixelActionSymbols.systemSymbol(symbol)
-                    Image(systemName: NSImage(systemSymbolName: name,accessibilityDescription: nil) == nil ? "square.dashed" : name)
-                        .resizable().scaledToFit().symbolRenderingMode(.monochrome)
+                    systemImage
                 }
-            }.frame(width: size,height: size).opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
+            }.opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
         }
+    }
+
+    private var systemImage: some View {
+        let name = PixelActionSymbols.systemSymbol(symbol)
+        return Image(systemName: NSImage(systemSymbolName: name,accessibilityDescription: nil) == nil ? "square.dashed" : name)
+            .symbolRenderingMode(.monochrome)
     }
 }
 
@@ -84,6 +92,9 @@ package struct ActionLabel: View {
     private let symbol: String
     package init(_ title: String,symbol: String) { self.title = title;self.symbol = symbol }
     package var body: some View {
-        HStack(spacing: 4) { ActionIcon(symbol,size: 24);Text(title) }.accessibilityElement(children: .combine)
+        HStack(spacing: 4) {
+            ActionIcon(symbol).font(.system(size: 16,weight: .medium)).frame(width: 20,height: 20)
+            Text(title)
+        }.accessibilityElement(children: .combine)
     }
 }
