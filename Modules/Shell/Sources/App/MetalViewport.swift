@@ -393,7 +393,11 @@ private struct SceneBackdropState: Equatable {
 
     func updateHover(at location: NSPoint) {
         guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true,
-              !menuActive,let window,window.isKeyWindow,window.attachedSheet == nil else { clearViewportHover(); return }
+              !menuActive,let window,window.attachedSheet == nil else { clearViewportHover(); return }
+        guard window.isKeyWindow else {
+            if session.inspection.presentingDetails { return }
+            clearViewportHover(); return
+        }
         let pointer = convert(location,from: nil)
         guard bounds.contains(pointer) else { clearViewportHover(); return }
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
@@ -404,6 +408,7 @@ private struct SceneBackdropState: Equatable {
             showsCreatures: session.viewOptions.showsCreatures,viewportBounds: bounds)
         guard hoverCadence.accepts(key,at: .now,continuous: session.editing?.brushModel.strokeActive == true) else { return }
         guard pointsAtScene(location) else {
+            if session.inspection.presentingDetails || session.inspection.highlightedEffect != nil { return }
             session.clearHover(); return
         }
         let ray = ray(at: location)

@@ -56,6 +56,10 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     private var displayedContent: Content?
     package var image: CGImage? { displayedContent?.image }
     package var frame: MapFrame? { displayedContent?.frame }
+    package var surfaceFrame: MapFrame? {
+        let frame = contents[.top]?.frame
+        return frame.flatMap { ($0.geometry?.mode ?? .surface) == .surface ? $0 : nil } ?? miniContent?.frame
+    }
     private let local = LocalMapSession()
     package var crossSections: [MapPlaneSession] { local.planes }
     package private(set) var icons: [String: CGImage] = [:]

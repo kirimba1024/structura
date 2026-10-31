@@ -21,7 +21,8 @@ struct MapCanvas: View {
     @GestureState private var anchor = UnitPoint.center
     @GestureState private var translation = CGSize.zero
     @State private var gpuFrame: MapFrame?
-    @State private var hovered: WorldEntity?
+    @State private var hoverPoint: CGPoint?
+    @State private var detailsActive = false
 
     private var presentedFrame: MapFrame? {
         let candidate = usesMetal ? gpuFrame : frame
@@ -36,17 +37,20 @@ struct MapCanvas: View {
             let gpu = usesMetal && frame.map(compatible) == true
             let exclusions = labelExclusions
             let markers = session.maps.creatures == .off ? [] : presentedFrame.map { MapMarkerLayout.visible(markerEntities($0),region: region,size: size,icons: usesIcons(region,size: size),selected: selectedEntity) } ?? []
-            let hud = statusCard(markers,size: size,excluding: exclusions)
+            let hovered = hoverPoint.flatMap { MapMarkerLayout.hit($0,markers: markers,icons: usesIcons(region,size: size))?.entity }
+            let hud = statusCard(markers,hovered: hovered,size: size,excluding: exclusions)
             Canvas { context,_ in
                 if !gpu { context.fill(Path(CGRect(origin: .zero,size: size)),with: .color(Appearance.highlight)) }
                 if !gpu,let image,let frame,compatible(frame) {
                     draw(image,frame: frame,region: region,size: size,context: &context)
                 }
                 if session.maps.chunkGrid { drawGrid(region,size: size,context: &context) }
-                drawMarkers(region,size: size,camera: camera,frame: presentedFrame,markers: markers,hiddenName: hud?.entity,excluding: exclusions,context: &context)
+                drawMarkers(region,size: size,camera: camera,frame: presentedFrame,markers: markers,hovered: hovered,hiddenName: hud?.entity,
+                    excluding: exclusions+(hud.map { [$0.rect.insetBy(dx: -2,dy: -2)] } ?? []),context: &context)
             }.overlay(alignment: .topLeading) {
                 if let hud {
-                    EntityStatusCard(status: hud.status,materials: session.editing?.exportMaterials,selected: hud.selected)
+                    EntityStatusCard(status: hud.status,materials: session.editing?.exportMaterials,selected: hud.selected,availableWidth: hud.rect.width,
+                        retainTarget: { detailsActive = $0 })
                         .frame(width: hud.rect.width,height: hud.rect.height,alignment: .topLeading).position(x: hud.rect.midX,y: hud.rect.midY)
                 }
             }.background {
@@ -76,12 +80,15 @@ struct MapCanvas: View {
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let point):
-                        hovered = presentedFrame.flatMap { frame in
-                            MapMarkerLayout.hit(point,entities: markerEntities(frame),region: region,size: size,icons: usesIcons(region,size: size),selected: selectedEntity)?.entity
-                        }
-                    case .ended: hovered = nil
+                        guard !detailsActive else { return }
+                        if exclusions.contains(where: { $0.contains(point) }) { hoverPoint = nil }
+                        else if MapMarkerLayout.hit(point,markers: markers,icons: usesIcons(region,size: size)) != nil || hud?.rect.insetBy(dx: -8,dy: -8).contains(point) != true { hoverPoint = point }
+                    case .ended: if !detailsActive { hoverPoint = nil }
                     }
                 }
+                .onChange(of: detailsActive) { _,value in if !value { hoverPoint = nil } }
+                .onChange(of: session.workspaceRevision) { _,_ in hoverPoint = nil }
+                .onDisappear { hoverPoint = nil }
                 .frame(width: geometry.size.width,height: geometry.size.height).background(Appearance.highlight).clipped()
         }
     }
@@ -173,17 +180,16 @@ struct MapCanvas: View {
         let rect: CGRect
     }
 
-    private func statusCard(_ markers: [MapMarkerLayout.Marker],size: CGSize,excluding: [CGRect]) -> StatusCard? {
-        guard session.maps.shown,session.maps.creatures != .off else { return nil }
+    private func statusCard(_ markers: [MapMarkerLayout.Marker],hovered: WorldEntity?,size: CGSize,excluding: [CGRect]) -> StatusCard? {
+        guard session.maps.creatures != .off else { return nil }
         let selected = selectedEntity
-        guard let marker = markers.first(where: { MapMarkerLayout.same($0.entity.entity,selected) })
-            ?? markers.first(where: { MapMarkerLayout.same($0.entity.entity,hovered) }),
+        guard let marker = markers.first(where: { MapMarkerLayout.same($0.entity.entity,hovered) })
+            ?? markers.first(where: { MapMarkerLayout.same($0.entity.entity,selected) }),
               let entity = marker.entity.entity else { return nil }
         let active = MapMarkerLayout.same(entity,selected)
         let current = active ? selected ?? entity : entity
-        let depth = presentedFrame.flatMap { MapMarkerLayout.heightBelowSurface(marker.entity,frame: $0) }
         let name = current.id != "minecraft:player" && current.data["CustomName"]?.text != nil ? ObjectNames.label(current) : marker.entity.name
-        let status = EntityStatus(entity: current,name: name,guide: session.editing?.exportMaterials?.guide,belowSurface: depth)
+        let status = session.preparedEntityStatus(current,name: name,surface: presentedFrame)
         let target = CGRect(x: marker.point.x-14,y: marker.point.y-14,width: 28,height: 28)
         let occupied = excluding+markers.filter { !MapMarkerLayout.same($0.entity.entity,entity) }.map {
             CGRect(x: $0.point.x-14,y: $0.point.y-14,width: 28,height: 28)
@@ -192,8 +198,8 @@ struct MapCanvas: View {
         return StatusCard(status: status,entity: entity,selected: active,rect: rect)
     }
 
-    private func drawMarkers(_ region: MapViewRegion,size: CGSize,camera: CameraPresentation,frame: MapFrame?,markers: [MapMarkerLayout.Marker],hiddenName: WorldEntity?,excluding exclusions: [CGRect],context: inout GraphicsContext) {
-        let selectedEntity = self.selectedEntity,hovered = self.hovered,images = session.maps.icons
+    private func drawMarkers(_ region: MapViewRegion,size: CGSize,camera: CameraPresentation,frame: MapFrame?,markers: [MapMarkerLayout.Marker],hovered: WorldEntity?,hiddenName: WorldEntity?,excluding exclusions: [CGRect],context: inout GraphicsContext) {
+        let selectedEntity = self.selectedEntity,images = session.maps.icons
         if session.maps.creatures != .off,let frame,compatible(frame) {
             let icons = usesIcons(region,size: size)
             for marker in markers {
@@ -217,8 +223,8 @@ struct MapCanvas: View {
                     iconContext.fill(dot,with: .color(.orange)); iconContext.stroke(dot,with: .color(Appearance.ink),lineWidth: 1)
                 }
             }
-            MapMarkerLayout.drawNames(markers.filter { !MapMarkerLayout.same($0.entity.entity,hiddenName) },all: session.maps.names,selected: selectedEntity,hovered: hovered,
-                size: size,excluding: exclusions,context: &context)
+            MapMarkerLayout.drawNames(markers,all: session.maps.names,selected: selectedEntity,hovered: hovered,hiddenName: hiddenName,
+                size: size,icons: icons,excluding: exclusions,context: &context)
         }
         let p = region.coordinates(camera.position)
         let pointerPoint = SIMD2(min(0.97,max(0.03,p.x)),min(0.94,max(0.06,p.y)))
@@ -250,22 +256,67 @@ struct MapCanvas: View {
 
 enum MapMarkerLayout {
     struct Marker { let entity: MapEntity; let point: CGPoint }
-    @MainActor static func drawNames(_ markers: [Marker],all: Bool,selected: WorldEntity?,hovered: WorldEntity?,size: CGSize,
+    @MainActor static func drawNames(_ markers: [Marker],all: Bool,selected: WorldEntity?,hovered: WorldEntity?,hiddenName: WorldEntity? = nil,size: CGSize,icons: Bool,
                                     excluding exclusions: [CGRect],context: inout GraphicsContext) {
-        var visible = markers.filter { all || same($0.entity.entity,selected) || same($0.entity.entity,hovered) }
-        for entity in [hovered,selected] {
+        var visible = markers.filter { !same($0.entity.entity,hiddenName) && (all || same($0.entity.entity,selected) || same($0.entity.entity,hovered)) }
+        for entity in [selected,hovered] {
             if let entity,let index = visible.firstIndex(where: { same($0.entity.entity,entity) }) {
                 let marker = visible.remove(at: index)
-                visible.append(marker)
+                visible.insert(marker,at: 0)
             }
+        }
+        var layout = NameLayout(size: size)
+        for rect in exclusions { layout.reserve(rect) }
+        for marker in markers {
+            let radius: CGFloat = icons || same(marker.entity.entity,selected) || same(marker.entity.entity,hovered) ? 14 : 4
+            layout.reserve(CGRect(x: marker.point.x-radius,y: marker.point.y-radius,width: radius*2,height: radius*2))
         }
         var labels = context
         labels.addFilter(.shadow(color: .black.opacity(0.95),radius: 1,x: 1,y: 1))
         for marker in visible {
             let text = labels.resolve(Text(marker.entity.name).font(.system(size: 12,weight: .bold)).foregroundStyle(.white))
             let measured = text.measure(in: CGSize(width: max(1,min(240,size.width-16)),height: 16))
-            let rect = labelRect(at: marker.point,textSize: measured,size: size,excluding: exclusions)
+            guard let rect = layout.place(at: marker.point,textSize: measured) else { continue }
             labels.draw(text,in: rect.insetBy(dx: 4,dy: 2))
+        }
+    }
+
+    struct NameLayout {
+        private let size: CGSize
+        private let columns: Int
+        private let rows: Int
+        private var occupied: [Bool]
+
+        init(size: CGSize) {
+            self.size = size
+            columns = max(1,Int(ceil(size.width/8))); rows = max(1,Int(ceil(size.height/8)))
+            occupied = [Bool](repeating: false,count: columns*rows)
+        }
+
+        mutating func reserve(_ rect: CGRect) {
+            guard let cells = cells(rect) else { return }
+            for y in cells.1 { for x in cells.0 { occupied[x+y*columns] = true } }
+        }
+
+        mutating func place(at point: CGPoint,textSize: CGSize) -> CGRect? {
+            let width = min(max(1,size.width-16),textSize.width+8),height = textSize.height+4
+            guard size.height >= height+16 else { return nil }
+            let points = [CGPoint(x: point.x-width/2,y: point.y-height-24),CGPoint(x: point.x+24,y: point.y-height/2),
+                CGPoint(x: point.x-width/2,y: point.y+24),CGPoint(x: point.x-width-24,y: point.y-height/2)]
+            for point in points {
+                let rect = CGRect(x: min(max(8,point.x),size.width-width-8),y: min(max(8,point.y),size.height-height-8),width: width,height: height)
+                guard let cells = cells(rect),!cells.1.contains(where: { y in cells.0.contains { occupied[$0+y*columns] } }) else { continue }
+                reserve(rect.insetBy(dx: -2,dy: -2))
+                return rect
+            }
+            return nil
+        }
+
+        private func cells(_ rect: CGRect) -> (Range<Int>,Range<Int>)? {
+            let rect = rect.intersection(CGRect(origin: .zero,size: size))
+            guard !rect.isNull,!rect.isEmpty else { return nil }
+            return (max(0,Int(floor(rect.minX/8)))..<min(columns,Int(ceil(rect.maxX/8))),
+                max(0,Int(floor(rect.minY/8)))..<min(rows,Int(ceil(rect.maxY/8))))
         }
     }
     static func same(_ first: WorldEntity?,_ second: WorldEntity?) -> Bool {
@@ -294,8 +345,11 @@ enum MapMarkerLayout {
         return surface.y+1-entity.position.y
     }
     static func hit(_ point: CGPoint,entities: [MapEntity],region: MapViewRegion,size: CGSize,icons: Bool,selected: WorldEntity? = nil) -> MapEntity? {
+        hit(point,markers: visible(entities,region: region,size: size,icons: icons,selected: selected),icons: icons)
+    }
+    static func hit(_ point: CGPoint,markers: [Marker],icons: Bool) -> MapEntity? {
         let radius = icons ? 12.0 : 7.0
-        return visible(entities,region: region,size: size,icons: icons,selected: selected)
+        return markers
             .filter { abs($0.point.x-point.x) <= radius && abs($0.point.y-point.y) <= radius }
             .min { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) }?.entity
     }

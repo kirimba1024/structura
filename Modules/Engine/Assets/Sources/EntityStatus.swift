@@ -1,4 +1,5 @@
 import Foundation
+import Formats
 import Minecraft
 import WorldModel
 
@@ -21,22 +22,56 @@ package struct EntityStatus: Sendable {
             return [identifier ?? "Unidentified saved effect",time].joined(separator: "\n")
         }
     }
+    package struct Equipment: Sendable {
+        package let slot: EntityGearSlot
+        package let identifier: String?
+        package let count: Int?
+        package var detail: String { slot.label+" · "+(identifier ?? "Unidentified saved item")+(count.map { " ×\($0)" } ?? "") }
+    }
     package let name: String
     package let health: Double?
     package let maximumHealth: Double?
-    package let states: [State]
+    package private(set) var states: [State]
     package let effects: [Effect]
+    package let equipment: [Equipment]
+    package private(set) var belowSurface: Int?
     package let unpreparedEffects: Int
     package static let effectLimit = 32
     package var detailCount: Int { max(0,states.count-1)+max(0,effects.count-2)+unpreparedEffects }
+    package var detail: String {
+        let health = health.map { String(format: "%g",$0)+(maximumHealth.map { String(format: " / %g",$0) } ?? "")+" HP" }
+        let effects = effects.map { $0.title+" · "+$0.detail.replacingOccurrences(of: "\n",with: " · ") }
+        let remainder = unpreparedEffects > 0 ? ["\(unpreparedEffects) additional saved effects; inspect NBT for the complete list."] : []
+        let heading = [name]+(health.map { [$0] } ?? [])
+        return (heading+states.map(\.name)+effects+equipment.map(\.detail)+remainder).joined(separator: "\n")
+    }
+
+    package func withDepth(_ depth: Int?) -> Self {
+        var value = self
+        if belowSurface != nil { value.states.removeAll { $0.symbol == "arrow.down" } }
+        value.belowSurface = depth.flatMap { $0 > 0 ? $0 : nil }
+        if let depth = value.belowSurface { value.states.append(.init(name: "\(depth) block\(depth == 1 ? "" : "s") below surface",symbol: "arrow.down",tone: .neutral)) }
+        return value
+    }
 
     package init(entity: WorldEntity,name: String,guide: ResourceGuide? = nil,belowSurface: Int? = nil) {
         self.name = !entity.id.hasPrefix("minecraft:") && guide?.entry(entity.id)?.kinds.contains("entity") != true && !name.contains(entity.id)
             ? name+" · "+entity.id : name
         let information = ResourceKnowledge.entity(entity),data = entity.data
         health = information.health; maximumHealth = information.maximumHealth
+        self.belowSurface = belowSurface.flatMap { $0 > 0 ? $0 : nil }
+        let worn = EntityEquipment(data,id: entity.id)
+        equipment = worn.storedItems.compactMap { stored in
+            let item = stored.item
+            guard case .compound(let fields) = item,!fields.isEmpty else { return nil }
+            let identifier = item["id"]?.text.flatMap { $0.isEmpty || $0.utf8.count > 256 ? nil : ResourceIdentifier($0).identifier }
+            let count = ItemStackSchema.countTag(in: item)?.integer
+            guard identifier != "minecraft:air",count != 0 else { return nil }
+            return Equipment(slot: stored.slot,identifier: identifier,count: count)
+        }
         var states: [State] = []
         if let fire = data["Fire"]?.integer,fire > 0 { states.append(.init(name: "On fire",symbol: "flame.fill",tone: .harmful)) }
+        if worn.hasLegacySaddle,!equipment.contains(where: { $0.slot == .saddle }) { states.append(.init(name: "Saddled · saved flag",symbol: "flag",tone: .neutral)) }
         if entity.id == "minecraft:player",let mode = data["playerGameType"]?.integer,(0...3).contains(mode) {
             states.append(.init(name: ["Survival","Creative","Adventure","Spectator"][Int(mode)],symbol: "person.fill",tone: .neutral))
         }
@@ -47,7 +82,7 @@ package struct EntityStatus: Sendable {
             ("NoGravity","No gravity","arrow.up"),("Silent","Silent","speaker.slash.fill")] where data[field]?.integer == 1 {
             states.append(.init(name: name,symbol: symbol,tone: .neutral))
         }
-        if data["IsBaby"]?.integer == 1 || (entity.id != "minecraft:item" && (data["Age"]?.integer ?? 0) < 0) {
+        if data["IsBaby"]?.integer == 1 || (entity.id.hasPrefix("minecraft:") && entity.id != "minecraft:item" && (data["Age"]?.integer ?? 0) < 0) {
             states.append(.init(name: "Baby",symbol: "pawprint.fill",tone: .neutral))
         }
         self.states = states

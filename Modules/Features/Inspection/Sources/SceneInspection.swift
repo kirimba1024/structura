@@ -20,6 +20,11 @@ import Observation
     package private(set) var label = ""
     package private(set) var name = ""
     package private(set) var entity: WorldEntity?
+    package private(set) var entityStatus: EntityStatus?
+    package private(set) var state: BlockState?
+    package private(set) var facts: [ResourceKnowledge.Fact] = []
+    package var highlightedEffect: EntityStatus.Effect?
+    package var presentingDetails = false
     package private(set) var shape: EntityShape?
     package private(set) var block: BlockPosition?
     package private(set) var outline: OutlineBox?
@@ -82,9 +87,13 @@ import Observation
         let revision = result.revision
         switch result.target {
         case .entity(let entity):
+            if self.entity != entity { highlightedEffect = nil }
             self.entity = entity
             shape = result.shape
             name = ObjectNames.label(entity)
+            entityStatus = EntityStatus(entity: entity,name: name,guide: materials?.guide)
+            state = nil
+            facts = ResourceKnowledge.entity(entity).facts
             block = nil
             outline = EntityBounds.box(entity).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
             if let materials,let p = try? EntityTree.block(entity.data) {
@@ -95,13 +104,20 @@ import Observation
             if label != text { label = text }
             targetChanged(.entity(entity))
         case .block(let hit):
-            entity = nil; shape = nil
+            entity = nil; shape = nil; entityStatus = nil; highlightedEffect = nil
             let p = hit.position
             if let column = result.column {
                 let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? .air
+                self.state = state
+                facts = state.properties.keys.sorted().map { .init(title: $0.replacingOccurrences(of: "_",with: " "),text: state.properties[$0] ?? "") }
+                if let object = column.blockEntities.first(where: { $0.position == p })?.data {
+                    let items = object["Items"]?.items ?? object["items"]?.items
+                    if let items { facts.insert(.init(title: "Contents",text: "\(items.count) saved stacks"),at: 0) }
+                    if let name = object["LootTable"]?.text { facts.insert(.init(title: "Loot table",text: name),at: 0) }
+                }
                 block = p; outline = OutlineBox(BlockSelection(p,p))
                 name = ObjectNames.display(state.name)
-                if entities,let materials { preview.update(SelectionRequest(selection: BlockSelection(p,p)),revision: revision,document: document,materials: materials) }
+                if let materials { preview.update(SelectionRequest(selection: BlockSelection(p,p)),revision: revision,document: document,materials: materials,prepared: result.blockPreview) }
                 let text = "Pointing at \(ObjectNames.display(state.name)) · \(p.x), \(p.y), \(p.z)"
                 if label != text { label = text }
                 targetChanged(.block(hit))
@@ -120,7 +136,8 @@ import Observation
 
     private func clearTarget() {
         preview.clear()
-        block = nil; outline = nil; entity = nil; shape = nil; name = ""
+        presentingDetails = false
+        block = nil; outline = nil; entity = nil; entityStatus = nil; state = nil; facts = []; highlightedEffect = nil; shape = nil; name = ""
         targetChanged(nil)
         if !label.isEmpty { label = "" }
     }

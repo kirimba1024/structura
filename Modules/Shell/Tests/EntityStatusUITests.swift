@@ -127,7 +127,7 @@ import XCTest
         let status = EntityStatus(entity: entity,name: "A named sheep",guide: guide)
         for selected in [false,true] {
             let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: selected).hoverHints())
-            host.frame = CGRect(x: 0,y: 0,width: 208,height: EntityStatusCard.height(status))
+            host.frame = CGRect(x: 0,y: 0,width: 480,height: EntityStatusCard.height(status))
             host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(120)); host.layoutSubtreeIfNeeded()
             let hints = targets(host)
             let health = hints.filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
@@ -135,11 +135,11 @@ import XCTest
             XCTAssertTrue(health.first?.accessibilityHelp()?.contains("20 hearts · 40 HP") == true)
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Speed 2\n") == true })
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Poison\n") == true })
-            XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glowing\n") == true })
-            XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true },selected)
+            XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glowing\n") == true })
+            XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
             for hint in hints where !hint.visibleRect.isEmpty {
                 let rect = hint.convert(hint.bounds,to: host)
-                XCTAssertGreaterThanOrEqual(rect.minX,0); XCTAssertLessThanOrEqual(rect.maxX,208)
+                XCTAssertGreaterThanOrEqual(rect.minX,0); XCTAssertLessThanOrEqual(rect.maxX,480)
                 XCTAssertLessThanOrEqual(rect.maxY,EntityStatusCard.height(status)+0.5)
             }
             try snapshot(host,name: selected ? "entity-status-selected" : "entity-status-hover")
@@ -152,7 +152,7 @@ import XCTest
             let entity = WorldEntity(id: "minecraft:player",position: .zero,yaw: 0,data: .compound(fields))
             let status = EntityStatus(entity: entity,name: "ExampleUser")
             XCTAssertNil(status.health); XCTAssertNil(status.maximumHealth)
-            let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true).hoverHints())
+            let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true,availableWidth: 208).hoverHints())
             host.frame = CGRect(x: 0,y: 0,width: 208,height: 100)
             host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
             XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Health\n") == true })
@@ -165,14 +165,14 @@ import XCTest
             "active_effects":.list(type: 10,(0..<1000).map { .compound(["id":.string("workshop:cloud_effect_\($0)"),"duration":.int(200)]) })]))
         let status = EntityStatus(entity: entity,name: "A very long custom creature name with a preserved unknown namespace")
         XCTAssertTrue(status.name.contains("workshop:cloud_sheep"))
-        let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true).hoverHints())
-        host.frame = CGRect(x: 0,y: 0,width: 208,height: EntityStatusCard.height(status))
+        let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true,availableWidth: 208).hoverHints())
+        host.frame = CGRect(x: 0,y: 0,width: 208,height: EntityStatusCard.height(status,width: 208))
         host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(120)); host.layoutSubtreeIfNeeded()
         XCTAssertTrue(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
         for hint in targets(host) where !hint.visibleRect.isEmpty {
             let rect = hint.convert(hint.bounds,to: host)
             XCTAssertGreaterThanOrEqual(rect.minX,0); XCTAssertLessThanOrEqual(rect.maxX,208)
-            XCTAssertGreaterThanOrEqual(rect.minY,0); XCTAssertLessThanOrEqual(rect.maxY,EntityStatusCard.height(status)+0.5)
+            XCTAssertGreaterThanOrEqual(rect.minY,0); XCTAssertLessThanOrEqual(rect.maxY,EntityStatusCard.height(status,width: 208)+0.5)
         }
         try snapshot(host,name: "entity-status-long-mod-name")
     }
@@ -189,7 +189,7 @@ import XCTest
             XCTAssertNotNil(edge); if let edge { XCTAssertTrue(bounds.contains(edge)); XCTAssertFalse(edge.intersects(controls)) }
         }
         XCTAssertNil(EntityStatusPlacement.frame(target: bounds,status: status,in: bounds))
-        XCTAssertNil(EntityStatusPlacement.frame(target: target,status: status,in: CGRect(x: 0,y: 0,width: 180,height: 140)))
+        XCTAssertNil(EntityStatusPlacement.frame(target: target,status: status,in: CGRect(x: 0,y: 0,width: 160,height: 140)))
     }
 
     private func effect(_ id: String,_ amplifier: Int8) -> NBT {

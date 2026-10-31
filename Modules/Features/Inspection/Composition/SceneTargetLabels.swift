@@ -16,86 +16,103 @@ struct SceneTargetLabels: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let card = statusCard(size: geometry.size)
-            if session.showsScenePlayerLabel,let player = session.scenePlayer.displayed,let entity = session.scenePlayer.entity,
-               !MapMarkerLayout.same(entity,card?.entity),let bounds = EntityBounds.box(entity) {
-                let box = OutlineBox(lower: bounds.lower,upper: bounds.upper)
-                label(player.name,box: box,color: session.scenePlayer.selected == nil ? .white : .yellow,size: geometry.size)
+            let captions = captions(size: geometry.size)
+            ForEach(Array(captions.enumerated()),id: \.offset) { _,caption in
+                EntityStatusCard(status: caption.status,materials: editing.exportMaterials,selected: caption.selected,availableWidth: caption.rect.width,
+                    inspectEffect: { session.inspection.highlightedEffect = $0 },retainTarget: { session.inspection.presentingDetails = $0 })
+                    .frame(width: caption.rect.width,height: caption.rect.height).position(x: caption.rect.midX,y: caption.rect.midY)
             }
-            if session.cursorMode,let entity = editing.sceneEntity,!MapMarkerLayout.same(entity,card?.entity),let box = editing.sceneEntityBox {
-                label(ObjectNames.label(entity),box: box,color: .yellow,size: geometry.size)
-            }
-            if session.cursorMode,!editing.isStamping,editing.brushModel.pointerTool == .select,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,card?.entity),!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
-                label(session.inspection.name,box: box,color: .white,size: geometry.size)
-            }
-            if let card {
-                EntityStatusCard(status: card.status,materials: editing.exportMaterials,selected: card.selected)
-                    .frame(width: card.rect.width,height: card.rect.height,alignment: .topLeading).position(x: card.rect.midX,y: card.rect.midY)
+            if session.cursorMode,session.inspection.entity == nil,editing.brushModel.pointerTool == .select,
+               !session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox {
+                label(session.inspection.name,box: box,size: geometry.size,excluding: captions.flatMap { [$0.rect,$0.target] })
             }
         }.allowsHitTesting(session.cursorMode)
     }
 
-    private struct StatusCard {
-        let entity: WorldEntity
+    private struct Caption {
         let status: EntityStatus
         let selected: Bool
         let rect: CGRect
+        let target: CGRect
     }
 
-    private func statusCard(size: CGSize) -> StatusCard? {
-        guard session.cursorMode,editing.preview == nil,!editing.busy,!editing.isStamping,!session.entityDrag.isDragging else { return nil }
-        let player = session.showsScenePlayerLabel ? session.scenePlayer.selectedEntity : nil
-        let selected = player ?? editing.selectedEntity
-        let hovered = editing.brushModel.pointerTool == .select ? session.inspection.entity : nil
-        guard let entity = selected ?? hovered else { return nil }
-        if MapMarkerLayout.same(entity,session.scenePlayer.entity),!session.showsScenePlayerLabel { return nil }
-        let active = MapMarkerLayout.same(entity,selected)
-        let playerName = MapMarkerLayout.same(entity,session.scenePlayer.entity) ? session.scenePlayer.displayed?.name : nil
-        let status = EntityStatus(entity: entity,name: playerName ?? ObjectNames.label(entity),guide: editing.exportMaterials?.guide)
+    private func captions(size: CGSize) -> [Caption] {
+        guard session.cursorMode,editing.preview == nil,!editing.busy,!editing.isStamping,!session.entityDrag.isDragging else { return [] }
+        var targets: [(WorldEntity,Bool)] = []
+        let selected = session.scenePlayer.selectedEntity ?? editing.selectedEntity
+        if editing.brushModel.pointerTool == .select,let entity = session.inspection.entity,
+           !MapMarkerLayout.same(entity,selected) { targets.append((entity,false)) }
+        if let selected { targets.append((selected,true)) }
         let presented = session.cameraPresentation
         let camera = CameraSnapshot(position: presented.position,forward: presented.forward,aspect: Float(max(1,size.width)/max(1,size.height)),inputAt: nil)
-        var points: [CGPoint] = []
-        if let box = EntityBounds.box(entity) {
-            for x in [box.lower.x,box.upper.x] { for y in [box.lower.y,box.upper.y] { for z in [box.lower.z,box.upper.z] {
-                if let p = camera.project(SIMD3(x,y,z)),p.x.isFinite,p.y.isFinite {
-                    points.append(CGPoint(x: CGFloat(p.x+1)*size.width/2,y: CGFloat(1-p.y)*size.height/2))
-                }
-            } } }
-        } else if let p = camera.project(entity.position),p.x.isFinite,p.y.isFinite {
-            points = [CGPoint(x: CGFloat(p.x+1)*size.width/2,y: CGFloat(1-p.y)*size.height/2)]
-        }
-        guard let first = points.first else { return nil }
-        let target = points.dropFirst().reduce(CGRect(origin: first,size: CGSize(width: 1,height: 1))) { $0.union(CGRect(origin: $1,size: CGSize(width: 1,height: 1))) }
         let bounds = session.sceneControlBounds(CGRect(origin: .zero,size: size))
-        guard bounds.intersects(target) else { return nil }
-        let toolbar = CGRect(x: bounds.minX,y: bounds.minY,width: bounds.width,height: WorkspaceOverlays.compassSize+Appearance.controlHeight*2)
-        let reach = GizmoMetrics.arrowLength+GizmoMetrics.expansionGap+GizmoMetrics.expansionRadius
-        let exclusions = active ? [toolbar,target.insetBy(dx: -reach,dy: -reach)] : [toolbar]
-        guard let rect = EntityStatusPlacement.frame(target: target,status: status,in: bounds,excluding: exclusions) else { return nil }
-        return StatusCard(entity: entity,status: status,selected: active,rect: rect)
+        var occupied = session.sceneOverlayExclusions
+        occupied.append(CGRect(x: bounds.maxX-240,y: bounds.minY,width: 240,height: WorkspaceOverlays.compassSize+124))
+        if session.inspection.entity == nil,let box = session.hoverBox,let rect = SceneTargetLabelLayout.project(box,camera: camera,size: size) { occupied.append(rect) }
+        let projected = targets.compactMap { entity,selected -> (WorldEntity,Bool,CGRect)? in
+            if MapMarkerLayout.same(entity,session.scenePlayer.entity),!selected,!session.showsScenePlayerLabel { return nil }
+            let shape = selected ? session.scenePlayer.selectedShape ?? editing.sceneEntityShape : session.inspection.shape
+            let box = shape.map { OutlineBox(lower: $0.lower,upper: $0.upper) }
+                ?? EntityBounds.box(entity).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
+            guard let box,let rect = SceneTargetLabelLayout.project(box,camera: camera,size: size) else { return nil }
+            return (entity,selected,rect)
+        }
+        var result: [Caption] = []
+        for (index,target) in projected.enumerated() {
+            let (entity,selected,box) = target
+            let status = session.preparedEntityStatus(entity)
+            let neighbors = projected.enumerated().filter { $0.offset != index }.map { $0.element.2 }
+            guard let rect = EntityStatusPlacement.frame(target: box,status: status,in: bounds,excluding: occupied+neighbors) else { continue }
+            result.append(Caption(status: status,selected: selected,rect: rect,target: box)); occupied.append(rect.insetBy(dx: -4,dy: -4))
+        }
+        return result
     }
 
-    @ViewBuilder private func label(_ name: String,box: OutlineBox,color: Color,size: CGSize) -> some View {
+    @ViewBuilder private func label(_ name: String,box: OutlineBox,size: CGSize,excluding: [CGRect]) -> some View {
         let presented = session.cameraPresentation
-        let camera = CameraSnapshot(position: presented.position,forward: presented.forward,
-            aspect: Float(max(1,size.width)/max(1,size.height)),inputAt: nil)
-        let top = SIMD3((box.lower.x+box.upper.x)/2,box.upper.y+0.15,(box.lower.z+box.upper.z)/2)
-        if let point = camera.project(top),abs(point.x) <= 1,abs(point.y) <= 1 {
-            let text = name
-            let width = min(380,max(1,size.width-16),max(64,CGFloat(text.count)*9+12))
-            let x = min(max(width/2+8,CGFloat(point.x+1)*size.width/2),size.width-width/2-8)
-            let y = min(max(24,CGFloat(1-point.y)*size.height/2-16),size.height-24)
-            Text(text).font(Appearance.body).foregroundStyle(color)
-                .lineLimit(1).multilineTextAlignment(.center)
-                .shadow(color: .black,radius: 0,x: -1,y: -1).shadow(color: .black,radius: 0,x: 1,y: 1)
-                .shadow(color: .black,radius: 0,x: 1,y: -1).shadow(color: .black,radius: 0,x: -1,y: 1)
-                .frame(width: width).position(x: x,y: y).allowsHitTesting(false)
-
+        let camera = CameraSnapshot(position: presented.position,forward: presented.forward,aspect: Float(max(1,size.width)/max(1,size.height)),inputAt: nil)
+        if let target = SceneTargetLabelLayout.project(box,camera: camera,size: size) {
+            let width = min(380,max(1,size.width-16),max(64,CGFloat(name.count)*9+12))
+            if let rect = EntityStatusPlacement.frame(target: target,size: CGSize(width: width,height: 24),
+                in: session.sceneControlBounds(CGRect(origin: .zero,size: size)),excluding: session.sceneOverlayExclusions+excluding) {
+                Text(name).font(Appearance.body).foregroundStyle(.white).lineLimit(1)
+                    .shadow(color: .black,radius: 0,x: -1,y: -1).shadow(color: .black,radius: 0,x: 1,y: 1)
+                    .shadow(color: .black,radius: 0,x: 1,y: -1).shadow(color: .black,radius: 0,x: -1,y: 1)
+                    .frame(width: width).position(x: rect.midX,y: rect.midY).allowsHitTesting(false)
+            }
         }
     }
 }
 
+enum SceneTargetLabelLayout {
+    static func project(_ box: OutlineBox,camera: CameraSnapshot,size: CGSize) -> CGRect? {
+        var rect = CGRect.null
+        for index in 0..<8 {
+            let point = SIMD3(index & 1 == 0 ? box.lower.x : box.upper.x,index & 2 == 0 ? box.lower.y : box.upper.y,index & 4 == 0 ? box.lower.z : box.upper.z)
+            guard let projected = camera.project(point),projected.x.isFinite,projected.y.isFinite else { continue }
+            let pixel = CGPoint(x: CGFloat(projected.x+1)*size.width/2,y: CGFloat(1-projected.y)*size.height/2)
+            rect = rect.union(CGRect(origin: pixel,size: CGSize(width: 1,height: 1)))
+        }
+        rect = rect.intersection(CGRect(origin: .zero,size: size))
+        return rect.isNull || rect.isEmpty ? nil : rect
+    }
+}
+
 extension DocumentSession {
+    func preparedEntityStatus(_ entity: WorldEntity,name: String? = nil,surface: MapFrame? = nil) -> EntityStatus {
+        let playerName = MapMarkerLayout.same(entity,scenePlayer.entity) ? scenePlayer.displayed?.name : nil
+        let name = playerName ?? name ?? ObjectNames.label(entity)
+        let prepared = entity == inspection.entity && inspection.name == name ? inspection.entityStatus : nil
+        let status = prepared ?? EntityStatus(entity: entity,name: name,guide: editing?.exportMaterials?.guide)
+        let depth: Int?
+        if !isLocalWorkspace,let position = try? BlockPosition.containing(entity.position) {
+            let marker = MapEntity(name: status.name,position: position,entity: entity)
+            depth = surface.flatMap { MapMarkerLayout.heightBelowSurface(marker,frame: $0) }
+                ?? maps.surfaceFrame.flatMap { MapMarkerLayout.heightBelowSurface(marker,frame: $0) }
+        } else { depth = nil }
+        return status.withDepth(depth)
+    }
+
     var showsScenePlayerLabel: Bool {
         guard cursorMode,let entity = scenePlayer.entity,MapMarkerLayout.same(inspection.entity,entity) else { return false }
         let delta = entity.position-cameraPresentation.position

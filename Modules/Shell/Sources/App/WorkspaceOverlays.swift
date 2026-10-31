@@ -56,6 +56,8 @@ struct WorkspaceSceneControls: View {
                 VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
                     CameraCoordinates(session: session).frame(width: min(240,max(compassSize,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-16)))
+                    TargetMiniInspector(session: session,inspection: session.inspection,preview: session.inspection.preview)
+                        .workspaceToolFrame("overlay.target")
                 }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.sceneRightPanelWidth+8).padding(.top,8)

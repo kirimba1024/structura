@@ -12,6 +12,7 @@ package struct SelectionModel: Sendable {
     package let translucent: [PreviewVertex]
     package let center: SIMD3<Float>
     package let radius: Float
+    package let halfExtent: SIMD3<Float>
     package let faces: Int
     package var hasAnimatedTextures = false
     package var overlays: [PreviewVertex] = []
@@ -44,13 +45,14 @@ package struct SelectionModel: Sendable {
         let bounds = mesh.bounds ?? (lower: SIMD3<Float>.zero,upper: fallback)
         return Self(opaque: opaque,translucent: translucent,center: (bounds.lower+bounds.upper)/2,
             radius: max(0.25,simd_length(bounds.upper-bounds.lower)/2),faces: mesh.faces.count,
-            hasAnimatedTextures: mesh.faces.contains { materials.isAnimatedTexture($0.texture) },overlays: overlays,motions: motions)
+            hasAnimatedTextures: mesh.faces.contains { materials.isAnimatedTexture($0.texture) },overlays: overlays,motions: motions,halfExtent: max(SIMD3(repeating: 0.001),(bounds.upper-bounds.lower)/2))
     }
-    package init(opaque: [PreviewVertex], translucent: [PreviewVertex], center: SIMD3<Float>, radius: Float, faces: Int, hasAnimatedTextures: Bool = false, overlays: [PreviewVertex] = [],motions: [EntityPartMotion] = []) {
+    package init(opaque: [PreviewVertex], translucent: [PreviewVertex], center: SIMD3<Float>, radius: Float, faces: Int, hasAnimatedTextures: Bool = false, overlays: [PreviewVertex] = [],motions: [EntityPartMotion] = [],halfExtent: SIMD3<Float>? = nil) {
         self.opaque = opaque
         self.translucent = translucent
         self.center = center
         self.radius = radius
+        self.halfExtent = halfExtent ?? SIMD3(repeating: radius/sqrt(3))
         self.faces = faces
         self.hasAnimatedTextures = hasAnimatedTextures
         self.overlays = overlays

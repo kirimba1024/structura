@@ -1,4 +1,6 @@
 import Foundation
+import Formats
+import Minecraft
 import WorldModel
 
 package enum ResourceKnowledge {
@@ -22,10 +24,25 @@ package enum ResourceKnowledge {
         let data = entity.data
         let saved = savedHealth(data),health = saved.value.flatMap { $0 >= 0 ? $0 : nil },maximum = saved.maximum
         var facts: [Fact] = []
+        if entity.id == "minecraft:item",let stack = data["Item"] ?? data["item"],let id = stack["id"]?.text {
+            let count = ItemStackSchema.countTag(in: stack)?.integer
+            facts.append(Fact(title: "Contents",text: id+(count.map { " ×\($0)" } ?? "")))
+        }
+        if entity.id == "minecraft:area_effect_cloud" {
+            if let radius = (data["Radius"] ?? data["radius"])?.number,radius.isFinite,radius >= 0 {
+                facts.append(Fact(title: "Radius",text: String(format: "%g blocks",radius)))
+            }
+            if let duration = (data["Duration"] ?? data["duration"])?.integer {
+                facts.append(Fact(title: "Saved duration",text: "\(duration) ticks"))
+            }
+        }
         if let health {
             facts.append(Fact(title: "Health",text: String(format: "%g HP",health)))
         }
-        if let age = data["Age"]?.integer { facts.append(Fact(title: "Saved age",text: age < 0 && entity.id != "minecraft:item" ? "Baby · \(age.magnitude) growth ticks remaining" : "\(age) ticks")) }
+        if let age = data["Age"]?.integer {
+            let growing = age < 0 && entity.id.hasPrefix("minecraft:") && entity.id != "minecraft:item"
+            facts.append(Fact(title: "Saved age",text: growing ? "Baby · \(age.magnitude) growth ticks remaining" : "\(age) ticks"))
+        }
         if data["IsBaby"]?.integer == 1 { facts.append(Fact(title: "Life stage",text: "Baby")) }
         if entity.id == "minecraft:axolotl",let variant = data["Variant"]?.integer,(0..<5).contains(variant) {
             facts.append(Fact(title: "This axolotl's colour",text: ["Pink","Brown","Gold","Cyan","Blue"][variant]))
@@ -46,10 +63,47 @@ package enum ResourceKnowledge {
                 let name = (attribute["id"] ?? attribute["Name"])?.text ?? ""
                 guard ["minecraft:max_health","minecraft:generic.max_health","generic.max_health","generic.maxHealth"].contains(name) else { continue }
                 source = attribute
-                if let base = (attribute["base"] ?? attribute["Base"])?.number,base.isFinite,base > 0 { maximum = base }
+                if let value = attributeValue(attribute),value > 0 { maximum = value }
             }
         }
         return (value,maximum,source)
+    }
+
+    package static func attributeValue(_ attribute: NBT?) -> Double? {
+        guard let attribute else { return nil }
+        guard let base = (attribute["base"] ?? attribute["Base"])?.number,base.isFinite else { return nil }
+        guard let stored = attribute["modifiers"] ?? attribute["Modifiers"] else { return base }
+        guard case .list(let type,let modifiers) = stored,type == 10 || modifiers.isEmpty,modifiers.count <= 1024 else { return nil }
+        var additions = 0.0,multipliers: [Double] = [],totals: [Double] = [],identities: Set<String> = []
+        for modifier in modifiers {
+            let identity: String
+            if let id = modifier["id"]?.text,let canonical = modifierIdentity(id) { identity = canonical }
+            else if case .ints(let value)? = modifier["UUID"],value.count == 4 { identity = value.map(String.init).joined(separator: ",") }
+            else if let id = modifier["UUID"]?.text,let uuid = UUID(uuidString: id) { identity = uuid.uuidString }
+            else { return nil }
+            guard identities.insert(identity).inserted,let amount = (modifier["amount"] ?? modifier["Amount"])?.number,amount.isFinite else { return nil }
+            let operation = modifier["operation"]?.text ?? modifier["Operation"]?.integer.flatMap { (0...2).contains($0) ? ["add_value","add_multiplied_base","add_multiplied_total"][$0] : nil }
+            switch operation {
+            case "add_value": additions += amount
+            case "add_multiplied_base": multipliers.append(amount)
+            case "add_multiplied_total": totals.append(amount)
+            default: return nil
+            }
+        }
+        let adjusted = base+additions
+        var result = adjusted
+        for amount in multipliers { result += adjusted*amount }
+        for amount in totals { result *= 1+amount }
+        return result.isFinite ? result : nil
+    }
+
+    private static func modifierIdentity(_ text: String) -> String? {
+        guard text.utf8.count <= 1024 else { return nil }
+        let id = ResourceIdentifier(text)
+        func valid(_ value: String,path: Bool) -> Bool {
+            !value.isEmpty && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || [45,46,95].contains($0) || path && $0 == 47 }
+        }
+        return valid(id.namespace,path: false) && valid(id.path,path: true) ? id.identifier : nil
     }
 
     static func summary(name: String,kinds: Set<String>,properties: [String:[String]]) -> String {
