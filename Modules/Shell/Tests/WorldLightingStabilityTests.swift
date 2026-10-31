@@ -44,6 +44,24 @@ import XCTest
         }
         await scene.renderer.finish()
     }
+
+    func testUnknownDimensionFallsBackToEditorWhileExplicitTimePreviewStillDims() async throws {
+        let scene = try LightingStabilityScene(),dimension = "example:unknown_dimension"
+        for saved in [false,true] {
+            try await scene.install(lava: false,saved: saved)
+            for reference in [false,true] {
+                let editor = try await scene.render(0,reference: reference,editor: true,dimension: dimension)
+                for time in [0,1] {
+                    let fallback = try await scene.render(time,reference: reference,dimension: dimension)
+                    XCTAssertEqual(fallback,editor)
+                }
+            }
+        }
+        let day = try await scene.render(0,dimension: dimension,savedLighting: false)
+        let night = try await scene.render(1,dimension: dimension,savedLighting: false)
+        XCTAssertLessThan(night[0],day[0])
+        await scene.renderer.finish()
+    }
 }
 
 @MainActor private final class LightingStabilityScene {
@@ -86,8 +104,10 @@ import XCTest
         _ = try await renderer.install(packet)
     }
 
-    func render(_ time: Int,reference: Bool = false,phase: Int = 0,editor: Bool = false) async throws -> [UInt8] {
+    func render(_ time: Int,reference: Bool = false,phase: Int = 0,editor: Bool = false,dimension: String? = nil,savedLighting: Bool? = nil) async throws -> [UInt8] {
         var requested = frames[time*4+(reference ? 2 : 0)+phase]
+        if let dimension { requested.dimensionID = dimension }
+        if let savedLighting { requested.view.savedLighting = savedLighting }
         if editor { requested.view.dayTime = nil; requested.view.savedLighting = false }
         let frame = requested
         let error: String? = await withCheckedContinuation { done in

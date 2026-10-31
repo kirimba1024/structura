@@ -877,6 +877,7 @@ package actor MetalRenderer: TerrainDestination {
         if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
         let atmosphereState = atmosphere.prepare(submission,slot: slot,elapsed: CACurrentMediaTime()-animationStart)
         if !submission.dimensionID.isEmpty,atmosphereState.dimension.sky == .unknown {
+            if frame.flags & RenderSavedLighting != 0 { frame.flags &= ~RenderDaylightPreview }
             frame.flags &= ~RenderSavedLighting
         }
         if submission.view.isWorldLighting,submission.view.distanceFog != false,!submission.dimensionID.isEmpty,!parallel,frame.fog.w <= 0 {
