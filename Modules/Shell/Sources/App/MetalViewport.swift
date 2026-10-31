@@ -300,7 +300,7 @@ private struct SceneBackdropState: Equatable {
                 revision: editing.documentRevision,preview: editing.previewTicket,presentation: editing.presentedPreview?.generation,
                 player: session.scenePlayer.revision,camera: session.cameraPresentation,pixels: SIMD2(texture.width,texture.height),
                 options: session.sceneViewOptions,environment: session.sceneEnvironment,clip: planes.0,clip2: planes.1,
-                panels: session.scenePanelWidth,bounds: session.showsBounds,terrain: session.progress)
+                panels: session.sceneRightPanelWidth,bounds: session.showsBounds,terrain: session.progress)
             guard state != backdropState else { presentationID = nil; return nil }
             backdropState = state
         }

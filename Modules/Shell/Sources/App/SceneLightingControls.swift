@@ -15,7 +15,7 @@ struct SceneLightingControls: View {
     }
 
     var body: some View {
-        IconActionButton(isEditor || DaylightPreview(time: time).brightness > 0.4 ? "sun.max" : "moon",title: "Lighting",
+        IconActionButton("sun.max",title: "Lighting",
                          detail: (isEditor ? "Editor working light." : "World light · "+DaylightPreview(time: time).clock+".")+" Adjust viewport lighting, time and weather without changing the document.",selected: session.lightingShown) {
             session.lightingShown.toggle()
         }.frame(width: Appearance.controlHeight)
@@ -33,9 +33,8 @@ struct SceneLightingControls: View {
                 PanelHelp("Editor provides clear working light without weather. World shows the sky and saved lighting, with optional time and weather overrides. These settings only change the view. The biome and altitude choose rain or snow. Light is never calculated.")
             }
             HStack {
-                Toggle("Saved time",isOn: Binding(get: { session.viewOptions.useWorldTime == true },set: { session.viewOptions.useWorldTime = $0; session.viewOptions.dayTime = time }))
+                PixelIconToggle("clock",title: "Saved time",detail: "Follow the world's saved time. Moving the time slider switches to a local preview without changing world files.",isOn: Binding(get: { session.viewOptions.useWorldTime == true },set: { session.viewOptions.useWorldTime = $0; session.viewOptions.dayTime = time })).frame(width: Appearance.controlHeight)
                     .disabled(isEditor || session.worldDayTime == nil)
-                    .hoverHint("Saved time\nFollow the world's saved time. Moving the time slider switches to a local preview without changing world files.")
                 Spacer(minLength: 4)
                 Text(DaylightPreview(time: time).clock).monospacedDigit()
             }
@@ -49,7 +48,7 @@ struct SceneLightingControls: View {
                 preset("Night","moon.stars",18000)
             }.disabled(isEditor)
             HStack(spacing: 4) {
-                Toggle("Saved light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 })).disabled(isEditor)
+                PixelIconToggle("lightbulb",title: "Saved light",detail: savedLightInfo,isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 })).frame(width: Appearance.controlHeight).disabled(isEditor)
                 Button { savedLightInfoShown.toggle() } label: { ActionIcon(incompleteLight ? "exclamationmark.triangle" : "info.circle") }
                     .frame(width: 28).hoverHint(savedLightInfo).accessibilityLabel(incompleteLight ? "Incomplete saved light" : "About saved world light")
                     .hintPopover(isPresented: $savedLightInfoShown) { Text(savedLightInfo).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper) }
@@ -63,19 +62,13 @@ struct SceneLightingControls: View {
                 .disabled(isEditor)
             Text("At camera · "+(session.environment.biome(at: session.camera.position)?.minecraftPath.replacingOccurrences(of: "_",with: " ") ?? "biome unavailable"))
                 .font(Appearance.note).lineLimit(1)
-            Grid(alignment: .leading,horizontalSpacing: 12,verticalSpacing: 8) {
-                GridRow {
-                    Toggle("Clouds",isOn: Binding(get: { session.viewOptions.clouds != false },set: { session.viewOptions.clouds = $0 })).disabled(isEditor)
-                    Toggle("Distance fog",isOn: Binding(get: { session.viewOptions.distanceFog != false },set: { session.viewOptions.distanceFog = $0 })).disabled(isEditor)
-                }
-                GridRow {
-                    Toggle("Underwater fog",isOn: Binding(get: { session.viewOptions.waterFogEnabled },set: { session.viewOptions.setWaterFog($0) }))
-                    Toggle("Lava fog",isOn: Binding(get: { session.viewOptions.lavaFogEnabled },set: { session.viewOptions.setLavaFog($0) }))
-                }
-                GridRow {
-                    Toggle("Effect previews",isOn: Binding(get: { session.viewOptions.effectPreviews != false },set: { session.viewOptions.effectPreviews = $0 }))
-                }
-            }.font(Appearance.note)
+            PixelActionGroup {
+                PixelIconToggle("cloud",title: "Clouds",detail: "Show clouds in the world lighting preview. World files stay unchanged.",isOn: Binding(get: { session.viewOptions.clouds != false },set: { session.viewOptions.clouds = $0 })).disabled(isEditor)
+                PixelIconToggle("cloud.fog",title: "Distance fog",detail: "Fade distant terrain into the sky in the world lighting preview.",isOn: Binding(get: { session.viewOptions.distanceFog != false },set: { session.viewOptions.distanceFog = $0 })).disabled(isEditor)
+                PixelIconToggle("drop",title: "Underwater fog",detail: "Show water fog when the camera is underwater.",isOn: Binding(get: { session.viewOptions.waterFogEnabled },set: { session.viewOptions.setWaterFog($0) }))
+                PixelIconToggle("flame",title: "Lava fog",detail: "Show lava fog when the camera is inside lava.",isOn: Binding(get: { session.viewOptions.lavaFogEnabled },set: { session.viewOptions.setLavaFog($0) }))
+                PixelIconToggle("sparkles",title: "Effect previews",detail: "Show saved world effects in the viewport. This does not simulate or change the world.",isOn: Binding(get: { session.viewOptions.effectPreviews != false },set: { session.viewOptions.effectPreviews = $0 }))
+            }
         }.padding(12)
         }.frame(width: 328).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
