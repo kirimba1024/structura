@@ -126,6 +126,50 @@ final class PreparedEditTests: XCTestCase {
         XCTAssertEqual(redo.view.entities[address],expected)
     }
 
+    func testPreparedLightKeepsEarlierDirtyNeighboursOutsideTheCapturedContext() async throws {
+        for offset in [0,-4] {
+            let grass = BlockState(name: "minecraft:grass_block",properties: [:])
+            let light = [0:SavedLightSection(sky: Data(repeating: 0,count: 2048),block: Data(repeating: 0,count: 2048))]
+            let page = SectionPage(y: 0,palette: [grass],indices: [UInt16](repeating: 0,count: 4096))
+            let sources = Dictionary(uniqueKeysWithValues: (offset...offset+5).map { x in
+                let address = ColumnAddress(x: x,z: 0)
+                return (address,DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [0:page],
+                    sourceBytes: 0,fingerprint: 0,light: light),digest: Data([1])))
+            })
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { sources[$0] }
+            let old = BlockPosition(x: offset*16+1,y: 1,z: 1),next = old+SIMD3(48,0,0)
+            let neighbor = ColumnAddress(x: offset+1,z: 0),healthy = ColumnAddress(x: offset+5,z: 0)
+            _ = try await document.fill(BlockSelection(old,old),with: .air,id: UUID())
+            let before = await document.snapshot(),history = await document.history()
+            let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(next,next),state: .air)],
+                label: "Next edit",context: [neighbor,healthy])
+            XCTAssertNil(prepared.before[neighbor]?.light)
+            XCTAssertNil(prepared.after[neighbor]?.light)
+            XCTAssertEqual(prepared.before[healthy]?.savedLight(x: 1,y: 1,z: 1),0)
+            XCTAssertEqual(prepared.after[healthy]?.light,light)
+            let still = await document.snapshot(),unchanged = await document.history()
+            XCTAssertEqual(still.stateDigest,before.stateDigest)
+            XCTAssertEqual(unchanged.entries.count,history.entries.count)
+            let accepted = try await document.apply(prepared.edit,id: UUID())
+            let change = try XCTUnwrap(accepted)
+            for address in prepared.after.keys {
+                let actual = change.view.column(try XCTUnwrap(sources[address]).column)
+                XCTAssertEqual(prepared.after[address],actual)
+            }
+            _ = try await document.undo(id: UUID())
+            let prior = try await document.column(neighbor)
+            XCTAssertNil(prior?.light)
+            _ = try await document.undo(id: UUID())
+            let clean = try await document.column(neighbor)
+            XCTAssertEqual(clean?.light,light)
+            _ = try await document.redo(id: UUID())
+            _ = try await document.redo(id: UUID())
+            let redone = try await document.column(neighbor),intact = try await document.column(healthy)
+            XCTAssertNil(redone?.light)
+            XCTAssertEqual(intact?.savedLight(x: 1,y: 1,z: 1),0)
+        }
+    }
+
     func testWrongDocumentHistoryTravelAndDiscardCannotAcceptAnOldPreparation() async throws {
         let original = source(),world = URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)
         let document = WorldDocument(world: world) { _ in original },other = WorldDocument(world: world) { _ in original }

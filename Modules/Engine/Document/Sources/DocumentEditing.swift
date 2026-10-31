@@ -235,7 +235,8 @@ extension WorldDocument {
             var preview = snapshot
             preview.created.merge(previewCommand.created ?? [:]) { _,new in new }
             preview.extent = previewCommand.extent?.after ?? snapshot.extent
-            preview.pages = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
+            let lightContext = Set(originals.keys.flatMap { [$0]+$0.neighbors })
+            preview.pages = lightContext.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
             preview.entities = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.entities[$1] }
             for change in previewCommand.pages {
                 try check()
