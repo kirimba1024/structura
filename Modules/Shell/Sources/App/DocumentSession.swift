@@ -256,12 +256,11 @@ struct DocumentOpenFailure {
 
     func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false,preparedStructure: StructureSource? = nil) {
         guard !closing,!exit.busy else { return }
-        dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         let activity = issues.beginActivity(command: "Open",screen: "Open",revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
-        opening?.cancel()
-        if ownsSharedContext { individual.cancel() }
+        let previousOpening = opening
+        previousOpening?.cancel()
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
         let ticket = generation,retirement = retirement
@@ -276,7 +275,7 @@ struct DocumentOpenFailure {
         terrainMessages.removeAll()
         terrainIssues.removeAll()
         openedAt = CACurrentMediaTime()
-        releaseInput()
+        releaseInput(preservingPreview: true)
         let maps = preferences.makeMapSession()
         let packs = resourcePacks
         let assets = client, device = device, timestamp = openedAt
@@ -284,6 +283,7 @@ struct DocumentOpenFailure {
         opening = Task { [self] in
             defer { issues.endActivity(activity); if generation == ticket { openingStage = nil } }
             var prepared: DocumentWorkspace?
+            await previousOpening?.value
             await retirement?.value
             guard ticket == generation,!Task.isCancelled else { return }
             do {
@@ -442,6 +442,7 @@ struct DocumentOpenFailure {
     func waitForOpening() async { await retryingOpening?.value; await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         atlas.retire()
         atlasReturn = nil
         lastMapWasAtlas = false
@@ -1155,6 +1156,7 @@ struct DocumentOpenFailure {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         modelPlayback.select(.still)
         atlas.retire()
         generation += 1

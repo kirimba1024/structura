@@ -14,6 +14,87 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class MemoryLifecycleMeasurementsTests: XCTestCase {
+    func testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners() async throws {
+        let first = try makeTestWorld(),second = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: first); try? FileManager.default.removeItem(at: second) }
+        let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        for world in [first,second] { try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: world.appendingPathComponent("level.dat")) }
+        let originals = try [first,second].map { try Data(contentsOf: $0.appendingPathComponent("region/r.0.0.mca")) }
+        let materials = try await Task.detached { try TestResources.materials() }.value
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        do {
+            session.open(first,preparedMaterials: materials); await session.waitForOpening()
+            let texture = try texture(session)
+            try await settle(session,texture: texture)
+            let rows = try await alternateCycle(session,first: first,second: second,materials: materials,texture: texture)
+            XCTAssertEqual(rows.count,2)
+            XCTAssertEqual(session.preferences.recentWorlds,[first.path,second.path])
+            for (index,world) in [first,second].enumerated() {
+                XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca")),originals[index])
+            }
+            await session.shutdown()
+        } catch { await session.shutdown(drainRendering: false); throw error }
+    }
+
+    func testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess() async throws {
+        try ScenarioBenchmark.requireReleaseProfile()
+        let environment = ProcessInfo.processInfo.environment
+        guard let firstPath = environment["STRUCTURA_MEMORY_WORLD"],let secondPath = environment["STRUCTURA_MEMORY_WORLD_B"] else {
+            throw XCTSkip("Provide two explicitly prepared temporary world copies")
+        }
+        let first = URL(fileURLWithPath: firstPath).resolvingSymlinksInPath(),second = URL(fileURLWithPath: secondPath).resolvingSymlinksInPath()
+        guard first != second else { throw WorldError.invalid("The memory scenario needs two distinct world URLs") }
+        for world in [first,second] {
+            guard try Data(contentsOf: world.appendingPathComponent(".structura-memory-copy")) == Data("Structura memory measurement copy 1\n".utf8) else {
+                throw WorldError.invalid("The memory measurement needs its own marked temporary world copies")
+            }
+        }
+        let output = URL(fileURLWithPath: environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-memory-large-open")
+        let materials = try await Task.detached { try TestResources.java1211Materials() }.value
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",output.appendingPathComponent("logs").path]))
+        do {
+            session.open(first,preparedMaterials: materials); await session.waitForOpening()
+            let texture = try SceneCapture.texture(in: session,width: 1280,height: 720)
+            try await settle(session,texture: texture,timeout: 180,minimumLoaded: 1024)
+            var rows: [[String:Any]] = []
+            for _ in 0..<3 {
+                _ = try await alternateCycle(session,first: first,second: second,materials: materials,texture: texture,minimumLoaded: 1024)
+            }
+            let (result,observation) = await ProcessMemory.observing(every: .milliseconds(10)) { @MainActor in
+                for index in 0..<20 {
+                    let started = ProcessInfo.processInfo.systemUptime
+                    let opens = try await self.alternateCycle(session,first: first,second: second,materials: materials,texture: texture,minimumLoaded: 1024)
+                    var row = try await self.snapshot(session,index: index,returnMilliseconds: (ProcessInfo.processInfo.systemUptime-started)*1000)
+                    row["accepted_opens"] = opens
+                    rows.append(row)
+                }
+                try await Task.sleep(for: .milliseconds(250))
+                try await self.settle(session,texture: texture,timeout: 180,minimumLoaded: 1024)
+                return true
+            }
+            let growth = observation.before.flatMap { before in observation.after.map { after in
+                (rss: Int64(after.residentBytes)-Int64(before.residentBytes),footprint: Int64(after.footprintBytes)-Int64(before.footprintBytes))
+            } }
+            let evaluated: Result<Bool,Error>
+            do {
+                _ = try result.get()
+                guard let growth else { throw WorldError.invalid("Process memory totals are unavailable") }
+                guard max(growth.rss,growth.footprint) <= 16<<20 else { throw WorldError.invalid("The warmed Open cycle exceeded its 16 MiB retention budget") }
+                evaluated = .success(true)
+            } catch { evaluated = .failure(error) }
+            try write("large-world-open-a-b-cancel",observation: observation,rows: rows,result: evaluated,details: [
+                "scope":"Headless offscreen exact scene and GPU completion; no physical presentation; initial Open and resource loading precede observation",
+                "working_set":"Two independent temporary Java worlds, R512, at least 1024 ready columns per accepted Open;40 accepted opens and20 immediate cancels after3 warmups; one prepared installed Java1.21.1 profile",
+                "viewport":[1280,720],"retention_budget_bytes":16<<20,
+                "settled_rss_growth_bytes":growth?.rss as Any? ?? NSNull(),"settled_footprint_growth_bytes":growth?.footprint as Any? ?? NSNull(),
+                "cancel_guarantees":"Same document, editor, renderer, coordinator, maps, camera, selection, dirty history and Undo/Redo; no implicit Save",
+                "replacement_guarantees":"Previous document, editor, renderer, coordinator and map owners release; exact terrain ready, no errors, GPU drained"
+            ])
+            _ = try evaluated.get()
+            await session.shutdown()
+        } catch { await session.shutdown(drainRendering: false); throw error }
+    }
+
     func testNativeMapIsolationCycleUsesTheSharedGraphicsPathWithoutChangingTheSource() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let level: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"DayTime":.long(6000),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
@@ -245,39 +326,88 @@ import Synchronization
         return ((ProcessInfo.processInfo.systemUptime-started)*1000,isolatedBytes,deviceBytes,captureMilliseconds,saveMilliseconds,true)
     }
 
-    private func alternateCycle(_ session: DocumentSession,first: URL,second: URL,materials: MaterialLibrary,texture: any MTLTexture) async throws {
+    @discardableResult private func alternateCycle(_ session: DocumentSession,first: URL,second: URL,materials: MaterialLibrary,texture: any MTLTexture,minimumLoaded: Int = 0) async throws -> [[String:Any]] {
+        var rows: [[String:Any]] = []
         for file in [second,first] {
             weak var previous = session.editing
+            weak var document = previous?.document
             weak var renderer = session.renderer
+            weak var coordinator = session.coordinator
+            weak var maps = session.maps
+            let oldGeometry = try await geometryBytes(session)
+            let started = ProcessInfo.processInfo.systemUptime
             session.open(file,preparedMaterials: materials); await session.waitForOpening()
-            try await settle(session,texture: texture)
+            let openedMilliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
+            let editing = try XCTUnwrap(session.editing,session.details)
+            let actual = await editing.document.persistence?.url
+            guard actual?.resolvingSymlinksInPath() == file.resolvingSymlinksInPath(),editing !== previous else {
+                throw WorldError.invalid("Open did not accept its new document: "+session.details)
+            }
+            try await settle(session,texture: texture,timeout: minimumLoaded > 0 ? 180 : 5,minimumLoaded: minimumLoaded)
             let deadline = ProcessInfo.processInfo.systemUptime+5
-            while (previous != nil || renderer != nil) && ProcessInfo.processInfo.systemUptime < deadline { try await Task.sleep(for: .milliseconds(5)) }
-            guard previous == nil,renderer == nil else { throw WorldError.invalid("Previous editor or renderer remained after replacement") }
+            while (previous != nil || document != nil || renderer != nil || coordinator != nil || maps != nil),ProcessInfo.processInfo.systemUptime < deadline {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            guard previous == nil,document == nil,renderer == nil,coordinator == nil,maps == nil else {
+                throw WorldError.invalid("Previous document, editor, renderer, coordinator or maps remained after replacement")
+            }
+            let terrain = await session.coordinator?.statistics()
+            rows.append(["world":file.path,"open_ms":openedMilliseconds,"exact_ready_and_release_ms":(ProcessInfo.processInfo.systemUptime-started)*1000,
+                "old_geometry_bytes":oldGeometry,"new_geometry_bytes":try await geometryBytes(session),"previous_owners_released":true,
+                "loaded_columns":terrain?.loaded as Any? ?? NSNull(),"requested_columns":terrain?.requested as Any? ?? NSNull()])
         }
-        let current = try XCTUnwrap(session.editing)
+        let current = try XCTUnwrap(session.editing),renderer = session.renderer,coordinator = session.coordinator,maps = session.maps
+        let point = current.documentBounds?.lower ?? BlockPosition(x: Int(floor(session.camera.position.x)),y: min(session.heightRange.upperBound,max(session.heightRange.lowerBound,Int(floor(session.camera.position.y)))),z: Int(floor(session.camera.position.z)))
+        let area = BlockSelection(point,point),before = try await current.document.readSelection(area)
+        let replacement = BlockState(name: before.state(.zero)?.name == "minecraft:glass" ? "minecraft:gold_block" : "minecraft:glass",properties: [:])
+        current.perform { document,id in try await document.fill(area,with: replacement,id: id) }
+        await current.waitForAction(); current.select(area); await current.waitForSelection()
+        let history = AsyncTestCheckpoint(await current.document.history()),camera = AsyncTestCheckpoint(session.cameraPresentation)
+        guard current.statusModel.isDirty,history.value.cursor > 0 else { throw WorldError.invalid("The cancelled Open needs unsaved history") }
+        current.preview = .edit(RegionEdit(selection: area,state: .air),label: "R2 retained preview")
         session.open(second,preparedMaterials: materials); session.cancelOpening(); await session.waitForOpening()
-        guard session.editing === current else { throw WorldError.invalid("Cancel replaced the current document") }
-        try await settle(session,texture: texture)
+        let after = await current.document.history()
+        guard session.editing === current,session.renderer === renderer,session.coordinator === coordinator,session.maps === maps,
+              session.cameraPresentation == camera.value,current.selection == area,after == history.value,current.statusModel.isDirty,
+              current.preview?.label == "R2 retained preview",current.preview?.selection == area,
+              session.openingStage == nil,session.openingFailure == nil else { throw WorldError.invalid("Cancel changed the current document, preview, camera, selection or history") }
+        current.preview = nil
+        current.undo(); await current.waitForAction()
+        let undone = try await current.document.readSelection(area)
+        guard undone.state(.zero) == before.state(.zero) else { throw WorldError.invalid("Undo was lost after Cancel") }
+        current.redo(); await current.waitForAction()
+        let redone = try await current.document.readSelection(area),restored = await current.document.history()
+        guard redone.state(.zero) == replacement,restored == history.value else { throw WorldError.invalid("Redo was lost after Cancel") }
+        try await settle(session,texture: texture,timeout: minimumLoaded > 0 ? 180 : 5,minimumLoaded: minimumLoaded)
+        return rows
     }
 
-    private func settle(_ session: DocumentSession,texture: any MTLTexture) async throws {
+    private func geometryBytes(_ session: DocumentSession) async throws -> Int {
+        let data = await session.renderer?.report()
+        let report = try JSONSerialization.jsonObject(with: XCTUnwrap(data)) as? [String:Any]
+        return try XCTUnwrap(report?["gpu_geometry_bytes"] as? Int)
+    }
+
+    private func settle(_ session: DocumentSession,texture: any MTLTexture,timeout: Double = 5,minimumLoaded: Int = 0) async throws {
         let editing = try XCTUnwrap(session.editing),renderer = try XCTUnwrap(session.renderer)
         await session.terrainDemand.wait()
         await editing.waitForDataChange(); await editing.waitForSelection(); await editing.isolationWork.wait(); await editing.previewWork.wait()
         await editing.projections.waitUntilIdle(); await session.maps.waitUntilIdle()
-        let deadline = ProcessInfo.processInfo.systemUptime+5
+        let deadline = ProcessInfo.processInfo.systemUptime+timeout
         while let coordinator = session.coordinator {
             let status = await coordinator.statistics()
             if status.active == 0 {
                 guard status.failed == 0,status.errors.isEmpty else { throw WorldError.invalid("Terrain drain failed: "+status.errors.joined(separator: "; ")) }
                 let hidden = session.workshop.activeEditor.map { $0 !== session } ?? false
-                if hidden || editing.isolation != nil || status.loaded+status.missing == status.requested { break }
+                if hidden || editing.isolation != nil || status.loaded+status.missing == status.requested {
+                    guard status.loaded >= minimumLoaded else { throw WorldError.invalid("The memory scenario did not load its required terrain columns") }
+                    break
+                }
             }
             guard ProcessInfo.processInfo.systemUptime < deadline else { throw WorldError.invalid("Terrain drain timed out: \(status.loaded) loaded, \(status.missing) missing, \(status.requested) requested, \(status.active) active") }
             try await Task.sleep(for: .milliseconds(5))
         }
-        var frame = DrawableFrame(texture: texture,camera: CameraSnapshot(position: session.camera.position,forward: SIMD3<Float>(session.camera.forward),aspect: 1,inputAt: nil),preview: editing.presentedPreview?.render)
+        var frame = DrawableFrame(texture: texture,camera: CameraSnapshot(position: session.camera.position,forward: SIMD3<Float>(session.camera.forward),aspect: Float(texture.width)/Float(texture.height),inputAt: nil),preview: editing.presentedPreview?.render)
         frame.isolation = editing.isolationMask?.extent ?? editing.isolation; frame.isolatedTerrain = editing.isolatedTerrain
         frame.worldEnvironment = session.sceneEnvironment; frame.dimensionID = session.sceneDimension
         let completion = MemoryFrameCompletion()
@@ -286,7 +416,7 @@ import Synchronization
         while true {
             let data = await renderer.report()
             let report = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String:Any])
-            if completion.finished,report["gpu_in_flight"] as? Int == 0 {
+            if completion.finished,report["gpu_in_flight"] as? Int == 0,report["pending_replacements"] as? Int == 0 {
                 if let error = completion.error { throw WorldError.invalid(error) }
                 if let error = report["capture_or_gpu_error"] as? String { throw WorldError.invalid(error) }
                 break
