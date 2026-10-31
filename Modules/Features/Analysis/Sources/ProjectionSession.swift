@@ -83,6 +83,7 @@ package enum ProjectionScope: Equatable, Sendable {
     package func modelFailed(_ error: Error,revision: Int) {
         guard modelRevision == revision else { return }
         status = "Unable to display the selection model: "+error.localizedDescription
+        failure = status
     }
 
     @Published  package private(set) var running = false

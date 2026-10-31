@@ -11,6 +11,7 @@ struct ObjectIdentityHeader: View {
     let identity: SelectionIdentity
     var source: String? = nil
     var compact = false
+    var showsSource = false
     var identifier: String? = nil
     var materials: MaterialLibrary? = nil
     var entity: WorldEntity? = nil
@@ -43,9 +44,11 @@ struct ObjectIdentityHeader: View {
         if compact {
             HStack(spacing: Appearance.grid*2) {
                 icon
-                Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
-                    .frame(maxWidth: .infinity,alignment: .leading)
-            }.frame(height: Appearance.controlHeight)
+                VStack(alignment: .leading,spacing: 2) {
+                    Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
+                    if showsSource,let source { Text(source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle) }
+                }.frame(maxWidth: .infinity,alignment: .leading)
+            }.frame(height: showsSource && source != nil ? Appearance.controlHeight+14 : Appearance.controlHeight)
         } else {
             HStack(spacing: 8) {
                 icon
@@ -66,9 +69,18 @@ struct ObjectIdentityHeader: View {
 
     private var icon: some View {
         Group {
-            if let identifier { ResourceIcon(identifier,kind: identity.kind == "Block" ? "block" : identity.kind == "Dropped item" ? "item" : "entity",materials: materials,entity: entity) }
+            if let identifier { ResourceIcon(identifier,kind: resourceKind,materials: materials,entity: entity) }
             else { ActionIcon(symbol) }
         }.frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+    }
+
+    private var resourceKind: String {
+        switch identity.kind {
+        case "Block","Block template","Corner A block": "block"
+        case "Dropped item","Item template": "item"
+        case "Player": "player"
+        default: "entity"
+        }
     }
 }
 

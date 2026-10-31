@@ -164,7 +164,7 @@ import Combine
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:chest",kind: .block,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.value.text = try SNBT.encode(.compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[stack]),"Custom":.long(99)]))

@@ -10,7 +10,6 @@ enum EditorSaveOwner: Equatable {
 extension DocumentSession {
     var playerSaveContext: DataEditorContext? {
         if let context = activeDataContext,context.target == .player { return context }
-        if toolWorkspace == .individual,individual.isLive(in: self),let context = individual.context,context.target == .player { return context }
         return nil
     }
 
@@ -173,6 +172,10 @@ enum EditorCommand: CaseIterable, Hashable {
         if session.closing { return "This document is closing" }
         if session.openingStage != nil { return "Wait for the document to finish opening" }
         if session.exit.busy || session.sheet == .exit { return "Finish the pending close or save decision first" }
+        if session.templateFieldsShown {
+            if self == .apply { return "Validate this item copy, or close it before applying source changes" }
+            if self == .cancel { return nil }
+        }
         if self == .save { return saveDisabledReason(in: session) }
         if session.workshop.isJigsawRoom,!session.editsJigsawPart {
             let workspace = session.application.jigsaw
@@ -240,6 +243,9 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
+        if self == .cancel,session.templateFieldsShown {
+            session.templateFieldsShown = false; session.individual.cancel(); return
+        }
         if self == .save {
             switch session.saveOwner {
             case .player: session.saveCurrentPlayer()

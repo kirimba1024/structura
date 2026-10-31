@@ -27,12 +27,18 @@ package struct IndividualCountInput: Sendable {
 
     package mutating func accept(_ amount: Int) { text = String(amount); loaded = amount; revision &+= 1 }
 
+    package func problem(dataVersion: Int) -> String? {
+        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
+        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),(1...maximum).contains(amount) else {
+            return "Item count must be a whole number from 1 to \(maximum). Your input is kept."
+        }
+        return nil
+    }
+
     package func preparing(_ template: IndividualTemplate) throws -> IndividualTemplate {
         guard template.kind == .item,hasChanges else { return template }
-        let maximum = ItemStackSchema(dataVersion: template.dataVersion).maximumCount
-        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),(1...maximum).contains(amount) else {
-            throw WorldError.invalid("Item count must be a whole number from 1 to \(maximum). Your input is kept.")
-        }
+        if let problem = problem(dataVersion: template.dataVersion) { throw WorldError.invalid(problem) }
+        let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines))!
         let current = try Self.amount(in: template)
         guard current == loaded || current == amount else {
             throw WorldError.invalid("Item count also changed in NBT. Match the count field to the NBT value before placing.")

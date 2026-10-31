@@ -52,7 +52,7 @@ import SwiftUI
             else { root.workshop.activeEditor?.showWorld() }
             return owner.reviewPlayerDraft(player.id,expectedSheet: nil)
         case .template(let draft):
-            if current.toolWorkspace != .individual { current.openIndividual(useSelection: false) }
+            current.openTemplateFields()
             current.individual.resume(draft,in: current)
         case .jigsaw: current.showJigsaw()
         }

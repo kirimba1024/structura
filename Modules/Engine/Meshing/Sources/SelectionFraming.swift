@@ -26,11 +26,17 @@ package enum SelectionFraming {
         return Search(candidates: accepted,columns: addresses)
     }
 
-    package static func candidates(for bounds: BlockSelection,forward: SIMD3<Double>,visibleAspect: Double,tangent: Double) -> [Candidate] {
+    package static func candidates(for bounds: BlockSelection,forward: SIMD3<Double>,visibleAspect: Double,tangent: Double,
+                                   viewportAspect: Double? = nil,horizontalOffset: Double = 0) -> [Candidate] {
         let center = (bounds.lower.vector+bounds.upper.vector+1)/2
         let radius = simd_length(SIMD3<Double>(bounds.dimensions))/2
-        let angle = max(0.1,tangent*min(1,max(0.1,visibleAspect)))
-        let distance = min(2048,radius*sqrt(1+1/(angle*angle))*1.15+1)
+        let horizontal = max(0.1,tangent*max(0.1,visibleAspect))
+        let middle = tangent*(viewportAspect ?? visibleAspect)*horizontalOffset
+        let outer = max(abs(middle-horizontal),abs(middle+horizontal))
+        let horizontalDistance = radius*sqrt(1+outer*outer)/horizontal
+        let vertical = max(0.1,tangent)
+        let verticalDistance = radius*sqrt(1+vertical*vertical)/vertical
+        let distance = min(2048,max(horizontalDistance,verticalDistance)*1.15+1)
         let directions = [simd_normalize(forward)]+[15.0,35,60,-15].flatMap { pitch in
             (0..<8).map { index in
                 let yaw = Double(index)*Double.pi/4,p = pitch*Double.pi/180
@@ -38,7 +44,12 @@ package enum SelectionFraming {
             }
         }
         return directions.compactMap { direction in
-            let position = center-direction*distance
+            var position = center-direction*distance
+            if middle != 0 {
+                let side = simd_cross(direction,SIMD3<Double>(0,1,0))
+                let right = simd_length_squared(side) > 1e-20 ? simd_normalize(side) : SIMD3<Double>(1,0,0)
+                position -= right*(middle*distance)
+            }
             guard CoordinateLimits.contains(position) else { return nil }
             return Candidate(position: position,forward: direction)
         }

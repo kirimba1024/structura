@@ -202,7 +202,6 @@ import AppKit
 
     private func objects(_ menu: NSMenu) {
         if session.workshop.isJigsawRoom,!session.editsJigsawPart { return }
-        command(.individual,to: menu)
         command(.structure,to: menu)
         menu.addItem(.separator())
         for value in [WorkspaceCommand.findObjects,.editData,.editEntities,.players] { command(value,to: menu) }

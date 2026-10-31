@@ -70,7 +70,7 @@ struct ControlsSheet: View {
         ("Click / Shift-click","Select one block / extend from the selection anchor"),
         ("1 / 2","Set corner A / B at the camera position"),
         ("Click a creature","Select it and show its data; the outline shows what the pointer is on"),
-        ("I / U","Open Individual / Structure"),
+        ("I / U","Edit selected data / Open Isolate"),
         ("Middle button","Use the block under the pointer as the material"),
         ("B","Open Paint and the material catalogue"),
         ("R / Shift-R","Rotate blocks or a placement preview around Y; Shift reverses the direction"),

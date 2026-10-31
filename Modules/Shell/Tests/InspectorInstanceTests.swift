@@ -86,15 +86,15 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIndividualReturnsToItsBlockAndKeepsPendingNBTAndUnsavedHistory() async throws {
+    func testSelectDataReturnsToItsBlockAndKeepsPendingNBTAndUnsavedHistory() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
         editing.choose(point,extending: false); await editing.waitForSelection()
-        session.openIndividual(); await session.individual.waitUntilIdle(); await editing.waitForAction()
+        session.openDataEditor(); await editing.waitForDataChange()
         editing.objectModel.objectNBT = "{id: 'minecraft:chest', CustomChest: 123L, Items: []}"
         let pending = editing.objectModel.objectNBT,camera = session.cameraPresentation,history = await editing.document.history()
-        let instance = try XCTUnwrap(session.individual.instance),bytes = try Data(contentsOf: fixture.file)
+        let instance = try XCTUnwrap(InspectedInstance(in: session)),bytes = try Data(contentsOf: fixture.file)
         await session.activateInstance(instance,frame: false)?.value
         XCTAssertEqual(editing.selection,BlockSelection(point,point))
         XCTAssertEqual(editing.objectModel.objectNBT,pending)
@@ -103,10 +103,6 @@ import XCTest
         let after = await editing.document.history()
         XCTAssertEqual(after,history)
         XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
-        session.openIndividual(useSelection: false)
-        session.individual.choose("minecraft:stone",kind: .block,in: session)
-        await session.individual.waitUntilIdle()
-        XCTAssertNil(session.individual.instance)
         await session.shutdown()
     }
 

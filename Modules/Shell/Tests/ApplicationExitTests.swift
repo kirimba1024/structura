@@ -54,7 +54,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.count.edit("bad")
@@ -72,7 +72,7 @@ import XCTest
         XCTAssertTrue(session.exit.error.contains("explicit discard"))
         session.exit.continueEditing()
         XCTAssertNil(session.sheet)
-        XCTAssertEqual(session.toolWorkspace,.individual)
+        XCTAssertTrue(session.templateFieldsShown)
         XCTAssertTrue(individual.editorShown)
         XCTAssertTrue(individual.draft === draft)
         XCTAssertEqual(draft.count.text,"bad")
@@ -91,7 +91,7 @@ import XCTest
         try await scenario.open(); try await scenario.editDocuments()
         let root = scenario.session,child = try XCTUnwrap(root.workshop.activeEditor)
         root.players.text = try SNBT.encode(scenario.player.updated)
-        child.openIndividual(useSelection: false)
+        child.openTemplateFields()
         child.individual.choose("minecraft:diamond",kind: .item,in: child); await child.individual.waitUntilIdle()
         let draft = try XCTUnwrap(child.individual.draft)
         draft.count.edit("17")
@@ -110,7 +110,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft),text = draft.value.text
         draft.count.edit("17")

@@ -4,6 +4,32 @@ import XCTest
 import simd
 
 final class SelectionFramingTests: XCTestCase {
+    func testAsymmetricOverlaysCenterAndFitAllCornersWithoutChangingProjection() throws {
+        let tangent = tan(35*Double.pi/180),rightPanel = 320.0
+        let bounds = BlockSelection(.zero,.init(x: 63,y: 0,z: 0))
+        let center = (bounds.lower.vector+bounds.upper.vector+1)/2
+        for (width,height) in [(1040.0,480.0),(1040,650),(1040,900),(1440,900)] {
+            let candidates = SelectionFraming.candidates(for: bounds,forward: .init(0,0,1),visibleAspect: (width-rightPanel)/height,tangent: tangent,
+                viewportAspect: width/height,horizontalOffset: -rightPanel/width)
+            for candidate in candidates {
+                let side = simd_normalize(simd_cross(candidate.forward,SIMD3<Double>(0,1,0)))
+                let up = simd_cross(side,candidate.forward)
+                func project(_ point: SIMD3<Double>) -> SIMD2<Double> {
+                    let delta = point-candidate.position,depth = simd_dot(delta,candidate.forward)
+                    return .init((simd_dot(delta,side)/(depth*tangent*width/height)+1)*width/2,
+                        (1-simd_dot(delta,up)/(depth*tangent))*height/2)
+                }
+                XCTAssertEqual(project(center).x,(width-rightPanel)/2,accuracy: 0.001)
+                for mask in 0..<8 {
+                    let p = bounds.lower.vector+SIMD3<Double>(mask & 1 == 0 ? 0 : 64,mask & 2 == 0 ? 0 : 1,mask & 4 == 0 ? 0 : 1)
+                    let point = project(p)
+                    XCTAssertGreaterThanOrEqual(point.x,0); XCTAssertLessThanOrEqual(point.x,width-rightPanel)
+                    XCTAssertGreaterThanOrEqual(point.y,0); XCTAssertLessThanOrEqual(point.y,height)
+                }
+            }
+        }
+    }
+
     func testLargeSelectionsKeepUsefulCameraCandidatesWithinTheReadBudget() {
         let bounds = BlockSelection(.zero,.init(x: 511,y: 255,z: 511))
         let candidates = SelectionFraming.candidates(for: bounds,forward: SIMD3(0,0,1),visibleAspect: 0.4,tangent: 0.7)

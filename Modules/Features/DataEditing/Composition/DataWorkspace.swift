@@ -70,7 +70,6 @@ extension DocumentSession {
 
     var activeDataContext: DataEditorContext? {
         if let dataEditor { return dataEditor }
-        if toolWorkspace == .individual,individual.editorShown,individual.isLive(in: self) { return individual.context }
         return nil
     }
 
@@ -187,10 +186,13 @@ struct DataWorkspace: View {
                 case .properties:
                     ContentSizedScrollView {
                         VStack(spacing: 8) {
+                            if context.target == .block { SelectedBlockStatePanel(editing: editing) }
                             if context.target == .player, let id = context.playerID {
                                 PlayerSupportPanel(session: session, players: players, id: id).id(id)
                             }
-                            if let input = propertyInput {
+                            if context.target == .block,text.wrappedValue.isEmpty {
+                                PanelNote("This block has no block-entity data.")
+                            } else if let input = propertyInput {
                                 NBTPropertiesPanel(
                                     text: text, input: input, entities: context.target == .entities, player: context.target == .player,
                                     dataVersion: dataVersion, scrolls: false
@@ -228,10 +230,8 @@ struct DataWorkspace: View {
         case .block: editing.selectionModel.selectionState?.name
         }
         return VStack(spacing: 0) {
-            if session.toolWorkspace != .individual {
-                ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: identifier,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
-                    .padding(Appearance.panelPadding)
-            }
+            ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session),compact: true,identifier: identifier,materials: editing.exportMaterials,entity: context.target == .entities ? editing.selectedEntity : nil)
+                .padding(Appearance.panelPadding)
             NBTDataNavigation(tab: tab, details: context.target == .entities ? coordinateNote : "")
                 .frame(maxWidth: .infinity, alignment: .trailing)
             if context.target == .player, let message = playerSaveRestriction(for: players.selected) { SaveRestrictionNotice(message: message) }
@@ -276,9 +276,7 @@ struct DataWorkspace: View {
             if context.target == .player {
                 IconActionButton(EditorCommand.save.symbol,hint: EditorCommand.save.hint(in: session),
                                  disabledReason: busy ? "Wait for the current edit or file operation to finish" : EditorCommand.save.disabledReason(in: session),action: savePlayer).frame(width: Appearance.controlHeight)
-                if session.individual.context?.id == context.id {
-                    IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
-                }
+                IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.playerData.running) { session.refreshPlayerDataPreview(context) }.frame(width: 28)
             } else {
                 let ready = editing.canApplyPreview
                 IconActionButton("checkmark",title: "Apply",detail: "Accept the displayed data change as one undoable edit. Save writes accepted changes to the document.",
@@ -300,7 +298,7 @@ struct DataWorkspace: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var busy: Bool { session.dataAcceptanceID != nil || editing.busy || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy) }
+    private var busy: Bool { session.templateFieldsShown || session.dataAcceptanceID != nil || session.workshop.capturingIsolation || editing.busy || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy) }
     private var inputUnavailable: String? {
         if busy { return "Wait for the current edit or file operation to finish" }
         return text.wrappedValue.isEmpty ? "This object has no stored NBT data to accept" : nil
@@ -371,8 +369,8 @@ struct DataWorkspace: View {
         EditorCommand.save.perform(in: session)
         Task {
             await session.waitForDataAcceptance()
-            guard session.editing === editing,session.individual.context?.id == context.id else { return }
-            session.individual.refreshPlayer(in: session)
+            guard session.editing === editing,session.activeDataContext?.id == context.id else { return }
+            session.refreshPlayerDataPreview(context)
         }
     }
 }

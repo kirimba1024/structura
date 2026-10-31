@@ -128,7 +128,7 @@ import XCTest
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),copy = try XCTUnwrap(child.editing)
         session.workshop.returnToDocument()
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
@@ -139,7 +139,7 @@ import XCTest
         individual.place(in: session,target: .structure)
         child.choosePaletteTab(.effects); child.choosePaletteTab(.blocks)
         gate.signal(); _ = try await holding.value; await individual.waitUntilIdle()
-        XCTAssertEqual(session.toolWorkspace,.individual)
+        XCTAssertTrue(session.templateFieldsShown)
         XCTAssertFalse(session.workshop.active)
         XCTAssertNil(copy.preview); XCTAssertNil(parent.preview)
         XCTAssertEqual(child.paletteTab,.blocks)

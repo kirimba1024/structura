@@ -14,15 +14,15 @@ import XCTest
 @testable import Shell
 
 @MainActor final class InventoryItemWorkflowTests: XCTestCase {
-    private enum Surface: CaseIterable { case workspace,expanded,individual }
+    private enum Surface: CaseIterable { case workspace,expanded }
     func testItemCopyWithoutTheOwnerSelectionExplainsHowToRetry() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
-        await editing.settleCurrentAction()
+        await editing.waitForSelection()
         session.openDataEditor()
-        await editing.waitForAction()
+        await editing.waitForDataChange()
         let context = try XCTUnwrap(session.dataEditor)
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         editing.clear()
@@ -59,18 +59,14 @@ import XCTest
         var point = BlockPosition(x: 5,y: 1,z: 5)
         editing.choose(point,extending: false)
         await editing.waitForSelection()
-        if surface == .individual {
-            session.openIndividual(); await individual.waitUntilIdle(); individual.editorShown = true
-        } else {
-            if surface == .expanded {
-                session.openModelStudy(); await parent.workshop.waitUntilReady()
-                session = try XCTUnwrap(parent.workshop.activeEditor)
-                editing = try XCTUnwrap(session.editing)
-                point = .zero
-            }
-            session.openDataEditor(tab: .inventory)
+        if surface == .expanded {
+            session.openModelStudy(); await parent.workshop.waitUntilReady()
+            session = try XCTUnwrap(parent.workshop.activeEditor)
+            editing = try XCTUnwrap(session.editing)
+            point = .zero
         }
-        await editing.waitForAction()
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForDataChange()
         let context = try XCTUnwrap(session.activeDataContext)
         if surface == .expanded { XCTAssertTrue(session.isIsolatedWorkspace); XCTAssertNotNil(editing.isolation) }
         let name = surface == .expanded ? "Isolated selection.nbt" : namedFile.lastPathComponent
@@ -84,6 +80,9 @@ import XCTest
         editing.objectModel.objectNBT = try SNBT.encode(root)
         let inputSource = editing.objectModel.objectNBT
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+        let host = NSHostingView(rootView: data)
+        host.frame = CGRect(x: 0,y: 0,width: 320,height: 480); host.layoutSubtreeIfNeeded()
+        defer { host.removeFromSuperview() }
         let slot = InventorySlotSession(worker: editing.files)
         slot.choose(0,entries: [0:stack])
         slot.countText = "7"
@@ -96,7 +95,16 @@ import XCTest
         XCTAssertTrue(draft.source.contains("\(point.x), \(point.y), \(point.z)"))
         XCTAssertEqual(try SNBT.decode(source)["Items"]?.items.first?["count"],.int(7))
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
-        XCTAssertNil(individual.context)
+        XCTAssertTrue(session.templateFieldsShown)
+        XCTAssertEqual(session.activeDataContext?.id,context.id)
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(EditorCommand.apply.enabled(in: session))
+        EditorCommand.cancel.perform(in: session)
+        XCTAssertFalse(session.templateFieldsShown); XCTAssertTrue(individual.draft === draft)
+        XCTAssertEqual(session.activeDataContext?.id,context.id)
+        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text,source)
+        session.openTemplateFields()
         individual.place(in: session); await individual.waitUntilIdle()
         XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(9.25,1,4.5)))
         editing.apply(); await editing.waitForAction()
@@ -116,26 +124,63 @@ import XCTest
         await parent.shutdown()
     }
 
-    func testPlayerEnderItemCopyOpensIndividualWithoutSavingTheProfile() async throws {
+    func testItemCopyCanBeEditedAfterTheOwnerPreviewWithoutApplyingOrReplacingIt() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.activeDataContext)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+        let stack: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:diamond"),"count":.int(2)])
+        editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("Items")]).replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .list(type: 10,[stack])))
+        editing.proposeNBT(); await editing.waitForDataChange(); await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.preview),ownerDraft = try XCTUnwrap(editing.pendingNBTDraft)
+        let source = editing.objectModel.objectNBT,revision = editing.documentRevision,history = editing.statusModel.history,bytes = try Data(contentsOf: fixture.file)
+        let slot = InventorySlotSession(worker: editing.files)
+        slot.choose(0,entries: [0:stack])
+        slot.copyItem(source: source,key: "Items",path: [],dataVersion: 3955,baseline: data.itemCopyBaseline,
+            current: { editing.objectModel.objectNBT },accept: data.copyItem)
+        await slot.waitUntilIdle(); await session.individual.waitUntilIdle()
+        let draft = try XCTUnwrap(session.individual.draft,slot.message)
+        XCTAssertTrue(session.templateFieldsShown)
+        draft.count.edit("7")
+        session.individual.refresh(in: session); await session.individual.waitUntilIdle()
+        XCTAssertTrue(draft.previewIsCurrent)
+        XCTAssertEqual(try draft.value.clipboard().entities?.first?["Item"]?["count"],.int(7))
+        XCTAssertFalse(session.individual.canPlace(in: session))
+        session.individual.place(in: session); await session.individual.waitUntilIdle()
+        XCTAssertTrue(session.templateFieldsShown)
+        XCTAssertEqual(editing.preview?.selection,preview.selection)
+        XCTAssertEqual(editing.pendingNBTDraft?.id,ownerDraft.id)
+        XCTAssertEqual(editing.pendingNBTDraft?.text,ownerDraft.text)
+        XCTAssertEqual(editing.objectModel.objectNBT,source)
+        XCTAssertEqual(session.activeDataContext?.id,context.id)
+        XCTAssertEqual(editing.documentRevision,revision); XCTAssertEqual(editing.statusModel.history,history)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        session.escapeWorkspace()
+        XCTAssertFalse(session.templateFieldsShown); XCTAssertNotNil(editing.preview)
+        await session.shutdown()
+    }
+
+    func testPlayerEnderItemCopyKeepsItsDataContextWithoutSavingTheProfile() async throws {
         for surface in Surface.allCases { try await playerItemCopy(surface: surface) }
     }
 
     private func playerItemCopy(surface: Surface) async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let materials = try await Task.detached { try TestResources.materials() }.value
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
         await session.players.loadIfNeeded(); await session.players.choose(scenario.player.id)
-        if surface == .individual {
-            session.openIndividual(useSelection: false)
-            session.individual.selectPlayer(scenario.player.id,in: session)
-            await session.individual.waitUntilIdle()
-            session.individual.editorShown = true
-        } else {
-            if surface == .expanded { session.openModelStudy() }
-            session.openPlayerDataEditor(tab: .inventory,inventoryKey: "EnderItems")
+        if surface == .expanded {
+            session.showPlayer(try XCTUnwrap(session.players.selected)); await session.waitForPlayerGeometry()
+            session.scenePlayer.selectDisplayed(editing: editing)
+            XCTAssertEqual(session.scenePlayer.selected?.id,scenario.player.id)
+            session.openModelStudy()
         }
+        session.openPlayerDataEditor(tab: .inventory,inventoryKey: "EnderItems")
         let context = try XCTUnwrap(session.activeDataContext)
         if surface == .expanded { XCTAssertTrue(session.modelStudyShown) }
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
@@ -147,7 +192,8 @@ import XCTest
             current: { session.players.text },updateSource: { session.players.text = $0 },accept: data.copyItem)
         await slot.waitUntilIdle(); await session.individual.waitUntilIdle()
         let draft = try XCTUnwrap(session.individual.draft,slot.message)
-        XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertNil(session.dataEditor)
+        XCTAssertTrue(session.templateFieldsShown); XCTAssertNil(session.toolWorkspace)
+        XCTAssertEqual(session.activeDataContext?.id,context.id)
         XCTAssertEqual(try draft.value.clipboard().entities?.first?["Item"]?["count"],.int(7))
         XCTAssertTrue(draft.source.contains(scenario.file.lastPathComponent)); XCTAssertTrue(draft.source.hasSuffix("EnderItems[0]"))
         XCTAssertEqual(try SNBT.decode(session.players.text)["EnderItems"]?.items.first?["count"],.int(7))
@@ -164,7 +210,7 @@ import XCTest
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
         await editing.waitForSelection()
-        session.openDataEditor(tab: .inventory); await editing.waitForAction()
+        session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
         let context = try XCTUnwrap(session.activeDataContext)
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
         let stack: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:stone"),"count":.int(2)])

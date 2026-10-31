@@ -1,0 +1,186 @@
+{
+  "date": "2026-10-31",
+  "scope": "Select/Isolate navigation and independent object/item copying; accumulated UI migration reviewed, final automated acceptance deferred.",
+  "base_commit": "6be43b7f05402d5a2dbc446f3b4ed1ae7ecc42c2",
+  "status": "code_reviewed_validation_deferred_by_user",
+  "changes": [
+    "Properties/Inventory/NBT live in Select; retired Individual/Structure navigation is removed.",
+    "The persistent Isolate room owns New/Open/collection/clipboard/editing/Save and its return document.",
+    "Independent item copies accept validation after an owner NBT preview without applying source changes.",
+    "Cross-document placement activates the concrete destination through StructureWorkshop; preserves source preview and Jigsaw Save/camera/history.",
+    "Migrated feedback and 20-cycle tests use the current compact form and valid pending chest data."
+  ],
+  "debug_observation": {
+    "command": "./dev test ObjectDataCopyTests IsolateDataCopyTests SelectDataWorkspaceTests WorkspaceOwnerContractTests IndividualWorkflowTests InventoryItemWorkflowTests DataEntryBoundaryTests DataScenarioBoundaryTests WorkshopReplacementTests IsolatedStructureTests WorkspaceToolDockTests",
+    "pid": 93288,
+    "source_sha256": "4c9a4c1e43cbdcc27530ed0a47d1c89115e382f199a3b08b5a38f83f022ceb41",
+    "report": "build/dev/runs/20261031T080202.026325Z-19886f/run.json",
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 93299,
+        "seconds": 29.153,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "name": "tests",
+        "pid": 93834,
+        "seconds": 94.141,
+        "passed": 59,
+        "failed": 2
+      }
+    ],
+    "failures": [
+      "DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData: old exact feedback hint no longer exists in the compact copy form.",
+      "IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields: the old test replaced chest NBT with an incomplete compound, now rejected by validated object copying."
+    ],
+    "sources_unchanged": false,
+    "changed_sources": [
+      "Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift",
+      "Modules/Features/Atlas/Sources/WorldAtlasModel.swift",
+      "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift",
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift",
+      "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift",
+      "Modules/Shell/Tests/MemoryLifecycleMeasurementsTests.swift",
+      "Modules/UI/DataUI/Sources/EntityStatusCard.swift"
+    ],
+    "interpretation": "Observed targeted test results in the shared working tree; not an unchanged whole-workspace or exact-commit acceptance."
+  },
+  "interrupted_before_tests": [
+    {
+      "report": "build/dev/runs/20261031T080742.095349Z-9a710f/run.json",
+      "reason": "Compilation stopped on the concurrent hover Optional expression in SceneTargetLabels before tests.",
+      "executed_tests": 0,
+      "pid": 97945,
+      "command": "test DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields ControlContractTests/testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm InterfaceTests/testIsolateRoomActionsFitWithAndWithoutASelection InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow",
+      "status": "failed",
+      "seconds": 5.191,
+      "source_sha256": "4a0ab48102325412fc97c1e1cf98da06d96d9d246f2edfe03752dc7474859e74",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 97956,
+          "seconds": 4.974,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261031T080742.095349Z-9a710f/tests.log"
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261031T080912.812709Z-f7edbb/run.json",
+      "reason": "Compilation stopped on missing ItemStackSchema/ObjectNames scope in concurrent hover ResourceKnowledge before tests.",
+      "executed_tests": 0,
+      "pid": 98785,
+      "command": "test DataEntryBoundaryTests/testInvalidSectionInputKeepsTheEditorsActualRefusalVisibleWithoutAcceptingData IsolatedStructureTests/testTwentyIsolateReturnCyclesKeepTheIndependentWorkAndSourcePendingFields ControlContractTests/testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm InterfaceTests/testIsolateRoomActionsFitWithAndWithoutASelection InterfaceTests/testIndividualWorldAndStructureDestinationsFitTheMinimumWindow InterfaceTests/testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow InterfaceTests/testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow",
+      "status": "failed",
+      "seconds": 6.276,
+      "source_sha256": "315f22bca9637022573be9c1e2be30545f7c034b95eacbb0c2eef59faa2af049",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 98794,
+          "seconds": 6.038,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261031T080912.812709Z-f7edbb/tests.log"
+        }
+      ]
+    }
+  ],
+  "review": [
+    "No remaining production consumers of removed IndividualWorkspace/IndividualCatalog/StructureHome or retired ToolSection routes.",
+    "Partial staging excludes hover/model resources, Atlas, R2, Main menu and entity-head work.",
+    "DocumentSession includes only template/layout/input preservation/workspace/framing hunks; R2 open/retire/stop hunks remain outside this snapshot."
+  ],
+  "files_sha256": {
+    "Modules/Engine/Document/Sources/ObjectDataCopy.swift": "2c2df41c403806ced326bcce8af2fab3906c27feb75b5ad51e24cf721133f06f",
+    "Modules/Engine/Document/Tests/ObjectDataCopyTests.swift": "a2637903d80f37bc0896823d00a9755b9b9043b8f7b9e74deb9187251815e830",
+    "Modules/Engine/Meshing/Sources/SelectionFraming.swift": "1b5ca3e97d86a2eb9de419ef578f18a6c89e018a0d1ff37220ba9452ab15d414",
+    "Modules/Engine/Meshing/Tests/SelectionFramingTests.swift": "2ac0a1ac127e3a0f776255d6c0d3a0262e2a688433a66e3abf45218ff244b8a0",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "c3940f5b7fc6145f63480210bdbfcce5b4a7eb273d1444c32912c376276382bd",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "35496581ecaf5f8713fdf2209a5ad0475a5359b350d99297e3d8e02c39bd65f9",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "72ddd51270e628be5127c4bf5fea78b2a9e9c49192943ba5c96252d18111bf4e",
+    "Modules/Features/DataEditing/Composition/IndividualBlockStateForm.swift": "883d1bf5385fcdd14c435d9e354e35787947f061f54f779f2373ccbd9ff3a7dd",
+    "Modules/Features/DataEditing/Composition/IndividualCatalog.swift": null,
+    "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "957e2689cd464224d8c1d24caa49f52c7d3701bcd2ecb109f12eed3cf9661ee2",
+    "Modules/Features/DataEditing/Composition/IndividualSession.swift": "977efab055b33bea654489ca9b0663108a57be0a26e9c3daf58135cfcf10c8c3",
+    "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "043e8ee10bcefac125eba3529c775999e179b2be060f6983989779710fc8611f",
+    "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": "be5a400d86085eb33181a89666419c7ae2d37dfad02022bc625199729bef3d20",
+    "Modules/Features/DataEditing/Composition/IndividualWorkspace.swift": null,
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "cb2e66e8dc1f1702cd2086653477aa5e336141d1fe6f26950208d48e3ccf3d30",
+    "Modules/Features/DataEditing/Composition/TemplateFieldsPanel.swift": "2e604179ebf9ed5ce78977c0197fc7eb48b884448b77e04952c1f63c9d3edcfa",
+    "Modules/Features/DataEditing/Sources/IndividualCountInput.swift": "0a019b1992cad7a55df48ef367ee1dda40e33067ef61f65f3ce866566a51d7e3",
+    "Modules/Features/DataEditing/Sources/InventorySlotSession.swift": "50c01c8b1824033fa7211e795c866e8e8f80c8dd2720674765b7250f6a6aaabb",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "7b2784d48a860d2abcee815b4acd302a8a34b92d885d1048525d591064e8681c",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "0531fe0ed9fb1bf6f99cb110fad2274e5a6103fc6f2a29bc6f8ec1e35d7ef670",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "9e0dba968653b63563ab9c634da1a1068701b338b37e6735603fca101729258d",
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "6f1b0172acaf7596ffc3a655f3c8fb5c0a00194d3fb22911dbc117123915f16f",
+    "Modules/Features/Workshop/Composition/IsolateRoomActions.swift": "16c9b6d96ed6cdd8a6eb24b0d1045ab0fcbc7591499dfa7c51cb075432862318",
+    "Modules/Features/Workshop/Composition/StructureHome.swift": null,
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "d53617a442887765d5d460443a71e6914167c86d9482b740995fd87143127893",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "d9098bcc21dabe09b9445fb090fc40c944d12c9190f500b6080c9ef91365b56e",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "4533b1f86116a3bbac8e150d1735f5b994f074e2632b779fd9bb128b2af3384e",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "539c666ec238f3c38402085b61c32ff8fe97b751007d5c616eeebac8ca9b2756",
+    "Modules/Shell/Sources/App/InspectedInstance.swift": "3ded52520ca31b9fe9325ca0fba6df9d050d9ebab94c2646fcbd80b6c2c01373",
+    "Modules/Shell/Sources/App/IssueLog.swift": "3fa080e995b226b124ea6fb11e64c77091df33120ace1dc121ce4ea837c6bba0",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "33a160e114e79edbf723a503b85a00c4df2a0e24f2736e2d49b04230cc5149d5",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "5fc50a43c7208f73dead3a539cabb3f99aaf8982b93bf588098a5b23f95d3c9e",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "511773ed8b8aefabae45590f912e2c8daf74f29aacd3b6c6c98f1cd99282866c",
+    "Modules/Shell/Sources/App/ModelStudyWorkspace.swift": "7e8814abf46f602b383cd779d346f9b55ee48cb2527f279a4ed089fd8c2fb096",
+    "Modules/Shell/Sources/App/ObjectIdentityHeader.swift": "bba3e1bf42f1dccb54f90cce410165c8728801bfb29548993079920736a1085c",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "ad34d3a680f6c0010d8b80f0ee95c9ebcff2126a432e774d0446b49ec9a6183b",
+    "Modules/Shell/Sources/App/SceneIsolation.swift": "647156f50f9db72df12818bf0792e74c127f01822d8d6f71bed1adfad2939bcd",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "30df4fa94e94676a26685a515b5fda6c7ffc23c33b9ce444a3f0ab857f2f9919",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "1d5b9dbef5500bdef20cc9691136192006107cefeb979d6d3a27454f019a0983",
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "4d1a898bc689faa6e2a532bfc86dd03b4995453cdd5d0e59d8e47d050d6597f6",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "d22c53313e3cdf7dda79994959640c524d3b6b1f02c58ee1d9c775bf58762640",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "16d5945b7146512e43a0174fb55fdadea110396e3b08e6235be6e9f422edada3",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "7b835c0e9e4c2e7230dfb5b10eb2d552b28a0bc0f42784122d1eddad9bdd5d2d",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift": "397a1b06ec68cd6596022ae1f82542844d15fbcaeb8d77040b11a3538ae72a95",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "09523a6a25f091f9c5f5b3423301ea2389bc84ba4d2344a4500ed49e0e392aba",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "2e43cf69a2ac5dc127d6df6884af1f82b82c2bcec4723f8cf90c678de1df6d1a",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "73378a2e902bf91b52297660063d584fe3fef1a617d9680dec5adafb2d5e50d4",
+    "Modules/Shell/Tests/ApplicationExitTests.swift": "a1daf20da549b83b72383918cd4eef31bbf02613fab09412183129c9d2a2da29",
+    "Modules/Shell/Tests/ControlContractTests.swift": "5a792959b5258124716a5dbb3a497e5298ccc95d976c5cf2bf51a2c6ffef67d0",
+    "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "5f358218eb84dc957b7f4d465f445c6b0f7b219d68b8a41f206827c08b21d2f6",
+    "Modules/Shell/Tests/DataScenarioBoundaryTests.swift": "2ddd4f68a9c9c02485d9419e6584a66df41ae1e13fa59ab5ec092335447066b4",
+    "Modules/Shell/Tests/EditorFeedbackRegressionTests.swift": "2625db52cfd36b408820a41e0705453db0d49eb2edb4f46af1cae912566202a2",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "cc887c29123539552c1303491e7e7fc7b2e435ebd0ad3dd3bc53f58f5b665b90",
+    "Modules/Shell/Tests/InspectorInstanceTests.swift": "bbfc282eccbe9d4d41e64721b1c96898b953b5a69ce542d518e010320d6420e1",
+    "Modules/Shell/Tests/InteractionCorrectionsTests.swift": "15c4d72b05e94e8a92766198bfd5cffb9fbe35f8fc70e55560a4952c9183b9b6",
+    "Modules/Shell/Tests/InterfaceTests.swift": "2413c121a86ccb67294d7bb29adc09a2a842b881b468ff576a768a3c839e2938",
+    "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": "995bf1a1c5867ee40dc9796537679942ba09c87cdca287ff5b7e892e96d98788",
+    "Modules/Shell/Tests/IsolateDataCopyTests.swift": "066855a7307924c634a036455c185ce5ac27181f9c85ad221cfd0642a051629b",
+    "Modules/Shell/Tests/IsolatedStructureTests.swift": "5819f63d49f242165d81095c4d3bbc8da43240679d38022830803fba216dd00a",
+    "Modules/Shell/Tests/PlacementIsolationTests.swift": "364e6af0b64c93c7dde4414afb15238bd3d3e1eace348cab6b4fc99a2b8fa076",
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "0387271a88e611732282b5031d7cda40de82a972fa69d355f31b00203ae71961",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "97f12c1fe79e9594e7d1c71da485cb624f1ece579c366db3df2c143e611fcf68",
+    "Modules/Shell/Tests/UserJourneyTests.swift": "ea245f3b5334c3a81158cede7c26f8af73e5f94bc04cb90142c5ca4565070fec",
+    "Modules/Shell/Tests/WorkflowQualityTests.swift": "44f9943d2a7727f783ee9862a76f98c22aa671057a8d7c904e686988d52a598d",
+    "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift": "d6bc12b1cf7518455babc8ccbc79284c19266a34ce0ebef3e9d188a1f05103dd",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "bf292fa4226c9480decebb749762f398deeb818260c91ce79e3880eb1918a2a1",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "f5de618d18cdd4b6592c6824a4173cffdb60d9f934a662421ee0f487edf57459",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "f0460e0f8fdf4b280fea9d8b2a945db7b4d480538abae3a84616cb9b1916a0dc"
+  },
+  "remaining": [
+    "Run the corrected focused Debug copy/form/20-cycle scenarios after the user finishes checking the app.",
+    "Run the targeted final Release of Select/Isolate; no whole-app matrix is needed.",
+    "Run the targeted structural-copy ASan slice for full transfer acceptance after the user pause; no large-world/GPU run is required."
+  ],
+  "resources": {
+    "free_gib_before": 262,
+    "build_kib_before": 6391572,
+    "build_kib_after_debug": 6471752,
+    "project_copies": 0,
+    "new_build_cache_roots": 0,
+    "world_A_writes": 0
+  },
+  "limits": [
+    "User requested tests deferred during manual app checking. No new builds/tests/GPU runs after coordination.",
+    "The general shared source snapshot changed outside Select/Isolate during Debug. Results are not presented as a combined final green run.",
+    "Service run logs/results follow the shared five-run retention policy; unique failure reasons and commands are preserved here."
+  ],
+  "selected_source_sha256": "764a4ae0c90ce64b1ae5262675007ca41a729bec04100e4cb1ddec6153c1176f",
+  "snapshot_kind": "Selected Git-index source versions. This snapshot has not received final automated acceptance.",
+  "precommit_quick": "Deferred with all new test runs during the user manual app check; no automatic quick runner is claimed."
+}

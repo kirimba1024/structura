@@ -61,6 +61,9 @@ struct DocumentOpenFailure {
     var jigsawPartID: String?
     var jigsawProjectID: UUID?
     var isIsolatedWorkspace = false
+    var templateFieldsShown = false {
+        didSet { if oldValue,!templateFieldsShown { individual.cancel() } }
+    }
     var isLocalWorkspace: Bool { isIsolatedWorkspace || jigsawProjectID != nil }
     var issues: IssueLog { application.issues }
     var catalog: DocumentCatalog { application.catalog }
@@ -147,7 +150,11 @@ struct DocumentOpenFailure {
     var framingMessage: String?
     var lightingShown = false
     private(set) var sidePanelsShown = true
-    var scenePanelWidth: CGFloat { sidePanelsShown ? Appearance.panelWidth : 0 }
+    var scenePanelWidth: CGFloat { 0 }
+    var sceneOverlayFrames: [String: CGRect] = [:]
+    var sceneOverlayExclusions: [CGRect] { sceneOverlayFrames.keys.sorted().compactMap { sceneOverlayFrames[$0] } }
+    var toolControlsShown = false
+    var toolControlsContext = ""
     var missingLightColumns = 0
     var paletteTab = ScenePaletteTab.blocks
     let effectPlayback = EffectPlayback()
@@ -333,6 +340,14 @@ struct DocumentOpenFailure {
                     editing.brushModel.placeBlocks = true
                     editing.brushModel.planeY = structure.bounds.lower.y
                     self.input.prefersLook = false
+                    if let candidate = framingCandidates(for: structure.bounds).first {
+                        let center = (structure.bounds.lower.vector+structure.bounds.upper.vector+1)/2
+                        let forward = SIMD3<Double>(camera.forward)
+                        let depth = simd_dot(center-candidate.position,forward)
+                        let initialDepth = simd_dot(center-location.position,forward)
+                        camera.position = center+(candidate.position-center)*max(1,initialDepth/max(0.001,depth))
+                        camera.position.y += options.heightOffset ?? 0
+                    }
                 }
                 if newStructure {
                     editing.isNewStructure = true
@@ -525,17 +540,20 @@ struct DocumentOpenFailure {
         return ray
     }
 
-    func releaseInput() {
+    func releaseInput(preservingPreview: Bool = false) {
+        let proposal = preservingPreview ? editing?.preview : nil
+        let dataDraft = preservingPreview ? editing?.pendingNBTDraft : nil
+        let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil
         pendingCameraTurn = nil
         freezePointerInput()
+        if preservingPreview { restore?(); editing?.preview = proposal; editing?.pendingNBTDraft = dataDraft }
         camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
     }
 
     func toggleLook() {
         guard canNavigateWorkspace,sheet == nil else { return }
         let looking = !input.prefersLook
-        palettePlacement.cancel()
-        if !showsScene { showScene() }
+        if !showsScene { showWorkspace(.scene(lastSceneTool),preservingPreview: true) }
         if looking { startLooking() } else { startSelecting() }
     }
 
@@ -547,10 +565,7 @@ struct DocumentOpenFailure {
     }
 
     func startLooking() {
-        pendingCameraTurn = nil
-        camera.keys.removeAll(); camera.inputAt = nil
-        freezePointerInput()
-        editing?.selectionModel.pickingCorner = nil
+        releaseInput(preservingPreview: true)
         input.prefersLook = true; input.rightButtonHeld = false
         focusScene?()
     }
@@ -791,7 +806,7 @@ struct DocumentOpenFailure {
 
     func clearHover() { inspection.clear() }
 
-    func showWorkspace(_ destination: WorkspaceDestination) {
+    func showWorkspace(_ destination: WorkspaceDestination,preservingPreview: Bool = false) {
         guard canNavigateWorkspace else { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .atlas = destination { return }
@@ -799,13 +814,12 @@ struct DocumentOpenFailure {
         replacementShown = false
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
-        if toolWorkspace == .individual {
+        if templateFieldsShown {
+            templateFieldsShown = false
             individual.cancel()
-            if let player = scenePlayer.entity,scenePlayer.selected != nil { editing?.projections.showEntity(player) }
-            else { editing?.projections.update(editing?.selectionRequest) }
         }
         playerData.cancel()
-        releaseInput()
+        releaseInput(preservingPreview: preservingPreview)
         sheet = nil
         maps.cancelPicking()
         maps.shown = false
@@ -866,13 +880,28 @@ struct DocumentOpenFailure {
         frame(box)
     }
 
+    private func framingCandidates(for box: BlockSelection) -> [SelectionFraming.Candidate] {
+        let viewport = sceneViewportSize,left = framingLeftInset,right = sceneRightPanelWidth
+        return SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),
+            visibleAspect: Double(max(1,viewport.width-left-right)/max(1,viewport.height)),tangent: Double(CameraSnapshot.tangent),
+            viewportAspect: Double(max(1,viewport.width)/max(1,viewport.height)),horizontalOffset: Double((left-right)/max(1,viewport.width)))
+    }
+
+    private var framingContext: CGRect? {
+        guard sidePanelsShown,toolControlsShown,!isFlying,toolControlsContext == activeToolControlsContext else { return nil }
+        return sceneOverlayFrames["overlay.context"]
+    }
+
+    private var framingLeftInset: CGFloat { max(scenePanelWidth,framingContext?.maxX ?? 0) }
+
     private func frame(_ box: BlockSelection,target: Bool = false,playerID: String? = nil) {
         guard let editing else { return }
         let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
         let searchGeneration = editing.search.generation,revision = editing.documentRevision
         let playerRevision = scenePlayer.revision
-        let aspect = max(1,sceneViewportSize.width-scenePanelWidth-sceneRightPanelWidth)/max(1,sceneViewportSize.height)
-        let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
+        let viewport = sceneViewportSize,left = framingLeftInset,right = sceneRightPanelWidth
+        let context = framingContext,contextID = activeToolControlsContext
+        let candidates = framingCandidates(for: box)
         framingMessage = "Finding a clear view…"
         framing.start { [weak self,weak editing] ticket in
             guard let self,let editing else { return }
@@ -888,7 +917,9 @@ struct DocumentOpenFailure {
                 let currentRevision = await document.revision
                 guard framing.accepts(ticket),self.editing === editing,editing.selectionRequest == request,cameraPresentation == initialCamera,
                       playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID,
-                      editing.search.generation == searchGeneration,currentRevision == revision else { if framing.accepts(ticket) { framingMessage = nil }; return }
+                      editing.search.generation == searchGeneration,currentRevision == revision,sceneViewportSize == viewport,
+                      framingLeftInset == left,sceneRightPanelWidth == right,framingContext == context,
+                      activeToolControlsContext == contextID else { if framing.accepts(ticket) { framingMessage = nil }; return }
                 let unavailable = target ? "No clear view of this target · Load the area or use Cut/Layer" : "Selection is enclosed · Isolate to inspect it clearly"
                 guard let result else { framingMessage = unavailable; return }
                 let missingTarget = isolation?.entity == nil && (captured[box.lower.column] == nil || captured[box.upper.column] == nil)

@@ -5,6 +5,7 @@ import SwiftUI
 
 struct LoadingStatusBar: View {
     @Bindable var session: DocumentSession
+    var compact = false
     @State private var detailsShown = false
 
     var body: some View {
@@ -21,6 +22,7 @@ struct LoadingStatusBar: View {
             let failed = session.openingFailure != nil || saveNotice != nil || terrainFailed
             let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
+            let width: CGFloat? = compact && !active && !terrainFailed ? nil : 152
             HStack(spacing: 4) {
                 Button { detailsShown.toggle() } label: {
                     if active {
@@ -37,10 +39,11 @@ struct LoadingStatusBar: View {
                         Text("\(session.terrainErrors.formatted()) unavailable").font(.system(size: 11,weight: .bold,design: .monospaced)).foregroundStyle(.red).lineLimit(1).frame(width: 100,height: 28)
                     } else {
                         HStack(spacing: 6) {
-                            ActionIcon(failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                            ActionIcon(failed ? "exclamationmark.triangle" : session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle",size: 24)
+                                .frame(width: 28,height: 28).background(Appearance.paper).border(Appearance.muted)
                             Text(failed ? "Needs attention" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : "Saved").lineLimit(1).minimumScaleFactor(0.8)
-                            Spacer(minLength: 0)
-                        }.foregroundStyle(.white).frame(width: 152,height: 28)
+                            if !compact { Spacer(minLength: 0) }
+                        }.foregroundStyle(.white).frame(width: width,height: 28)
                     }
                 }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.openingFailure?.message ?? saveNotice ?? (session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status))+" Click for progress, elapsed time and details.")
                     .accessibilityLabel("Document and loading details")
@@ -53,8 +56,8 @@ struct LoadingStatusBar: View {
                 if !active,terrainFailed {
                     IconActionButton("arrow.clockwise",title:"Retry unavailable terrain",detail:"Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read.") { Task { await session.coordinator?.retry() } }
                 }
-            }.frame(width: 152,alignment: .trailing)
-        }.frame(width: 152,height: Appearance.controlHeight).modifier(SceneReadoutAppearance())
+            }.frame(width: width,alignment: .trailing)
+        }.frame(width: compact ? nil : 152,height: Appearance.controlHeight).modifier(SceneReadoutAppearance())
 
     }
 

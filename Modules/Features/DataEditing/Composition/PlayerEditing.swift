@@ -7,6 +7,34 @@ import Foundation
 import AppKit
 
 extension DocumentSession {
+    func refreshPlayerDataPreview(_ context: DataEditorContext) {
+        guard context.target == .player,activeDataContext?.id == context.id,let id = context.playerID,
+              players.chosen == id,let editing,!editing.retired else { return }
+        let navigation = workspaceRevision
+        playerData.start { [self] ticket in
+            var requested = players.draftText(for: id)
+            do {
+                try await players.acceptInventoryInput(for: id)
+                guard playerData.accepts(ticket),self.editing === editing,activeDataContext?.id == context.id,
+                      workspaceRevision == navigation,players.chosen == id,let text = players.draftText(for: id) else { return }
+                requested = text
+                let entity = try await editing.files.run {
+                    guard case .compound(var fields) = try SNBT.decode(text) else { throw WorldError.invalid("Player data must be a compound") }
+                    fields["id"] = .string("minecraft:player")
+                    return try WorldEntity.read(.list(type: 10,[.compound(fields)])).first
+                }
+                guard playerData.accepts(ticket),self.editing === editing,!editing.retired,activeDataContext?.id == context.id,
+                      workspaceRevision == navigation,players.chosen == id,players.draftText(for: id) == text,let entity else { return }
+                editing.projections.showEntity(entity)
+                editing.statusModel.clearDataError()
+            } catch is CancellationError { }
+            catch {
+                guard playerData.accepts(ticket),activeDataContext?.id == context.id,players.draftText(for: id) == requested else { return }
+                editing.statusModel.showDataError(error.localizedDescription); issues.report(error.localizedDescription)
+            }
+        }
+    }
+
     func applyPlayerSupport(_ action: PlayerSupportAction, id: String) async -> Bool {
         guard canNavigateWorkspace, let editing, !editing.busy, !editing.fileBusy, editing.preview == nil,
             !editing.playerPreview, players.chosen == id else { return false }

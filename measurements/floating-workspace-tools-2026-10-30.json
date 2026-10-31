@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "date": "2026-10-30",
+  "task": "UI30-31",
+  "status": "Accepted for the documented UI scope in Debug and Release; Atlas performance remains open.",
+  "decision": "docs/decisions/0354-floating-workspace-tools.md",
+  "scope": [
+    "Floating left tool rail, aligned contextual actions and dismissible properties; only maps reserve the right edge.",
+    "Fly first, one Select arrow, pending input and selection preserved across Fly/Tab.",
+    "Full-width projection and picking; explicit Frame/Go To fits the measured opaque context and maps, with async freshness.",
+    "Typed exact catalog search before counting and limits; manual text and UUID search keep their existing behavior.",
+    "World atlas in both maps, explicit navigation help, P/S, constant Lighting sun and readable Saved/Issues."
+  ],
+  "validation": {
+    "debug_layout": {
+      "command": "test UI30PresentationTests UI30RevisionTests ColdIsolateExpansionTests CursorPreviewCacheTests/testCancellationAndAnEmptyPreviewDoNotReportAReadFailure WorkspaceToolDockTests GoToFramingTests SelectionFramingTests MainMenuTests RotationGizmoTests InterfaceTests/testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene",
+      "pid": 52390,
+      "source_sha256": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "sources_unchanged": true,
+      "seconds": 128.815,
+      "status": "failed",
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "run": "20261030T180716.781762Z-d74bd7",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 52402,
+          "seconds": 26.382,
+          "log": "<PROJECT>/build/dev/runs/20261030T180716.781762Z-d74bd7/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 53332,
+          "seconds": 101.997,
+          "log": "<PROJECT>/build/dev/runs/20261030T180716.781762Z-d74bd7/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 55,
+            "passedTests": 53,
+            "failedTests": 2,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "test": "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()",
+              "message": "XCTAssertTrue failed - (\"raw_gold\", \"item\"): 8, running true; (\"bone\", \"item\"): 8, running true; (\"red_candle_cake\", \"block\"): 72, running false; (\"moving_piston\", \"block\"): 1, running true; (\"skeleton\", \"entity\"): 72, running false; (\"ender_dragon\", \"entity\"): 72, running false; (\"boat\", \"entity\"): 72, running false; (\"breeze_wind_charge\", \"entity\"): 0, running false; (\"item\", \"entity\"): 0, running true; (\"ominous_item_spawner\", \"entity\"): 0, running true; (\"wither\", \"effect\"): 1, running false; (\"wither\", \"entity\"): 72, running false"
+            },
+            {
+              "test": "ColdIsolateExpansionTests/testFirstCircleDragShowsCopiesWhileIsolateGeometryIsPendingAndKeepsCancelAndOneUndo()",
+              "message": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"400\") - The first correct drag must display the new cells beyond the old isolation bounds"
+            }
+          ]
+        }
+      ]
+    },
+    "debug_search_and_atlas": {
+      "run": "20261030T171529.287686Z-86c14e",
+      "retention": "Raw service report has rolled out of the five-report budget; compact facts were read from it before pruning.",
+      "pid": 41500,
+      "source_sha256": "d134952bcc701737cdee0e84bb13dd7e1a09acc216411b55c62983e6c61f26e4",
+      "sources_unchanged": true,
+      "seconds": 251.999,
+      "status": "failed",
+      "hosted_total": 180,
+      "hosted_passed": 159,
+      "hosted_failed": 21,
+      "scope_passed": [
+        "WorldAtlasWorkflowTests",
+        "SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch",
+        "WorkspaceEditorModeTests"
+      ]
+    },
+    "debug_corrected_search": {
+      "command": "test CursorPreviewCacheTests LightingRegressionTests ModelInspectionTests/testTouchingLeavesHaveOnlyOneFacePerSideOfTheirSharedPlane ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch WorkspaceToolDockTests UI30PresentationTests ColdIsolateExpansionTests UI30RevisionTests ClientArtworkTests PixelActionCoverageTests PixelActionGlyphTests",
+      "pid": 50273,
+      "source_sha256": "53664d7ca9afd6483756b6ad0651e06f2385dd77442d01b762c82abc4a3f4c1d",
+      "sources_unchanged": true,
+      "seconds": 61.635,
+      "status": "failed",
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "run": "20261030T175427.677361Z-f7a83d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 50285,
+          "seconds": 61.238,
+          "log": "<PROJECT>/build/dev/runs/20261030T175427.677361Z-f7a83d/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 45,
+            "passedTests": 39,
+            "failedTests": 6,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "test": "CursorPreviewCacheTests/testCancellationAndAnEmptyPreviewDoNotReportAReadFailure()",
+              "message": "XCTUnwrap failed: expected non-nil value of type \"CGImageRef\""
+            },
+            {
+              "test": "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()",
+              "message": "XCTAssertTrue failed - Capture the production view after its model request finishes"
+            },
+            {
+              "test": "ColdIsolateExpansionTests/testFirstCircleDragShowsCopiesWhileIsolateGeometryIsPendingAndKeepsCancelAndOneUndo()",
+              "message": "XCTAssertTrue failed - Circle (184.0, 100.0); local (184.0, 100.0); turns [(134.0, 106.0, 28.0, 28.0), (162.0, 106.0, 28.0, 28.0), (134.0, 78.0, 28.0, 28.0), (162.0, 78.0, 28.0, 28.0), (134.0, 50.0, 28.0, 28.0), (162.0, 50.0, 28.0, 28.0)]; ray BlockRay(origin: SIMD3<Double>(2.82, 0.5, -8.0), direction: SIMD3<Double>(0.0, 0.0, 1.0), terrain: false, terrainGuide: nil, includesFluids: false, entityShape: nil, visible: nil, additionalEntities: [], entityColumns: nil, bounds: nil, maximumDistance: 512.0, stopsAtUnavailable: false, skipsContainingSolid: false, isOpaqueVolume: nil, entityVisible: nil, placementLook: nil, placementNames: Set([]))"
+            },
+            {
+              "test": "UI30RevisionTests/testIndependentRoomPreservesTheSourcePreviewPoseAndPendingFieldsOnEntryAndReturn()",
+              "message": "XCTAssertEqual failed: (\"\") is not equal to (\"{id:'minecraft:chest',Foreign:99L,Items:[]}\")"
+            },
+            {
+              "test": "UI30RevisionTests/testObjectEditingStaysWithSelectAndTheFormerStructureCommandOpensOnlyIsolate()",
+              "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"{id:\\'minecraft:chest\\',Foreign:99L,Items:[]}\")\")"
+            },
+            {
+              "test": "WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput()",
+              "message": "XCTAssertFalse failed - Close data controls · point (346.0, 106.0) · frame (332.0, 92.0, 28.0, 28.0) · exclusions [(48.0, 88.0, 320.0, 440.0), (8.0, 8.0, 584.0, 36.0), (8.0, 52.0, 36.0, 300.0)] · hit MetalViewport"
+            }
+          ]
+        }
+      ]
+    },
+    "release": {
+      "command": "test Atlas AtlasCore PreviewReuseTests WorldAtlasWorkflowTests WorkspaceToolDockTests PreviewLayoutTests PatternExpansionTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests GrassLayerTests LightingRegressionTests ShaderLayoutTests LeafMovePreviewTests ColdIsolateExpansionTests LeafReplacementWorkflowTests --configuration Release",
+      "pid": 74443,
+      "status": "passed",
+      "source_sha256": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+      "sources_unchanged": true,
+      "head": "33d991a8878ed24fed002a237d5d423bb6b1996a",
+      "seconds": 585.822,
+      "run": "20261030T195546.173870Z-2e9148",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 74456,
+          "status": "passed",
+          "seconds": 207.818,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 75398,
+          "status": "passed",
+          "seconds": 377.618,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release_018a39": {
+      "command": "test --configuration Release BlockRenderRulesTests SurfaceNeighborPolicyTests SurfaceMaterialFlowTests MaterialKindTests SurfaceCornerTests CutoutExportTests USDZPixelTextureTests OBJDestinationTests SpawnerGeometryTests/testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT SurfacePolicyRenderingTests PreparedRenderModelTests LeafReplacementWorkflowTests LightingRegressionTests ModelInspectionTests/testTouchingLeavesHaveOnlyOneFacePerSideOfTheirSharedPlane ShaderLayoutTests GrassLayerTests SnowLeavesRegressionTests LeafMovePreviewTests SpawnerRenderingTests EndCrystalRenderingTests/testHalfAlphaControlTexelRemainsOpaqueInTheCardAndWorldCutoutPasses ClientArtworkTests PixelActionCoverageTests PixelActionGlyphTests MainMenuTests WorkspaceToolDockTests GoToFramingTests SelectionFramingTests WorldAtlasWorkflowTests UI30RevisionTests ResourceIconIdentityTests EntityStatusUITests JigsawStartTests SearchWorkspaceTests/testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch ObjectSearchTests/testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch InterfaceTests/testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene",
+      "pid": 55216,
+      "source_sha256": "018a39c5bd0dfe6ccf3b507211001851c15ef096a189231f2b7b1f2f4843d82c",
+      "sources_unchanged": true,
+      "seconds": 600.655,
+      "status": "passed",
+      "head": "626308e7c5e829d8a0721b79600f37f89a77d65b",
+      "run": "20261030T181229.187214Z-600768",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 55231,
+          "seconds": 223.747,
+          "log": "<PROJECT>/build/dev/runs/20261030T181229.187214Z-600768/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 36,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 1
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 58700,
+          "seconds": 376.635,
+          "log": "<PROJECT>/build/dev/runs/20261030T181229.187214Z-600768/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        }
+      ]
+    }
+  },
+  "acceptance_notes": [
+    "Final layout, native routing and context fit passed in d74bd7. Its remaining Wiki/Cold failures belong to separate scenarios and are not claimed fixed.",
+    "The corrected exact Search fixture expects both valid stone stacks in inventory traversal: chest and dropped Item. Neither match is discarded to satisfy a count.",
+    "WorldAtlasWorkflowTests passed in Debug 86c14e and Release 600768: navigation, entries and read-only behavior, not whole-world speed.",
+    "Tests use genuine native hit testing in a never-shown NSWindow and the same production commands as the controls; no physical SwiftUI click is synthesized.",
+    "Host-local points are converted to superview coordinates for NSView.hitTest. The production hover route uses the same AppKit convention.",
+    "Release2e9148 refreshed the same compact artifacts after the final UI26 and rendering checkpoint; historical018a39 validation is retained separately."
+  ],
+  "checks": {
+    "button_points": 28,
+    "artwork_points": 24,
+    "paint_whole_cards_at_1040x480": 10,
+    "paint_card_points": [
+      48,
+      62
+    ],
+    "left_reserved_points": 0,
+    "right_maps_points": 320,
+    "window_points": [
+      [
+        1040,
+        480
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "raster_scales": [
+      1,
+      2
+    ],
+    "gpu_scene_alpha_all_255": true,
+    "actual_context_fit": "Eight projected corners lie between context.maxX and maps. Closing the context rejects an in-flight fit without moving the camera."
+  },
+  "artifacts": {
+    "directory": "<LOCAL>/attachment-88b6bc76de54",
+    "render_library": {
+      "bundle": "<PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/Resources/Structura_Rendering.bundle",
+      "metallib": "<PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/Resources/Structura_Rendering.bundle/Contents/Resources/default.metallib",
+      "metallib_sha256": "8de8a892ce4e9602f22e29d0bae01d704b3e7510ebca18e03bd82d64feab2d2e"
+    },
+    "files_sha256": {
+      "raw-scene-1040x480-paint-2x.png": "92ef95be7bf2d9f9d125e0991f227fccf019dcac54feac9e255b3f89d09e7bcf",
+      "tool-dock-1040x480-paint-1x.png": "6d5e161f56f40f809fb7e9565f586ff239b8d2d836c8c653f77c0cbaa4e10dde",
+      "tool-dock-1040x480-paint-2x.png": "dc086906223ef506bd5799494725656c971d8d296701c4b4c80a7cc8186e3828",
+      "tool-dock-1040x480-select-1x.png": "cf16ed5135e9d1b0042ee2b86f781584839be99f9d8f7351eee83e2a08006092",
+      "tool-dock-1040x480-select-2x.png": "bc0bc9741f5a1b804b6feb5b44c0fcb70623a14eb002610116bd8dc11467d494",
+      "tool-dock-1040x480-terrain-1x.png": "f9e10e47e49b829f2e4e9402f0ece43c804b7c715c73dee0dc187d400a04d676",
+      "tool-dock-1040x480-terrain-2x.png": "20abeaa88c74331bb2b5fea3aa5ac0142f55e1834481c2a83b3c4f213feeee58",
+      "tool-dock-1040x650-data-1x.png": "65f6e66a89dde7a0dd5621b3440917121c805c19d74591721b6529fd50388bba",
+      "tool-dock-1440x900-paint-1x.png": "4b8dfb3826129311e52c248c26b3690c3736e28b9ce8d454e12682800096561c",
+      "tool-dock-1440x900-paint-2x.png": "4b4c6c767c163efcf367b207a0e87b811805706c5b8fe84f38650f1fe1799852",
+      "tool-dock-1440x900-select-1x.png": "c4368c1c60fd45158d778981c18bf1cd0d0786eb6439d81a5fc68d1d2baf1a99",
+      "tool-dock-1440x900-select-2x.png": "dc9a59cd3b48347ae0694a73502d1aba44d9409ca08f9b21dc5a4850b6d82e92",
+      "tool-dock-1440x900-terrain-1x.png": "f8b0ccded2eecec1efc3e8cbf6129be5358a19a93d56dd0f7a68b985fab6ef19",
+      "tool-dock-1440x900-terrain-2x.png": "d69d98327bb97f8c3a7d42e4ce806884a2acdae55ed3e08b2d70879f004f039c"
+    },
+    "validation_run": "20261030T195546.173870Z-2e9148"
+  },
+  "limits": [
+    "Approved native 16-grid artwork is displayed at 24 points with alpha4. The selected 1x appearance is not a claim of a uniformly integral source-pixel grid everywhere.",
+    "NSBitmap cacheDisplay does not composite separate Metal subviews for selection previews or map canvases. The main scene is actual Metal readback; blank child layers are not declared production defects.",
+    "No live window, physical focus/gesture latency, whole-world atlas speed or new full-A run was measured.",
+    "UI30-40 is a separate measured functional block. WIKI28-02 is outside this UI checkpoint."
+  ],
+  "source_files_sha256": {
+    "Modules/Engine/Meshing/Sources/SelectionFraming.swift": "1b5ca3e97d86a2eb9de419ef578f18a6c89e018a0d1ff37220ba9452ab15d414",
+    "Modules/Engine/Meshing/Tests/SelectionFramingTests.swift": "2ac0a1ac127e3a0f776255d6c0d3a0262e2a688433a66e3abf45218ff244b8a0",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "23380ac93e74a84829fdfb25e3c2f7d384e820bcac6b11d7b0905e32daa01fa8",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "7b2784d48a860d2abcee815b4acd302a8a34b92d885d1048525d591064e8681c",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "74926fc21889054be865634ad7f23b3f1e83dad0e84841034b02a315b4a64ae3",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "45c173a002b4891dd2661d99d686739d0c9a60bd8bfe6f3c0bdbdda26620aadb",
+    "Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift": "3dfac91e39a5a840db366ae5f645a2fc0d85fb8d4290c6511ae1f5acff4daa57",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "7b8c8ac15a204be5968b93107369edac8651548fbf4b0b79ab14fb697a7c5a88",
+    "Modules/Features/Inspection/Sources/InventorySearch.swift": "c07265c52d81e0ea49092271f22d5a98804d8a2b404fc25ace829e8c994e49a6",
+    "Modules/Features/Inspection/Sources/ObjectSearch.swift": "8bb6c694323aac85ba0db176402a5159b5eba423e45ff513bcd1b1808a5233b7",
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "a17b0d22e038485315e0b0a4fe3587951608495bb0b048aefa7b1571c8ec76d8",
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "6f1b0172acaf7596ffc3a655f3c8fb5c0a00194d3fb22911dbc117123915f16f",
+    "Modules/Features/Maps/Composition/MapPanel.swift": "31e25e65eaed2b771721a4b7bb712d58c264b080fa1f501453e792de103dba9b",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "c83b736a8bb1c67ac452ed2af7487bda0fd1ae3cd5d616678f65d035b81c6e98",
+    "Modules/Shell/Sources/App/IssueLog.swift": "3fa080e995b226b124ea6fb11e64c77091df33120ace1dc121ce4ea837c6bba0",
+    "Modules/Shell/Sources/App/LoadingStatusBar.swift": "33a160e114e79edbf723a503b85a00c4df2a0e24f2736e2d49b04230cc5149d5",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "76cb558f7cb0e1d5338074006a659ddb46485d8593abd479a33193b4f64fa355",
+    "Modules/Shell/Sources/App/ModelStudyWorkspace.swift": "7e8814abf46f602b383cd779d346f9b55ee48cb2527f279a4ed089fd8c2fb096",
+    "Modules/Shell/Sources/App/PerformanceMonitor.swift": "ad34d3a680f6c0010d8b80f0ee95c9ebcff2126a432e774d0446b49ec9a6183b",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift": "144cf4b956fc92d87cdaba75f4332c0f48be489687a27544d268cfd8ce3dd03d",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "30df4fa94e94676a26685a515b5fda6c7ffc23c33b9ce444a3f0ab857f2f9919",
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "4d1a898bc689faa6e2a532bfc86dd03b4995453cdd5d0e59d8e47d050d6597f6",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "18a7bfd83ad5bb1de93bca3d95c21feda29a70e4bd47cfbff46c31d852dae1fe",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "c9b0c5fb35cf7c887c1bb6a687b7995197dcb7b1be0eb9d98a5b4c9739ccb523",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "5fe46564e1da7afbc47d54cbe4f3094431a2b09cf5a8f1ad87012607b5a8e031",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "9f5ee51929a43ff8596e348529e252bb7829c56f6162f1c1c7814e2b74a2524c",
+    "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "2e43cf69a2ac5dc127d6df6884af1f82b82c2bcec4723f8cf90c678de1df6d1a",
+    "Modules/Shell/Tests/GoToFramingTests.swift": "f4f7c6c232fa633a1184b5b65044732fe90ccd28e5970c3588c91cd54cb17bae",
+    "Modules/Shell/Tests/InterfaceTests.swift": "9cf0e5c65f4d2e0ad533ce8aff617c7380a7df48106f102b2d838463984be168",
+    "Modules/Shell/Tests/ObjectSearchTests.swift": "fb8fd8b7d220f20665cfb6a36fed85f2b54848b503d3e2341fca0f1146b6e948",
+    "Modules/Shell/Tests/SearchWorkspaceTests.swift": "abd1dee0fa50f93a0e6ef792923858ca587b4296c7f9d6055780c26f400f0777",
+    "Modules/Shell/Tests/UserConvenienceTests.swift": "97f12c1fe79e9594e7d1c71da485cb624f1ece579c366db3df2c143e611fcf68",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "bf292fa4226c9480decebb749762f398deeb818260c91ce79e3880eb1918a2a1",
+    "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "e648d8010ad94e15a8efa9f97d72850ad93f5838e86a2f3595afdffb23e9084a",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "f5de618d18cdd4b6592c6824a4173cffdb60d9f934a662421ee0f487edf57459",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "f0460e0f8fdf4b280fea9d8b2a945db7b4d480538abae3a84616cb9b1916a0dc"
+  },
+  "source_files_snapshot": "df77fedbe39762da71666b060c1eccfa8be09c4d1dc346fae9b9c741bfdfbc5d",
+  "single_chat_recovery": {
+    "date": "2026-10-31",
+    "base_commit": "6be43b7f05402d5a2dbc446f3b4ed1ae7ecc42c2",
+    "scope": [
+      "Inspect stopped work without resuming other chats.",
+      "Allow independent item copy opening, editing and validation after owner NBT preview; refuse placement into a busy destination.",
+      "Clear Isolate mode when entering Jigsaw so Esc returns without cycling; retain hidden owner preview and pending data.",
+      "Migrate three Paint workflow expectations from Paste to stamps and make Preview explicit where the scenario requires it."
+    ],
+    "runs": [
+      {
+        "command": "test IndividualWorkflowTests WorkspaceOwnerContractTests InventoryItemWorkflowTests IsolateDataCopyTests",
+        "pid": 88052,
+        "status": "failed",
+        "source_sha256": "b2b6d22b84fb6106bfe8fdf7bf9e637e30fbcdfd133227eb9c09445e2a4f88ee",
+        "sources_unchanged": true,
+        "seconds": 1.737,
+        "report": "build/dev/runs/20261030T230614.389413Z-fd8ce3/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 88061,
+            "status": "failed",
+            "seconds": 1.364,
+            "log": "<PROJECT>/build/dev/runs/20261030T230614.389413Z-fd8ce3/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test IndividualWorkflowTests WorkspaceOwnerContractTests InventoryItemWorkflowTests IsolateDataCopyTests",
+        "pid": 88158,
+        "status": "failed",
+        "source_sha256": "b2b6d22b84fb6106bfe8fdf7bf9e637e30fbcdfd133227eb9c09445e2a4f88ee",
+        "sources_unchanged": true,
+        "seconds": 45.336,
+        "report": "build/dev/runs/20261030T230640.457471Z-fcafbd/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 88169,
+            "status": "failed",
+            "seconds": 44.962,
+            "log": "<PROJECT>/build/dev/runs/20261030T230640.457471Z-fcafbd/tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 27,
+              "passedTests": 24,
+              "failedTests": 3,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertFalse failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 26,
+                  "testIdentifierString": "WorkspaceOwnerContractTests/testInspectRefusesAnEmptyJigsawRoomAndIsolateReturnsToTheSameProjectWithoutAParentCycle()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceOwnerContractTests/testInspectRefusesAnEmptyJigsawRoomAndIsolateReturnsToTheSameProjectWithoutAParentCycle",
+                  "testName": "testInspectRefusesAnEmptyJigsawRoomAndIsolateReturnsToTheSameProjectWithoutAParentCycle()"
+                },
+                {
+                  "failureText": "XCTUnwrap failed: expected non-nil value of type \"WorldEntity\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 9,
+                  "testIdentifierString": "IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData",
+                  "testName": "testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:sheep\")\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 10,
+                  "testIdentifierString": "IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo",
+                  "testName": "testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo WorkspaceOwnerContractTests",
+        "pid": 88471,
+        "status": "failed",
+        "source_sha256": "58ec55a9da89e6a498741917d4257e89d52d385c3faab1753a33304622c29ddb",
+        "sources_unchanged": true,
+        "seconds": 26.184,
+        "report": "build/dev/runs/20261030T230858.913693Z-664350/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 88479,
+            "status": "failed",
+            "seconds": 25.837,
+            "log": "<PROJECT>/build/dev/runs/20261030T230858.913693Z-664350/tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 4,
+              "passedTests": 2,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTUnwrap failed: expected non-nil value of type \"EditProposal\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData",
+                  "testName": "testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData()"
+                },
+                {
+                  "failureText": "XCTAssertNotNil failed",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo",
+                  "testName": "testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo()"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test IndividualWorkflowTests/testPaintCatalogRejectsInvalidChoicesAndKeepsThePendingPlacementAndObjectData IndividualWorkflowTests/testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo",
+        "pid": 88585,
+        "status": "passed",
+        "source_sha256": "f8e897efc33e491afacf7533f87eef68fa1d238c508691b9be02d32494b399cf",
+        "sources_unchanged": true,
+        "seconds": 13.46,
+        "report": "build/dev/runs/20261030T231050.574835Z-907f86/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 88596,
+            "status": "passed",
+            "seconds": 13.241,
+            "log": "<PROJECT>/build/dev/runs/20261030T231050.574835Z-907f86/tests.log",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "interpretation": [
+      "The sandbox attempt stopped before compilation; it executed no tests.",
+      "First Debug snapshot:24/27, including the new owner-preview item-copy regression and the world item-format stamp scenario.",
+      "After the room-state fix both WorkspaceOwnerContractTests passed; the two Paint scenarios still needed explicit Preview setup.",
+      "Final narrow run: both corrected Paint scenarios passed. These snapshots are separate; no combined final Debug/Release UI acceptance is claimed."
+    ],
+    "files_sha256": {
+      "Modules/Features/DataEditing/Composition/IndividualSession.swift": "6c4992b165885752784dd36ecaeab399bfe8bfa709b1675c3fc4e69a57c659f1",
+      "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "043e8ee10bcefac125eba3529c775999e179b2be060f6983989779710fc8611f",
+      "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": "be5a400d86085eb33181a89666419c7ae2d37dfad02022bc625199729bef3d20",
+      "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "957e2689cd464224d8c1d24caa49f52c7d3701bcd2ecb109f12eed3cf9661ee2",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "4988e33567d3f55ee621fed8804feb7a3d54e2f1c7a4e206573034e79dc5eba1",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "16d5945b7146512e43a0174fb55fdadea110396e3b08e6235be6e9f422edada3",
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift": "3a11e444f5629b5dd12a04ec958a4c7ecf1e3ec9d0c67c925f0378d929ff5eaf",
+      "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": "995bf1a1c5867ee40dc9796537679942ba09c87cdca287ff5b7e892e96d98788",
+      "Modules/Shell/Tests/WorkspaceOwnerContractTests.swift": "d6bc12b1cf7518455babc8ccbc79284c19266a34ce0ebef3e9d188a1f05103dd"
+    },
+    "remaining": [
+      "Finalize and review the shared UI WIP; final combined Release of the transferred Select/Isolate forms has not run.",
+      "Reconcile UI30PresentationTests with production preview requests before claiming the complete typed-resource/fit/hover scope."
+    ],
+    "resources": {
+      "build_kib_before": 6611964,
+      "free_gib_before": 263,
+      "project_copies": 0,
+      "new_cache_roots": 0,
+      "world_runs": 0,
+      "full_matrices": 0
+    },
+    "next_code_block": "UI30-03/07/28: final typed Wiki/resource preview states and fit; inspect the current async request contract before treating old frame-count assertions as production defects.",
+    "final_source_sha256": "f8e897efc33e491afacf7533f87eef68fa1d238c508691b9be02d32494b399cf",
+    "final_review": {
+      "current_sources_match_final_targeted_run": true,
+      "diff_check": "passed",
+      "modified_document_local_links": "passed",
+      "plan_lines": 60,
+      "successful_xcresult_removed": true,
+      "build_kib_after": 6539052,
+      "test_step_seconds": 84.04
+    }
+  }
+}

@@ -14,26 +14,30 @@ struct WorkspaceToolbar: View {
             PixelActionLayout {
                 sceneControls
                 ActionBar(session: session)
+                WorkspaceDocumentContext(session: session,editing: editing,showsReturn: false,compact: true)
                 HStack(spacing: Appearance.grid) {
                     if !session.isLocalWorkspace,editing.structure == nil,!session.dimensions.isEmpty {
                         PixelPicker(title: "Dimension",selection: Binding(get: { session.dimensionID },set: { id in
                             if id != session.dimensionID,let dimension = session.dimensions.first(where: { $0.id == id }) { session.chooseShortcut(dimension.storage) }
-                        }),values: session.dimensions.map(\.id),label: { id in session.dimensions.first(where: { $0.id == id })?.name ?? id })
+                        }),values: session.dimensions.map(\.id),label: { id in session.dimensions.first(where: { $0.id == id })?.name ?? id },prominent: true)
+                            .frame(minWidth: 136,idealWidth: 160,maxWidth: 240).layoutPriority(1)
                             .disabled(!session.canChangeEditorMode)
-                            .hoverHint("Dimension\nSwitch between the world's available dimensions. Pending changes are reviewed before leaving.")
+                            .hoverHint("Dimension · \(session.dimensions.first(where: { $0.id == session.dimensionID })?.name ?? session.dimensionID)\nSwitch between the world's available dimensions. Pending changes are reviewed before leaving.")
                     }
                     WorkspaceRoomControls(session: session)
                 }
-                LoadingStatusBar(session: session)
-                PerformanceMonitor(session: session)
-                IssuesButton(log: session.issues) { session.sheet = .issues }
+                HStack(spacing: 4) {
+                    LoadingStatusBar(session: session,compact: true)
+                    PerformanceMonitor(session: session,compact: true)
+                    IssuesButton(log: session.issues) { session.sheet = .issues }
+                }.fixedSize(horizontal: true,vertical: false)
             }
         }.font(Appearance.note).environment(\.pixelOverlayControls,true)
     }
 
     private var sceneControls: some View {
         PixelActionGroup {
-            if session.isWorkshop && !session.sidePanelsShown || editing.isolation != nil && !session.isLocalWorkspace {
+            if session.isWorkshop || editing.isolation != nil && !session.isLocalWorkspace {
                 let title = session.returnDocumentTitle
                 IconActionButton("arrow.left",title: title,detail: session.returnDocumentDetail) { session.showWorld() }
             }

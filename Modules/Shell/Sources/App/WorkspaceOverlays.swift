@@ -9,7 +9,7 @@ import MapsCore
 import SwiftUI
 
 extension DocumentSession {
-    var sceneRightPanelWidth: CGFloat { scenePanelWidth }
+    var sceneRightPanelWidth: CGFloat { sidePanelsShown ? Appearance.panelWidth : 0 }
 }
 
 struct WorkspaceOverlays: View {
@@ -18,16 +18,34 @@ struct WorkspaceOverlays: View {
     @Bindable var editing: EditingSession
 
     var body: some View {
+        ZStack {
+            ViewportHost(session: session)
+            WorkspaceSceneControls(session: session,editing: editing)
+        }
+        .onChange(of: editing.selectionRequest, initial: true) { _,_ in updateProjectionVisibility() }
+        .onChange(of: editing.virtualStructure?.id) { _,_ in updateProjectionVisibility() }
+        .onChange(of: session.scenePlayer.selected?.id) { _,_ in updateProjectionVisibility() }
+        .onChange(of: session.sidePanelsShown) { _,_ in updateProjectionVisibility() }
+    }
+
+    private func updateProjectionVisibility() {
+        editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
+    }
+}
+
+struct WorkspaceSceneControls: View {
+    @Bindable var session: DocumentSession
+    @Bindable var editing: EditingSession
+    @State private var toolbarHeight: CGFloat = 36
+
+    var body: some View {
         GeometryReader { geometry in
-            let compassSize = Self.compassSize
+            let compassSize = WorkspaceOverlays.compassSize
             ZStack {
-                ViewportHost(session: session)
                 if session.lookMode,!session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session,editing: editing)
                 JigsawConnectorOverlay(session: session,editing: editing)
                 HStack(alignment: .top,spacing: 0) {
-                    leftPanel(height: geometry.size.height)
-                        .frame(width: Appearance.panelWidth,height: geometry.size.height,alignment: .top).clipped().background(Appearance.paper)
                     Spacer(minLength: 0)
                     if session.editsJigsawPart,session.application.jigsaw.shown {
                         JigsawGraphPanel(session: session).frame(width: Appearance.panelWidth,height: geometry.size.height)
@@ -44,50 +62,23 @@ struct WorkspaceOverlays: View {
                 WorkspaceToolbar(session: session,editing: editing)
                     .frame(width: max(1,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-compassSize-24),alignment: .leading)
                     .fixedSize(horizontal: false,vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { toolbarHeight = $0 }
+                    .workspaceToolFrame("overlay.toolbar")
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
+                if session.sidePanelsShown {
+                    WorkspaceToolDock(session: session,editing: editing,top: toolbarHeight+16)
+                        .hoverHintsEnabled(!session.maps.shown)
+                }
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottom)
                         .padding(.leading,session.scenePanelWidth+8).padding(.trailing,session.sceneRightPanelWidth+8).padding(.bottom,44).allowsHitTesting(false)
                 }
-            }.clipped()
+            }.clipped().workspaceToolLayout(in: session)
 
         }
-        .onChange(of: editing.selectionRequest, initial: true) { _,_ in updateProjectionVisibility() }
-        .onChange(of: editing.virtualStructure?.id) { _,_ in updateProjectionVisibility() }
-        .onChange(of: session.scenePlayer.selected?.id) { _,_ in updateProjectionVisibility() }
-        .onChange(of: session.sidePanelsShown) { _,_ in updateProjectionVisibility() }
     }
-
-    private func updateProjectionVisibility() {
-        editing.projections.shown = session.sidePanelsShown && (editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil)
-    }
-
-    @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            WorkspaceDocumentContext(session: session,editing: editing)
-            panelContents(height: max(1,height-WorkspaceDocumentContext.height))
-            if session.toolWorkspace?.usesCompactPanel == true { Spacer(minLength: 0) }
-        }
-    }
-
-    @ViewBuilder private func panelContents(height: CGFloat) -> some View {
-        if let context = session.dataEditor {
-            VStack(spacing: 0) {
-                PixelActionGroup {
-                    IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Close the data editor. Pending input stays with its object; accepted edits stay in the document.") { session.closeDataEditor() }.frame(width: 28)
-                }.padding(.horizontal,8).frame(height: 36)
-                DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
-            }
-        } else if let section = session.toolWorkspace {
-            ToolWorkspace(session: session,editing: editing,section: section,maximumHeight: max(1,height-ToolWorkspace.headerHeight(for: section)-1))
-        } else {
-            WorkspaceInspector(session: session,editing: editing,height: height,showsDocumentContext: false)
-        }
-    }
-
-
 
 }
 
@@ -97,10 +88,6 @@ struct SceneModeControls: View {
     var body: some View { PixelActionGroup { controls } }
     @ViewBuilder var controls: some View {
         Group {
-            if !session.isLocalWorkspace {
-                IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
-                IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)
-            }
             IconActionButton("sidebar.left",title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",detail: session.isLocalWorkspace ? "Use the full room width, or restore the local inspector. The camera and pending input stay in place." : "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",selected: !session.sidePanelsShown) { session.toggleSidePanels() }.frame(width: 28)
         }
     }

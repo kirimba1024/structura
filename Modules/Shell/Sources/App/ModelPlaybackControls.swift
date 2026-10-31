@@ -14,7 +14,7 @@ struct ModelPlaybackControls: View {
         PixelActionGroup {
             PixelChoiceMenu(selection: Binding(get: { session.modelPlayback.clip },set: { session.selectModelClip($0,modelRevision: modelRevision) }),values: available,
                 label: { $0 == .still ? "Still" : $0 == .idle ? "Idle" : "Hurt" })
-                .frame(width: 132).disabled(reduceMotion).accessibilityLabel("Animation").hoverHint(availabilityHint)
+                .disabled(reduceMotion).accessibilityLabel("Animation").hoverHint(availabilityHint)
             IconActionButton(session.modelPlayback.paused ? "play.fill" : "pause.fill",title: session.modelPlayback.paused ? "Play animation" : "Pause animation",
                 detail: "Pause or resume this visual preview. Saved entity data stays unchanged.",enabled: !reduceMotion && session.modelPlayback.clip != .still) { session.modelPlayback.toggle() }
             if session.modelPlayback.clip == .hurt {

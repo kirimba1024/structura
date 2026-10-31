@@ -1,4 +1,5 @@
 import Workshop
+import DataEditing
 import PixelUI
 import Voxel
 import Meshing
@@ -27,6 +28,7 @@ import Observation
     private var isolatedActive = false
     private var jigsawActive = false
     private weak var isolationSource: DocumentSession?
+    private var isolationReturnsToJigsaw = false
     private weak var jigsawSource: DocumentSession?
     private(set) var busy = false
     private(set) var opening: DocumentSession?
@@ -84,14 +86,18 @@ import Observation
 
     func showJigsaw(from source: DocumentSession) {
         guard !busy,!source.closing,source.canChangeEditorMode else { return }
-        if !isJigsawRoom { jigsawSource = source; source.showScene() }
-        (activeEditor ?? parent)?.releaseInput()
+        if !isJigsawRoom {
+            if !source.isIsolatedWorkspace || !isolationReturnsToJigsaw { jigsawSource = source }
+            source.showScene(preservingPreview: true)
+        }
+        (activeEditor ?? parent)?.releaseInput(preservingPreview: true)
+        isolatedActive = false
         jigsawActive = true
         active = true
         collectionShown = false
         application?.jigsaw.shown = true
         editor?.revealSidePanels()
-        editor?.showScene()
+        editor?.showScene(preservingPreview: true)
         editor?.startSelecting()
         updateTerrainActivity()
     }
@@ -103,44 +109,34 @@ import Observation
     }
 
     func createEmpty() {
-        guard let parent,!busy,!choosing else { return }
-        choosing = true
-        let document = parent.editing,navigation = parent.workspaceRevision
-        let version = document?.structure?.clipboard.dataVersion,world = parent.players.world
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
-        creation = Task {
-            defer { choosing = false; creation = nil }
-            do {
-                let version = try await files.run {
-                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? MinecraftTarget.dataVersion } ?? MinecraftTarget.dataVersion
-                    return version
-                }
-                guard parent.editing === document,parent.workspaceRevision == navigation,!parent.closing else { return }
-                let value = BlockClipboard(dataVersion: version,size: SIMD3(16,16,16),palette: [BlockState.air],indices: Array(repeating: 0,count: 4096),objects: [])
-                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
-            } catch { parent.issues.report("Unable to create the structure: "+error.localizedDescription) }
-        }
+        guard let source = activeEditor ?? parent else { return }
+        createEmptyIsolation(from: source)
     }
 
     func waitUntilReady() async { await creation?.value; await editor?.waitForOpening() }
 
     func openFile() {
-        guard let parent,!busy,!choosing else { return }
-        parent.releaseInput()
+        guard let source = activeEditor ?? parent,!busy,!choosing else { return }
+        source.releaseInput(preservingPreview: true)
         let panel = NSOpenPanel()
         panel.title = "Open structure"
         panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
-        let document = parent.editing,navigation = parent.workspaceRevision
+        let document = source.editing,navigation = source.workspaceRevision
         choosing = true
         Task {
             defer { choosing = false }
-            guard let file = await parent.chooseFile(panel),parent.editing === document,parent.workspaceRevision == navigation else { return }
+            guard let file = await source.chooseFile(panel),source.editing === document,source.workspaceRevision == navigation else { return }
             do { try await openForEditing(file) }
-            catch { parent.issues.report("Unable to open the structure: "+error.localizedDescription) }
+            catch { source.issues.report("Unable to open the structure: "+error.localizedDescription) }
         }
     }
 
-    func openForEditing(_ file: URL) async throws { try await replace(with: file) }
+    func openForEditing(_ file: URL) async throws {
+        let source = activeEditor ?? parent
+        let origin = source?.isIsolatedWorkspace == true ? isolationReturnDocument : source
+        let returningToJigsaw = source?.isIsolatedWorkspace == true ? isolationReturnsToJigsaw : isJigsawRoom
+        try await replace(with: file,isolated: true,origin: origin,returnToJigsaw: returningToJigsaw)
+    }
     func openJigsawPart(_ file: URL) async throws { try await replace(with: file,jigsaw: true) }
 
     func openForPlacement(_ file: URL) async throws {
@@ -162,17 +158,17 @@ import Observation
 
     func createEmptyIsolation(from source: DocumentSession) {
         guard !busy,!choosing,source.isolateWorkspaceUnavailable == nil,let editing = source.editing else { return }
-        let navigation = source.workspaceRevision
+        let navigation = source.workspaceRevision,returningToJigsaw = source.isIsolatedWorkspace ? isolationReturnsToJigsaw : isJigsawRoom
         let clipboard = editing.clipboard
         let value = BlockClipboard(dataVersion: editing.worldDataVersion ?? MinecraftTarget.dataVersion,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
         let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString).appendingPathComponent("Isolate.nbt")
         choosing = true; capturingIsolation = true
-        source.releaseInput()
+        source.releaseInput(preservingPreview: true)
         creation = Task {
             defer { choosing = false; capturingIsolation = false; creation = nil }
             do {
                 guard !source.closing,source.editing === editing,source.workspaceRevision == navigation else { return }
-                try await create(value,to: location,newStructure: true,isolated: true,origin: source)
+                try await create(value,to: location,newStructure: true,isolated: true,origin: source.isIsolatedWorkspace ? isolationReturnDocument : source,returnToJigsaw: returningToJigsaw)
                 guard let child = activeEditor,child.isIsolatedWorkspace,let copy = child.editing else { return }
                 copy.isolationTracksSelection = false
                 copy.isolation = copy.documentBounds
@@ -189,23 +185,37 @@ import Observation
         guard !busy,!choosing,let editing = source.editing else { return }
         let request = editing.selectionRequest,virtual = editing.virtualStructure
         guard request != nil || virtual != nil else { return }
-        let navigation = source.workspaceRevision,revision = editing.documentRevision
+        let navigation = source.workspaceRevision,revision = editing.documentRevision,context = source.activeDataContext?.id,returningToJigsaw = isJigsawRoom
         choosing = true; capturingIsolation = true
-        source.releaseInput()
+        source.releaseInput(preservingPreview: true)
+        let preview = editing.previewGeneration,initialDraft = editing.isolationCopyDraft
         creation = Task {
             defer { choosing = false; capturingIsolation = false; creation = nil }
             do {
+                guard editing.matchesIsolationCopyDraft(initialDraft) else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
                 let value: BlockClipboard
-                if let virtual { value = virtual.value }
-                else if let request { value = try await editing.document.readSelection(request).value }
+                let draft: NBTDraftSession.Draft?
+                if let virtual { value = virtual.value; draft = nil }
+                else if let request {
+                    let copy = try await editing.readIsolationCopy(request)
+                    value = copy.value; draft = copy.draft
+                }
                 else { return }
                 try Task.checkCancellation()
-                guard !source.closing,source.editing === editing,source.workspaceRevision == navigation,editing.documentRevision == revision,
-                      editing.selectionRequest == request,editing.virtualStructure?.id == virtual?.id else { return }
+                let current: @MainActor @Sendable () -> Bool = {
+                    !source.closing && source.editing === editing && source.workspaceRevision == navigation && editing.documentRevision == revision
+                        && source.activeDataContext?.id == context && editing.selectionRequest == request && editing.virtualStructure?.id == virtual?.id
+                        && editing.previewGeneration == preview && editing.isolationCopyUnavailable == nil && editing.matchesIsolationCopyDraft(draft)
+                }
+                guard current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
                 let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString).appendingPathComponent("Isolated selection.nbt")
                 let previous = parent?.isolatedDocument
-                try await create(value,to: location,newStructure: true,isolated: true,origin: source)
-                guard !Task.isCancelled,let child = activeEditor,child !== previous,child.isIsolatedWorkspace,let copy = child.editing else { return }
+                try await create(value,to: location,newStructure: true,isolated: true,origin: source,returnToJigsaw: returningToJigsaw,stillCurrent: current)
+                try Task.checkCancellation()
+                guard let child = activeEditor,child !== previous,child.isIsolatedWorkspace,let copy = child.editing else {
+                    guard current() else { throw WorldError.invalid("The source data changed. Copy to Isolate again to include the latest input.") }
+                    return
+                }
                 copy.isolationTracksSelection = false
                 if value.isEntityOnly,let entity = try WorldEntity.read(.list(type: 10,value.entities ?? [])).first {
                     copy.select(entity)
@@ -229,16 +239,16 @@ import Observation
         opening?.cancelOpening()
     }
 
-    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false,isolated: Bool = false,origin: DocumentSession? = nil) async throws {
+    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false,isolated: Bool = false,origin: DocumentSession? = nil,returnToJigsaw: Bool = false,stillCurrent: (@MainActor () -> Bool)? = nil) async throws {
         if newStructure {
             let source = try await files.run { try StructureSource(value: value,file: file) }
-            try await replace(with: file,newStructure: true,structure: source,isolated: isolated,origin: origin)
+            try await replace(with: file,newStructure: true,structure: source,isolated: isolated,origin: origin,returnToJigsaw: returnToJigsaw,stillCurrent: stillCurrent)
         } else {
-            try await replace(with: file) { try StructureFormat.write(value,to: file) }
+            try await replace(with: file,isolated: isolated,origin: origin,returnToJigsaw: returnToJigsaw,stillCurrent: stillCurrent,write: { try StructureFormat.write(value,to: file) })
         }
     }
 
-    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,isolated: Bool = false,origin: DocumentSession? = nil,jigsaw: Bool = false,write: (@Sendable () throws -> Void)? = nil) async throws {
+    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,isolated: Bool = false,origin: DocumentSession? = nil,jigsaw: Bool = false,returnToJigsaw: Bool = false,stillCurrent: (@MainActor () -> Bool)? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
@@ -249,7 +259,7 @@ import Observation
         let selection = originEditing?.selectionRequest,virtual = originEditing?.virtualStructure?.id
         func isCurrent() -> Bool {
             let current = jigsaw ? parent.jigsawDocument : isolated ? parent.isolatedDocument : parent.workshopDocument
-            return !parent.closing && !parent.exit.busy && current === previous && parent.editing === document && parent.workspaceRevision == navigation &&
+            return stillCurrent?() != false && !parent.closing && !parent.exit.busy && current === previous && parent.editing === document && parent.workspaceRevision == navigation &&
                 previous?.editing === previousEditing && previous?.workspaceRevision == previousNavigation && !Task.isCancelled &&
                 origin?.closing != true && origin?.editing === originEditing && origin?.workspaceRevision == originNavigation &&
                 originEditing?.documentRevision == originRevision && originEditing?.selectionRequest == selection && originEditing?.virtualStructure?.id == virtual
@@ -287,13 +297,14 @@ import Observation
             } else if isolated {
                 parent.isolatedDocument = child
                 isolationSource = origin ?? parent
+                isolationReturnsToJigsaw = returnToJigsaw
                 application?.jigsaw.shown = false
             } else { parent.workshopDocument = child }
             isolatedActive = isolated
             jigsawActive = jigsaw
             opening = nil
             parent.individual.cancel()
-            parent.releaseInput()
+            parent.releaseInput(preservingPreview: isolated)
             active = true
             collectionShown = false
             await previous?.shutdown()
@@ -304,15 +315,22 @@ import Observation
         }
     }
 
+    func resumeIsolation(from source: DocumentSession) {
+        guard let room = parent?.isolatedDocument,room !== source,room.canNavigateWorkspace,!busy else { return }
+        if !isJigsawRoom || jigsawReturnDocument !== room {
+            isolationSource = source
+            isolationReturnsToJigsaw = isJigsawRoom
+        }
+        resume(room)
+    }
+
     func resume(_ document: DocumentSession? = nil) {
-        guard let parent,let editor = document ?? editor,documents.contains(where: { $0 === editor }),editor.canNavigateWorkspace,!busy else { return }
+        guard let parent,let editor = document ?? editor,editor === parent || documents.contains(where: { $0 === editor }),editor.canNavigateWorkspace,!busy else { return }
         jigsawActive = editor === parent.jigsawDocument
-        if jigsawActive { application?.jigsaw.shown = true }
-        else if !editor.isIsolatedWorkspace { application?.jigsaw.shown = false; parent.showScene() }
-        else { application?.jigsaw.shown = false }
+        application?.jigsaw.shown = jigsawActive
         isolatedActive = editor === parent.isolatedDocument
-        active = true
-        editor.showScene()
+        active = editor !== parent
+        editor.showScene(preservingPreview: true)
         editor.focusScene?()
     }
 
@@ -324,13 +342,14 @@ import Observation
             editor?.dialogs.cancel()
         }
         parent?.individual.cancel()
-        editor?.releaseInput()
+        editor?.releaseInput(preservingPreview: true)
+        let returningToJigsaw = isolatedActive && isolationReturnsToJigsaw
         let destination = jigsawActive ? jigsawReturnDocument : isolatedActive ? isolationReturnDocument : parent
-        if jigsawActive { application?.jigsaw.shown = false }
         isolatedActive = destination === parent?.isolatedDocument
-        jigsawActive = destination === parent?.jigsawDocument
-        active = destination != nil && destination !== parent
-        destination?.showScene()
+        jigsawActive = returningToJigsaw || destination === parent?.jigsawDocument
+        active = returningToJigsaw || destination != nil && destination !== parent
+        application?.jigsaw.shown = jigsawActive
+        destination?.showScene(preservingPreview: true)
         return destination
     }
 

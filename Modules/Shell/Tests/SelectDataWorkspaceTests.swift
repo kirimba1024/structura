@@ -1,0 +1,66 @@
+import AppKit
+import Document
+import Editing
+import Formats
+import PixelUI
+import SwiftUI
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+@testable import Shell
+
+@MainActor final class SelectDataWorkspaceTests: XCTestCase {
+    func testSelectPropertiesContainsTheExistingBlockStateFormAndKeepsTypedDataAndUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        session.openIndividual(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.activeDataContext),before = try XCTUnwrap(editing.selectionModel.selectionState)
+        XCTAssertEqual(context.target,.block); XCTAssertNil(session.toolWorkspace)
+        let art = try await NativeCommandTestImages.load().images
+        let host = NSHostingView(rootView: DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+            .environment(\.actionIconImages,art).font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle()).hoverHints())
+        host.frame = CGRect(x: 0,y: 0,width: 320,height: 480)
+        let window = NSWindow(contentRect: host.bounds,styleMask: .borderless,backing: .buffered,defer: false)
+        window.isReleasedWhenClosed = false; window.contentView = host
+        defer { window.contentView = nil; window.close() }
+        try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+        XCTAssertTrue(descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Set block state") == true })
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        let bytes = try Data(contentsOf: fixture.file),after = try BlockCatalog.resolve("minecraft:chest[facing=east]")
+        editing.previewIndividualState(after,expected: before,at: point,immediately: true); await editing.waitForAction()
+        let changed = try await editing.document.readSelection(BlockSelection(point,point))
+        XCTAssertEqual(changed.state(.zero),after); XCTAssertEqual(changed.objects.first?.data["CustomChest"],.long(99))
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(point,point))
+        XCTAssertEqual(undone.state(.zero),before); XCTAssertEqual(undone.objects.first?.data["CustomChest"],.long(99))
+        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    func testSelectedBlockCanBecomeTheExactPaintMaterialAndIsolateOpensWithoutASelection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); await editing.waitForSelection()
+        let state = try XCTUnwrap(editing.selectionModel.selectionState),bytes = try Data(contentsOf: fixture.file)
+        session.useSelectedBlockForPainting()
+        XCTAssertEqual(session.selectedPointerTool,.paint); XCTAssertEqual(session.paletteTab,.blocks)
+        XCTAssertEqual(editing.materialModel.blockIdentifier,state.identifier); XCTAssertTrue(editing.brushModel.placeBlocks)
+        editing.clear()
+        let viewport = MetalViewport(session: session)
+        let key = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,characters: "u",charactersIgnoringModifiers: "u",isARepeat: false,keyCode: ViewportKey.structure))
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: key))
+        await session.workshop.waitUntilReady()
+        let room = try XCTUnwrap(session.workshop.activeEditor)
+        XCTAssertTrue(room.isIsolatedWorkspace); XCTAssertNil(room.toolWorkspace)
+        XCTAssertNil(room.editing?.selection); XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty); XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        await session.shutdown()
+    }
+
+    private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
+}

@@ -414,8 +414,10 @@ private struct SceneBackdropState: Equatable {
 
     private func clearViewportHover() { hoverCadence.reset(); session.clearHover() }
 
-    private func pointsAtScene(_ location: NSPoint) -> Bool {
-        guard let root = window?.contentView,let hit = root.hitTest(root.convert(location,from: nil)) else { return false }
+    func pointsAtScene(_ location: NSPoint) -> Bool {
+        guard let root = window?.contentView else { return false }
+        let point = root.superview?.convert(location,from: nil) ?? location
+        guard let hit = root.hitTest(point) else { return false }
         return hit === self || hit.isDescendant(of: self)
     }
 

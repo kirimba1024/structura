@@ -4,6 +4,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     @Binding  package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
+    package let prominent: Bool
     @Environment(\.isEnabled) private var enabled
     @Environment(\.pixelOverlayControls) private var overlay
 
@@ -42,6 +43,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
         button.overlayControls = overlay
+        if button.prominent != prominent { button.prominent = prominent; button.invalidateIntrinsicContentSize() }
         button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
     }
@@ -56,10 +58,11 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
             sender.updateCheckmark()
         }
     }
-    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
+    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String,prominent: Bool = false) {
         self._selection = selection
         self.values = values
         self.label = label
+        self.prominent = prominent
     }
 }
 
@@ -71,7 +74,11 @@ extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String
 
 package final class PixelPopUpButton: NSPopUpButton {
     package var overlayControls = false
-    private var titleFont: NSFont { NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular) }
+    package var prominent = false
+    private var titleFont: NSFont {
+        if prominent { return .monospacedSystemFont(ofSize: 13.5,weight: .semibold) }
+        return NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular)
+    }
     package override var intrinsicContentSize: NSSize {
         let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font:titleFont]).width }.max() ?? 0
         return NSSize(width: max(Appearance.controlHeight,ceil(width)+32),height: Appearance.controlHeight)
@@ -85,12 +92,12 @@ package final class PixelPopUpButton: NSPopUpButton {
         defer { context?.restoreGState() }
         NSGraphicsContext.current?.cgContext.setShouldAntialias(false)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
-        if !overlayControls {
+        if !overlayControls || prominent {
             NSColor(Appearance.paper).setFill(); bounds.fill()
             NSColor(Appearance.muted).withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
             let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5,dy: 0.5)); edge.lineWidth = 1; edge.stroke()
         } else { context?.setShadow(offset: CGSize(width: 1,height: -1),blur: 1,color: NSColor.black.cgColor) }
-        let ink = NSColor(overlayControls ? Color.white : Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
+        let ink = NSColor(overlayControls && !prominent ? Color.white : Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
         let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingTail
         let attributes: [NSAttributedString.Key: Any] = [.font:titleFont,.foregroundColor: ink,.paragraphStyle: paragraph]
         let title = titleOfSelectedItem ?? ""

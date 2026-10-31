@@ -107,11 +107,15 @@ import XCTest
         let session = fixture.session,original = try XCTUnwrap(session.editing)
         let bytes = try Data(contentsOf: fixture.file),point = BlockPosition(x: 5,y: 1,z: 5)
         original.choose(point,extending: false); await original.waitForSelection()
-        original.inspectBlock(reload: false); await original.waitForAction()
-        original.objectModel.objectNBT = "{CustomChest: 123L}"
+        original.inspectBlock(reload: false); await original.waitForDataChange()
+        guard case .compound(var fields) = try SNBT.decode(original.objectModel.objectNBT) else { return XCTFail("Expected chest data") }
+        fields["CustomChest"] = .long(123)
+        original.objectModel.objectNBT = try SNBT.encode(.compound(fields))
         let input = original.objectModel.objectNBT,camera = session.cameraPresentation
         session.isolateSelection(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
+        let captured = try await copy.document.readSelection(BlockSelection(.zero,.zero))
+        XCTAssertEqual(captured.objects.first?.data["CustomChest"],.long(123))
         for _ in 0..<20 {
             XCTAssertTrue(session.workshop.activeEditor === child)
             child.openMap(.north)

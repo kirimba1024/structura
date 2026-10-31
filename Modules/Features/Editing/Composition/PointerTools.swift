@@ -10,6 +10,8 @@ import SwiftUI
 struct PointerTools: View {
     @Bindable var editing: EditingSession
     var session: DocumentSession? = nil
+    var columns: Int? = nil
+    var activated: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
@@ -37,7 +39,7 @@ struct PointerTools: View {
                         HStack(spacing: 4) {
                             PixelPicker(title: "Brush shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases)
                             if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
-                                PixelPicker(title: "Brush axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases).frame(width: 56)
+                            PixelPicker(title: "Brush axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases)
                                 if editing.brushModel.brushShape == .cylinder {
                                     PixelIntegerField("Brush height",value: $editing[dynamicMember: \.brushModel.brushHeight],range: 1...33,detail: "Cylinder height in blocks along the selected axis.").frame(width: 56)
                                 }
@@ -72,31 +74,42 @@ struct PointerTools: View {
         return toolUnavailable
     }
 
-    var buttons: some View {
-        PixelActionGroup {
+    @ViewBuilder var buttons: some View {
+        WorkspaceInlineToolModes {
+        PixelActionGroup(columns: columns) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
                     IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",title: tool.rawValue,
                         detail: tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
                         selected: selected(tool),disabledReason: sceneToolUnavailable) {
+                        let wasFlying = session?.isFlying == true
                         if let session { session.choosePointerTool(tool) }
                         else { editing.choosePointerTool(tool) }
+                        if !wasFlying { activated?() }
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
+                        .workspaceToolFrame("anchor."+tool.rawValue)
                 }
-                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,disabledReason: sceneToolUnavailable) {
+                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { !$0.isFlying && $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,disabledReason: sceneToolUnavailable) {
+                    let wasFlying = session?.isFlying == true
                     if let session { session.choosePointerTool(.paint,terrain: true) }
                     else { editing.choosePointerTool(.paint,terrain: true) }
-                }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
+                    if !wasFlying { activated?() }
+                }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
+                    .workspaceToolFrame("anchor.Terrain")
                 if let session {
-                    IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch() }
-                        .accessibilityLabel("Search").accessibilityAddTraits(session.editorMode == .search ? .isSelected : [])
-                    IconActionButton("book",title: "Wiki",detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",selected: session.editorMode == .wiki) { session.openWiki() }
-                        .accessibilityLabel("Wiki").accessibilityAddTraits(session.editorMode == .wiki ? .isSelected : [])
+                    IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: !session.isFlying && session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch(); session.startSelecting(); activated?() }
+                        .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
+                        .workspaceToolFrame("anchor.Search")
+                    IconActionButton("book",title: "Wiki",detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",selected: !session.isFlying && session.editorMode == .wiki) { session.openWiki(); session.startSelecting(); activated?() }
+                        .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
+                        .workspaceToolFrame("anchor.Wiki")
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity,alignment: .leading)
+        }
     }
 
     private func selected(_ tool: PointerTool) -> Bool {
         if let session {
+            if session.isFlying { return false }
             if session.isLocalWorkspace {
                 return session.showsScene && session.selectedPointerTool == tool && (tool != .paint || !editing.usesTerrainBrush)
             }

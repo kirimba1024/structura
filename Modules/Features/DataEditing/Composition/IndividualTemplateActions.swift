@@ -7,27 +7,34 @@ struct IndividualTemplateActions: View {
     @Bindable var editing: EditingSession
     @Bindable var individual: IndividualSession
     let draft: IndividualDraft
+    var compact = false
+    @State private var failureShown = false
 
     var body: some View {
         PixelActionGroup {
-            IconActionButton("arrow.clockwise",title: "Update preview",detail: "Validate this template's properties, inventory and quantity, then refresh its model. The document stays unchanged.",enabled: !individual.busy && editing.preview == nil) {
+            if let failure = draft.failure {
+                IconActionButton("exclamationmark.triangle",title: "Template needs attention",detail: failure) { failureShown.toggle() }
+                    .frame(width: Appearance.controlHeight)
+                    .hintPopover(isPresented: $failureShown) { Text(failure).font(Appearance.note).padding(8).frame(width: 264).background(Appearance.paper) }
+            }
+            IconActionButton("arrow.clockwise",title: "Validate copy",detail: "Check this copy's properties, inventory and quantity. The source and current selection stay unchanged.",enabled: !individual.busy) {
                 individual.refresh(in: session)
             }.frame(width: Appearance.controlHeight)
 
             place(in: session,target: .current)
             if editing.structure == nil {
-                if let copy = session.applicationRoot.workshop.editor {
+                if let copy = session.applicationRoot.isolatedDocument {
                     place(in: copy,target: .structure)
                 } else {
-                    IconActionButton("plus.square",title: "New structure",detail: "Open an empty structure for direct building. This template and its pending input stay available in Individual.",enabled: !session.applicationRoot.workshop.busy) {
-                        session.applicationRoot.workshop.createEmpty()
+                    IconActionButton("plus.square",title: "Open Isolate",detail: "Open your independent room. This copy and its pending fields stay available for review.",enabled: !session.applicationRoot.workshop.busy) {
+                        session.showIsolate()
                     }.frame(width: Appearance.controlHeight)
                 }
             } else if session !== session.applicationRoot,session.applicationRoot.editing?.structure == nil {
                 place(in: session.applicationRoot,target: .world)
             }
-        }.padding(8)
-            .disabled(individual.draft !== draft || session.toolWorkspace != .individual || individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
+        }.padding(compact ? 0 : 8)
+            .disabled(individual.draft !== draft || !session.templateFieldsShown || individual.busy || editing.busy || editing.fileBusy)
     }
 
     private func place(in destination: DocumentSession,target: IndividualPlacementTarget) -> some View {

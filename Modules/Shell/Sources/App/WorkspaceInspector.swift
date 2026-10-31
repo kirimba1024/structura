@@ -17,6 +17,7 @@ struct WorkspaceInspector: View {
     let externalModel: Bool
     @State private var page = InspectorPage.model
     @State private var brushSettingsShown = false
+    @Environment(\.workspaceToolRailActive) private var toolRailActive
 
     init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model,showsDocumentContext: Bool = true,externalModel: Bool = false) {
         self.session = session; self.editing = editing; self.height = height
@@ -29,28 +30,20 @@ struct WorkspaceInspector: View {
     private var inspectorBody: some View {
         VStack(alignment: .leading,spacing: 0) {
             if showsDocumentContext { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: !externalModel) }
-            PointerTools(editing: editing,session: session).buttons
+            if !toolRailActive { PointerTools(editing: editing,session: session).buttons
                 .padding(.horizontal,Appearance.panelPadding).padding(.top,4).padding(.bottom,4)
+            }
             if session.editorMode == .jigsaw {
                 JigsawPanel(session: session).frame(maxHeight: .infinity)
             } else {
-            PixelActionGroup {
+            if !toolRailActive { PixelActionGroup {
                 ApplyModeToggle(editing: editing,session: session,includesApply: false)
                 ApplyModeToggle(editing: editing,session: session).apply
-                Button {
-                    if editing.preview != nil || session.entityTransform.hasPlayerPreview { EditorCommand.cancel.perform(in: session) }
-                    else if session.selectedPointerTool != .select {
-                        if session.isIsolatedWorkspace { session.chooseIsolateTool(.select) }
-                        else { session.choosePointerTool(.select) }
-                    }
-                    else { session.clearSelection() }
-                } label: { ActionIcon("xmark") }
-                    .frame(width: 28).accessibilityLabel("Clear selection or close tool")
-                    .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
-                    .disabled(editing.busy)
+                WorkspaceCancelAction(session: session,editing: editing)
             }.padding(.horizontal,Appearance.panelPadding)
-            if session.isIsolatedWorkspace { IsolateToolsPanel(session: session,editing: editing,showsPlayback: !externalModel).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
-            if editing.isStamping || editing.selectionModel.region != nil || session.canOrbitScene && !externalModel || editing.selectedEntity.map({ EntityEquipmentEditing.supports($0.data) }) == true {
+            }
+            if session.isIsolatedWorkspace,session.selectedPointerTool == .select { IsolateToolsPanel(session: session,editing: editing,showsPlayback: !externalModel).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
+            if editing.isStamping || editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive || !toolRailActive && hasEquipment {
             PixelActionGroup {
                 if editing.isStamping {
                     IconActionButton("flag.checkered",title: "Finish duplication",detail: "End repeated placement and return to Select. Copies already placed stay in the document and can be undone.") { session.finishDuplication() }
@@ -59,21 +52,13 @@ struct WorkspaceInspector: View {
                     IconActionButton("arrow.left",title: "Back to selection",detail: "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged.") { _ = editing.focusRegion() }
                 }
 
-                if session.canOrbitScene,!externalModel {
-                    if !hasFrameInContent {
-                        IconActionButton("camera.viewfinder",title:"Frame selection · F",detail:"Fit the selected object in the scene.") { session.frameSelection() }
-                    }
-                    IconActionButton("minus.magnifyingglass",title:"Zoom out",detail:"Move the camera farther from the structure.") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
-                    IconActionButton("plus.magnifyingglass",title:"Zoom in",detail:"Move the camera closer to the structure.") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
+                if session.canOrbitScene,!externalModel,!toolRailActive {
+                    WorkspaceSceneNavigation(session: session,showsFrame: !hasFrameInContent)
                 }
-                if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
-                    Button { session.openDataEditor(entities: true,tab: .inventory) } label: { ActionIcon("tshirt") }
-                        .frame(width: 28).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
-                        .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
-                }
+                if !toolRailActive,hasEquipment { equipmentAction }
             }.padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
-            if editing.virtualStructure == nil,!editing.isStamping,(session.editorMode == .select || session.editorMode == .isolate) && editing.selection != nil || session.scenePlayer.selected != nil || editing.preview?.isPlacement == true {
+            if editing.virtualStructure == nil,!editing.isStamping,session.selectedPointerTool == .select && (editing.selection != nil || session.scenePlayer.selected != nil) || editing.preview?.isPlacement == true {
                 SelectionTransformHeader(editing: editing,session: session)
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
@@ -82,6 +67,7 @@ struct WorkspaceInspector: View {
             } else if session.editorMode == .terrain {
                 terrainPanel
             } else {
+                GeometryReader { geometry in
                 ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
                         if freshPlacement || editing.isStamping {
@@ -90,11 +76,11 @@ struct WorkspaceInspector: View {
                             PointerTools(editing: editing,session: session)
                         } else if session.scenePlayer.selected != nil {
                             playerActions
-                            inspectorContent
+                            inspectorContent(availableHeight: geometry.size.height)
                         } else if editing.selection != nil || editing.virtualStructure != nil {
                             if editing.virtualStructure != nil { selectionCoordinates }
-                            SelectionActions(editing: editing,session: session)
-                            inspectorContent
+                            if !toolRailActive { SelectionActions(editing: editing,session: session) }
+                            inspectorContent(availableHeight: geometry.size.height)
                         } else {
                             if editing.structure != nil { IconActionButton("square.dashed",title:"Select whole structure",detail:"Select the entire structure. This changes only the selection.") { editing.selectDocument() } }
                             ClipboardPanel(editing: editing,session: session)
@@ -103,6 +89,7 @@ struct WorkspaceInspector: View {
                             }
                         }
                     }.frame(width: Appearance.panelContentWidth,alignment: .leading).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
+                }
                 }.frame(maxHeight: .infinity).clipped()
             }
             }
@@ -129,8 +116,11 @@ struct WorkspaceInspector: View {
 
     private var activePage: InspectorPage { availablePages.contains(page) ? page : .model }
 
-    private var inspectorContent: some View {
-        let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelContentWidth,previewHeight: previewHeight,allowsExpansion: false,compact: true,showsHeader: false)
+    private func inspectorContent(availableHeight: CGFloat) -> some View {
+        let caption = previewCaption
+        let maximum: CGFloat? = toolRailActive && editing.virtualStructure == nil
+            ? max(0,availableHeight-Appearance.controlHeight-16-(session.scenePlayer.selected == nil ? 0 : Appearance.controlHeight+8)) : nil
+        let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelContentWidth,previewHeight: previewHeight,allowsExpansion: false,compact: true,showsHeader: false,caption: caption,maximumHeight: maximum)
         return VStack(alignment: .leading,spacing: 8) {
             PixelActionGroup {
                 ForEach(availablePages,id: \.self) { value in
@@ -138,13 +128,13 @@ struct WorkspaceInspector: View {
                         page = value
                     }.frame(width: 28)
                 }
+                if toolRailActive,hasEquipment { equipmentAction }
 
-                if activePage == .model,!externalModel { preview.controls }
                 if activePage == .analysis {
                     IconActionButton("arrow.clockwise",title: "Analyze selection",detail: "Refresh material counts, connected parts and enclosed spaces. No blocks change.") { editing.analyzeSelection() }
                 }
             }
-            if let identity = session.selectionIdentity {
+            if activePage != .model || externalModel,let identity = session.selectionIdentity {
                 let instance = InspectedInstance(in: session)
                 ObjectIdentityHeader(identity: identity,compact: true,identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,materials: editing.exportMaterials,entity: inspectedEntity,
                     activate: instance.map { target in { frame in session.activateInstance(target,frame: frame) } },
@@ -174,6 +164,25 @@ struct WorkspaceInspector: View {
         }
     }
 
+    private var hasEquipment: Bool {
+        session.selectedPointerTool == .select && editing.selectedEntity.map { EntityEquipmentEditing.supports($0.data) } == true
+    }
+
+    private var equipmentAction: some View {
+        Button { session.openDataEditor(entities: true,tab: .inventory) } label: { ActionIcon("tshirt") }
+            .frame(width: Appearance.controlHeight).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
+            .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
+    }
+
+    private var previewCaption: AnyView? {
+        guard !externalModel,let identity = session.selectionIdentity else { return nil }
+        let instance = InspectedInstance(in: session)
+        return AnyView(ObjectIdentityHeader(identity: identity,source: session.documentContextTitle,compact: true,showsSource: true,
+            identifier: inspectedEntity?.referenceIdentifier ?? editing.inspectionState?.name,materials: editing.exportMaterials,entity: inspectedEntity,
+            activate: instance.map { target in { frame in session.activateInstance(target,frame: frame) } },
+            unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil)))
+    }
+
     private var inspectedEntity: WorldEntity? { editing.preview?.displayedEntity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity }
 
     private var textureStates: [BlockState] {
@@ -185,7 +194,6 @@ struct WorkspaceInspector: View {
     private var playerActions: some View {
         PixelActionGroup {
             IconActionButton("camera.viewfinder",title: "Frame player · F",detail: "Move the camera to inspect this player without changing the saved position.") { session.frameSelection() }
-            IconActionButton("person.crop.rectangle",title: "Inspect player · I",detail: "Open this saved player's model in Individual. The profile and its changes stay with this world.") { session.openIndividual() }
             IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this player's saved properties and data.") { session.editSelectedPlayer() }
             IconActionButton("shippingbox",title: "Player inventory",detail: "Inspect and change this player's held and stored items.") { session.editSelectedPlayer(tab: .inventory) }
         }
@@ -256,12 +264,13 @@ struct WorkspaceInspector: View {
 struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
+    var columns = 7
     private enum Action: CaseIterable,Hashable {
-        case move,copy,copyTrimmed,isolate,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
+        case move,copy,copyTrimmed,sample,isolate,inventory,fill,duplicate,paste,frame,nbt,exportStructure,exportModel,delete
     }
 
     var body: some View {
-        PixelActionGroup(columns: 7) {
+        PixelActionGroup(columns: columns) {
             ForEach(Action.allCases,id: \.self) { action($0) }
         }
     }
@@ -288,6 +297,8 @@ struct SelectionActions: View {
             button("crop",title: "Copy trimmed",detail: "Copy the selected build without empty margins. The source stays unchanged; Paste places the trimmed copy.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable) { editing.preparePlacementClipboard(trimOnly: true) }
         case .isolate:
             button("cube.transparent",title: "Copy to Isolate",detail: "Open an independent copy of this selected object or region in Isolate, selected and ready to edit. The source stays unchanged. Existing room changes are reviewed before replacement.",reason: session.isIsolatedWorkspace ? "This object is already in Isolate" : session.isolateSelectionUnavailable) { session.isolateSelection() }
+        case .sample:
+            button("eyedropper",title: "Use this block for painting",detail: "Choose this block and its exact states as the paint material. This does not change the selected block.",reason: editing.selectedEntity != nil || editing.selection?.volume != 1 || editing.selectionModel.selectionState == nil ? "Select one known block first" : editing.preview != nil ? "Finish or cancel the current preview first" : nil) { session.useSelectedBlockForPainting() }
         case .duplicate:
             button("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.",reason: editing.selectionCaptureUnavailable) { session.copySelection(.stamp) }
         case .paste:
@@ -303,8 +314,9 @@ struct SelectionActions: View {
         }
     }
 
-    private func button(_ symbol: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> IconActionButton {
+    private func button(_ symbol: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> some View {
         IconActionButton(symbol,title: title,detail: detail,selected: selected,disabledReason: commonUnavailable ?? reason,action: perform)
+            .workspaceToolFrame("control."+title)
     }
 
     private var commonUnavailable: String? {

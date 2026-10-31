@@ -186,17 +186,19 @@ package struct PixelPicker<Value: Hashable>: View {
     @Binding  package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
+    package let prominent: Bool
 
     package var body: some View {
-        PixelChoiceMenu(selection: $selection,values: values,label: label).frame(height: Appearance.controlHeight)
+        PixelChoiceMenu(selection: $selection,values: values,label: label,prominent: prominent).frame(height: Appearance.controlHeight)
             .accessibilityLabel(title.isEmpty ? label(selection) : title)
             .hoverHint((title.isEmpty ? "" : title+" · ")+label(selection))
     }
-    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String) {
+    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String,prominent: Bool = false) {
         self.title = title
         self._selection = selection
         self.values = values
         self.label = label
+        self.prominent = prominent
     }
 }
 

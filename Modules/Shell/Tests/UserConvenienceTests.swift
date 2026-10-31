@@ -210,7 +210,7 @@ import XCTest
         let device = try XCTUnwrap(session.device)
         let texture = try XCTUnwrap(device.makeTexture(descriptor: MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm,width: 1040,height: 480,mipmapped: false)))
         let view = CameraSnapshot(position: camera.position,forward: camera.forward,aspect: 1040.0/480,inputAt: nil)
-        XCTAssertEqual(viewport.sceneFrame(texture: texture,camera: view).visibleArea,SIMD4(320,0,400,480))
+        XCTAssertEqual(viewport.sceneFrame(texture: texture,camera: view).visibleArea,SIMD4(0,0,720,480))
         session.toggleSidePanels()
         XCTAssertFalse(session.sidePanelsShown)
         XCTAssertEqual(focused,1)

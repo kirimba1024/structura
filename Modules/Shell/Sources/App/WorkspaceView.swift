@@ -52,6 +52,9 @@ struct WorkspaceView: View {
                 }
             }
             .hoverHints()
+            .hintPopover(isPresented: $session.templateFieldsShown) {
+                if let editing = session.editing { TemplateFieldsPanel(session: session,editing: editing,individual: session.individual) }
+            }
             .environment(\.openURL,OpenURLAction { url in session.openWikiURL(url) ? .handled : .systemAction })
             .onExitCommand {
                 let opening = session.workshop.opening ?? session

@@ -12,7 +12,7 @@ struct IndividualTemplatePanel: View {
     let session: DocumentSession
     @Bindable var editing: EditingSession
     @Binding var tab: DataEditorTab
-    @FocusState private var countFocused: Bool
+    var showsQuantity = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,11 +21,9 @@ struct IndividualTemplatePanel: View {
             Group {
                 if tab == .properties || tab == .fields {
                     VStack(spacing: 8) {
-                        if draft.value.kind == .item {
+                        if showsQuantity,draft.value.kind == .item {
                             HStack(spacing: 8) {
-                                TextField("", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).accessibilityLabel("Quantity").hoverHint("Quantity · 1…\(ItemStackSchema(dataVersion: draft.value.dataVersion).maximumCount)\nSet the number of items in this template. Update preview validates it; Place adds the stack to the destination document.").onSubmit {
-                                    individual.refresh(in: session)
-                                }
+                                IndividualQuantityField(draft: draft,individual: individual,session: session,editing: editing)
                                 IconActionButton("checkmark",title: "Update quantity",detail: "Validate this amount and refresh the template preview. Place adds the stack to the destination document.") { individual.refresh(in: session) }.frame(width: Appearance.controlHeight)
                                 Spacer(minLength: 0)
                             }
@@ -50,7 +48,7 @@ struct IndividualTemplatePanel: View {
                                 worker: editing.files,
                                 copyBaseline: { draft.value.baseline },
                                 copyItem: { copy in
-                                    guard session.editing === editing, session.toolWorkspace == .individual, individual.draft === draft else { return false }
+                                    guard session.editing === editing, session.templateFieldsShown, individual.draft === draft else { return false }
                                     return individual.editItemCopy(copy, source: draft.source + " · " + draft.name, in: session)
                                 }, input: draft.inventory, acceptance: "Update preview checks the template. Place adds a copy to the document.",
                             properties: draft.properties)
@@ -59,17 +57,7 @@ struct IndividualTemplatePanel: View {
                     TextEditor(text: $draft.value.text).font(.system(size: 14, design: .monospaced)).modifier(PixelTextEditorAppearance())
                 }
             }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .disabled(individual.busy || editing.preview != nil)
-        }.task(id: draft.value.text) {
-            guard draft.value.kind == .item else { return }
-            let text = draft.value.text, revision = draft.count.revision
-            let amount = try? await editing.files.run {
-                let root = try SNBT.decode(text), stack = root["Item"] ?? root["item"]
-                return ItemStackSchema.countTag(in: stack)?.integer
-            }
-            if !Task.isCancelled, draft.value.text == text, let amount { draft.count.receive(amount, revision: revision, editing: countFocused) }
+                .disabled(individual.busy)
         }
     }
-
-    private var countBinding: Binding<String> { Binding(get: { draft.count.text }, set: { draft.count.edit($0) }) }
 }

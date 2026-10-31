@@ -124,7 +124,6 @@ extension DocumentSession {
             } catch {
                 guard current() else { return }
                 framingMessage = error.localizedDescription
-                if toolWorkspace == .individual { individual.message = error.localizedDescription }
                 editing.fail(error,"Unable to select the source instance")
             }
         }
@@ -133,7 +132,6 @@ extension DocumentSession {
 
     private func reportInstanceUnavailable(_ reason: String) {
         framingMessage = reason
-        if toolWorkspace == .individual { individual.message = reason }
     }
 
     private func showInstanceSource(_ owner: DocumentSession) -> Bool {

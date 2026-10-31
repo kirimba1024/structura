@@ -13,7 +13,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.count.edit("7")
@@ -25,7 +25,7 @@ import XCTest
         individual.place(in: session)
         draft.count.edit("9")
         gate.signal(); _ = try await holding.value; await individual.waitUntilIdle()
-        XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertNil(editing.preview)
+        XCTAssertTrue(session.templateFieldsShown); XCTAssertNil(editing.preview)
         XCTAssertEqual(draft.count.text,"9")
         XCTAssertEqual(try SNBT.decode(draft.value.text)["Item"]?["count"],.int(1))
         individual.place(in: session); await individual.waitUntilIdle()
@@ -55,12 +55,12 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.count.edit("bad")
         individual.place(in: session); await individual.waitUntilIdle()
-        XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertNil(editing.preview)
+        XCTAssertTrue(session.templateFieldsShown); XCTAssertNil(editing.preview)
         XCTAssertEqual(draft.count.text,"bad"); XCTAssertTrue(individual.message.contains("1 to 99"))
         draft.count.edit("9")
         individual.place(in: session); await individual.waitUntilIdle()
@@ -78,7 +78,7 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.count.edit("9")
@@ -91,7 +91,7 @@ import XCTest
         draft.count.edit("7")
         draft.value = try draft.value.settingCount(4)
         individual.place(in: session); await individual.waitUntilIdle()
-        XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertNil(session.editing?.preview)
+        XCTAssertTrue(session.templateFieldsShown); XCTAssertNil(session.editing?.preview)
         XCTAssertEqual(draft.count.text,"7"); XCTAssertTrue(individual.message.contains("also changed in NBT"))
         draft.count.edit("4")
         individual.place(in: session); await individual.waitUntilIdle()

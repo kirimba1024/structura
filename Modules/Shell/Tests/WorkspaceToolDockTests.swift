@@ -1,0 +1,423 @@
+import AppKit
+import Assets
+import CoreText
+import CryptoKit
+import DataUI
+import Editing
+import Formats
+import Meshing
+import Metal
+import PixelUI
+import Rendering
+import SwiftUI
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+import simd
+
+@testable import Shell
+
+@MainActor final class WorkspaceToolDockTests: XCTestCase {
+    private var windows: [NSWindow] = []
+
+    func testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.chooseFly()
+        let host = host(WorkspaceView(session: session),size: .init(width: 1040,height: 650))
+        await settle(host)
+        session.choosePointerTool(.select)
+        await settle(host)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+        session.choosePointerTool(.paint)
+        editing.retainClipboard(fixture.value)
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.x,to: 3)
+        let placement = try XCTUnwrap(editing.preview?.placement)
+        let selection = editing.selection,camera = session.cameraPresentation
+        let source = try Data(contentsOf: fixture.file),revision = await editing.document.revision
+        session.toolControlsShown = true
+        await settle(host)
+        for select in [false,true] {
+            session.chooseFly()
+            await settle(host)
+            XCTAssertTrue(session.isFlying)
+            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close paint controls\n") == true })
+            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+            session.choosePointerTool(select ? .select : .paint)
+            await settle(host)
+            XCTAssertFalse(session.isFlying)
+            XCTAssertEqual(editing.preview?.placement?.origin,placement.origin)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.indices,placement.clipboard.indices)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.palette,placement.clipboard.palette)
+            XCTAssertEqual(editing.selection,selection)
+            XCTAssertEqual(session.selectedPointerTool,select ? .select : .paint)
+            XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+            session.toggleLook()
+            XCTAssertTrue(session.isFlying)
+            session.toggleLook()
+            XCTAssertFalse(session.isFlying)
+            XCTAssertEqual(editing.preview?.placement?.origin,placement.origin)
+            XCTAssertEqual(session.cameraPresentation,camera)
+        }
+        editing.setPlacementCoordinate(.x,to: 4)
+        XCTAssertEqual(editing.preview?.placement?.origin.x,4)
+        let after = await editing.document.revision
+        XCTAssertEqual(after,revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        await session.shutdown()
+    }
+
+    func testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture(size: .init(32, 12, 32))
+        defer { fixture.remove() }
+        let scene = try decorate(fixture)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.issues.report("Preview issue for the Issues control contrast check.")
+        let source = try Data(contentsOf: fixture.file)
+        let revision = await editing.document.revision
+        let images = try await NativeCommandTestImages.load().images
+        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
+        let materials = try XCTUnwrap(editing.exportMaterials)
+        let packets = try await Task.detached {
+            let columns = try ClipboardColumns.build(scene, at: .zero)
+            return try columns.keys.sorted().map { address in
+                let column = columns[address]!
+                let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { key in columns[key].map { (key, $0) } })
+                let packet = TerrainMesher.build(column, neighbors: neighbors, materials: materials)
+                return try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: packet, column: column)
+            }
+        }.value
+        let renderer = try XCTUnwrap(session.renderer)
+        let prepared = try await renderer.prepareIsolation(packets)
+        session.camera.position = .init(20, 14, -17)
+        session.camera.yaw = 13
+        session.camera.pitch = 22
+        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            session.sceneViewportSize = size
+            for mode in ["Select", "Paint", "Terrain"] {
+                if mode == "Select" {
+                    session.choosePointerTool(.select)
+                    let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10, scene.entities ?? [])).first)
+                    editing.select(cow)
+                    await editing.waitForSelection()
+                } else {
+                    session.choosePointerTool(.paint, terrain: mode == "Terrain")
+                }
+                let viewport = MetalViewport(session: session)
+                viewport.frame = CGRect(origin: .zero, size: size)
+                let texture = try SceneCapture.texture(in: session, width: Int(size.width) * 2, height: Int(size.height) * 2)
+                let camera = CameraSnapshot(
+                    position: session.camera.position, forward: session.camera.forward, aspect: Float(size.width / size.height), inputAt: nil)
+                let capturedCamera = CameraPresentation(session.camera)
+                var frame = viewport.sceneFrame(texture: texture, camera: camera)
+                frame.isolation = scene.selection(at: .zero)
+                frame.isolatedTerrain = prepared
+                frame.view.dayTime = mode == "Terrain" ? 18000 : 6000
+                frame.view.savedLighting = false
+                frame.view.distanceFog = false
+                frame.view.animatedTextures = false
+                frame.time = 0
+                let pixels = try await SceneCapture.pixels(frame, in: session)
+                XCTAssertTrue(stride(from: 3, to: pixels.count, by: 4).allSatisfy { pixels[$0] == 255 }, "Scene overlays must preserve the opaque frame alpha")
+                XCTAssertEqual(frame.visibleArea, SIMD4<Int>(0, 0, Int(size.width - 320) * 2, Int(size.height) * 2))
+                let background = try cgImage(pixels, width: texture.width, height: texture.height)
+                if mode == "Paint", size.width == 1040 { try rawSnapshot(background) }
+                let host = host(
+                    ZStack {
+                        Image(decorative: background, scale: 2).resizable().interpolation(.none)
+                        WorkspaceSceneControls(session: session, editing: editing)
+                    }.environment(\.actionIconImages, images), size: size)
+                await settle(host)
+                if mode == "Select" {
+                    try verifyControlHit("Selection options", in: host)
+                    session.toggleToolControls()
+                    await settle(host)
+                    XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                    session.toggleSidePanels()
+                    await settle(host)
+                    session.toggleSidePanels()
+                    await settle(host)
+                    XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                }
+                XCTAssertEqual(session.cameraPresentation, capturedCamera)
+                let targets = hints(host)
+                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues · 1\n") == true })
+                let primary = try ["Fly · Tab", "Select", "Paint", "Erase", "Terrain", "Search", "Wiki"].map { name in
+                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
+                    return target.convert(target.bounds, to: host)
+                }
+                for rect in primary {
+                    XCTAssertEqual(rect.width, 28, accuracy: 0.5)
+                    XCTAssertEqual(rect.height, 28, accuracy: 0.5)
+                    XCTAssertEqual(rect.midX, primary[0].midX, accuracy: 0.5)
+                    XCTAssertGreaterThanOrEqual(rect.minX, 8)
+                    XCTAssertLessThanOrEqual(rect.maxX, 44)
+                }
+                XCTAssertLessThan(primary[0].minY, primary[1].minY)
+                XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Cursor · Tab\n") == true })
+                XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Individual\n") == true })
+                XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Structure\n") == true })
+                XCTAssertEqual(session.scenePanelWidth, 0)
+                XCTAssertEqual(session.sceneRightPanelWidth, 320)
+                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Clear selection or close tool · Esc\n") == true })
+                XCTAssertGreaterThanOrEqual(session.sceneOverlayExclusions.count, 3)
+                for rect in session.sceneOverlayExclusions {
+                    XCTAssertGreaterThanOrEqual(rect.minY, 0)
+                    XCTAssertLessThanOrEqual(rect.maxY, size.height + 0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX, size.width - 320)
+                    XCTAssertFalse(rect.width >= 300 && rect.height >= size.height - 16, "No full-height left sidebar")
+                }
+                if mode == "Paint" || mode == "Terrain" {
+                    XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
+                }
+                if mode == "Paint" {
+                    let cells = targets.filter { abs($0.bounds.width - 48) < 0.5 && abs($0.bounds.height - 62) < 0.5 }
+                    let whole = cells.filter { $0.visibleRect.width >= 47.5 && $0.visibleRect.height >= 61.5 }
+                    XCTAssertGreaterThanOrEqual(whole.count, 10, "Paint must show at least two complete rows without shrinking the cards")
+                    for title in ["Frame selection · F", "Zoom in", "Zoom out"] {
+                        let button = try target(title, in: host)
+                        XCTAssertLessThanOrEqual(button.convert(button.bounds, to: host).maxX, 88)
+                    }
+                }
+                for scale in [1, 2] {
+                    try snapshot(host, name: "tool-dock-\(Int(size.width))x\(Int(size.height))-\(mode.lowercased())-\(scale)x", scale: scale)
+                }
+                host.rootView = AnyView(EmptyView())
+            }
+        }
+        let after = await editing.document.revision
+        XCTAssertEqual(after, revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+        await session.shutdown()
+    }
+
+    func testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let size = CGSize(width: 1040, height: 650)
+        session.choosePointerTool(.select)
+        session.clearSelection()
+        let host = host(WorkspaceView(session: session), size: size)
+        await settle(host)
+        let paint = try target("Paint", in: host)
+        let erase = try target("Erase", in: host)
+        let a = paint.convert(paint.bounds, to: host)
+        let b = erase.convert(erase.bounds, to: host)
+        let cancel = try target("Clear selection or close tool · Esc", in: host)
+        let options = try target("Selection options", in: host)
+        let c = cancel.convert(cancel.bounds, to: host)
+        let d = options.convert(options.bounds, to: host)
+        let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
+        for point in [CGPoint(x: a.midX, y: (a.midY + b.midY) / 2), CGPoint(x: c.midX, y: (c.midY + d.midY) / 2), CGPoint(x: 46, y: a.midY)] {
+            let hit = host.hitTest(host.convert(point,to: host.superview))
+            XCTAssertTrue(
+                hit === viewport || hit?.isDescendant(of: viewport) == true, "Tool gaps must reach the scene at \(point); hit: \(String(describing: hit))")
+            XCTAssertTrue(viewport.pointsAtScene(host.convert(point,to: nil)))
+        }
+        let skeleton = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        editing.select(skeleton)
+        await editing.waitForSelection()
+        session.choosePointerTool(.paint)
+        await settle(host)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Equipment\n") == true })
+        session.choosePointerTool(.select)
+        let point = BlockPosition(x: 5, y: 1, z: 5)
+        editing.choose(point, extending: false)
+        await editing.waitForSelection()
+        session.openDataEditor()
+        await editing.waitForDataChange()
+        await settle(host)
+        let pending = "{id:'minecraft:chest',CustomChest:101L,Items:[]}"
+        editing.objectModel.objectNBT = pending
+        try snapshot(host,name: "tool-dock-1040x650-data-1x",scale: 1)
+        try verifyControlHit("Close data controls", in: host,session: session)
+        session.closeToolControls()
+        await settle(host)
+        XCTAssertNil(session.dataEditor)
+        XCTAssertEqual(editing.objectModel.objectNBT, pending)
+        XCTAssertEqual(editing.selection?.lower, point)
+        XCTAssertNil(editing.preview)
+        await session.shutdown()
+    }
+
+    func testOpeningAndFrameSelectionFitTheAsymmetricVisibleSceneInTallWindows() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture(size: .init(64, 4, 8))
+        defer { fixture.remove() }
+        let session = fixture.session
+        session.sceneViewportSize = CGSize(width: 1040, height: 900)
+        await fixture.open()
+        let editing = try XCTUnwrap(session.editing)
+        try assertFits(fixture.value.selection(at: .zero), in: session.sceneViewportSize, session: session)
+        let box = BlockSelection(.zero, .init(x: 63, y: 0, z: 0))
+        editing.select(box)
+        await editing.waitForSelection()
+        for height in [480.0, 650, 900] {
+            let size = CGSize(width: 1040, height: height)
+            session.sceneViewportSize = size
+            session.camera.yaw = 0
+            session.camera.pitch = 0
+            session.frameSelection()
+            await session.waitForFraming()
+            try assertFits(box, in: size, session: session)
+        }
+        session.choosePointerTool(.select)
+        let size = CGSize(width: 1040,height: 650)
+        session.sceneViewportSize = size
+        let host = host(WorkspaceView(session: session),size: size)
+        await settle(host)
+        let before = session.cameraPresentation
+        session.toggleToolControls()
+        await settle(host)
+        XCTAssertEqual(session.cameraPresentation,before)
+        let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+        session.frameSelection()
+        await session.waitForFraming()
+        try assertFits(box,in: size,session: session,left: context.maxX)
+        XCTAssertEqual(session.scenePanelWidth,0)
+        session.camera.position.x += 5
+        let pending = session.cameraPresentation
+        session.frameSelection()
+        session.closeToolControls()
+        await session.waitForFraming()
+        await settle(host)
+        XCTAssertEqual(session.cameraPresentation,pending,"Closing the context rejects an in-flight fit without moving the camera")
+        XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+        await session.shutdown()
+    }
+
+    private func assertFits(_ box: BlockSelection, in size: CGSize, session: DocumentSession,left: CGFloat = 0) throws {
+        let camera = CameraSnapshot(position: session.camera.position, forward: session.camera.forward, aspect: Float(size.width / size.height), inputAt: nil)
+        let dimensions = SIMD3<Double>(box.dimensions)
+        let center = try XCTUnwrap(camera.project(box.lower.vector + dimensions / 2))
+        XCTAssertEqual((Double(center.x) + 1) * size.width / 2, (left + size.width - 320) / 2, accuracy: 0.5)
+        for mask in 0..<8 {
+            let point = box.lower.vector + SIMD3<Double>(mask & 1 == 0 ? 0 : dimensions.x, mask & 2 == 0 ? 0 : dimensions.y, mask & 4 == 0 ? 0 : dimensions.z)
+            let projected = try XCTUnwrap(camera.project(point))
+            let x = (Double(projected.x) + 1) * size.width / 2
+            XCTAssertGreaterThanOrEqual(x, left)
+            XCTAssertLessThanOrEqual(x, size.width - 320)
+            XCTAssertGreaterThanOrEqual(projected.y, -1)
+            XCTAssertLessThanOrEqual(projected.y, 1)
+        }
+    }
+
+    private func host(_ content: some View, size: CGSize) -> NSHostingView<AnyView> {
+        let host = NSHostingView(
+            rootView: AnyView(
+                content.font(Appearance.body).foregroundStyle(Appearance.ink)
+                    .preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
+                    .hoverHints()))
+        host.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        windows.append(window)
+        host.layoutSubtreeIfNeeded()
+        return host
+    }
+
+    private func closeHosts() {
+        for window in windows {
+            window.contentView = nil
+            window.close()
+        }
+        windows.removeAll()
+    }
+
+    private func settle(_ host: NSView) async {
+        for _ in 0..<30 {
+            host.layoutSubtreeIfNeeded()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    private func hints(_ view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
+    private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+    private func target(_ title: String, in host: NSView) throws -> HoverHintTarget {
+        try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
+    }
+
+    private func verifyControlHit(_ title: String, in host: NSView,session: DocumentSession? = nil) throws {
+        let control = try target(title, in: host)
+        let point = control.convert(CGPoint(x: control.bounds.midX, y: control.bounds.midY), to: host)
+        let hit = try XCTUnwrap(host.hitTest(host.convert(point,to: host.superview)), title)
+        let detail = "\(title) · point \(point) · frame \(control.convert(control.bounds,to: host)) · exclusions \(session?.sceneOverlayExclusions ?? []) · hit \(type(of: hit))"
+        XCTAssertFalse(hit is MetalViewport, detail)
+        if let viewport = descendants(host).compactMap({ $0 as? MetalViewport }).first {
+            XCTAssertFalse(hit.isDescendant(of: viewport), detail)
+            XCTAssertFalse(viewport.pointsAtScene(host.convert(point,to: nil)),detail)
+        }
+    }
+
+    private func rawSnapshot(_ image: CGImage) throws {
+        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        let folder = URL(fileURLWithPath: directory)
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent("raw-scene-1040x480-paint-2x.png"))
+        let library = try XCTUnwrap(RenderingResources.bundle.url(forResource: "default", withExtension: "metallib"))
+        let digest = SHA256.hash(data: try Data(contentsOf: library)).map { String(format: "%02x", $0) }.joined()
+        let metadata = ["bundle": RenderingResources.bundle.bundleURL.path, "metallib": library.path, "metallib_sha256": digest]
+        try JSONSerialization.data(withJSONObject: metadata, options: [.prettyPrinted, .sortedKeys]).write(
+            to: folder.appendingPathComponent("render-library.json"))
+    }
+
+    private func cgImage(_ pixels: [UInt8], width: Int, height: Int) throws -> CGImage {
+        let provider = try XCTUnwrap(CGDataProvider(data: Data(pixels) as CFData))
+        return try XCTUnwrap(
+            CGImage(
+                width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue).union(.byteOrder32Little),
+                provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent))
+    }
+
+    private func snapshot(_ host: NSView, name: String, scale: Int) throws {
+        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        try autoreleasepool {
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width) * scale, pixelsHigh: Int(host.bounds.height) * scale,
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = host.bounds.size
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name + ".png"))
+        }
+    }
+
+    private func decorate(_ fixture: EditorFeedbackFixture) throws -> BlockClipboard {
+        let size = fixture.value.size
+        let names = ["air", "grass_block", "oak_planks", "oak_log", "glass", "cobblestone", "oak_leaves"]
+        let palette = names.map { BlockState(name: "minecraft:" + $0, properties: [:]) }
+        var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        func set(_ x: Int, _ y: Int, _ z: Int, _ value: UInt32) { cells[x + z * size.x + y * size.x * size.z] = value }
+        for z in 0..<32 { for x in 0..<32 { set(x, 0, z, 1) } }
+        for y in 1...5 {
+            for z in 8...17 {
+                for x in 8...18 where x == 8 || x == 18 || z == 8 || z == 17 {
+                    set(x, y, z, (y == 2 || y == 3) && (x == 11 || x == 12 || x == 14 || x == 15) ? 4 : 2)
+                }
+            }
+        }
+        for z in 7...18 { for x in 7...19 { set(x, 6, z, 3) } }
+        for z in 1...24 { for x in 19...21 { set(x, 0, z, 5) } }
+        for y in 1...4 { set(25, y, 21, 3) }
+        for y in 4...6 { for z in 19...23 { for x in 23...27 { set(x, y, z, 6) } } }
+        let value = BlockClipboard(dataVersion: 3955, size: size, palette: palette, indices: cells, objects: [], entities: fixture.value.entities)
+        try StructureFormat.write(value, to: fixture.file)
+        return value
+    }
+}

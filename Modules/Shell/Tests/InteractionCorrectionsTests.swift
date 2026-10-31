@@ -36,7 +36,7 @@ import simd
         XCTAssertEqual(session.dataEditor?.identity(in: session).title,ObjectNames.label(entity))
         let root = try SNBT.decode(editing.objectModel.entitiesNBT)
         XCTAssertTrue(try InventoryTargets.read(root,entities: true).contains { $0.key == "Items" })
-        session.closeDataEditor(); session.openIndividual(useSelection: false)
+        session.closeDataEditor(); session.openTemplateFields()
         session.individual.choose("minecraft:area_effect_cloud",kind: .entity,in: session); await session.individual.waitUntilIdle()
         let template = try XCTUnwrap(session.individual.identity(in: session))
         XCTAssertEqual(template.kind,"Effect template")

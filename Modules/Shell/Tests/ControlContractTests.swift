@@ -59,45 +59,32 @@ import XCTest
         }
     }
 
-    func testIndividualFeedbackUsesTheHeaderAndLeavesActionsAtTheBottom() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
+    func testItemCopyKeepsItsActionsAndVisibleRefusalInTheCompactForm() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        let individual = session.individual
-        session.openIndividual(useSelection: false)
-        individual.choose("minecraft:diamond", kind: .item, in: session)
-        await individual.waitUntilIdle()
-        XCTAssertNotNil(individual.draft)
-        let messages = ["", "Preparing preview…", "The item quantity is invalid. Enter a whole number and try again; your input is kept.", "Preview updated"]
-        for size in [CGSize(width: 320, height: 480), CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
-            var original: [String: CGRect]?
-            for (index, message) in messages.enumerated() {
-                individual.message = message
-                let host = try await layout(
-                    IndividualWorkspace(session: session, editing: editing, individual: individual), size: size,
-                    name: "individual-feedback-\(Int(size.width))-\(index)"
-                )
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        session.openTemplateFields()
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft),input = draft.value.text
+        let refusal = "The item quantity is invalid. Enter a whole number and try again; your input is kept."
+        for size in [CGSize(width: 320,height: 480),CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
+            for failed in [false,true] {
+                draft.failure = failed ? refusal : nil
+                let host = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual),
+                    size: size,name: "item-copy-feedback-\(Int(size.width))-\(failed)")
                 let targets = hints(in: host)
-                var frames: [String: CGRect] = [:]
-                for title in ["Back to scene", "Browse individuals", "Edit properties", "Update preview", "Place in structure"] {
-                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true }, title)
-                    let frame = target.convert(target.bounds, to: host)
-                    XCTAssertGreaterThanOrEqual(frame.minX, 7.5)
-                    XCTAssertLessThanOrEqual(frame.maxX, size.width - 7.5)
-                    frames[title] = frame
+                for title in ["Close item copy","Discard item copy","Validate copy","Place in structure"] {
+                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true },title)
+                    XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host)),title)
+                    XCTAssertGreaterThan(target.visibleRect.height,10,title)
                 }
-                XCTAssertEqual(try XCTUnwrap(frames["Update preview"]).maxY, size.height - 8 - Appearance.grid, accuracy: 0.5)
-                XCTAssertEqual(try XCTUnwrap(frames["Place in structure"]).maxY, size.height - 8 - Appearance.grid, accuracy: 0.5)
-                if let original { XCTAssertEqual(frames, original) } else { original = frames }
-                if !message.isEmpty {
-                    let feedback = try XCTUnwrap(targets.first { $0.accessibilityHelp() == message })
-                    let frame = feedback.convert(feedback.bounds, to: host)
-                    XCTAssertLessThanOrEqual(frame.maxY, 48)
-                    XCTAssertLessThanOrEqual(frame.height, Appearance.controlHeight)
-                    XCTAssertGreaterThan(frame.width, 30)
+                if failed {
+                    let feedback = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.contains(refusal) == true })
+                    XCTAssertGreaterThan(feedback.visibleRect.height,10)
+                    XCTAssertLessThanOrEqual(feedback.bounds.height,Appearance.controlHeight)
                 }
+                XCTAssertEqual(draft.value.text,input); XCTAssertTrue(individual.draft === draft)
+                XCTAssertNil(editing.preview); XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
             }
         }
         await session.shutdown()

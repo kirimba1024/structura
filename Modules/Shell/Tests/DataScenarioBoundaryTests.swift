@@ -268,12 +268,9 @@ import XCTest
     }
 
     func saveProfile(screen: Int) async throws {
-        if screen == 0 { session.openPlayerDataEditor() }
-        else {
-            session.showScene(); session.openIndividual(useSelection: false)
-            session.individual.selectPlayer(fixture.player.id,in: session); await session.individual.waitUntilIdle()
-            session.individual.editorShown = screen == 2
-        }
+        session.showScene()
+        if screen == 2 { session.openModelStudy() }
+        session.openPlayerDataEditor(tab: screen == 0 ? .properties : screen == 1 ? .inventory : .nbt)
         let text = try SNBT.encode(try NBTPath("CustomPlayer").replacing(in: SNBT.decode(session.players.text),with: .long(Int64(100+screen))))
         session.players.text = text
         try await saveFromMenu()

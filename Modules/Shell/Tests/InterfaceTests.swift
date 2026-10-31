@@ -22,20 +22,22 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
-    func testSearchKeepsPaperBehindTheWholeLeftPanel() async throws {
+    func testSearchOnlyCoversItsCompactContextAndReleasesTheRestOfTheScene() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,size = CGSize(width: 1040,height: 650)
         session.openSearch()
-        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "search-full-paper",inspect: { host in
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds,to: bitmap)
-            let scale = CGFloat(bitmap.pixelsWide)/size.width
-            for y in [400,500,600] {
-                let color = try XCTUnwrap(bitmap.colorAt(x: Int(40*scale),y: Int(CGFloat(y)*scale))?.usingColorSpace(.sRGB))
-                XCTAssertGreaterThan(color.redComponent,0.8)
-                XCTAssertGreaterThan(color.greenComponent,0.8)
+        _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "search-compact-context",nativeRouting: true,inspect: { host in
+            XCTAssertEqual(session.scenePanelWidth,0)
+            XCTAssertFalse(session.sceneOverlayExclusions.contains { $0.width >= 300 && $0.height >= size.height-16 })
+            @MainActor func viewport(in view: NSView) -> MetalViewport? {
+                if let viewport = view as? MetalViewport { return viewport }
+                return view.subviews.lazy.compactMap { viewport(in: $0) }.first
             }
+            let viewport = try XCTUnwrap(viewport(in: host))
+            let point = CGPoint(x: 120,y: host.isFlipped ? 600 : size.height-600)
+            let hit = host.hitTest(host.convert(point,to: host.superview))
+            XCTAssertTrue(hit === viewport || hit?.isDescendant(of: viewport) == true,"Actual hit: \(String(describing: hit))")
         })
         await session.shutdown()
     }
@@ -548,7 +550,7 @@ import CoreText
         session.players.world = player.world
         await session.players.reload(); await session.players.choose(player.player.id)
         session.players.text = try SNBT.encode(player.updated)
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         for item in ["minecraft:diamond","minecraft:apple"] {
             session.individual.choose(item,kind: .item,in: session); await session.individual.waitUntilIdle()
             try XCTUnwrap(session.individual.draft).count.edit("17")
@@ -656,13 +658,13 @@ import CoreText
                 _ = try await loadedLayout(WorkspaceView(session: active).frame(width: size.width,height: size.height),size: size,
                     name: "copy-context-\(Int(size.width))-"+step,inspect: { host in
                         let targets = self.reviewHintTargets(host)
-                        let contexts = targets.filter { $0.accessibilityHelp()?.hasPrefix(title+"\n") == true }
+                        let contexts = targets.filter { $0.accessibilityHelp()?.hasPrefix("Document details\n"+title+"\n") == true }
                         let returns = targets.filter { $0.accessibilityHelp()?.hasPrefix("Return to source.nbt\n") == true }
                         XCTAssertEqual(contexts.count,1)
                         XCTAssertEqual(returns.count,isolated ? 1 : 0)
                         if let context = contexts.first {
                             let frame = context.convert(context.bounds,to: host)
-                            XCTAssertGreaterThan(frame.width,100)
+                            XCTAssertEqual(frame.width,28,accuracy: 0.5)
                             if let contextFrame { XCTAssertEqual(frame.minY,contextFrame.minY,accuracy: 0.5); XCTAssertEqual(frame.height,contextFrame.height,accuracy: 0.5) }
                             else { contextFrame = frame }
                         }
@@ -804,7 +806,7 @@ import CoreText
             let text = try SNBT.encode(root),size = CGSize(width: 320,height: 480)
             _ = try await loadedLayout(InventoryGridPanel(text: .constant(text),dataVersion: version,materials: editing.exportMaterials).padding(8).background(Appearance.paper).frame(width: size.width,height: size.height),size: size,name: "quantity-inventory-\(version)")
         }
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         session.individual.choose("minecraft:diamond",kind: .item,in: session); await session.individual.waitUntilIdle()
         session.individual.editorShown = true; session.individual.editorTab = .properties
         let size = CGSize(width: 1040,height: 480)
@@ -1277,10 +1279,10 @@ import CoreText
         let preview = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),size: size,name: "narrow-data-preview")
         XCTAssertEqual(preview,size)
         editing.cancel(); await editing.settleCurrentAction()
-        session.closeDataEditor(); session.openIndividual(useSelection: false)
+        session.closeDataEditor(); session.openTemplateFields()
         session.individual.choose("minecraft:diamond",kind: .item,in: session); await session.individual.waitUntilIdle()
         session.individual.editorShown = true; session.individual.editorTab = .inventory
-        let template = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: session.individual).frame(width: size.width,height: size.height),size: size,name: "narrow-template-inventory")
+        let template = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: session.individual).frame(width: size.width,height: size.height),size: size,name: "narrow-template-inventory")
         XCTAssertEqual(template,size)
         await session.shutdown()
     }
@@ -1681,31 +1683,30 @@ import CoreText
         await session.shutdown()
     }
 
-    func testStructureHomeActionsFitTheMinimumPanelWithAndWithoutASelection() async throws {
+    func testIsolateRoomActionsFitWithAndWithoutASelection() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 1040,height: 480)
-        session.openTools(.structures)
+        let source = fixture.session
+        source.showIsolate(); await source.workshop.waitUntilReady()
+        let session = try XCTUnwrap(source.workshop.activeEditor),editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 180)
         for selected in [false,true] {
             if selected { editing.select(.init(.zero,.init(x: 7,y: 6,z: 7))) }
             else { editing.clear() }
-            _ = try await loadedLayout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: selected ? "structure-home-selection" : "structure-home-empty",inspect: { host in
+            _ = try await loadedLayout(IsolateRoomActions(session: session).frame(width: size.width,height: size.height),size: size,name: selected ? "isolate-actions-selection" : "isolate-actions-empty",inspect: { host in
                 @MainActor func hints(_ view: NSView) -> [HoverHintTarget] {
                     (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
                 }
                 let targets = hints(host)
-                for title in ["New structure\n","Open structure\n","Isolate selection\n","Individual · I\n"] {
+                for title in ["New structure\n","Open structure in Isolate\n","Structure collection\n","Place room in source document\n"] {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true },title)
-                    let frame = target.convert(target.bounds,to: host)
-                    XCTAssertGreaterThanOrEqual(frame.minX,8)
-                    XCTAssertLessThanOrEqual(frame.maxX,Appearance.panelWidth-8)
-                    XCTAssertTrue(host.bounds.contains(frame))
+                    XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host)))
                 }
             })
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file),original)
-        await session.shutdown()
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await source.shutdown()
     }
 
     func testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave() async throws {
@@ -2052,15 +2053,15 @@ import CoreText
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let size = CGSize(width: 1040,height: 480)
-        let worldSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-world-destinations-minimum")
+        let worldSize = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-world-destinations-minimum")
         XCTAssertEqual(worldSize,size)
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor),structure = try XCTUnwrap(child.editing,child.details)
-        child.openIndividual(useSelection: false); await individual.waitUntilIdle()
-        let structureSize = try await loadedLayout(IndividualWorkspace(session: child,editing: structure,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-structure-destinations-minimum")
+        child.openTemplateFields(); await individual.waitUntilIdle()
+        let structureSize = try await loadedLayout(TemplateFieldsPanel(session: child,editing: structure,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-structure-destinations-minimum")
         XCTAssertEqual(structureSize,size)
         await session.shutdown()
     }
@@ -2069,12 +2070,12 @@ import CoreText
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         draft.value = try draft.value.settingCount(64)
         let size = CGSize(width: 1040,height: 480)
-        let pendingSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-pending-minimum")
+        let pendingSize = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-pending-minimum")
         XCTAssertEqual(pendingSize,size)
         XCTAssertFalse(draft.previewIsCurrent)
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
@@ -2084,9 +2085,9 @@ import CoreText
         let helmet = try InventoryEditing.update(try SNBT.decode(session.players.text),slot: 103,item: "minecraft:leather_helmet",count: 1,dataVersion: 3955,key: "Inventory")
         session.players.text = try SNBT.encode(InventoryEditing.update(helmet,slot: -106,item: "minecraft:diamond",count: 2,dataVersion: 3955,key: "Inventory"))
         individual.discardTemplate(in: session)
-        individual.selectPlayer(scenario.player.id,in: session); await individual.waitUntilIdle()
-        var context = try XCTUnwrap(individual.context)
-        context.tab = .inventory
+        session.templateFieldsShown = false
+        session.openPlayerDataEditor(tab: .inventory)
+        let context = try XCTUnwrap(session.activeDataContext)
         let panelSize = CGSize(width: 476,height: 386)
         let equipmentSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-equipment-minimum")
         XCTAssertEqual(equipmentSize,panelSize)
@@ -2106,30 +2107,32 @@ import CoreText
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let size = CGSize(width: 1040,height: 480)
-        let itemSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-item-minimum")
+        let itemSize = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-item-minimum")
         XCTAssertEqual(itemSize,size)
         for tab in [DataEditorTab.fields,.nbt] {
             individual.editorShown = true; individual.editorTab = tab
-            let editorSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-\(tab)-minimum")
+            let editorSize = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-\(tab)-minimum")
             XCTAssertEqual(editorSize,size)
         }
         individual.editorShown = false
-        let closedSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-closed-minimum")
+        let closedSize = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-closed-minimum")
         XCTAssertEqual(closedSize,size)
         let narrow = CGSize(width: Appearance.panelWidth,height: size.height)
-        _ = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: narrow.width,height: narrow.height),size: narrow,name: "individual-editor-closed-sidebar")
+        _ = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: narrow.width,height: narrow.height),size: narrow,name: "individual-editor-closed-sidebar")
         individual.editorShown = true
-        _ = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: narrow.width,height: narrow.height),size: narrow,name: "individual-editor-fields-sidebar")
+        _ = try await loadedLayout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: narrow.width,height: narrow.height),size: narrow,name: "individual-editor-fields-sidebar")
         individual.editorShown = false
-        session.closeTools(); editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
-        session.openIndividual(); await individual.waitUntilIdle()
-        let chestSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-chest-minimum")
+        session.templateFieldsShown = false
+        editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.activeDataContext)
+        let chestSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),size: size,name: "select-chest-minimum")
         XCTAssertEqual(chestSize,size)
         editing.projections.mode = .model
-        let selectionSize = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .structure).frame(width: size.width,height: size.height),size: size,name: "selection-without-rotation-minimum")
+        let selectionSize = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,showsDocumentContext: false).frame(width: size.width,height: size.height),size: size,name: "selection-without-rotation-minimum")
         XCTAssertEqual(selectionSize,size)
         let rotationSize = try await loadedLayout(BlockRotationPanel(editing: editing).frame(width: Appearance.panelWidth-16),size: CGSize(width: Appearance.panelWidth-16,height: 190),name: "rotation-axis-buttons-minimum")
         XCTAssertEqual(rotationSize.width,Appearance.panelWidth-16)
@@ -2313,7 +2316,7 @@ import CoreText
     }
 
     private func loadedLayout<V: View>(
-        _ view: V, size: CGSize, name: String, inspect: @MainActor (NSView) throws -> Void = { _ in }, afterLayout: @MainActor () async throws -> Void = {}
+        _ view: V, size: CGSize, name: String, nativeRouting: Bool = false, inspect: @MainActor (NSView) throws -> Void = { _ in }, afterLayout: @MainActor () async throws -> Void = {}
     ) async throws -> CGSize {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(
@@ -2321,6 +2324,10 @@ import CoreText
                 .disclosureGroupStyle(PixelDisclosureStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: size); host.layoutSubtreeIfNeeded()
+        let window = nativeRouting ? NSWindow(contentRect: host.frame,styleMask: .borderless,backing: .buffered,defer: true) : nil
+        window?.isReleasedWhenClosed = false
+        window?.contentView = host
+        defer { window?.contentView = nil; window?.close() }
         try await Task.sleep(for: .milliseconds(400))
         try await afterLayout()
         try await Task.sleep(for: .milliseconds(100))

@@ -37,7 +37,7 @@ import XCTest
             XCTAssertEqual(try Data(contentsOf: profile.file),profile.original)
             session.closeDataEditor()
         }
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         let individual = session.individual
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
@@ -47,8 +47,8 @@ import XCTest
         let reason = individual.message
         XCTAssertTrue(reason.contains("SNBT"),reason)
         XCTAssertTrue(session.issues.issues.contains { $0.text.hasPrefix("Update preview · ") && $0.text.contains(reason) })
-        let form = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: size,name: "sections-template-refusal")
-        let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
+        let form = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual),size: size,name: "sections-template-refusal")
+        let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp()?.hasPrefix("Template needs attention\n") == true && $0.accessibilityHelp()?.contains(reason) == true })
         XCTAssertGreaterThan(feedback.visibleRect.height,10)
         XCTAssertTrue(individual.draft === draft); XCTAssertEqual(draft.value.text,invalid)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -236,16 +236,16 @@ import XCTest
         let original = try Data(contentsOf: fixture.file)
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
-        session.openIndividual(useSelection: false)
+        session.openTemplateFields()
         individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft)
         individual.editorShown = true; draft.count.edit("bad")
         for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
             for tab in DataEditorTab.allCases {
                 individual.editorTab = tab
-                let host = try await layout(WorkspaceView(session: session).frame(width: size.width,height: size.height),size: size,name: "template-actions-\(tab.rawValue)-\(Int(size.width))")
+                let host = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "template-actions-\(tab.rawValue)-\(Int(size.width))")
                 let hints = hints(in: host)
-                for title in ["Update preview\n","Place in structure\n"] {
+                for title in ["Validate copy\n","Place in structure\n","Discard item copy\n"] {
                     let hint = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
                     XCTAssertTrue(host.bounds.contains(hint.convert(hint.bounds,to: host)))
                 }
@@ -253,19 +253,19 @@ import XCTest
                 XCTAssertTrue(place.accessibilityHelp()?.contains(session.documentContextTitle) == true)
                 if size.width == 1040,tab == .properties {
                     individual.place(in: session); await individual.waitUntilIdle()
-                    XCTAssertEqual(session.toolWorkspace,.individual); XCTAssertEqual(individual.editorTab,.properties)
+                    XCTAssertTrue(session.templateFieldsShown); XCTAssertEqual(individual.editorTab,.properties)
                     XCTAssertEqual(draft.count.text,"bad"); XCTAssertNil(editing.preview)
                     XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
                 }
             }
         }
         individual.editorShown = false
-        let preview = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-preview-shared-actions")
+        let preview = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-preview-shared-actions")
         XCTAssertNotNil(hints(in: preview).first { $0.accessibilityHelp()?.hasPrefix("Place in structure\n") == true })
         individual.editorShown = true; individual.editorTab = .nbt; draft.count.edit("7")
         guard case .compound(var root) = try SNBT.decode(draft.value.text) else { return XCTFail("Item template") }
         root["Foreign"] = .long(84); draft.value.text = try SNBT.encode(.compound(root))
-        let form = try await layout(IndividualWorkspace(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-nbt-place-pending-input")
+        let form = try await layout(TemplateFieldsPanel(session: session,editing: editing,individual: individual),size: CGSize(width: 320,height: 444),name: "template-nbt-place-pending-input")
         try assertAction("Place in structure",in: form)
         individual.place(in: session); await individual.waitUntilIdle()
         XCTAssertNil(session.toolWorkspace)

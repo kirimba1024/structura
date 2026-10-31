@@ -15,10 +15,12 @@ struct ProjectionPanel: View {
     var allowsRotation = true
     var compact = false
     var showsHeader = true
+    var caption: AnyView? = nil
+    var maximumHeight: CGFloat? = nil
 
     var body: some View {
         VStack(alignment: .leading,spacing: Appearance.grid) {
-            if showsHeader {
+            if showsHeader,caption == nil {
                 PixelActionGroup { controls }
             }
             ZStack {
@@ -27,10 +29,23 @@ struct ProjectionPanel: View {
                     Text(projections.status).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         .frame(maxWidth: 360).padding(12)
                 }
-            }.frame(width: max(1,panelWidth-Appearance.panelPadding*2),height: previewHeight).clipped().border(Appearance.muted,width: 1)
-                .overlay(alignment: .topLeading) { if projections.running { ProgressView().controlSize(.mini).padding(Appearance.grid) } }
+            }.padding(.top,captionHeight)
+                .frame(width: max(1,panelWidth-Appearance.panelPadding*2),height: modelHeight+captionHeight).clipped().border(Appearance.muted,width: 1)
+                .hoverHint(projections.status)
+                .overlay(alignment: .top) {
+                    if let caption {
+                        HStack(alignment: .top,spacing: Appearance.grid) {
+                            caption.frame(maxWidth: .infinity,alignment: .leading)
+                            controls.fixedSize(horizontal: true,vertical: false)
+                        }.padding(Appearance.grid)
+                    }
+                }
+                .overlay(alignment: caption == nil ? .topLeading : .bottomTrailing) { if projections.running { ProgressView().controlSize(.mini).padding(Appearance.grid) } }
                 .overlay(alignment: .bottomLeading) {
-                    if compact,projections.model != nil,!projections.status.isEmpty {
+                    if compact,projections.model != nil,let failure = projections.failure {
+                        Text(failure).font(Appearance.note).foregroundStyle(.red).lineLimit(2)
+                            .padding(4).background(Appearance.paper).padding(Appearance.grid).hoverHint(failure)
+                    } else if compact,caption == nil,projections.model != nil,!projections.status.isEmpty {
                         Text(projections.status.components(separatedBy: " · ").first ?? projections.status).font(.system(size: 10)).lineLimit(1)
                             .padding(2).background(Appearance.paper.opacity(0.9)).padding(Appearance.grid).allowsHitTesting(false)
                     }
@@ -52,8 +67,14 @@ struct ProjectionPanel: View {
     }
 
     private var panelHeight: CGFloat {
-        Appearance.panelPadding*2+previewHeight+(showsHeader ? Appearance.controlHeight+Appearance.grid*3 : 0)+(compact ? 0 : Self.noteHeight+Appearance.grid)
+        modelHeight+chromeHeight
     }
+
+    private var captionHeight: CGFloat { caption == nil ? 0 : Appearance.controlHeight+18 }
+    private var chromeHeight: CGFloat {
+        Appearance.panelPadding*2+captionHeight+(showsHeader && caption == nil ? Appearance.controlHeight+Appearance.grid*3 : 0)+(compact ? 0 : Self.noteHeight+Appearance.grid)
+    }
+    private var modelHeight: CGFloat { maximumHeight.map { max(64,min(previewHeight,$0-chromeHeight)) } ?? previewHeight }
 }
 
 struct ProjectionControls: View {
@@ -72,7 +93,7 @@ struct ProjectionControls: View {
                     session.isolateSelection(expanded: true)
                 } label: { ActionIcon("arrow.up.left.and.arrow.down.right") }
                     .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)
-                    .hoverHint("Inspect in Isolate\nOrbit, zoom and edit the current selection. Changes, Undo and Save belong to the same document.")
+                    .hoverHint("Inspect in Isolate\nOpen an independent copy with its own Undo and Save. The source stays unchanged.")
                     .accessibilityLabel("Inspect in Isolate")
             }
             Button { projections.orbit = ModelOrbit() } label: { ActionIcon("arrow.counterclockwise") }

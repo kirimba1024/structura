@@ -92,13 +92,14 @@ struct WikiWorkspace: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     let height: CGFloat
+    @Environment(\.workspaceToolRailActive) private var toolRailActive
 
     private var entry: ResourceGuide.Entry? { editing.exportMaterials?.guide?.entry(session.wiki.entryID ?? "") }
 
     var body: some View {
         @Bindable var wiki = session.wiki
         VStack(alignment: .leading,spacing: 0) {
-            PointerTools(editing: editing,session: session).buttons.padding(.horizontal,8).padding(.vertical,4)
+            if !toolRailActive { PointerTools(editing: editing,session: session).buttons.padding(.horizontal,8).padding(.vertical,4) }
             PixelActionGroup {
                 IconActionButton("list.bullet",title: "Wiki index",detail: "Browse the local resource reference.") { wiki.showIndex() }
                 IconActionButton("arrow.up.right.square",title: "Open current wiki article on the web",detail: "Open Minecraft Wiki in the browser for more details and current information.",disabledReason: wiki.webURL(in: editing.exportMaterials?.guide) == nil ? "Choose a resource with a wiki article first" : nil) {

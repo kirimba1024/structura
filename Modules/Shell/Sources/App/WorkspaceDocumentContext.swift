@@ -17,6 +17,7 @@ struct WorkspaceDocumentContext: View {
     let session: DocumentSession
     let editing: EditingSession
     var showsReturn = true
+    var compact = false
     @State private var shown = false
 
     var title: String { session.documentContextTitle(for: editing) }
@@ -49,6 +50,10 @@ struct WorkspaceDocumentContext: View {
             if session.isWorkshop,showsReturn {
                 IconActionButton("arrow.left",title: session.returnDocumentTitle,detail: session.returnDocumentDetail) { session.showWorld() }.frame(width: 28)
             }
+            if compact {
+                IconActionButton("info.circle",title: "Document details",detail: title+"\n"+explanation) { shown.toggle() }
+                    .hintPopover(isPresented: $shown) { details }
+            } else {
             Button { shown.toggle() } label: {
                 HStack(spacing: 4) {
                     VStack(alignment: .leading,spacing: 0) {
@@ -60,7 +65,8 @@ struct WorkspaceDocumentContext: View {
             }.buttonStyle(.plain).hoverHint(title+"\n"+subtitle+"\n"+explanation)
                 .accessibilityLabel("Document context: "+title).accessibilityValue(subtitle).accessibilityHint(explanation)
                 .hintPopover(isPresented: $shown) { details }
-        }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk).padding(.horizontal,8).frame(height: Self.height)
+            }
+        }.font(Appearance.note).foregroundStyle(Appearance.secondaryInk).padding(.horizontal,compact ? 0 : 8).frame(height: compact ? 28 : Self.height)
     }
 
     var details: some View {
