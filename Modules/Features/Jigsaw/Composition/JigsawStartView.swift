@@ -34,21 +34,24 @@ struct JigsawStartView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(creating ? "Build a set of connected structures" : "Add your first structure").font(Appearance.title)
+                        Text(creating ? "Jigsaw Project" : "Add your first part").font(Appearance.title)
                         Text(
                             creating
-                                ? "Bring your buildings together, join rooms, then export your pack."
-                                : "\(workspace.project?.title ?? "") starts with one building. You can add more later."
+                                ? "Combine NBT templates into a building. Start with one part, connect more when needed, then export a datapack."
+                                : "Start \(workspace.project?.title ?? "") with one NBT template. It becomes a part of this project; more parts can join it later."
                         )
                         .font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(creating ? "Project name" : "Structure name").font(Appearance.body)
+                        HStack(spacing: 4) {
+                            Text(creating ? "Project name" : "Part name").font(Appearance.body)
+                            PanelHelp("Template: one Minecraft NBT file. Part: a named template used in this project. Building: the result assembled from parts. Jigsaw Project: the Structura working file with parts, pools and generation rules. Datapack: the Minecraft resources exported from the project.")
+                        }
                         TextField(
                             "", text: creating ? $workspace.newProjectName : $workspace.newPartName,
                             prompt: Text(creating ? "My castle" : "Entrance hall").foregroundStyle(Appearance.secondaryInk)
                         )
-                        .modifier(PixelTextFieldAppearance()).accessibilityLabel(creating ? "Project name" : "Structure name")
+                        .modifier(PixelTextFieldAppearance()).accessibilityLabel(creating ? "Project name" : "Part name")
                         .onSubmit { if creating { session.newJigsawProject(name: workspace.newProjectName) } }
                     }.frame(maxWidth: 400)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
@@ -63,7 +66,7 @@ struct JigsawStartView: View {
                                 session.showMinecraftJigsawExamples()
                             }
                         } else {
-                            card("Import a structure…", detail: "Choose a Minecraft .nbt building template.", picture: .file) {
+                            card("Import a template…", detail: "Use one Minecraft .nbt file as an independent project part.", picture: .file) {
                                 session.importNamedJigsawPart()
                             }
                             if let selection {

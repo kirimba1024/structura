@@ -92,7 +92,7 @@ import XCTest
                 let host = host(root, size: size)
                 await settle(host)
                 let labels = Set(descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp()?.components(separatedBy: "\n").first })
-                XCTAssertTrue(labels.contains(creating ? "Create project" : "Import a structure…"))
+                XCTAssertTrue(labels.contains(creating ? "Create project" : "Import a template…"))
                 XCTAssertFalse(labels.contains("New project ID"))
                 for scale in [1, 2] {
                     let bitmap = try XCTUnwrap(

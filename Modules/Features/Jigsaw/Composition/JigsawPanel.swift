@@ -52,7 +52,7 @@ struct JigsawPanel: View {
                 }.disabled(!workspace.canUndo)
                 IconActionButton("arrow.uturn.forward", title: "Redo project change", detail: "Redo project settings.") { workspace.redo() }.disabled(
                     !workspace.canRedo)
-                PanelHelp("Create or open a project, then capture the source selection or import a template. Parts, pools, processors and generation settings belong to this project. Checks are static; Minecraft testing is a separate step.")
+                PanelHelp("Template: one Minecraft NBT file. Part: its named use in this project. Building: the assembled result. Jigsaw Project: the Structura file containing parts, pools, processors and generation rules. Datapack: the exported Minecraft resources. Start with one template or a captured selection. Checks are static; Minecraft testing is a separate step.")
             }.disabled(busy)
             if workspace.busy {
                 HStack {
@@ -125,7 +125,7 @@ struct JigsawPanel: View {
 
     private func parts(_ project: JigsawProject) -> some View {
         LazyVStack(alignment: .leading, spacing: 4) {
-            field("Structure name", text: $workspace.newPartName)
+            field("Part name", text: $workspace.newPartName)
             PixelActionGroup {
                 IconActionButton("plus", title: "Capture selection as a part", detail: "Copy this cuboid into the project and edit its independent template.") {
                     session.captureNamedJigsawPart()
