@@ -14,6 +14,14 @@ package actor WorldAtlasImages {
 
     package init() {}
 
+    package func loadPinned(_ keys: [AtlasTileKey],root: URL,source: String,world: URL,retaining lease: WorldAtlasCache.Lease? = nil) throws -> (images: [AtlasTileKey:WorldAtlasImage],lease: WorldAtlasCache.Lease?) {
+        let retained = lease.flatMap { $0.protects(root: root,source: source) ? $0 : nil }
+        let lease = try retained ?? WorldAtlasCache.readLease(root: root,source: source,world: world)
+        let images = try load(keys,root: root,source: source,world: world)
+        try Task.checkCancellation()
+        return (images,lease)
+    }
+
     package func load(_ keys: [AtlasTileKey], root: URL, source: String, world: URL) throws -> [AtlasTileKey: WorldAtlasImage] {
         let store = try AtlasTileStore(directory: root, sourceKey: source, world: world)
         var result: [AtlasTileKey: WorldAtlasImage] = [:]

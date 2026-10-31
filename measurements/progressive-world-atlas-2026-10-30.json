@@ -1966,6 +1966,39 @@
     },
     "review": "Static source and diff review only. Returning to 3D makes atlasShown false and allows scene draw and hints again; lighting and side projections are untouched.",
     "remaining": "Compilation, M/pause/resume lifecycle and actual frame presentation are unverified. A coherent early coarse terrain overview and full large-world completion/reopen remain open.",
-    "new_test_build_app_world_runs": 0
+    "new_test_build_app_world_runs": 0,
+    "commit": "cf7eb84ba16a6faa173a689f037698439e9e64c8"
+  },
+  "d1_generation_cache_2026_10_31": {
+    "status": "Source prepared; compilation and all runtime verification deferred by the user.",
+    "ui_commit": "cf7eb84ba16a6faa173a689f037698439e9e64c8",
+    "behavior": "Prune verified unused generations before a build and after save; evict oldest unused world snapshots only under quota pressure. Shared generation leases protect active writes and accepted/in-flight image batches across processes.",
+    "ownership": "A hash-shaped directory alone is not owned. Require tile filenames and a validated matching manifest or a checksum/source-key validated partial tile; retain unknown directories and reject symlinks.",
+    "bounds": {
+      "default_quota_bytes": 536870912,
+      "cache_entries": 8192,
+      "manifest_read_bytes": 2097152,
+      "ownership_tile_read_bytes": 4194304,
+      "metadata_lock_wait_seconds": 1,
+      "cancellation_poll_seconds": 0.01
+    },
+    "lifetime": "The worker retains writer/current-generation leases. Session keeps the accepted image lease until replacement or retirement. Clear first resets its own visible state and releases its lease, waits for the cancelled current image load, then uses the same generation-wide exclusive-lock deletion as GC. Other live sessions retain all their tiles, manifests and lock inode. Cancelled/stale batches and process exit close descriptors; Clear cancellation reaches detached I/O.",
+    "regression_sources": "Eight prepared methods cover two readers/one writer, quota eviction/refusal, foreign directories, partial reuse, image replacement, Clear while another WorldAtlasSession reads, symlink refusal before deletion, graceful EOF/SIGKILL release, and cancelling metadata-lock waits. Unclassified root files survive explicit Clear.",
+    "source_sha256": {
+      "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "a448522d06a28a702f0112bfeb70fe80732b997300466bc8432ea30a2e830c46",
+      "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "fa982aadf14b12e4c5a9b8393807fb1f82b561094cf3e3a1047f2482aff15f19",
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "f1bbc3484802de957d6d5738a882b08c5da3bad65989330396c094fb6d9dd50d",
+      "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "f57421709eff6998b603075187924b4659e185e1e78a4b7d89d9f35aad835bf7",
+      "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "6a22b241c80b19df42393698658659dce62121efc1c163d53f27683072296f76",
+      "Modules/Features/Atlas/Tests/WorldAtlasCacheTests.swift": "18f126d71c6fcda57195ba245d04039217765c9457619192ab971979170fb857",
+      "Modules/Features/Atlas/Tests/WorldAtlasWorkerTests.swift": "5ac856c6fecef50de03d30d5e5b0402a911079935ff502bd800117546324f0ec"
+    },
+    "new_test_build_app_world_runs": 0,
+    "cache_deletions_from_this_chat": 0,
+    "new_project_or_world_copies": 0,
+    "review": "Static scoped source/diff review; no compiler, process fixture, application or world execution.",
+    "remaining": "Compile and run the prepared regressions after checks are allowed. All used generations stay protected even if quota is exhausted. Early coherent coarse terrain coverage, full large-world completion and actual cold/warm frames remain open.",
+    "review_followup": "Static review found that retaining a busy lock file alone did not protect its data during Clear. Replaced the separate per-entry loop with GC generation classification and one exclusive lease around every generation path; added live-second-session and symlink/foreign regressions. Not executed.",
+    "metadata_read_wait": "Readers use the same bounded cancellable metadata-lock wait as cleanup, rather than reporting an immediate image failure during normal metadata writes. Cancelled image batches are checked before returning their payload."
   }
 }

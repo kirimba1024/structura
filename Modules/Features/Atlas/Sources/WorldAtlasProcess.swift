@@ -13,7 +13,12 @@ package enum WorldAtlasProcess {
             await gate.acquire(owner)
             defer { owner.finish() }
             guard !owner.cancelled, !Task.isCancelled else { throw CancellationError() }
-            try await Task.detached(priority: .utility) { try WorldAtlasCache.clear(root: request.cache, world: request.world) }.value
+            let clearing = Task.detached(priority: .utility) { try WorldAtlasCache.clear(root: request.cache, world: request.world) }
+            try await withTaskCancellationHandler {
+                try await clearing.value
+            } onCancel: {
+                clearing.cancel()
+            }
         } onCancel: {
             owner.cancel()
         }

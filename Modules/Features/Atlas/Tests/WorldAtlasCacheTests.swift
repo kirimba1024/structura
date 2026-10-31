@@ -1,0 +1,237 @@
+import Atlas
+import AtlasCore
+import Darwin
+import Foundation
+import XCTest
+
+final class WorldAtlasCacheTests: XCTestCase {
+    private let a = String(repeating: "a",count: 64)
+    private let b = String(repeating: "b",count: 64)
+    private let c = String(repeating: "c",count: 64)
+    private let quota = 32 << 20
+
+    private func fixture() throws -> (base: URL,root: URL,world: URL) {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let world = base.appendingPathComponent("world")
+        try FileManager.default.createDirectory(at: world,withIntermediateDirectories: true)
+        return (base,base.appendingPathComponent("cache"),world)
+    }
+
+    @discardableResult private func write(_ source: String,root: URL,world: URL,complete: Bool = true) throws -> WorldAtlasManifest {
+        let cache = try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: source)
+        let key = try AtlasTileKey(x: 0,z: 0,level: 2,side: 256)
+        let store = try AtlasTileStore(directory: root,sourceKey: source,world: world,willWrite: { try cache.reserve($0,at: $1) })
+        let tile = AtlasTileAccumulator(key: key).finish(sourceKey: source,columns: 1)
+        try store.write(tile)
+        let manifest = WorldAtlasManifest(world: world,sourceFingerprint: a,sourceKey: source,level: 2,bounds: [0,0,15,15],tiles: [key],columns: 1)
+        if complete { try cache.save(manifest) }
+        return manifest
+    }
+
+    func testTwoReadersAndActiveWriterSurviveQuotaPressure() throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        try write(a,root: root,world: world)
+        var first = try WorldAtlasCache.readLease(root: root,source: a,world: world)
+        XCTAssertNotNil(first)
+        try write(b,root: root,world: world)
+        var second = try WorldAtlasCache.readLease(root: root,source: b,world: world)
+        XCTAssertNotNil(second)
+        try withExtendedLifetime((first,second)) {
+            let cache = try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: c)
+            XCTAssertThrowsError(try cache.reserve(quota,at: root.appendingPathComponent("large.atlas")))
+            XCTAssertThrowsError(try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: a))
+            for source in [a,b] { XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(source).path)) }
+            XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("use-"+c+".lock").path))
+        }
+        first = nil; second = nil
+        try write(c,root: root,world: world)
+        for source in [a,b] { XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(source).path)) }
+        XCTAssertEqual(try WorldAtlasCache.latest(root: root,world: world)?.sourceKey,c)
+    }
+
+    func testPartialReuseAndUnownedDirectoriesSurviveCleanup() throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let manifest = try write(a,root: root,world: world,complete: false)
+        let store = try AtlasTileStore(directory: root,sourceKey: a,world: world)
+        let file = store.file(try XCTUnwrap(manifest.tiles.first))
+        let bytes = try Data(contentsOf: file)
+        let modified = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date
+        let cache = try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: a)
+        XCTAssertEqual(try Data(contentsOf: file),bytes)
+        XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date,modified)
+        let foreign = root.appendingPathComponent(b)
+        try FileManager.default.createDirectory(at: foreign,withIntermediateDirectories: true)
+        let note = foreign.appendingPathComponent("notes.txt")
+        try Data("Keep this file".utf8).write(to: note)
+        try cache.save(manifest)
+        XCTAssertEqual(try Data(contentsOf: note),Data("Keep this file".utf8))
+    }
+
+    func testQuotaEvictsUnusedWorldsWithoutRemovingTheActiveGeneration() throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let other = base.appendingPathComponent("other-world")
+        try FileManager.default.createDirectory(at: other,withIntermediateDirectories: true)
+        try write(a,root: root,world: world)
+        try write(b,root: root,world: other)
+        let cache = try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: c)
+        try cache.reserve(quota-4096,at: root.appendingPathComponent("large.atlas"))
+        for source in [a,b] { XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(source).path)) }
+        XCTAssertNil(try WorldAtlasCache.latest(root: root,world: world))
+        XCTAssertNil(try WorldAtlasCache.latest(root: root,world: other))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("use-"+c+".lock").path))
+    }
+
+    func testImageBatchKeepsThePreviousGenerationUntilReplacementIsAccepted() async throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let manifest = try write(a,root: root,world: world)
+        let images = WorldAtlasImages()
+        var batch = try await images.loadPinned(manifest.tiles,root: root,source: a,world: world)
+        XCTAssertNotNil(batch.lease)
+        try write(b,root: root,world: world)
+        try write(c,root: root,world: world)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))
+        batch = try await images.loadPinned(manifest.tiles,root: root,source: c,world: world,retaining: batch.lease)
+        XCTAssertTrue(try XCTUnwrap(batch.lease).protects(root: root,source: c))
+        try write(b,root: root,world: world)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(c).path))
+        withExtendedLifetime(batch) {}
+    }
+
+    @MainActor func testClearKeepsAnotherSessionsGenerationAndForeignEntries() async throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let manifest = try write(a,root: root,world: world)
+        let script = base.appendingPathComponent("complete.py")
+        let event = try JSONEncoder().encode(WorldAtlasEvent.completed(manifest)).base64EncodedString()
+        try "#!/usr/bin/env python3\nimport base64\nprint('STRUCTURA_ATLAS '+base64.b64decode('\(event)').decode(),flush=True)\n".write(to: script,atomically: true,encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755],ofItemAtPath: script.path)
+        let request = WorldAtlasRequest(world: world,client: base.appendingPathComponent("client.jar"),cache: root)
+        let first = WorldAtlasSession(),second = WorldAtlasSession()
+        defer { first.retire(); second.retire() }
+        first.open(request,executable: script)
+        await first.wait()
+        second.open(request,executable: script)
+        await second.wait()
+        XCTAssertNil(first.failure)
+        XCTAssertNil(second.failure)
+        XCTAssertFalse(second.images.isEmpty)
+        let retained = second.images.mapValues(\.id)
+        let foreign = root.appendingPathComponent(b)
+        try FileManager.default.createDirectory(at: foreign,withIntermediateDirectories: true)
+        let note = foreign.appendingPathComponent("notes.txt"),contents = Data("Keep this file".utf8)
+        try contents.write(to: note)
+        let tile = root.appendingPathComponent(a).appendingPathComponent(try XCTUnwrap(manifest.tiles.first).name+".atlas")
+        let bytes = try Data(contentsOf: tile)
+        first.clearCache()
+        await first.wait()
+        XCTAssertNil(first.failure)
+        XCTAssertTrue(first.images.isEmpty)
+        XCTAssertEqual(second.images.mapValues(\.id),retained)
+        XCTAssertEqual(try Data(contentsOf: tile),bytes)
+        XCTAssertEqual(try WorldAtlasCache.latest(root: root,world: world)?.sourceKey,a)
+        second.pan(SIMD2(1,0))
+        await second.wait()
+        XCTAssertNil(second.failure)
+        XCTAssertEqual(second.images.mapValues(\.id),retained)
+        second.retire()
+        first.clearCache()
+        await first.wait()
+        XCTAssertNil(first.failure)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))
+        XCTAssertNil(try WorldAtlasCache.latest(root: root,world: world))
+        XCTAssertEqual(try Data(contentsOf: note),contents)
+    }
+
+    func testClearRefusesSymlinksBeforeRemovingAnyGeneration() throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let manifest = try write(a,root: root,world: world)
+        let tile = root.appendingPathComponent(a).appendingPathComponent(try XCTUnwrap(manifest.tiles.first).name+".atlas")
+        let before = try Data(contentsOf: tile)
+        let source = world.appendingPathComponent("keep.dat"),bytes = Data("Source data".utf8)
+        try bytes.write(to: source)
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("escape"),withDestinationURL: world)
+        XCTAssertThrowsError(try WorldAtlasCache.clear(root: root,world: world))
+        XCTAssertEqual(try Data(contentsOf: tile),before)
+        XCTAssertEqual(try Data(contentsOf: source),bytes)
+    }
+
+    func testWriterAndGenerationLeasesReleaseAfterEOFAndCrash() async throws {
+        for crash in [false,true] {
+            let (base,root,world) = try fixture()
+            defer { try? FileManager.default.removeItem(at: base) }
+            try write(a,root: root,world: world)
+            let ready = base.appendingPathComponent("ready")
+            let process = Process(),input = Pipe()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+            process.arguments = ["python3","-c",#"""
+                import fcntl, pathlib, sys
+                root, source, ready = sys.argv[1:]
+                writer = open(pathlib.Path(root) / 'atlas.writer', 'r+b')
+                fcntl.flock(writer, fcntl.LOCK_EX)
+                reader = open(pathlib.Path(root) / ('use-' + source + '.lock'), 'r+b')
+                fcntl.flock(reader, fcntl.LOCK_SH)
+                pathlib.Path(ready).write_text('ready')
+                sys.stdin.buffer.read()
+                """#,root.path,a,ready.path]
+            process.standardInput = input
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            defer {
+                if process.isRunning { kill(process.processIdentifier,SIGKILL); process.waitUntilExit() }
+                try? input.fileHandleForWriting.close()
+            }
+            let deadline = ProcessInfo.processInfo.systemUptime+3
+            while !FileManager.default.fileExists(atPath: ready.path),process.isRunning,ProcessInfo.processInfo.systemUptime < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertTrue(FileManager.default.fileExists(atPath: ready.path))
+            XCTAssertThrowsError(try WorldAtlasCache(root: root,world: world,limit: quota,sourceKey: b))
+            if crash { kill(process.processIdentifier,SIGKILL) }
+            else { try input.fileHandleForWriting.close() }
+            let exitDeadline = ProcessInfo.processInfo.systemUptime+3
+            while process.isRunning,ProcessInfo.processInfo.systemUptime < exitDeadline { try await Task.sleep(for: .milliseconds(10)) }
+            if process.isRunning { XCTFail("Atlas lease child \(process.processIdentifier) did not exit"); kill(process.processIdentifier,SIGKILL) }
+            process.waitUntilExit()
+            XCTAssertEqual(process.terminationReason,crash ? .uncaughtSignal : .exit)
+            try write(b,root: root,world: world)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))
+            XCTAssertEqual(try WorldAtlasCache.latest(root: root,world: world)?.sourceKey,b)
+        }
+    }
+
+    func testCancellingMetadataLockWaitReleasesTheWriter() async throws {
+        let (base,root,world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        try write(a,root: root,world: world)
+        let descriptor = Darwin.open(root.appendingPathComponent("atlas.owner").path,O_RDONLY)
+        guard descriptor >= 0 else { return XCTFail("Cannot open the cache owner") }
+        defer { Darwin.close(descriptor) }
+        XCTAssertEqual(flock(descriptor,LOCK_SH),0)
+        let budget = quota,source = b
+        let waiting = Task.detached { _ = try WorldAtlasCache(root: root,world: world,limit: budget,sourceKey: source) }
+        defer { waiting.cancel() }
+        let probe = Darwin.open(root.appendingPathComponent("atlas.writer").path,O_RDWR)
+        guard probe >= 0 else { return XCTFail("Cannot inspect the cache writer") }
+        defer { Darwin.close(probe) }
+        let deadline = ProcessInfo.processInfo.systemUptime+3
+        var blocked = false
+        while ProcessInfo.processInfo.systemUptime < deadline {
+            if flock(probe,LOCK_EX|LOCK_NB) != 0 { blocked = errno == EWOULDBLOCK; break }
+            XCTAssertEqual(flock(probe,LOCK_UN),0)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(blocked)
+        waiting.cancel()
+        do { try await waiting.value; XCTFail("A cancelled cache lock wait completed") }
+        catch { XCTAssertTrue(error is CancellationError,"\(error)") }
+        XCTAssertEqual(flock(descriptor,LOCK_UN),0)
+        XCTAssertNoThrow(try WorldAtlasCache(root: root,world: world,limit: budget,sourceKey: source))
+    }
+}

@@ -66,12 +66,15 @@ final class WorldAtlasWorkerTests: XCTestCase {
             try? FileManager.default.removeItem(at: root)
         }
         let source = try WorldAtlasSource.read(world: world)
-        let cache = try WorldAtlasCache(root: root, world: world, limit: 64)
-        XCTAssertThrowsError(try cache.reserve(1024, at: root.appendingPathComponent("large.atlas")))
+        do {
+            let cache = try WorldAtlasCache(root: root, world: world, limit: 64)
+            XCTAssertThrowsError(try cache.reserve(1024, at: root.appendingPathComponent("large.atlas")))
+        }
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("large.atlas").path))
         try Data([1, 2, 3]).write(to: root.appendingPathComponent("small.atlas"))
         try WorldAtlasCache.clear(root: root, world: world)
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), ["atlas.owner"])
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: root.path)), ["atlas.owner","atlas.writer","small.atlas"])
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("small.atlas")),Data([1,2,3]))
         XCTAssertEqual(try WorldAtlasSource.read(world: world), source)
     }
 

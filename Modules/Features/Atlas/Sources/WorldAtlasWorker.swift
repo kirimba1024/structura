@@ -16,7 +16,6 @@ package enum WorldAtlasWorker {
     private struct Preparation: Sendable {
         let source: WorldAtlasSource
         let catalog: AtlasCatalog
-        let cache: WorldAtlasCache
     }
 
     private static func prepare(_ request: WorldAtlasRequest, publish: @Sendable (WorldAtlasEvent) -> Void) throws -> Preparation {
@@ -27,7 +26,6 @@ package enum WorldAtlasWorker {
             publish(.progress(WorldAtlasProgress(phase: .checking, completed: done, total: total)))
         }
         for file in source.files { try AtlasPaths.requireOutside(request.cache, world: file) }
-        let cache = try WorldAtlasCache(root: request.cache, world: request.world, limit: request.quotaBytes)
         publish(.progress(WorldAtlasProgress(phase: .catalog, completed: 0, total: nil)))
         var level = 2
         var catalog = try AtlasCatalog.read(world: request.world, level: level, side: 256, check: check)
@@ -39,7 +37,7 @@ package enum WorldAtlasWorker {
             throw WorldError.invalid("The saved world's overview exceeds the atlas storage budget")
         }
         publish(.footprint(try AtlasFootprint(catalog: catalog, check: check)))
-        return Preparation(source: source, catalog: catalog, cache: cache)
+        return Preparation(source: source, catalog: catalog)
     }
 
     private static func build(
@@ -49,9 +47,9 @@ package enum WorldAtlasWorker {
         let check: @Sendable () throws -> Void = { try Task.checkCancellation() }
         let source = preparation.source
         let catalog = preparation.catalog
-        let cache = preparation.cache
         guard let level = catalog.jobs.first?.key.level else { throw WorldError.invalid("No saved terrain chunks were indexed") }
         let sourceKey = AtlasBuilder.sourceKey(inputFingerprint: source.fingerprint, materials: materials, limit: nil)
+        let cache = try WorldAtlasCache(root: request.cache,world: request.world,limit: request.quotaBytes,sourceKey: sourceKey)
         let index = WorldAtlasIndex(
             sourceKey: sourceKey, level: level, side: 256, bounds: catalog.bounds, columns: catalog.columns, totalTiles: catalog.jobs.count)
         try index.validate()

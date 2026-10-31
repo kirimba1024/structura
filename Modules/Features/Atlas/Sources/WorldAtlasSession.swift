@@ -32,6 +32,7 @@ import WorldModel
     @ObservationIgnored private var needsFit = true
     @ObservationIgnored private var demand: UInt64 = 0
     @ObservationIgnored private var imageSource: String?
+    @ObservationIgnored private var imageLease: WorldAtlasCache.Lease?
 
     package init() {}
     deinit { worker?.cancel() }
@@ -94,6 +95,7 @@ import WorldModel
             images = [:]
             imageRevision &+= 1
             imageSource = nil
+            imageLease = nil
             index = nil
             available = []
             needsFit = true
@@ -196,6 +198,7 @@ import WorldModel
         images = [:]
         imageRevision &+= 1
         imageSource = nil
+        imageLease = nil
         available = []
         index = nil
         footprint = nil
@@ -211,26 +214,31 @@ import WorldModel
     }
     package func clearCache() {
         guard let request else { return }
+        let imageLoading = loading.task
         cancel()
+        images = [:]
+        imageRevision &+= 1
+        imageSource = nil
+        imageLease = nil
+        available = []
+        index = nil
+        footprint = nil
+        manifest = nil
+        statistics = nil
+        progress = nil
+        preparationFailure = nil
+        imageFailure = nil
+        pointFailure = nil
+        stopped = false
+        needsFit = true
         work.start { [weak self] ticket in
             guard let self else { return }
             do {
+                await imageLoading?.value
+                guard work.accepts(ticket) else { return }
                 try await WorldAtlasProcess.clearCache(request)
                 guard work.accepts(ticket) else { return }
                 await store.clear()
-                guard work.accepts(ticket) else { return }
-                images = [:]
-                imageRevision &+= 1
-                imageSource = nil
-                available = []
-                index = nil
-                footprint = nil
-                manifest = nil
-                statistics = nil
-                preparationFailure = nil
-                imageFailure = nil
-                stopped = false
-                needsFit = true
             } catch is CancellationError {
             } catch {
                 guard work.accepts(ticket) else { return }
@@ -295,13 +303,15 @@ import WorldModel
         let preferred = levels.first ?? index.level
         let level = levels.first(where: { level in level >= preferred && visible.lazy.filter { $0.level == level }.count <= 64 }) ?? preferred
         let keys = visible.filter { $0.level == level }.sorted()
+        let lease = imageSource == source ? imageLease : nil
         loading.start(coalescing: true) { [weak self] ticket in
             guard let self else { return }
             do {
-                let result = try await store.load(Array(keys.prefix(64)), root: request.cache, source: source, world: request.world)
+                let result = try await store.loadPinned(Array(keys.prefix(64)), root: request.cache, source: source, world: request.world,retaining: lease)
                 guard loading.accepts(ticket), self.demand == demand, self.index?.sourceKey == source else { return }
-                images = result
+                images = result.images
                 imageSource = source
+                imageLease = result.lease
                 imageFailure = nil
                 imageRevision &+= 1
             } catch is CancellationError {
