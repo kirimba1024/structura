@@ -412,15 +412,21 @@ enum MapMarkerLayout {
             .min { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) }?.entity
     }
     static func visible(_ entities: [MapEntity],region: MapViewRegion,size: CGSize,icons: Bool,selected: WorldEntity? = nil) -> [Marker] {
+        visible(entities,size: size,icons: icons,selected: selected) { entity in
+            let unit = region.coordinates(entity.position.vector)
+            guard unit.x >= 0,unit.x <= 1,unit.y >= 0,unit.y <= 1 else { return nil }
+            return CGPoint(x: unit.x*size.width,y: unit.y*size.height)
+        }
+    }
+    static func visible(_ entities: [MapEntity],size: CGSize,icons: Bool,selected: WorldEntity? = nil,project: (MapEntity) -> CGPoint?) -> [Marker] {
         guard size.width > 0,size.height > 0,size.width.isFinite,size.height.isFinite else { return [] }
         let spacing = icons ? 24.0 : 8.0
         let columns = Int(ceil(size.width/spacing))+3,rows = Int(ceil(size.height/spacing))+3
         var occupied = [Int](repeating: -1,count: columns*rows),result: [Marker] = []
         result.reserveCapacity(min(entities.count,columns*rows))
         func append(_ entity: MapEntity) {
-            let unit = region.coordinates(entity.position.vector)
-            guard unit.x >= 0,unit.x <= 1,unit.y >= 0,unit.y <= 1 else { return }
-            let point = CGPoint(x: unit.x*size.width,y: unit.y*size.height)
+            guard let point = project(entity),point.x.isFinite,point.y.isFinite,
+                  point.x >= 0,point.x <= size.width,point.y >= 0,point.y <= size.height else { return }
             let x = Int(floor(point.x/spacing))+1,y = Int(floor(point.y/spacing))+1
             for row in (y-1)...(y+1) { for column in (x-1)...(x+1) {
                 let index = occupied[column+row*columns]

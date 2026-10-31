@@ -9,6 +9,8 @@ struct IsolateProjectionPanel: View {
     @ObservedObject var projections: ProjectionSession
     let height: CGFloat
     var active = true
+    var selected: WorldEntity? = nil
+    var select: (MapEntity) -> Void = { _ in }
     @State private var expanded: MapProjection?
     @State private var viewports: [MapProjection: ProjectionViewport] = [:]
     @State private var canvasSizes: [MapProjection: SIMD2<Double>] = [:]
@@ -116,7 +118,8 @@ struct IsolateProjectionPanel: View {
     }
 
     private func projection(_ side: MapProjection, showsTitle: Bool) -> some View {
-        VStack(spacing: 0) {
+        let sheet = projections.sheet,images = projections.images,icons = projections.icons
+        return VStack(spacing: 0) {
             if showsTitle {
                 HStack(spacing: Appearance.grid) {
                     Text(side.title).lineLimit(1)
@@ -128,11 +131,15 @@ struct IsolateProjectionPanel: View {
             }
             ZStack {
                 Appearance.input
-                if let sheet = projections.sheet, let index = sheet.views.firstIndex(where: { $0.geometry.projection == side }), projections.images.indices.contains(index) {
+                if let sheet,let index = sheet.views.firstIndex(where: { $0.geometry.projection == side }),images.indices.contains(index) {
                     GeometryReader { geometry in
                         let view = sheet.views[index], dimensions = SIMD2(view.pixelWidth, view.pixelHeight)
-                        IsolateProjectionImage(image: projections.images[index], projection: view, groundY: projections.layers.contains(.ground) ? sheet.groundY : nil,
-                            viewport: Binding(get: { viewports[side, default: ProjectionViewport()] }, set: { viewports[side] = $0 }), expand: { expanded = side })
+                        IsolateProjectionImage(image: images[index], projection: view, groundY: projections.layers.contains(.ground) ? sheet.groundY : nil,
+                            entities: sheet.entities,icons: icons,selected: selected,canSelect: active && projections.markersAreCurrent,
+                            viewport: Binding(get: { viewports[side, default: ProjectionViewport()] }, set: { viewports[side] = $0 }),expand: { expanded = side },select: { marker in
+                                guard active,projections.markersAreCurrent,projections.sheet?.id == sheet.id else { return }
+                                select(marker)
+                            })
                             .onChange(of: geometry.size, initial: true) { _, size in resize(side, image: dimensions, size: size) }
                             .onChange(of: dimensions) { _, value in resize(side, image: value, size: geometry.size) }
                     }

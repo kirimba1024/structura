@@ -94,6 +94,9 @@ import XCTest
         XCTAssertEqual(projections.composition?.blocks, 0)
         XCTAssertEqual(projections.composition?.entities, 1)
         XCTAssertTrue(projections.sheet?.views.contains { $0.pixelsPerBlock > 1 } == true)
+        XCTAssertEqual(projections.sheet?.entities.count,1)
+        XCTAssertFalse(projections.icons.isEmpty)
+        XCTAssertTrue(projections.sheet?.views.allSatisfy { $0.depths.allSatisfy { $0 < 0 } } == true)
         let after = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
         XCTAssertEqual(after.entities, before.entities)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -156,7 +159,7 @@ import XCTest
         XCTAssertTrue(projections.images.isEmpty)
     }
 
-    func testUnavailableEntityModelExplainsItsOutlineInTheRoom() async throws {
+    func testUnavailableEntityIconKeepsTheSavedSelectableMarkerAndExplainsItsFallback() async throws {
         let materials = try await Task.detached { try TestResources.materials() }.value
         let saved = NBT.compound(["id": .string("test:unmodelled"), "UUID": .ints([1, 2, 3, 4]),
             "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)])])
@@ -170,11 +173,14 @@ import XCTest
         projections.showVirtual(value)
         await projections.waitUntilIdle()
         let warning = "Entity model unavailable: test:unmodelled. Showing an outline of its bounds."
+        let iconWarning = "Some entity icons are unavailable. Their markers remain selectable."
         XCTAssertNil(projections.failure, projections.status)
         XCTAssertEqual(projections.images.count, 6)
-        XCTAssertTrue(projections.sheet?.limitations.contains(warning) == true)
-        XCTAssertTrue(projections.status.contains("Model warning: " + warning), projections.status)
+        XCTAssertTrue(projections.sheet?.limitations.contains(iconWarning) == true)
+        XCTAssertTrue(projections.status.contains("View warning: " + iconWarning), projections.status)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [saved])).first)
+        XCTAssertEqual(projections.sheet?.entities.first?.entity,entity)
+        XCTAssertNil(projections.sheet?.entities.first?.icon)
         let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
         XCTAssertTrue(mesh.limitations.contains(warning))
     }

@@ -19,7 +19,7 @@ struct WorkspaceMaps: View {
 
     var body: some View {
         if session.isIsolatedWorkspace,let editing = session.editing,let projections = editing.roomProjectionSession() {
-            IsolateProjectionPanel(projections: projections,height: height,active: session.sidePanelsShown)
+            IsolateProjectionPanel(projections: projections,height: height,active: session.sidePanelsShown,selected: editing.selectedEntity,select: session.selectMapEntity)
         } else if !session.isIsolatedWorkspace {
             let layout = WorkspaceMapLayout(height: height)
             VStack(spacing: 0) {

@@ -37,7 +37,11 @@ package enum ProjectionScope: Equatable, Sendable {
         let key: ContentKey
         let sheet: ProjectionSheet
         let images: [CGImage]
-        var bytes: Int { sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 } }
+        let icons: [String:CGImage]
+        var bytes: Int {
+            sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 }
+                + sheet.markerBytes
+        }
     }
     private struct BlockContent: Equatable {
         let state: BlockState
@@ -70,8 +74,10 @@ package enum ProjectionScope: Equatable, Sendable {
             if coloring != oldValue { refresh() }
         }
     }
-    @Published  package private(set) var sheet: ProjectionSheet?
-    @Published  package private(set) var images: [CGImage] = []
+    @Published private var ready: SheetEntry?
+    package var sheet: ProjectionSheet? { ready?.sheet }
+    package var images: [CGImage] { ready?.images ?? [] }
+    package var icons: [String:CGImage] { ready?.icons ?? [:] }
     @Published  package private(set) var model: SelectionModel?
     @Published  package private(set) var composition: SelectionComposition?
     @Published  package private(set) var modelRevision = 0
@@ -79,6 +85,12 @@ package enum ProjectionScope: Equatable, Sendable {
     @Published package private(set) var failure: String?
     package var cachedSheetCount: Int { sheets.count }
     package var cachedSheetBytes: Int { sheets.reduce(0) { $0+$1.bytes } }
+    package var markersAreCurrent: Bool {
+        guard shown,mode == .sides,!running,failure == nil,let ready,let request else { return false }
+        return ready.key.request == request && ready.key.dependencies == view.dependencies(in: request.selection)
+            && ready.key.materials == materials?.fingerprint && ready.key.virtualRevision == virtualRevision
+            && ready.key.layers == layers && ready.key.coloring == coloring
+    }
 
     package func modelFailed(_ error: Error,revision: Int) {
         guard modelRevision == revision else { return }
@@ -204,7 +216,7 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     private func clearReadyContent(preservingModel: Bool = false) {
-        sheet = nil; images = []; composition = nil
+        ready = nil; composition = nil
         if !preservingModel,model != nil { publish(model: nil) }
         modelKey = nil; captured = nil; sheets = []
     }
@@ -220,8 +232,7 @@ package enum ProjectionScope: Equatable, Sendable {
         failure = nil
         guard let request else {
             running = false
-            sheet = nil
-            images = []
+            ready = nil
             if model != nil { publish(model: nil) }
             modelKey = nil
             captured = nil
@@ -249,8 +260,7 @@ package enum ProjectionScope: Equatable, Sendable {
         if mode == .sides, let index = sheets.firstIndex(where: { $0.key == key }) {
             let ready = sheets.remove(at: index)
             sheets.append(ready)
-            sheet = ready.sheet
-            images = ready.images
+            self.ready = ready
             running = false
             status = Self.summary(ready.sheet)
             return
@@ -263,8 +273,7 @@ package enum ProjectionScope: Equatable, Sendable {
         let limit = mode != .sides ? SelectionModel.cellLimit : SelectionProjections.cellLimit
         guard request.selection.volume <= limit else {
             running = false
-            sheet = nil
-            images = []
+            ready = nil
             if model != nil { publish(model: nil) }
             status =
                 scope == .structure
@@ -301,7 +310,6 @@ package enum ProjectionScope: Equatable, Sendable {
                     } else {
                         let sheet = try await pool.runCancellable { check in try EntityProjections.render(mesh,origin: request.selection.lower,materials: materials,check: check) }
                         guard work.accepts(ticket) else { return }
-                        self.sheet = sheet; images = sheet.views.compactMap(Self.image)
                         remember(sheet,key: key); status = Self.summary(sheet)
                     }
                     return
@@ -351,10 +359,10 @@ package enum ProjectionScope: Equatable, Sendable {
                     return
                 }
                 let sheet = try await pool.runCancellable { check in
-                    if entityOnly {
+                    if entityOnly,scope != .structure {
                         guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
                         return try EntityProjections.render(preview.value,origin: request.selection.lower,materials: materials,
-                            preservingPose: preservesPose,pixelLimit: scope == .structure ? SelectionProjections.roomPixelLimit : nil,check: check)
+                            preservingPose: preservesPose,check: check)
                     }
                     if scope == .structure,composition.entities > 0 {
                         guard composition.blocks <= SelectionModel.faceLimit / 6 else {
@@ -362,14 +370,12 @@ package enum ProjectionScope: Equatable, Sendable {
                         }
                     }
                     return try SelectionProjections.render(preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
-                        layers: layers, scope: scope, check: check)
+                        layers: scope == .structure && composition.blocks == 0 ? [] : layers, scope: scope, check: check)
                 }
                 let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                 guard current, work.accepts(ticket) else {
                     return
                 }
-                self.sheet = sheet
-                images = sheet.views.compactMap(Self.image)
                 remember(sheet,key: readyKey)
                 status = Self.summary(sheet)
             } catch is CancellationError {
@@ -402,15 +408,19 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     private func remember(_ sheet: ProjectionSheet,key: ContentKey) {
-        sheets.append(SheetEntry(key: key,sheet: sheet,images: images))
-        while sheets.count > 4 || sheets.count > 1 && sheets.reduce(0, { $0+$1.bytes }) > 32 << 20 { sheets.removeFirst() }
+        let entry = SheetEntry(key: key,sheet: sheet,images: sheet.views.compactMap(Self.image),
+            icons: sheet.icons.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) })
+        ready = entry
+        guard entry.bytes <= 32 << 20 else { sheets.removeAll(); return }
+        sheets.append(entry)
+        while sheets.count > 4 || sheets.reduce(0, { $0+$1.bytes }) > 32 << 20 { sheets.removeFirst() }
     }
 
     private static func summary(_ sheet: ProjectionSheet) -> String {
         var parts: [String] = []
         if let radius = sheet.cavernRadius { parts.append("Cavern radius \(radius.formatted())") }
         if let ground = sheet.groundY { parts.append("ground Y \(ground)") }
-        parts.append(contentsOf: sheet.limitations.map { "Model warning: " + $0 })
+        parts.append(contentsOf: sheet.limitations.map { "View warning: " + $0 })
         return parts.joined(separator: " · ")
     }
 

@@ -1,5 +1,6 @@
 import Voxel
 import Meshing
+import Formats
 import Assets
 import WorldModel
 import Foundation
@@ -49,15 +50,22 @@ package struct ProjectionView: Sendable {
 }
 
 package struct ProjectionSheet: Sendable {
+    package let id = UUID()
     package let views: [ProjectionView]
     package let groundY: Int?
     package let cavernRadius: Double?
     package let limitations: [String]
-    package init(views: [ProjectionView], groundY: Int?, cavernRadius: Double?, limitations: [String] = []) {
+    package let entities: [MapEntity]
+    package let icons: [String:EntityIcon]
+    package let markerBytes: Int
+    package init(views: [ProjectionView], groundY: Int?, cavernRadius: Double?, limitations: [String] = [],entities: [MapEntity] = [],icons: [String:EntityIcon] = [:],markerBytes: Int = 0) {
         self.views = views
         self.groundY = groundY
         self.cavernRadius = cavernRadius
         self.limitations = limitations
+        self.entities = entities
+        self.icons = icons
+        self.markerBytes = markerBytes
     }
 }
 
@@ -90,7 +98,7 @@ package enum SelectionProjections {
             guard value.indices.count <= SelectionModel.cellLimit else {
                 throw WorldError.invalid("Detailed room projections cover up to \(SelectionModel.cellLimit.formatted()) cells when entities are present.")
             }
-            let built = try SurfaceMesh.build(value,materials: materials,check: check)
+            let built = try SurfaceMesh.build(value.withoutEntities,materials: materials,check: check)
             guard built.faces.count <= SelectionModel.faceLimit else {
                 throw WorldError.invalid("Detailed room projections exceed the geometry budget of \(SelectionModel.faceLimit.formatted()) faces.")
             }
@@ -125,6 +133,7 @@ package enum SelectionProjections {
                 throw WorldError.invalid("Six sides exceed the \(roomPixelLimit.formatted()) pixel budget. Reduce the structure dimensions or turn off volume layers.")
             }
         }
+        let markers = scope == .structure ? try entityMarkers(value,origin: origin,materials: materials,check: check) : (entities: [],icons: [:],limitations: [],bytes: 0)
         let planes = padded.map { envelope in
             styles.filter { layers.contains($0.layer) }.map { style -> (style: (layer: ProjectionLayers,color: SIMD3<Double>,opacity: Double),planes: [[Bool]]) in
                 let mask = style.layer == .cavern ? envelope.cavern : style.layer == .aura ? envelope.aura : envelope.envelope
@@ -181,7 +190,32 @@ package enum SelectionProjections {
             }
             return ProjectionView(geometry: geometry,pixels: pixels,depths: depths,pixelsPerBlock: density)
         }
-        return ProjectionSheet(views: views,groundY: ground,cavernRadius: padded?.cavernRadius,limitations: mesh?.limitations ?? [])
+        return ProjectionSheet(views: views,groundY: ground,cavernRadius: padded?.cavernRadius,limitations: (mesh?.limitations ?? [])+markers.limitations,entities: markers.entities,icons: markers.icons,markerBytes: markers.bytes)
+    }
+
+    private static func entityMarkers(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,check: @Sendable () throws -> Void) throws -> (entities: [MapEntity],icons: [String:EntityIcon],limitations: [String],bytes: Int) {
+        let nodes = try EntityTree.translated(value.entities ?? [],by: origin.vector,dataVersion: value.dataVersion,scope: .entity)
+        let entities = try WorldEntity.read(.list(type: 10,nodes),dataVersion: value.dataVersion)
+            .filter { !["minecraft:marker","minecraft:area_effect_cloud"].contains($0.id) }
+        guard entities.count <= 4096 else { throw WorldError.invalid("Six sides show up to 4,096 entity markers. Reduce the Isolate entity count.") }
+        var result: [MapEntity] = [],icons: [String:EntityIcon] = [:],attempted: Set<String> = []
+        var missing = false
+        for entity in entities {
+            try check()
+            let position = try BlockPosition.containing(entity.position)
+            var icon: String?
+            if let models = materials?.objects,let key = EntityIcons.key(entity,models: models) {
+                if attempted.count < 512,!attempted.contains(key) {
+                    attempted.insert(key)
+                    icons[key] = EntityIcons.icon(entity,models: models)
+                }
+                if icons[key] != nil { icon = key }
+            }
+            if icon == nil { missing = true }
+            result.append(MapEntity(name: ObjectNames.label(entity),position: position,icon: icon,entity: entity))
+        }
+        let bytes = icons.values.reduce(0) { $0+$1.pixels.count*2 }+entities.reduce(0) { $0+$1.data.byteCount }
+        return (result,icons,missing ? ["Some entity icons are unavailable. Their markers remain selectable."] : [],bytes)
     }
 
     private static func blockTextures(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,
