@@ -41,6 +41,9 @@ struct ExitSheet: View {
                 Button("Quit") { session.exit.quit(save: false,discardTemplates: templates) }
                     .disabled(session.exit.busy)
                     .hoverHint(pending.isEmpty ? "Quit\nClose Structura." : "Quit\nClose Structura without saving the listed pending changes. Accepted writes finish first.")
+                Button("Main menu") { session.exit.mainMenu(discardTemplates: templates) }
+                    .disabled(session.exit.busy || !session.exit.canReturnToMainMenu)
+                    .hoverHint(pending.isEmpty ? "Main menu\nClose the open documents and return to the start screen. Structura stays open." : "Main menu\nReturn to the start screen without saving the listed pending changes. Accepted writes finish first; Structura stays open.")
                 Spacer(minLength: 0)
             }.buttonStyle(.bordered).controlSize(.regular)
         }.padding(16).frame(width: 360).font(Appearance.body).foregroundStyle(Appearance.ink)

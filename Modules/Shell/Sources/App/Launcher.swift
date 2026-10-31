@@ -9,11 +9,13 @@ import AppKit
 import SwiftUI
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let session: DocumentSession
+    private(set) var session: DocumentSession
     private var window: NSWindow?
     private var menus: ApplicationMenu?
     init(session: DocumentSession) {
         self.session = session
+        super.init()
+        session.exit.returnToMainMenu = { [weak self] in await self?.showMainMenu() }
     }
 
     convenience init(options: LaunchOptions,preferences: WorkspacePreferences? = nil) {
@@ -58,6 +60,23 @@ import SwiftUI
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         if !session.returnToParentWorkspace() { session.exit.request() }
         return false
+    }
+
+    private func showMainMenu() async {
+        let previous = session
+        await previous.shutdown()
+        guard session === previous else { return }
+        let session = DocumentSession(options: previous.options,preferences: previous.preferences,issues: previous.issues)
+        self.session = session
+        session.exit.returnToMainMenu = { [weak self] in await self?.showMainMenu() }
+        guard let window else { return }
+        session.dialogs.window = window
+        let host = NSHostingView(rootView: WorkshopContainer(session: session))
+        host.sizingOptions = []
+        window.contentView = host
+        window.title = "Structura"
+        menus = ApplicationMenu(session: session)
+        NSApplication.shared.mainMenu = menus?.root
     }
 
 }
