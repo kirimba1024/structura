@@ -96,30 +96,53 @@ struct SceneModeControls: View {
 }
 
 struct MapCrossSection: View {
-    static let headerHeight: CGFloat = 32
     static let imageHeight = Appearance.mapWidth/2
-    static var height: CGFloat { headerHeight+imageHeight }
+    static var height: CGFloat { imageHeight }
     @Bindable var session: DocumentSession
     @ObservedObject var plane: MapPlaneSession
     var imageHeight: CGFloat = Self.imageHeight
+    @State private var controlFrames: [String: CGRect] = [:]
+
+    private var coordinateSpace: String { "cross-section.\(plane.projection)" }
+
+    private func control<Content: View>(_ id: String,@ViewBuilder content: () -> Content) -> some View {
+        content().onGeometryChange(for: CGRect.self,of: { $0.frame(in: .named(coordinateSpace)) }) { rect in
+            if controlFrames[id] != rect { controlFrames[id] = rect }
+        }
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                let direction = plane.projection
-                let current = Int(floor(session.camera.position[direction.depthAxis]))
-                let coordinate = plane.frame?.geometry?.plane ?? current
-                Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)").monospacedDigit()
-                Toggle("Projection",isOn: Binding(get: { plane.projects },set: { session.maps.projectCrossSection(direction,enabled: $0) }))
-                    .toggleStyle(PixelToggleStyle()).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
-                Spacer(minLength: 0)
-                Text("Zoom").foregroundStyle(Appearance.secondaryInk)
+        MapCanvas(session: session,frame: plane.frame,image: plane.image,projection: plane.projection,
+            labelExclusions: controlFrames.keys.sorted().compactMap { controlFrames[$0] })
+            .frame(height: imageHeight)
+            .overlay(alignment: .topLeading) { controls }
+            .frame(width: Appearance.mapWidth).coordinateSpace(name: coordinateSpace)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 4) {
+            let direction = plane.projection
+            let current = Int(floor(session.camera.position[direction.depthAxis]))
+            let coordinate = plane.frame?.geometry?.plane ?? current
+            control("coordinate") {
+                Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)")
+                    .font(.system(size: 11,design: .monospaced)).lineLimit(1).fixedSize()
+                    .padding(.horizontal,4).frame(height: Appearance.controlHeight).background(Appearance.paper.opacity(0.94))
+            }
+            control("projection") {
+                Button { session.maps.projectCrossSection(direction,enabled: !plane.projects) } label: {
+                    Text(plane.projects ? "P" : "S").frame(width: 20,height: 20)
+                }.buttonStyle(PixelButtonStyle(horizontalPadding: 4)).frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
+                    .hoverHint(plane.projects ? "Projection · P\nShow the first surface toward \(direction == .north ? "+Z" : "−X"). Click for a one-block slice." : "Slice · S\nShow one block of depth at this coordinate. Click for a surface projection.")
+                    .accessibilityLabel(plane.projects ? "Projection" : "Slice")
+            }
+            Spacer(minLength: 0)
+            control("zoom-out") {
                 IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.") { session.maps.zoomCrossSection(direction,factor: 0.5) }
+            }
+            control("zoom-in") {
                 IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show more detail in this cross-section. Camera and document contents stay unchanged.") { session.maps.zoomCrossSection(direction,factor: 2) }
-            }.font(Appearance.note).padding(.horizontal,4).frame(height: Self.headerHeight)
-            MapCanvas(session: session,frame: plane.frame,image: plane.image,projection: plane.projection)
-                .frame(height: imageHeight)
-        }.frame(width: Appearance.mapWidth).background(Appearance.paper)
-            .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+            }
+        }.font(Appearance.note).padding(4)
     }
 }

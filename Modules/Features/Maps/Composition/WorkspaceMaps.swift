@@ -7,7 +7,7 @@ import SwiftUI
     let slice: CGFloat
 
     init(height: CGFloat) {
-        let images = max(3,height-MapCrossSection.headerHeight*2)
+        let images = max(3,height)
         surface = min(Appearance.mapWidth,max(1,(images*0.45/Appearance.grid).rounded(.down)*Appearance.grid))
         slice = max(1,(images-surface)/2)
     }

@@ -95,7 +95,7 @@ import simd
     func testMapsFillTheirFixedColumnAtShortAndTallWindowSizes() {
         for height in [244.0,340,680,850,1200] {
             let layout = WorkspaceMapLayout(height: height)
-            XCTAssertEqual(layout.surface+layout.slice*2+MapCrossSection.headerHeight*2,height,accuracy: 0.001)
+            XCTAssertEqual(layout.surface+layout.slice*2,height,accuracy: 0.001)
             XCTAssertGreaterThan(layout.surface,0); XCTAssertGreaterThan(layout.slice,0)
         }
     }
