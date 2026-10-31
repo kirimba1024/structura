@@ -13,6 +13,7 @@ extension EditingSession {
         let generation = previewGeneration
         updateRotationAxes()
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
+        if proposal != nil { closeHistoryInspection() }
         let pivot = blockTransform.pivot
         previewFailure = nil
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"

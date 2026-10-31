@@ -1220,6 +1220,152 @@
           }
         }
       ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 52797,
+      "head": "f4e86defbeb20f55d015d5899599a299d8a5cc62",
+      "source_sha256": "b28ac69b508449fbb5f69b0390b78e38b055e67bd616c33f1c6eba4fa9bd6221",
+      "sources_unchanged": true,
+      "seconds": 14.431,
+      "run": "20261031T213657.395803Z-8104e6",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 52808,
+          "seconds": 0.078,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 52825,
+          "seconds": 5.183,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 52852,
+          "seconds": 0.104,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 52856,
+          "seconds": 8.903,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test HistoryActionTests PreparedEditTests DocumentBaselineTests",
+      "pid": 53498,
+      "head": "42dfea0417911eb93baa4a6bcf2fad92005dcbf0",
+      "source_sha256": "265aff5481b565f579acdd4be53364f4adc9bad9635d90b0190245349f2fda6c",
+      "sources_unchanged": true,
+      "seconds": 77.97,
+      "run": "20261031T213808.139391Z-1bbad9",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 53509,
+          "seconds": 77.805,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test HistoryActionTests DocumentHistoryTests HistoryInspectionTests SelectivePlayerHistoryTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+      "pid": 54904,
+      "head": "42dfea0417911eb93baa4a6bcf2fad92005dcbf0",
+      "source_sha256": "2db5ee974d5a65dda20a3ffcd66fd0f0884ba28a6394e41aa8a9f7c67e3e3ccf",
+      "sources_unchanged": true,
+      "seconds": 14.61,
+      "run": "20261031T214349.203465Z-07ea37",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 54917,
+          "seconds": 14.435,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test HistoryActionTests DocumentHistoryTests HistoryInspectionTests SelectivePlayerHistoryTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+      "pid": 55176,
+      "head": "42dfea0417911eb93baa4a6bcf2fad92005dcbf0",
+      "source_sha256": "26ef08411b06d25d532058ab55d7b84b588bc787ff39d0a7ab2d21fca2451cdd",
+      "sources_unchanged": true,
+      "seconds": 23.012,
+      "run": "20261031T214509.314755Z-283ff2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 55187,
+          "seconds": 22.844,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test HistoryActionTests DocumentHistoryTests HistoryInspectionTests SelectivePlayerHistoryTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+      "pid": 55436,
+      "head": "42dfea0417911eb93baa4a6bcf2fad92005dcbf0",
+      "source_sha256": "90dfbe8f1b821daf4902b4ed25573474730a6420a8d051bf41b1e41424d73a26",
+      "sources_unchanged": true,
+      "seconds": 133.598,
+      "run": "20261031T214733.977143Z-acb061",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 55445,
+          "seconds": 36.577,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 56103,
+          "seconds": 96.793,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
@@ -1868,5 +2014,12 @@
     "<LOCAL>/attachment-5f4613ba7fe4",
     "<LOCAL>/attachment-85041f85449a",
     "<LOCAL>/attachment-84f52809fe2a"
-  ]
+  ],
+  "history_actions": {
+    "decision": "docs/decisions/0374-history-operation-inspection-and-inverse.md",
+    "status": "targeted Debug passed; final Release pending",
+    "no_source_copies": true,
+    "detailed_cells_limit": 131072,
+    "columns_limit": 64
+  }
 }

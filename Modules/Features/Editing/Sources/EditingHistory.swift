@@ -15,6 +15,8 @@ import Observation
         let before: String
         let after: String
         let snapshot: @MainActor () -> String?
+        let inspection: (@MainActor (String) async throws -> WorldEntity)?
+        let selectiveChange: (@MainActor (Bool) async throws -> Void)?
         let change: @MainActor (Bool) async throws -> Void
     }
 
@@ -87,15 +89,63 @@ import Observation
         selections[command] = WorldSelection(before: before,after: after,restore: restore)
     }
 
-    package func recordPlayer(_ label: String,identity: String,before: String,after: String,snapshot: @escaping @MainActor () -> String?,change: @escaping @MainActor (Bool) async throws -> Void) {
+    package func recordPlayer(_ label: String,identity: String,before: String,after: String,snapshot: @escaping @MainActor () -> String?,inspection: (@MainActor (String) async throws -> WorldEntity)? = nil,selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,change: @escaping @MainActor (Bool) async throws -> Void) {
         actions = Array(actions.prefix(cursor))
-        actions.append(.player(PlayerAction(label: label,identity: identity,before: before,after: after,snapshot: snapshot,change: change)))
+        actions.append(.player(PlayerAction(label: label,identity: identity,before: before,after: after,snapshot: snapshot,inspection: inspection,selectiveChange: selectiveChange,change: change)))
         cursor = actions.count
     }
 
     package func discardPlayerActions() {
         let kept = actions.prefix(cursor).filter { $0.worldIndex != nil }.count
         actions.removeAll { $0.worldIndex == nil }; cursor = kept
+    }
+
+    package func worldCommand(_ entry: HistoryEntry) -> UUID? {
+        guard let identifier = entry.commandID else { return nil }
+        return actions.compactMap { action -> UUID? in
+            if case .world(let value) = action,value.commandID == identifier { return identifier }
+            return nil
+        }.first
+    }
+
+    package func inspectPlayer(_ entry: HistoryEntry) async throws -> (WorldEntity,WorldEntity)? {
+        guard let identifier = entry.commandID else { return nil }
+        for action in actions {
+            guard case .player(let value) = action,value.identifier == identifier,let inspect = value.inspection else { continue }
+            return (try await inspect(value.before),try await inspect(value.after))
+        }
+        return nil
+    }
+
+    package func undoOnly(_ entry: HistoryEntry,document: WorldDocument,id: UUID,changed: @MainActor (DocumentChange) async -> Void) async throws {
+        guard !running,let identifier = entry.commandID,let index = presentation.entries.firstIndex(where: { $0.commandID == identifier }),index < cursor else {
+            throw WorldError.invalid("Choose an applied action that is still in history")
+        }
+        let selected = actions[index]
+        if case .player(let action) = selected {
+            guard action.snapshot() == action.after,!actions[(index+1)..<cursor].contains(where: {
+                if case .player(let later) = $0 { return later.identity == action.identity }
+                return false
+            }) else { throw WorldError.invalid("Cannot undo only this action: this player has later changes or pending input. Nothing was changed") }
+        }
+        running = true
+        defer { running = false }
+        try Task.checkCancellation()
+        switch selected {
+        case .world:
+            let revision = await document.revision
+            let result = try await document.undoOnly(identifier,revision: revision,id: id)
+            let next = await document.history()
+            guard let added = next.entries.last else { preconditionFailure("Accepted inverse is missing from history") }
+            actions = Array(actions.prefix(cursor))+[.world(added)]; cursor = actions.count; world = next
+            await changed(result)
+        case .player(let action):
+            let reverse = action.selectiveChange ?? action.change
+            try await reverse(false)
+            recordPlayer("Undo \(action.label) only",identity: action.identity,before: action.after,after: action.before,snapshot: action.snapshot,inspection: action.inspection) { forward in
+                try await reverse(!forward)
+            }
+        }
     }
 
     package func travel(to target: Int,document: WorldDocument,id: UUID,changed: @MainActor (DocumentChange) async -> Void) async throws {

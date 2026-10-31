@@ -11,6 +11,25 @@ import XCTest
 @testable import Shell
 
 final class DocumentHistoryTests: XCTestCase {
+    func testSelectiveUndoKeepsLaterCellsThroughSaveReopenAndUndoRedo() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world)
+        try await fill(document,1,glass)
+        let history = await document.history(),first = try XCTUnwrap(history.entries.first?.commandID)
+        try await fill(document,2,dirt)
+        _ = try await document.save()
+        let revision = await document.revision
+        _ = try await document.undoOnly(first,revision: revision,id: UUID())
+        _ = try await document.save()
+        let reopened = try await self.document(world),saved = try await states(reopened)
+        XCTAssertEqual(saved,[stone,dirt,stone])
+        _ = try await document.undo(id: UUID())
+        let undone = try await states(document)
+        XCTAssertEqual(undone,[glass,dirt,stone])
+        _ = try await document.redo(id: UUID())
+        let redone = try await states(document)
+        XCTAssertEqual(redone,[stone,dirt,stone])
+    }
     private let address = ColumnAddress(x: 0,z: 0)
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let glass = BlockState(name: "minecraft:glass",properties: [:])

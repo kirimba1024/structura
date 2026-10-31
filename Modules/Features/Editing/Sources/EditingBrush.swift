@@ -9,6 +9,7 @@ import Foundation
 
 extension EditingSession {
     package func choosePointerTool(_ tool: PointerTool,terrain: Bool = false,keepingSelection: Bool = false,keepingPreview: Bool = false) {
+        closeHistoryInspection()
         guard !busy,preview == nil || keepingPreview else { return }
         selectionModel.picking.cancel()
         if !keepingPreview { cancelStroke() }

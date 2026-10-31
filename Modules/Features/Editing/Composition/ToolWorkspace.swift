@@ -24,6 +24,7 @@ extension DocumentSession {
     }
 
     func closeTools() {
+        editing?.closeHistoryInspection()
         if replacementShown { replacementShown = false }
         else { showScene() }
     }
@@ -76,7 +77,7 @@ struct ToolWorkspace: View {
                         }
                         ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,standalone: true,resultHeight: max(100,maximumHeight-252))
                     }.padding(Appearance.panelPadding)
-                case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-Appearance.controlHeight-Appearance.grid*3-Appearance.panelPadding*2),showsHeader: false).padding(8)
+                case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-Appearance.controlHeight-Appearance.grid*3-Appearance.panelPadding*2),showsHeader: false,frame: { session.frameHistory($0) }).padding(8)
                 default: EditingPanel(editing: editing,session: session,section: section)
                 }
             }

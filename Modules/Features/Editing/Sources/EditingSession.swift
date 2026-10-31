@@ -25,6 +25,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let objectModel = EditingObjectModel()
     package let statusModel = EditingStatusModel()
     package let editHistory = EditingHistory()
+    package let historyInspectionWork = LatestTask()
+    package var inspectedHistoryEntry: HistoryEntry?
+    package var historyInspection: HistoryInspectionPresentation?
+    package var historyInspectionDetail = ""
     @ObservationIgnored private var historyTask: Task<Void,Never>?
     @ObservationIgnored private var previewCleanup: Task<Void,Never>?
     private var historyOperation: UUID?
@@ -297,7 +301,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
         refreshRoomProjections()
-        if revisionChanged { statusModel.clearSavedMessage(); updateRotationAxes(); updateIsolationGeometry() }
+        if revisionChanged { closeHistoryInspection(); statusModel.clearSavedMessage(); updateRotationAxes(); updateIsolationGeometry() }
         return state.revision
     }
 
@@ -327,6 +331,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     private func selectionChanged() {
+        closeHistoryInspection()
         virtualStructure = nil
         if isolation != nil,isolationTracksSelection {
             isolationEntity = selectedEntity
@@ -487,7 +492,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return true
     }
-    package var playerPreview = false
+    package var playerPreview = false { didSet { if playerPreview { closeHistoryInspection() } } }
     package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading && !placement.drawingStructureStroke }
 
     package func undo() { navigateHistory(offset: -1) }
@@ -496,6 +501,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func restoreHistory(to index: Int) {
         navigateHistory(target: index)
     }
+    package func undoOnlyHistory(_ entry: HistoryEntry) { navigateHistory(only: entry) }
 
     package var historyClearRestriction: String? {
         if retired { return "This document is closed" }
@@ -515,6 +521,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             statusModel.message = "History changed while confirmation was open. Review it before clearing."
             return
         }
+        closeHistoryInspection()
         let id = UUID(),revision = documentRevision
         historyOperation = id; statusModel.message = "Clearing history…"
         let issues = issues
@@ -531,8 +538,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    private func navigateHistory(target: Int? = nil,offset: Int = 0) {
+    private func navigateHistory(target: Int? = nil,offset: Int = 0,only: HistoryEntry? = nil) {
         guard canNavigateHistory,historyTask == nil else { return }
+        closeHistoryInspection()
         selectionModel.picking.cancel()
         placement.freezeStamping(); placement.freezePlacement(); blockTransform.cancel()
         let id = UUID(); historyOperation = id
@@ -546,6 +554,15 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 try Task.checkCancellation()
                 await refreshStatus()
                 try Task.checkCancellation()
+                if let only {
+                    try await editHistory.undoOnly(only,document: document,id: id) { [self] change in
+                        await refreshStatus(searching: change.affected)
+                        await changed(change)
+                    }
+                    await refreshStatus()
+                    statusModel.message = "Undo \(only.label) only · later independent actions kept"
+                    return
+                }
                 let index = target ?? editHistory.cursor+offset
                 let history = editHistory.presentation,range = min(index,history.cursor)..<max(index,history.cursor)
                 let entries = history.entries.filter { range.contains($0.index-1) }
@@ -569,6 +586,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func cancel() {
+        if closeHistoryInspection() { return }
         keepPlacing = false
         if fileSelection.running {
             fileSelection.cancel(); cancelFileChoice()
@@ -945,6 +963,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func retire() {
+        closeHistoryInspection()
         guard !retired else { return }
         operations.retire()
         objectModel.drafts.cancelInput()

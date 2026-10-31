@@ -373,3 +373,4 @@
 | 0371 | [Один свет до и после установки принятой правки](0371-preview-light-invalidation.md) | — |
 | 0372 | [Срок жизни временного мира R512](0372-owned-route-copy-finalization.md) | — |
 | 0373 | [Ранние цвета Atlas из уже прочитанной поверхности](0373-coarse-colors-from-read-atlas-samples.md) | — |
+| 0374 | [Осмотр операции и точечная обратная команда](0374-history-operation-inspection-and-inverse.md) | — |

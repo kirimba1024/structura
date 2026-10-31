@@ -874,8 +874,11 @@ struct DocumentOpenFailure {
         showWorkspace(.map(projection))
     }
 
+    func frameHistory(_ bounds: BlockSelection) { frame(bounds) }
+
     func frameSelection() {
         guard let editing else { return }
+        if let history = editing.historyInspection { frame(history.bounds); return }
         if modelStudyShown { resetModelStudyView(); return }
         if let player = scenePlayer.selected,let position = player.position {
             goToObject(position+SIMD3(0,0.9,0),entity: scenePlayer.selectedEntity,playerID: player.id)

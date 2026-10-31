@@ -3,6 +3,7 @@ import PixelUI
 import Meshing
 import Document
 import SwiftUI
+import WorldModel
 
 struct HistoryPanel: View {
     @Bindable var editing: EditingSession
@@ -12,12 +13,14 @@ struct HistoryPanel: View {
     let fillsSpace: Bool
     let maximumRowsHeight: CGFloat
     let showsHeader: Bool
+    let frame: @MainActor (BlockSelection) -> Void
 
-    init(editing: EditingSession,expanded: Bool = false,fillsSpace: Bool = false,maximumRowsHeight: CGFloat = 144,showsHeader: Bool = true) {
+    init(editing: EditingSession,expanded: Bool = false,fillsSpace: Bool = false,maximumRowsHeight: CGFloat = 144,showsHeader: Bool = true,frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
         self.editing = editing
         self.fillsSpace = fillsSpace
         self.maximumRowsHeight = maximumRowsHeight
         self.showsHeader = showsHeader
+        self.frame = frame
         _expanded = State(initialValue: expanded)
     }
 
@@ -36,6 +39,7 @@ struct HistoryPanel: View {
         } message: {
             Text("Current block and player changes will stay. These actions will no longer be available in Undo or Redo. This does not save the document.")
         }
+        .onDisappear { editing.closeHistoryInspection() }
     }
 
     private func historyTitle(_ history: DocumentHistory) -> String {
@@ -44,11 +48,11 @@ struct HistoryPanel: View {
 
     private func contents(_ history: DocumentHistory) -> some View {
         VStack(alignment: .leading,spacing: 4) {
-            HistoryRows(history: history,chosen: Binding(get: { selectedIndex(history) },set: { chosen = $0 })) { index in
+            HistoryRows(history: history,enabled: editing.canNavigateHistory,chosen: Binding(get: { selectedIndex(history) },set: { chosen = $0 })) { index in
                 row(index,text: index == 0 ? "History start" : history.entries[index-1].summary,history: history)
                     .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
             }
-            .frame(height: fillsSpace ? nil : min(maximumRowsHeight,CGFloat(history.entries.count+1)*44))
+            .frame(height: fillsSpace ? nil : min(max(44,maximumRowsHeight-(editing.inspectedHistoryEntry == nil ? 0 : 76)),CGFloat(history.entries.count+1)*44))
             .frame(maxHeight: fillsSpace ? .infinity : nil)
             .onChange(of: history.cursor) { _,_ in chosen = nil }
             .onChange(of: history.entries) { _,_ in chosen = nil }
@@ -56,11 +60,29 @@ struct HistoryPanel: View {
                 commandButton(.undo,history: history)
                 commandButton(.redo,history: history)
                 let target = selectedIndex(history)
+                let entry = target > 0 ? history.entries[target-1] : nil
+                IconActionButton("eye",title: "Inspect this action",detail: "Frame this operation and show a read-only preview. Double-click its row for the same view. The history cursor and Redo stay unchanged.",
+                    disabledReason: entry?.commandID == nil ? "Choose an action with a spatial history record" : !editing.canNavigateHistory ? "Finish the current edit or preview first" : nil) {
+                    if let entry { editing.inspectHistory(entry,frame: frame) }
+                }
+                IconActionButton("arrow.uturn.backward",title: "Undo this action only",detail: "Append a reversible inverse of this action and keep later independent work. Shared cells, NBT, entities and connection dependencies cause a visible refusal.",
+                    disabledReason: entry?.commandID == nil ? "Choose an applied action first" : target > history.cursor ? "This action is already undone" : !editing.canNavigateHistory ? "Finish the current edit or preview first" : nil) {
+                    if let entry { editing.undoOnlyHistory(entry) }
+                }
                 IconActionButton("clock.arrow.circlepath",title: "Restore to this state",
                     detail: restoreDetail(target: target,cursor: history.cursor),
                     disabledReason: target == history.cursor ? "Choose another history row first" : (target < history.cursor ? EditorCommand.undo : .redo).disabledReason(in: editing)) { editing.restoreHistory(to: target) }
                 IconActionButton("trash",title:"Clear history…",detail:"Review clearing the undo history. Accepted document contents stay in memory; this does not save them.") { clearing = history }
                     .disabled(!editing.canClearHistory)
+            }
+            if let entry = editing.inspectedHistoryEntry {
+                HStack(alignment: .top,spacing: 4) {
+                    VStack(alignment: .leading,spacing: 4) {
+                        Text("Preview · "+entry.label).lineLimit(1)
+                        Text(editing.historyInspectionDetail).font(Appearance.note).lineLimit(3)
+                    }.frame(maxWidth: .infinity,alignment: .leading)
+                    IconActionButton("xmark",title: "Close operation preview · Esc",detail: "Close this read-only view. No edit is applied; the history cursor and Redo stay unchanged.") { editing.closeHistoryInspection() }
+                }.frame(height: 72,alignment: .top).background(Appearance.input)
             }
         }
     }
@@ -84,7 +106,14 @@ struct HistoryPanel: View {
                 .border(selected ? Appearance.accent : Appearance.muted.opacity(0.6),width: 1)
                 .padding(.vertical,2).contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .hoverHint("History state \(index) · "+text+"\nSelect this row without changing the document. Restore to this state is a separate action; later rows remain available until the next edit."
+            .simultaneousGesture(TapGesture(count: 2).onEnded { _ in if let entry { editing.inspectHistory(entry,frame: frame) } })
+            .contextMenu {
+                if let entry {
+                    Button("Inspect this action") { editing.inspectHistory(entry,frame: frame) }.disabled(!editing.canNavigateHistory || entry.commandID == nil)
+                    Button("Undo this action only") { editing.undoOnlyHistory(entry) }.disabled(!editing.canNavigateHistory || index > history.cursor || entry.commandID == nil)
+                }
+            }
+            .hoverHint("History state \(index) · "+text+"\nSelect without changing the document. Double-click to frame a read-only operation preview. Undo this action only preserves later independent work; Restore returns to a state."
                 + (history.savedCursor == index ? "\nSaved state." : "") + (history.cursor == index ? "\nCurrent state." : ""))
             .accessibilityLabel("History state \(index) · "+text+(history.savedCursor == index ? " · Saved state" : "")+(history.cursor == index ? " · Current state" : ""))
             .accessibilityAddTraits(selected ? .isSelected : []).id(index)
@@ -118,6 +147,7 @@ struct HistoryPanel: View {
 
 private struct HistoryRows<Content: View>: NSViewRepresentable {
     let history: DocumentHistory
+    let enabled: Bool
     @Binding var chosen: Int
     let row: (Int) -> Content
 
@@ -135,7 +165,7 @@ private struct HistoryRows<Content: View>: NSViewRepresentable {
         view.cursor = history.cursor
         context.coordinator.updating = true
         defer { context.coordinator.updating = false }
-        if previous.history != history || context.coordinator.lastChosen != chosen || view.table.numberOfRows == 0 {
+        if previous.history != history || previous.enabled != enabled || context.coordinator.lastChosen != chosen || view.table.numberOfRows == 0 {
             view.table.reloadData()
         }
         if (0..<view.table.numberOfRows).contains(chosen) { view.table.selectRowIndexes(IndexSet(integer: chosen),byExtendingSelection: false) }

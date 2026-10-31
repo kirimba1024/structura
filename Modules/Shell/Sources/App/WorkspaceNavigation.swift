@@ -195,6 +195,7 @@ extension DocumentSession {
 
     func escapeWorkspace() {
         guard sheet == nil,editing != nil else { return }
+        if editing?.closeHistoryInspection() == true { return }
         if templateFieldsShown { templateFieldsShown = false; individual.cancel(); return }
         if workshop.isJigsawRoom,!editsJigsawPart { workshop.returnToDocument(); return }
         if case .atlas = destination { closeAtlas(); return }

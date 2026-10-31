@@ -257,7 +257,7 @@ extension WorldDocument {
         else if saveBarrier || view.revision != revision { throw CancellationError() }
     }
 
-    private func checkWriteVersion(_ column: ChunkColumn) throws {
+    func checkWriteVersion(_ column: ChunkColumn) throws {
         guard context?.isWorld == true,!JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
         throw WorldError.invalid("Chunk \(column.address.x), \(column.address.z) uses DataVersion \(column.dataVersion) and is read-only. World editing supports Java 1.18–\(MinecraftTarget.name); export a selection to edit it separately")
     }

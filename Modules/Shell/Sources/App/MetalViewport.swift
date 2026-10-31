@@ -354,6 +354,9 @@ private struct SceneBackdropState: Equatable {
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog,water: options.waterFog != false,lava: options.lavaFog != false))
         frame.terrainStroke = session.editing?.terrainStrokeOutline
+        if let history = session.editing?.historyInspection {
+            frame.preview = history.render; frame.selection = nil; frame.bounds = history.bounds
+        }
         if let editing = session.editing,let rotation = trackpadRotation.rotation(in: editing),let preview = trackpadRotation.preview {
             frame.preview = preview; frame.previewRotation = rotation; frame.selection = nil
         }
