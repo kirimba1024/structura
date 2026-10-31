@@ -1,7 +1,15 @@
 {
   "date": "2026-10-31",
   "scope": "User requested completion of items 1–6; one executor, shared caches, jobs=2, no source-world writes or windows. Work in progress.",
-  "render": "Debug 13/13 passed; release pending. The new grass scenario initially reproduced light changes outside the replaced cells.",
+  "render": {
+    "commit": "876f6228",
+    "status": "accepted scoped Debug/Release",
+    "debug_tests": 13,
+    "release_tests": 13,
+    "frames_per_state": 6,
+    "scenario": "Two grass expansions, Move, Cancel, active/accepted/partially installed/installed, Undo/Redo, World 06:16 brightness24%, independent full terrain, both paths.",
+    "limits": "Offscreen synthetic world; no hardware input or universal claim about every possible flicker cause."
+  },
   "runs": [
     {
       "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
@@ -141,6 +149,130 @@
           }
         }
       ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 38162,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "69626e00a63d316381fa02158dcd6d9c3d1f0f58b8bed56b5762d94e187aa59a",
+      "sources_unchanged": true,
+      "seconds": 14.823,
+      "run": "20261031T201851.122455Z-195e70",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 38171,
+          "seconds": 0.133,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 38201,
+          "seconds": 5.283,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 38225,
+          "seconds": 0.104,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 38229,
+          "seconds": 9.138,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain --configuration Release",
+      "status": "passed",
+      "pid": 38838,
+      "head": "876f622818ec56f8070e5037555f945c06744b43",
+      "source_sha256": "69626e00a63d316381fa02158dcd6d9c3d1f0f58b8bed56b5762d94e187aa59a",
+      "sources_unchanged": true,
+      "seconds": 372.948,
+      "run": "20261031T201922.059135Z-844a28",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 38849,
+          "seconds": 372.562,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WallPlacementDocumentTests",
+      "status": "passed",
+      "pid": 39612,
+      "head": "876f622818ec56f8070e5037555f945c06744b43",
+      "source_sha256": "bed6ef4dc91c89b2fac78912d6ed653aec180388f1e6ee90a7df5827f70b55d2",
+      "sources_unchanged": true,
+      "seconds": 57.749,
+      "run": "20261031T202604.536236Z-287d6b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 39623,
+          "seconds": 57.584,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WallPlacementDocumentTests --configuration Release",
+      "status": "passed",
+      "pid": 39611,
+      "head": "876f622818ec56f8070e5037555f945c06744b43",
+      "source_sha256": "bed6ef4dc91c89b2fac78912d6ed653aec180388f1e6ee90a7df5827f70b55d2",
+      "sources_unchanged": true,
+      "seconds": 194.562,
+      "run": "20261031T202702.335216Z-e36de6",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 40555,
+          "seconds": 194.381,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "wall_cap": {
+    "status": "accepted Debug/Release",
+    "scenario": "Changed fence or pane collision updates the wall underneath; three DataVersions, signed column and section seams, Apply/Erase/Undo/Redo in one action."
+  }
 }

@@ -186,12 +186,10 @@ package enum HorizontalConnections {
                     updated = try JavaHorizontalConnections.wallState(original, above: value, connections: connections, preserving: fixed, dataVersion: column.dataVersion)
                 } else { updated = BlockState(name: original.name, properties: properties) }
                 guard try store(updated, original: original, at: point, column: column) else { continue }
-                if wall {
-                    let below = point + BlockDirection.down.vector
-                    let count = candidates.count
-                    try insert(below, wallOnly: true)
-                    if candidates.count > count { pending[below.y, default: []].insert(below) }
-                }
+                let below = point + BlockDirection.down.vector
+                let count = candidates.count
+                try insert(below, wallOnly: true)
+                if candidates.count > count { pending[below.y, default: []].insert(below) }
             }
             while nextHeight < heights.count && heights[nextHeight] >= y { nextHeight += 1 }
             height = pending[y - 1] != nil ? y - 1 : (nextHeight < heights.count ? heights[nextHeight] : nil)

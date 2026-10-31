@@ -95,6 +95,33 @@ final class WallPlacementDocumentTests: XCTestCase {
         }
     }
 
+    func testChangingAFenceOrPaneAboveTheWallUpdatesItsCapAcrossSignedSeamsInOneAction() async throws {
+        for version in [3700,3837,3955] { for x in [-1,15] { for name in ["oak_fence","glass_pane"] {
+            let point = BlockPosition(x: x,y: 15,z: 5),above = point+BlockDirection.up.vector,east = above+BlockDirection.east.vector
+            let wall = try BlockCatalog.resolve("cobblestone_wall[east=low,west=low,up=true,waterlogged=true]")
+            let cap = try BlockCatalog.resolve(name)
+            let doc = document([point:wall,above:cap],version: version)
+            let prepared = try await doc.prepareEdit(paint("stone",at: east),label: "Connect wall cap",context: [])
+            XCTAssertEqual(try value(prepared,at: above).properties["east"],"true")
+            let raised = try BlockCatalog.resolve("cobblestone_wall[east=tall,west=low,up=true,waterlogged=true]")
+            XCTAssertEqual(try value(prepared,at: point),raised)
+            XCTAssertEqual(prepared.edit.command.changedBlocks,3)
+            _ = try await doc.apply(prepared.edit,id: UUID())
+            let erased = try await doc.prepareEdit(paint("air",at: east),label: "Disconnect wall cap",context: [])
+            XCTAssertEqual(try value(erased,at: point),wall)
+            _ = try await doc.apply(erased.edit,id: UUID())
+            _ = try await doc.undo(id: UUID())
+            let connected = try await doc.column(point.column)
+            XCTAssertEqual(connected?.sections[point.section]?.state(point.x & 15,15,5),raised)
+            _ = try await doc.undo(id: UUID())
+            let original = try await doc.column(point.column)
+            XCTAssertEqual(original?.sections[point.section]?.state(point.x & 15,15,5),wall)
+            _ = try await doc.redo(id: UUID())
+            let redone = try await doc.column(point.column)
+            XCTAssertEqual(redone?.sections[point.section]?.state(point.x & 15,15,5),raised)
+        } } }
+    }
+
     func testPanesAndWallsConnectToOneAnotherInTheSamePreparedEdit() async throws {
         let first = BlockPosition(x: 15, y: 0, z: 5), second = first + BlockDirection.east.vector
         for (existing, painted) in [("cobblestone_wall", "glass_pane"), ("glass_pane", "cobblestone_wall")] {
