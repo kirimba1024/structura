@@ -70,7 +70,7 @@ package enum WorldAtlasProcess {
                             let event = try JSONDecoder().decode(WorldAtlasEvent.self, from: line.dropFirst(prefix.count))
                             if case .completed(let manifest) = event {
                                 try manifest.validate()
-                                guard manifest.world.resolvingSymlinksInPath() == request.world.resolvingSymlinksInPath() else {
+                                guard manifest.world.standardizedFileURL.resolvingSymlinksInPath().path == request.world.standardizedFileURL.resolvingSymlinksInPath().path else {
                                     throw WorldError.invalid("The world atlas worker returned another world's coverage")
                                 }
                                 complete = true

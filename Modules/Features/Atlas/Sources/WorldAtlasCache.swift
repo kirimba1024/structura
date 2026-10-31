@@ -17,7 +17,7 @@ package final class WorldAtlasCache: @unchecked Sendable {
     package init(root: URL, world: URL, limit: Int, sourceKey: String? = nil) throws {
         try AtlasPaths.requireOutside(root, world: world)
         guard limit >= 0,sourceKey.map(Self.isSourceKey) ?? true else { throw WorldError.invalid("Invalid atlas cache generation or limit") }
-        self.root = root.standardizedFileURL
+        self.root = URL(fileURLWithPath: root.standardizedFileURL.resolvingSymlinksInPath().path,isDirectory: true)
         self.limit = limit
         activeSource = sourceKey
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -84,7 +84,7 @@ package final class WorldAtlasCache: @unchecked Sendable {
         try AtlasPaths.requireOutside(root, world: world)
         guard try hasOwner(root) else { return nil }
         guard let manifest = try read(root.appendingPathComponent(worldKey(world) + ".json"), root: root),
-            manifest.world.resolvingSymlinksInPath() == world.resolvingSymlinksInPath()
+            manifest.world.standardizedFileURL.resolvingSymlinksInPath().path == world.standardizedFileURL.resolvingSymlinksInPath().path
         else { return nil }
         return manifest
     }
@@ -142,7 +142,9 @@ package final class WorldAtlasCache: @unchecked Sendable {
                 guard value.isSymbolicLink != true else { throw WorldError.invalid("The world atlas cache contains a symbolic link") }
                 let bytes = value.isRegularFile == true ? value.fileSize ?? 0 : 0
                 total += bytes
-                let relative = String(file.path.dropFirst(root.path.count+1))
+                let path = file.standardizedFileURL.resolvingSymlinksInPath().path
+                guard path.hasPrefix(root.path+"/") else { throw WorldError.invalid("The atlas cache entry is outside its derived cache folder") }
+                let relative = String(path.dropFirst(root.path.count+1))
                 let first = String(relative.prefix(while: { $0 != "/" }))
                 let source: String?
                 if Self.isSourceKey(first) { source = first }
@@ -239,9 +241,11 @@ package final class WorldAtlasCache: @unchecked Sendable {
                 throw error
             }
             self.descriptor = descriptor
-            self.file = file.standardizedFileURL
+            self.file = file.standardizedFileURL.resolvingSymlinksInPath()
         }
-        package func protects(root: URL,source: String) -> Bool { file == root.standardizedFileURL.appendingPathComponent("use-"+source+".lock") }
+        package func protects(root: URL,source: String) -> Bool {
+            file.path == root.standardizedFileURL.resolvingSymlinksInPath().appendingPathComponent("use-"+source+".lock").path
+        }
         deinit { Darwin.close(descriptor) }
     }
 
@@ -270,11 +274,9 @@ package final class WorldAtlasCache: @unchecked Sendable {
 
     private static func requireChild(_ file: URL, root: URL) throws {
         let parent = file.deletingLastPathComponent()
-        let normalized = parent.standardizedFileURL.appendingPathComponent(file.lastPathComponent)
-        let resolved = parent.resolvingSymlinksInPath().path
-        let resolvedRoot = root.resolvingSymlinksInPath().path
-        guard normalized.path.hasPrefix(root.standardizedFileURL.path + "/"),
-            resolved == resolvedRoot || resolved.hasPrefix(resolvedRoot + "/")
+        let resolved = parent.standardizedFileURL.resolvingSymlinksInPath().path
+        let resolvedRoot = root.standardizedFileURL.resolvingSymlinksInPath().path
+        guard resolved == resolvedRoot || resolved.hasPrefix(resolvedRoot + "/")
         else {
             throw WorldError.invalid("Atlas cache entries must stay inside their derived cache folder")
         }

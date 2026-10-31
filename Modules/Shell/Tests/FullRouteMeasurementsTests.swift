@@ -1,6 +1,7 @@
 import Assets
 import Diagnostics
 import Document
+import Darwin
 import Editing
 import Formats
 import Foundation
@@ -16,6 +17,34 @@ import XCTest
 @testable import Shell
 
 @MainActor final class FullRouteMeasurementsTests: XCTestCase {
+    func testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup() async throws {
+        let fixture = try await Task.detached { try FullRouteSmokeWorld() }.value
+        defer { fixture.remove() }
+        let original = try Data(contentsOf: fixture.world.appendingPathComponent("level.dat"))
+        try await Task.detached {
+            _ = try FullRouteWorldInput.tool(["prepare","--source",fixture.world.path,"--output",fixture.output.path])
+        }.value
+        let file = fixture.output.appendingPathComponent("world-copy.json"),input = try FullRouteWorldInput.load(file)
+        var descriptor: Int32? = try input.claim(file)
+        defer { if let descriptor { Darwin.close(descriptor) } }
+        XCTAssertThrowsError(try input.claim(file))
+        do {
+            try await Task.detached { _ = try FullRouteWorldInput.tool(["cleanup","--manifest",file.path]) }.value
+            XCTFail("Cleanup accepted an active route copy")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("in use")) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: input.world))
+        Darwin.close(try XCTUnwrap(descriptor)); descriptor = nil
+        try await input.finish(file,outcome: "failed",output: fixture.output)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: input.temporaryRoot))
+        XCTAssertEqual(try Data(contentsOf: fixture.world.appendingPathComponent("level.dat")),original)
+        XCTAssertThrowsError(try FullRouteWorldInput.load(file))
+        let cleanup = try JSONSerialization.jsonObject(with: Data(contentsOf: fixture.output.appendingPathComponent("world-copy-cleanup.json"))) as? [String:Any]
+        XCTAssertEqual(cleanup?["status"] as? String,"cleaned")
+        XCTAssertEqual(cleanup?["outcome"] as? String,"failed")
+        XCTAssertEqual(cleanup?["source_unchanged"] as? Bool,true)
+        try await Task.detached { _ = try FullRouteWorldInput.tool(["verify","--manifest",file.path]) }.value
+    }
+
     func testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard() throws {
         let temporary = FileManager.default.temporaryDirectory
         let root = temporary.appendingPathComponent("structura-r512-guard-" + UUID().uuidString)
@@ -98,14 +127,21 @@ import XCTest
             guard environment[key] == "0" else { throw WorldError.invalid("The full route requires " + key + "=0") }
         }
         guard !MTLCaptureManager.shared().isCapturing else { throw WorldError.invalid("The full route cannot run during a Metal capture") }
-        let input = try await Task.detached { try FullRouteWorldInput.load(URL(fileURLWithPath: path)) }.value
-        let output = URL(fileURLWithPath: destination).standardizedFileURL.resolvingSymlinksInPath()
-        guard !FullRouteWorldInput.contains(URL(fileURLWithPath: input.source), output),
-            !FullRouteWorldInput.contains(URL(fileURLWithPath: input.world), output)
-        else { throw WorldError.invalid("Route output must be outside world data") }
-        let materials = try await Task.detached { try TestResources.java1211Materials() }.value
-        let graphics = try await FullRouteMeasurementDriver(world: URL(fileURLWithPath: input.world), materials: materials, output: output)
+        let manifestFile = URL(fileURLWithPath: path)
+        let input = try await Task.detached { try FullRouteWorldInput.load(manifestFile) }.value
+        var copyLease: Int32? = try input.claim(manifestFile)
+        func releaseCopy() { if let descriptor = copyLease { Darwin.close(descriptor); copyLease = nil } }
+        defer { releaseCopy() }
+        var activeGraphics: FullRouteMeasurementDriver?,acceptedOutput: URL?
         do {
+            let output = URL(fileURLWithPath: destination).standardizedFileURL.resolvingSymlinksInPath()
+            guard !FullRouteWorldInput.contains(URL(fileURLWithPath: input.source),output),
+                !FullRouteWorldInput.contains(URL(fileURLWithPath: input.world),output)
+            else { throw WorldError.invalid("Route output must be outside world data") }
+            acceptedOutput = output
+            let materials = try await Task.detached { try TestResources.java1211Materials() }.value
+            let graphics = try await FullRouteMeasurementDriver(world: URL(fileURLWithPath: input.world),materials: materials,output: output)
+            activeGraphics = graphics
             try await graphics.waitForInitialTerrain()
             let actions = FullRouteActionDriver(graphics: graphics, verifyDuringActions: false)
             try await actions.prepare()
@@ -186,8 +222,13 @@ import XCTest
             }.value
             if let failure { throw WorldError.invalid(failure) }
             await graphics.close()
+            releaseCopy()
+            try await input.finish(manifestFile,outcome: "passed",output: acceptedOutput)
         } catch {
-            await graphics.close()
+            await activeGraphics?.close()
+            releaseCopy()
+            do { try await input.finish(manifestFile,outcome: "failed",output: acceptedOutput) }
+            catch { XCTFail("The owned route copy could not be finalized: "+error.localizedDescription) }
             throw error
         }
     }
@@ -277,6 +318,44 @@ private struct FullRouteWorldInput: Codable, Sendable {
         let a = parent.standardizedFileURL.resolvingSymlinksInPath().path
         let b = child.standardizedFileURL.resolvingSymlinksInPath().path
         return a == b || b.hasPrefix(a + "/")
+    }
+
+    func claim(_ file: URL) throws -> Int32 {
+        guard try Self.load(file).nonce == nonce else { throw WorldError.invalid("The route copy changed before use") }
+        let lock = URL(fileURLWithPath: temporaryRoot).appendingPathComponent("route.active")
+        let descriptor = Darwin.open(lock.path,O_CREAT|O_RDWR|O_NOFOLLOW|O_CLOEXEC,0o600)
+        guard descriptor >= 0 else { throw WorldError.invalid("The temporary route world cannot be locked") }
+        guard flock(descriptor,LOCK_EX|LOCK_NB) == 0 else {
+            Darwin.close(descriptor)
+            throw WorldError.invalid("The temporary route world is already in use")
+        }
+        return descriptor
+    }
+
+    func finish(_ file: URL,outcome: String,output: URL?) async throws {
+        try await Task.detached {
+            let result = try Self.tool(["cleanup","--manifest",file.path,"--outcome",outcome])
+            if let output {
+                try FileManager.default.createDirectory(at: output,withIntermediateDirectories: true)
+                try JSONSerialization.data(withJSONObject: result,options: [.prettyPrinted,.sortedKeys])
+                    .write(to: output.appendingPathComponent("world-copy-cleanup.json"),options: .atomic)
+            }
+        }.value
+    }
+
+    static func tool(_ arguments: [String]) throws -> [String:Any] {
+        let process = Process(),pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        process.arguments = ["python3",try TestResources.repositoryURL("tools/r512-route.py").path]+arguments
+        process.standardOutput = pipe; process.standardError = pipe
+        try process.run()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationReason == .exit,process.terminationStatus == 0,
+            let result = try JSONSerialization.jsonObject(with: data) as? [String:Any] else {
+            throw WorldError.invalid("Route copy lifecycle: "+String(decoding: data.prefix(16_384),as: UTF8.self))
+        }
+        return result
     }
 
     static func load(_ file: URL) throws -> Self {

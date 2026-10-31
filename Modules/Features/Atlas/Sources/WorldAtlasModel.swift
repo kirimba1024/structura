@@ -30,7 +30,9 @@ package struct WorldAtlasRequest: Codable, Sendable {
     }
 
     package func matches(_ other: Self) -> Bool {
-        world == other.world && client == other.client && packs == other.packs && cache == other.cache && quotaBytes == other.quotaBytes
+        func path(_ url: URL) -> String { url.standardizedFileURL.resolvingSymlinksInPath().path }
+        return path(world) == path(other.world) && path(client) == path(other.client) && packs.map(path) == other.packs.map(path)
+            && path(cache) == path(other.cache) && quotaBytes == other.quotaBytes
     }
 }
 

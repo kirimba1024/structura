@@ -1,4 +1,6 @@
 import argparse
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import os
@@ -9,9 +11,13 @@ import sys
 import tempfile
 import uuid
 
+from dev_runs import MIN_FREE_BYTES, require_storage_budget
+
 
 PURPOSE = "Structura R512 route temporary world"
 MARKER = "r512-owner.json"
+ACTIVE = "route.active"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def digest(path):
@@ -22,7 +28,7 @@ def digest(path):
     return value.hexdigest()
 
 
-def manifest(world):
+def manifest(world, hashes=True):
     if world.is_symlink() or not world.is_dir():
         raise ValueError("The route source must be a regular world directory")
     result = {}
@@ -36,7 +42,10 @@ def manifest(world):
                 continue
             if not stat.S_ISREG(mode):
                 raise ValueError("The route world contains a non-regular file: " + str(path.relative_to(world)))
-            result[str(path.relative_to(world))] = {"bytes": path.stat().st_size, "sha256": digest(path)}
+            value = {"bytes": path.stat().st_size}
+            if hashes:
+                value["sha256"] = digest(path)
+            result[str(path.relative_to(world))] = value
     return dict(sorted(result.items()))
 
 
@@ -69,7 +78,15 @@ def prepare(source, output):
         raise ValueError("Route reports must be outside the original world")
     if not (source / "level.dat").is_file() or not (source / "region").is_dir():
         raise ValueError("The route source needs level.dat and region")
+    budget = require_storage_budget(ROOT)
+    sizes = manifest(source, hashes=False)
+    input_bytes = sum(item["bytes"] for item in sizes.values())
+    temporary_free = shutil.disk_usage(tempfile.gettempdir()).free
+    if input_bytes > temporary_free - MIN_FREE_BYTES:
+        raise ValueError("Storage budget: the temporary copy must leave at least 30 GiB free")
     original = manifest(source)
+    if {name: {"bytes": item["bytes"]} for name, item in original.items()} != sizes:
+        raise ValueError("The source world changed during the storage budget check")
     original_directories = directories(source)
     output.mkdir(parents=True, exist_ok=True)
     destination = output / "world-copy.json"
@@ -83,7 +100,8 @@ def prepare(source, output):
     world = root / "world"
     record = {"schema": 1, "status": "copying", "pid": os.getpid(), "purpose": PURPOSE, "nonce": nonce,
               "source": str(source), "temporary_root": str(root), "world": str(world), "files": original, "directories": original_directories,
-              "input_sha256": manifest_digest(original), "input_bytes": sum(item["bytes"] for item in original.values()),
+              "input_sha256": manifest_digest(original), "input_bytes": input_bytes,
+              "resource_budget": dict(budget, temporary_free_bytes=temporary_free, copy_budget_bytes=input_bytes),
               "cache_condition": "source and copied files read for complete SHA-256 verification before the route"}
     try:
         owner = {"purpose": PURPOSE, "nonce": nonce, "source": str(source), "world": str(world)}
@@ -116,8 +134,8 @@ def prepare(source, output):
         raise
 
 
-def owned_world(record):
-    if record.get("schema") != 1 or record.get("purpose") != PURPOSE or record.get("status") != "prepared":
+def owned_world(record, cleaning=False):
+    if record.get("schema") != 1 or record.get("purpose") != PURPOSE or record.get("status") not in (("prepared", "cleaning") if cleaning else ("prepared",)):
         raise ValueError("The route copy has no matching provenance")
     source = Path(record["source"]).resolve()
     root = Path(record["temporary_root"])
@@ -140,11 +158,58 @@ def owned_world(record):
 
 def verify(path):
     record = json.loads(path.read_text())
+    if record.get("status") == "cleaned":
+        source = Path(record["source"])
+        if manifest(source) != record["files"] or directories(source) != record["directories"]:
+            raise ValueError("The original world changed after the route")
+        return dict(record["cleanup"], status="verified", source_unchanged=True)
     source, world = owned_world(record)
     if manifest(source) != record["files"] or directories(source) != record["directories"]:
         raise ValueError("The original world changed during the route")
     return {"status": "verified", "pid": os.getpid(), "source_unchanged": True,
             "input_sha256": record["input_sha256"], "world": str(world), "world_files": manifest(world)}
+
+
+@contextmanager
+def claim(record):
+    _, world = owned_world(record, cleaning=True)
+    descriptor = os.open(world.parent / ACTIVE, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise ValueError("The route temporary world is in use; no files were removed") from error
+        yield world
+    finally:
+        os.close(descriptor)
+
+
+def cleanup(path, outcome="finished"):
+    record = json.loads(path.read_text())
+    if record.get("status") == "cleaned":
+        if Path(record["temporary_root"]).exists():
+            raise ValueError("The cleaned route path has been reused; no files were removed")
+        return record["cleanup"]
+    with claim(record) as world:
+        source = Path(record["source"])
+        source_error = None
+        try:
+            unchanged = manifest(source) == record["files"] and directories(source) == record["directories"]
+        except (OSError, ValueError) as error:
+            unchanged = False
+            source_error = str(error)
+        files = manifest(world)
+        result = {"status": "cleaned", "pid": os.getpid(), "outcome": outcome, "source_unchanged": unchanged,
+                  "input_sha256": record["input_sha256"], "world_files_sha256": manifest_digest(files),
+                  "world_files": len(files), "world_bytes": sum(item["bytes"] for item in files.values())}
+        if source_error:
+            result["source_verification_error"] = source_error
+        record["status"] = "cleaning"
+        write_json(path, record)
+        shutil.rmtree(world.parent)
+        record.update(status="cleaned", cleanup=result)
+        write_json(path, record)
+        return result
 
 
 def main():
@@ -155,16 +220,21 @@ def main():
     create.add_argument("--output", type=Path, required=True)
     check = commands.add_parser("verify")
     check.add_argument("--manifest", type=Path, required=True)
+    finish = commands.add_parser("cleanup")
+    finish.add_argument("--manifest", type=Path, required=True)
+    finish.add_argument("--outcome", choices=("passed", "failed", "cancelled", "finished"), default="finished")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
             path, record = prepare(args.source, args.output)
             result = {"status": record["status"], "manifest": str(path), "world": record["world"],
                       "input_sha256": record["input_sha256"], "input_bytes": record["input_bytes"]}
-        else:
+        elif args.command == "verify":
             result = verify(args.manifest)
+        else:
+            result = cleanup(args.manifest, args.outcome)
         print(json.dumps(result, ensure_ascii=False))
-        return 0
+        return 1 if result.get("source_unchanged") is False else 0
     except (OSError, ValueError, KeyError) as error:
         print(json.dumps({"status": "failed", "reason": str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1

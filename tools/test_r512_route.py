@@ -4,6 +4,8 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 spec = importlib.util.spec_from_file_location("r512_route", Path(__file__).with_name("r512-route.py"))
@@ -16,6 +18,9 @@ class RouteWorldCopyTests(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.base = Path(self.folder.name)
+        budget = patch.object(route, "require_storage_budget", return_value={"free_bytes": 80 << 30, "build_bytes": 0})
+        self.budget = budget.start()
+        self.addCleanup(budget.stop)
         self.world = self.base / "original"
         (self.world / "region").mkdir(parents=True)
         (self.world / "level.dat").write_bytes(b"typed level fixture")
@@ -23,7 +28,7 @@ class RouteWorldCopyTests(unittest.TestCase):
 
     def copy(self):
         path, value = route.prepare(self.world, self.base / "reports")
-        self.addCleanup(shutil.rmtree, value["temporary_root"])
+        self.addCleanup(shutil.rmtree, value["temporary_root"], ignore_errors=True)
         return path, value
 
     def test_copy_has_independent_files_and_verification_keeps_every_source_byte(self):
@@ -90,6 +95,71 @@ class RouteWorldCopyTests(unittest.TestCase):
         path.write_text(json.dumps(value))
         with self.assertRaisesRegex(ValueError, "independent temporary world"):
             route.verify(path)
+
+    def test_storage_refusal_happens_before_allocating_a_temporary_world(self):
+        self.budget.side_effect = ValueError("Storage budget refused")
+        with patch.object(route.tempfile, "mkdtemp") as create:
+            with self.assertRaisesRegex(ValueError, "Storage budget"):
+                route.prepare(self.world, self.base / "reports")
+            create.assert_not_called()
+        self.assertFalse((self.base / "reports").exists())
+
+    def test_copy_bytes_are_reserved_in_addition_to_the_free_space_floor(self):
+        with patch.object(route.shutil, "disk_usage", return_value=SimpleNamespace(free=route.MIN_FREE_BYTES + 1)), \
+             patch.object(route.tempfile, "mkdtemp") as create:
+            with self.assertRaisesRegex(ValueError, "temporary copy"):
+                route.prepare(self.world, self.base / "reports")
+            create.assert_not_called()
+        self.assertFalse((self.base / "reports").exists())
+
+    def test_finish_keeps_compact_evidence_and_removes_only_the_owned_copy(self):
+        before = route.manifest(self.world)
+        path, record = self.copy()
+        copy = Path(record["world"])
+        (copy / "level.dat").write_bytes(b"accepted route edits")
+        expected = route.manifest_digest(route.manifest(copy))
+        result = route.cleanup(path, "failed")
+        self.assertEqual(result["world_files_sha256"], expected)
+        self.assertEqual(result["outcome"], "failed")
+        self.assertTrue(result["source_unchanged"])
+        self.assertFalse(copy.parent.exists())
+        self.assertEqual(route.manifest(self.world), before)
+        self.assertEqual(route.cleanup(path), result)
+        self.assertTrue(route.verify(path)["source_unchanged"])
+
+    def test_an_active_copy_cannot_be_cleaned_and_is_released_after_the_run(self):
+        path, record = self.copy()
+        with route.claim(record):
+            with self.assertRaisesRegex(ValueError, "in use"):
+                route.cleanup(path)
+            self.assertTrue(Path(record["world"]).exists())
+        self.assertTrue(route.cleanup(path)["source_unchanged"])
+        self.assertFalse(Path(record["temporary_root"]).exists())
+
+    def test_foreign_owner_is_never_removed(self):
+        path, record = self.copy()
+        marker = Path(record["temporary_root"]) / route.MARKER
+        owner = json.loads(marker.read_text())
+        owner["nonce"] = "another preparation"
+        marker.write_text(json.dumps(owner))
+        with self.assertRaisesRegex(ValueError, "belongs to another"):
+            route.cleanup(path)
+        self.assertTrue(Path(record["world"]).exists())
+
+    def test_a_source_change_is_reported_while_the_owned_temporary_copy_is_removed(self):
+        path, record = self.copy()
+        (self.world / "level.dat").write_bytes(b"external change")
+        self.assertFalse(route.cleanup(path)["source_unchanged"])
+        self.assertFalse(Path(record["temporary_root"]).exists())
+        self.assertEqual((self.world / "level.dat").read_bytes(), b"external change")
+
+    def test_an_unavailable_source_does_not_leave_the_owned_copy_behind(self):
+        path, record = self.copy()
+        shutil.rmtree(self.world)
+        result = route.cleanup(path)
+        self.assertFalse(result["source_unchanged"])
+        self.assertIn("source_verification_error", result)
+        self.assertFalse(Path(record["temporary_root"]).exists())
 
 
 if __name__ == "__main__":

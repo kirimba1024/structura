@@ -546,6 +546,176 @@
           }
         }
       ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 45188,
+      "head": "4a4f9cf3395522fdab6bbce6dc65fb696203f08c",
+      "source_sha256": "d8762e04e8fc23730d3b8daccb3c1a51df7992ad2074fa45ba03b38ad3b6063c",
+      "sources_unchanged": true,
+      "seconds": 14.897,
+      "run": "20261031T204530.076994Z-b43dec",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 45198,
+          "seconds": 0.126,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 45227,
+          "seconds": 5.339,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 45253,
+          "seconds": 0.107,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 45257,
+          "seconds": 9.158,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test Atlas AtlasCore FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+      "pid": 46149,
+      "head": "0ebc65ffd5f471917c3a8195d37010787beab56f",
+      "source_sha256": "48bf42cf23bab306cb39b404836f07afa54bf3623b5ad5e86af4a3ba534f3976",
+      "sources_unchanged": true,
+      "seconds": 12.235,
+      "run": "20261031T205402.091111Z-f8bdd1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 46160,
+          "seconds": 12.075,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 42,
+            "passedTests": 37,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "assertionFailures": 8,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasCacheTests testClearKeepsAnotherSessionsGenerationAndForeignEntries]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasCacheTests testImageBatchKeepsThePreviousGenerationUntilReplacementIsAccepted]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasCacheTests testQuotaEvictsUnusedWorldsWithoutRemovingTheActiveGeneration]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasCacheTests testTwoReadersAndActiveWriterSurviveQuotaPressure]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasCacheTests testWriterAndGenerationLeasesReleaseAfterEOFAndCrash]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test Atlas AtlasCore FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+      "pid": 46373,
+      "head": "0ebc65ffd5f471917c3a8195d37010787beab56f",
+      "source_sha256": "446ef3807af36171eba6bd6d5aae4fff0adcfe370e8af40fba6579eff88ad326",
+      "sources_unchanged": true,
+      "seconds": 28.989,
+      "run": "20261031T205444.024586Z-c37724",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 46384,
+          "seconds": 11.162,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 42,
+            "passedTests": 42,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 46564,
+          "seconds": 17.622,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test Atlas AtlasCore FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard --configuration Release",
+      "pid": 46782,
+      "head": "0ebc65ffd5f471917c3a8195d37010787beab56f",
+      "source_sha256": "446ef3807af36171eba6bd6d5aae4fff0adcfe370e8af40fba6579eff88ad326",
+      "sources_unchanged": true,
+      "seconds": 370.191,
+      "run": "20261031T205544.080904Z-f01fb2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 46797,
+          "seconds": 12.471,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 42,
+            "passedTests": 42,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 46996,
+          "seconds": 357.313,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
@@ -776,5 +946,12 @@
   "prepared_game_fixes": {
     "water_chests_language": "Targeted Debug/Release passed.",
     "atlas_cache": "Existing Debug regressions reproduced: canonical-path generation cleanup and world URL identity; fixing before the large run."
-  }
+  },
+  "r512_lifecycle_python": {
+    "command": "python3 -m unittest discover -s tools -p test_r512_route.py",
+    "tests": 16,
+    "status": "passed",
+    "scope": "owned synthetic copies; resource refusal, exclusive lease, success/failure/cancel cleanup, source changed/missing, idempotence, foreign nonce"
+  },
+  "atlas_cache_and_route_copy": "Debug and Release passed; canonical path comparison and eviction, protected readers, owned copy lease and finalization. No ten-minute R512 run."
 }
