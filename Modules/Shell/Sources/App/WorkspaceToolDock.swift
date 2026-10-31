@@ -22,19 +22,6 @@ struct WorkspaceInlineToolModes<Content: View>: View {
     }
 }
 
-extension WorkspaceToolFramesKey {
-    static func visibleFrames(_ frames: [String: CGRect]) -> [String: CGRect] {
-        let clips = frames.filter { $0.key.hasPrefix("layout.context") }
-        return frames.reduce(into: [:]) { result,item in
-            var rect = item.value
-            for (name,clip) in clips where item.key.hasPrefix("overlay."+String(name.dropFirst("layout.".count))+".") {
-                rect = rect.intersection(clip)
-            }
-            if !rect.isNull,!rect.isEmpty { result[item.key] = rect }
-        }
-    }
-}
-
 private struct WorkspaceToolHitShape: Shape {
     var rectangles: [CGRect]
     func path(in rect: CGRect) -> Path {
@@ -48,7 +35,7 @@ extension View {
     @MainActor func workspaceToolLayout(in session: DocumentSession) -> some View {
         coordinateSpace(name: WorkspaceToolFramesKey.coordinateSpace)
             .onPreferenceChange(WorkspaceToolFramesKey.self) { frames in
-                let overlays = WorkspaceToolFramesKey.visibleFrames(frames).filter { $0.key.hasPrefix("overlay.") && !$0.value.isEmpty }
+                let overlays = WorkspaceToolDock.visibleFrames(frames).filter { $0.key.hasPrefix("overlay.") && !$0.value.isEmpty }
                 if session.sceneOverlayFrames != overlays { session.sceneOverlayFrames = overlays }
             }
             .onDisappear { session.sceneOverlayFrames = [:] }
@@ -122,6 +109,17 @@ struct WorkspaceSceneNavigation: View {
 struct WorkspaceToolDock: View {
     static let railWidth: CGFloat = 36
     static let gap: CGFloat = 4
+    nonisolated static func visibleFrames(_ frames: [String: CGRect]) -> [String: CGRect] {
+        let clips = frames.filter { $0.key.hasPrefix("layout.context") }
+        return frames.reduce(into: [:]) { result,item in
+            var rect = item.value
+            for (name,clip) in clips where item.key.hasPrefix("overlay."+String(name.dropFirst("layout.".count))+".") {
+                rect = rect.intersection(clip)
+            }
+            if !rect.isNull,!rect.isEmpty { result[item.key] = rect }
+        }
+    }
+
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     var top: CGFloat = 52
@@ -150,7 +148,7 @@ struct WorkspaceToolDock: View {
         return key == "Select" ? "Selection" : key
     }
     private var hitFrames: [CGRect] {
-        WorkspaceToolFramesKey.visibleFrames(frames).filter { $0.key.hasPrefix("anchor.") || $0.key.hasPrefix("control.") || $0.key.hasPrefix("overlay.context") }.map(\.value)
+        Self.visibleFrames(frames).filter { $0.key.hasPrefix("anchor.") || $0.key.hasPrefix("control.") || $0.key.hasPrefix("overlay.context") }.map(\.value)
     }
 
     var body: some View {

@@ -41,7 +41,7 @@ import simd
     }
 
     func testContextHitFramesKeepGapsAndClippedControlsInTheScene() {
-        let frames = WorkspaceToolFramesKey.visibleFrames([
+        let frames = WorkspaceToolDock.visibleFrames([
             "layout.context": CGRect(x: 100,y: 50,width: 200,height: 80),
             "overlay.context.first": CGRect(x: 108,y: 42,width: 28,height: 28),
             "overlay.context.second": CGRect(x: 148,y: 50,width: 28,height: 28),
