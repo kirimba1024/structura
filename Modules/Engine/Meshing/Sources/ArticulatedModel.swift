@@ -13,13 +13,13 @@ package enum ArticulatedModel {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var t = SavedAnimalPose.transform(part.transform,name: name,data: data)
-        t = ArmadilloPose.transform(t,name: name,data: data,inverted: inverted)
+        t = ArmadilloPose.transform(t,name: name,data: data)
         t = WolfPose.transform(t,name: name,data: data)
-        t = CamelPose.transform(t,name: name,data: data,inverted: inverted)
+        t = CamelPose.transform(t,name: name,data: data)
         t = BreezePose.transform(t,name: name,data: data)
         t = EndermanPose.transform(t,name: name,data: data)
         t = ShulkerPose.transform(t,name: name,data: data)
-        let poseName = name == "hat" && rootChild ? "head" : name
+        let poseName = rootChild && EntityModelParts.followsHeadPose(name,data: data) ? "head" : name
         if armorStand,let key = poseNames[poseName] {
             let values = data["Pose"]?[key]?.items.compactMap(\.number) ?? []
             if values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < 36000 }) { for i in 0..<3 { t[3+i] = Float(values[i]) * .pi/180 } }
@@ -34,8 +34,8 @@ package enum ArticulatedModel {
             let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
             let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
             if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
-        } else if !SavedAnimalPose.locksHead(data),!ArmadilloPose.active(data),!CamelPose.active(data),poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
-            t[3] += Float(max(-90,min(90,pitch))) * (inverted ? -1 : 1) * .pi/180
+        } else if poseName == (EntityModelParts.isHorse(data) ? "head_parts" : "head") {
+            t[3] = EntityHeadPose.rotation(t[3],data: data,inverted: inverted)
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))
         let ry = simd_float4x4(simd_quatf(angle: t[4],axis: SIMD3(0,1,0)))

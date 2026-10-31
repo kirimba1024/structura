@@ -81,6 +81,24 @@ import simd
         } }
     }
 
+    func testHeadDragUsesTheModelsNativePitchLimitsAfterSnapping() throws {
+        let pose = try EntityPose(entity())
+        for bounds: ClosedRange<Double> in [-25...45,-22.5...25] {
+            for upward in [false,true] {
+                let view = gizmo(pose),camera = try XCTUnwrap(view.projection?.camera)
+                view.update(camera: camera,selection: nil,pose: pose,pitchRange: bounds,snap: true)
+                let point = try XCTUnwrap(view.projection?.look?.point)
+                var result: SIMD2<Double>?
+                view.rotate = { result = $0 }
+                view.mouseDown(with: try event(.leftMouseDown,point))
+                view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: point.x,y: point.y+(upward ? -10000 : 10000))))
+                let angles = try XCTUnwrap(result)
+                XCTAssertEqual(angles.x,pose.yaw)
+                XCTAssertEqual(angles.y,upward ? bounds.upperBound : bounds.lowerBound)
+            }
+        }
+    }
+
     func testOffsetHeadTiltsAroundItsOwnFixedPivot() throws {
         let pose = EntityPose(try entity(yaw: 37.125)),view = gizmo(pose),camera = try XCTUnwrap(view.projection?.camera)
         let head = SIMD3<Double>(0.8,1.2,0.4)

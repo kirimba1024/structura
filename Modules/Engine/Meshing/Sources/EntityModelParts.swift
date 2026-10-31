@@ -4,6 +4,15 @@ import WorldModel
 import Foundation
 
 package enum EntityModelParts {
+    package static func followsHeadPose(_ name: String,data: NBT) -> Bool {
+        if name == "hat" { return true }
+        switch data["id"]?.text {
+        case "minecraft:rabbit": return ["left_ear","right_ear","nose"].contains(name)
+        case "minecraft:chicken": return ["beak","red_thing"].contains(name)
+        default: return false
+        }
+    }
+
     package static func isIllager(_ data: NBT) -> Bool {
         ["minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:illusioner"].contains(data["id"]?.text ?? "")
     }

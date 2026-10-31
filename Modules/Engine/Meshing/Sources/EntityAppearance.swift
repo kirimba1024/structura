@@ -2,6 +2,7 @@ import Voxel
 import Minecraft
 import Assets
 import WorldModel
+import simd
 import Foundation
 
 package struct EntityAppearance {
@@ -21,6 +22,12 @@ package struct EntityAppearance {
     package func placement(yaw: Float) -> Placement {
         let angle = yaw*Float.pi/180
         return Placement(c: cos(angle),s: sin(angle),scale: scale,baseline: baseline)
+    }
+
+    package func modelTransform(_ entity: WorldEntity) -> simd_float4x4? {
+        let attachment = ShulkerPose.attachment(entity.data,baseline: baseline)
+        let named = NamedEntityPose.transform(entity,baseline: baseline,scale: scale)
+        return named.map { $0 * (attachment ?? matrix_identity_float4x4) } ?? attachment
     }
     package let layer: String
     package let texture: String

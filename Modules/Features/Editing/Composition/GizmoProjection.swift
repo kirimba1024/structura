@@ -79,8 +79,8 @@ package struct GizmoProjection {
             planes = [(0,"X",SIMD3(0,1,0),SIMD3(0,0,1),Double.pi/4),
                       (1,"Y",SIMD3(1,0,0),SIMD3(0,0,1),-Double.pi/6),
                       (2,"Z",SIMD3(1,0,0),SIMD3(0,1,0),Double.pi*3/4)]
-            planes.removeAll { !axes.contains(BlockAxis.allCases[$0.0]) }
         }
+        planes.removeAll { !axes.contains(BlockAxis.allCases[$0.0]) }
         let radius = radius
         rings = planes.compactMap { axis,label,u,v,angle in
             let ringCenter = pose?.position ?? center

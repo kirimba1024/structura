@@ -22,15 +22,19 @@ struct EntityTransformPanel: View {
                 }
                 if compact,transform.attachment(in: session) == nil {
                     HStack(spacing: 4) {
-                        TextField("",value: angle(1),format: .number.precision(.fractionLength(0...2)))
-                            .modifier(PixelAngleFieldAppearance(title: "Body facing · yaw",detail: "Set horizontal facing in degrees. Return finishes one undoable turn."))
-                            .onSubmit { transform.finishGesture(in: session) }
-                        if transform.supportsPitch(in: session) {
-                            TextField("",value: angle(0),format: .number.precision(.fractionLength(0...2)))
-                                .modifier(PixelAngleFieldAppearance(pitch: true,title: "Head tilt · pitch",detail: "Set up/down head tilt in degrees. Return finishes one undoable turn."))
+                        if transform.supportsFacing(in: session) {
+                            TextField("",value: angle(1),format: .number.precision(.fractionLength(0...2)))
+                                .modifier(PixelAngleFieldAppearance(title: "Body facing · yaw",detail: "Set horizontal facing in degrees. Return finishes one undoable turn."))
                                 .onSubmit { transform.finishGesture(in: session) }
                         }
-                        IconActionButton("camera",title: "Look at camera",detail: "Turn this creature toward the camera.") { transform.look(at: session.camera.position,in: session) }
+                        if transform.supportsPitch(in: session) {
+                            TextField("",value: angle(0),format: .number.precision(.fractionLength(0...2)))
+                                .modifier(PixelAngleFieldAppearance(pitch: true,title: "Head tilt · pitch",detail: transform.headTiltDetail(in: session)))
+                                .onSubmit { transform.finishGesture(in: session) }
+                        }
+                        if transform.supportsPitch(in: session) {
+                            IconActionButton("camera",title: "Look at camera",detail: "Turn this creature toward the camera.") { transform.look(at: session.camera.position,in: session) }
+                        }
                         IconActionButton("grid",title: "Snap movement and facing",detail: "Snap feet to block centers and rotation to 15° steps; Shift uses 5°.",selected: transform.snap) { transform.snap.toggle() }
                     }
                 } else if let attachment = transform.attachment(in: session) {
@@ -45,7 +49,7 @@ struct EntityTransformPanel: View {
                     .hoverHint("Attached object rotation\nTurn around a world axis. Attached objects move in whole blocks.")
                 } else {
                     HStack(spacing: 4) {
-                        RotationValuesPanel(axes: [1],values: angle,reset: { reset(1) },finish: { transform.finishGesture(in: session) })
+                        if transform.supportsFacing(in: session) { RotationValuesPanel(axes: [1],values: angle,reset: { reset(1) },finish: { transform.finishGesture(in: session) }) }
                         if transform.supportsPitch(in: session) {
                             RotationValuesPanel(axes: [0],values: angle,reset: { reset(0) },finish: { transform.finishGesture(in: session) })
                         }
@@ -61,7 +65,7 @@ struct EntityTransformPanel: View {
                             }
                         }
                         IconActionButton("grid",title: "Snap movement and facing",detail: "Snap feet to block centers and facing to 15° steps; Shift uses 5°.",selected: transform.snap) { transform.snap.toggle() }
-                        PanelHelp(transform.supportsPitch(in: session) ? "The disc turns the body; the head handle tilts up/down. Look at camera and Look at point aim the creature. Snap uses 15° steps; Shift uses 5°." : "The disc changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5°.")
+                        PanelHelp(!transform.supportsFacing(in: session) ? transform.facingUnavailableReason : transform.supportsPitch(in: session) ? "The disc turns the body; the head handle tilts up/down. \(transform.headTiltDetail(in: session)) Look at camera and Look at point aim the creature. Snap uses 15° steps; Shift uses 5°." : "The disc changes facing. \(transform.headTiltUnavailableReason(in: session)) Snap uses 15° steps; Shift uses 5°.")
                     }
                 }
             }

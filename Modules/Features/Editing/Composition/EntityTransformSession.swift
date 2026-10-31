@@ -64,6 +64,14 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         if snap,attachment(in: session) == nil,pose.position != self.pose(in: session)?.position { pose = pose.snappingPosition() }
         do {
             let source = candidate ?? original
+            if pose.yaw != EntityPose(source).yaw,!supportsFacing(in: session) { throw WorldError.invalid(facingUnavailableReason) }
+            if pose.pitch != EntityPose(source).pitch {
+                guard pose.pitch.isFinite else { throw WorldError.invalid("Head tilt must be a finite angle") }
+                guard let range = EntityHeadPose.read(source,models: editing.exportMaterials?.objects).range else {
+                    throw WorldError.invalid(headTiltUnavailableReason(in: session))
+                }
+                pose.pitch = max(range.lowerBound,min(range.upperBound,pose.pitch))
+            }
             let changed = try EntityTransform.applying(pose,to: source,attachmentPixels: paintingPixels(source,in: session))
             candidate = changed
             if let player {
@@ -78,7 +86,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
                 editing.preview = .entity(plan)
                 editing.statusModel.message = "\(plan.label) preview · Apply or Cancel"
             }
-        } catch { editing.statusModel.message = error.localizedDescription }
+        } catch { editing.fail(error) }
     }
 
     func attachment(in session: DocumentSession) -> EntityAttachment? {
@@ -95,7 +103,9 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
 
     private func selected(in session: DocumentSession) -> WorldEntity? {
         let selected = session.scenePlayer.selectedEntity ?? session.editing?.selectedEntity
-        return matchesSelection(in: session) ? candidate ?? selected : selected
+        guard matchesSelection(in: session) else { return selected }
+        if player == nil,candidate != original,session.editing?.preview == nil { return selected }
+        return candidate ?? selected
     }
 
     private func paintingPixels(_ entity: WorldEntity,in session: DocumentSession) -> SIMD2<Int>? {
@@ -133,20 +143,51 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         else { editing.apply() }
     }
 
-    func supportsPitch(in session: DocumentSession) -> Bool {
-        lookOrigin(in: session) != nil
+    var facingUnavailableReason: String { "Body facing is unavailable for End Crystal. Its model's spin does not come from saved yaw." }
+
+    func supportsFacing(in session: DocumentSession) -> Bool {
+        guard let entity = selected(in: session) else { return false }
+        return entity.id != "minecraft:end_crystal"
     }
 
-    func lookOrigin(in session: DocumentSession) -> SIMD3<Double>? {
-        guard let entity = selected(in: session),entity.id != "minecraft:armor_stand",EntityAttachment.kind(for: entity.id) == nil,
-              let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],
-              let anchor = ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) else { return nil }
-        let point = anchor.columns.3
-        return entity.position+SIMD3<Double>(appearance.placement(yaw: entity.yaw).point(SIMD3(point.x,point.y,point.z)))
+    func supportsPitch(in session: DocumentSession) -> Bool {
+        headPose(in: session)?.range != nil
+    }
+
+    func headPose(in session: DocumentSession,entity: WorldEntity? = nil) -> EntityHeadPose? {
+        guard pose(in: session) != nil,let entity = entity ?? selected(in: session) else { return nil }
+        return EntityHeadPose.read(entity,models: session.editing?.exportMaterials?.objects)
+    }
+
+    func lookOrigin(in session: DocumentSession) -> SIMD3<Double>? { headPose(in: session)?.origin }
+
+    func headTiltUnavailableReason(in session: DocumentSession) -> String {
+        guard let capability = headPose(in: session) else { return "Finish the current preview or select a creature to edit its head tilt." }
+        guard case .unavailable(let reason) = capability else { return "Head tilt is available." }
+        switch reason {
+        case .model: return "Head tilt requires a supported model for the selected client."
+        case .joint: return "This model has no independent head joint."
+        case .attachment: return "Attached objects use their mounting directions."
+        case .armorStand: return "Armor stand head angles use its saved Pose fields."
+        case .flightHistory: return "The dragon's head follows its flight history and saved phase. It has no independent saved head tilt."
+        case .bodyPitch: return "This model uses body pitch rather than independent head tilt."
+        case .multipleHeads: return "This model uses separate head joints; independent head editing is not supported."
+        case .nativeAnimation: return "The native model has no independently adjustable saved head tilt."
+        case .savedPose: return "The saved pose fixes this creature's head angle."
+        }
+    }
+
+    func headTiltDetail(in session: DocumentSession) -> String {
+        guard let range = headPose(in: session)?.range else { return headTiltUnavailableReason(in: session) }
+        return "Set head tilt from \(range.lowerBound.formatted(.number.precision(.fractionLength(0...1))))° to \(range.upperBound.formatted(.number.precision(.fractionLength(0...1))))°. Return finishes one undoable turn."
     }
 
     func look(at point: SIMD3<Double>,in session: DocumentSession) {
-        guard var pose = pose(in: session),let origin = lookOrigin(in: session),let angles = EntityLook.aim(from: pose.position,head: origin,to: point,yaw: pose.yaw) else { return }
+        guard var pose = pose(in: session),let entity = selected(in: session) else { return }
+        guard let angles = EntityHeadPose.aim(entity,models: session.editing?.exportMaterials?.objects,to: point) else {
+            session.editing?.fail(WorldError.invalid("This head cannot point at the target from its current pose"))
+            return
+        }
         pose.yaw = angles.x; pose.pitch = angles.y
         update(pose,in: session); finishGesture(in: session)
     }

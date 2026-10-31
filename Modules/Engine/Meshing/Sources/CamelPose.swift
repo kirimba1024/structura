@@ -15,7 +15,7 @@ package enum CamelPose {
         return true
     }
 
-    package static func transform(_ original: [Float],name: String,data: NBT,inverted: Bool) -> [Float] {
+    package static func transform(_ original: [Float],name: String,data: NBT) -> [Float] {
         guard active(data),original.count == 9 else { return original }
         var t = original
         if sitting(data) {
@@ -28,10 +28,6 @@ package enum CamelPose {
                 t[0] = name == "left_hind_leg" ? 5.9 : -5.9;t[1] = 21.5;t[2] = 14.5;t[3] = -1.5707964;t[4] = name == "left_hind_leg" ? -0.2617994 : 0.2617994
             default: break
             }
-        }
-        if name == "head" {
-            let pitch = (data["Rotation"]?.items.dropFirst().first?.number ?? 0) * (inverted ? -1 : 1)
-            if pitch.isFinite { t[3] = Float(max(-25,min(45,pitch))) * 0.017453292 }
         }
         return t
     }

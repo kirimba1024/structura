@@ -106,9 +106,7 @@ package struct ObjectMesher {
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
             let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
             let c = coordinates.c,s = coordinates.s
-            let attachment = ShulkerPose.attachment(entity.data,baseline: coordinates.baseline)
-            let named = NamedEntityPose.transform(entity,baseline: coordinates.baseline,scale: coordinates.scale)
-            let placement = named.map { $0 * (attachment ?? matrix_identity_float4x4) } ?? attachment
+            let placement = appearance.modelTransform(entity)
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
                 if let placement {
                     let p = placement*SIMD4(vertex,1)

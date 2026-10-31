@@ -77,6 +77,7 @@ import simd
     package private(set) var translationDelta: Double?
     private var rotation = SIMD2<Double>.zero
     private var snapping = true
+    private var pitchRange: ClosedRange<Double> = -90...90
     private var isEntity = false
     private var changed = false
     private var origin: SIMD3<Double>?
@@ -98,6 +99,7 @@ import simd
         let source: BlockSelection?
         let pose: EntityPose?
         let pitch: Bool
+        let pitchRange: ClosedRange<Double>
         let discrete: Bool
         let lookOrigin: SIMD3<Double>?
         let snap: Bool
@@ -118,14 +120,14 @@ import simd
     package var isDragging: Bool { dragging != nil || ringDrag != nil || lookDrag != nil || pressedTurn != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,selection: BlockSelection?,sourceSelection: BlockSelection? = nil,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,canExpand: Bool = false) {
+    package func update(camera: CameraSnapshot,selection: BlockSelection?,sourceSelection: BlockSelection? = nil,pose: EntityPose? = nil,pitch: Bool = true,pitchRange: ClosedRange<Double> = -90...90,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = BlockAxis.all,controlBounds: CGRect? = nil,lookOrigin: SIMD3<Double>? = nil,discrete: Bool = false,canExpand: Bool = false) {
         if self.target != target { cancelGesture(); self.target = target; layoutKey = nil }
         guard ringDrag == nil,lookDrag == nil,pressedTurn == nil,!isExpanding else { return }
         let key = LayoutKey(position: camera.position,forward: camera.forward,aspect: camera.aspect,span: camera.orthographicSpan,bounds: bounds,
-            selection: selection,source: sourceSelection,pose: pose,pitch: pitch,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds,canExpand: canExpand)
+            selection: selection,source: sourceSelection,pose: pose,pitch: pitch,pitchRange: pitchRange,discrete: discrete,lookOrigin: lookOrigin,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds,canExpand: canExpand)
         guard layoutKey != key else { return }
         layoutKey = key
-        snapping = snap; isEntity = pose != nil
+        snapping = snap; self.pitchRange = pitchRange; isEntity = pose != nil
         rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? .zero
         origin = pose?.position ?? selection?.lower.vector
         bodyBox = box ?? selection.map { OutlineBox($0) }
@@ -333,7 +335,7 @@ import simd
             angles.y -= delta
             let step: Double? = event.modifierFlags.contains(.shift) ? 5 : snapping ? 15 : nil
             if let step { angles.y = (angles.y/step).rounded(.toNearestOrAwayFromZero)*step }
-            angles.y = max(-90,min(90,angles.y))
+            angles.y = max(pitchRange.lowerBound,min(pitchRange.upperBound,angles.y))
             if angles != drag.angles { drag.angles = angles; lookDrag = drag; changed = true; rotate?(angles); needsDisplay = true }
             return
         }

@@ -318,7 +318,8 @@ private struct SceneBackdropState: Equatable {
         let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
         let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
         let pose = enabled ? entity.map(EntityPose.init) : nil
-        let lookOrigin = pose == nil ? nil : session.entityTransform.lookOrigin(in: session)
+        let headPose = pose == nil ? nil : session.entityTransform.headPose(in: session,entity: entity)
+        let lookOrigin = headPose?.origin
         let blocks = enabled && (editing?.selectedEntity == nil || editing?.preview?.placement?.clipboard.isEntityOnly == false) && pose == nil
         let canTransformBlocks = blocks && editing?.selectionCaptureUnavailable == nil
         let placed = editing?.presentedPreview?.proposal.placement
@@ -329,8 +330,8 @@ private struct SceneBackdropState: Equatable {
         let attachment = session.entityTransform.attachment(in: session)
         let canExpand = enabled && session.scenePlayer.selected == nil && editing?.selectedEntity?.id != "minecraft:player" && editing?.selectionRequest != nil && editing?.preview == nil && editing?.busy == false && editing?.fileBusy == false && editing?.selectionCaptureUnavailable == nil
         gizmo.update(camera: camera,selection: canTransformBlocks ? placed?.selection ?? editing?.selection : nil,sourceSelection: canTransformBlocks ? source : nil,
-            pose: pose,pitch: lookOrigin != nil,snap: pose == nil || session.entityTransform.snap,
-            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? editing?.rotationAxes ?? [],controlBounds: session.sceneControlBounds(bounds),lookOrigin: lookOrigin,discrete: attachment != nil,canExpand: canExpand)
+            pose: pose,pitch: lookOrigin != nil,pitchRange: headPose?.range ?? -90...90,snap: pose == nil || session.entityTransform.snap,
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: attachment?.axes ?? (pose != nil ? session.entityTransform.supportsFacing(in: session) ? [.y] : [] : editing?.rotationAxes ?? []),controlBounds: session.sceneControlBounds(bounds),lookOrigin: lookOrigin,discrete: attachment != nil,canExpand: canExpand)
         selectionHandles.update(camera: camera,a: editing?.cornerA,b: editing?.cornerB,
             enabled: blocks && editing?.preview == nil && editing?.busy == false && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
             controlBounds: session.sceneControlBounds(bounds),excluding: gizmo.rotationControlBounds.map { [$0] } ?? [],target: gizmoTarget,

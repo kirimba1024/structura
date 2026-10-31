@@ -9,6 +9,8 @@ package enum ArmadilloPose {
     package static func active(_ data: NBT) -> Bool { data["id"]?.text == "minecraft:armadillo" }
     private static func state(_ data: NBT) -> State { State(rawValue: data["state"]?.text ?? "") ?? .idle }
 
+    package static func locksHead(_ data: NBT) -> Bool { active(data) && state(data).closed }
+
     package static func visible(_ name: String,data: NBT) -> Bool {
         guard active(data) else { return true }
         let closed = state(data).closed
@@ -20,7 +22,7 @@ package enum ArmadilloPose {
         !(active(data) && state(data).closed && name == "body")
     }
 
-    package static func transform(_ original: [Float],name: String,data: NBT,inverted: Bool) -> [Float] {
+    package static func transform(_ original: [Float],name: String,data: NBT) -> [Float] {
         guard active(data),original.count == 9 else { return original }
         let state = state(data)
         var t = original
@@ -38,9 +40,6 @@ package enum ArmadilloPose {
             case "left_hind_leg","right_hind_leg": t[1] = 18;t[2] = 2
             default: break
             }
-        } else if name == "head" {
-            let pitch = (data["Rotation"]?.items.dropFirst().first?.number ?? 0) * (inverted ? -1 : 1)
-            if pitch.isFinite { t[3] = Float(max(-22.5,min(25,pitch))) * 0.017453292 }
         } else if state == .rolling,name == "cube" { t[1] = 21 }
         return t
     }
