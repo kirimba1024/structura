@@ -1,3 +1,4 @@
+import Document
 import Inspection
 import Voxel
 import Meshing
@@ -8,6 +9,66 @@ import XCTest
 @testable import Shell
 
 final class ObjectSearchTests: XCTestCase {
+    @MainActor func testCatalogFindUsesExactResourceIDsBeforeCountingAndManualTextOrUUIDRestoresTextSearch() async throws {
+        var indices = [UInt16](repeating: 0,count: 4096)
+        indices[0] = 1; indices[1] = 2
+        let page = SectionPage(y: 0,palette: [stone,BlockState(name: "minecraft:stone_bricks",properties: [:]),chest],indices: indices)
+        var value = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [0: page],sourceBytes: 0,fingerprint: 0)
+        func entity(_ id: String,_ uuid: [Int32],_ fields: [String:NBT] = [:]) -> NBT {
+            .compound(fields.merging(["id":.string(id),"UUID":.ints(uuid),"Pos":.list(type: 6,[.double(2.5),.double(2),.double(3.5)])]) { _,value in value })
+        }
+        func item(_ id: String) -> NBT { .compound(["id":.string(id),"count":.int(1)]) }
+        value.entities = try WorldEntity.read(.list(type: 10,[
+            entity("minecraft:wither_skeleton",[5,6,7,8]),entity("minecraft:wither",[1,2,3,4]),
+            entity("minecraft:item",[9,10,11,12],["Item":item("minecraft:stone_bricks")]),
+            entity("minecraft:item",[13,14,15,16],["Item":item("minecraft:stone")])]))
+        value.blockEntities = [BlockEntity(position: .init(x: 1,y: 0,z: 0),data: .compound([
+            "id":.string("minecraft:chest"),"Items":.list(type: 10,[item("minecraft:stone_bricks"),item("minecraft:stone")])]))]
+        let column = value
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/catalog-search")) { address in
+            address == column.address ? DocumentSource(column: column,digest: Data([1])) : nil
+        }
+        let search = ObjectSearchSession(document: document)
+        search.inSelection = true
+        func find() async {
+            search.find(selection: .init(.zero,.init(x: 15,y: 15,z: 15)),cells: nil,center: .zero)
+            await search.waitUntilIdle()
+        }
+        search.chooseTarget(.init(id: "minecraft:wither",kind: .entity),kinds: [.creatures])
+        await find()
+        XCTAssertEqual(search.result?.total,1)
+        XCTAssertEqual(search.result?.matches.first?.identity,"minecraft:wither")
+        search.text = "wither"
+        XCTAssertNil(search.target)
+        await find()
+        XCTAssertEqual(search.result?.total,2)
+        search.chooseTarget(.init(id: "minecraft:wither",kind: .entity),kinds: [.creatures])
+        search.text = "00000001-0000-0002-0000-000300000004"
+        XCTAssertNil(search.target)
+        await find()
+        XCTAssertEqual(search.result?.matches.first?.identity,"minecraft:wither")
+        let target = ObjectSearchTarget(id: "minecraft:stone",kind: .block)
+        search.chooseTarget(target,kinds: [.blocks])
+        await find()
+        XCTAssertEqual(search.result?.total,4094)
+        XCTAssertTrue(search.result?.matches.allSatisfy { $0.identity == "minecraft:stone" } == true)
+        let bounded = try ObjectSearch.search([column],text: target.id,kinds: [.blocks],limit: 1,target: target)
+        XCTAssertEqual(bounded.total,4094)
+        XCTAssertEqual(bounded.matches.count,1)
+        search.text = "stone"
+        await find()
+        XCTAssertEqual(search.result?.total,4095)
+        for kind in [ObjectSearchKind.items,.inventory] {
+            search.chooseTarget(.init(id: "minecraft:stone",kind: .item),kinds: [kind])
+            await find()
+            XCTAssertEqual(search.result?.total,kind == .inventory ? 2 : 1)
+            if kind == .inventory { XCTAssertTrue(search.result?.matches.allSatisfy { $0.item?.identity == "minecraft:stone" } == true) }
+            else { XCTAssertEqual(search.result?.matches.first?.entity?.data["Item"]?["id"],.string("minecraft:stone")) }
+        }
+        let revision = await document.revision
+        XCTAssertEqual(revision,0)
+    }
+
     func testUUIDSearchFindsRootsPassengersItemsAndLegacyIDsWithoutChangingData() throws {
         func node(_ id: String,_ x: Double,_ fields: [String:NBT]) -> NBT {
             .compound(fields.merging(["id":.string(id),"Pos":.list(type: 6,[.double(x),.double(2),.double(3.5)])]) { _,value in value })

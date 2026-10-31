@@ -20,6 +20,21 @@ package enum ObjectSearchKind: String, CaseIterable, Sendable {
     package static let selectable = allCases.filter { $0 != .all }
 }
 
+package struct ObjectSearchTarget: Equatable, Sendable {
+    package enum Kind: String, Sendable { case block,entity,item }
+    package let id: String
+    package let kind: Kind
+    package init(id: String,kind: Kind) { self.id = id; self.kind = kind }
+    func matches(_ state: BlockState) -> Bool { kind == .block && state.name == id }
+    func matches(_ entity: WorldEntity) -> Bool {
+        switch kind {
+        case .entity: entity.id == id
+        case .item: entity.id == "minecraft:item" && entity.data["Item"]?["id"]?.text == id
+        case .block: false
+        }
+    }
+}
+
 package struct ObjectMatch: Identifiable, Equatable, Sendable {
     package let id: Int
     package let isCreature: Bool
@@ -121,12 +136,14 @@ package enum ObjectSearch {
 
     package static func search(_ columns: [ChunkColumn],text: String,kind: ObjectSearchKind,region: BlockSelection? = nil,
                        cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil,
+                       target: ObjectSearchTarget? = nil,
                        check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
-        try search(columns,text: text,kinds: kind == .all ? Set(ObjectSearchKind.selectable) : [kind],region: region,cells: cells,limit: limit,center: center,check: check)
+        try search(columns,text: text,kinds: kind == .all ? Set(ObjectSearchKind.selectable) : [kind],region: region,cells: cells,limit: limit,center: center,target: target,check: check)
     }
 
     package static func search(_ columns: [ChunkColumn],text: String,kinds: Set<ObjectSearchKind>,region: BlockSelection? = nil,
                        cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil,
+                       target: ObjectSearchTarget? = nil,
                        check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
         try check()
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
@@ -155,6 +172,7 @@ package enum ObjectSearch {
                 for entity in column.entities {
                     try check()
                     guard kinds.contains(entity.id == "minecraft:item" ? .items : .creatures),
+                          target?.matches(entity) ?? true,
                           matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? "")+" "+(EntityIdentity(entity.data)?.uuid.uuidString ?? ""),words: words) else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
                     if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity),entity: entity) }
@@ -170,7 +188,7 @@ package enum ObjectSearch {
                     guard included(p),let page = column.sections[p.section] else { continue }
                     let state = page.palette[Int(page.indices[p.index])]
                     let identity = state.identifier
-                    guard !state.isAir,!state.isOmitted,matches(identity+" "+(object.data["id"]?.text ?? ""),words: words) else { continue }
+                    guard !state.isAir,!state.isOmitted,target?.matches(state) ?? true,matches(identity+" "+(object.data["id"]?.text ?? ""),words: words) else { continue }
                     if kinds.contains(.blocks),matches(identity,words: words) { continue }
                     record(creature: false,identity: identity,block: p,position: p.vector+0.5)
                 }
@@ -184,7 +202,7 @@ package enum ObjectSearch {
                     let page = column.sections[y]!
                     let identities = page.palette.map(\.identifier)
                     let accepted = page.palette.indices.map { i in
-                        !page.palette[i].isAir && !page.palette[i].isOmitted && matches(identities[i],words: words)
+                        !page.palette[i].isAir && !page.palette[i].isOmitted && (target?.matches(page.palette[i]) ?? true) && matches(identities[i],words: words)
                     }
                     guard accepted.contains(true) else { continue }
                     let x = column.address.x*16, z = column.address.z*16
@@ -197,8 +215,8 @@ package enum ObjectSearch {
             }
         }
         if center != nil { result.matches.sort(by: nearer); result.matches = Array(result.matches.prefix(limit)) }
-        if kinds.contains(.inventory) {
-            let inventory = try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center,check: check)
+        if kinds.contains(.inventory),target == nil || target?.kind == .item {
+            let inventory = try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center,exactID: target?.id,check: check)
             result.append(inventory,center: center,limit: limit)
             result.searchedColumns = columns.count
             if result.matches.count > limit { result.matches = Array(result.matches.prefix(limit)) }

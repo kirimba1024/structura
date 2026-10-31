@@ -12,7 +12,8 @@ import Combine
     package static let pageSize = 64
     package static let nearbyRadius = 8
 
-    @Published  package var text = ""
+    @Published package var text = "" { didSet { if text != oldValue { target = nil } } }
+    @Published package private(set) var target: ObjectSearchTarget?
     @Published package var kinds = Set(ObjectSearchKind.selectable)
     package var kind: ObjectSearchKind {
         get { kinds.count == ObjectSearchKind.selectable.count ? .all : ObjectSearchKind.selectable.first(where: kinds.contains) ?? .all }
@@ -41,6 +42,12 @@ import Combine
 
     package init(document: WorldDocument) { self.document = document }
 
+    package func chooseTarget(_ target: ObjectSearchTarget,kinds: Set<ObjectSearchKind>) {
+        text = target.id
+        self.kinds = kinds
+        self.target = target
+    }
+
     package var rows: ArraySlice<ObjectMatch> {
         guard let matches = result?.matches else { return [] }
         let start = min(page*Self.pageSize,matches.count)
@@ -56,10 +63,10 @@ import Combine
 
     package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,dimension: String? = nil,documentRevision: UInt64? = nil) {
         let playersWorld = kinds.contains(.players) || kinds.contains(.inventory) && includesPlayers ? playersWorld : nil
-        let request = Request(operation: UUID().uuidString,text: text,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,inSelection: inSelection,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
+        let request = Request(operation: UUID().uuidString,text: text,target: target,kinds: kinds,includesPlayerItems: includesPlayers,scope: scope,inSelection: inSelection,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = kinds.count == ObjectSearchKind.selectable.count ? ObjectSearchKind.all.rawValue : ObjectSearchKind.selectable.filter(kinds.contains).map(\.rawValue).joined(separator: " + ")
-        resultQuery = title + " · " + (query.isEmpty ? "all names" : "“"+query+"”")
+        resultQuery = title + " · " + (target.map { "Exact \($0.kind.rawValue) ID · \($0.id)" } ?? (query.isEmpty ? "all names" : "“"+query+"”"))
         result = ObjectSearchResult(); page = 0; chosen = nil; stale = false; unavailableProfiles = 0; unavailableRegions = 0; checkedColumns = 0
         partial = ObjectSearchResult(); nextProgress = .now
         running = true; status = "Searching · "+resultQuery
@@ -73,6 +80,7 @@ import Combine
     private struct Request: Sendable {
         let operation: String
         let text: String
+        let target: ObjectSearchTarget?
         let kinds: Set<ObjectSearchKind>
         let includesPlayerItems: Bool
         let scope: ObjectSearchScope
@@ -162,7 +170,7 @@ import Combine
                 if let column = try await document.column(address) {
                     let part = try await pool.runCancellable { check in
                         try ObjectSearch.search([column],text: request.text,kinds: request.kinds,region: request.region,
-                            cells: request.region == nil ? nil : request.cells,center: request.center,check: check)
+                            cells: request.region == nil ? nil : request.cells,center: request.center,target: request.target,check: check)
                     }
                     try accept(part,request: request,ticket: ticket)
                 }
@@ -219,7 +227,7 @@ import Combine
 
     nonisolated private static func searchPlayer(_ profile: PlayerReference,request: Request,check: @Sendable () throws -> Void) throws -> ObjectSearchResult {
         let words = ObjectSearch.words(request.text)
-        let items = request.kinds.contains(.inventory) && request.includesPlayerItems
+        let items = request.kinds.contains(.inventory) && request.includesPlayerItems && (request.target == nil || request.target?.kind == .item)
         if !items,profile.cachedName != nil,
             !ObjectSearch.matches(profile.name+" "+profile.id+" minecraft:player",words: words) { return ObjectSearchResult() }
         let player = try PlayerStorage.load(profile,check: check)
@@ -227,9 +235,9 @@ import Combine
         var result = ObjectSearchResult()
         if items {
             result = try InventorySearch.search([],text: request.text,region: request.region,cells: request.region == nil ? nil : request.cells,
-                players: [player],center: request.center,check: check)
+                players: [player],center: request.center,exactID: request.target?.id,check: check)
         }
-        guard request.kinds.contains(.players),ObjectSearch.matches(player.name+" "+player.id+" minecraft:player",words: words) else { return result }
+        guard request.target == nil,request.kinds.contains(.players),ObjectSearch.matches(player.name+" "+player.id+" minecraft:player",words: words) else { return result }
         guard let point = player.position else { throw WorldError.invalid("This player has no valid saved position") }
         let block = BlockPosition(x: Int(floor(point.x)),y: Int(floor(point.y)),z: Int(floor(point.z)))
         if let region = request.region {

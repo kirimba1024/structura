@@ -1,3 +1,5 @@
+import Assets
+import DataUI
 import Formats
 import Document
 import Inspection
@@ -8,6 +10,52 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SearchWorkspaceTests: XCTestCase {
+    func testVisualChoiceKeepsExactKindQueryAndExistingResultsWithoutStartingAnEditOrSearch() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),search = editing.search
+        search.kind = .blocks; search.text = "chest"
+        search.find(selection: nil,cells: nil,center: session.camera.position)
+        await search.waitUntilIdle()
+        let total = search.result?.total,query = search.resultQuery,generation = search.generation
+        let source = try Data(contentsOf: fixture.file),revision = await editing.document.revision
+        func entry(_ id: String,_ kinds: Set<String>) -> ResourceGuide.Entry {
+            .init(id: id,name: id,kinds: kinds,description: "",tags: [],properties: [:])
+        }
+        search.text = "f2d259bb-9d44-4012-9475-d24746d9a740"
+        let text = search.text,kinds = search.kinds
+        _ = ResourceBrowserSession(materials: editing.exportMaterials,kind: "block")
+        XCTAssertEqual(search.text,text)
+        XCTAssertEqual(search.kinds,kinds)
+        XCTAssertTrue(session.chooseSearchTarget(.resource(entry("minecraft:wither",["entity","effect"]),kind: "entity"),editing: editing))
+        XCTAssertEqual(search.text,"minecraft:wither")
+        XCTAssertEqual(search.kinds,[.creatures])
+        XCTAssertEqual(search.target?.kind,.entity)
+        XCTAssertEqual(search.target?.id,"minecraft:wither")
+        XCTAssertFalse(session.chooseSearchTarget(.resource(entry("minecraft:wither",["entity","effect"]),kind: "effect"),editing: editing))
+        XCTAssertEqual(search.kinds,[.creatures])
+        search.kinds = [.inventory]
+        XCTAssertTrue(session.chooseSearchTarget(.resource(entry("minecraft:stone",["block","item"]),kind: "block"),editing: editing))
+        XCTAssertEqual(search.kinds,[.inventory])
+        XCTAssertEqual(search.target?.kind,.item)
+        XCTAssertTrue(session.chooseSearchTarget(.resource(entry("minecraft:diamond_sword",["item"]),kind: "item"),editing: editing))
+        XCTAssertEqual(search.kinds,[.inventory])
+        search.kinds = [.blocks]
+        XCTAssertTrue(session.chooseSearchTarget(.resource(entry("minecraft:diamond_sword",["item"]),kind: "item"),editing: editing))
+        XCTAssertEqual(search.kinds,[.items])
+        XCTAssertTrue(session.chooseSearchTarget(.resource(entry("minecraft:item",["entity"]),kind: "entity"),editing: editing))
+        XCTAssertEqual(search.kinds,[.items])
+        XCTAssertEqual(search.result?.total,total)
+        XCTAssertEqual(search.resultQuery,query)
+        XCTAssertEqual(search.generation,generation)
+        XCTAssertFalse(search.running)
+        XCTAssertNil(editing.preview)
+        let after = await editing.document.revision
+        XCTAssertEqual(after,revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        await session.shutdown()
+    }
+
     func testMissingSelectionCannotBroadenSearchAndMissingProfilesExplainTheirSource() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

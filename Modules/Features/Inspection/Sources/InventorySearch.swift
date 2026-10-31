@@ -22,7 +22,7 @@ package struct InventoryMatch: Equatable, Sendable {
 }
 
 package enum InventorySearch {
-    package static func visit(_ root: NBT,text: String,check: () throws -> Void = {},record: (InventoryMatch) throws -> Void) throws {
+    package static func visit(_ root: NBT,text: String,exactID: String? = nil,check: () throws -> Void = {},record: (InventoryMatch) throws -> Void) throws {
         let words = ObjectSearch.words(text)
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
         var visited = 0
@@ -34,7 +34,7 @@ package enum InventorySearch {
             case .compound(let fields):
                 let key = ItemStackSchema.storedCountKey(in: node)
                 if let key,let id = fields["id"]?.text,id.contains(":"),let value = fields[key],(1...4).contains(value.tag),let amount = value.integer,amount > 0,
-                   ObjectSearch.matches(id,words: words) {
+                   (exactID == nil || id == exactID),ObjectSearch.matches(id,words: words) {
                     try record(InventoryMatch(identity: id,count: amount,path: path,countKey: key,slot: fields["Slot"]?.integer))
                 }
                 for key in fields.keys.sorted() { try walk(fields[key]!,path: path+[.key(key)]) }
@@ -49,6 +49,7 @@ package enum InventorySearch {
 
     package static func search(_ columns: [ChunkColumn],text: String,region: BlockSelection? = nil,cells: Set<BlockPosition>? = nil,
                        players: [PlayerData] = [],limit: Int = ObjectSearch.limit,center: SIMD3<Double>? = nil,
+                       exactID: String? = nil,
                        check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
         try check()
         var result = ObjectSearchResult(searchedColumns: columns.count)
@@ -66,7 +67,7 @@ package enum InventorySearch {
         func owner(_ root: NBT,identity: String,position: SIMD3<Double>,entity: WorldEntity? = nil,player: PlayerData? = nil) throws {
             let point = BlockPosition(x: Int(floor(position.x)),y: Int(floor(position.y)),z: Int(floor(position.z)))
             guard included(point) else { return }
-            try visit(root,text: text,check: check) { item in
+            try visit(root,text: text,exactID: exactID,check: check) { item in
                 if limit > 0 {
                     let label = "\(ObjectNames.display(item.identity)) ×\(item.count) · \(player?.name ?? ObjectNames.display(identity))"
                     result.matches.append(ObjectMatch(id: result.total,isCreature: entity != nil,identity: identity,block: point,

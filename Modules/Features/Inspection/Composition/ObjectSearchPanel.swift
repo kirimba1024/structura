@@ -13,15 +13,15 @@ struct ObjectSearchPanel: View {
     @ObservedObject var search: ObjectSearchSession
     @Bindable var editing: EditingSession
     let session: DocumentSession
-    let usesPicker: Bool
     let fillsSpace: Bool
     let standalone: Bool
     let resultHeight: CGFloat?
     @State private var expanded: Bool
+    @State private var catalog: ResourceBrowserSession?
+    @State private var catalogKind = ResourceCatalogKind.block
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false,standalone: Bool = false,resultHeight: CGFloat? = nil) {
+    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,fillsSpace: Bool = false,standalone: Bool = false,resultHeight: CGFloat? = nil) {
         self.search = search; self.editing = editing; self.session = session
-        self.usesPicker = usesPicker
         self.fillsSpace = fillsSpace
         self.standalone = standalone; self.resultHeight = resultHeight
         _expanded = State(initialValue: expanded)
@@ -45,8 +45,17 @@ struct ObjectSearchPanel: View {
     private var content: some View {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
-                    if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
-                    else { TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
+                    TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find)
+                    IconActionButton("square.grid.2x2",title: "Choose search target",detail: "Choose a block, entity, item or world effect by picture. The exact ID fills this query; Find starts the search.") {
+                        openCatalog(search.kinds == [.inventory] || search.kinds == [.items] ? .item : search.kinds == [.creatures] ? .entity : .block)
+                    }.hintPopover(isPresented: Binding(get: { catalog != nil },set: { if !$0 { catalog = nil } }),arrowEdge: .leading) {
+                        if let catalog {
+                            ResourceBrowser(browser: catalog,selected: search.text,types: [.block,.entity,.item,.worldEffect],
+                                typeSelection: Binding(get: { catalogKind },set: openCatalog)) { choice in
+                                if session.chooseSearchTarget(choice,editing: editing) { self.catalog = nil }
+                            }.id(catalogKind)
+                        }
+                    }
                     IconActionButton(search.running ? "stop.fill" : "magnifyingglass",title: search.running ? "Stop search" : "Find objects · Return",
                         detail: search.running ? "Stop reading more data and keep the results found so far, marked as partial." : "Search the selected categories by name, ID or UUID in "+(search.inSelection ? "the selection." : editing.structure == nil ? "the chosen world area." : "this structure."),
                         disabledReason: !search.running && search.kinds.isEmpty ? "Choose at least one search category." : nil) { search.running ? search.cancel() : find() }
@@ -67,12 +76,22 @@ struct ObjectSearchPanel: View {
                             disabledReason: session.players.world == nil && !search.includesPlayers ? "Open a world to include saved player profiles." : nil) { search.includesPlayers.toggle() }
                     }
                 }
+                if let target = search.target { PanelNote("Exact \(target.kind.rawValue) ID · \(target.id)") }
                 PanelNote(search.resultQuery.isEmpty ? (search.inSelection ? "Search in selection" : editing.structure == nil ? "Search "+search.scope.rawValue.lowercased() : "Search this structure") : search.status)
                 if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
                 if let result = search.result,!result.matches.isEmpty {
                     results(result)
                 }
             }
+    }
+
+    private func openCatalog(_ kind: ResourceCatalogKind) {
+        catalogKind = kind
+        catalog = ResourceBrowserSession(materials: editing.exportMaterials,kind: kind == .worldEffect ? "entity" : kind.rawValue,accepts: { entry in
+            if kind == .worldEffect { return EntityEffect.supports(entry.id) }
+            if kind == .entity { return entry.id != "minecraft:player" && !EntityEffect.supports(entry.id) }
+            return true
+        })
     }
 
     private func symbol(_ kind: ObjectSearchKind) -> String {
@@ -170,6 +189,23 @@ struct ObjectSearchPanel: View {
 }
 
 extension DocumentSession {
+    @discardableResult func chooseSearchTarget(_ choice: CatalogChoice,editing: EditingSession) -> Bool {
+        guard self.editing === editing,case .resource(let entry,let kind) = choice else { return false }
+        let search = editing.search
+        let items = search.kinds.intersection([.items,.inventory])
+        let kinds: Set<ObjectSearchKind>
+        switch kind {
+        case "block":
+            kinds = !items.isEmpty && search.kinds.isSubset(of: [.items,.inventory]) && entry.kinds.contains("item") ? items : [.blocks]
+        case "item": kinds = items.isEmpty ? [.items] : items
+        case "entity": kinds = [entry.id == "minecraft:item" ? .items : .creatures]
+        default: return false
+        }
+        guard let resourceKind = ObjectSearchTarget.Kind(rawValue: kind == "block" && kinds.isSubset(of: [.items,.inventory]) ? "item" : kind) else { return false }
+        search.chooseTarget(.init(id: choice.identifier,kind: resourceKind),kinds: kinds)
+        return true
+    }
+
     func selectSearchResult(_ match: ObjectMatch,editing: EditingSession,generation: UInt64? = nil) async -> Bool {
         let search = editing.search,request = generation ?? editing.search.generation
         guard await search.validate(generation: request),self.editing === editing,canNavigateWorkspace,

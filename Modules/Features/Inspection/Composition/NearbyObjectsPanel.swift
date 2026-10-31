@@ -20,7 +20,7 @@ struct NearbyObjectsPanel: View {
                 SearchScopeActions(search: search,editing: editing)
                 IconActionButton("xmark",title: "Close search · Esc",detail: "Close this search panel. The current query and results remain available.") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true,standalone: true)
+            ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,standalone: true)
             PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
             PixelActionGroup {
                 IconActionButton("location",title: "Go to nearest result",detail: "Move the camera to the first result, ordered by distance from the camera. Document data stays unchanged.",
