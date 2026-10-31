@@ -28,6 +28,10 @@ package struct WorldAtlasRequest: Codable, Sendable {
         try AtlasPaths.requireOutside(cache, world: client)
         for pack in packs { try AtlasPaths.requireOutside(cache, world: pack) }
     }
+
+    package func matches(_ other: Self) -> Bool {
+        world == other.world && client == other.client && packs == other.packs && cache == other.cache && quotaBytes == other.quotaBytes
+    }
 }
 
 package struct WorldAtlasManifest: Codable, Sendable {
@@ -102,8 +106,46 @@ package enum WorldAtlasEvent: Codable, Sendable {
     case footprint(AtlasFootprint)
     case indexed(WorldAtlasIndex)
     case tile(AtlasTileKey)
+    case statistics(WorldAtlasStatistics)
     case completed(WorldAtlasManifest)
     case failed(String)
+}
+
+package struct WorldAtlasStatistics: Codable, Sendable {
+    package let decodedColumns: Int
+    package let reusedTiles: Int
+    package let sourceBytes: Int
+    package let decodedSections: Int
+    package let readSeconds: Double
+    package let decodeSeconds: Double
+    package let sectionDecodeSeconds: Double
+    package let surfaceSeconds: Double
+    package let writeSeconds: Double
+    package let cacheReadSeconds: Double
+    package let pyramidSeconds: Double
+    package let buildSeconds: Double
+
+    package init(_ result: AtlasBuildResult) {
+        decodedColumns = result.tiles.reduce(0) { $0 + $1.decoded }
+        reusedTiles = result.tiles.filter(\.cached).count
+        sourceBytes = result.tiles.reduce(0) { $0 + $1.sourceBytes }
+        decodedSections = result.tiles.reduce(0) { $0 + $1.sectionsDecoded }
+        readSeconds = result.tiles.reduce(0) { $0 + $1.readSeconds }
+        decodeSeconds = result.tiles.reduce(0) { $0 + $1.decodeSeconds }
+        sectionDecodeSeconds = result.tiles.reduce(0) { $0 + $1.sectionDecodeSeconds }
+        surfaceSeconds = result.tiles.reduce(0) { $0 + $1.surfaceSeconds }
+        writeSeconds = result.tiles.reduce(0) { $0 + $1.writeSeconds }
+        cacheReadSeconds = result.tiles.reduce(0) { $0 + $1.cacheReadSeconds }
+        pyramidSeconds = result.pyramidSeconds
+        buildSeconds = result.wallSeconds
+    }
+
+    package func validate() throws {
+        guard (0...2_000_000).contains(decodedColumns), (0...2048).contains(reusedTiles), sourceBytes >= 0, decodedSections >= 0,
+            [readSeconds, decodeSeconds, sectionDecodeSeconds, surfaceSeconds, writeSeconds, cacheReadSeconds, pyramidSeconds, buildSeconds]
+                .allSatisfy({ $0.isFinite && $0 >= 0 })
+        else { throw WorldError.invalid("Invalid world atlas preparation statistics") }
+    }
 }
 
 package struct WorldAtlasIndex: Codable, Sendable {

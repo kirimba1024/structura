@@ -12,8 +12,67 @@ final class AtlasProgressTests: XCTestCase {
     private final class Publications: @unchecked Sendable {
         private let lock = NSLock()
         private var values: [AtlasTileRecord] = []
-        func append(_ value: AtlasTileRecord) { lock.withLock { values.append(value) } }
+        private var first: AtlasCore.AtlasTile?
+        private let store: AtlasTileStore?
+        init(store: AtlasTileStore? = nil) { self.store = store }
+        func append(_ value: AtlasTileRecord) {
+            lock.withLock {
+                if values.isEmpty { first = try? store?.read(value.key) }
+                values.append(value)
+            }
+        }
         var snapshot: [AtlasTileRecord] { lock.withLock { values } }
+        var initialTile: AtlasCore.AtlasTile? { lock.withLock { first } }
+    }
+
+    func testFirstPartialTileCoversAllFourQuadrantsBeforeItsRemainingColumnsAndReusesTheFinalResult() async throws {
+        let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let cache = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: cache)
+        }
+        let section: NBT = .compound([
+            "Y": .byte(0), "block_states": .compound(["palette": .list(type: 10, [.compound(["Name": .string("minecraft:stone")])])]),
+        ])
+        var columns: [ColumnAddress: Data] = [:]
+        for z in 0..<16 { for x in 0..<16 {
+            let address = ColumnAddress(x: x, z: z)
+            columns[address] = try NBTWriter.encode(.compound([
+                "DataVersion": .int(3955), "xPos": .int(Int32(x)), "zPos": .int(Int32(z)), "Status": .string("minecraft:full"),
+                "sections": .list(type: 10, [section]),
+            ]))
+        } }
+        try AnvilWriter.write(columns, to: world.appendingPathComponent("region"))
+        let catalog = try AtlasCatalog.read(world: world, level: 2, side: 256)
+        let materials = MaterialLibrary(
+            textures: [TexturePixels(name: "stone", rgba: (0..<256).flatMap { _ in [UInt8(180), 100, 50, 255] })], layers: ["stone": 0])
+        let store = try AtlasTileStore(directory: cache, sourceKey: "spread", world: world)
+        let publications = Publications(store: store)
+        let result = try await AtlasBuilder.build(
+            world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1, published: publications.append)
+        let first = try XCTUnwrap(publications.initialTile)
+        XCTAssertEqual(first.columns,16)
+        XCTAssertEqual(first.knownSourceCells,16 * 256)
+        var quadrants = Set<Int>()
+        for z in 0..<64 { for x in 0..<64 where first.known[x + z * first.key.side] > 0 {
+            quadrants.insert((x >= 32 ? 1 : 0) + (z >= 32 ? 2 : 0))
+        } }
+        XCTAssertEqual(quadrants,[0,1,2,3])
+        let complete = try XCTUnwrap(store.read(first.key))
+        XCTAssertEqual(complete.knownSourceCells,256 * 256)
+        try store.write(first)
+        let repaired = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: true,partialInterval: 1)
+        XCTAssertEqual(repaired.tiles.reduce(0) { $0 + $1.decoded },256)
+        XCTAssertFalse(repaired.tiles.contains(where: \.cached))
+        XCTAssertEqual(try store.read(first.key)?.knownSourceCells,complete.knownSourceCells)
+        let warm = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: true,partialInterval: 1)
+        XCTAssertTrue(warm.tiles.allSatisfy(\.cached))
+        XCTAssertEqual(warm.tiles.reduce(0) { $0 + $1.decoded },0)
+        XCTAssertEqual(warm.tiles.map(\.knownSourceCells),result.tiles.map(\.knownSourceCells))
+        _ = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: false)
+        XCTAssertEqual(try store.read(first.key)?.rgba,complete.rgba)
+        XCTAssertEqual(try store.read(first.key)?.known,complete.known)
     }
 
     func testRealTerrainAppearsAcrossTheExtentBeforeAnyLargeTileCompletesAndMatchesTheFinalRaster() async throws {

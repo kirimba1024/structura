@@ -7,6 +7,14 @@ import WorldModel
 import XCTest
 
 final class WorldAtlasWorkerTests: XCTestCase {
+    private final class Statistics: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values: [WorldAtlasStatistics] = []
+        func append(_ event: WorldAtlasEvent) {
+            if case .statistics(let value) = event { lock.withLock { values.append(value) } }
+        }
+        var snapshot: [WorldAtlasStatistics] { lock.withLock { values } }
+    }
     private func materials() -> MaterialLibrary {
         MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: (0..<256).flatMap { _ in [UInt8(180), 100, 50, 255] })], layers: ["stone": 0])
     }
@@ -20,7 +28,8 @@ final class WorldAtlasWorkerTests: XCTestCase {
         }
         let source = try WorldAtlasSource.read(world: world)
         let request = WorldAtlasRequest(world: world, client: world.appendingPathComponent("client.jar"), cache: root)
-        let first = try await WorldAtlasWorker.build(request, materials: materials())
+        let statistics = Statistics()
+        let first = try await WorldAtlasWorker.build(request, materials: materials(), publish: statistics.append)
         try first.validate()
         XCTAssertEqual(first.columns, 1)
         XCTAssertEqual(first.failed, 0)
@@ -30,7 +39,12 @@ final class WorldAtlasWorkerTests: XCTestCase {
         let file = store.file(key)
         let bytes = try Data(contentsOf: file)
         let date = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date
-        let warm = try await WorldAtlasWorker.build(request, materials: materials())
+        let warm = try await WorldAtlasWorker.build(request, materials: materials(), publish: statistics.append)
+        XCTAssertEqual(statistics.snapshot.count,2)
+        XCTAssertEqual(statistics.snapshot.first?.decodedColumns,1)
+        XCTAssertEqual(statistics.snapshot.last?.decodedColumns,0)
+        XCTAssertEqual(statistics.snapshot.last?.reusedTiles,1)
+        try XCTUnwrap(statistics.snapshot.last).validate()
         XCTAssertEqual(warm.sourceKey, first.sourceKey)
         XCTAssertEqual(try Data(contentsOf: file), bytes)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date, date)

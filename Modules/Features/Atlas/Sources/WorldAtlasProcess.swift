@@ -8,7 +8,7 @@ package enum WorldAtlasProcess {
     package static func waitUntilIdle() async { await gate.waitUntilIdle() }
     package static func clearCache(_ request: WorldAtlasRequest) async throws {
         try request.validate()
-        let owner = Owner()
+        let owner = Control()
         try await withTaskCancellationHandler {
             await gate.acquire(owner)
             defer { owner.finish() }
@@ -18,9 +18,9 @@ package enum WorldAtlasProcess {
             owner.cancel()
         }
     }
-    package static func events(request: WorldAtlasRequest, executable: URL) -> AsyncThrowingStream<WorldAtlasEvent, Error> {
+    package static func events(request: WorldAtlasRequest, executable: URL, control: Control = Control()) -> AsyncThrowingStream<WorldAtlasEvent, Error> {
         AsyncThrowingStream(bufferingPolicy: .bufferingNewest(128)) { continuation in
-            let owner = Owner()
+            let owner = control
             continuation.onTermination = { @Sendable _ in owner.cancel() }
             Task.detached(priority: .utility) {
                 await gate.acquire(owner)
@@ -74,6 +74,7 @@ package enum WorldAtlasProcess {
                             if case .footprint(let footprint) = event { try footprint.validate() }
                             if case .tile(let key) = event { _ = try AtlasTileKey(x: key.x, z: key.z, level: key.level, side: key.side) }
                             if case .progress(let value) = event { try value.validate() }
+                            if case .statistics(let value) = event { try value.validate() }
                             if case .failed(let reason) = event { failure = reason }
                             continuation.yield(event)
                         }
@@ -105,8 +106,8 @@ package enum WorldAtlasProcess {
     }
 
     private actor Gate {
-        private var current: Owner?
-        func acquire(_ owner: Owner) async {
+        private var current: Control?
+        func acquire(_ owner: Control) async {
             guard !owner.cancelled else { return }
             let previous = current
             current = owner
@@ -116,27 +117,43 @@ package enum WorldAtlasProcess {
         func waitUntilIdle() async { await current?.waitUntilFinished() }
     }
 
-    private final class Owner: @unchecked Sendable {
+    package final class Control: @unchecked Sendable {
         private let lock = NSLock()
         private var process: Process?
         private var stopped = false
+        private var paused = false
         private var finished = false
         private var waiters: [CheckedContinuation<Void, Never>] = []
         var cancelled: Bool { lock.withLock { stopped } }
 
-        func start(_ process: Process) throws {
-            try lock.withLock {
-                guard !stopped else { throw CancellationError() }
-                self.process = process
-                try process.run()
+        package init() {}
+
+        package func setPaused(_ value: Bool) {
+            lock.withLock {
+                guard !stopped, !finished, paused != value else { return }
+                paused = value
+                if let process, process.isRunning { kill(process.processIdentifier, value ? SIGSTOP : SIGCONT) }
             }
         }
-        func cancel() {
-            let process = lock.withLock {
-                stopped = true
-                return self.process
+
+        func start(_ process: Process) throws {
+            try lock.withLock {
+                guard !stopped, !finished else { throw CancellationError() }
+                self.process = process
+                try process.run()
+                if paused { kill(process.processIdentifier, SIGSTOP) }
             }
-            guard let process, process.isRunning else { return }
+        }
+        package func cancel() {
+            let state = lock.withLock { () -> (Process?, Bool)? in
+                guard !stopped, !finished else { return nil }
+                stopped = true
+                let wasPaused = paused
+                paused = false
+                return (self.process, wasPaused)
+            }
+            guard let state, let process = state.0, process.isRunning else { return }
+            if state.1 { kill(process.processIdentifier, SIGCONT) }
             process.terminate()
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.25) { [weak self] in
                 self?.forceStop()

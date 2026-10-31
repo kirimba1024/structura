@@ -15,20 +15,18 @@ package final class WorldAtlasCache: @unchecked Sendable {
         self.root = root.standardizedFileURL
         self.limit = limit
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let marker = root.appendingPathComponent("atlas.owner")
-        if FileManager.default.fileExists(atPath: marker.path) {
-            guard try Data(contentsOf: marker) == Self.marker else { throw WorldError.invalid("This folder is not a Structura atlas cache") }
-        } else {
+        let owned = try Self.hasOwner(root)
+        if !owned {
             guard try FileManager.default.contentsOfDirectory(atPath: root.path).isEmpty else {
                 throw WorldError.invalid("The world atlas needs an empty folder for its derived cache")
             }
-            try Self.marker.write(to: marker, options: .atomic)
+            try Self.marker.write(to: root.appendingPathComponent("atlas.owner"), options: .atomic)
         }
         used = try Self.size(root)
     }
 
     package func reserve(_ bytes: Int, at file: URL) throws {
-        try requireChild(file)
+        try Self.requireChild(file, root: root)
         try lock.withLock {
             let old = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int) ?? 0
             let delta = bytes - old
@@ -41,7 +39,7 @@ package final class WorldAtlasCache: @unchecked Sendable {
 
     package func completed(sourceKey: String) throws -> WorldAtlasManifest? {
         guard sourceKey.count == 64, sourceKey.allSatisfy(\.isHexDigit) else { return nil }
-        guard let manifest = try read(root.appendingPathComponent("complete-" + sourceKey + ".json")) else { return nil }
+        guard let manifest = try Self.read(root.appendingPathComponent("complete-" + sourceKey + ".json"), root: root) else { return nil }
         guard manifest.sourceKey == sourceKey else { throw WorldError.invalid("The atlas cache manifest belongs to another source") }
         return manifest
     }
@@ -58,9 +56,9 @@ package final class WorldAtlasCache: @unchecked Sendable {
     }
 
     package static func latest(root: URL, world: URL) throws -> WorldAtlasManifest? {
-        guard FileManager.default.fileExists(atPath: root.appendingPathComponent("atlas.owner").path) else { return nil }
-        let cache = try Self(root: root, world: world, limit: Int.max)
-        guard let manifest = try cache.read(root.appendingPathComponent(worldKey(world) + ".json")),
+        try AtlasPaths.requireOutside(root, world: world)
+        guard try hasOwner(root) else { return nil }
+        guard let manifest = try read(root.appendingPathComponent(worldKey(world) + ".json"), root: root),
             manifest.world.resolvingSymlinksInPath() == world.resolvingSymlinksInPath()
         else { return nil }
         return manifest
@@ -77,8 +75,19 @@ package final class WorldAtlasCache: @unchecked Sendable {
         }
     }
 
-    private func read(_ file: URL) throws -> WorldAtlasManifest? {
-        try requireChild(file)
+    private static func hasOwner(_ root: URL) throws -> Bool {
+        let file = root.appendingPathComponent("atlas.owner")
+        try requireChild(file, root: root)
+        guard FileManager.default.fileExists(atPath: file.path) else { return false }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let data = try handle.read(upToCount: marker.count + 1) ?? Data()
+        guard data == marker else { throw WorldError.invalid("This folder is not a Structura atlas cache") }
+        return true
+    }
+
+    private static func read(_ file: URL, root: URL) throws -> WorldAtlasManifest? {
+        try requireChild(file, root: root)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
@@ -89,7 +98,7 @@ package final class WorldAtlasCache: @unchecked Sendable {
         return manifest
     }
 
-    private func requireChild(_ file: URL) throws {
+    private static func requireChild(_ file: URL, root: URL) throws {
         let parent = file.deletingLastPathComponent()
         let normalized = parent.standardizedFileURL.appendingPathComponent(file.lastPathComponent)
         let resolved = parent.resolvingSymlinksInPath().path
@@ -99,8 +108,10 @@ package final class WorldAtlasCache: @unchecked Sendable {
         else {
             throw WorldError.invalid("Atlas cache entries must stay inside their derived cache folder")
         }
-        if let attributes = try? FileManager.default.attributesOfItem(atPath: file.path), attributes[.type] as? FileAttributeType == .typeSymbolicLink {
-            throw WorldError.invalid("Atlas cache entries cannot be symbolic links")
+        if let attributes = try? FileManager.default.attributesOfItem(atPath: file.path) {
+            let type = attributes[.type] as? FileAttributeType
+            guard type != .typeSymbolicLink else { throw WorldError.invalid("Atlas cache entries cannot be symbolic links") }
+            guard type == .typeRegular else { throw WorldError.invalid("Atlas cache entries must be regular files") }
         }
     }
 

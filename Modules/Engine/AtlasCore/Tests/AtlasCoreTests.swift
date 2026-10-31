@@ -191,6 +191,39 @@ final class AtlasCoreTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: sourceFile), before)
     }
 
+    func testWarmReuseRebuildsAnIncompleteParentWhileKeepingItsCompleteChildren() async throws {
+        let world = try makeTestWorld()
+        let output = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: output)
+        }
+        let source = try XCTUnwrap(AnvilReader(world: world).source(.init(x: 0,z: 0)))
+        var reader = NBTReader(try AnvilReader.payload(source))
+        guard case .compound(var fields) = try reader.read() else { return XCTFail("Terrain compound") }
+        fields["xPos"] = .int(32)
+        try AnvilWriter.write([ColumnAddress(x: 32,z: 0): try NBTWriter.encode(.compound(fields))],to: world.appendingPathComponent("region"))
+        let catalog = try AtlasCatalog.read(world: world,level: 2,side: 128)
+        let store = try AtlasTileStore(directory: output,sourceKey: "parent-completion",world: world)
+        let materials = material()
+        let cold = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: false)
+        XCTAssertEqual(cold.tiles.count,2)
+        let parent = try XCTUnwrap(cold.parentTiles.first)
+        let complete = try XCTUnwrap(store.read(parent.key))
+        var partial = AtlasTileAccumulator(key: parent.key)
+        try partial.add(XCTUnwrap(store.read(try XCTUnwrap(cold.tiles.first).key)))
+        try store.write(partial.finish(sourceKey: store.sourceKey,columns: 1))
+        let warm = try await AtlasBuilder.build(world: world,catalog: catalog,materials: materials,store: store,workers: 1,reuse: true)
+        XCTAssertTrue(warm.tiles.allSatisfy(\.cached))
+        XCTAssertEqual(warm.tiles.reduce(0) { $0 + $1.decoded },0)
+        XCTAssertFalse(try XCTUnwrap(warm.parentTiles.first).cached)
+        let repaired = try XCTUnwrap(store.read(parent.key))
+        XCTAssertEqual(repaired.columns,2)
+        XCTAssertEqual(repaired.knownSourceCells,512)
+        XCTAssertEqual(repaired.rgba,complete.rgba)
+        XCTAssertEqual(repaired.known,complete.known)
+    }
+
     func testSurfaceProjectionSkipsBuriedSectionsUsingTheExistingDecoder() throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

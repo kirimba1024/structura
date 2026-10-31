@@ -56,14 +56,14 @@ package enum WorldAtlasWorker {
             sourceKey: sourceKey, level: level, side: 256, bounds: catalog.bounds, columns: catalog.columns, totalTiles: catalog.jobs.count)
         try index.validate()
         publish(.indexed(index))
-        let trusted = try? cache.completed(sourceKey: sourceKey)
         let store = try AtlasTileStore(directory: request.cache, sourceKey: sourceKey, world: request.world, willWrite: { try cache.reserve($0, at: $1) })
         let result = try await AtlasBuilder.build(
             world: request.world, catalog: catalog, materials: materials, store: store, workers: 1,
-            reuse: trusted != nil, partialInterval: 1, published: { publish(.tile($0.key)) }
+            reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) }
         ) { done, total in
             publish(.progress(WorldAtlasProgress(phase: done == total ? .finishing : .building, completed: done, total: total)))
         }
+        publish(.statistics(WorldAtlasStatistics(result)))
         publish(.progress(WorldAtlasProgress(phase: .checking, completed: 0, total: nil)))
         let after = try WorldAtlasSource.read(world: request.world, check: check)
         guard source == after else { throw WorldAtlasSource.changed() }

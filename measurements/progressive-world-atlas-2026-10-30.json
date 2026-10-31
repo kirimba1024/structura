@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-10-30",
   "task": "UI30-40 bounded progressive-overview checkpoint",
-  "status": "bounded_debug_release_small_after_and_large_startup_passed",
+  "status": "bounded_debug_release_small_and_large_startup_terrain_prefix_passed_full_large_atlas_open",
   "decision": "docs/decisions/0360-progressive-saved-world-overview.md",
   "fixture": {
     "recipe": "256 columns in four distant 8x8 groups, 16 sections, hilly grass/water/glass/oak canopy, Java 3955",
@@ -1611,7 +1611,7 @@
     "The initial full source hash remains ahead of the footprint.",
     "RSS includes materials and runtime; the accumulator limit is not a total-process RSS limit.",
     "Headless worker profiles use direct CLI launches; UI child-process policy and physical presentation latency are separate from these timings.",
-    "The large A startup measures checking/catalog/footprint/Stop only. First real terrain, distributed terrain completion and physical display latency on A are not measured.",
+    "The large A startup and subsequent LOD4/124MiB prefix measure initial footprint, verified real colors in four separated areas and Stop. Whole-world completion, default quota/LOD, large reopen and physical display latency remain unmeasured.",
     "OS file-cache state on A was not controlled. Source size/mtime/inode metadata matched before/after; no second external full-byte hash was performed."
   ],
   "source_files_sha256": {
@@ -1757,5 +1757,194 @@
     "source_world_A_copied": false,
     "source_world_A_written": false,
     "small_reports_and_scripts_only": true
+  },
+  "large_world_terrain_prefix": {
+    "date": "2026-10-31",
+    "status": "target_reached",
+    "command": [
+      "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "--atlas-worker",
+      "/private/tmp/structura-atlas40/request-A-terrain.json"
+    ],
+    "pid": 86799,
+    "binary_sha256": "ed80d1fb499d68fe38fdadb471c6e070d8e6aa48584fbfda524686a7ccdca7d9",
+    "binary_source_snapshot": "241a2de699a6bdb3cf5c3913aa479adef8101dd83b8950133518476427f224e0",
+    "sampler_sha256": "4fe67e140b42078a5b4427ae62ca85d31f2ea76ada7c4d824873ded8ad456772",
+    "scope": "One read-only A prefix. Four actual color quadrants, at least two keys, spans at least40% on both axes. SIGTERM at target or58.5s; force by60s. No external source full-byte hash. Quota124MiB plus max4MiB atomic. No repeat.",
+    "budgets": {
+      "free_gib_before": 261,
+      "build_kib_before": 6631364,
+      "worker_count": 1,
+      "cache_quota_bytes": 130023424,
+      "atomic_write_max_bytes": 4194304
+    },
+    "index": {
+      "side": 256,
+      "bounds": [
+        -3280,
+        -3248,
+        4191,
+        3759
+      ],
+      "totalTiles": 5,
+      "level": 4,
+      "sourceKey": "b8fde1c4ccd0d6a95089c012c67441f58d25b9f670b1f583315a0ddfa609092b",
+      "columns": 194319
+    },
+    "first_spatial_seconds": 1.492442417,
+    "first_verified_color_seconds": 2.339155375,
+    "distributed_color_seconds": 7.614947125,
+    "verified_color_span_fraction": [
+      0.48394004282655245,
+      0.5844748858447488
+    ],
+    "distinct_color_keys": 3,
+    "last_progress": {
+      "completed": 9940,
+      "phase": "building",
+      "total": 194319
+    },
+    "child_cpu_seconds": 7.003102,
+    "child_peak_rss_bytes": 213598208,
+    "seconds": 7.646644083,
+    "stop_to_exit_seconds": 0.031517666000000055,
+    "exit_code": 130,
+    "forced_kill": false,
+    "metadata_before": {
+      "files": 255,
+      "bytes": 1970350255,
+      "size_mtime_inode_sha256": "07a75e652de5bd8a9a841d0400113912a995763d446d0383a68f7b19a0483979"
+    },
+    "metadata_after": {
+      "files": 255,
+      "bytes": 1970350255,
+      "size_mtime_inode_sha256": "07a75e652de5bd8a9a841d0400113912a995763d446d0383a68f7b19a0483979"
+    },
+    "metadata_unchanged": true,
+    "binary_unchanged": true,
+    "max_observed_cache_bytes": 10815832,
+    "temporary_cache_and_request_removed": true,
+    "report": "<LOCAL>/attachment-5ac3370c54e8",
+    "report_sha256": "f269958b14203f3ef54e2d2cb6ac188a267549404200629d4358a3c6898dcc35",
+    "sampler_cpu_seconds": 0.051822000000000014,
+    "sampler_peak_rss_bytes": 84639744,
+    "validation_seconds": 0.04097312500000028,
+    "validation": "Each counted world point has known coverage, nonzero effective alpha and checksum/weight validation. Unknown and known-empty pixels were excluded.",
+    "limits": [
+      "Bounded LOD4/124MiB worker prefix, not full completion, default512MiB LOD or physical presentation.",
+      "One process; OS file-cache state not controlled. Source size/mtime/inode matched; no second external full-byte hash."
+    ]
+  },
+  "pending_full_overview_2026_10_31": {
+    "status": "Code prepared; verification deferred during the user manual app check. UI30-40 remains open.",
+    "decision": "docs/decisions/0360-progressive-saved-world-overview.md",
+    "changes": [
+      "Spread progressive work within each tile through a spatial hierarchy; reuse bypasses ordering.",
+      "Require complete column counts for cached base tiles and parent levels; rebuild valid but partial tiles.",
+      "Coalesce image loads while invalidating updated keys and rejecting stale demand.",
+      "Publish bounded final worker timing and decode/reuse statistics.",
+      "Add an explicitly gated full cold/fresh-session warm utility-worker scenario with 512 MiB, offscreen frames, cache/source checks and temporary-cache cleanup."
+    ],
+    "attempts": [
+      {
+        "run": "20261031T080800.375922Z-c39c5f",
+        "command": "test Atlas AtlasCore WorldAtlasWorkflowTests",
+        "status": "failed",
+        "pid": 98180,
+        "seconds": 13.096,
+        "source_sha256": "9f93770b2690d5819fbaf7db6bc19f6d6db8e269138a1a88b856936714d97e7b",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 98191,
+            "seconds": 12.92,
+            "log": "<PROJECT>/build/dev/runs/20261031T080800.375922Z-c39c5f/package-tests.log",
+            "tests": null
+          }
+        ]
+      },
+      {
+        "run": "20261031T080924.404064Z-0ba4df",
+        "command": "test Atlas AtlasCore WorldAtlasWorkflowTests",
+        "status": "failed",
+        "pid": 98924,
+        "seconds": 6.235,
+        "source_sha256": "0b4644eb49f7b7dc6bc5aeb5ae4f0954e587c4ee543a14f28ae56c80e15a6661",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 98935,
+            "seconds": 6.049,
+            "log": "<PROJECT>/build/dev/runs/20261031T080924.404064Z-0ba4df/package-tests.log",
+            "tests": null
+          }
+        ]
+      }
+    ],
+    "executed_tests": 0,
+    "attempt_outcomes": [
+      "New test type AtlasTile was ambiguous with Assets.AtlasTile; qualified AtlasCore.AtlasTile.",
+      "Compilation stopped at an intermediate hover Optional.flatMap expression; its owner corrected it.",
+      "Compilation stopped at ResourceKnowledge ItemStackSchema while hover changes continued; its owner corrected the import."
+    ],
+    "files_sha256": {
+      "Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift": "7caab854dc18312eccd948af6aacf831040dcdf57f2d724fdccd4855b76e3d85",
+      "Modules/Engine/AtlasCore/Tests/AtlasCoreTests.swift": "d9a31587394ad809b067751000d77ff0082b0f6426f9619537561b86ff98b428",
+      "Modules/Engine/AtlasCore/Tests/AtlasProgressTests.swift": "a9a1ac0488f11d0fc31b55b5c99ceba0a45a7cd491b5fcda7359c93d74ce3b0a",
+      "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "61e1eda56923200bf51f0a4ba80368a1df0e467d89cc9b18f319930b73ed5a51",
+      "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "e19611d238f893dd00265da88f6d7330161aa7ba8b9a71b305ed8baf6bbfe4d8",
+      "Modules/Features/Atlas/Sources/WorldAtlasProcess.swift": "8e0b95d7f1aaca8bdaf0f948149e15d82dc0e8bce5e44539d498f7b63bf6aeb8",
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "01213de10bc1792c9d96257f1914147262ec692874e874e84dff91446bc00284",
+      "Modules/Features/Atlas/Tests/WorldAtlasWorkerTests.swift": "9e7a484e85ae6aa3cc2b1d7fcf0a339aeda400087c85e4fef6d08d038e41550d",
+      "Modules/Shell/Tests/WorldAtlasLargeWorldTests.swift": "e36b0869ceacb761237d1aa895c6e32088c0774508559e104d07384a9b76ad33",
+      "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "585d5f7869d81285b8ea0edb70871b9f77f541e5bb5827376f68183ab9fd1a3c"
+    },
+    "remaining": [
+      "Run targeted Atlas/AtlasCore and WorldAtlasWorkflowTests in Debug and Release after the user ends the manual check and the source snapshot is ready.",
+      "Run WorldAtlasLargeWorldTests once against read-only A with default quota and inspect the actual offscreen cold/warm frames.",
+      "Record full completion, reuse, CPU/RSS and phase/timing evidence before accepting UI30-40."
+    ],
+    "resources": {
+      "new_project_copies": 0,
+      "new_world_copies": 0,
+      "new_cache_roots": 0,
+      "new_large_world_runs": 0,
+      "checks_deferred_by_user": true
+    },
+    "code_only_followup": {
+      "status": "Prepared for later verification; no tests, builds, application launches or world measurements in this follow-up.",
+      "changes": [
+        "Rotate intermediate publication among dirty active tiles under the existing worker write interval; first and final publications remain mandatory.",
+        "Reuse complete tiles from interrupted builds after fresh source verification; partial tiles still rebuild and changed children force parent reconstruction.",
+        "Choose image levels from visible coverage and prefer an available coarser level when the visible request exceeds 64 tiles.",
+        "Separate recoverable image-loading failures from worker/source failures; successful current image loading clears only its own failure.",
+        "Recheck the clear-cache ticket after the image-store await before changing current UI state.",
+        "Read the bounded owner marker and world manifest directly on reopen, avoiding a full generation-directory scan; writes still measure the complete quota.",
+        "Check cancellation during spatial-order preparation."
+      ],
+      "D1": {
+        "confirmed_by_code": true,
+        "finding": "Cache generations accumulate because save writes new source-key namespaces and reserve counts all generations; no eviction is implemented.",
+        "generation_count_before_refusal": "Not measured; approximately ten is not an accepted measurement.",
+        "next_block": "Bounded generation lifetime that preserves the UI-readable key and active preparation under the unchanged 512 MiB quota.",
+        "eviction_policy_changed": false
+      },
+      "git_index_changed": false,
+      "verification_deferred_by_user": true
+    },
+    "pause_and_reentry": {
+      "status": "Core code prepared; M-container integration is a separate following change. No execution verification.",
+      "request_identity": "world, client, ordered packs, cache, quota and executable; transport token does not start a duplicate request.",
+      "same_session_open": "Resume active preparation or reuse the completed saved snapshot without resetting progress or creating another worker. Refresh explicitly begins a new saved-source check.",
+      "paused_process": "The existing utility worker is suspended and resumed; its accumulator memory is retained under the existing single-worker limit. Cancellation resumes a paused process before termination.",
+      "source_lifecycle": "Document retirement still cancels the worker; repeated UI entry resumes it. The routing pause hunk is pending UI integration.",
+      "early_overview": "A readable whole-world coarse terrain overview is not yet accepted. Scattered progressive pixels and source-order changes alone do not satisfy the live user report.",
+      "lifetime": "The stream loop retains the session only while consuming an event; session deinitialization cancels its controller, including a suspended child.",
+      "verification": "Prepared core snapshot; tests/builds/app execution deferred. Routing and shared M UI are a following block."
+    }
   }
 }
