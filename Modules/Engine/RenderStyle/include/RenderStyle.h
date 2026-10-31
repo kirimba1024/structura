@@ -330,10 +330,10 @@ static inline unsigned int RenderPreviewMetadata(unsigned int reference) { retur
 static inline unsigned int RenderPreviewMode(unsigned int reference) { return reference & RenderPreviewModeMask; }
 static inline unsigned int RenderPreviewMotion(unsigned int reference) { return (reference >> RenderPreviewMotionShift) & RenderPreviewMotionMask; }
 static inline unsigned int RenderPreviewLightSample(unsigned int reference) { return (reference >> RenderPreviewLightShift) & RenderLightCornerMask; }
-static inline unsigned int RenderPreviewFaceBase(unsigned int vertex) { return vertex-vertex%RenderPreviewVertexCount; }
-static inline unsigned int RenderPreviewCorner(unsigned int vertex) { return vertex < 3u ? vertex : vertex == 3u ? 0u : vertex == 4u ? 2u : 3u; }
-static inline unsigned int RenderPreviewVertexLight(unsigned int light,unsigned int surface,unsigned int vertex,unsigned int bilinear) {
-    return RenderCornerLight(light,bilinear != 0u ? vertex%4u : RenderTerrainCorner(surface,RenderPreviewCorner(vertex)));
+static inline unsigned int RenderPreviewFaceBase(unsigned int vertexIndex) { return vertexIndex-vertexIndex%RenderPreviewVertexCount; }
+static inline unsigned int RenderPreviewCorner(unsigned int vertexIndex) { return vertexIndex < 3u ? vertexIndex : vertexIndex == 3u ? 0u : vertexIndex == 4u ? 2u : 3u; }
+static inline unsigned int RenderPreviewVertexLight(unsigned int light,unsigned int surface,unsigned int vertexIndex,unsigned int bilinear) {
+    return RenderCornerLight(light,bilinear != 0u ? vertexIndex%4u : RenderTerrainCorner(surface,RenderPreviewCorner(vertexIndex)));
 }
 static inline unsigned int RenderPreviewCornerLights(unsigned int a,unsigned int b,unsigned int c,unsigned int d) {
     return RenderPackCornerLight(RenderPreviewLightSample(a),0u) | RenderPackCornerLight(RenderPreviewLightSample(b),1u) |
