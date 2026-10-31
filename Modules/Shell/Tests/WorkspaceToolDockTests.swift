@@ -21,6 +21,26 @@ import simd
 @MainActor final class WorkspaceToolDockTests: XCTestCase {
     private var windows: [NSWindow] = []
 
+    func testContextHitFramesKeepGapsAndClippedControlsInTheScene() {
+        let frames = WorkspaceToolFramesKey.visibleFrames([
+            "layout.context": CGRect(x: 100,y: 50,width: 200,height: 80),
+            "overlay.context.first": CGRect(x: 108,y: 42,width: 28,height: 28),
+            "overlay.context.second": CGRect(x: 148,y: 50,width: 28,height: 28),
+            "overlay.context.hidden": CGRect(x: 108,y: 140,width: 28,height: 28),
+            "layout.context.scroll": CGRect(x: 100,y: 90,width: 200,height: 40),
+            "overlay.context.scroll.hidden": CGRect(x: 108,y: 60,width: 28,height: 28),
+            "overlay.context.scroll.visible": CGRect(x: 108,y: 82,width: 28,height: 28),
+            "anchor.Select": CGRect(x: 8,y: 52,width: 28,height: 28)
+        ])
+        XCTAssertEqual(frames["overlay.context.first"],CGRect(x: 108,y: 50,width: 28,height: 20))
+        XCTAssertNil(frames["overlay.context.hidden"])
+        XCTAssertNil(frames["overlay.context.scroll.hidden"])
+        XCTAssertEqual(frames["overlay.context.scroll.visible"],CGRect(x: 108,y: 90,width: 28,height: 20))
+        XCTAssertEqual(frames["anchor.Select"],CGRect(x: 8,y: 52,width: 28,height: 28))
+        let controls = frames.filter { $0.key.hasPrefix("overlay.context.") }.map(\.value)
+        XCTAssertFalse(controls.contains { $0.contains(CGPoint(x: 142,y: 60)) })
+    }
+
     func testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture()
@@ -140,12 +160,14 @@ import simd
                     try verifyControlHit("Selection options", in: host)
                     session.toggleToolControls()
                     await settle(host)
-                    XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                    XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                    try verifyControlHit("Selection options",in: host)
                     session.toggleSidePanels()
                     await settle(host)
                     session.toggleSidePanels()
                     await settle(host)
-                    XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                    XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
+                    try verifyControlHit("Selection options",in: host)
                 }
                 XCTAssertEqual(session.cameraPresentation, capturedCamera)
                 let targets = hints(host)
@@ -283,7 +305,9 @@ import simd
         session.toggleToolControls()
         await settle(host)
         XCTAssertEqual(session.cameraPresentation,before)
-        let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+        let contextFrames = session.sceneOverlayFrames.filter { $0.key.hasPrefix("overlay.context.") }.map(\.value)
+        XCTAssertFalse(contextFrames.isEmpty)
+        let context = contextFrames.reduce(CGRect.null) { $0.union($1) }
         session.frameSelection()
         await session.waitForFraming()
         try assertFits(box,in: size,session: session,left: context.maxX)
@@ -295,7 +319,7 @@ import simd
         await session.waitForFraming()
         await settle(host)
         XCTAssertEqual(session.cameraPresentation,pending,"Closing the context rejects an in-flight fit without moving the camera")
-        XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+        XCTAssertFalse(session.sceneOverlayFrames.keys.contains { $0.hasPrefix("overlay.context") })
         await session.shutdown()
     }
 

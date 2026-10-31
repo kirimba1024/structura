@@ -894,7 +894,9 @@ struct DocumentOpenFailure {
 
     private var framingContext: CGRect? {
         guard sidePanelsShown,toolControlsShown,!isFlying,toolControlsContext == activeToolControlsContext else { return nil }
-        return sceneOverlayFrames["overlay.context"]
+        let rect = sceneOverlayFrames.filter { $0.key == "overlay.context" || $0.key.hasPrefix("overlay.context.") }
+            .values.reduce(CGRect.null) { $0.union($1) }
+        return rect.isNull ? nil : rect
     }
 
     private var framingLeftInset: CGFloat { max(scenePanelWidth,framingContext?.maxX ?? 0) }

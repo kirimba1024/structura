@@ -66,6 +66,7 @@ package struct PixelButtonStyle: ButtonStyle {
             .overlay(alignment: .top) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) } }
             .overlay(alignment: .bottom) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.muted : Appearance.paper).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) } }
             .border(borderColor.map { $0.opacity(enabled ? 1 : 0.45) } ?? (selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed),width: borderColor == nil ? 1 : 2)
+            .modifier(WorkspaceToolControlFrame())
             .onHover { hovered = $0 }
     }
     package init(expands: Bool = false, selected: Bool = false,horizontalPadding: CGFloat = 8,borderColor: Color? = nil) {
@@ -108,6 +109,7 @@ private struct PixelToggleButtonStyle: ButtonStyle {
         configuration.label
             .offset(y: enabled && configuration.isPressed ? 1 : 0)
             .background(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear)
+            .modifier(WorkspaceToolControlFrame())
             .onHover { hovered = $0 }
     }
 }
@@ -128,6 +130,7 @@ package struct PixelTextFieldAppearance: ViewModifier {
             .frame(height: Appearance.controlHeight)
             .background(Appearance.input)
             .border(color ?? axis.map { Appearance.axes[$0] } ?? Appearance.muted,width: color != nil || axis != nil ? 2 : 1)
+            .modifier(WorkspaceToolControlFrame())
         if let axis {
             field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
                 .hoverHint(title+" · "+AxisPresentation.names[axis]+"\n"+AxisPresentation.directions[axis]+(detail.isEmpty ? "" : "\n"+detail))
@@ -190,6 +193,7 @@ package struct PixelPicker<Value: Hashable>: View {
 
     package var body: some View {
         PixelChoiceMenu(selection: $selection,values: values,label: label,prominent: prominent).frame(height: Appearance.controlHeight)
+            .modifier(WorkspaceToolControlFrame())
             .accessibilityLabel(title.isEmpty ? label(selection) : title)
             .hoverHint((title.isEmpty ? "" : title+" · ")+label(selection))
     }

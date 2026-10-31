@@ -66,7 +66,7 @@ package struct ResourcePicker: View {
                 }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(kind == "block" ? "Choose a block by name, category or icon" : "Choose an item by name, category or icon")
             } else {
                 Button(action: openBrowser) { icon(identifier).background(Appearance.input).border(Appearance.muted, width: 1) }
-                    .buttonStyle(.plain).hoverHint("Browse resources\nChoose a resource by name, ID, category or icon. The selected identifier fills this field; document data is not applied here.").accessibilityLabel("Browse resources")
+                    .buttonStyle(.plain).workspaceToolControl().hoverHint("Browse resources\nChoose a resource by name, ID, category or icon. The selected identifier fills this field; document data is not applied here.").accessibilityLabel("Browse resources")
             }
         }.hintPopover(
             isPresented: Binding(

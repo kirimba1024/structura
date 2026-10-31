@@ -14,12 +14,14 @@ struct ModelPlaybackControls: View {
         PixelActionGroup {
             PixelChoiceMenu(selection: Binding(get: { session.modelPlayback.clip },set: { session.selectModelClip($0,modelRevision: modelRevision) }),values: available,
                 label: { $0 == .still ? "Still" : $0 == .idle ? "Idle" : "Hurt" })
+                .workspaceToolControl()
                 .disabled(reduceMotion).accessibilityLabel("Animation").hoverHint(availabilityHint)
             IconActionButton(session.modelPlayback.paused ? "play.fill" : "pause.fill",title: session.modelPlayback.paused ? "Play animation" : "Pause animation",
                 detail: "Pause or resume this visual preview. Saved entity data stays unchanged.",enabled: !reduceMotion && session.modelPlayback.clip != .still) { session.modelPlayback.toggle() }
             if session.modelPlayback.clip == .hurt {
                 TimelineView(.animation(minimumInterval: 1/30,paused: session.modelPlayback.paused)) { _ in
                     Slider(value: Binding(get: { session.modelPlayback.time()/ModelPlayback.hurtDuration },set: { session.modelPlayback.seek($0*ModelPlayback.hurtDuration) }),in: 0...1)
+                        .workspaceToolControl()
                         .frame(width: 104).accessibilityLabel("Hurt reaction position").hoverHint("Animation position\nDrag to inspect a paused frame.")
                 }
             }

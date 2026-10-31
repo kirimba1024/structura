@@ -14,6 +14,7 @@ package struct PixelIntegerStepper: View {
         HStack(spacing: Appearance.grid) {
             PixelIntegerField(title,value: $value,range: range,detail: detail).frame(minWidth: 40)
             Stepper(title,value: $value,in: range).labelsHidden().fixedSize()
+                .modifier(WorkspaceToolControlFrame())
                 .accessibilityLabel(title).accessibilityHint(detail).hoverHint(title+"\n"+detail)
         }.frame(height: Appearance.controlHeight)
     }

@@ -166,8 +166,8 @@ struct IssuesButton: View {
             HStack(spacing: 3) {
                 ActionIcon(log.issues.isEmpty ? "exclamationmark.triangle" : "exclamationmark.triangle.fill",size: 24)
                 if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(.system(size: 12,weight: .bold,design: .monospaced)) }
-            }.foregroundStyle(log.issues.isEmpty ? Color.white.opacity(0.65) : Color(red: 1,green: 0.24,blue: 0.18))
-                .frame(width: 48,height: Appearance.controlHeight).background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
+            }.foregroundStyle(log.issues.isEmpty ? Appearance.secondaryInk : Color(red: 1,green: 0.24,blue: 0.18))
+                .frame(width: 48,height: Appearance.controlHeight).background(log.issues.isEmpty ? Color.clear : Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(log.issues.isEmpty)
             .hoverHint("Issues · \(log.issues.count)\nRead or copy recent problems, including their affected files and locations.").accessibilityLabel("Issues, \(log.issues.count)")
     }

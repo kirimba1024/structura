@@ -22,10 +22,16 @@ struct WorkspaceInlineToolModes<Content: View>: View {
     }
 }
 
-struct WorkspaceToolFramesKey: PreferenceKey {
-    static let defaultValue: [String: CGRect] = [:]
-    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
-        value.merge(nextValue()) { _, new in new }
+extension WorkspaceToolFramesKey {
+    static func visibleFrames(_ frames: [String: CGRect]) -> [String: CGRect] {
+        let clips = frames.filter { $0.key.hasPrefix("layout.context") }
+        return frames.reduce(into: [:]) { result,item in
+            var rect = item.value
+            for (name,clip) in clips where item.key.hasPrefix("overlay."+String(name.dropFirst("layout.".count))+".") {
+                rect = rect.intersection(clip)
+            }
+            if !rect.isNull,!rect.isEmpty { result[item.key] = rect }
+        }
     }
 }
 
@@ -39,21 +45,10 @@ private struct WorkspaceToolHitShape: Shape {
 }
 
 extension View {
-    func workspaceToolFrame(_ name: String) -> some View {
-        background {
-            GeometryReader { geometry in
-                Color.clear.preference(
-                    key: WorkspaceToolFramesKey.self,
-                    value: [name: geometry.frame(in: .named("workspace-tools"))]
-                ).allowsHitTesting(false)
-            }
-        }
-    }
-
     @MainActor func workspaceToolLayout(in session: DocumentSession) -> some View {
-        coordinateSpace(name: "workspace-tools")
+        coordinateSpace(name: WorkspaceToolFramesKey.coordinateSpace)
             .onPreferenceChange(WorkspaceToolFramesKey.self) { frames in
-                let overlays = frames.filter { $0.key.hasPrefix("overlay.") && !$0.value.isEmpty }
+                let overlays = WorkspaceToolFramesKey.visibleFrames(frames).filter { $0.key.hasPrefix("overlay.") && !$0.value.isEmpty }
                 if session.sceneOverlayFrames != overlays { session.sceneOverlayFrames = overlays }
             }
             .onDisappear { session.sceneOverlayFrames = [:] }
@@ -153,7 +148,7 @@ struct WorkspaceToolDock: View {
         return key == "Select" ? "Selection" : key
     }
     private var hitFrames: [CGRect] {
-        frames.filter { $0.key.hasPrefix("anchor.") || $0.key.hasPrefix("control.") || $0.key == "overlay.context" }.map(\.value)
+        WorkspaceToolFramesKey.visibleFrames(frames).filter { $0.key.hasPrefix("anchor.") || $0.key.hasPrefix("control.") || $0.key.hasPrefix("overlay.context") }.map(\.value)
     }
 
     var body: some View {
@@ -175,11 +170,11 @@ struct WorkspaceToolDock: View {
                 if session.toolControlsShown && !session.isFlying {
                     panel(height: panelHeight)
                         .frame(width: Appearance.panelWidth).fixedSize(horizontal: false, vertical: true)
-                        .background(Appearance.paper).border(Appearance.muted)
-                        .workspaceToolFrame("overlay.context")
+                        .background(sceneTool ? Color.clear : Appearance.paper).border(sceneTool ? Color.clear : Appearance.muted)
+                        .workspaceToolFrame(sceneTool ? "layout.context" : "overlay.context")
                         .offset(
                             x: 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0),
-                            y: fitted(anchorY, height: frames["overlay.context"]?.height ?? panelHeight, available: geometry.size.height))
+                            y: fitted(anchorY, height: frames[sceneTool ? "layout.context" : "overlay.context"]?.height ?? panelHeight, available: geometry.size.height))
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -264,8 +259,9 @@ struct WorkspaceToolDock: View {
         }
     }
 
-    private func panel(height: CGFloat) -> some View {
-        VStack(spacing: 0) {
+    @ViewBuilder private func panel(height: CGFloat) -> some View {
+        if sceneTool { panelContents(height: height).environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope,"overlay.context.") }
+        else { VStack(spacing: 0) {
             HStack(spacing: 4) {
                 Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 IconActionButton(
@@ -276,7 +272,7 @@ struct WorkspaceToolDock: View {
                 }
             }.padding(.horizontal, 8).frame(height: 36)
             panelContents(height: max(44, height - 36))
-        }.environment(\.pixelOverlayControls, false)
+        }.environment(\.pixelOverlayControls, false) }
     }
 
     @ViewBuilder private func panelContents(height: CGFloat) -> some View {
