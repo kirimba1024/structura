@@ -29,19 +29,20 @@ package struct ResourceReferencePreview: View {
                     .background(Appearance.input).border(Appearance.muted)
                     .hoverHint("2D icon\nThe static Minecraft icon for "+entry.name+".")
             }.accessibilityElement(children: .ignore).accessibilityLabel(entry.name+" · 2D icon")
-            if kind != "effect" { VStack(spacing: 4) {
-                Text("3D model").font(Appearance.note).frame(height: 16).accessibilityHidden(true)
-                Group {
-                    if matches,preview.isModel { CatalogThumbnail(image: preview.frames.first,name: entry.name,frames: preview.frames,kind: kind,identifier: entry.id) }
-                    else if loading { Color.clear }
-                    else { Text("No model").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
-                }.frame(width: 64,height: 64).padding(4).background(Appearance.input).border(Appearance.muted)
-                    .overlay {
-                        if loading,(!matches || preview.frames.isEmpty) { ProgressView().controlSize(.mini).padding(4).background(Appearance.input) }
-                    }
-                    .hoverHint(modelHint)
-            }.accessibilityElement(children: .ignore)
-                .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : !preview.isModel ? " · No 3D model" : " · 3D model"))
+            if kind != "effect" {
+                VStack(spacing: 4) {
+                    Text("3D model").font(Appearance.note).frame(height: 16).accessibilityHidden(true)
+                    Group {
+                        if matches,preview.isModel { CatalogThumbnail(image: preview.frames.first,name: entry.name,frames: preview.frames,kind: kind,identifier: entry.id) }
+                        else if loading { Color.clear }
+                        else { Text("No model").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
+                    }.frame(width: 64,height: 64).padding(4).background(Appearance.input).border(Appearance.muted)
+                        .overlay {
+                            if loading,(!matches || preview.frames.isEmpty) { ProgressView().controlSize(.mini).padding(4).background(Appearance.input) }
+                        }
+                        .hoverHint(modelHint)
+                }.accessibilityElement(children: .ignore)
+                    .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : !preview.isModel ? " · No 3D model" : " · 3D model"))
             }
         }.frame(width: kind == "effect" ? 72 : 152,height: 92,alignment: .topLeading).foregroundStyle(Appearance.ink)
             .task(id: Request(id: entry.id,kind: kind,materials: materials?.fingerprint,motion: !reduceMotion)) {

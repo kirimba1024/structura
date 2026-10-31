@@ -106,36 +106,40 @@ def prepare(source, output):
     try:
         owner = {"purpose": PURPOSE, "nonce": nonce, "source": str(source), "world": str(world)}
         write_json(root / MARKER, owner)
-        write_json(destination, record)
-        world.mkdir()
-        for name in original_directories:
-            (world / name).mkdir(parents=True, exist_ok=True)
-        for name in original:
-            old, new = source / name, world / name
-            if old.is_symlink() or not stat.S_ISREG(old.lstat().st_mode):
-                raise ValueError("A source file changed while preparing the temporary world: " + name)
-            new.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(old, new)
-            if old.stat().st_ino == new.stat().st_ino and old.stat().st_dev == new.stat().st_dev:
-                raise ValueError("The temporary world must have independent files")
-        copied = manifest(world)
-        if copied != original or manifest(source) != original or directories(source) != original_directories:
-            raise ValueError("The source or copied world changed during preparation")
-        record["status"] = "prepared"
-        write_json(destination, record)
-        return destination, record
+        with claim(record):
+            write_json(destination, record)
+            world.mkdir()
+            for name in original_directories:
+                (world / name).mkdir(parents=True, exist_ok=True)
+            for name in original:
+                old, new = source / name, world / name
+                if old.is_symlink() or not stat.S_ISREG(old.lstat().st_mode):
+                    raise ValueError("A source file changed while preparing the temporary world: " + name)
+                new.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(old, new)
+                if old.stat().st_ino == new.stat().st_ino and old.stat().st_dev == new.stat().st_dev:
+                    raise ValueError("The temporary world must have independent files")
+            copied = manifest(world)
+            if copied != original or manifest(source) != original or directories(source) != original_directories:
+                raise ValueError("The source or copied world changed during preparation")
+            record["status"] = "prepared"
+            write_json(destination, record)
+            return destination, record
     except BaseException as error:
         record.update(status="failed", reason=str(error))
         try:
             write_json(destination, record)
         except OSError:
             pass
-        shutil.rmtree(root)
+        try:
+            shutil.rmtree(root)
+        except FileNotFoundError:
+            pass
         raise
 
 
 def owned_world(record, cleaning=False):
-    if record.get("schema") != 1 or record.get("purpose") != PURPOSE or record.get("status") not in (("prepared", "cleaning") if cleaning else ("prepared",)):
+    if record.get("schema") != 1 or record.get("purpose") != PURPOSE or record.get("status") not in (("copying", "prepared", "cleaning", "failed") if cleaning else ("prepared",)):
         raise ValueError("The route copy has no matching provenance")
     source = Path(record["source"]).resolve()
     root = Path(record["temporary_root"])
@@ -186,9 +190,14 @@ def claim(record):
 
 def cleanup(path, outcome="finished"):
     record = json.loads(path.read_text())
+    root = Path(record["temporary_root"])
     if record.get("status") == "cleaned":
-        if Path(record["temporary_root"]).exists():
+        if root.exists() or root.is_symlink():
             raise ValueError("The cleaned route path has been reused; no files were removed")
+        return record["cleanup"]
+    if record.get("status") == "cleaning" and not root.exists() and not root.is_symlink():
+        record["status"] = "cleaned"
+        write_json(path, record)
         return record["cleanup"]
     with claim(record) as world:
         source = Path(record["source"])
@@ -198,13 +207,13 @@ def cleanup(path, outcome="finished"):
         except (OSError, ValueError) as error:
             unchanged = False
             source_error = str(error)
-        files = manifest(world)
+        files = manifest(world) if world.exists() else {}
         result = {"status": "cleaned", "pid": os.getpid(), "outcome": outcome, "source_unchanged": unchanged,
                   "input_sha256": record["input_sha256"], "world_files_sha256": manifest_digest(files),
                   "world_files": len(files), "world_bytes": sum(item["bytes"] for item in files.values())}
         if source_error:
             result["source_verification_error"] = source_error
-        record["status"] = "cleaning"
+        record.update(status="cleaning", cleanup=result)
         write_json(path, record)
         shutil.rmtree(world.parent)
         record.update(status="cleaned", cleanup=result)

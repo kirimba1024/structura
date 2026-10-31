@@ -98,6 +98,8 @@ struct WikiWorkspace: View {
 
     var body: some View {
         @Bindable var wiki = session.wiki
+        let headerHeight = Appearance.controlHeight+Appearance.grid*2
+        let footerHeight = Appearance.statusHeight
         VStack(alignment: .leading,spacing: 0) {
             if !toolRailActive { PointerTools(editing: editing,session: session).buttons.padding(.horizontal,8).padding(.vertical,4) }
             PixelActionGroup {
@@ -119,15 +121,16 @@ struct WikiWorkspace: View {
                     ResourceBrowser(browser: browser,selected: "",showsHeader: false,embedded: true,showsNames: true,allows3DPreviews: false,choose: { wiki.open($0) })
                 } else { Text("Loading local resources…").font(Appearance.note).padding(8).frame(maxHeight: .infinity,alignment: .topLeading) }
             } else {
-                ScrollView {
+                ContentSizedScrollView(maximumHeight: max(44,height-headerHeight-footerHeight-(toolRailActive ? 0 : headerHeight+Appearance.grid*2))) {
                     VStack(alignment: .leading,spacing: 10) {
                         if let entry { WikiLocalReference(entry: entry,kind: wiki.entryKind,materials: editing.exportMaterials).id((wiki.entryKind ?? "")+"|"+entry.id) }
                         else { Text("The local reference for "+(wiki.selectedTitle ?? "this resource")+" is being prepared.").font(Appearance.note) }
                     }.padding(8).frame(maxWidth: .infinity,alignment: .leading)
-                }.frame(maxHeight: .infinity)
+                }
             }
-            Text("Local reference · Full wiki in preparation").font(Appearance.note).foregroundStyle(Appearance.secondaryInk).padding(8)
-        }.frame(width: Appearance.panelWidth,height: height,alignment: .topLeading).background(Appearance.paper)
+            Text("Local reference · Full wiki in preparation").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+                .padding(.horizontal,8).frame(height: footerHeight)
+        }.frame(width: Appearance.panelWidth,height: wiki.selectedTitle == nil ? height : nil,alignment: .topLeading).background(Appearance.paper)
             .task(id: editing.exportMaterials?.fingerprint) { wiki.prepareIndex(materials: editing.exportMaterials) }
     }
 }

@@ -78,8 +78,8 @@ import WorldModel
     }
 
     package func reopen(world: URL,client: URL,packs: [URL]) -> Bool {
-        guard let request,let executable,request.world == world.standardizedFileURL,
-            request.client == client.standardizedFileURL,request.packs == packs.map(\.standardizedFileURL)
+        guard let request,let executable,
+            request.matches(WorldAtlasRequest(world: world,client: client,packs: packs,cache: request.cache,quotaBytes: request.quotaBytes))
         else { return false }
         open(request,executable: executable)
         return true

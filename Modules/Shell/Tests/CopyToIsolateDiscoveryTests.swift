@@ -14,7 +14,7 @@ import XCTest
         let session = fixture.session,editing = try XCTUnwrap(session.editing),bytes = try Data(contentsOf: fixture.file)
         editing.select(BlockSelection(.zero,.init(x: 7,y: 2,z: 7))); await editing.waitForSelection()
         let history = editing.statusModel.history,revision = editing.documentRevision
-        let button = SelectionCopyToIsolateButton(editing: editing,session: session,showsTitle: true)
+        let button = SelectionCopyToIsolateButton(session: session,showsTitle: true)
         XCTAssertNil(button.disabledReason)
         let host = NSHostingView(rootView: WorkspaceSelectionOverlay(session: session,editing: editing,projections: editing.projections,modelSize: CGSize(width: 240,height: 160)).hoverHints())
         host.frame = CGRect(x: 0,y: 0,width: 240,height: 360); host.layoutSubtreeIfNeeded()

@@ -136,6 +136,56 @@ class RouteWorldCopyTests(unittest.TestCase):
         self.assertTrue(route.cleanup(path)["source_unchanged"])
         self.assertFalse(Path(record["temporary_root"]).exists())
 
+    def test_preparation_holds_its_lease_before_publishing_a_copying_manifest(self):
+        copyfile = route.shutil.copyfile
+        def copying(source, destination):
+            path = self.base / "reports/world-copy.json"
+            self.assertEqual(json.loads(path.read_text())["status"], "copying")
+            with self.assertRaisesRegex(ValueError, "in use"):
+                route.cleanup(path)
+            return copyfile(source, destination)
+        with patch.object(route.shutil, "copyfile", side_effect=copying):
+            path, _ = self.copy()
+        self.assertTrue(route.cleanup(path)["source_unchanged"])
+
+    def test_cancelled_preparation_can_remove_its_owned_incomplete_world(self):
+        path, record = self.copy()
+        record["status"] = "copying"
+        (Path(record["world"]) / "level.dat").unlink()
+        route.write_json(path, record)
+        result = route.cleanup(path, "cancelled")
+        self.assertEqual(result["outcome"], "cancelled")
+        self.assertTrue(result["source_unchanged"])
+        self.assertFalse(Path(record["temporary_root"]).exists())
+
+    def test_cancelled_preparation_before_world_creation_still_releases_its_directory(self):
+        path, record = self.copy()
+        shutil.rmtree(record["world"])
+        record["status"] = "copying"
+        route.write_json(path, record)
+        result = route.cleanup(path, "cancelled")
+        self.assertEqual(result["world_files"], 0)
+        self.assertEqual(result["world_bytes"], 0)
+        self.assertTrue(result["source_unchanged"])
+        self.assertFalse(Path(record["temporary_root"]).exists())
+
+    def test_cleanup_resumes_after_removal_before_the_final_manifest_write(self):
+        path, record = self.copy()
+        write = route.write_json
+        def interrupted(path, value):
+            if value.get("status") == "cleaned":
+                raise OSError("Interrupted final write")
+            write(path, value)
+        with patch.object(route, "write_json", side_effect=interrupted):
+            with self.assertRaisesRegex(OSError, "Interrupted"):
+                route.cleanup(path, "passed")
+        self.assertFalse(Path(record["temporary_root"]).exists())
+        self.assertEqual(json.loads(path.read_text())["status"], "cleaning")
+        result = route.cleanup(path)
+        self.assertEqual(result["outcome"], "passed")
+        self.assertEqual(json.loads(path.read_text())["status"], "cleaned")
+        self.assertTrue(route.verify(path)["source_unchanged"])
+
     def test_foreign_owner_is_never_removed(self):
         path, record = self.copy()
         marker = Path(record["temporary_root"]) / route.MARKER

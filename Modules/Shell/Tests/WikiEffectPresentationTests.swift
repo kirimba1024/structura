@@ -27,6 +27,9 @@ import XCTest
                 try await Task.sleep(for: .milliseconds(20))
             }
             XCTAssertTrue(visible,identifier)
+            XCTAssertLessThan(host.fittingSize.height,350,"A short article must not reserve a full-height empty panel")
+            host.frame.size.height = host.fittingSize.height
+            host.layoutSubtreeIfNeeded()
             XCTAssertEqual(session.wiki.entryKind,"effect")
             XCTAssertEqual(targets(host).filter { $0.accessibilityHelp()?.hasPrefix("2D icon\n") == true }.count,1)
             XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true })

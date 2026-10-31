@@ -1,5 +1,6 @@
 import AtlasCore
 import Foundation
+import Minecraft
 import WorldModel
 import XCTest
 
@@ -51,5 +52,19 @@ final class AtlasOverviewTests: XCTestCase {
         XCTAssertEqual(detailed.knownSourceCells,32*256)
         let foreign = try AtlasOverviewBuilder(bounds: [0,0,1023,1023],columns: 100,sourceKey: String(repeating: "b",count: 64))
         XCTAssertThrowsError(try foreign.replace(many))
+    }
+
+    func testAlignedOverviewCanCoverValidTerrainAtBothWorldEdges() throws {
+        for x in [WorldLimits.horizontal.lowerBound,WorldLimits.horizontal.upperBound-32_768] {
+            let bounds = [x,0,x+32_767,15]
+            let builder = try AtlasOverviewBuilder(bounds: bounds,columns: 1,sourceKey: source)
+            let column = ColumnAddress(x: floorDiv(x,16),z: 0)
+            let overview = try builder.replace(tile([(column,.init(1,0,0,1))]))
+            try overview.validate()
+            XCTAssertEqual(overview.knownSourceCells,256)
+            XCTAssertEqual(stride(from: 3,to: overview.rgba.count,by: 4).filter { overview.rgba[$0] > 0 }.count,1)
+            XCTAssertLessThanOrEqual(overview.origin[0],x)
+            XCTAssertGreaterThan(overview.origin[0]+overview.width*overview.step,x+32_767)
+        }
     }
 }

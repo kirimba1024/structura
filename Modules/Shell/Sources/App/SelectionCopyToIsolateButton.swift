@@ -1,14 +1,12 @@
-import Editing
 import PixelUI
 import SwiftUI
 
 struct SelectionCopyToIsolateButton: View {
-    @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
     var showsTitle = false
     private let title = "Copy to Isolate"
     private let detail = "Open an independent copy of this selected object or region in Isolate, selected and ready to edit. The source stays unchanged. Existing room changes are reviewed before replacement."
-    var disabledReason: String? { SelectionActions.unavailable(editing: editing,session: session) ?? session.isolateSelectionUnavailable }
+    var disabledReason: String? { session.isolateSelectionUnavailable }
 
     var body: some View {
         if showsTitle {

@@ -59,7 +59,7 @@ struct ToolWorkspace: View {
                         ApplyModeToggle(editing: editing,session: session).apply
                     } else {
                         Text(section.rawValue).lineLimit(1)
-                        if section == .history { Text("\(editing.statusModel.history.entries.count) actions").font(Appearance.note).monospacedDigit() }
+                        if section == .history { HistoryActionCount(count: editing.statusModel.history.entries.count) }
                     }
                     IconActionButton("xmark",title: "Close "+section.rawValue.lowercased()+" · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }
                 }.padding(Appearance.panelPadding)
@@ -77,7 +77,7 @@ struct ToolWorkspace: View {
                         }
                         ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,standalone: true,resultHeight: max(100,maximumHeight-252))
                     }.padding(Appearance.panelPadding)
-                case .history: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: max(44,maximumHeight-Appearance.controlHeight-Appearance.grid*3-Appearance.panelPadding*2),showsHeader: false,frame: { session.frameHistory($0) }).padding(8)
+                case .history: HistoryPanel(editing: editing,maximumRowsHeight: max(44,maximumHeight-Appearance.controlHeight-Appearance.grid*3-Appearance.panelPadding*2),showsHeader: false,frame: { session.frameHistory($0) }).padding(8)
                 default: EditingPanel(editing: editing,session: session,section: section)
                 }
             }

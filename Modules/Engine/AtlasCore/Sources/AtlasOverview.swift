@@ -13,8 +13,8 @@ package struct AtlasOverview: Codable,Equatable,Sendable {
 
     package func validate() throws {
         guard sourceKey.utf8.count == 64,sourceKey.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
-            origin.count == 2,origin.allSatisfy({ WorldLimits.horizontal.contains($0) }),
             step > 0,step <= 1 << 22,step.nonzeroBitCount == 1,(1...128).contains(width),(1...128).contains(height),
+            origin.count == 2,origin.allSatisfy({ (floorDiv(WorldLimits.horizontal.lowerBound,step)*step...WorldLimits.horizontal.upperBound).contains($0) }),
             rgba.count == width*height*4,knownSourceCells <= 2_000_000*256
         else { throw WorldError.invalid("Invalid partial atlas overview") }
     }

@@ -37,7 +37,7 @@ struct EditingPanel: View {
                     EntityCreationPanel(editing: editing,session: session)
                     if editing.selection != nil { objectSection }
                 }
-            } else if section == .history { HistoryPanel(editing: editing,expanded: true,frame: { session.frameHistory($0) }) }
+            } else if section == .history { HistoryPanel(editing: editing,frame: { session.frameHistory($0) }) }
             else {
                 VStack(alignment: .leading,spacing: 4) {
                     DocumentChangedFilesPanel(editing: editing,players: session.players)

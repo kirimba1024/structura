@@ -33,7 +33,7 @@ import XCTest
         XCTAssertEqual(editing.statusModel.history,history); XCTAssertEqual(editing.selectionModel.snapshot,selection)
         let after = await editing.document.snapshot()
         XCTAssertEqual(after.revision,before.revision); XCTAssertEqual(after.stateDigest,before.stateDigest)
-        let host = NSHostingView(rootView: HistoryPanel(editing: editing,expanded: true,maximumRowsHeight: 260).hoverHints())
+        let host = NSHostingView(rootView: HistoryPanel(editing: editing,maximumRowsHeight: 260).hoverHints())
         host.frame = CGRect(x: 0,y: 0,width: 320,height: 400); host.layoutSubtreeIfNeeded()
         XCTAssertTrue(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Close operation preview · Esc\n") == true })
         session.escapeWorkspace()

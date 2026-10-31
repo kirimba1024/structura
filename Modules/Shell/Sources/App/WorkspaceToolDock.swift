@@ -267,6 +267,9 @@ struct WorkspaceToolDock: View {
         else { VStack(spacing: 0) {
             HStack(spacing: 4) {
                 Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                if session.toolWorkspace == .history {
+                    HistoryActionCount(count: editing.statusModel.history.entries.count)
+                }
                 IconActionButton(
                     "xmark", title: "Close " + title.lowercased() + " controls",
                     detail: "Return space to the scene. Accepted changes and pending input stay with their document."

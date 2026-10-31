@@ -156,7 +156,7 @@ struct WorldAtlasWorkspace: View {
                 Text((atlas.running || atlas.stopped) && atlas.overview != nil ? "Partial coarse colors · detail is loading" : atlas.footprint != nil && (atlas.running || atlas.stopped) ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
                 if let pointer {
                     let point = atlas.viewport.world(at: SIMD2(Double(pointer.x),Double(pointer.y)),size: SIMD2(Double(canvasSize.width),Double(canvasSize.height)))
-                    Text("X \(Int(point.x))  Z \(Int(point.y))").monospacedDigit()
+                    Text("X \(Int(floor(point.x)))  Z \(Int(floor(point.y)))").monospacedDigit()
                 }
             }
         }.font(Appearance.note).padding(8).lineLimit(2)

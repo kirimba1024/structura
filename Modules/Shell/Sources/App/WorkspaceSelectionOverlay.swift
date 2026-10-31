@@ -55,7 +55,7 @@ struct WorkspaceSelectionOverlay: View {
                 .hoverHint(projections.status)
                 .overlay(alignment: .topLeading) {
                     if !session.isIsolatedWorkspace {
-                        SelectionCopyToIsolateButton(editing: editing,session: session,showsTitle: modelSize.width >= 132)
+                        SelectionCopyToIsolateButton(session: session,showsTitle: modelSize.width >= 132)
                             .workspaceToolFrame("isolate-copy").padding(4)
                     }
                 }

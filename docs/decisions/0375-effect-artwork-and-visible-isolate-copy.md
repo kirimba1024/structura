@@ -13,3 +13,8 @@ typed pipeline проверен по реально нарисованным nat
 Read-only history preview нужно закрыть перед копированием, чтобы ghost не
 выглядел исходником. Старт Jigsaw прямо объясняет template (.nbt) → named part
 → connected parts → datapack; native проект, multipart и форматы сохраняются.
+
+Ревью 01.11: доступность кнопки читает только правило DocumentSession, включая
+разрешённый готовый NBT preview; общий запрет любых preview из SelectionActions
+убран. Короткая Wiki-статья занимает высоту содержимого с ограниченным scroll,
+каталог сохраняет свою рабочую область.

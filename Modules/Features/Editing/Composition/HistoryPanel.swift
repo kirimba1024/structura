@@ -1,6 +1,5 @@
 import Editing
 import PixelUI
-import Meshing
 import Document
 import SwiftUI
 import WorldModel
@@ -8,29 +7,29 @@ import WorldModel
 struct HistoryPanel: View {
     @Bindable var editing: EditingSession
     @State private var chosen: Int?
-    @State private var expanded: Bool
     @State private var clearing: DocumentHistory?
-    let fillsSpace: Bool
     let maximumRowsHeight: CGFloat
     let showsHeader: Bool
     let frame: @MainActor (BlockSelection) -> Void
 
-    init(editing: EditingSession,expanded: Bool = false,fillsSpace: Bool = false,maximumRowsHeight: CGFloat = 144,showsHeader: Bool = true,frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
+    init(editing: EditingSession,maximumRowsHeight: CGFloat = 144,showsHeader: Bool = true,frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
         self.editing = editing
-        self.fillsSpace = fillsSpace
         self.maximumRowsHeight = maximumRowsHeight
         self.showsHeader = showsHeader
         self.frame = frame
-        _expanded = State(initialValue: expanded)
     }
 
     var body: some View {
         let history = editing.statusModel.history
         VStack(alignment: .leading,spacing: 4) {
             if let warning = history.capacityWarning { PanelNote(warning) }
-            if !showsHeader { contents(history) }
-            else if fillsSpace { Text(historyTitle(history)).font(Appearance.body); contents(history) }
-            else { DisclosureGroup(historyTitle(history),isExpanded: $expanded) { contents(history) } }
+            if showsHeader {
+                HStack(spacing: 4) {
+                    Text("History").font(Appearance.body).frame(maxWidth: .infinity,alignment: .leading)
+                    HistoryActionCount(count: history.entries.count)
+                }
+            }
+            contents(history)
         }.confirmationDialog("Clear undo and redo history?",isPresented: Binding(get: { clearing != nil },set: { if !$0 { clearing = nil } }),titleVisibility: .visible) {
             Button("Clear history",role: .destructive) {
                 if let clearing { editing.clearHistory(clearing) }
@@ -42,18 +41,13 @@ struct HistoryPanel: View {
         .onDisappear { editing.closeHistoryInspection() }
     }
 
-    private func historyTitle(_ history: DocumentHistory) -> String {
-        "History · \(history.entries.count.formatted()) action\(history.entries.count == 1 ? "" : "s")"
-    }
-
     private func contents(_ history: DocumentHistory) -> some View {
         VStack(alignment: .leading,spacing: 4) {
             HistoryRows(history: history,enabled: editing.canNavigateHistory,chosen: Binding(get: { selectedIndex(history) },set: { chosen = $0 })) { index in
                 row(index,text: index == 0 ? "History start" : history.entries[index-1].summary,history: history)
                     .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
             }
-            .frame(height: fillsSpace ? nil : min(max(44,maximumRowsHeight-(editing.inspectedHistoryEntry == nil ? 0 : 76)),CGFloat(history.entries.count+1)*44))
-            .frame(maxHeight: fillsSpace ? .infinity : nil)
+            .frame(height: min(max(44,maximumRowsHeight-(editing.inspectedHistoryEntry == nil ? 0 : 76)),CGFloat(history.entries.count+1)*44))
             .onChange(of: history.cursor) { _,_ in chosen = nil }
             .onChange(of: history.entries) { _,_ in chosen = nil }
             PixelActionGroup {
@@ -65,7 +59,7 @@ struct HistoryPanel: View {
                     disabledReason: entry?.commandID == nil ? "Choose an action with a spatial history record" : !editing.canNavigateHistory ? "Finish the current edit or preview first" : nil) {
                     if let entry { editing.inspectHistory(entry,frame: frame) }
                 }
-                IconActionButton("arrow.uturn.backward",title: "Undo this action only",detail: "Append a reversible inverse of this action and keep later independent work. Shared cells, NBT, entities and connection dependencies cause a visible refusal.",
+                IconActionButton("arrow.uturn.backward.circle",title: "Undo this action only",detail: "Append a reversible inverse of this action and keep later independent work. Shared cells, NBT, entities and connection dependencies cause a visible refusal.",
                     disabledReason: entry?.commandID == nil ? "Choose an applied action first" : target > history.cursor ? "This action is already undone" : !editing.canNavigateHistory ? "Finish the current edit or preview first" : nil) {
                     if let entry { editing.undoOnlyHistory(entry) }
                 }
@@ -142,6 +136,13 @@ struct HistoryPanel: View {
         let count = abs(target-cursor)
         guard count > 0 else { return "Select another row to restore a different history state. This does not save the document." }
         return "Return to history state \(target) by \(target < cursor ? "undoing" : "redoing") \(count) accepted action\(count == 1 ? "" : "s"). Later rows remain available until the next edit. This does not save the document."
+    }
+}
+
+struct HistoryActionCount: View {
+    let count: Int
+    var body: some View {
+        Text("\(count.formatted()) action\(count == 1 ? "" : "s")").font(Appearance.note).monospacedDigit()
     }
 }
 

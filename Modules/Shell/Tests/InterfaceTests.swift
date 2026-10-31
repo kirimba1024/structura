@@ -495,7 +495,7 @@ import CoreText
     }
 
     func testCommandIconRenderingAtBothDisplayScales() throws {
-        let symbols = ["move.3d","doc.on.doc","shippingbox","slider.horizontal.3","paintbrush.pointed","plus.square.on.square","doc.on.clipboard","viewfinder","cube.transparent","square.and.pencil","curlybraces","square.and.arrow.up","shippingbox.and.arrow.backward","trash","sun.max","bolt.fill","eye","carrot","shield","minus","plus","pawprint","sparkles","cursorarrow.motionlines","square.dashed","repeat"]
+        let symbols = ["move.3d","doc.on.doc","shippingbox","slider.horizontal.3","paintbrush.pointed","plus.square.on.square","doc.on.clipboard","viewfinder","cube.transparent","square.and.pencil","curlybraces","square.and.arrow.up","shippingbox.and.arrow.backward","trash","sun.max","bolt.fill","eye","carrot","shield","minus","plus","pawprint","sparkles","cursorarrow.motionlines","square.dashed","repeat","arrow.uturn.backward.circle"]
         for symbol in symbols { XCTAssertNotNil(NSImage(systemSymbolName: symbol,accessibilityDescription: nil),symbol) }
         let sheet = VStack(alignment: .leading,spacing: 4) {
             ForEach(["Normal","Selected","Disabled"],id: \.self) { state in
@@ -1817,7 +1817,7 @@ import CoreText
         let editing = EditingSession(document: document) { _ in }
         editing.statusModel.history = DocumentHistory(entries: [.init(index: 1,label: "Fill",changedBlocks: 1)],cursor: 1,worldActions: 4096)
         let size = CGSize(width: Appearance.panelWidth-16,height: 360)
-        let actual = try await loadedLayout(HistoryPanel(editing: editing,expanded: true).frame(width: size.width),size: size,name: "history-capacity-warning")
+        let actual = try await loadedLayout(HistoryPanel(editing: editing).frame(width: size.width),size: size,name: "history-capacity-warning")
         XCTAssertEqual(actual.width,size.width); XCTAssertLessThanOrEqual(actual.height,size.height)
         await editing.finish()
     }
@@ -2475,7 +2475,7 @@ import CoreText
 
         for (name,size) in [
             ("editing-panel",try layout(EditingPanel(editing: editing,session: session).frame(width: Appearance.panelWidth),name: "editing-panel")),
-            ("history",try layout(HistoryPanel(editing: editing,expanded: true).frame(width: Appearance.panelWidth-16),name: "history")),
+            ("history",try layout(HistoryPanel(editing: editing).frame(width: Appearance.panelWidth-16),name: "history")),
             ("find",try layout(ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true).frame(width: Appearance.panelWidth-16),name: "find"))
         ] {
             XCTAssertLessThanOrEqual(size.width,Appearance.panelWidth,name)

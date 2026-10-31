@@ -1,6 +1,5 @@
 import Document
 import Concurrency
-import Formats
 import Foundation
 import Meshing
 import Rendering

@@ -65,6 +65,7 @@ import XCTest
             ["info.circle","chart.bar","square.grid.2x2","wand.and.stars"],
             ["arrow.up","arrow.down","equal","water.waves","circle","square"],
             ["scope","viewfinder","selection.pin.in.out"],
+            ["arrow.uturn.backward","arrow.uturn.forward","arrow.uturn.backward.circle","clock.arrow.circlepath"],
             ["house","building.2","mountain.2","puzzlepiece.extension"],
             ["sunrise","sun.max","sunset","moon"]]
         for group in groups {
