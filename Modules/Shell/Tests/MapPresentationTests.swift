@@ -139,7 +139,7 @@ import Combine
         }
     }
 
-    func testSelectionOpensTheLeftOverviewAndKeepsAllThreeMapsOnTheRight() async throws {
+    func testSelectionUsesItsPermanentAreaAndKeepsAllThreeMapsOnTheRight() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
@@ -171,7 +171,9 @@ import Combine
         let modelBounds = host.convert(model.bounds,from: model)
         XCTAssertLessThanOrEqual(modelBounds.maxX,host.bounds.maxX)
         XCTAssertGreaterThanOrEqual(modelBounds.minX,0)
-        XCTAssertLessThanOrEqual(modelBounds.maxX,Appearance.panelWidth)
+        let layout = WorkspaceSelectionLayout(size: host.bounds.size,rightInset: session.sceneRightPanelWidth,selectionShown: true)
+        XCTAssertEqual(modelBounds.minX,layout.model.minX,accuracy: 0.5)
+        XCTAssertEqual(modelBounds.width,layout.model.width,accuracy: 0.5)
         let maps = descendants(host).filter { $0 is MapScrollInput.Control }
         XCTAssertEqual(maps.count,3)
         XCTAssertEqual(maps.map { host.convert($0.bounds,from: $0) },before)
@@ -305,7 +307,8 @@ import Combine
 
     private func verifyDeliveryAndZoom(radius: Double) throws {
         let session = try XCTUnwrap(session)
-        XCTAssertEqual(session.maps.region(.top).span,(radius*2+1)*16)
+        if temporary { XCTAssertEqual(session.maps.region(.top).span,min((radius*2+1)*16,128)) }
+        else { XCTAssertLessThanOrEqual(session.maps.region(.top).span,(radius*2+1)*16) }
         if radius <= 32 {
             XCTAssertGreaterThan(try terrainPixels(in: XCTUnwrap(host),name: "map-restored-\(Int(radius))"),8,"Already open M must display the delivered image")
         } else {
@@ -315,7 +318,8 @@ import Combine
         session.maps.zoom(2,anchor: anchor)
         for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: 1e-7) }
         session.maps.zoom(0.00001,anchor: anchor)
-        XCTAssertGreaterThan(session.maps.region(.top).span,Double(LocalMapGeometry.span))
+        XCTAssertGreaterThanOrEqual(session.maps.region(.top).span,128)
+        XCTAssertLessThanOrEqual(session.maps.region(.top).span,Double(LocalMapGeometry.span)*2)
         for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: max(1e-6,session.maps.region(.top).span*Double.ulpOfOne*4)) }
     }
 

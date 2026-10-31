@@ -1076,6 +1076,150 @@
           }
         }
       ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 51648,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "70c9e9067e7dd933711b4b32c62b6974d2dadf4f7b5ea308533afa8245d6efe3",
+      "sources_unchanged": true,
+      "seconds": 15.114,
+      "run": "20261031T213016.255543Z-0d808c",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 51659,
+          "seconds": 0.126,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 51689,
+          "seconds": 5.385,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 51722,
+          "seconds": 0.163,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 51726,
+          "seconds": 9.277,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test MapPresentationTests MapCaptionAnchorTests PatternExpansionTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+      "pid": 52399,
+      "head": "f4e86defbeb20f55d015d5899599a299d8a5cc62",
+      "source_sha256": "cc6dee0c6d2546b8f563d36340f0db3cc5678210435ce3cbe67eaa2c4b94da88",
+      "sources_unchanged": true,
+      "seconds": 47.347,
+      "run": "20261031T213230.841826Z-9a88fc",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 52410,
+          "seconds": 47.135,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 29,
+            "passedTests": 27,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"128.0\") is not equal to (\"1040.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom",
+                "testName": "testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom()"
+              },
+              {
+                "failureText": "failed: caught error: \"invalid(\"No supported orientation for minecraft:chest: facing=north\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 23,
+                "testIdentifierString": "PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile",
+                "testName": "testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile",
+      "pid": 52583,
+      "head": "f4e86defbeb20f55d015d5899599a299d8a5cc62",
+      "source_sha256": "be30a21c2c8e11ff45a7ebd0c0ad98b9c1401f801947b16c0067b708d89f3334",
+      "sources_unchanged": true,
+      "seconds": 19.356,
+      "run": "20261031T213440.748561Z-ec30ce",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 52594,
+          "seconds": 19.154,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"Definition\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile",
+                "testName": "testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile",
+      "pid": 52690,
+      "head": "f4e86defbeb20f55d015d5899599a299d8a5cc62",
+      "source_sha256": "b28ac69b508449fbb5f69b0390b78e38b055e67bd616c33f1c6eba4fa9bd6221",
+      "sources_unchanged": true,
+      "seconds": 7.361,
+      "run": "20261031T213607.171712Z-f0704d",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 52701,
+          "seconds": 7.153,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
@@ -1718,5 +1862,11 @@
         "result": "Passed"
       }
     ]
-  }
+  },
+  "atlas_kept_visuals": [
+    "<LOCAL>/attachment-598028eebd6e",
+    "<LOCAL>/attachment-5f4613ba7fe4",
+    "<LOCAL>/attachment-85041f85449a",
+    "<LOCAL>/attachment-84f52809fe2a"
+  ]
 }

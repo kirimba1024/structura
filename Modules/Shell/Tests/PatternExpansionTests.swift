@@ -171,17 +171,22 @@ import TestSupport
 
     func testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile() throws {
         let value = try partialPattern()
+        let definitions = try BlockCatalog.shared.get().blocks
+        let allowed = try Dictionary(uniqueKeysWithValues: value.palette.map { state in
+            let definition = try XCTUnwrap(definitions[state.name])
+            return (state.name,definition.properties.mapValues { Set($0) })
+        })
         for axis in BlockAxis.allCases { for sign in [-1,1] {
             var plan = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value,origin: .zero),along: axis,by: sign*4))
             for transform in [BlockTransform(axis: axis,mirror: true)]+Array(repeating: BlockTransform(axis: .y,mirror: false),count: 4) {
                 let before = try XCTUnwrap(plan.tail),size = plan.clipboard.size
-                let changed = try plan.transformed(transform),after = try XCTUnwrap(changed.tail)
+                let changed = try plan.transformed(transform,allowed: allowed),after = try XCTUnwrap(changed.tail)
                 XCTAssertEqual(changed.step,plan.step); XCTAssertEqual(changed.repeatCount,plan.repeatCount)
                 for y in 0..<before.clipboard.size.y { for z in 0..<before.clipboard.size.z { for x in 0..<before.clipboard.size.x {
                     let point = BlockPosition(x: x,y: y,z: z),mapped = transform.point(point+before.offset,size: size)
                     let local = BlockPosition(x: mapped.x-after.offset.x,y: mapped.y-after.offset.y,z: mapped.z-after.offset.z)
                     let state = try XCTUnwrap(before.clipboard.state(point))
-                    XCTAssertEqual(after.clipboard.state(local),try transform.state(state,allowed: [:]))
+                    XCTAssertEqual(after.clipboard.state(local),try transform.state(state,allowed: allowed[state.name] ?? [:]))
                 } } }
                 let expected = try before.clipboard.objects.map { object in
                     try transform.blockEntity(object.translated(by: BlockPosition.zero+before.offset,dataVersion: value.dataVersion),size: size,dataVersion: value.dataVersion)

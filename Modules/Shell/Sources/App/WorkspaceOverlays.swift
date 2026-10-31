@@ -117,7 +117,8 @@ struct MapCrossSection: View {
     private var coordinateSpace: String { "cross-section.\(plane.projection)" }
 
     private func control<Content: View>(_ id: String,@ViewBuilder content: () -> Content) -> some View {
-        content().onGeometryChange(for: CGRect.self,of: { $0.frame(in: .named(coordinateSpace)) }) { rect in
+        let space = coordinateSpace
+        return content().onGeometryChange(for: CGRect.self,of: { $0.frame(in: .named(space)) }) { rect in
             if controlFrames[id] != rect { controlFrames[id] = rect }
         }
     }

@@ -154,7 +154,7 @@ struct WorkspaceToolDock: View {
     var body: some View {
         GeometryReader { geometry in
             let available = max(80, geometry.size.height - top - 8)
-            let anchorY = jigsaw ? top : (frames["anchor." + anchor]?.minY ?? top)
+            let anchorY = jigsaw || session.toolWorkspace == .history ? top : (frames["anchor." + anchor]?.minY ?? top)
             let contextX = 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0)
             let obstruction = selectionArea.flatMap { $0.intersects(CGRect(x: contextX,y: 0,width: Appearance.panelWidth,height: geometry.size.height)) ? $0 : nil }
             let panelY = max(anchorY,obstruction.map { $0.maxY+Self.gap } ?? anchorY)
