@@ -241,18 +241,20 @@ package enum HorizontalConnections {
                 guard let original = state(point), JavaRailConnections.kinds.contains(original.name), let column = columns[point.column] else { continue }
                 dependencies.insert(point.column)
                 guard !fixed(point, original, column).contains("shape") else { continue }
-                var signalChanged = false
-                if !wasChanged(point) {
+                let placing = wasChanged(point)
+                if !placing {
+                    guard original.name == "minecraft:rail" else { continue }
+                    var signalChanged = false
                     for side in BlockDirection.allCases {
                         let next = point + side.vector
                         guard wasChanged(next) else { continue }
                         let old = before[next.column]?.sections[next.section]?.state(next.x & 15, next.y & 15, next.z & 15) ?? .air
-                        if try JavaCircuitConnections.isSignalSource(old, dataVersion: column.dataVersion)
-                            || JavaCircuitConnections.isSignalSource(read(next), dataVersion: column.dataVersion) { signalChanged = true; break }
+                        if try JavaCircuitConnections.isSignalSource(old, dataVersion: column.dataVersion) { signalChanged = true; break }
                     }
+                    guard signalChanged else { continue }
                 }
                 let corrected = try JavaRailConnections.updates(original, at: point, dataVersion: column.dataVersion,
-                    preservingConnected: !wasChanged(point) && !signalChanged, powered: {
+                    placing: placing, powered: {
                     try JavaCircuitConnections.hasSignal(at: point, dataVersion: column.dataVersion, neighbour: read)
                 }, neighbour: read)
                 for (position, value) in corrected {

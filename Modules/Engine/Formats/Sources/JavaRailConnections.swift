@@ -56,7 +56,7 @@ package enum JavaRailConnections {
         }
         return result ?? initial ?? "north_south"
     }
-    package static func updates(_ block: BlockState, at point: BlockPosition, dataVersion: Int, preservingConnected: Bool = false, powered: () throws -> Bool,
+    package static func updates(_ block: BlockState, at point: BlockPosition, dataVersion: Int, placing: Bool = true, powered: () throws -> Bool,
         neighbour: (BlockPosition) throws -> BlockState) throws -> [BlockPosition: BlockState] {
         let initial = try JavaCircuitConnections.properties(block, dataVersion: dataVersion)["shape"]
         guard kinds.contains(block.name), let initial else { throw WorldError.invalid("Automatic rail shapes need a verified rail") }
@@ -72,6 +72,14 @@ package enum JavaRailConnections {
                 if let result = try node(position, state: state(position)) { return result }
             }
             return nil
+        }
+        if !placing {
+            guard block.name == "minecraft:rail" else { return [:] }
+            var count = 0
+            for side in BlockDirection.horizontal {
+                if try rail(point + side.vector) != nil { count += 1 }
+            }
+            guard count == 3 else { return [:] }
         }
         func soft(_ node: Node) throws -> Node {
             var result = node
@@ -103,7 +111,6 @@ package enum JavaRailConnections {
             updates[node.point] = BlockState(name: node.block.name, properties: properties)
         }
         let target = Node(point: point, block: block, connections: connections(initial, at: point))
-        if preservingConnected, try soft(target).connections.count == 2 { return [:] }
         var eligible = Set<BlockDirection>()
         for side in BlockDirection.horizontal {
             if let other = try rail(point + side.vector) {
@@ -117,6 +124,7 @@ package enum JavaRailConnections {
         }
         let off = selected(false), on = selected(true)
         let selected = try raised(off == on ? off : (try powered() ? on : off), at: point)
+        guard placing || selected != initial else { return [:] }
         save(target, shape: selected)
         let placed = Node(point: point, block: updates[point]!, connections: connections(selected, at: point))
         for endpoint in placed.connections {

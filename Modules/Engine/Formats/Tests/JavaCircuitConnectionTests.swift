@@ -148,4 +148,43 @@ final class JavaCircuitConnectionTests: XCTestCase {
         XCTAssertEqual(changes[point]?.properties["waterlogged"], "true")
         XCTAssertThrowsError(try JavaRailConnections.updates(target, at: point, dataVersion: 3955, powered: { false }) { _ in .omitted })
     }
+
+    func testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails() throws {
+        let point = BlockPosition(x: -1, y: -1, z: 15), sides: [BlockDirection] = [.north, .south, .east, .west]
+        let target = try BlockCatalog.resolve("rail[waterlogged=true]"), rail = try BlockCatalog.resolve("rail")
+        for version in [3700, 3837, 3955] { for height in [-1, 0, 1] { for count in 0...4 {
+            var world: [BlockPosition: BlockState] = [point: target]
+            for side in sides.prefix(count) { world[point + side.vector + SIMD3(0, height, 0)] = rail }
+            let changes = try JavaRailConnections.updates(target, at: point, dataVersion: version, placing: false, powered: {
+                XCTAssertEqual(count, 3, "Only a three-way junction needs its saved signal")
+                return false
+            }) { world[$0] ?? .air }
+            if count == 3 {
+                XCTAssertEqual(changes[point]?.properties["shape"], "south_east")
+                XCTAssertEqual(changes[point]?.properties["waterlogged"], "true")
+            } else { XCTAssertTrue(changes.isEmpty) }
+        } } }
+        for name in ["powered_rail", "detector_rail", "activator_rail"] {
+            let target = try BlockCatalog.resolve(name + "[powered=true]")
+            let changes = try JavaRailConnections.updates(target, at: point, dataVersion: 3955, placing: false, powered: {
+                XCTFail("A signal update does not choose the shape of this rail"); return false
+            }) { _ in
+                XCTFail("This rail has no neighbour shape update"); return .air
+            }
+            XCTAssertTrue(changes.isEmpty)
+        }
+    }
+
+    func testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes() throws {
+        let point = BlockPosition.zero, east = point + BlockDirection.east.vector
+        let target = try BlockCatalog.resolve("rail[shape=north_east]"), rail = try BlockCatalog.resolve("rail")
+        let world = [point: target, point + BlockDirection.north.vector: rail, point + BlockDirection.south.vector: rail, east: rail]
+        for version in [3700, 3837, 3955] {
+            let unchanged = try JavaRailConnections.updates(target, at: point, dataVersion: version, placing: false, powered: { true }) { world[$0] ?? .air }
+            XCTAssertTrue(unchanged.isEmpty)
+            let placed = try JavaRailConnections.updates(target, at: point, dataVersion: version, powered: { true }) { world[$0] ?? .air }
+            XCTAssertEqual(placed[point], target)
+            XCTAssertEqual(placed[east]?.properties["shape"], "east_west")
+        }
+    }
 }

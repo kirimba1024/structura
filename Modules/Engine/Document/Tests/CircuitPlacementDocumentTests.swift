@@ -58,37 +58,36 @@ final class CircuitPlacementDocumentTests: XCTestCase {
             }
         } }
     }
-    func testRailPartnerBeyondTheStrokeUpdatesInThePreparedColumns() async throws {
+    func testNewRailUpdatesItsPartnerWithoutReconnectingTheSecondRing() async throws {
         let point = BlockPosition(x: 14, y: 0, z: 0), first = point + SIMD3(1, 0, 0), second = point + SIMD3(2, 0, 0)
         let original = try BlockCatalog.resolve("rail")
         let doc = document([first: original, second: original, second + BlockDirection.south.vector: original])
         let prepared = try await doc.prepareEdit(paint("rail", at: point), label: "Rail partners", context: [])
         XCTAssertEqual(try state(prepared, at: point).properties["shape"], "east_west")
         XCTAssertEqual(try state(prepared, at: first).properties["shape"], "east_west")
-        XCTAssertEqual(try state(prepared, at: second).properties["shape"], "south_west")
-        XCTAssertEqual(prepared.edit.command.changedBlocks, 3)
+        XCTAssertEqual(try state(prepared, at: second), original)
+        XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
         _ = try await doc.apply(prepared.edit, id: UUID())
         _ = try await doc.undo(id: UUID())
         let restored = try await doc.column(second.column)
         XCTAssertEqual(restored?.sections[0]?.state(0, 0, 0), original)
     }
-    func testErasingACurveEndpointStraightensTheSurvivingRailAndRetainsWater() async throws {
+    func testErasingACurveEndpointKeepsTheSurvivingRailAndItsWater() async throws {
         for version in [3700, 3837, 3955] {
             let point = BlockPosition(x: -1, y: -1, z: 3), east = point + BlockDirection.east.vector
             let original = try BlockCatalog.resolve("rail[shape=north_east,waterlogged=true]")
             let doc = document([point: original, east: try BlockCatalog.resolve("rail[shape=east_west]"),
                 point + BlockDirection.north.vector: try BlockCatalog.resolve("rail")], version: version)
             let prepared = try await doc.prepareEdit(paint("air", at: east), label: "Erase rail endpoint", context: [])
-            XCTAssertEqual(try state(prepared, at: point).properties["shape"], "north_south")
-            XCTAssertEqual(try state(prepared, at: point).properties["waterlogged"], "true")
-            XCTAssertEqual(prepared.edit.command.changedBlocks, 2)
+            XCTAssertEqual(try state(prepared, at: point), original)
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
             _ = try await doc.apply(prepared.edit, id: UUID())
             _ = try await doc.undo(id: UUID())
             let restored = try await doc.column(point.column)
             XCTAssertEqual(restored?.sections[-1]?.state(15, 15, 3), original)
         }
     }
-    func testAThirdRailPreservesTheTwoOccupiedEndsUntilSignalChanges() async throws {
+    func testAThirdRailAndNewSignalSourcePreserveTheJunctionUntilTheOldSourceChanges() async throws {
         let point = BlockPosition.zero, east = point + BlockDirection.east.vector
         let original = try BlockCatalog.resolve("rail[shape=south_west]")
         let doc = document([point: original, point + BlockDirection.south.vector: try BlockCatalog.resolve("rail"),
@@ -99,7 +98,44 @@ final class CircuitPlacementDocumentTests: XCTestCase {
         _ = try await doc.apply(prepared.edit, id: UUID())
         let north = point + BlockDirection.north.vector
         let switched = try await doc.prepareEdit(paint("lever[powered=false]", at: north), label: "Junction signal source", context: [])
-        XCTAssertEqual(try state(switched, at: point).properties["shape"], "south_east")
+        XCTAssertEqual(try state(switched, at: point), original)
+        _ = try await doc.apply(switched.edit, id: UUID())
+        let powered = try await doc.prepareEdit(paint("lever[powered=true]", at: north), label: "Powered junction", context: [])
+        XCTAssertEqual(try state(powered, at: point), original)
+        _ = try await doc.apply(powered.edit, id: UUID())
+        let removed = try await doc.prepareEdit(paint("air", at: north), label: "Remove junction signal", context: [])
+        XCTAssertEqual(try state(removed, at: point).properties["shape"], "south_east")
+        _ = try await doc.apply(removed.edit, id: UUID())
+        _ = try await doc.undo(id: UUID())
+        let restored = try await doc.column(point.column)
+        XCTAssertEqual(restored?.sections[0]?.state(0, 0, 0), original)
+        _ = try await doc.redo(id: UUID())
+        let redone = try await doc.column(point.column)
+        XCTAssertEqual(redone?.sections[0]?.state(0, 0, 0).properties["shape"], "south_east")
+    }
+
+    func testSignalChangesPreserveNonJunctionsAndPoweredRailShapesWithOneUndo() async throws {
+        let point = BlockPosition(x: -1, y: -1, z: 15), source = point + BlockDirection.up.vector
+        let sides: [BlockDirection] = [.north, .south, .east, .west]
+        for version in [3700, 3837, 3955] { for name in ["rail", "powered_rail", "detector_rail", "activator_rail"] { for count in [2, 3, 4] {
+            if name == "rail", count == 3 { continue }
+            let original = try BlockCatalog.resolve(name == "rail" ? "rail[shape=north_east,waterlogged=true]" : name + "[shape=east_west,powered=true,waterlogged=true]")
+            var world = [point: original, source: try BlockCatalog.resolve("redstone_block")]
+            for side in sides.prefix(count) { world[point + side.vector] = try BlockCatalog.resolve("rail") }
+            let doc = document(world, version: version)
+            let prepared = try await doc.prepareEdit(paint("stone", at: source), label: "Replace rail signal", context: [])
+            XCTAssertEqual(try state(prepared, at: point), original, "\(version) \(name) with \(count) neighbours")
+            XCTAssertEqual(prepared.edit.command.changedBlocks, 1)
+            _ = try await doc.apply(prepared.edit, id: UUID())
+            _ = try await doc.undo(id: UUID())
+            let restored = try await doc.column(point.column)
+            XCTAssertEqual(restored?.sections[-1]?.state(15, 15, 15), original)
+            _ = try await doc.redo(id: UUID())
+            let redone = try await doc.column(point.column)
+            XCTAssertEqual(redone?.sections[-1]?.state(15, 15, 15), original)
+            let history = await doc.history()
+            XCTAssertEqual(history.entries.count, 1)
+        } } }
     }
     func testJunctionUsesSavedLeverAndConductorSignalWithoutChangingPower() async throws {
         let point = BlockPosition.zero
