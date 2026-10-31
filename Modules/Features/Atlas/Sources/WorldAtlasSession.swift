@@ -8,6 +8,8 @@ import WorldModel
 @Observable @MainActor package final class WorldAtlasSession {
     package private(set) var index: WorldAtlasIndex?
     package private(set) var footprint: AtlasFootprint?
+    package private(set) var overview: AtlasOverview?
+    package private(set) var overviewBase: AtlasOverview?
     package private(set) var manifest: WorldAtlasManifest?
     package private(set) var images: [AtlasTileKey: WorldAtlasImage] = [:]
     package private(set) var imageRevision: UInt64 = 0
@@ -98,6 +100,8 @@ import WorldModel
         pointFailure = nil
         manifest = nil
         statistics = nil
+        overview = nil
+        overviewBase = nil
         if changed {
             footprint = nil
             images = [:]
@@ -130,6 +134,10 @@ import WorldModel
                     case .footprint(let value):
                         footprint = value
                         fitIfNeeded()
+                    case .overview(let value):
+                        guard value.sourceKey == index?.sourceKey else { throw WorldError.invalid("The partial atlas colors belong to another source") }
+                        if overviewBase == nil || overviewBase?.step == value.step { overviewBase = value }
+                        overview = value
                     case .indexed(let value):
                         if index?.sourceKey != value.sourceKey { available = [] }
                         index = value
@@ -210,6 +218,8 @@ import WorldModel
         available = []
         index = nil
         footprint = nil
+        overview = nil
+        overviewBase = nil
         manifest = nil
         statistics = nil
         progress = nil
@@ -231,6 +241,8 @@ import WorldModel
         available = []
         index = nil
         footprint = nil
+        overview = nil
+        overviewBase = nil
         manifest = nil
         statistics = nil
         progress = nil

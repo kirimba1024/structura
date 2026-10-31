@@ -372,3 +372,4 @@
 | 0370 | [Контролы поверх боковых проекций](0370-side-projection-overlays.md) | — |
 | 0371 | [Один свет до и после установки принятой правки](0371-preview-light-invalidation.md) | — |
 | 0372 | [Срок жизни временного мира R512](0372-owned-route-copy-finalization.md) | — |
+| 0373 | [Ранние цвета Atlas из уже прочитанной поверхности](0373-coarse-colors-from-read-atlas-samples.md) | — |

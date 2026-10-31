@@ -106,6 +106,7 @@ package struct WorldAtlasProgress: Codable, Sendable {
 package enum WorldAtlasEvent: Codable, Sendable {
     case progress(WorldAtlasProgress)
     case footprint(AtlasFootprint)
+    case overview(AtlasOverview)
     case indexed(WorldAtlasIndex)
     case tile(AtlasTileKey)
     case statistics(WorldAtlasStatistics)

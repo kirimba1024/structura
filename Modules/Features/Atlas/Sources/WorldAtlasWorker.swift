@@ -55,9 +55,10 @@ package enum WorldAtlasWorker {
         try index.validate()
         publish(.indexed(index))
         let store = try AtlasTileStore(directory: request.cache, sourceKey: sourceKey, world: request.world, willWrite: { try cache.reserve($0, at: $1) })
+        let overview = try AtlasOverviewBuilder(bounds: catalog.bounds,columns: catalog.columns,sourceKey: sourceKey)
         let result = try await AtlasBuilder.build(
             world: request.world, catalog: catalog, materials: materials, store: store, workers: 1,
-            reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) }
+            reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) },colors: { publish(.overview(try overview.replace($0))) }
         ) { done, total in
             publish(.progress(WorldAtlasProgress(phase: done == total ? .finishing : .building, completed: done, total: total)))
         }

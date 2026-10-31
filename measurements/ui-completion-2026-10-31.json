@@ -716,6 +716,366 @@
           }
         }
       ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 47534,
+      "head": "0ebc65ffd5f471917c3a8195d37010787beab56f",
+      "source_sha256": "446ef3807af36171eba6bd6d5aae4fff0adcfe370e8af40fba6579eff88ad326",
+      "sources_unchanged": true,
+      "seconds": 15.07,
+      "run": "20261031T210211.424422Z-394fc3",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 47545,
+          "seconds": 0.11,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 47571,
+          "seconds": 5.42,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 47596,
+          "seconds": 0.166,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 47600,
+          "seconds": 9.207,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test WorldAtlasLargeWorldTests --configuration Release",
+      "pid": 48205,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "446ef3807af36171eba6bd6d5aae4fff0adcfe370e8af40fba6579eff88ad326",
+      "sources_unchanged": true,
+      "seconds": 3.954,
+      "run": "20261031T210248.611398Z-f699ae",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 48216,
+          "seconds": 3.729,
+          "tests": {
+            "result": "Skipped",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test WorldAtlasLargeWorldTests --configuration Release",
+      "pid": 48285,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "446ef3807af36171eba6bd6d5aae4fff0adcfe370e8af40fba6579eff88ad326",
+      "sources_unchanged": true,
+      "seconds": 12.775,
+      "run": "20261031T210322.528486Z-1f9777",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 48296,
+          "seconds": 12.573,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed - Traceback (most recent call last):\n  File \"<PROJECT>/build/atlas-completion-20261031/worker.py\", line 3, in <module>\n    with open(\"\\/Users\\/local-user\\/Projects\\/mc\\/structura\\/build\\/atlas-completion-20261031\\/worker.json\",'w') as f: json.dump({'pid':os.getpid(),'command':[\"\\/Users\\/local-user\\/Projects\\/mc\\/structura\\/build\\/dev\\/derived\\/release\\/Build\\/Products\\/Release\\/Structura.app\\/Contents\\/MacOS\\/Structura\"]+sys.argv[1:]},f)\nFileNotFoundError: [Errno 2] No such file or directory: '\\\\/Users\\\\/local-user\\\\/Projects\\\\/mc\\\\/structura\\\\/build\\\\/atlas-completion-20261031\\\\/worker.json'\n",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota",
+                "testName": "testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test WorldAtlasLargeWorldTests --configuration Release",
+      "pid": 48367,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "b97bad5fdbb1caaee61cdec8eefabc6dafb6681ed4c01a1b283d4869cbf3572d",
+      "sources_unchanged": true,
+      "seconds": 269.493,
+      "run": "20261031T210432.835038Z-9b3556",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 48378,
+          "seconds": 269.151,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"WorldAtlasViewport(center: SIMD2<Double>(455.5, 255.5), blocksPerPoint: 15.168831168831169)\") is not equal to (\"WorldAtlasViewport(center: SIMD2<Double>(455.5, 255.5), blocksPerPoint: 15.20173535791757)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota",
+                "testName": "testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests",
+      "pid": 48939,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "a23c4c1a43d1babe07264832a022ce27e841442f0d81a802b9fd91c8d6791cff",
+      "sources_unchanged": true,
+      "seconds": 3.504,
+      "run": "20261031T211150.009656Z-bdd0ea",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 48950,
+          "seconds": 3.342,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests",
+      "pid": 49064,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "fcf9a6a3242eb97e022b7a962528962dbc481df6dc9372393ac9e15513698e96",
+      "sources_unchanged": true,
+      "seconds": 83.345,
+      "run": "20261031T211251.583774Z-a9a576",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 49075,
+          "seconds": 31.875,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 44,
+            "passedTests": 44,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 49396,
+          "seconds": 51.259,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests WorldAtlasLargeWorldTests --configuration Release",
+      "pid": 49645,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "95637b4428aca828f7f6dabf20100168cdbf77784cf26fe56cf2b07d72116e7b",
+      "sources_unchanged": true,
+      "seconds": 371.079,
+      "run": "20261031T211453.798591Z-66b9c0",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 49658,
+          "seconds": 54.24,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 44,
+            "passedTests": 44,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 49973,
+          "seconds": 316.591,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests",
+      "pid": 50589,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "70c9e9067e7dd933711b4b32c62b6974d2dadf4f7b5ea308533afa8245d6efe3",
+      "sources_unchanged": true,
+      "seconds": 68.55,
+      "run": "20261031T212305.879896Z-7c9997",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 50600,
+          "seconds": 28.256,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 44,
+            "passedTests": 44,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 50911,
+          "seconds": 40.078,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test Atlas AtlasCore WorldAtlasWorkflowTests WorldAtlasLargeWorldTests CompassLayoutTests MapPresentationTests MapCaptionAnchorTests WikiCatalogIconTests IsolateMarkerTests IsolateProjectionTests IsolateAnimationEntryTests PasteWorkflowTests PatternExpansionTests ShulkerPoseRenderingTests WolfPoseRenderingTests EntityHeadControlTests GoToFramingTests HoverStatusTests/testSceneCaptionsAvoidTheWholeProjectedModelAndTheNeighboringCaption HoverStatusTests/testMapNamesReserveMarkersControlsAndEarlierNamesInsteadOfDrawingThroughThem HoverStatusTests/testHoverSwitchesSavedFactsAndClearsTheOldEffectWithoutWorldReadsOrHistoryChanges HoverStatusTests/testStatusDepthRequiresKnownExactSurfaceAndMapHoverUsesCurrentMarkers WorkspaceToolDockTests/testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable WorkspaceToolDockTests/testContextHitFramesKeepGapsAndClippedControlsInTheScene InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testCommandIconRenderingAtBothDisplayScales UI30RevisionTests/testObjectEditingStaysWithSelectAndTheFormerStructureCommandOpensOnlyIsolate UI30RevisionTests/testIndependentRoomPreservesTheSourcePreviewPoseAndPendingFieldsOnEntryAndReturn --configuration Release",
+      "pid": 51100,
+      "head": "028818dd1cb816a0ea53eb421efb19850aa9f590",
+      "source_sha256": "70c9e9067e7dd933711b4b32c62b6974d2dadf4f7b5ea308533afa8245d6efe3",
+      "sources_unchanged": true,
+      "seconds": 258.561,
+      "run": "20261031T212456.205249Z-8719f2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 51111,
+          "seconds": 51.525,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 44,
+            "passedTests": 44,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 51362,
+          "seconds": 206.655,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 91,
+            "passedTests": 86,
+            "failedTests": 5,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"128.0\") is not greater than (\"1024.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 39,
+                "testIdentifierString": "MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapPresentationTests/testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom",
+                "testName": "testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom()"
+              },
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"92.0\") is not greater than (\"144.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 21,
+                "testIdentifierString": "InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+                "testName": "testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending()"
+              },
+              {
+                "failureText": "failed: caught error: \"invalid(\"No supported orientation for minecraft:chest: facing=north\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 69,
+                "testIdentifierString": "PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PatternExpansionTests/testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile",
+                "testName": "testPartialTransformsKeepTheSameCellsAndTypedObjectsInTheFullTile()"
+              },
+              {
+                "failureText": "XCTAssertLessThanOrEqual failed: (\"624.0\") is greater than (\"320.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 46,
+                "testIdentifierString": "MapPresentationTests/testSelectionOpensTheLeftOverviewAndKeepsAllThreeMapsOnTheRight()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapPresentationTests/testSelectionOpensTheLeftOverviewAndKeepsAllThreeMapsOnTheRight",
+                "testName": "testSelectionOpensTheLeftOverviewAndKeepsAllThreeMapsOnTheRight()"
+              },
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"56.0\") is less than (\"57.0\") - Parrot",
+                "targetName": "StructuraTests",
+                "testIdentifier": 38,
+                "testIdentifierString": "MapCaptionAnchorTests/testShortCreatureNamesStayWholeAndTheirCenterAnchorsTheCaptionInsteadOfTheEntireRow()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MapCaptionAnchorTests/testShortCreatureNamesStayWholeAndTheirCenterAnchorsTheCaptionInsteadOfTheEntireRow",
+                "testName": "testShortCreatureNamesStayWholeAndTheirCenterAnchorsTheCaptionInsteadOfTheEntireRow()"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
@@ -953,5 +1313,410 @@
     "status": "passed",
     "scope": "owned synthetic copies; resource refusal, exclusive lease, success/failure/cancel cleanup, source changed/missing, idempotence, foreign nonce"
   },
-  "atlas_cache_and_route_copy": "Debug and Release passed; canonical path comparison and eviction, protected readers, owned copy lease and finalization. No ten-minute R512 run."
+  "atlas_cache_and_route_copy": "Debug and Release passed; canonical path comparison and eviction, protected readers, owned copy lease and finalization. No ten-minute R512 run.",
+  "atlas_large_baseline": {
+    "binary": "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "cases": [
+      {
+        "cache_bytes": 58408277,
+        "case": "cold",
+        "child_peak_rss_bytes": 241418240,
+        "columns": 194319,
+        "failed": 0,
+        "first_image_seconds": 3.390583541651722,
+        "first_offscreen_frame_seconds": 3.446878458315041,
+        "level": 3,
+        "not_generated": 28929,
+        "phase_first_seen_seconds": {
+          "building": 3.3553227916709147,
+          "catalog": 2.4313720416394062,
+          "checking": 6.004166789352894e-05,
+          "finishing": 147.9006449166336,
+          "resources": 2.466911625000648
+        },
+        "progress_frame_seconds": {
+          "5": 9.843661833321676,
+          "25": 37.11202270834474,
+          "50": 71.89124729164178
+        },
+        "seconds": 148.6950444166432,
+        "source_key": "5cea2132c1000a4d3c67dd858fa1de4ff68b63f8503bb7b73d4c0813b9b72f3b",
+        "statistics": {
+          "buildSeconds": 144.5507492083707,
+          "cacheReadSeconds": 0,
+          "decodedColumns": 165390,
+          "decodedSections": 2707761,
+          "decodeSeconds": 79.8880438421038,
+          "pyramidSeconds": 0.07668287499109283,
+          "readSeconds": 5.802226367464755,
+          "reusedTiles": 0,
+          "sectionDecodeSeconds": 13.148090946720913,
+          "sourceBytes": 1476790849,
+          "surfaceSeconds": 50.73718919540988,
+          "writeSeconds": 0.7256500837975182
+        },
+        "tiles": 27,
+        "worker": {
+          "command": [
+            "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+            "--atlas-worker",
+            "<LOCAL>/structura-atlas-local-id-cbf008856fe0/request.json"
+          ],
+          "pid": 48461
+        },
+        "worker_cpu_seconds": 146.98319
+      },
+      {
+        "cache_bytes": 58408277,
+        "case": "warm",
+        "child_peak_rss_bytes": 241418240,
+        "columns": 194319,
+        "failed": 0,
+        "first_image_seconds": 0.0649764999980107,
+        "first_offscreen_frame_seconds": 0.12137329165125266,
+        "level": 3,
+        "not_generated": 28929,
+        "phase_first_seen_seconds": {
+          "building": 1.6665095000062138,
+          "catalog": 0.7731196666718461,
+          "checking": 1.4291668776422739e-05,
+          "resources": 0.8025868333061226
+        },
+        "progress_frame_seconds": {},
+        "seconds": 2.387655749975238,
+        "source_key": "5cea2132c1000a4d3c67dd858fa1de4ff68b63f8503bb7b73d4c0813b9b72f3b",
+        "statistics": {
+          "buildSeconds": 0.016115166654344648,
+          "cacheReadSeconds": 0.015891291783191264,
+          "decodedColumns": 0,
+          "decodedSections": 0,
+          "decodeSeconds": 0,
+          "pyramidSeconds": 0.008123999985400587,
+          "readSeconds": 0,
+          "reusedTiles": 18,
+          "sectionDecodeSeconds": 0,
+          "sourceBytes": 0,
+          "surfaceSeconds": 0,
+          "writeSeconds": 0
+        },
+        "tiles": 27,
+        "worker": {
+          "command": [
+            "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+            "--atlas-worker",
+            "<LOCAL>/structura-atlas-local-id-cbf008856fe0/request.json"
+          ],
+          "pid": 48807
+        },
+        "worker_cpu_seconds": 2.366722999999979
+      }
+    ],
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "pid": 48458,
+    "quota_bytes": 536870912,
+    "scope": "One full cold build and one fresh-session reopen through the utility worker and an offscreen native atlas view.",
+    "source_files": 255,
+    "source_metadata_sha256": "300d04b3588663f498b6747184790fa2b022fa525083ea1d8262be1b2af23502",
+    "source_metadata_unchanged": true,
+    "status": "completed",
+    "temporary_cache_removed": true,
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "xctest_status": "failed: initial-fit capture was taken before the final offscreen layout settled",
+    "frames": [
+      {
+        "name": "cold-25-percent.png",
+        "bytes": 449201,
+        "sha256": "86bbc53bbe46feee99081f538d75e4ff4d7e580006d355b3d0684fc042c6a28a"
+      },
+      {
+        "name": "cold-5-percent.png",
+        "bytes": 71664,
+        "sha256": "e96e07aaeb6fd645c263273d1cc73fd9bd653c501ae132731750e990997fe0c0"
+      },
+      {
+        "name": "cold-50-percent.png",
+        "bytes": 506757,
+        "sha256": "f452f4015ae915c5831b090f92691b971bfbba271f3ba1cfcdb69dab725e5831"
+      },
+      {
+        "name": "cold-complete-1x.png",
+        "bytes": 448875,
+        "sha256": "52fdcdc690d2e63b52c30d43141e384af58baf46869bfefc1c84dd70cca38475"
+      },
+      {
+        "name": "cold-complete-2x.png",
+        "bytes": 1479300,
+        "sha256": "722065c87d226550324701398824d2965bfd8208f6195d04f6ae89cca812b8c9"
+      },
+      {
+        "name": "cold-first-1x.png",
+        "bytes": 29370,
+        "sha256": "b0339e2621089215f48491feb87485656736c0c89728a469854f97a77625ecb9"
+      },
+      {
+        "name": "warm-complete-1x.png",
+        "bytes": 448869,
+        "sha256": "c2a6d420db2b8e4f448c223ff9f87c0cddb7f354a81d38afaa0cc138ce1251f3"
+      },
+      {
+        "name": "warm-complete-2x.png",
+        "bytes": 1479304,
+        "sha256": "b8aac7b0c0320fe9b6c686a413fb96e6c9bfbc3d12472a527631c9df05a147bb"
+      },
+      {
+        "name": "warm-first-1x.png",
+        "bytes": 448511,
+        "sha256": "3d2e6f5afaef08ee54c3a55dbc33943b627d5962de071d8efa9cc1d82f8ea3f4"
+      }
+    ]
+  },
+  "atlas_coarse_full": {
+    "binary": "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "cases": [
+      {
+        "cache_bytes": 58408277,
+        "case": "cold",
+        "child_peak_rss_bytes": 245153792,
+        "coherent_coarse_overview": {
+          "blocks_per_pixel": 256,
+          "colored_pixels": 305,
+          "grid": [
+            30,
+            28
+          ],
+          "known_source_cells": 166144,
+          "seconds": 6.384565458341967
+        },
+        "columns": 194319,
+        "failed": 0,
+        "first_image_seconds": 3.052115833328571,
+        "first_offscreen_frame_seconds": 3.1070080416393466,
+        "level": 3,
+        "not_generated": 28929,
+        "phase_first_seen_seconds": {
+          "building": 3.052115833328571,
+          "catalog": 2.0408467916422524,
+          "checking": 7.879163604229689e-05,
+          "finishing": 151.5529268750106,
+          "resources": 2.1117309166584164
+        },
+        "progress_frame_seconds": {
+          "5": 9.702885208302177,
+          "25": 37.81427091662772,
+          "50": 73.56956445833202
+        },
+        "seconds": 152.35261620831443,
+        "source_key": "5cea2132c1000a4d3c67dd858fa1de4ff68b63f8503bb7b73d4c0813b9b72f3b",
+        "statistics": {
+          "buildSeconds": 148.55469695833744,
+          "cacheReadSeconds": 0,
+          "decodedColumns": 165390,
+          "decodedSections": 2707761,
+          "decodeSeconds": 82.03730015677866,
+          "pyramidSeconds": 0.07861974998377264,
+          "readSeconds": 5.917963717773091,
+          "reusedTiles": 0,
+          "sectionDecodeSeconds": 13.37280589522561,
+          "sourceBytes": 1476790849,
+          "surfaceSeconds": 51.34621140535455,
+          "writeSeconds": 0.7730394589016214
+        },
+        "tiles": 27,
+        "worker": {
+          "command": [
+            "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+            "--atlas-worker",
+            "<LOCAL>/structura-atlas-local-id-0e735695f624/request.json"
+          ],
+          "pid": 50145
+        },
+        "worker_cpu_seconds": 150.982944
+      },
+      {
+        "cache_bytes": 58408277,
+        "case": "warm",
+        "child_peak_rss_bytes": 245153792,
+        "columns": 194319,
+        "failed": 0,
+        "first_image_seconds": 0.06886541668791324,
+        "first_offscreen_frame_seconds": 0.12869937502546236,
+        "level": 3,
+        "not_generated": 28929,
+        "phase_first_seen_seconds": {
+          "building": 1.7427800833829679,
+          "catalog": 0.7725004583480768,
+          "checking": 1.908338163048029e-05,
+          "resources": 0.8047297083539888
+        },
+        "progress_frame_seconds": {},
+        "seconds": 2.4672171666752547,
+        "source_key": "5cea2132c1000a4d3c67dd858fa1de4ff68b63f8503bb7b73d4c0813b9b72f3b",
+        "statistics": {
+          "buildSeconds": 0.050959000014699996,
+          "cacheReadSeconds": 0.05078212503576651,
+          "decodedColumns": 0,
+          "decodedSections": 0,
+          "decodeSeconds": 0,
+          "pyramidSeconds": 0.008044041635002941,
+          "readSeconds": 0,
+          "reusedTiles": 18,
+          "sectionDecodeSeconds": 0,
+          "sourceBytes": 0,
+          "surfaceSeconds": 0,
+          "writeSeconds": 0
+        },
+        "tiles": 27,
+        "worker": {
+          "command": [
+            "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+            "--atlas-worker",
+            "<LOCAL>/structura-atlas-local-id-0e735695f624/request.json"
+          ],
+          "pid": 50514
+        },
+        "worker_cpu_seconds": 2.421059999999983
+      }
+    ],
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "pid": 50136,
+    "quota_bytes": 536870912,
+    "scope": "One full cold build and one fresh-session reopen through the utility worker and an offscreen native atlas view.",
+    "source_files": 255,
+    "source_metadata_sha256": "300d04b3588663f498b6747184790fa2b022fa525083ea1d8262be1b2af23502",
+    "source_metadata_unchanged": true,
+    "status": "completed",
+    "temporary_cache_removed": true,
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "frames": [
+      {
+        "name": "cold-25-percent.png",
+        "bytes": 525680,
+        "sha256": "792f4875eaf1aff0d2761f2958d36bd6fe8da81db5be6c9281a531f65f3b3712"
+      },
+      {
+        "name": "cold-5-percent.png",
+        "bytes": 77473,
+        "sha256": "fce49ab37ab9f10b2b89f08b1f386be63f3de3f03df1f7a3c75541ba2d2f2a54"
+      },
+      {
+        "name": "cold-50-percent.png",
+        "bytes": 566619,
+        "sha256": "4622bece17b2acab7c723d42fad782d51864110b2a0b2e7645845fa988494d7e"
+      },
+      {
+        "name": "cold-coarse-overview.png",
+        "bytes": 58848,
+        "sha256": "cf901b6f7397e3e64d8d810b555181cc97390079919af7de30ea4053c603d0b3"
+      },
+      {
+        "name": "cold-complete-1x.png",
+        "bytes": 448932,
+        "sha256": "3759963f5d6d398951d8bc86546bf851f5aa2ff896c05dfdb9eec167ec2e3f85"
+      },
+      {
+        "name": "cold-complete-2x.png",
+        "bytes": 1479265,
+        "sha256": "563dc31d4ce87887b6e7c024ba06f2a9c9ed8c428c6ea9a7d3f8bcb8cd986e11"
+      },
+      {
+        "name": "cold-first-1x.png",
+        "bytes": 29972,
+        "sha256": "52bfe03821e83f9e31fbe88a8a0808fe130e0b7a47d957e5cf75793f61f448ad"
+      },
+      {
+        "name": "warm-complete-1x.png",
+        "bytes": 448894,
+        "sha256": "c9630354d761b85694f3831f60641a61ab3a0eea7566fd4fa17c416a8edc9b71"
+      },
+      {
+        "name": "warm-complete-2x.png",
+        "bytes": 1479378,
+        "sha256": "e02fab7cf54654dec224bcf75a6b148e8c979249dab679b9f6fdc64421413ac1"
+      },
+      {
+        "name": "warm-first-1x.png",
+        "bytes": 448492,
+        "sha256": "7ad134732aa3cbc04173a09110f6a301f0c52e340503b76128c7a3ba849e7111"
+      }
+    ]
+  },
+  "atlas_coarse_final_prefix": {
+    "binary": "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "child_peak_rss_bytes": 217825280,
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "coherent_coarse_overview": {
+      "blocks_per_pixel": 512,
+      "colored_pixels": 154,
+      "grid": [
+        15,
+        14
+      ],
+      "known_source_cells": 51712,
+      "seconds": 3.3049653333146125
+    },
+    "current": {
+      "case": "cold",
+      "completed": 16,
+      "images": 6,
+      "seconds": 3.0917931249714456,
+      "status": "Preparing world atlas · 16/194,319",
+      "total": 194319
+    },
+    "pid": 51523,
+    "quota_bytes": 536870912,
+    "scope": "Read-only early coarse overview; stopped at 70% colored coarse pixels in four quadrants. Full cold/warm measured separately.",
+    "source_files": 255,
+    "source_metadata_sha256": "300d04b3588663f498b6747184790fa2b022fa525083ea1d8262be1b2af23502",
+    "source_metadata_unchanged": true,
+    "status": "coarse-prefix-passed",
+    "temporary_cache_removed": true,
+    "worker": {
+      "command": [
+        "<PROJECT>/build/dev/derived/release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+        "--atlas-worker",
+        "<LOCAL>/structura-atlas-local-id-f0298f508d87/request.json"
+      ],
+      "pid": 51558
+    },
+    "worker_cpu_seconds": 2.192036,
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "frames": [
+      {
+        "name": "cold-coarse-overview.png",
+        "bytes": 36555,
+        "sha256": "d2240e349c1146003f77623a2701d611f640b8ac3140ddfe4c9b501588158595"
+      },
+      {
+        "name": "cold-first-1x.png",
+        "bytes": 29380,
+        "sha256": "b60b7cdee39677ed9028d78a323aa07d647f62a32e7e80a5eafc70ce2fcd1852"
+      }
+    ],
+    "xctest_cases": [
+      {
+        "test": "WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()",
+        "result": "Passed"
+      },
+      {
+        "test": "WorldAtlasWorkflowTests/testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow()",
+        "result": "Passed"
+      },
+      {
+        "test": "WorldAtlasWorkflowTests/testAtlasEntryRemainsVisibleInBothMapsAndCanvasHelpBelongsToInformation()",
+        "result": "Passed"
+      },
+      {
+        "test": "WorldAtlasWorkflowTests/testAtlasReturnsWithoutChangingCameraSelectionHistoryOrSourceAndNavigatesKnownTerrain()",
+        "result": "Passed"
+      },
+      {
+        "test": "WorldAtlasWorkflowTests/testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard()",
+        "result": "Passed"
+      },
+      {
+        "test": "WorldAtlasWorkflowTests/testProvisionalSavedChunkLayoutRendersBeforeResourcesAndStaysVisibleAfterStop()",
+        "result": "Passed"
+      }
+    ]
+  }
 }

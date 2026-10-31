@@ -77,6 +77,7 @@ package enum WorldAtlasProcess {
                             }
                             if case .indexed(let index) = event { try index.validate() }
                             if case .footprint(let footprint) = event { try footprint.validate() }
+                            if case .overview(let overview) = event { try overview.validate() }
                             if case .tile(let key) = event { _ = try AtlasTileKey(x: key.x, z: key.z, level: key.level, side: key.side) }
                             if case .progress(let value) = event { try value.validate() }
                             if case .statistics(let value) = event { try value.validate() }

@@ -27,9 +27,9 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: cache) }
         let before = try stamps(world.appendingPathComponent("region"))
         let workerFile = root.appendingPathComponent("worker.json"),wrapper = root.appendingPathComponent("worker.py")
-        let binaryLiteral = String(decoding: try JSONEncoder().encode(executable),as: UTF8.self)
-        let workerLiteral = String(decoding: try JSONEncoder().encode(workerFile.path),as: UTF8.self)
-        try "#!/usr/bin/env python3\nimport json,os,sys\nwith open(\(workerLiteral),'w') as f: json.dump({'pid':os.getpid(),'command':[\(binaryLiteral)]+sys.argv[1:]},f)\nos.execv(\(binaryLiteral),[\(binaryLiteral)]+sys.argv[1:])\n".write(to: wrapper,atomically: true,encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: wrapper); try? FileManager.default.removeItem(at: workerFile) }
+        let binaryLiteral = Data(executable.utf8).base64EncodedString(),workerLiteral = Data(workerFile.path.utf8).base64EncodedString()
+        try "#!/usr/bin/env python3\nimport base64,json,os,sys\nbinary=base64.b64decode('\(binaryLiteral)').decode()\nrecord=base64.b64decode('\(workerLiteral)').decode()\nwith open(record,'w') as f: json.dump({'pid':os.getpid(),'command':[binary]+sys.argv[1:]},f)\nos.execv(binary,[binary]+sys.argv[1:])\n".write(to: wrapper,atomically: true,encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755],ofItemAtPath: wrapper.path)
         PixelUI.registerFonts()
         var report: [String:Any] = ["status":"running","pid":getpid(),"world":source,"client":client,"binary":executable,"quota_bytes":request.quotaBytes,
@@ -44,18 +44,49 @@ import XCTest
             host.layoutSubtreeIfNeeded()
             let start = ProcessInfo.processInfo.systemUptime,cpu = usage().cpu
             var phases: [String:Double] = [:],firstImage: Double?,firstFrame: Double?,lastReport = 0.0
+            var checkpoints: [String:Double] = [:]
+            var coherent: [String:Any]?
             session.atlas.open(request,executable: wrapper)
             do {
                 while session.atlas.running {
                     let elapsed = ProcessInfo.processInfo.systemUptime-start
-                    guard elapsed < (name == "cold" ? 240 : 30) else { throw WorldError.invalid("The large atlas exceeded its measurement deadline") }
+                    guard elapsed < (name == "cold" && environment["STRUCTURA_ATLAS_PREFIX_ONLY"] != "1" ? 240 : 30) else { throw WorldError.invalid("The large atlas exceeded its measurement deadline") }
                     host.layoutSubtreeIfNeeded()
                     if let phase = session.atlas.progress?.phase.rawValue,phases[phase] == nil { phases[phase] = elapsed }
-                    if firstImage == nil,session.atlas.images.values.contains(where: { image in stride(from: 3,to: image.rgba.count,by: 4).contains { image.rgba[$0] > 0 } }) {
+                    if firstImage == nil,(session.atlas.overview?.knownSourceCells ?? 0) > 0 || firstImage == nil && session.atlas.images.values.contains(where: { image in stride(from: 3,to: image.rgba.count,by: 4).contains { image.rgba[$0] > 0 } }) {
                         firstImage = elapsed
                         try await Task.sleep(for: .milliseconds(30)); host.layoutSubtreeIfNeeded()
                         try capture(host,scale: 1,to: root.appendingPathComponent(name+"-first-1x.png"))
                         firstFrame = ProcessInfo.processInfo.systemUptime-start
+                    }
+                    if name == "cold",let progress = session.atlas.progress,progress.phase == .building,let total = progress.total,total > 0 {
+                        for percentage in [5,25,50] where progress.completed*100 >= percentage*total && checkpoints[String(percentage)] == nil {
+                            checkpoints[String(percentage)] = elapsed
+                            try capture(host,scale: 1,to: root.appendingPathComponent("cold-\(percentage)-percent.png"))
+                        }
+                    }
+                    if name == "cold",coherent == nil,let overview = session.atlas.overview {
+                        let colored = (0..<overview.width*overview.height).filter { overview.rgba[$0*4+3] > 0 }
+                        let quadrants = Set(colored.map { ($0%overview.width >= overview.width/2 ? 1 : 0)+($0/overview.width >= overview.height/2 ? 2 : 0) })
+                        if quadrants.count == 4,colored.count*100 >= overview.width*overview.height*70 {
+                            coherent = ["seconds":elapsed,"grid":[overview.width,overview.height],"blocks_per_pixel":overview.step,
+                                "colored_pixels":colored.count,"known_source_cells":overview.knownSourceCells]
+                            try await Task.sleep(for: .milliseconds(30)); host.layoutSubtreeIfNeeded()
+                            try capture(host,scale: 1,to: root.appendingPathComponent("cold-coarse-overview.png"))
+                            if environment["STRUCTURA_ATLAS_PREFIX_ONLY"] == "1" {
+                                session.atlas.cancel(); await session.shutdown(); await WorldAtlasProcess.waitUntilIdle()
+                                let unchanged = try stamps(world.appendingPathComponent("region")) == before
+                                XCTAssertTrue(unchanged)
+                                report["status"] = "coarse-prefix-passed"; report["coherent_coarse_overview"] = coherent
+                                report["scope"] = "Read-only early coarse overview; stopped at 70% colored coarse pixels in four quadrants. Full cold/warm measured separately."
+                                report["source_metadata_unchanged"] = unchanged
+                                report["worker"] = try JSONSerialization.jsonObject(with: Data(contentsOf: workerFile))
+                                report["worker_cpu_seconds"] = usage().cpu-cpu; report["child_peak_rss_bytes"] = usage().rss
+                                try FileManager.default.removeItem(at: cache); report["temporary_cache_removed"] = true
+                                try save(report,to: root)
+                                return
+                            }
+                        }
                     }
                     if elapsed-lastReport >= 1 {
                         report["current"] = ["case":name,"seconds":elapsed,"status":session.atlas.status,"images":session.atlas.images.count,
@@ -72,6 +103,8 @@ import XCTest
                 XCTAssertNotNil(firstImage); XCTAssertNotNil(firstFrame)
                 host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(30))
                 for scale in [1,2] { try capture(host,scale: scale,to: root.appendingPathComponent(name+"-complete-\(scale)x.png")) }
+                host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(50))
+                session.atlas.fit(); await session.atlas.wait()
                 let fitted = session.atlas.viewport
                 session.atlas.pan(.init(80,-40)); session.atlas.zoom(2)
                 await session.atlas.wait()
@@ -83,6 +116,7 @@ import XCTest
                 let cacheBytes = try diskBytes(cache)
                 XCTAssertLessThanOrEqual(cacheBytes,request.quotaBytes)
                 if name == "cold" {
+                    XCTAssertNotNil(coherent,"A colored coarse overview must appear before completion")
                     coldKey = manifest.sourceKey
                     tilesBeforeWarm = try stamps(cache.appendingPathComponent(manifest.sourceKey))
                     XCTAssertGreaterThan(statistics.decodedColumns,0)
@@ -97,6 +131,8 @@ import XCTest
                     "source_key":manifest.sourceKey,"worker":worker,"statistics":stats,"cache_bytes":cacheBytes,
                     "worker_cpu_seconds":usage().cpu-cpu,"child_peak_rss_bytes":usage().rss]
                 record["first_image_seconds"] = firstImage; record["first_offscreen_frame_seconds"] = firstFrame
+                record["progress_frame_seconds"] = checkpoints
+                record["coherent_coarse_overview"] = coherent
                 cases.append(record); report["cases"] = cases
                 await session.shutdown(); await WorldAtlasProcess.waitUntilIdle()
                 try save(report,to: root)

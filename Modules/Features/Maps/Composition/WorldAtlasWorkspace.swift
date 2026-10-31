@@ -12,6 +12,8 @@ struct WorldAtlasWorkspace: View {
     @State private var canvasSize = CGSize(width: 720, height: 480)
     @State private var drawables: [WorldAtlasDrawable] = []
     @State private var footprintBitmap: CGImage?
+    @State private var overviewBitmap: CGImage?
+    @State private var overviewBaseBitmap: CGImage?
     @State private var helpShown = false
     static let instructions =
         "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain."
@@ -57,6 +59,8 @@ struct WorldAtlasWorkspace: View {
                 drawables = atlas.images.values.map { cached[$0.id] ?? WorldAtlasDrawable(image: $0,bitmap: Self.bitmap($0),mask: Self.mask($0)) }
             }
             .onChange(of: atlas.footprint,initial: true) { _,value in footprintBitmap = value.flatMap(Self.footprint) }
+            .onChange(of: atlas.overview,initial: true) { _,value in overviewBitmap = value.flatMap(Self.overview) }
+            .onChange(of: atlas.overviewBase,initial: true) { _,value in overviewBaseBitmap = value.flatMap(Self.overview) }
     }
 
     private var canvas: some View {
@@ -75,6 +79,17 @@ struct WorldAtlasWorkspace: View {
                         y: size.height / 2 + (Double(footprint.origin[1]) - atlas.viewport.center.y) / scale,
                         width: Double(footprint.width * footprint.step) / scale, height: Double(footprint.height * footprint.step) / scale)
                     context.draw(Image(decorative: bitmap, scale: 1).interpolation(.none), in: rect)
+                }
+                if atlas.running || atlas.stopped {
+                    let latest = atlas.overview?.step == atlas.overviewBase?.step ? nil : atlas.overview
+                    for (value,image) in [(atlas.overviewBase,overviewBaseBitmap),(latest,overviewBitmap)] {
+                        guard let overview = value,let bitmap = image else { continue }
+                        let scale = atlas.viewport.blocksPerPoint
+                        let rect = CGRect(x: size.width/2+(Double(overview.origin[0])-atlas.viewport.center.x)/scale,
+                            y: size.height/2+(Double(overview.origin[1])-atlas.viewport.center.y)/scale,
+                            width: Double(overview.width*overview.step)/scale,height: Double(overview.height*overview.step)/scale)
+                        context.draw(Image(decorative: bitmap,scale: 1).interpolation(.none),in: rect)
+                    }
                 }
                 for drawable in drawables {
                     let image = drawable.image
@@ -138,7 +153,7 @@ struct WorldAtlasWorkspace: View {
         HStack(spacing: 8) {
             if let message = atlas.pointFailure { Text(message).lineLimit(2) }
             else {
-                Text(atlas.footprint != nil && (atlas.running || atlas.stopped) ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
+                Text((atlas.running || atlas.stopped) && atlas.overview != nil ? "Partial coarse colors · detail is loading" : atlas.footprint != nil && (atlas.running || atlas.stopped) ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
                 if let pointer {
                     let point = atlas.viewport.world(at: SIMD2(Double(pointer.x),Double(pointer.y)),size: SIMD2(Double(canvasSize.width),Double(canvasSize.height)))
                     Text("X \(Int(point.x))  Z \(Int(point.y))").monospacedDigit()
@@ -161,6 +176,11 @@ struct WorldAtlasWorkspace: View {
             width: value.width, height: value.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: value.width * 4,
             space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider, decode: nil, shouldInterpolate: false,
             intent: .defaultIntent)
+    }
+    private static func overview(_ value: AtlasOverview) -> CGImage? {
+        guard let provider = CGDataProvider(data: value.rgba as CFData),let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CGImage(width: value.width,height: value.height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: value.width*4,
+            space: space,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
     }
     private static func mask(_ image: WorldAtlasImage) -> CGImage? {
         guard let provider = CGDataProvider(data: image.known as CFData) else { return nil }

@@ -41,6 +41,7 @@ package enum AtlasBuilder {
         world: URL, catalog: AtlasCatalog, materials: MaterialLibrary, store: AtlasTileStore,
         workers: Int, reuse: Bool, limit: Int? = nil, partialInterval: Double? = nil,
         published: @escaping @Sendable (AtlasTileRecord) -> Void = { _ in },
+        colors: @escaping @Sendable (AtlasTile) throws -> Void = { _ in },
         progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }
     ) async throws -> AtlasBuildResult {
         guard (1...4).contains(workers), limit.map({ $0 > 0 }) ?? true,
@@ -69,7 +70,7 @@ package enum AtlasBuilder {
                     var lastPublication = 0.0
                     for start in stride(from: 0, to: ordered.count, by: activeLimit) {
                         let active = try ordered[start..<min(ordered.count, start + activeLimit)].map {
-                            try AtlasTileWork(job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil)
+                            try AtlasTileWork(job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil,colors: colors)
                         }
                         var done = Set<Int>()
                         var nextPublication = 0
@@ -215,6 +216,7 @@ package enum AtlasBuilder {
 }
 
 private final class AtlasTileWork {
+    private let colors: @Sendable (AtlasTile) throws -> Void
     private var job: AtlasJob
     let store: AtlasTileStore
     private var accumulator: AtlasTileAccumulator?
@@ -236,13 +238,15 @@ private final class AtlasTileWork {
     var complete: Bool { processed == job.columns.count }
     var hasUnpublishedColumns: Bool { processed > publishedColumns }
 
-    init(job: AtlasJob, store: AtlasTileStore, reuse: Bool, progressive: Bool) throws {
+    init(job: AtlasJob, store: AtlasTileStore, reuse: Bool, progressive: Bool,colors: @escaping @Sendable (AtlasTile) throws -> Void) throws {
+        self.colors = colors
         self.job = job
         self.store = store
         if reuse {
             let at = ProcessInfo.processInfo.systemUptime
             do {
                 if let tile = try store.read(job.key),tile.columns == job.columns.count {
+                    try colors(tile)
                     cached = AtlasTileRecord(
                         key: job.key, file: store.file(job.key).path, cached: true, columns: tile.columns, decoded: 0,
                         notGenerated: tile.notGenerated, failed: tile.failed, knownSourceCells: tile.knownSourceCells,
@@ -301,6 +305,7 @@ private final class AtlasTileWork {
         guard let accumulator else { throw WorldError.invalid("Atlas tile preparation is unavailable") }
         let tile = accumulator.finish(sourceKey: store.sourceKey, columns: processed, notGenerated: notGenerated, failed: failed, issues: issues)
         try Self.timed(&write) { try store.write(tile) }
+        try colors(tile)
         return AtlasTileRecord(
             key: job.key, file: store.file(job.key).path, cached: false, columns: tile.columns, decoded: decoded,
             notGenerated: notGenerated, failed: failed, knownSourceCells: tile.knownSourceCells, sourceBytes: bytes,
