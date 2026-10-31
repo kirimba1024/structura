@@ -23,11 +23,11 @@
 
 ## Исправлено 27.10
 
-[UI26-06](decisions/0238-preview-motion-and-visible-limits.md), [UI26-07](decisions/0240-map-names-and-vehicle-icons.md) и [UI26-08](decisions/0241-player-header-keeps-its-own-icon.md) реализованы и проверены offscreen. Пользовательское ревью: компактный HUD/pitch, галочки погоды, свет на ступенях, Files в меню File, явные углы блока, читаемый предел preview, Source → Preview для переноса и Names/иконки вагонеток — решения 0233–0240. Для механизма света, камеры, меню, переноса и карт Debug/Release прошли; визуальные уточнения — целевые Debug.
-
 ## Очередь — уточнено 01.11
 
 **01.11: выбранные пользователем пункты 1–6 завершены одним исполнителем.** Общий целевой снимок прошёл 157 Debug и 251 Release без пропусков. [Команды/PID/SHA/замеры](../measurements/ui-completion-2026-10-31.json), [актуальные UI31/MAP31/ATLAS31 статусы](research/2026-10-31-user-interface-feedback.md#рабочая-формулировка-codex-и-владельцы). Старый неуспешный consolidated-прогон сохранён как история; текущим блокером не является.
+
+**Повторное ревью 01.11:** ошибки → лаконичность/архитектура → UX/UI. Исправлены края/повторный вход Atlas, отрицательные координаты, доступность NBT-copy, прерванная очистка, пустоты Wiki, счётчик/символы History и обрезанный Paint 1040×480. На итоговом снимке `0d8c6c27` по 84 Debug/Release без пропусков; quick/architecture/tool-tests прошли. [Находки, границы и кадры 1×/2×](../measurements/ui-review-2026-11-01.json).
 
 **Принято:** Select/Isolate, Hover, SF Symbols 1×/2×, компактная полоса/floating controls, постоянная область выделения, проекции и маркеры, координаты/zoom/подписи карт, Still/Idle/Hurt entry. [История0374](decisions/0374-history-operation-inspection-and-inverse.md): read-only осмотр и ограниченная точечная обратная команда с отказами конфликтов. [Wiki/Copy/Jigsaw0375](decisions/0375-effect-artwork-and-visible-isolate-copy.md), [Atlas0373](decisions/0373-coarse-colors-from-read-atlas-samples.md). Другие AN1–AN6 и невыбранные возможности из прежней очереди не объявлены готовыми.
 

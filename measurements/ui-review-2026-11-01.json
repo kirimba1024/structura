@@ -1,0 +1,1000 @@
+{
+  "schema": 1,
+  "date": "2026-11-01",
+  "timezone": "Europe/Moscow",
+  "status": "completed",
+  "request": "Review completed items 1–6 for correctness, then separately for simplicity and architecture, then UX/UI; fix confirmed problems.",
+  "baseline_commit": "8f4e36f8",
+  "source_commits": [
+    "e0ad0585",
+    "0d8c6c27"
+  ],
+  "final_source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318",
+  "scope": "Diff 876f6228^..8f4e36f8 and the contracts of its direct owners; no repository-wide rewrite.",
+  "phases": [
+    {
+      "phase": "correctness",
+      "checked": [
+        "history inverse and inspection: typed block data, entities, conflict boundaries, source revision and late delivery",
+        "lighting preview handoff and native pose/connection changes",
+        "Atlas grids, source identity, cache leases and bounded delivery",
+        "R512 copy ownership, budgets and interrupted finalization"
+      ],
+      "result": "Confirmed edge cases fixed; unchanged algorithms retain the baseline acceptance rather than a new full performance run."
+    },
+    {
+      "phase": "simplicity_and_architecture",
+      "checked": [
+        "Document owns history changes; Voxel/Meshing produce data and geometry; Rendering owns GPU resources",
+        "AtlasCore aggregates samples; Atlas owns process, identity and cache lifetime; Shell binds controls",
+        "Copy availability has one owner; UI does not duplicate the controller's NBT-preview policy"
+      ],
+      "result": "Removed the duplicate Copy restriction and editing parameter, unused imports and history expanded/fillsSpace options; one shared history counter. No new modules, protocols or dependencies."
+    },
+    {
+      "phase": "ux_ui",
+      "checked": [
+        "28 pt controls and 4 pt grid; compact groups and transparent gaps",
+        "content-sized short reference articles; open history with one counter",
+        "distinct Undo, Undo only and Restore symbols",
+        "native effect artwork, typed Wither effect/entity, readable resource previews",
+        "1040×480 and 1440×900 scene layouts; 1×/2× captures"
+      ],
+      "result": "Fixed short Wiki height, missing history counter, duplicate undo symbol and truncated Paint catalog; visually inspected representative frames."
+    }
+  ],
+  "findings": [
+    {
+      "id": "atlas-grid-edge",
+      "file": "Modules/Engine/AtlasCore/Sources/AtlasOverview.swift",
+      "problem": "A valid world at negative horizontal limits can require a raster origin just before the allowed source coordinates; validation incorrectly rejected it.",
+      "fix": "Validate the raster origin against the floor-aligned world limit for its checked step.",
+      "regression": "AtlasOverviewTests.testAlignedOverviewCanCoverValidTerrainAtBothWorldEdges"
+    },
+    {
+      "id": "atlas-reopen-identity",
+      "file": "Modules/Features/Atlas/Sources/WorldAtlasSession.swift",
+      "problem": "reopen used URL equality while request reuse used canonical paths; equivalent aliases could lose reuse.",
+      "fix": "Use the existing WorldAtlasRequest.matches rule.",
+      "regression": "WorldAtlasSessionTests.testReadyCoveragePanZoomAndRetirementKeepRequestsFresh"
+    },
+    {
+      "id": "atlas-negative-pointer",
+      "file": "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift",
+      "problem": "Int truncation displayed the wrong block for negative fractional pointer coordinates.",
+      "fix": "Use floor, consistent with terrain navigation.",
+      "validation": "Direct execution-path review; existing viewport and workflow checks remain green."
+    },
+    {
+      "id": "copy-prepared-nbt",
+      "file": "Modules/Shell/Sources/App/SelectionCopyToIsolateButton.swift",
+      "problem": "The UI's generic preview restriction disabled a prepared NBT copy permitted by the controller.",
+      "fix": "The button reads only DocumentSession.isolateSelectionUnavailable and no longer accepts a second EditingSession.",
+      "regression": "IsolateDataCopyTests.testStaleDataAndUnrelatedMovePreviewsAreKeptAndExplainWhyCopyMustWait; independent-copy workflow invokes the actual button."
+    },
+    {
+      "id": "interrupted-route-copy",
+      "file": "tools/r512-route.py",
+      "problem": "A kill during copying left a copying manifest that cleanup refused; interruption after rmtree but before the final write also prevented retry.",
+      "fix": "Hold the lease before publishing the preparation; permit owned incomplete cleanup; persist the compact result before deletion and finalize it on retry.",
+      "regression": "20 route-copy tests, including four new preparation/interruption cases; hosted lease/finalization tests in both configurations."
+    },
+    {
+      "id": "history-composition",
+      "file": "Modules/Features/Editing/Composition/HistoryPanel.swift",
+      "problem": "The compact history lost its counter; an obsolete collapsible mode remained; normal and selective Undo shared one symbol.",
+      "fix": "Always-open history, one shared counter view in headers, distinct circled selective Undo; removed unused presentation modes.",
+      "regression": "InterfaceTests history height/cursor/capacity and symbol captures; HistoryInspectionTests; SelectivePlayerHistoryTests."
+    },
+    {
+      "id": "short-wiki-height",
+      "file": "Modules/Shell/Sources/App/WikiWorkspace.swift",
+      "problem": "A short effect article reserved a full-height empty surface.",
+      "fix": "Bounded ContentSizedScrollView for articles; the index keeps its browsing area.",
+      "regression": "WikiEffectPresentationTests asserts short intrinsic height and real native pixels at both scales."
+    },
+    {
+      "id": "paint-catalog-height",
+      "file": "Modules/Shell/Sources/App/WorkspaceToolDock.swift",
+      "problem": "At 1040×480 the selected model reduced the context height before fitting; zero complete catalog cards remained visible.",
+      "fix": "Budget height from the full available viewport, then fit its position. In a tight window the active controls may cover part of the selected model.",
+      "regression": "WorkspaceToolDockTests.testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales"
+    },
+    {
+      "id": "outdated-effect-test",
+      "file": "Modules/Shell/Tests/UI30PresentationTests.swift",
+      "problem": "An older broad resource-preview test awaited a model request for an effect after the product intentionally removed that request.",
+      "fix": "Require no effect model request or frames, while retaining real model identity, frame, fit and native-resource assertions for other kinds.",
+      "regression": "UI30PresentationTests.testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea"
+    }
+  ],
+  "validation": {
+    "Debug": {
+      "run": "20261031T230228.058423Z-e8576e",
+      "package_passed": 45,
+      "hosted_passed": 39,
+      "total_passed": 84,
+      "skipped": 0
+    },
+    "Release": {
+      "run": "20261031T230419.555089Z-6e4328",
+      "package_passed": 45,
+      "hosted_passed": 39,
+      "total_passed": 84,
+      "skipped": 0
+    },
+    "same_source_snapshot": true,
+    "sources_unchanged": true,
+    "quick": {
+      "run": "20261031T230141.324974Z-24d180",
+      "repository_policy": "passed",
+      "architecture": "passed",
+      "module_map": "passed",
+      "tool_tests_passed": 186,
+      "route_copy_tests_in_suite": 20
+    },
+    "first_attempt": {
+      "run": "20261031T225419.589906Z-75b9f3",
+      "package_passed": 45,
+      "hosted_passed": 37,
+      "hosted_failed": 2,
+      "reason_for_repeat": "Confirmed clipped Paint catalog and an obsolete effect-model wait; both corrected before the complete same-scope Debug/Release runs."
+    }
+  },
+  "runs": [
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 62107,
+      "head": "8f4e36f871312a86842ca5e0acc5389c4dafa1f6",
+      "source_sha256": "0f8e16c89c0bcc1def0bca2a789a14eb441450877408c28e9224eee5192ab69d",
+      "sources_unchanged": true,
+      "seconds": 17.176,
+      "directory": "<PROJECT>/build/dev/runs/20261031T225345.364963Z-5fc553",
+      "id": "20261031T225345.364963Z-5fc553",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 62118,
+          "status": "passed",
+          "seconds": 0.271,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T225345.364963Z-5fc553/repository-policy.log"
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 62183,
+          "status": "passed",
+          "seconds": 5.064,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T225345.364963Z-5fc553/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 62206,
+          "status": "passed",
+          "seconds": 0.103,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T225345.364963Z-5fc553/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 62210,
+          "status": "passed",
+          "seconds": 11.572,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T225345.364963Z-5fc553/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test AtlasCore Atlas HistoryInspectionTests SelectivePlayerHistoryTests DocumentHistoryTests CopyToIsolateDiscoveryTests IsolateDataCopyTests WikiEffectPresentationTests UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea WorldAtlasWorkflowTests PixelActionCoverageTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel InterfaceTests/testCommandIconRenderingAtBothDisplayScales WorkspaceToolDockTests FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+      "pid": 62818,
+      "head": "e0ad0585ec42d0260791588b11bf8393ca0fc334",
+      "source_sha256": "0f8e16c89c0bcc1def0bca2a789a14eb441450877408c28e9224eee5192ab69d",
+      "sources_unchanged": true,
+      "seconds": 169.247,
+      "directory": "<PROJECT>/build/dev/runs/20261031T225419.589906Z-75b9f3",
+      "id": "20261031T225419.589906Z-75b9f3",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests|AtlasTests"
+          ],
+          "pid": 62829,
+          "status": "passed",
+          "seconds": 35.43,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T225419.589906Z-75b9f3/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261031T225419.589906Z-75b9f3/debug.xcresult",
+            "-only-testing:StructuraTests/CopyToIsolateDiscoveryTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+            "-only-testing:StructuraTests/HistoryInspectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testCommandIconRenderingAtBothDisplayScales",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/IsolateDataCopyTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+            "-only-testing:StructuraTests/WikiEffectPresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+            "test"
+          ],
+          "pid": 63199,
+          "status": "failed",
+          "seconds": 133.601,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 39,
+            "passedTests": 37,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"0\") is less than (\"10\") - Paint must show at least two complete rows without shrinking the cards",
+                "targetName": "StructuraTests",
+                "testIdentifier": 29,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "failed - Wiki preview did not finish: wither",
+                "targetName": "StructuraTests",
+                "testIdentifier": 26,
+                "testIdentifierString": "UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+                "testName": "testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T225419.589906Z-75b9f3/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 63690,
+      "head": "e0ad0585ec42d0260791588b11bf8393ca0fc334",
+      "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318",
+      "sources_unchanged": true,
+      "seconds": 14.279,
+      "directory": "<PROJECT>/build/dev/runs/20261031T230141.324974Z-24d180",
+      "id": "20261031T230141.324974Z-24d180",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 63701,
+          "status": "passed",
+          "seconds": 0.056,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T230141.324974Z-24d180/repository-policy.log"
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 63712,
+          "status": "passed",
+          "seconds": 5.123,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T230141.324974Z-24d180/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 63740,
+          "status": "passed",
+          "seconds": 0.103,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T230141.324974Z-24d180/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 63744,
+          "status": "passed",
+          "seconds": 8.837,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261031T230141.324974Z-24d180/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test AtlasCore Atlas HistoryInspectionTests SelectivePlayerHistoryTests DocumentHistoryTests CopyToIsolateDiscoveryTests IsolateDataCopyTests WikiEffectPresentationTests UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea WorldAtlasWorkflowTests PixelActionCoverageTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel InterfaceTests/testCommandIconRenderingAtBothDisplayScales WorkspaceToolDockTests FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+      "pid": 64350,
+      "head": "0d8c6c27270ad2a75a59e2c0a5a3bde488818727",
+      "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318",
+      "sources_unchanged": true,
+      "seconds": 86.867,
+      "directory": "<PROJECT>/build/dev/runs/20261031T230228.058423Z-e8576e",
+      "id": "20261031T230228.058423Z-e8576e",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests|AtlasTests"
+          ],
+          "pid": 64361,
+          "status": "passed",
+          "seconds": 12.842,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T230228.058423Z-e8576e/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261031T230228.058423Z-e8576e/debug.xcresult",
+            "-only-testing:StructuraTests/CopyToIsolateDiscoveryTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+            "-only-testing:StructuraTests/HistoryInspectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testCommandIconRenderingAtBothDisplayScales",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/IsolateDataCopyTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+            "-only-testing:StructuraTests/WikiEffectPresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+            "test"
+          ],
+          "pid": 64516,
+          "status": "passed",
+          "seconds": 73.805,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T230228.058423Z-e8576e/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test AtlasCore Atlas HistoryInspectionTests SelectivePlayerHistoryTests DocumentHistoryTests CopyToIsolateDiscoveryTests IsolateDataCopyTests WikiEffectPresentationTests UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea WorldAtlasWorkflowTests PixelActionCoverageTests InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel InterfaceTests/testCommandIconRenderingAtBothDisplayScales WorkspaceToolDockTests FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard --configuration Release",
+      "pid": 64648,
+      "head": "0d8c6c27270ad2a75a59e2c0a5a3bde488818727",
+      "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318",
+      "sources_unchanged": true,
+      "seconds": 283.879,
+      "directory": "<PROJECT>/build/dev/runs/20261031T230419.555089Z-6e4328",
+      "id": "20261031T230419.555089Z-6e4328",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AtlasCoreTests|AtlasTests"
+          ],
+          "pid": 64659,
+          "status": "passed",
+          "seconds": 65.114,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 45,
+            "passedTests": 45,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T230419.555089Z-6e4328/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261031T230419.555089Z-6e4328/release.xcresult",
+            "-only-testing:StructuraTests/CopyToIsolateDiscoveryTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup",
+            "-only-testing:StructuraTests/FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard",
+            "-only-testing:StructuraTests/HistoryInspectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testCommandIconRenderingAtBothDisplayScales",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryCapacityWarningAndClearActionFitTheNarrowPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending",
+            "-only-testing:StructuraTests/IsolateDataCopyTests",
+            "-only-testing:StructuraTests/PixelActionCoverageTests",
+            "-only-testing:StructuraTests/SelectivePlayerHistoryTests",
+            "-only-testing:StructuraTests/UI30PresentationTests/testFinalWikiResourcePreviewsDistinguishModelsFromTypeSymbolsAndUseTheVisibleArea",
+            "-only-testing:StructuraTests/WikiEffectPresentationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+            "test"
+          ],
+          "pid": 64929,
+          "status": "passed",
+          "seconds": 218.448,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261031T230419.555089Z-6e4328/tests.log"
+        }
+      ]
+    }
+  ],
+  "visuals": {
+    "directory": "<LOCAL>/attachment-901794a3d3c7",
+    "generated_current_frames": 54,
+    "retained_failure_comparison_frames": 1,
+    "retained_frames": 12,
+    "retained_bytes": 3059761,
+    "visually_inspected": [
+      "wiki-regeneration-2x.png",
+      "history-height-1040-80-1x.png",
+      "tool-dock-1040x480-paint-before-1x.png",
+      "tool-dock-1040x480-paint-1x.png",
+      "tool-dock-1440x900-paint-1x.png",
+      "resource-models-and-type-symbols-2x.png",
+      "tool-dock-1440x900-select-1x.png",
+      "tool-dock-1040x480-terrain-1x.png",
+      "world-atlas-304-2x.png"
+    ],
+    "frames": [
+      {
+        "name": "command-icons-1x.png",
+        "bytes": 42096,
+        "sha256": "e726e428caa5b358bcb34021c2b5374fcf3f79d5c27931b3aad26093185679c4",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "command-icons-2x.png",
+        "bytes": 100803,
+        "sha256": "1fcf331944836e7ffd12bfb549928810f99c3ae9b26bd91ca1149da5870464a9",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-capacity-warning-1x.png",
+        "bytes": 19843,
+        "sha256": "2e81dcb67d2908141dc12d72cbf0f13e5a3ac7a240402e96ef85edced9422803",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-capacity-warning-2x.png",
+        "bytes": 80799,
+        "sha256": "5f2facbe89af83aec1585a535dc52b85845f77d556491b3d27cf1e15ad5d7cde",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-0-1x.png",
+        "bytes": 60090,
+        "sha256": "7c5e547e9108eaca652dd2e7e6b34e266eadf48cf924cbce093a476cd67c41b3",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-0-2x.png",
+        "bytes": 181498,
+        "sha256": "81adff7e4c717ffecf58fd500a5f29f928098debf09a987779ecc1539a88fe38",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-12-1x.png",
+        "bytes": 58904,
+        "sha256": "3abbc50e20cfc45a9c112ad01ce90adf747b3906a80920d02129e544411ed3e2",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-12-2x.png",
+        "bytes": 290420,
+        "sha256": "64d6d0dff257b33d02512a1ab12a62e6cdcccea306e9b163534c67defb2bbf7a",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-6-1x.png",
+        "bytes": 85906,
+        "sha256": "7febce9a3653ae77a08c29bdfd25cad0419843fb4ea7daee4a6bce305f3dc521",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-6-2x.png",
+        "bytes": 286543,
+        "sha256": "0357d8db12b5c9e07b49abc918a12a976083bebee99f269827bebeb25ef97518",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-72-1x.png",
+        "bytes": 89090,
+        "sha256": "2597e800c6c722e3b3d0e3b99630eda25dbb61a6173270188e342a5625283851",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-72-2x.png",
+        "bytes": 301021,
+        "sha256": "cd0ea9d6562017b0d2aecdef6539d41f5ba6c329e133c6a0f27a3fbe29c1e0e3",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-80-1x.png",
+        "bytes": 89124,
+        "sha256": "0cb9bccc96a38b980716f2f80252aff3ab79c67bd824b86f08be0e65b675629c",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1040-80-2x.png",
+        "bytes": 301632,
+        "sha256": "967641272e6c22075d1c39d6c7649f83d861ce890148bb696b2aecb929f11007",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-0-1x.png",
+        "bytes": 76708,
+        "sha256": "5c89b2d935ca9234313e0b4559642353ec8c212660fe2c340c6feb3c5f925975",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-0-2x.png",
+        "bytes": 243605,
+        "sha256": "5b2e099173c597c920b6f797b2a73edcb2fd47b0cd7af65c78bd17a095d6e88e",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-12-1x.png",
+        "bytes": 75693,
+        "sha256": "2be1c94c4b76186267a613d7397c7c20e54d9d9382c226123a33810fb08ffe19",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-12-2x.png",
+        "bytes": 360403,
+        "sha256": "b754ec0b2ef1c419dcd30ac3528e5013673c1842111f5ab6a38236a57f8273fd",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-6-1x.png",
+        "bytes": 105994,
+        "sha256": "35cd11468f3cf54b8c65bcac8e1582095741fcb107e0fd3395d37b17551f7091",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-6-2x.png",
+        "bytes": 359189,
+        "sha256": "d8891a98eb1f37e82bfdb1abf44bfb0132ddd1d0ee4e305bc5320f512828f2fa",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-72-1x.png",
+        "bytes": 108987,
+        "sha256": "9582be7fb4b89eb2841b71b7d4404934dd7f1ba3217b43192c103c558f2289fb",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-72-2x.png",
+        "bytes": 373033,
+        "sha256": "64241cf265d9bd5831e81db83363bbe7ca31f7112e21dbd932a572f6e9c3c212",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-80-1x.png",
+        "bytes": 107675,
+        "sha256": "a0470c7fd2b9d1088871598e81e7df2ea73a24f242d213d7a22c2a6b28f28a0c",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "history-height-1440-80-2x.png",
+        "bytes": 369190,
+        "sha256": "91cc97f9410c909109282ec81b40cf0df87fce4efa2ea9e7ecb3d90ccabfaee4",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "raw-scene-1040x480-paint-2x.png",
+        "bytes": 923820,
+        "sha256": "92ef95be7bf2d9f9d125e0991f227fccf019dcac54feac9e255b3f89d09e7bcf",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "resource-models-and-type-symbols-1x.png",
+        "bytes": 105942,
+        "sha256": "cf688ef57e3829c734fedf84227b874e7c8bb7c6e2756ee65e98d6c3d3e53ae3",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "resource-models-and-type-symbols-2x.png",
+        "bytes": 253475,
+        "sha256": "564cee8a07724bae66cf9ec58f0f3324e2f4a1ba39956ac8f51b6d1793ca86b8",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-paint-1x.png",
+        "bytes": 301313,
+        "sha256": "cad2d76c2d926cb2807d196424dde9ed814ba69ec1ed721c2ca0984dc7369be5",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-paint-2x.png",
+        "bytes": 823389,
+        "sha256": "8bb99dd26b3cebbe66cc97a14d9c2a25dadef1ab03aee56781a6a546fc1820a1",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-paint-before-1x.png",
+        "bytes": 334499,
+        "sha256": "573589f8c64db06e2a1a8648e0b74d82915bb9e35a4a5d9ba910a812e6594403",
+        "retained": true,
+        "source_sha256": "0f8e16c89c0bcc1def0bca2a789a14eb441450877408c28e9224eee5192ab69d"
+      },
+      {
+        "name": "tool-dock-1040x480-select-1x.png",
+        "bytes": 379561,
+        "sha256": "2d0e2906ff6b27014628a7dc573345a4a8aa20b9f9e9263163615ead7a4f6418",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-select-2x.png",
+        "bytes": 1006896,
+        "sha256": "c70c37df66ae21a6f1960415fbda01dfea24faa84d40e5cc82fb6bf83dda5a5d",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-terrain-1x.png",
+        "bytes": 430620,
+        "sha256": "fbe4873a2cc69b2e65153137b33fa3ef52d92345e5ce178159b6e633fd658d2a",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x480-terrain-2x.png",
+        "bytes": 1213583,
+        "sha256": "2317850159e734eacee9a7177a1c128522f74949d8b7b4e4f8d40c148426a593",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1040x650-data-1x.png",
+        "bytes": 78467,
+        "sha256": "f713865235fa4a964d8182ca7a524b8b335f418f4082cd0d1b1d410d0916db22",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-paint-1x.png",
+        "bytes": 903559,
+        "sha256": "91c7beff7ac196ddc761d9e9b8eceb8553e235e28173e1bf44b0a4f39a3a5030",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-paint-2x.png",
+        "bytes": 2165304,
+        "sha256": "d72ab588232438119e59ff5953e017eed5c8348cb274c441be52884669ed7ff0",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-select-1x.png",
+        "bytes": 1008542,
+        "sha256": "c68940ceb22a711e7efbacc1107e9662e5d3e859ce2de78eb7afd3177345147e",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-select-2x.png",
+        "bytes": 2386169,
+        "sha256": "ad59a3270f647497b5e76309d86a6e779e22680d78f6245b49454b6f25924a8c",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-terrain-1x.png",
+        "bytes": 1057889,
+        "sha256": "6569d389a77145892158ee2694a252b89e243fa779e4c2176dfef81f5fc2f048",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "tool-dock-1440x900-terrain-2x.png",
+        "bytes": 2666246,
+        "sha256": "4b5b085598e5af22646f75600919aa8aa590889118b5199aba4b4bc784644100",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "wiki-poison-1x.png",
+        "bytes": 17759,
+        "sha256": "9be53c7dfc6fddbfb8fb5a116e7ddc8bae25e612172f6db9fbfa2661cdd15617",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "wiki-poison-2x.png",
+        "bytes": 63140,
+        "sha256": "de86f5a6011963e3473a542f0a60e3c6438fcbdd3d6d94fe936ff2e96f2a17d1",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "wiki-regeneration-1x.png",
+        "bytes": 18279,
+        "sha256": "da2d65ae11f749f6d912b58976faa556b35ed4d2763bae4241c247a78d9d896a",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "wiki-regeneration-2x.png",
+        "bytes": 64358,
+        "sha256": "435597d3cb8e7379fb146b3fe27f62feacb99ae9bfb3e58f056bd5b12ade753d",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-304-1x.png",
+        "bytes": 15140,
+        "sha256": "c147b27194905f8e5e3d1f41378ea3e68c23f2964f75ba291d6b750cf1678ddf",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-304-2x.png",
+        "bytes": 47982,
+        "sha256": "b1928d74d3d04177c509f81d9ac0bda4e6925e4a574ddb84890e2266768dbc97",
+        "retained": true,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-960-1x.png",
+        "bytes": 21773,
+        "sha256": "d8f058a58b5a8850f00dc7c313a33cd3cd173628bfdd2770a21d646d69ce8d98",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-960-2x.png",
+        "bytes": 72337,
+        "sha256": "045263eedac8317b8d988ebd50db6ca7afd9684b44371b6079ab41ab04528fef",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-empty-304-1x.png",
+        "bytes": 15458,
+        "sha256": "d9a49e2033f3aa68208c816e3a93c9e653bb52046f8619719b5c5cb65e1cbf22",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-empty-304-2x.png",
+        "bytes": 48565,
+        "sha256": "9ebd26a87b56d646cf80f46a876e930240ec76055d190e7269ace07f8dab7c11",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-footprint-304-1x.png",
+        "bytes": 13981,
+        "sha256": "463784daa296ff214453a36b15afc83913c5ba4b6677d2b8931bdec71ede0178",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-footprint-304-2x.png",
+        "bytes": 43944,
+        "sha256": "dbf144dec925b02d5001332624846e49260c9227b157fe2f41431557a4195b5a",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-footprint-960-1x.png",
+        "bytes": 20688,
+        "sha256": "056356a9ea6cb67d8f9f03f8e2be2ee442da77ca5ececfa6581c263a32c97917",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      },
+      {
+        "name": "world-atlas-footprint-960-2x.png",
+        "bytes": 67631,
+        "sha256": "d93d1c805174edd0f3ca9459bcfe01464416536fa568214b49de675fdfed6825",
+        "retained": false,
+        "source_sha256": "3292f9eb538aa3d7e69d34b0a068e7082ccc723ca0a11f53951c11a2dd052318"
+      }
+    ]
+  },
+  "limits": {
+    "execution": "Headless/offscreen; some existing native-routing hosts allocate hidden NSWindow objects. No windows were shown and no Computer Use or hardware input-to-present measurement was used.",
+    "resources": "Shared bounded Debug/Release caches; two build jobs, sequential runner. No clones, worktrees, downloads, new large world copies, full R512, ASan or new full A cold/warm scan.",
+    "user_world": "No user world was opened or written during this review. All writes use owned synthetic test fixtures.",
+    "history": "Existing selective-inverse limit of 131,072 changes in 64 chunks and explicit conflicts/structural/quarantine refusals remain.",
+    "ui_tradeoff": "At 1040×480 the useful active catalog has priority over part of the selected model; controls and card sizes are preserved."
+  },
+  "cleanup": {
+    "removed_generated_frames": 43,
+    "retained_frame_bytes": 3059761,
+    "failed_xcresult_removed": true,
+    "failed_xcresult_bytes": 70830221,
+    "failure_details_preserved_in_runs": true,
+    "successful_xcresults": "Removed by the shared runner",
+    "source_archives": false
+  }
+}
