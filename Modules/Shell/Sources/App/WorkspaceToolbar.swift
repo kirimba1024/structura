@@ -40,6 +40,17 @@ struct WorkspaceToolbar: View {
                     LoadingStatusBar(session: session,compact: true)
                 }
             }.fixedSize()
+            HStack(spacing: Appearance.grid) {
+                returnControl
+                ActionBar(session: session)
+                IssuesButton(log: session.issues) { session.sheet = .issues }
+                WorkspaceToolbarMore {
+                    WorkspaceRoomControls(session: session)
+                    overflowControls
+                    dimensionControl(maximumWidth: 240)
+                    LoadingStatusBar(session: session,compact: true)
+                }
+            }.fixedSize()
         }.frame(height: Appearance.controlHeight+Appearance.grid*2)
             .frame(maxWidth: .infinity,alignment: .leading)
             .font(Appearance.note).environment(\.pixelOverlayControls,true)

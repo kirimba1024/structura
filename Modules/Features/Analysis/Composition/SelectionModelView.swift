@@ -28,6 +28,11 @@ import SwiftUI
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     var playback: ModelPlayback?
     private var submitting = false
+    var transparentBackground = false {
+        didSet {
+            if transparentBackground != oldValue { metalLayer.isOpaque = !transparentBackground; drawn = nil }
+        }
+    }
     var allowsRotation = true {
         didSet { updateToolTip() }
     }
@@ -124,7 +129,7 @@ import SwiftUI
         }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: motion.textures,animatedEntities: motion.entities,time: motion.time,hurtProgress: motion.hurt)
+        var frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: motion.textures,animatedEntities: motion.entities,time: motion.time,hurtProgress: motion.hurt,transparentBackground: transparentBackground)
         if presentationID == nil { presentationID = UUID() }
         frame.presentationID = presentationID
         frame.presentationIsPrimary = !session.showsScene
@@ -182,6 +187,7 @@ struct SelectionModelView: NSViewRepresentable {
     let projections: ProjectionSession
     var playback: ModelPlayback? = nil
     var allowsRotation = true
+    var transparentBackground = false
     func makeNSView(context: Context) -> SelectionModelCanvas {
         let view = SelectionModelCanvas(session: session,projections: projections)
         configure(view)
@@ -189,6 +195,7 @@ struct SelectionModelView: NSViewRepresentable {
     }
     func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { configure(nsView) }
     private func configure(_ view: SelectionModelCanvas) {
+        view.transparentBackground = transparentBackground
         view.reduceMotion = reduceMotion; view.allowsRotation = allowsRotation; view.playback = playback
     }
 }

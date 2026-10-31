@@ -126,6 +126,8 @@ struct WorkspaceToolDock: View {
     @Bindable var editing: EditingSession
     var top: CGFloat = 52
     var externalModel = false
+    var selectionOverlay = false
+    var selectionArea: CGRect? = nil
     @State private var frames: [String: CGRect] = [:]
 
     private var hasSelection: Bool { editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil }
@@ -154,8 +156,11 @@ struct WorkspaceToolDock: View {
     var body: some View {
         GeometryReader { geometry in
             let available = max(80, geometry.size.height - top - 8)
-            let panelHeight = min(440, available)
             let anchorY = frames["anchor." + anchor]?.minY ?? top
+            let contextX = 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0)
+            let obstruction = selectionArea.flatMap { $0.intersects(CGRect(x: contextX,y: 0,width: Appearance.panelWidth,height: geometry.size.height)) ? $0 : nil }
+            let panelY = max(anchorY,obstruction.map { $0.maxY+Self.gap } ?? anchorY)
+            let panelHeight = min(440,max(44,geometry.size.height-panelY-8))
             ZStack(alignment: .topLeading) {
                 ContentSizedScrollView(maximumHeight: available) { rail }
                     .scrollIndicators(.hidden).frame(width: Self.railWidth)
@@ -173,8 +178,8 @@ struct WorkspaceToolDock: View {
                         .background(sceneTool ? Color.clear : Appearance.paper).border(sceneTool ? Color.clear : Appearance.muted)
                         .workspaceToolFrame(sceneTool ? "layout.context" : "overlay.context")
                         .offset(
-                            x: 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0),
-                            y: fitted(anchorY, height: frames[sceneTool ? "layout.context" : "overlay.context"]?.height ?? panelHeight, available: geometry.size.height))
+                            x: contextX,
+                            y: fitted(panelY, height: min(panelHeight,frames[sceneTool ? "layout.context" : "overlay.context"]?.height ?? panelHeight), available: geometry.size.height))
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -289,7 +294,7 @@ struct WorkspaceToolDock: View {
         } else {
             VStack(spacing: 0) {
                 if session.isIsolatedWorkspace { IsolateRoomActions(session: session).padding(8) }
-                WorkspaceInspector(session: session, editing: editing, height: max(44,height - (session.isIsolatedWorkspace ? 52 : 0)), showsDocumentContext: false, externalModel: externalModel)
+                WorkspaceInspector(session: session, editing: editing, height: max(44,height - (session.isIsolatedWorkspace ? 52 : 0)), showsDocumentContext: false, externalModel: externalModel || selectionOverlay, externalTransforms: selectionOverlay)
             }.frame(maxHeight: height)
         }
     }

@@ -21,6 +21,25 @@ import simd
 @MainActor final class WorkspaceToolDockTests: XCTestCase {
     private var windows: [NSWindow] = []
 
+    func testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable() {
+        for width in [1040.0,1280,1600] { for height in [480.0,900] { for rightInset in [0.0,320] {
+            let shown = WorkspaceSelectionLayout(size: CGSize(width: width,height: height),rightInset: rightInset,selectionShown: true)
+            let hidden = WorkspaceSelectionLayout(size: CGSize(width: width,height: height),rightInset: rightInset,selectionShown: false)
+            let hud = CGRect(x: width-rightInset-8-shown.hudWidth,y: 8,width: shown.hudWidth,height: 112)
+            let toolbar = CGRect(x: 8,y: 8,width: shown.toolbarWidth,height: Appearance.controlHeight+Appearance.grid*2)
+            XCTAssertEqual(shown.hudWidth,hidden.hudWidth)
+            XCTAssertEqual(shown.model,hidden.model)
+            XCTAssertEqual(shown.model.minY,8)
+            XCTAssertGreaterThanOrEqual(shown.model.width,196)
+            XCTAssertLessThanOrEqual(shown.model.width,240)
+            XCTAssertLessThanOrEqual(shown.model.maxX+8,hud.minX)
+            XCTAssertLessThanOrEqual(toolbar.maxX+8,shown.model.minX)
+            XCTAssertFalse(toolbar.intersects(shown.model))
+            XCTAssertLessThanOrEqual(shown.model.maxY,height-8)
+            XCTAssertGreaterThanOrEqual(hidden.toolbarWidth,shown.toolbarWidth)
+        } } }
+    }
+
     func testContextHitFramesKeepGapsAndClippedControlsInTheScene() {
         let frames = WorkspaceToolFramesKey.visibleFrames([
             "layout.context": CGRect(x: 100,y: 50,width: 200,height: 80),

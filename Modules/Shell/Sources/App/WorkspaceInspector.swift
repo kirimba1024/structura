@@ -15,14 +15,16 @@ struct WorkspaceInspector: View {
     let height: CGFloat
     let showsDocumentContext: Bool
     let externalModel: Bool
+    let externalTransforms: Bool
     @State private var page = InspectorPage.model
     @State private var brushSettingsShown = false
     @Environment(\.workspaceToolRailActive) private var toolRailActive
     @Environment(\.pixelOverlayControls) private var overlayControls
 
-    init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model,showsDocumentContext: Bool = true,externalModel: Bool = false) {
+    init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model,showsDocumentContext: Bool = true,externalModel: Bool = false,externalTransforms: Bool = false) {
         self.session = session; self.editing = editing; self.height = height
         self.showsDocumentContext = showsDocumentContext; self.externalModel = externalModel
+        self.externalTransforms = externalTransforms
         _page = State(initialValue: initialPage)
     }
 
@@ -43,7 +45,7 @@ struct WorkspaceInspector: View {
                 WorkspaceCancelAction(session: session,editing: editing)
             }.padding(.horizontal,Appearance.panelPadding)
             }
-            if session.isIsolatedWorkspace,session.selectedPointerTool == .select { IsolateToolsPanel(session: session,editing: editing,showsPlayback: !externalModel).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
+            if session.isIsolatedWorkspace,session.selectedPointerTool == .select { IsolateToolsPanel(session: session,editing: editing,showsPlayback: !externalModel || externalTransforms).padding(.horizontal,Appearance.panelPadding).padding(.vertical,4) }
             if editing.isStamping || editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive || !toolRailActive && hasEquipment {
             PixelActionGroup {
                 if editing.isStamping {
@@ -59,7 +61,7 @@ struct WorkspaceInspector: View {
                 if !toolRailActive,hasEquipment { equipmentAction }
             }.padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
-            if editing.virtualStructure == nil,!editing.isStamping,session.selectedPointerTool == .select && (editing.selection != nil || session.scenePlayer.selected != nil) || editing.preview?.isPlacement == true {
+            if !externalTransforms,WorkspaceSelectionOverlay.showsTransforms(in: session,editing: editing) {
                 SelectionTransformHeader(editing: editing,session: session)
                     .padding(.horizontal,Appearance.panelPadding).padding(.vertical,4)
             }
@@ -149,7 +151,9 @@ struct WorkspaceInspector: View {
                     unavailable: instance?.unavailable ?? (instance == nil ? "This preview has no placed instance." : nil)) }
             }
             switch activePage {
-            case .model: if !externalModel { inspectorSurface("preview") { preview } }
+            case .model:
+                if externalTransforms { ProjectionControls(projections: editing.projections,session: session,panelWidth: Appearance.panelContentWidth,allowsExpansion: false,compact: true) }
+                else if !externalModel { inspectorSurface("preview") { preview } }
             case .textures:
                 inspectorSurface("textures") {
                 ResourceTexturesPanel(states: textureStates,entity: inspectedEntity,materials: editing.exportMaterials,failed: { editing.fail($0) },export: session.exportTexture)

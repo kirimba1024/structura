@@ -37,10 +37,15 @@ struct WorkspaceSceneControls: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @State private var toolbarHeight: CGFloat = 36
+    @State private var selectionHeight: CGFloat = 280
 
     var body: some View {
         GeometryReader { geometry in
             let compassSize = WorkspaceOverlays.compassSize
+            let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session,editing: editing)
+            let selectionShown = hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
+            let layout = WorkspaceSelectionLayout(size: geometry.size,rightInset: session.sceneRightPanelWidth,selectionShown: selectionShown)
+            let selectionArea = selectionShown ? CGRect(origin: layout.model.origin,size: CGSize(width: layout.model.width,height: selectionHeight)) : nil
             ZStack {
                 if session.lookMode,!session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session,editing: editing)
@@ -55,21 +60,27 @@ struct WorkspaceSceneControls: View {
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
-                    CameraCoordinates(session: session).frame(width: min(240,max(compassSize,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-16)))
+                    CameraCoordinates(session: session).frame(width: layout.hudWidth)
                     TargetMiniInspector(session: session,inspection: session.inspection,preview: session.inspection.preview)
                         .workspaceToolFrame("overlay.target")
                 }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,session.sceneRightPanelWidth+8).padding(.top,8)
+                if selectionShown {
+                    WorkspaceSelectionOverlay(session: session,editing: editing,projections: editing.projections,modelSize: layout.model.size)
+                        .onGeometryChange(for: CGFloat.self,of: { $0.size.height },action: { selectionHeight = $0 })
+                        .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+                        .offset(x: layout.model.minX,y: layout.model.minY)
+                }
                 WorkspaceToolbar(session: session,editing: editing)
-                    .frame(width: max(1,geometry.size.width-session.scenePanelWidth-session.sceneRightPanelWidth-compassSize-24),alignment: .leading)
+                    .frame(width: layout.toolbarWidth,alignment: .leading)
                     .fixedSize(horizontal: false,vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { toolbarHeight = $0 }
                     .workspaceToolFrame("overlay.toolbar")
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if session.sidePanelsShown {
-                    WorkspaceToolDock(session: session,editing: editing,top: toolbarHeight+16)
+                    WorkspaceToolDock(session: session,editing: editing,top: toolbarHeight+16,selectionOverlay: hasSelection,selectionArea: selectionArea)
                         .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                 }
                 if let message = session.framingMessage {
