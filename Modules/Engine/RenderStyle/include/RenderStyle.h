@@ -247,6 +247,12 @@ STRUCTURA_CONSTANT unsigned int RenderPreviewHidden = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewOverlay = 4u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewMetadataMask = 7u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewMotionShift = 3u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewMotionMask = 8191u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewLightShift = 16u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewIntegerLimit = 0xffffffu;
+STRUCTURA_CONSTANT unsigned int RenderPreviewSavedLight = 1u << 11;
+STRUCTURA_CONSTANT unsigned int RenderPreviewBilinearLight = 1u << 12;
+STRUCTURA_CONSTANT unsigned int RenderPreviewVertexCount = 6u;
 STRUCTURA_CONSTANT float RenderPreviewTwoSided = 1.0f;
 STRUCTURA_CONSTANT float RenderPreviewSingleSided = 2.0f;
 STRUCTURA_CONSTANT float RenderPreviewLowAlphaCutoff = 4.0f;
@@ -295,6 +301,43 @@ static inline unsigned int RenderTerrainCorner(unsigned int surface,unsigned int
     unsigned int ao02 = ((surface >> RenderAmbientShift) & RenderAmbientMask)+((surface >> (RenderAmbientShift+RenderAmbientBits*2u)) & RenderAmbientMask);
     unsigned int ao13 = ((surface >> (RenderAmbientShift+RenderAmbientBits)) & RenderAmbientMask)+((surface >> (RenderAmbientShift+RenderAmbientBits*3u)) & RenderAmbientMask);
     return (index+(unsigned int)(ao02 < ao13)) & 3u;
+}
+
+static inline RenderFloat2 RenderFaceClipLightUV(unsigned int shape,unsigned int corner) {
+    RenderFloat2 result;
+    result.x = (float)(corner == 1u || corner == 2u ? RenderFaceClipUpperU(shape) : RenderFaceClipLowerU(shape))/(float)RenderFaceClipScale;
+    result.y = (float)(corner >= 2u ? RenderFaceClipUpperV(shape) : RenderFaceClipLowerV(shape))/(float)RenderFaceClipScale;
+    return result;
+}
+
+static inline RenderFloat2 RenderPreviewClippedLightUV(RenderFloat2 textureUV) {
+    RenderFloat2 result;
+    result.x = textureUV.x; result.y = 1.0f-textureUV.y;
+    return result;
+}
+
+static inline unsigned int RenderPackPreviewFlags(unsigned int surface,unsigned int hasLight,unsigned int bilinear) {
+    return surface | (hasLight != 0u ? RenderPreviewSavedLight | (bilinear != 0u ? RenderPreviewBilinearLight : 0u) : 0u);
+}
+static inline unsigned int RenderPreviewSurfaceFlags(unsigned int flags) { return flags & ~(RenderPreviewSavedLight | RenderPreviewBilinearLight); }
+static inline unsigned int RenderPreviewHasLight(unsigned int flags) { return (flags & RenderPreviewSavedLight) != 0u; }
+static inline unsigned int RenderPreviewInterpolatesLight(unsigned int flags) { return (flags & RenderPreviewBilinearLight) != 0u; }
+static inline unsigned int RenderPackPreviewReference(unsigned int metadata,unsigned int motion,unsigned int sample) {
+    return (metadata & RenderPreviewMetadataMask) | ((motion & RenderPreviewMotionMask) << RenderPreviewMotionShift) |
+        ((sample & RenderLightCornerMask) << RenderPreviewLightShift);
+}
+static inline unsigned int RenderPreviewMetadata(unsigned int reference) { return reference & RenderPreviewMetadataMask; }
+static inline unsigned int RenderPreviewMode(unsigned int reference) { return reference & RenderPreviewModeMask; }
+static inline unsigned int RenderPreviewMotion(unsigned int reference) { return (reference >> RenderPreviewMotionShift) & RenderPreviewMotionMask; }
+static inline unsigned int RenderPreviewLightSample(unsigned int reference) { return (reference >> RenderPreviewLightShift) & RenderLightCornerMask; }
+static inline unsigned int RenderPreviewFaceBase(unsigned int vertex) { return vertex-vertex%RenderPreviewVertexCount; }
+static inline unsigned int RenderPreviewCorner(unsigned int vertex) { return vertex < 3u ? vertex : vertex == 3u ? 0u : vertex == 4u ? 2u : 3u; }
+static inline unsigned int RenderPreviewVertexLight(unsigned int light,unsigned int surface,unsigned int vertex,unsigned int bilinear) {
+    return RenderCornerLight(light,bilinear != 0u ? vertex%4u : RenderTerrainCorner(surface,RenderPreviewCorner(vertex)));
+}
+static inline unsigned int RenderPreviewCornerLights(unsigned int a,unsigned int b,unsigned int c,unsigned int d) {
+    return RenderPackCornerLight(RenderPreviewLightSample(a),0u) | RenderPackCornerLight(RenderPreviewLightSample(b),1u) |
+        RenderPackCornerLight(RenderPreviewLightSample(c),2u) | RenderPackCornerLight(RenderPreviewLightSample(d),3u);
 }
 
 static inline float RenderDaylightScale(unsigned int flags,unsigned int daylightLevel) {

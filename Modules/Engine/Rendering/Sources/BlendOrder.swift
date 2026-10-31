@@ -55,7 +55,7 @@ struct BlendOrder: @unchecked Sendable {
             let mean = (vertices[index].position+vertices[index+1].position+vertices[index+2].position+vertices[index+5].position)/4
             guard let flags = UInt32(exactly: vertices[index].position.w),let reference = UInt32(exactly: vertices[index].texture.w) else { throw WorldError.invalid("Invalid transparent preview metadata") }
             let layer = flags >> RenderPreviewLayerShift & 255
-            let motion = reference >> RenderPreviewMotionShift
+            let motion = RenderPreviewMotion(reference)
             centers.append(SIMD4(mean.x,mean.y,mean.z,Float(bitPattern: layer | motion<<8)))
         }
         return try prepare(centers: centers,sources: centers.indices.map { UInt32($0) },geometry: buffer,stride: 6*MemoryLayout<PreviewVertex>.stride,

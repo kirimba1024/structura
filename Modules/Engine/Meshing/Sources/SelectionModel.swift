@@ -37,7 +37,7 @@ package struct SelectionModel: Sendable {
                 else if motions.count < Int(RenderMotionLimit) { motions.append(motion); motionIndex = motions.count; motionIndices[motion] = motionIndex }
             }
             for i in [0,1,2,0,2,3] {
-                let vertex = PreviewVertex(position: SIMD4(face.points[i],face.previewFlags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float(motionIndex<<RenderPreviewMotionShift)),color: face.color(at: i))
+                let vertex = PreviewVertex(position: SIMD4(face.points[i],face.previewFlags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float(RenderPackPreviewReference(0,UInt32(motionIndex),0))),color: face.color(at: i))
                 if face.overlay || face.layer > 0 && face.material.alpha != .blend { overlays.append(vertex) }
                 else if face.material.alpha == .blend { translucent.append(vertex) } else { opaque.append(vertex) }
             }

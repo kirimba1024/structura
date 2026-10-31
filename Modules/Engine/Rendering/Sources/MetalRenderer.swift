@@ -317,14 +317,15 @@ package actor MetalRenderer: TerrainDestination {
         var disabledOrder = false
         plainConstants.setConstantValue(&disabledOrder,type: .bool,index: 3)
         let plainPreview = try library.makeFunction(name: "previewVertex",constantValues: plainConstants)
-        selectionDescriptor.vertexFunction = plainPreview
+        selectionDescriptor.vertexFunction = try library.makeFunction(name: "worldPreviewVertex",constantValues: plainConstants)
         selectionDescriptor.fragmentFunction = library.makeFunction(name: "previewFragment")
         previewPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         let orderConstants = MTLFunctionConstantValues()
         var enabledOrder = true
         orderConstants.setConstantValue(&enabledOrder,type: .bool,index: 3)
-        selectionDescriptor.vertexFunction = try library.makeFunction(name: "previewVertex",constantValues: orderConstants)
+        selectionDescriptor.vertexFunction = try library.makeFunction(name: "worldPreviewVertex",constantValues: orderConstants)
         previewBlendPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = try library.makeFunction(name: "previewVertex",constantValues: orderConstants)
         selectionDescriptor.fragmentFunction = library.makeFunction(name: "modelFragment")
         modelBlendPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = plainPreview
@@ -753,15 +754,24 @@ package actor MetalRenderer: TerrainDestination {
 
     private nonisolated func uploadPreview(_ geometry: PreviewGeometry,check: @Sendable () throws -> Void = {}) throws -> RenderPreview {
         let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
-        guard geometry.vertices.count%6 == 0 else { throw WorldError.invalid("Invalid preview faces") }
+        let faceSize = Int(RenderPreviewVertexCount)
+        guard geometry.vertices.count%faceSize == 0 else { throw WorldError.invalid("Invalid preview faces") }
         var vertices: [PreviewVertex] = [],blended: [PreviewVertex] = [],overlays: [PreviewVertex] = []
-        for start in stride(from: 0,to: geometry.vertices.count,by: 6) {
+        for start in stride(from: 0,to: geometry.vertices.count,by: faceSize) {
             if start & 4095 == 0 { try check() }
             let vertex = geometry.vertices[start]
-            guard let flags = UInt32(exactly: vertex.position.w),let mode = UInt32(exactly: vertex.texture.w) else { throw WorldError.invalid("Invalid preview material") }
-            let face = geometry.vertices[start..<start+6]
-            if mode & RenderPreviewOverlay != 0 { overlays.append(contentsOf: face) }
-            else if flags & RenderSurfaceBlend != 0 && mode & RenderPreviewModeMask != RenderPreviewRemoved { blended.append(contentsOf: face) }
+            guard let flags = UInt32(exactly: vertex.position.w),let reference = UInt32(exactly: vertex.texture.w),
+                  flags <= RenderPreviewIntegerLimit,reference <= RenderPreviewIntegerLimit,
+                  RenderPreviewMotion(reference) <= RenderMotionLimit,
+                  RenderPreviewInterpolatesLight(flags) == 0 || RenderPreviewHasLight(flags) != 0 else { throw WorldError.invalid("Invalid preview material") }
+            let face = geometry.vertices[start..<start+faceSize]
+            for vertex in face.dropFirst() {
+                guard UInt32(exactly: vertex.position.w) == flags,let current = UInt32(exactly: vertex.texture.w),
+                      current <= RenderPreviewIntegerLimit,RenderPreviewMetadata(current) == RenderPreviewMetadata(reference),
+                      RenderPreviewMotion(current) == RenderPreviewMotion(reference) else { throw WorldError.invalid("Inconsistent preview face metadata") }
+            }
+            if RenderPreviewMetadata(reference) & RenderPreviewOverlay != 0 { overlays.append(contentsOf: face) }
+            else if flags & RenderSurfaceBlend != 0 && RenderPreviewMode(reference) != RenderPreviewRemoved { blended.append(contentsOf: face) }
             else { vertices.append(contentsOf: face) }
         }
         guard let maskBuffer = mask.slots.withUnsafeBytes(allocateGeometryBuffer) else {

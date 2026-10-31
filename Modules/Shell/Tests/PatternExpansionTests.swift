@@ -8,9 +8,100 @@ import WorldModel
 import AppKit
 import XCTest
 import simd
+import RenderStyle
+import Synchronization
+import TestSupport
 @testable import Shell
 
 @MainActor final class PatternExpansionTests: XCTestCase {
+    func testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain() async throws {
+        let materials = try TestResources.java1211Materials(),grass = try BlockCatalog.resolve("grass_block"),dirt = try BlockCatalog.resolve("dirt")
+        let light = Dictionary(uniqueKeysWithValues: (4...6).map { ($0,SavedLightSection(sky: Data(repeating: 255,count: 2048),block: Data(repeating: 0,count: 2048))) })
+        var columns: [ColumnAddress:ChunkColumn] = [:]
+        for z in -1...1 { for x in -1...6 {
+            let address = ColumnAddress(x: x,z: z)
+            var floor = [UInt16](repeating: 0,count: 4096),surface = floor
+            for index in 3840..<4096 { floor[index] = 1 }
+            if z == 0,x == 0 || x == 5 { for z in 2...3 { for x in 0..<16 { surface[x+z*16] = 2 } } }
+            columns[address] = ChunkColumn(address: address,dataVersion: 3955,sections: [
+                4:SectionPage(y: 4,palette: [.air,dirt,grass],indices: floor),
+                5:SectionPage(y: 5,palette: [.air,dirt,grass],indices: surface)
+            ],sourceBytes: 1,fingerprint: 1,light: light)
+        } }
+        let original = columns,healthy = ColumnAddress(x: 5,z: 0)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in
+            original[address].map { DocumentSource(column: $0,digest: Data([1])) }
+        }
+        let shown = Mutex<PreviewGeometry?>(nil)
+        let editing = EditingSession(document: document,showPreview: { geometry in shown.withLock { $0 = geometry }; return nil }) { _ in }
+        editing.exportMaterials = materials; editing.setApplyImmediately(false)
+        let source = BlockSelection(.init(x: 0,y: 80,z: 2),.init(x: 15,y: 80,z: 3))
+        let healthyColumn = try XCTUnwrap(original[healthy])
+        let initialHealthy = TerrainMesher.build(healthyColumn,neighbors: original,materials: materials,merge: false)
+        func check(_ geometry: PreviewGeometry) {
+            var seen = Set<[UInt32]>()
+            XCTAssertTrue(geometry.vertices.contains { UInt32($0.texture.w) & RenderPreviewOverlay != 0 })
+            for start in stride(from: 0,to: geometry.vertices.count,by: 6) {
+                let face = geometry.vertices[start..<start+6],first = geometry.vertices[start]
+                let points = Set(face.map { [$0.position.x.bitPattern,$0.position.y.bitPattern,$0.position.z.bitPattern] })
+                let a = first.position,b = geometry.vertices[start+1].position,c = geometry.vertices[start+2].position
+                let normal = simd_cross(SIMD3(b.x-a.x,b.y-a.y,b.z-a.z),SIMD3(c.x-a.x,c.y-a.y,c.z-a.z))
+                let facing: [UInt32] = (0..<3).map { normal[$0] < 0 ? 0 : normal[$0] > 0 ? 2 : 1 }
+                let key = [first.texture.z.bitPattern,UInt32(first.texture.w) & RenderPreviewOverlay]
+                    + facing + points.sorted { $0.lexicographicallyPrecedes($1) }.flatMap { $0 }
+                XCTAssertTrue(seen.insert(key).inserted,"Duplicate coplanar grass surface")
+            }
+        }
+        var accepted = 0
+        for (distance,cancel) in [(16,false),(32,true),(32,false)] {
+            editing.select(source)
+            let before = await document.snapshot().stateDigest
+            editing.blockTransform.expand(along: .x,by: distance,in: editing)
+            editing.blockTransform.finish(in: editing,immediately: false)
+            await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+            check(try XCTUnwrap(shown.withLock { $0 },editing.previewFailure ?? "Missing grass expansion preview"))
+            let untouched = await document.snapshot().stateDigest
+            XCTAssertEqual(untouched,before)
+            if cancel { editing.cancel() }
+            else { editing.apply(); accepted += 1 }
+            await editing.waitForAction(); await editing.previewWork.wait()
+            let history = await document.history()
+            XCTAssertEqual(history.cursor,accepted)
+            XCTAssertNil(editing.preview)
+            XCTAssertFalse(editing.keepPlacing)
+        }
+        let point = BlockPosition(x: 4,y: 80,z: 2),target = point+SIMD3(0,2,0)
+        let beforeMove = await document.snapshot().stateDigest
+        for cancel in [true,false] {
+            editing.select(BlockSelection(point,point))
+            editing.blockTransform.move(target,in: editing); editing.blockTransform.finish(in: editing,immediately: false)
+            await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+            check(try XCTUnwrap(shown.withLock { $0 },editing.previewFailure ?? "Missing grass move preview"))
+            let untouched = await document.snapshot().stateDigest
+            XCTAssertEqual(untouched,beforeMove)
+            if cancel { editing.cancel() } else { editing.apply() }
+            await editing.waitForAction(); await editing.previewWork.wait()
+        }
+        let moved = await document.snapshot().stateDigest,history = await document.history()
+        XCTAssertEqual(history.entries.count,3)
+        let sourceCell = try await document.readSelection(BlockSelection(point,point)),destination = try await document.readSelection(BlockSelection(target,target))
+        XCTAssertEqual(sourceCell.state(.zero),.air); XCTAssertEqual(destination.state(.zero),grass)
+        editing.undo(); await editing.waitForAction()
+        let undone = await document.snapshot().stateDigest
+        XCTAssertEqual(undone,beforeMove)
+        editing.redo(); await editing.waitForAction()
+        let redone = await document.snapshot().stateDigest
+        XCTAssertEqual(redone,moved)
+        let loaded = try await document.column(healthy)
+        let intact = try XCTUnwrap(loaded)
+        XCTAssertEqual(intact,healthyColumn)
+        let finalHealthy = TerrainMesher.build(intact,neighbors: original,materials: materials,merge: false)
+        func words(_ quads: [TerrainQuad]) -> [[UInt32]] { quads.map { [$0.position,$0.surface,$0.tint,$0.shape,$0.light] } }
+        XCTAssertEqual(words(finalHealthy.opaque),words(initialHealthy.opaque))
+        XCTAssertEqual(words(finalHealthy.overlays),words(initialHealthy.overlays))
+        await editing.finish()
+    }
+
     func testSignedPatternStepsKeepTheOriginalAndTypedBlockData() throws {
         let chest = BlockEntity(position: .zero,data: .compound(["id":.string("minecraft:chest"),"Custom":.long(9),"Flag":.byte(1),"Items":.list(type: 10,[])]))
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,3),palette: [.air,BlockState(name: "minecraft:chest",properties: [:])],indices: [1,0,0,0,0,0],objects: [chest])

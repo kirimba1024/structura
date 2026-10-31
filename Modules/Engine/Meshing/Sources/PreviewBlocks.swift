@@ -38,11 +38,22 @@ package enum PreviewBlocks {
             } } }
         }
         var vertices: [PreviewVertex] = []
-        func append(_ face: SurfaceFace,owner: BlockPosition) throws {
+        func append(_ face: SurfaceFace,owner: BlockPosition,light: UInt32? = nil,surface: UInt32 = 0,shape: UInt32 = 0) throws {
             guard vertices.count+6 <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
-            let mode: Float = changed.contains(owner) ? 0 : Float(RenderPreviewCommitted)
-            for i in [0,1,2,0,2,3] {
-                vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.previewFlags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),mode+Float(face.overlay ? RenderPreviewOverlay : 0)),color: face.color(at: i)))
+            let bilinear = light != nil && RenderIsFaceClip(shape) != 0
+            if bilinear {
+                for i in 0..<4 {
+                    let expected = RenderFaceClipLightUV(shape,RenderTerrainCorner(surface,UInt32(i)))
+                    guard RenderPreviewClippedLightUV(face.uv[i]) == expected else { throw WorldError.invalid("Clipped preview lighting coordinates do not match the terrain face") }
+                }
+            }
+            let mode = (changed.contains(owner) ? 0 : RenderPreviewCommitted) | (face.overlay ? RenderPreviewOverlay : 0)
+            let flags = Float(RenderPackPreviewFlags(UInt32(face.previewFlags),light == nil ? 0 : 1,bilinear ? 1 : 0))
+            for vertex in 0..<RenderPreviewVertexCount {
+                let i = Int(RenderPreviewCorner(vertex))
+                let sample = light.map { RenderPreviewVertexLight($0,surface,vertex,bilinear ? 1 : 0) } ?? 0
+                let reference = RenderPackPreviewReference(mode,0,sample)
+                vertices.append(PreviewVertex(position: SIMD4(face.points[i],flags),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),Float(reference)),color: face.color(at: i)))
             }
         }
         for (context,selected,repairing) in [(columns,changed,false),(cutout,cells.subtracting(changed),true)] {
@@ -62,12 +73,13 @@ package enum PreviewBlocks {
                         try check()
                         var face = try SurfaceMesh.unpack(quad,offset: offset,models: materials.models?.quads ?? [])
                         face.overlay = overlay
-                        try append(face,owner: owner(quad.position))
+                        try append(face,owner: owner(quad.position),light: quad.savedLight,surface: quad.surface,shape: quad.shape)
                     }
                 }
                 for object in packet.objects {
                     try check()
-                    try append(SurfaceMesh.unpack(object,offset: offset),owner: owner(object.material.w))
+                    let light: UInt32? = object.material.z & RenderObjectSavedLight != 0 ? RenderUniformCornerLight(object.material.x >> 24) : nil
+                    try append(SurfaceMesh.unpack(object,offset: offset),owner: owner(object.material.w),light: light)
                 }
             }
         }

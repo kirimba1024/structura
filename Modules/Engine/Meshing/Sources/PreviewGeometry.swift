@@ -25,7 +25,7 @@ package struct PreviewGeometry: Sendable {
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
     package var destinationOnly: Self {
-        Self(vertices: vertices.filter { UInt32($0.texture.w) & RenderPreviewModeMask != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
+        Self(vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
              replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects)
     }
     package static let faceLimit = 131_072
@@ -59,6 +59,7 @@ package struct PreviewGeometry: Sendable {
         package init(origin: BlockPosition) { self.origin = origin }
 
         package mutating func append(_ part: PreviewGeometry) throws {
+            guard part.vertices.count%Int(RenderPreviewVertexCount) == 0 else { throw WorldError.invalid("Invalid preview faces") }
             let offset = SIMD3<Float>(part.origin.vector-origin.vector)
             guard vertices.count+part.vertices.count <= PreviewGeometry.vertexLimit else {
                 throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")

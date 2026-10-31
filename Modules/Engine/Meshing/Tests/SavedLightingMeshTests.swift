@@ -1,9 +1,47 @@
 import Assets
 import Meshing
+import RenderStyle
 import WorldModel
 import XCTest
 
 final class SavedLightingMeshTests: XCTestCase {
+    func testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate() throws {
+        let point = BlockPosition(x: 8,y: 8,z: 8),address = point.column
+        var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+        let page = SectionPage(y: 0,palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
+        var column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:page],sourceBytes: 1,fingerprint: 0,
+            light: [0:SavedLightSection(sky: Data(repeating: 0,count: 2048),block: Data(repeating: 0,count: 2048))])
+        let saved = try PreviewBlocks.build(changed: [point],columns: [address:column],origin: point,materials: materials,check: {})
+        XCTAssertEqual(saved.vertices.count,36)
+        XCTAssertTrue(saved.vertices.allSatisfy { RenderPreviewHasLight(UInt32($0.position.w)) != 0 && RenderPreviewLightSample(UInt32($0.texture.w)) == 0 })
+        column.light = nil
+        let unknown = try PreviewBlocks.build(changed: [point],columns: [address:column],origin: point,materials: materials,check: {})
+        XCTAssertEqual(unknown.vertices.count,saved.vertices.count)
+        XCTAssertTrue(unknown.vertices.allSatisfy { RenderPreviewHasLight(UInt32($0.position.w)) == 0 })
+        XCTAssertEqual(saved.vertices.map(\.color),unknown.vertices.map(\.color))
+    }
+
+    func testClippedLightUVMatchesTerrainForEverySideAndCornerPermutation() throws {
+        for face: UInt32 in 0..<6 { for reverse in [false,true] {
+            for ambient: UInt32 in [0,3 << RenderAmbientShift,3 << (RenderAmbientShift+RenderAmbientBits)] {
+                for bounds: [UInt32] in [[1,13,2,15],[0,16,0,8],[4,16,3,16]] {
+                    let shape = RenderPackFaceClip(bounds[0],bounds[1],bounds[2],bounds[3])
+                    let surface = face << RenderTerrainFaceShift | ambient | (reverse ? RenderTerrainBackFace : 0)
+                    let quad = TerrainQuad(position: RenderPackPosition(15,-1,15),surface: surface,tint: .max,shape: shape,light: 0x7ff08000)
+                    let unpacked = try SurfaceMesh.unpack(quad,offset: SIMD3(-32,16,-16),models: [])
+                    let coordinates = [SIMD2(bounds[0],bounds[2]),SIMD2(bounds[1],bounds[2]),SIMD2(bounds[1],bounds[3]),SIMD2(bounds[0],bounds[3])]
+                    for index: UInt32 in 0..<4 {
+                        let corner = Int(RenderTerrainCorner(quad.surface,index)),value = coordinates[corner]
+                        let expected = SIMD2(Float(value.x)/16,Float(value.y)/16)
+                        XCTAssertEqual(RenderFaceClipLightUV(shape,UInt32(corner)),expected)
+                        XCTAssertEqual(RenderPreviewClippedLightUV(unpacked.uv[Int(index)]),expected)
+                    }
+                }
+            }
+        } }
+    }
+
     func testSharedFaceCornersKeepTheSameSavedLightBesideAnOpaqueStep() throws {
         let center = (SectionHalo.side/2)*(1+SectionHalo.side+SectionHalo.layer)
         for face in 0..<6 {

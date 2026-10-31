@@ -18,11 +18,11 @@ package struct RenderModel: @unchecked Sendable {
         try check()
         guard value.opaque.count+value.translucent.count+value.overlays.count <= SelectionModel.faceLimit*6,
               value.motions.count <= Int(RenderMotionLimit),value.motions.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid model geometry or motion") }
-        let maximumReference = Float((value.motions.count<<Int(RenderPreviewMotionShift))|Int(RenderPreviewMetadataMask))
         for vertices in [value.opaque,value.translucent,value.overlays] {
             for (index,vertex) in vertices.enumerated() {
                 if index & 4095 == 0 { try check() }
-                guard vertex.texture.w.isFinite,vertex.texture.w >= 0,vertex.texture.w <= maximumReference else { throw WorldError.invalid("Invalid model motion references") }
+                guard let reference = UInt32(exactly: vertex.texture.w),reference <= RenderPreviewIntegerLimit,
+                      Int(RenderPreviewMotion(reference)) <= value.motions.count else { throw WorldError.invalid("Invalid model motion references") }
             }
         }
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {

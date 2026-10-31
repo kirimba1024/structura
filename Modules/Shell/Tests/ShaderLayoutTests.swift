@@ -64,4 +64,39 @@ final class ShaderLayoutTests: XCTestCase {
         XCTAssertEqual(ViewOptions(dayTime: 6000).daylightLevel,255)
         XCTAssertEqual(ViewOptions(dayTime: 18000).daylightLevel,20)
     }
+
+    func testPreviewFaceLightKeepsFourSamplesMotionRGBAAndFinite48ByteVertices() throws {
+        let light: UInt32 = 0x7ff08000,material = RenderSurfaceBlend | 255 << RenderPreviewLayerShift
+        let flags = RenderPackPreviewFlags(material,1,1)
+        XCTAssertEqual(UInt32(exactly: Float(flags)),flags)
+        XCTAssertNotEqual(RenderPreviewHasLight(flags),0)
+        XCTAssertNotEqual(RenderPreviewInterpolatesLight(flags),0)
+        XCTAssertEqual(RenderPreviewSurfaceFlags(flags),material)
+        XCTAssertEqual(RenderPreviewHasLight(RenderPackPreviewFlags(material,0,0)),0)
+        let color = SIMD4<Float>(0.2,0.3,0.4,0.37)
+        for motion: UInt32 in [0,1,RenderMotionLimit] { for metadata: UInt32 in 0...RenderPreviewMetadataMask {
+            let references = (0..<RenderPreviewVertexCount).map { index in
+                RenderPackPreviewReference(metadata,motion,RenderPreviewVertexLight(light,0,index,1))
+            }
+            for reference in references {
+                XCTAssertLessThanOrEqual(reference,RenderPreviewIntegerLimit)
+                XCTAssertTrue(Float(reference).isFinite)
+                XCTAssertEqual(UInt32(exactly: Float(reference)),reference)
+                XCTAssertEqual(RenderPreviewMotion(reference),motion)
+                XCTAssertEqual(RenderPreviewMetadata(reference),metadata)
+            }
+            XCTAssertEqual(RenderPreviewCornerLights(references[0],references[1],references[2],references[3]),light)
+            let vertex = PreviewVertex(position: SIMD4(0,0,0,Float(flags)),texture: SIMD4(0,0,0,Float(references[0])),color: color)
+            XCTAssertEqual(vertex.color,color)
+        } }
+        XCTAssertNotEqual(RenderPreviewHasLight(RenderPackPreviewFlags(material,1,0)),0)
+        XCTAssertEqual(RenderPreviewLightSample(RenderPackPreviewReference(0,0,0)),0)
+        for face in 0..<12 { for vertex in 0..<RenderPreviewVertexCount {
+            let source = UInt32(face)*RenderPreviewVertexCount+vertex
+            XCTAssertEqual(RenderPreviewFaceBase(source),UInt32(face)*RenderPreviewVertexCount)
+            XCTAssertLessThan(RenderPreviewFaceBase(source)+3,UInt32(face+1)*RenderPreviewVertexCount)
+        } }
+        XCTAssertEqual(MemoryLayout<PreviewVertex>.stride,48)
+        layout(PreviewVertex.self,RenderPreviewVertex.self)
+    }
 }

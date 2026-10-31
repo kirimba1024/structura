@@ -159,7 +159,10 @@ package struct SurfaceMesh: Sendable {
             lo[v] = side == 3 ? 1-rect.upper.y : rect.lower.y
             hi[v] = side == 3 ? 1-rect.lower.y : rect.upper.y
             points = ModelGeometry.points(side,lo: lo,hi: hi)
-            uv = uv.map { SIMD2(rect.lower.x+$0.x*(rect.upper.x-rect.lower.x),1-(rect.lower.y+(1-$0.y)*(rect.upper.y-rect.lower.y))) }
+            uv = (0..<4).map { corner in
+                let lightUV = RenderFaceClipLightUV(quad.shape,UInt32(corner))
+                return SIMD2(lightUV.x,1-lightUV.y)
+            }
         } else if quad.shape >= RenderModelShapeOffset {
             let index = Int(quad.shape-RenderModelShapeOffset)
             guard index >= 0,index < modelCount else { throw WorldError.invalid("Export model index is invalid") }
