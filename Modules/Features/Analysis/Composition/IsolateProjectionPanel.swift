@@ -11,6 +11,7 @@ struct IsolateProjectionPanel: View {
     var active = true
     var selected: WorldEntity? = nil
     var select: (MapEntity) -> Void = { _ in }
+    var animationAction: AnyView? = nil
     @State private var expanded: MapProjection?
     @State private var viewports: [MapProjection: ProjectionViewport] = [:]
     @State private var canvasSizes: [MapProjection: SIMD2<Double>] = [:]
@@ -77,6 +78,7 @@ struct IsolateProjectionPanel: View {
                 Text("\(dimensions.x)×\(dimensions.y)×\(dimensions.z)").font(Appearance.note).lineLimit(1)
                     .hoverHint("Whole Isolate dimensions\nLocal X × Y × Z in blocks. Selecting a block does not change these views.")
             }
+            if let animationAction { animationAction }
             IconActionButton("arrow.up.left.and.down.right.magnifyingglass", title: expanded == nil ? "Fit all six views" : "Fit projection",
                 detail: "Restore the full view and its true proportions. Document contents and history stay unchanged.") {
                 if let expanded { viewports[expanded] = ProjectionViewport() }

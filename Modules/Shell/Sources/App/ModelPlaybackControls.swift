@@ -40,10 +40,12 @@ struct ModelPlaybackControls: View {
     private var available: [ModelPlayback.Clip] {
         [.still]+(!reduceMotion && idleAvailable ? [.idle] : [])+(!reduceMotion && canHurt ? [.hurt] : [])
     }
-    private var availabilityHint: String {
-        if reduceMotion { return "Animation\nReduce Motion is on. The saved pose stays still." }
-        return "Animation\nStill shows the saved pose. Preview clips leave health and saved fields unchanged."
-            + (idleAvailable ? "" : "\nThis model has no supported idle animation.")
-            + (canHurt ? "" : "\nHurt needs saved health data for this entity.")
+    var availabilityText: String {
+        if reduceMotion { return "Reduce Motion is on. The saved pose stays still. Idle and Hurt previews are unavailable." }
+        return "Still shows the saved pose."
+            + (idleAvailable ? "\nIdle in this view animates supported arms." : "\nIdle: this view has no supported idle animation.")
+            + (canHurt ? "\nHurt previews the selected creature for \(String(format: "%g",ModelPlayback.hurtDuration)) seconds." : "\nHurt needs saved health data for this entity.")
+            + "\nHealth and saved fields stay unchanged."
     }
+    private var availabilityHint: String { "Animation\n"+availabilityText }
 }
