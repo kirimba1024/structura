@@ -18,6 +18,7 @@ package struct ZipArchive: Sendable {
     }
     package let data: Data
     package private(set) var entries: [String: Entry]
+    private let localEntries: [String: Entry]
     private var overlays: [ZipArchive] = []
 
     package init(url: URL) throws {
@@ -48,6 +49,7 @@ package struct ZipArchive: Sendable {
             offset = next
         }
         entries = result
+        localEntries = result
     }
 
     package init(url: URL,packs: [URL]) throws {
@@ -60,7 +62,18 @@ package struct ZipArchive: Sendable {
 
     package func read(_ name: String,limit: Int = 64 << 20) throws -> Data? {
         for archive in overlays.reversed() { if let bytes = try archive.read(name,limit: limit) { return bytes } }
-        guard let entry = entries[name] else { return nil }
+        return try readLocal(name,limit: limit)
+    }
+
+    package func readLayers(_ names: [String],limit: Int = 64 << 20,consume: (Data) throws -> Void) throws {
+        for name in names {
+            if let bytes = try readLocal(name,limit: limit) { try consume(bytes) }
+        }
+        for archive in overlays { try archive.readLayers(names,limit: limit,consume: consume) }
+    }
+
+    private func readLocal(_ name: String,limit: Int) throws -> Data? {
+        guard let entry = localEntries[name] else { return nil }
         let o = entry.offset
         guard o >= 0, o + 30 <= data.count, data[o..<o+4].elementsEqual([0x50,0x4b,3,4]) else { throw WorldError.invalid("Invalid local ZIP header") }
         func u16(_ at: Int) -> Int { Int(data[at]) | Int(data[at+1]) << 8 }

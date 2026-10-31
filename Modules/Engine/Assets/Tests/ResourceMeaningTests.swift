@@ -1,4 +1,5 @@
 import TestSupport
+import Formats
 import Voxel
 import Meshing
 import WorldModel
@@ -34,15 +35,31 @@ final class ResourceMeaningTests: XCTestCase {
     }
 
     func testResourceIndexIncludesPackNamespacesEffectsAndCanonicalEntityAliasesWithoutArticles() throws {
-        let archive = try TestResources.archive([
+        let client = try TestResources.archive([
             ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.ghast":"Ghast","entity.minecraft.rabbit":"Rabbit","entity.minecraft.killer_bunny":"The Killer Bunny","effect.minecraft.speed":"Speed","effect.duration.infinite":"∞"}"#.utf8)),
             ("assets/example/lang/en_us.json",Data(#"{"block.example.beam":"Carved Beam","item.example.wand":"Moon Wand","entity.example.ghast":"Cloud Spirit","effect.example.moonlight":"Moonlight"}"#.utf8)),
             ("assets/example/blockstates/beam.json",Data("{}".utf8)),
             ("assets/example/models/item/wand.json",Data("{}".utf8))])
+        let lower = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.ghast":"Lower Ghast","effect.minecraft.speed":"Swiftness"}"#.utf8)),
+            ("assets/example/lang/en_us.json",Data(#"{"item.example.wand":"Copper Wand"}"#.utf8)),
+            ("assets/example/models/item/wand.json",Data(#"{"parent":"minecraft:item/generated"}"#.utf8))])
+        let upperModel = Data(#"{"parent":"minecraft:item/handheld"}"#.utf8)
+        let upper = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"entity.minecraft.ghast":"Cloud Ghast","entity.example.ghast":"Nimbus Spirit"}"#.utf8)),
+            ("assets/example/lang/en_us.json",Data(#"{"item.example.wand":"Star Wand"}"#.utf8)),
+            ("assets/example/models/item/wand.json",upperModel)])
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("structura-language-"+UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for (name,source) in [("client.zip",client),("lower.zip",lower),("upper.zip",upper)] {
+            try source.data.write(to: directory.appendingPathComponent(name))
+        }
+        let archive = try ZipArchive(url: directory.appendingPathComponent("client.zip"),packs: ["lower.zip","upper.zip"].map { directory.appendingPathComponent($0) })
         let guide = try ResourceGuide.load(archive)
-        for (id,kind,name) in [("minecraft:ghast","entity","Ghast"),("minecraft:speed","effect","Speed"),
-            ("example:beam","block","Carved Beam"),("example:wand","item","Moon Wand"),
-            ("example:ghast","entity","Cloud Spirit"),("example:moonlight","effect","Moonlight")] {
+        for (id,kind,name) in [("minecraft:ghast","entity","Cloud Ghast"),("minecraft:speed","effect","Swiftness"),
+            ("example:beam","block","Carved Beam"),("example:wand","item","Star Wand"),
+            ("example:ghast","entity","Nimbus Spirit"),("example:moonlight","effect","Moonlight")] {
             let entry = try XCTUnwrap(guide.entry(id),id)
             XCTAssertEqual(entry.name,name)
             XCTAssertTrue(entry.kinds.contains(kind))
@@ -53,6 +70,7 @@ final class ResourceMeaningTests: XCTestCase {
         XCTAssertEqual(guide.search("minecraft:killer_bunny",kind: "entity").first?.id,"minecraft:rabbit")
         XCTAssertNil(guide.entry("minecraft:killer_bunny"))
         XCTAssertNil(guide.entry("duration:infinite"))
+        XCTAssertEqual(try archive.read("assets/example/models/item/wand.json"),upperModel)
         XCTAssertTrue(try XCTUnwrap(guide.entry("example:moonlight")).summary.isEmpty)
         XCTAssertNil(guide.entry("example:ghast")?.wiki)
     }

@@ -101,10 +101,8 @@ package struct ResourceGuide: Sendable {
             guard parts.count > 3,parts[0] == "assets",parts[2] == "blockstates",path.hasSuffix(".json") else { return nil }
             return parts[1]+":"+parts.dropFirst(3).joined(separator: "/").dropLast(5)
         })
-        for namespace in namespaces.sorted() {
-            if let bytes = try archive.read("assets/\(namespace)/lang/en_us.json") {
-                language.merge(try JSONDecoder().decode([String:String].self,from: bytes)) { _,new in new }
-            }
+        try archive.readLayers(namespaces.sorted().map { "assets/\($0)/lang/en_us.json" }) { bytes in
+            language.merge(try JSONDecoder().decode([String:String].self,from: bytes)) { _,new in new }
         }
         var names: [String: String] = [:],kinds: [String: Set<String>] = [:],namePriority: [String: Int] = [:]
         var aliases: [String:Set<String>] = [:]
