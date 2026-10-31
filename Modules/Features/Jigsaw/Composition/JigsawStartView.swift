@@ -96,7 +96,7 @@ struct JigsawStartView: View {
                         }
                     }
                     if !workspace.error.isEmpty { PanelNote(workspace.error).foregroundStyle(.red).textSelection(.enabled) }
-                }.padding(24).frame(maxWidth: 760).frame(maxWidth: .infinity, minHeight: geometry.size.height)
+                }.padding(24).frame(maxWidth: 760).frame(maxWidth: .infinity, minHeight: geometry.size.height,alignment: .top)
             }.background(Appearance.paper).foregroundStyle(Appearance.ink).disabled(busy)
                 .accessibilityElement(children: .contain).accessibilityLabel("Jigsaw start")
         }
