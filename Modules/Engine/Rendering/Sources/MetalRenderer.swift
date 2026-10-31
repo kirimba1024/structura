@@ -778,7 +778,7 @@ package actor MetalRenderer: TerrainDestination {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
         var result = try RenderPreview(geometry: geometryBuffer(vertices),overlays: geometryBuffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
-            maskedColumns: Set(geometry.replacedBlocks.map(\.column)),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects)
+            maskedColumns: Set(geometry.replacedBlocks.map(\.column)),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects,invalidatedLight: geometry.invalidatedLight)
         result.translucent = try geometryBuffer(blended)
         if let translucent = result.translucent {
             result.blendOrder = try BlendOrder.preview(blended,buffer: translucent.buffer,slots: RenderingResources.frameSlots,device: device,check: check)
@@ -787,7 +787,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func commitPreview(_ preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>) {
-        committedPreview = (preview,revision,addresses.intersection(Set(geometry.keys)))
+        committedPreview = (preview,revision,addresses.union(preview.invalidatedLight).intersection(Set(geometry.keys)))
         retireCommittedPreview()
     }
 
@@ -971,6 +971,14 @@ package actor MetalRenderer: TerrainDestination {
         }
         var hurtFrame = frame
         hurtFrame.modelReaction.y = ModelReaction(progress: submission.hurtProgress).flash
+        var fallbackFrame = frame
+        fallbackFrame.flags &= ~(RenderSavedLighting | RenderDaylightPreview)
+        func bindLighting(_ address: ColumnAddress) {
+            let invalidated = preview?.invalidatedLight.contains(address) == true || committedPreview?.preview.invalidatedLight.contains(address) == true
+            if frame.flags & RenderSavedLighting != 0,invalidated {
+                encoder.setVertexBytes(&fallbackFrame,length: MemoryLayout<CameraFrame>.stride,index: 1)
+            } else { encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1) }
+        }
         let hurtKey = submission.isolation != nil && hurtFrame.modelReaction.y > 0 ? submission.hurtEntityKey : nil
         func drawObjects(_ buffer: any MTLBuffer,range: Range<Int>,hurt: Range<Int>?) -> Int {
             let stride = MemoryLayout<ObjectQuad>.stride
@@ -1049,6 +1057,7 @@ package actor MetalRenderer: TerrainDestination {
         for passIndex in 0..<3 {
             let overlay = passIndex == 1,objects = passIndex == 2
             if objects,let actor = sceneObjects,submission.isolation == nil || submission.isolatesSceneObjects {
+                encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
                 encoder.setRenderPipelineState(compactObjects ? compactObjectPipeline : objectPipeline)
                 encoder.setDepthStencilState(depthWrite);encoder.setCullMode(.none)
                 encoder.setDepthBias(0,slopeScale: 0,clamp: 0);encoder.setFragmentTexture(objectTexture,index: 0)
@@ -1072,6 +1081,7 @@ package actor MetalRenderer: TerrainDestination {
             for column in ordered {
                 let address = column.address,geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : geometry.opaque else { continue }
+                bindLighting(address)
                 encoder.setVertexBuffer(objects ? geometry.motions?.buffer ?? models : models,offset: 0,index: 3)
                 let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || submission.view.showsCreatures)
                 if currentCompact != columnCompact {
@@ -1139,6 +1149,7 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setFragmentTexture(texture,index: 1)
             let buffer: any MTLBuffer
             if let geometry = blend.part,let part = objects ? geometry.objects : geometry.translucent {
+                bindLighting(blend.address)
                 buffer = part.buffer
                 let compact = supportsCompact && preview?.maskedColumns.contains(blend.address) != true && (!objects || submission.view.showsCreatures)
                 encoder.setRenderPipelineState(objects ? compact ? compactObjectBlendPipeline : objectBlendPipeline : compact ? compactWater : waterPipeline)
@@ -1150,6 +1161,7 @@ package actor MetalRenderer: TerrainDestination {
                 var maskOffset = SIMD4<Float>(Float(blend.address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(blend.address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: MemoryLayout<SIMD4<Float>>.stride,index: 4)
             } else if let actor = sceneObjects,blend.kind == 2 {
+                encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
                 buffer = actor.buffer
                 encoder.setRenderPipelineState(compactObjects ? compactObjectBlendPipeline : objectBlendPipeline)
                 encoder.setVertexBuffer(models,offset: 0,index: 3)
@@ -1168,6 +1180,7 @@ package actor MetalRenderer: TerrainDestination {
             stage(objects ? .objects : .terrain)
         }
         encoder.popDebugGroup()
+        encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         encoder.pushDebugGroup("Clouds")
         atmosphere.drawClouds(encoder,depthRead: depthRead,depthWrite: depthWrite)

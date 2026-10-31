@@ -370,3 +370,4 @@
 | 0368 | [История: просмотр операции и понятные Undo/Redo](0368-history-inspection-and-undo.md) | — |
 | 0369 | [Настройки инструментов поверх сцены](0369-floating-tool-settings.md) | — |
 | 0370 | [Контролы поверх боковых проекций](0370-side-projection-overlays.md) | — |
+| 0371 | [Один свет до и после установки принятой правки](0371-preview-light-invalidation.md) | — |

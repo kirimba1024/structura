@@ -23,8 +23,9 @@ package struct RenderPreview: @unchecked Sendable {
     package let maskedColumns: Set<ColumnAddress>
     package let mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition)
     package let effects: [EntityEffect]
+    package let invalidatedLight: Set<ColumnAddress>
     package var byteCount: Int { (geometry?.buffer.length ?? 0)+(overlays?.buffer.length ?? 0)+(translucent?.buffer.length ?? 0)+mask.buffer.length+(blendOrder?.byteCount ?? 0) }
-    package init(geometry: (buffer: any MTLBuffer,count: Int)?, overlays: (buffer: any MTLBuffer,count: Int)?, origin: BlockPosition, entities: Set<Data>, maskedColumns: Set<ColumnAddress>, mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition),effects: [EntityEffect] = []) {
+    package init(geometry: (buffer: any MTLBuffer,count: Int)?, overlays: (buffer: any MTLBuffer,count: Int)?, origin: BlockPosition, entities: Set<Data>, maskedColumns: Set<ColumnAddress>, mask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition),effects: [EntityEffect] = [],invalidatedLight: Set<ColumnAddress> = []) {
         self.geometry = geometry
         self.overlays = overlays
         self.translucent = nil;self.blendOrder = nil
@@ -33,5 +34,6 @@ package struct RenderPreview: @unchecked Sendable {
         self.maskedColumns = maskedColumns
         self.mask = mask
         self.effects = effects
+        self.invalidatedLight = invalidatedLight
     }
 }

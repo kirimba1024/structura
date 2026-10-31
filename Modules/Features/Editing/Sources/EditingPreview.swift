@@ -85,7 +85,8 @@ extension EditingSession {
                     return
                 }
                 let geometry = try await previewPool.runCancellable { check in
-                    let geometry = try EditPreview.geometry(groups,before: prepared.before,after: prepared.after,materials: materials,check: check)
+                    var geometry = try EditPreview.geometry(groups,before: prepared.before,after: prepared.after,materials: materials,check: check)
+                    geometry.invalidatedLight = prepared.edit.invalidatedLightColumns
                     return proposal.showsRemovals ? geometry : geometry.destinationOnly
                 }
                 let inspection = try await previewPool.runCancellable { check -> BlockClipboard? in

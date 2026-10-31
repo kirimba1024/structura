@@ -24,9 +24,10 @@ package struct PreviewGeometry: Sendable {
     package var replacedBlocks: [BlockPosition] = []
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
+    package var invalidatedLight: Set<ColumnAddress> = []
     package var destinationOnly: Self {
         Self(vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
-             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects)
+             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects,invalidatedLight: invalidatedLight)
     }
     package static let faceLimit = 131_072
     package static let vertexLimit = faceLimit*6
@@ -55,6 +56,7 @@ package struct PreviewGeometry: Sendable {
         package private(set) var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
         private var effects: [EntityEffect] = []
+        private var invalidatedLight = Set<ColumnAddress>()
 
         package init(origin: BlockPosition) { self.origin = origin }
 
@@ -71,11 +73,12 @@ package struct PreviewGeometry: Sendable {
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
             effects += part.effects.prefix(max(0,EntityEffect.frameLimit-effects.count))
+            invalidatedLight.formUnion(part.invalidatedLight)
         }
 
         package var geometry: PreviewGeometry {
             PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,
-                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities,effects: effects)
+                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities,effects: effects,invalidatedLight: invalidatedLight)
         }
     }
 
@@ -129,12 +132,13 @@ package struct PreviewGeometry: Sendable {
         try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
         return builder.geometry
     }
-    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],effects: [EntityEffect] = []) {
+    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],effects: [EntityEffect] = [],invalidatedLight: Set<ColumnAddress> = []) {
         self.vertices = vertices
         self.origin = origin
         self.changedCells = changedCells
         self.replacedBlocks = replacedBlocks
         self.replacedEntities = replacedEntities
         self.effects = effects
+        self.invalidatedLight = invalidatedLight
     }
 }

@@ -7,6 +7,7 @@ import Formats
 import Meshing
 import Rendering
 import TestSupport
+import Voxel
 import WorldModel
 import XCTest
 import Metal

@@ -30,7 +30,7 @@ import XCTest
         projections.shown = true; await projections.waitUntilIdle()
         XCTAssertNil(editing.selectedEntity)
         let maps = host(WorkspaceMaps(session: session,height: 600),height: 600)
-        let panel = host(IsolateAnimationPanel(session: session,editing: editing).environment(\.accessibilityReduceMotion,false),height: 240)
+        let panel = host(IsolateAnimationPanel(session: session,editing: editing),height: 240)
         try await settle(maps); try await settle(panel)
         let animations = try XCTUnwrap(descendants(maps).compactMap { $0 as? HoverHintTarget }.first {
             $0.accessibilityHelp()?.hasPrefix("Animations\n") == true
@@ -69,6 +69,7 @@ import XCTest
     }
 
     func testIdleCanStillBePausedAndStoppedThroughTheEntryAfterClearingTheSelectedCreature() async throws {
+        try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,"Interactive playback respects the system Reduce Motion setting")
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton"); defer { fixture.remove() }
         let bytes = try Data(contentsOf: fixture.file)
         await fixture.open()
@@ -82,7 +83,7 @@ import XCTest
         let marker = try XCTUnwrap(projections.sheet?.entities.first)
         session.selectMapEntity(marker); await editing.waitForSelection(); await editing.isolationWork.wait()
         XCTAssertNotNil(editing.selectedEntity)
-        let panel = host(IsolateAnimationPanel(session: session,editing: editing).environment(\.accessibilityReduceMotion,false),height: 240)
+        let panel = host(IsolateAnimationPanel(session: session,editing: editing),height: 240)
         try await settle(panel)
         let menu = try XCTUnwrap(menus(panel).first)
         XCTAssertTrue(menu.itemTitles.contains("Idle"))

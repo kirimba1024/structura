@@ -10,6 +10,9 @@ package struct PreparedDocumentEdit: Sendable {
     package var identifier: UUID? { command.identifier }
     package var hasChanges: Bool { command.changedBlocks > 0 || command.quarantine != nil }
     package var summary: String { command.changedBlocks == 0 ? "No changes" : command.historyEntry(index: 0).summary }
+    package var invalidatedLightColumns: Set<ColumnAddress> {
+        Set(command.pages.filter { $0.after.changedCells != nil }.flatMap { [$0.address.column]+$0.address.column.neighbors })
+    }
 }
 
 package struct DocumentEditPreparation: Sendable {

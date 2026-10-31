@@ -366,11 +366,11 @@ import simd
         session.frameSelection(); await session.waitForFraming()
         try assertFits(box,in: narrow,session: session,left: 124,right: narrow.width-narrowLayout.model.minX+8)
         let beforeHiding = session.cameraPresentation
-        session.sidePanelsShown = false
+        session.toggleSidePanels()
         XCTAssertEqual(session.cameraPresentation,beforeHiding)
         session.frameSelection(); await session.waitForFraming()
         try assertFits(box,in: narrow,session: session,right: 0)
-        session.sidePanelsShown = true; session.sceneOverlayFrames = [:]
+        session.revealSidePanels(); session.sceneOverlayFrames = [:]
         let size = CGSize(width: 1440,height: 650)
         session.sceneViewportSize = size
         let host = host(WorkspaceView(session: session),size: size)

@@ -3,6 +3,7 @@ import CoreText
 import Document
 import Editing
 import Formats
+import Meshing
 import PixelUI
 import Streaming
 import SwiftUI

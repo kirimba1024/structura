@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-31",
+  "scope": "User requested completion of items 1–6; one executor, shared caches, jobs=2, no source-world writes or windows. Work in progress.",
+  "render": "Debug 13/13 passed; release pending. The new grass scenario initially reproduced light changes outside the replaced cells.",
+  "runs": [
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
+      "status": "failed",
+      "pid": 37026,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "6ad2fb9e683d1f4e6442260691f01912098b6dc188006d7c867d76c0fc7bf4ed",
+      "sources_unchanged": true,
+      "seconds": 10.072,
+      "run": "20261031T201157.980430Z-040e88",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 37037,
+          "seconds": 9.858,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
+      "status": "failed",
+      "pid": 37151,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "e6228ec3793a29ec2b4cdae0b4e678d1413a909db077cd98f19996865c30fd41",
+      "sources_unchanged": true,
+      "seconds": 51.656,
+      "run": "20261031T201239.782618Z-4df4a4",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 37162,
+          "seconds": 51.437,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 12,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"14921\") is not equal to (\"0\") - Active preview, step 0, view 0",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "GrassEditRenderingTests/testRepeatedExpansionAndMoveKeepWorldLightingAcrossPreviewAcceptanceAndInstallation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/GrassEditRenderingTests/testRepeatedExpansionAndMoveKeepWorldLightingAcrossPreviewAcceptanceAndInstallation",
+                "testName": "testRepeatedExpansionAndMoveKeepWorldLightingAcrossPreviewAcceptanceAndInstallation()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
+      "status": "failed",
+      "pid": 37435,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "51c4671a7e4945d73cd2f271da36cc5dec2b7e9612c029ccbd22b20730777de6",
+      "sources_unchanged": true,
+      "seconds": 3.921,
+      "run": "20261031T201528.224854Z-528d00",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 37447,
+          "seconds": 3.705,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
+      "status": "failed",
+      "pid": 37533,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "e91004b023121070fab1fdec89de89bfea94aa28fd7dbcccc7a54fabae0c27c5",
+      "sources_unchanged": true,
+      "seconds": 10.434,
+      "run": "20261031T201609.429645Z-71400c",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 37544,
+          "seconds": 10.221,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ShaderLayoutTests WorldLightingStabilityTests GrassEditRenderingTests PatternExpansionTests/testRepeatedGrassExpansionAndMoveKeepUniqueSurfacesAndUnchangedNeighbourTerrain",
+      "status": "passed",
+      "pid": 37703,
+      "head": "ea411482cf5c2b8f9da60832a374c57f94712f4f",
+      "source_sha256": "69626e00a63d316381fa02158dcd6d9c3d1f0f58b8bed56b5762d94e187aa59a",
+      "sources_unchanged": true,
+      "seconds": 57.251,
+      "run": "20261031T201642.957591Z-ab8b7f",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 37714,
+          "seconds": 57.027,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ]
+}
