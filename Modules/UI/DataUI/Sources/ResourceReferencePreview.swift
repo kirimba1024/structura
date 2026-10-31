@@ -29,7 +29,7 @@ package struct ResourceReferencePreview: View {
                     .background(Appearance.input).border(Appearance.muted)
                     .hoverHint("2D icon\nThe static Minecraft icon for "+entry.name+".")
             }.accessibilityElement(children: .ignore).accessibilityLabel(entry.name+" · 2D icon")
-            VStack(spacing: 4) {
+            if kind != "effect" { VStack(spacing: 4) {
                 Text("3D model").font(Appearance.note).frame(height: 16).accessibilityHidden(true)
                 Group {
                     if matches,preview.isModel { CatalogThumbnail(image: preview.frames.first,name: entry.name,frames: preview.frames,kind: kind,identifier: entry.id) }
@@ -42,9 +42,10 @@ package struct ResourceReferencePreview: View {
                     .hoverHint(modelHint)
             }.accessibilityElement(children: .ignore)
                 .accessibilityLabel(entry.name+(loading ? " · Preparing 3D model" : !preview.isModel ? " · No 3D model" : " · 3D model"))
-        }.frame(width: 152,height: 92,alignment: .topLeading).foregroundStyle(Appearance.ink)
+            }
+        }.frame(width: kind == "effect" ? 72 : 152,height: 92,alignment: .topLeading).foregroundStyle(Appearance.ink)
             .task(id: Request(id: entry.id,kind: kind,materials: materials?.fingerprint,motion: !reduceMotion)) {
-                await preview.load(entry.id,kind: kind,materials: materials,motion: !reduceMotion,views: 1,side: 128)
+                await preview.load(kind == "effect" ? nil : entry.id,kind: kind,materials: materials,motion: !reduceMotion,views: 1,side: 128)
             }
     }
 

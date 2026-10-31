@@ -1366,6 +1366,148 @@
           }
         }
       ]
+    },
+    {
+      "status": "passed",
+      "command": "check --quick",
+      "pid": 56897,
+      "head": "42dfea0417911eb93baa4a6bcf2fad92005dcbf0",
+      "source_sha256": "90dfbe8f1b821daf4902b4ed25573474730a6420a8d051bf41b1e41424d73a26",
+      "sources_unchanged": true,
+      "seconds": 15.087,
+      "run": "20261031T215108.676606Z-5d237d",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 56915,
+          "seconds": 0.225,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 56964,
+          "seconds": 5.355,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 56987,
+          "seconds": 0.109,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 56991,
+          "seconds": 9.223,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test WikiEffectPresentationTests WikiPreviewTests WikiCatalogIconTests CopyToIsolateDiscoveryTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable WorkspaceToolDockTests/testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable",
+      "pid": 57727,
+      "head": "2ae7bfe193c7aaa63df92adf0f9df9b25eed657e",
+      "source_sha256": "4221ece9dce004de08d03b26373e992f69f833c9765a83790c78c515f091367b",
+      "sources_unchanged": true,
+      "seconds": 11.376,
+      "run": "20261031T215401.817368Z-4efd8b",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 57738,
+          "seconds": 11.161,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test WikiEffectPresentationTests WikiPreviewTests WikiCatalogIconTests CopyToIsolateDiscoveryTests InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable WorkspaceToolDockTests/testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable",
+      "pid": 57911,
+      "head": "2ae7bfe193c7aaa63df92adf0f9df9b25eed657e",
+      "source_sha256": "a9428d8d3881aaf177967f61a8c8d9b11f651c86a9972300f45a758bbf3b0838",
+      "sources_unchanged": true,
+      "seconds": 64.445,
+      "run": "20261031T215604.910310Z-5fec12",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 57922,
+          "seconds": 64.233,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 10,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"[\"Copy · ⌘C\", \"Export structure\", \"Replace blocks\", \"Inventory\", \"Duplicate\", \"Delete selection\", \"Use this block for painting\", \"Frame selection · F\", \"Paste · ⌘V\", \"Export 3D model\", \"NBT\", \"Copy to Isolate\", \"Move\", \"Copy trimmed\"]\") is not equal to (\"[\"Copy trimmed\", \"Export structure\", \"Replace blocks\", \"Export 3D model\", \"Duplicate\", \"Frame selection · F\", \"Move\", \"Paste · ⌘V\", \"Copy · ⌘C\", \"Copy to Isolate\", \"Inventory\", \"NBT\", \"Delete selection\"]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable",
+                "testName": "testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test HistoryActionTests PreparedEditTests/testPreparedLightKeepsEarlierDirtyNeighboursOutsideTheCapturedContext SavedLightingMeshTests EntityStatusTests ShaderLayoutTests WorldLightingStabilityTests DocumentHistoryTests HistoryInspectionTests SelectivePlayerHistoryTests GrassEditRenderingTests CompassLayoutTests MapPresentationTests MapCaptionAnchorTests MapCoverageTests MapSlidingProjectionTests MapSurfaceWorkingSetTests/testFullRadiusRetainsSurfaceProductsAndOnlyRebuildsChangedColumn MapSourceAuditTests/testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts WorldAtlasWorkflowTests WikiCatalogIconTests WikiPreviewTests WikiEffectPresentationTests CopyToIsolateDiscoveryTests IsolateMarkerTests IsolateProjectionTests IsolateAnimationEntryTests PasteWorkflowTests PatternExpansionTests ShulkerPoseRenderingTests WolfPoseRenderingTests EntityHeadControlTests GoToFramingTests FullRouteMeasurementsTests/testOwnedCopyLeaseAndFinalizationKeepSourceAndRejectConcurrentCleanup FullRouteMeasurementsTests/testTemporaryWorldOwnerUsesCanonicalPathsAndKeepsItsIdentityGuard HoverStatusTests/testSceneCaptionsAvoidTheWholeProjectedModelAndTheNeighboringCaption HoverStatusTests/testMapNamesReserveMarkersControlsAndEarlierNamesInsteadOfDrawingThroughThem HoverStatusTests/testHoverSwitchesSavedFactsAndClearsTheOldEffectWithoutWorldReadsOrHistoryChanges HoverStatusTests/testStatusDepthRequiresKnownExactSurfaceAndMapHoverUsesCurrentMarkers WorkspaceToolDockTests/testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable WorkspaceToolDockTests/testContextHitFramesKeepGapsAndClippedControlsInTheScene InterfaceTests/testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable InterfaceTests/testCommandIconRenderingAtBothDisplayScales UI30RevisionTests/testObjectEditingStaysWithSelectAndTheFormerStructureCommandOpensOnlyIsolate UI30RevisionTests/testIndependentRoomPreservesTheSourcePreviewPoseAndPendingFieldsOnEntryAndReturn",
+      "pid": 58094,
+      "head": "2ae7bfe193c7aaa63df92adf0f9df9b25eed657e",
+      "source_sha256": "b3f58549298952c4f113857f070bb3bf40d938027ecdb3dc3bde3606f9f89058",
+      "sources_unchanged": true,
+      "seconds": 105.186,
+      "run": "20261031T215915.325542Z-ae7e1f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 58109,
+          "seconds": 13.184,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 58337,
+          "seconds": 91.774,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 129,
+            "passedTests": 129,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
@@ -2021,5 +2163,6 @@
     "no_source_copies": true,
     "detailed_cells_limit": 131072,
     "columns_limit": 64
-  }
+  },
+  "final_debug": "20261031T215915.325542Z-ae7e1f: passed; offscreen 1x/2x captured"
 }

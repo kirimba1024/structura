@@ -914,7 +914,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Copy to Isolate","Inventory","Replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
+        let common: Set<String> = ["Move","Copy · ⌘C","Copy trimmed","Use this block for painting","Copy to Isolate","Inventory","Replace blocks","Duplicate","Paste · ⌘V","Frame selection · F","NBT","Export structure","Export 3D model","Delete selection"]
         var initialFrames: [String:CGRect] = [:]
         @MainActor func inspect(_ host: NSView,preview: Bool,isolated: Bool = false) {
             var frames: [String:CGRect] = [:]

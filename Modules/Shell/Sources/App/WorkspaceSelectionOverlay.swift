@@ -53,6 +53,12 @@ struct WorkspaceSelectionOverlay: View {
                 }.clipped().accessibilityLabel("Selected object model")
                 .workspaceToolFrame("overlay.selection.model")
                 .hoverHint(projections.status)
+                .overlay(alignment: .topLeading) {
+                    if !session.isIsolatedWorkspace {
+                        SelectionCopyToIsolateButton(editing: editing,session: session,showsTitle: modelSize.width >= 132)
+                            .workspaceToolFrame("isolate-copy").padding(4)
+                    }
+                }
             if Self.showsTransforms(in: session,editing: editing) {
                 SelectionTransformHeader(editing: editing,session: session).disabled(session.isFlying)
             }

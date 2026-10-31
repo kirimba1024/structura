@@ -37,7 +37,7 @@ struct JigsawStartView: View {
                         Text(creating ? "Jigsaw Project" : "Add your first part").font(Appearance.title)
                         Text(
                             creating
-                                ? "Combine NBT templates into a building. Start with one part, connect more when needed, then export a datapack."
+                                ? "Build from connected parts. A template is one Minecraft .nbt structure; import it as a named part, then connect more parts and export a datapack."
                                 : "Start \(workspace.project?.title ?? "") with one NBT template. It becomes a part of this project; more parts can join it later."
                         )
                         .font(Appearance.note).foregroundStyle(Appearance.secondaryInk)

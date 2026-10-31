@@ -316,7 +316,7 @@ struct SelectionActions: View {
         case .copyTrimmed:
             button("crop",title: "Copy trimmed",detail: "Copy the selected build without empty margins. The source stays unchanged; Paste places the trimmed copy.",reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable) { editing.preparePlacementClipboard(trimOnly: true) }
         case .isolate:
-            button("cube.transparent",title: "Copy to Isolate",detail: "Open an independent copy of this selected object or region in Isolate, selected and ready to edit. The source stays unchanged. Existing room changes are reviewed before replacement.",reason: session.isIsolatedWorkspace ? "This object is already in Isolate" : session.isolateSelectionUnavailable) { session.isolateSelection() }
+            SelectionCopyToIsolateButton(editing: editing,session: session).workspaceToolFrame("control.Copy to Isolate")
         case .sample:
             button("eyedropper",title: "Use this block for painting",detail: "Choose this block and its exact states as the paint material. This does not change the selected block.",reason: editing.selectedEntity != nil || editing.selection?.volume != 1 || editing.selectionModel.selectionState == nil ? "Select one known block first" : editing.preview != nil ? "Finish or cancel the current preview first" : nil) { session.useSelectedBlockForPainting() }
         case .duplicate:
@@ -340,6 +340,10 @@ struct SelectionActions: View {
     }
 
     private var commonUnavailable: String? {
+        Self.unavailable(editing: editing,session: session)
+    }
+
+    static func unavailable(editing: EditingSession,session: DocumentSession) -> String? {
         if !session.canNavigateWorkspace { return "Open an active world or structure first" }
         if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
         if editing.preview != nil || editing.brushModel.strokeActive || session.entityTransform.hasPlayerPreview { return "Finish or cancel the current preview or stroke first" }

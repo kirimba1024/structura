@@ -18,6 +18,7 @@ extension DocumentSession {
         if !canNavigateWorkspace || sheet != nil { return "Close the current dialog before changing editor mode" }
         if editing.busy || editing.fileBusy || workshop.busy || workshop.capturingIsolation { return "Wait for the current operation to finish" }
         if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
+        if editing.inspectedHistoryEntry != nil { return "Close the operation preview before copying a selection" }
         if let reason = editing.isolationCopyUnavailable { return reason }
         if scenePlayer.selected != nil { return "Saved players are profiles. Use Player properties or Inventory to inspect this player." }
         return editing.selectionRequest != nil || editing.virtualStructure != nil ? nil : "Select an object or region first"
