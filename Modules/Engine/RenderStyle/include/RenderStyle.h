@@ -301,6 +301,10 @@ static inline float RenderDaylightScale(unsigned int flags,unsigned int daylight
     return (flags & RenderDaylightPreview) != 0 ? (float)daylightLevel/255.0f : 1.0f;
 }
 
+static inline float RenderFallbackLight(unsigned int flags,unsigned int daylightLevel) {
+    return (flags & RenderSavedLighting) != 0 ? 1.0f : RenderDaylightScale(flags,daylightLevel);
+}
+
 static inline float RenderFaceShade(unsigned int face) {
     return face == 3 ? 1.0f : face == 2 ? RenderShadeDown : face < 2 ? RenderShadeX : face < 6 ? RenderShadeZ : 1.0f;
 }

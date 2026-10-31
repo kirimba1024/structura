@@ -31,6 +31,19 @@ import XCTest
         XCTAssertEqual(ready,incomplete)
         await scene.renderer.finish()
     }
+
+    func testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths() async throws {
+        let scene = try LightingStabilityScene()
+        try await scene.install(lava: false,saved: false)
+        for reference in [false,true] {
+            let editor = try await scene.render(0,reference: reference,editor: true)
+            for time in [0,1] {
+                let fallback = try await scene.render(time,reference: reference)
+                XCTAssertEqual(fallback,editor)
+            }
+        }
+        await scene.renderer.finish()
+    }
 }
 
 @MainActor private final class LightingStabilityScene {
@@ -73,9 +86,12 @@ import XCTest
         _ = try await renderer.install(packet)
     }
 
-    func render(_ time: Int,reference: Bool = false,phase: Int = 0) async throws -> [UInt8] {
+    func render(_ time: Int,reference: Bool = false,phase: Int = 0,editor: Bool = false) async throws -> [UInt8] {
+        var requested = frames[time*4+(reference ? 2 : 0)+phase]
+        if editor { requested.view.dayTime = nil; requested.view.savedLighting = false }
+        let frame = requested
         let error: String? = await withCheckedContinuation { done in
-            Task { await renderer.draw(frames[time*4+(reference ? 2 : 0)+phase]) { _,error in done.resume(returning: error) } }
+            Task { await renderer.draw(frame) { _,error in done.resume(returning: error) } }
         }
         if let error { throw WorldError.invalid(error) }
         var pixel = [UInt8](repeating: 0,count: 4)

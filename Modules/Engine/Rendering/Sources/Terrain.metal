@@ -114,7 +114,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
     uint shading = camera.flags;
     float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (RenderAmbientShift+corner*RenderAmbientBits)) & RenderAmbientMask)*RenderAmbientStep;
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0 ? lightmap[RenderCornerLight(quad.light,corner)].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0 ? lightmap[RenderCornerLight(quad.light,corner)].rgb : float3(RenderFallbackLight(shading,camera.daylightLevel));
     if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0) {
         light = mix(mix(lightmap[RenderCornerLight(quad.light,0)].rgb,lightmap[RenderCornerLight(quad.light,1)].rgb,lightUV.x),
             mix(lightmap[RenderCornerLight(quad.light,3)].rgb,lightmap[RenderCornerLight(quad.light,2)].rgb,lightUV.x),lightUV.y);
@@ -242,7 +242,7 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
     out.tintFog = float4(float3(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255)/255.0,
         camera.fog.w > 0 ? max(0.0,length(relative)-camera.fogStart)*camera.fog.w : 0);
     bool emissive = (out.material & RenderSurfaceEmissive) != 0;
-    out.light = emissive ? float3(1) : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading,camera.daylightLevel));
+    out.light = emissive ? float3(1) : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb : float3(RenderFallbackLight(shading,camera.daylightLevel));
     out.tintFog.rgb *= ((out.material & RenderSurfaceUnshaded) != 0 || (shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w);
     return out;
 }
@@ -375,7 +375,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     out.surfaceFlags = uint(input.position.w);
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & RenderPreviewModeMask; out.color = input.color;
     if (camera.acceptedPreview > 0) { out.erase = out.erase == RenderPreviewRemoved ? RenderPreviewHidden : RenderPreviewCommitted; }
-    if ((out.surfaceFlags & RenderSurfaceEmissive) == 0) { out.color.rgb *= RenderDaylightScale(camera.flags,camera.daylightLevel); }
+    if ((out.surfaceFlags & RenderSurfaceEmissive) == 0) { out.color.rgb *= RenderFallbackLight(camera.flags,camera.daylightLevel); }
     return out;
 }
 
