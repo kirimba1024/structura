@@ -92,16 +92,23 @@ public class ExtractSavedPoses {
         boolean first=true;
         for(int pitch:new int[]{-35,0,80}) {
             Object[] values=model("fxd","bl");
-            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.peek=0.65f;entity.ba=137f;entity.aY=137f;
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.peek=0.65f;entity.ba=137f;entity.aY=0f;
             ((fxd)values[0]).a(entity,0f,0f,0f,0f,(float)pitch);
             if(!first)out.append(',');first=false;out.append('"').append(pitch).append("\":");parts(out,values[1]);
+        }
+        out.append("},\"headYaws\":{");first=true;
+        for(int yaw:new int[]{0,90,237}) {
+            Object[] values=model("fxd","bl");
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.peek=0.65f;entity.ba=yaw;entity.aY=0f;
+            ((fxd)values[0]).a(entity,0f,0f,0f,0f,0f);
+            if(!first)out.append(',');first=false;out.append('"').append(yaw).append("\":");parts(out,values[1]);
         }
         out.append("},\"placements\":{");first=true;
         gmj renderer=(gmj)allocate(gmj.class);
         Method rotate=gmj.class.getDeclaredMethod("a",ckj.class,fbi.class,float.class,float.class,float.class,float.class);rotate.setAccessible(true);
         for(int face=0;face<6;face++)for(int yaw:new int[]{0,90,237}) {
-            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.face=face;
-            fbi stack=new fbi();rotate.invoke(renderer,entity,stack,0f,(float)yaw,0f,1f);stack.b(-1f,-1f,1f);stack.a(0f,-1.501f,0f);stack.b(0.0625f,0.0625f,0.0625f);
+            NativePoseShulker entity=(NativePoseShulker)allocate(NativePoseShulker.class);entity.face=face;entity.ba=yaw;entity.aY=0f;
+            fbi stack=new fbi();rotate.invoke(renderer,entity,stack,0f,entity.aY,0f,1f);stack.b(-1f,-1f,1f);stack.a(0f,-1.501f,0f);stack.b(0.0625f,0.0625f,0.0625f);
             float[] matrix=stack.c().a().get(new float[16]);
             if(!first)out.append(',');first=false;out.append('"').append(face).append('-').append(yaw).append("\":[");
             for(int i=0;i<16;i++) { if(i>0)out.append(',');out.append(matrix[i]); }out.append(']');

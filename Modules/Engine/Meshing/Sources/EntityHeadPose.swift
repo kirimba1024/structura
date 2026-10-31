@@ -78,15 +78,22 @@ package enum EntityHeadPose: Equatable,Sendable {
             return EntityLook.aim(from: entity.position,head: origin,to: point,yaw: Double(entity.yaw))
         }
         guard let models,let appearance = EntityAppearance(entity,models: models),let root = models.parts[appearance.layer] else { return nil }
-        let data = EntityTransform.rotation(entity.data,yaw: Double(entity.yaw),pitch: 0)
+        let data = EntityTransform.rotation(entity.data,yaw: 0,pitch: 0)
         guard let anchor = ArticulatedModel.anchor(root,name: "head",data: data) else { return nil }
         let basis = (appearance.modelTransform(entity) ?? matrix_identity_float4x4)*anchor,coordinates = appearance.placement(yaw: entity.yaw)
         func vector(_ v: SIMD4<Float>) -> SIMD3<Double> {
             let p = basis*v
             return SIMD3<Double>(coordinates.point(SIMD3(p.x,p.y,p.z))-coordinates.point(.zero))
         }
-        return EntityLook.aim(from: entity.position,head: origin,forward: vector(SIMD4(0,0,-1,0)),
-            pitchAxis: vector(SIMD4(1,0,0,0)) * (NamedEntityPose.active(data) ? -1 : 1),
-            to: point,yaw: Double(entity.yaw),pitch: EntityPose(entity).pitch,range: range)
+        let delta = point-origin,length = simd_length(delta)
+        guard length.isFinite,length > 0.05 else { return nil }
+        let right = simd_dot(delta,simd_normalize(vector(SIMD4(1,0,0,0))))
+        let forward = simd_dot(delta,simd_normalize(vector(SIMD4(0,0,-1,0))))
+        let down = simd_dot(delta,simd_normalize(vector(SIMD4(0,1,0,0))))
+        let horizontal = hypot(right,forward)
+        let yaw = horizontal > 0.0001 ? atan2(-right,forward)*180/Double.pi : Double(entity.yaw)
+        let pitch = atan2(down,horizontal)*180/Double.pi * (NamedEntityPose.active(data) ? -1 : 1)
+        guard pitch >= range.lowerBound-1e-5,pitch <= range.upperBound+1e-5 else { return nil }
+        return SIMD2(yaw,max(range.lowerBound,min(range.upperBound,pitch)))
     }
 }

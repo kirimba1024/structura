@@ -24,7 +24,8 @@ package enum ShulkerPose {
             result[1] = lids[peek].x
             result[4] = lids[peek].y
         } else if name == "head" {
-            result[4] = -3.1415927
+            let yaw = data["Rotation"]?.items.first?.number ?? 0
+            result[4] = yaw.isFinite ? Float(yaw.truncatingRemainder(dividingBy: 360)-180)*0.017453292 : -3.1415927
         }
         return result
     }

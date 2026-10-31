@@ -6,6 +6,22 @@ import XCTest
 import simd
 
 final class WolfPoseTests: XCTestCase {
+    func testTameTextureWinsOverSavedAngerForEveryNativeVariantWithoutChangingNBT() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for variant in ["pale","woods","ashen","black","chestnut","rusty","spotted","striped","snowy"] {
+            for (tame,anger,suffix) in [(true,200,"_tame"),(true,0,"_tame"),(false,200,"_angry"),(false,0,"")] {
+                var fields: [String:NBT] = ["id":.string("minecraft:wolf"),"UUID":.ints([1,2,3,4]),
+                    "Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"variant":.string("minecraft:"+variant),
+                    "AngerTime":.int(Int32(anger)),"Foreign":.long(9_007_199_254_740_993)]
+                if tame { fields["Owner"] = .ints([5,6,7,8]) }
+                let data = NBT.compound(fields),entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+                let appearance = try XCTUnwrap(EntityAppearance(entity,models: models))
+                XCTAssertEqual(appearance.texture,"entity/wolf/wolf"+(variant == "pale" ? "" : "_"+variant)+suffix)
+                XCTAssertEqual(entity.data,data)
+            }
+        }
+    }
+
     func testSittingMatchesNative1211PartTransformsForAdultAndBaby() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         let expected: [(String,SIMD3<Float>,Float)] = [

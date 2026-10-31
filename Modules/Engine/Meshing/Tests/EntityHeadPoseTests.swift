@@ -20,6 +20,7 @@ final class EntityHeadPoseTests: XCTestCase {
         struct Part: Decodable { let transform: [Float]; let children: [String:Part] }
         let placements: [String:[Float]]
         let headPoses: [String:Part]
+        let headYaws: [String:Part]
     }
 
     func testEveryNativeCatalogEntryHasATruthfulHeadControlAndEnabledPitchChangesItsMesh() throws {
@@ -115,7 +116,8 @@ final class EntityHeadPoseTests: XCTestCase {
         let native: ShulkerMatrices = try reference("NativeShulkerPoses")
         for face in 0..<6 { for yaw in [0,90,237] { for pitch in [-35,0,80] {
             let source = try entity("minecraft:shulker",pitch: 12,yaw: -61,fields: ["AttachFace":.byte(Int8(face)),"Peek":.byte(65)])
-            let head = try XCTUnwrap(native.headPoses[String(pitch)]?.children["head"]?.transform)
+            var head = try XCTUnwrap(native.headPoses[String(pitch)]?.children["head"]?.transform)
+            head[4] = try XCTUnwrap(native.headYaws[String(yaw)]?.children["head"]?.transform[4])
             let placement = try matrix(XCTUnwrap(native.placements["\(face)-\(yaw)"]))
             let rotation = simd_float4x4(simd_quatf(angle: head[4],axis: SIMD3(0,1,0)))*simd_float4x4(simd_quatf(angle: head[3],axis: SIMD3(1,0,0)))
             let p = placement*SIMD4(head[0],head[1],head[2],1),v = placement*rotation*SIMD4<Float>(0,0,-1,0)
@@ -130,7 +132,7 @@ final class EntityHeadPoseTests: XCTestCase {
         } } }
     }
 
-    func testNamedMountedLookAndUnreachableTargetsKeepTheirSavedPose() throws {
+    func testNamedMountedLookKeepsSavedDataAndRejectsATargetAtTheHead() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for face in 0..<6 { for name in ["Dinnerbone","Grumm"] {
             let fields: [String:NBT] = ["AttachFace":.byte(Int8(face)),"Peek":.byte(65),"CustomName":.string(name)]
@@ -144,22 +146,19 @@ final class EntityHeadPoseTests: XCTestCase {
         } }
         let source = try entity("minecraft:shulker",fields: ["AttachFace":.byte(2),"Peek":.byte(65)])
         let origin = try XCTUnwrap(EntityHeadPose.read(source,models: models).origin)
-        XCTAssertNil(EntityHeadPose.aim(source,models: models,to: origin+SIMD3(0,3,0)))
+        XCTAssertNil(EntityHeadPose.aim(source,models: models,to: origin))
     }
 
     func testMountedLookHandlesTargetsDirectlyAboveAndBelowTheBody() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for face in 0..<6 { for name in ["Normal","Dinnerbone"] {
             let source = try entity("minecraft:shulker",fields: ["AttachFace":.byte(Int8(face)),"Peek":.byte(65),"CustomName":.string(name)])
-            let (_,forward) = try headRay(source,models: models)
             for sign in [-1.0,1] {
                 let target = source.position+SIMD3(0,sign*4,0),angles = EntityHeadPose.aim(source,models: models,to: target)
-                if face < 2 || abs(forward.y) > 0.9 && forward.y*sign > 0 {
-                    var pose = EntityPose(source)
-                    let aimed = try XCTUnwrap(angles,"\(face),\(name),\(sign)")
-                    pose.yaw = aimed.x; pose.pitch = aimed.y
-                    try assertAims(EntityTransform.applying(pose,to: source),models: models,at: target)
-                } else { XCTAssertNil(angles,"\(face),\(name),\(sign)") }
+                var pose = EntityPose(source)
+                let aimed = try XCTUnwrap(angles,"\(face),\(name),\(sign)")
+                pose.yaw = aimed.x; pose.pitch = aimed.y
+                try assertAims(EntityTransform.applying(pose,to: source),models: models,at: target)
             }
         } }
     }

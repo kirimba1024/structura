@@ -25,7 +25,7 @@ package struct EntityAppearance {
         }
     }
     package func placement(yaw: Float) -> Placement {
-        let angle = yaw*Float.pi/180
+        let angle = (layer == "SHULKER" ? 0 : yaw)*Float.pi/180
         return Placement(c: cos(angle),s: sin(angle),scale: scale,baseline: baseline)
     }
 
@@ -84,8 +84,8 @@ package struct EntityAppearance {
             texture = "entity/rabbit/"+((data["CustomName"]?.text?.lowercased().contains("toast") ?? false) ? "toast" : name)
         case "wolf":
             texture = "entity/wolf/wolf"+(named.isEmpty || named == "pale" ? "" : "_"+named)
-            if number("AngerTime") > 0 { texture += "_angry" }
-            else if data["Owner"] != nil { texture += "_tame" }
+            if data["Owner"] != nil { texture += "_tame" }
+            else if number("AngerTime") > 0 { texture += "_angry" }
         case "pufferfish": layer = ["PUFFERFISH_SMALL","PUFFERFISH_MEDIUM","PUFFERFISH_BIG"][min(2,max(0,number("PuffState")))]
         case "cave_spider": scale = 0.7
         case "giant": scale = 6

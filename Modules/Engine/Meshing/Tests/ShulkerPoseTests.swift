@@ -19,6 +19,7 @@ final class ShulkerPoseTests: XCTestCase {
         let client_sha256: String
         let poses: [String: NativePart]
         let headPoses: [String: NativePart]
+        let headYaws: [String: NativePart]
         let placements: [String: [Float]]
     }
 
@@ -28,6 +29,7 @@ final class ShulkerPoseTests: XCTestCase {
         let native = try reference()
         XCTAssertEqual(native.poses.count, 101)
         XCTAssertEqual(native.headPoses.count, 3)
+        XCTAssertEqual(native.headYaws.count, 3)
         for peek in 0...100 {
             let saved = try entity(peek: .byte(Int8(peek)))
             let expected = applying(try XCTUnwrap(native.poses[String(peek)]), to: root)
@@ -57,7 +59,10 @@ final class ShulkerPoseTests: XCTestCase {
                 let placement = try matrix(XCTUnwrap(native.placements["\(face)-\(yaw)"]))
                 for peek in [0, 33, 100] {
                     let saved = try entity(peek: .byte(Int8(peek)), face: .byte(Int8(face)), yaw: Float(yaw))
-                    let expectedRoot = applying(try XCTUnwrap(native.poses[String(peek)]), to: root)
+                    let posed = applying(try XCTUnwrap(native.poses[String(peek)]), to: root)
+                    var children = posed.children
+                    children["head"] = applying(try XCTUnwrap(native.headYaws[String(yaw)]?.children["head"]),to: try XCTUnwrap(root.children["head"]))
+                    let expectedRoot = ModelPart(transform: posed.transform,cubes: posed.cubes,children: children,visible: posed.visible)
                     let expected = ArticulatedModel.faces(expectedRoot, data: .compound([:]))
                     let actual = try packet(saved, materials: materials)
                     XCTAssertEqual(actual.objects.count, 18)
