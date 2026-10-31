@@ -51,7 +51,7 @@ struct WorkspaceSceneControls: View {
                         JigsawGraphPanel(session: session).frame(width: Appearance.panelWidth,height: geometry.size.height)
                     } else { WorkspaceMaps(session: session,height: geometry.size.height) }
                 }.opacity(session.sidePanelsShown ? 1 : 0)
-                    .hoverHintsEnabled(session.sidePanelsShown && !session.maps.shown)
+                    .hoverHintsEnabled(session.sidePanelsShown && !session.maps.shown && !session.atlasShown)
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .trailing,spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize,height: compassSize)
@@ -70,7 +70,7 @@ struct WorkspaceSceneControls: View {
                     .padding(.leading,session.scenePanelWidth+8).padding(.top,8)
                 if session.sidePanelsShown {
                     WorkspaceToolDock(session: session,editing: editing,top: toolbarHeight+16)
-                        .hoverHintsEnabled(!session.maps.shown)
+                        .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                 }
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)

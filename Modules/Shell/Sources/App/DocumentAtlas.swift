@@ -1,8 +1,13 @@
 import Atlas
 import Foundation
+import Maps
 import WorldModel
 
 extension DocumentSession {
+    var atlasShown: Bool {
+        if case .atlas = destination { return true }
+        return false
+    }
     var atlasDisabledReason: String? {
         guard canNavigateWorkspace, !isLocalWorkspace, !workshop.isJigsawRoom, atlasWorld != nil else {
             return "World atlas is available in saved Java worlds"
@@ -16,7 +21,7 @@ extension DocumentSession {
         guard atlasDisabledReason == nil, let world = atlasWorld, let client,
             let executable = executable ?? Bundle.main.executableURL
         else { return }
-        if case .atlas = destination { return }
+        if case .atlas = destination { atlas.resume(); return }
         guard
             let base = cache
                 ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("Structura/WorldAtlas", isDirectory: true)
@@ -25,19 +30,31 @@ extension DocumentSession {
             return
         }
         atlasReturn = destination
+        lastMapWasAtlas = true
         lightingShown = false
-        showWorkspace(.atlas)
+        showWorkspace(.atlas,preservingPreview: true)
         atlas.issue = { [weak self] in self?.issues.report($0, code: "atlas.preparation") }
         atlas.open(WorldAtlasRequest(world: world, client: client, packs: resourcePacks, cache: base), executable: executable)
     }
 
-    func closeAtlas(toScene: Bool = false) {
+    func selectLocalMap(_ mode: MapMode) {
+        lastMapWasAtlas = false
+        if atlasShown {
+            atlas.pause()
+            atlasReturn = nil
+            showWorkspace(.map(nil),preservingPreview: true)
+        }
+        maps.chooseMode(mode)
+    }
+
+    func closeAtlas(toScene: Bool = true) {
         guard case .atlas = destination else { return }
-        atlas.cancel()
+        atlas.pause()
         maps.cancelPicking()
         let target = toScene ? WorkspaceDestination.scene(lastSceneTool) : atlasReturn ?? .scene(lastSceneTool)
+        if case .map = target { lastMapWasAtlas = false }
         atlasReturn = nil
-        showWorkspace(target)
+        showWorkspace(target,preservingPreview: true)
     }
 
     func goToAtlasPoint(_ pointer: SIMD2<Double>) {

@@ -16,7 +16,7 @@ struct MapPanel: View {
                 .overlay(alignment: .topTrailing) {
                     PixelActionGroup {
                         IconActionButton("arrow.up.left.and.arrow.down.right",title: "Expand map · M",detail: "Open this document's map with its view and zoom. M or Esc returns to the scene.") { session.toggleMap() }
-                        IconActionButton("globe",title: "World atlas",detail: "Open an independent overview of this dimension's saved terrain, beyond the local map radius.",disabledReason: session.atlasDisabledReason) { session.openAtlas() }
+                        WorldAtlasButton(session: session)
                     }.padding(4)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("minimap")) } action: { expandFrame = $0 }
                 }
@@ -33,6 +33,7 @@ struct MapPanel: View {
 }
 
 struct MapWorkspace: View {
+    static let navigationHelp = "Drag to pan. Scroll or pinch to zoom. Double-click saved terrain to move the camera there. M or Esc returns to 3D."
     @Bindable var session: DocumentSession
     var usesMetal = true
     @State private var statusFrame = CGRect.zero
@@ -44,23 +45,26 @@ struct MapWorkspace: View {
     var body: some View {
         VStack(spacing: 0) {
             map
-                .hoverHint("Map navigation\nDrag to pan. Scroll or pinch to zoom. Double-click to move the camera here. M or Esc returns to 3D.")
                 .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
                 .overlay(alignment: .top) {
                     VStack(spacing: Appearance.grid) {
                         PixelActionLayout {
                             modes.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[0] = $0 }
-                            MapEntityFilterPanel(session: session).onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[1] = $0 }
+                            if !session.atlasShown {
+                                MapEntityFilterPanel(session: session).onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[1] = $0 }
+                            }
                             navigation.onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[2] = $0 }
                         }
-                        PixelActionLayout {
-                            if session.maps.mode == .slice || session.maps.mode == .projection {
-                                PixelActionGroup { planeControls }
-                                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[3] = $0 }
-                                    .onDisappear { controlFrames[3] = nil }
+                        if !session.atlasShown {
+                            PixelActionLayout {
+                                if session.maps.mode == .slice || session.maps.mode == .projection {
+                                    PixelActionGroup { planeControls }
+                                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[3] = $0 }
+                                        .onDisappear { controlFrames[3] = nil }
+                                }
+                                PixelActionGroup { displayControls }
+                                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[4] = $0 }
                             }
-                            PixelActionGroup { displayControls }
-                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlFrames[4] = $0 }
                         }
                     }.frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).environment(\.pixelOverlayControls,true).padding(.horizontal,80).padding(.vertical,8)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("map workspace")) } action: { controlsFrame = $0 }
@@ -68,8 +72,16 @@ struct MapWorkspace: View {
                 .overlay(alignment: .topTrailing) {
                     PixelActionGroup {
                         if let editing = session.editing {
-                            IconActionButton("info.circle",title: "Document information",detail: session.documentContextTitle) { documentInfo.toggle() }
-                                .hintPopover(isPresented: $documentInfo,arrowEdge: .bottom) { WorkspaceDocumentContext(session: session,editing: editing,showsReturn: false).details }
+                            IconActionButton("info.circle",title: "Document information",detail: session.documentContextTitle+"\n"+(session.atlasShown ? WorldAtlasWorkspace.instructions : Self.navigationHelp)) { documentInfo.toggle() }
+                                .hintPopover(isPresented: $documentInfo,arrowEdge: .bottom) {
+                                    VStack(alignment: .leading,spacing: 0) {
+                                        WorkspaceDocumentContext(session: session,editing: editing,showsReturn: false).details
+                                        VStack(alignment: .leading,spacing: 4) {
+                                            Text("Map navigation").font(Appearance.body)
+                                            Text(session.atlasShown ? WorldAtlasWorkspace.instructions : Self.navigationHelp).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                                        }.padding(12).frame(width: 320,alignment: .leading)
+                                    }.background(Appearance.paper)
+                                }
                         }
                         IconActionButton("xmark",title: "Close map · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }
                     }.fixedSize().environment(\.pixelOverlayControls,true).padding(8)
@@ -115,7 +127,8 @@ struct MapWorkspace: View {
 
     private var map: some View {
         Group {
-                if session.maps.mode == .isometric { MapIsometricCanvas(session: session) }
+                if session.atlasShown { WorldAtlasWorkspace(session: session,embedded: true,controlsHeight: controlsFrame.height) }
+                else if session.maps.mode == .isometric { MapIsometricCanvas(session: session) }
                 else {
                 MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal,labelExclusions: [statusFrame,legendFrame]+controlFrames.values)
                 .overlay(alignment: .topLeading) {
@@ -152,18 +165,30 @@ struct MapWorkspace: View {
                 IconActionButton(mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
                     title: mode.title,
                     detail: mode == .surface ? "Show the top surface of the terrain." : mode == .slice ? "Show exactly one block layer. Choose its plane and coordinate below." : mode == .projection ? "Show the first visible block surface from the chosen plane. Change its coordinate to cut into the terrain." : "Show an angled map. Drag to pan, zoom and double-click terrain to teleport.",
-                    selected: session.maps.mode == mode) { session.maps.chooseMode(mode) }
+                    selected: !session.atlasShown && session.maps.mode == mode) { session.selectLocalMap(mode) }
+            }
+            WorldAtlasButton(session: session)
+        }
+    }
+
+    @ViewBuilder private var navigation: some View {
+        if session.atlasShown { WorldAtlasNavigation(session: session) }
+        else {
+            PixelActionGroup {
+                IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show twice as much map without moving the camera.") { session.maps.zoom(0.5) }
+                IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show the map at twice the scale without moving the camera.") { session.maps.zoom(2) }
+                IconActionButton("camera",title: "Center map on camera",detail: "Move the map to the camera without changing zoom or document data.") { session.maps.centerOnCamera() }
+                IconActionButton("viewfinder",title: "Fit local map",detail: "Show the current 32-chunk radius.",disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil) { session.maps.fitWorld() }
             }
         }
     }
 
-    private var navigation: some View {
-        PixelActionGroup {
-            IconActionButton("minus.magnifyingglass",title: "Zoom map out",detail: "Show twice as much map without moving the camera.") { session.maps.zoom(0.5) }
-            IconActionButton("plus.magnifyingglass",title: "Zoom map in",detail: "Show the map at twice the scale without moving the camera.") { session.maps.zoom(2) }
-            IconActionButton("camera",title: "Center map on camera",detail: "Move the map to the camera without changing zoom or document data.") { session.maps.centerOnCamera() }
-            IconActionButton("viewfinder",title: "Fit local map",detail: "Show the current 32-chunk radius.",disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil) { session.maps.fitWorld() }
-        }
-    }
+}
 
+struct WorldAtlasButton: View {
+    let session: DocumentSession
+    var body: some View {
+        IconActionButton("globe",title: "World atlas",detail: "Show all saved terrain in this dimension. Progress, position and zoom are kept when changing map views.",
+            selected: session.atlasShown,disabledReason: session.atlasDisabledReason) { session.openAtlas() }
+    }
 }

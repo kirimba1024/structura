@@ -165,6 +165,7 @@ struct DocumentOpenFailure {
     private(set) var maps: MapSession
     let atlas = WorldAtlasSession()
     var atlasReturn: WorkspaceDestination?
+    var lastMapWasAtlas = false
     var atlasWorld: URL? { workspace?.source.structure == nil ? workspace?.source.world : nil }
     private(set) var cameraPresentation = CameraPresentation(FlightCamera())
     @ObservationIgnored var camera = FlightCamera() {
@@ -443,6 +444,7 @@ struct DocumentOpenFailure {
     private func retireDocument() -> Task<Void,Never> {
         atlas.retire()
         atlasReturn = nil
+        lastMapWasAtlas = false
         terrainDemand.cancel()
         palettePlacement.cancel(); lightingShown = false; framingMessage = nil
         destination = .scene(.select); lastSceneTool = .select
@@ -810,7 +812,7 @@ struct DocumentOpenFailure {
         guard canNavigateWorkspace else { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .atlas = destination { return }
-        if case .atlas = destination {} else { atlas.cancel() }
+        if case .atlas = destination {} else { atlas.pause() }
         replacementShown = false
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
@@ -857,14 +859,17 @@ struct DocumentOpenFailure {
     func toggleMap() {
         guard canNavigateWorkspace,!isLocalWorkspace,!workshop.isJigsawRoom else { return }
         if case .map = destination { showScene() }
+        else if case .atlas = destination { closeAtlas() }
         else {
             if dataEditor != nil,editing?.busy == true { editing?.cancel() }
-            showWorkspace(.map(nil))
+            if lastMapWasAtlas,atlasDisabledReason == nil { openAtlas() }
+            else { showWorkspace(.map(nil)) }
         }
     }
 
     func openMap(_ projection: MapProjection) {
         guard !isLocalWorkspace,!workshop.isJigsawRoom else { return }
+        lastMapWasAtlas = false
         showWorkspace(.map(projection))
     }
 

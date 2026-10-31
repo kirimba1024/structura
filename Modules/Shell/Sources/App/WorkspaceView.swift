@@ -27,12 +27,11 @@ struct WorkspaceView: View {
                         if session.workshop.isJigsawRoom,session.application.jigsaw.graphExpanded || !session.editsJigsawPart { JigsawRoomView(session: session) }
                         else if session.modelStudyShown { ModelStudyWorkspace(session: session,editing: editing,projections: editing.projections) }
                         else { WorkspaceOverlays(session: session,editing: editing) }
-                    }.hoverHintsEnabled(!session.maps.shown)
+                    }.hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                     if !session.workshop.isJigsawRoom {
                         switch session.destination {
                         case .scene: EmptyView()
-                        case .map: MapWorkspace(session: session)
-                        case .atlas: WorldAtlasWorkspace(session: session)
+                        case .map,.atlas: MapWorkspace(session: session)
                         case .tools,.data: EmptyView()
                         }
                     }

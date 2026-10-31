@@ -264,7 +264,7 @@ private struct SceneBackdropState: Equatable {
         let inputEnd = CACurrentMediaTime()
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
         let tickEnd = CACurrentMediaTime()
-        guard !session.maps.shown else { presentationID = nil; return }
+        guard !session.maps.shown,!session.atlasShown else { presentationID = nil; return }
         guard let renderer = session.renderer else { return }
         guard submitting.wait(timeout: .now()) == .success else { Task { await renderer.missedFrameRequest() }; return }
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
@@ -292,7 +292,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func presentationFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame? {
-        guard !session.closing,!session.maps.shown,let editing = session.editing else { backdropState = nil; presentationID = nil; return nil }
+        guard !session.closing,!session.maps.shown,!session.atlasShown,let editing = session.editing else { backdropState = nil; presentationID = nil; return nil }
         if session.showsScene { backdropState = nil }
         else {
             let planes = session.clipPlanes

@@ -224,7 +224,7 @@ import AppKit
         add(session.sidePanelsShown ? "Hide side panels" : "Show side panels",to: menu,key: "\\",enabled: ready && !self.session.maps.shown) { self.session.toggleSidePanels() }
         command(.studySelection,to: menu)
         if !session.isLocalWorkspace {
-            add(session.maps.shown ? "Close map (M)" : "Open map (M)",to: menu,enabled: ready) { self.session.toggleMap() }
+            add(session.maps.shown || session.atlasShown ? "Close map (M)" : "Open map (M)",to: menu,enabled: ready) { self.session.toggleMap() }
         }
         add("Frame selection (F)",to: menu,enabled: ready) { self.session.frameSelection() }
         if !session.isLocalWorkspace { add("Go to coordinates…",to: menu,enabled: ready) { self.session.sheet = .goTo } }

@@ -1946,5 +1946,26 @@
       "lifetime": "The stream loop retains the session only while consuming an event; session deinitialization cancels its controller, including a suspended child.",
       "verification": "Prepared core snapshot; tests/builds/app execution deferred. Routing and shared M UI are a following block."
     }
+  },
+  "integrated_m_ui_2026_10_31": {
+    "status": "Code prepared; tests, builds and launches explicitly deferred by the user.",
+    "core_commit": "1cfbf51bc0219b9bbb90b0654e8814b604b79b2e",
+    "behavior": "Globe is the fifth peer in M; local and atlas viewports stay independent. Close pauses the existing worker, M restores the last mode, and source retirement resets that choice.",
+    "shared_hunks": [
+      "Modules/Shell/Sources/App/DocumentSession.swift",
+      "Modules/Shell/Sources/App/MetalViewport.swift",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift",
+      "Modules/Shell/Sources/App/WorkspaceOverlays.swift"
+    ],
+    "shared_hunks_sha256": "7e96b6b6b734d237e30e7775fc79e2fef3ceaa7831fa5297491b6bfd73f3d85d",
+    "source_sha256": {
+      "Modules/Features/Maps/Composition/MapPanel.swift": "a87183b1bd65990aff88e9b7060a6a4ec286e7f7149fe953cbca444636381844",
+      "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "21aeae2921580b1c0e9807f0e884befff77e254cafeb87ab7afabc826429fbd3",
+      "Modules/Shell/Sources/App/DocumentAtlas.swift": "93893c3cb200268e9376677a8a86fc5a180c118fba6dd184499321652b393aba",
+      "Modules/Shell/Sources/App/WorkspaceView.swift": "0aa86cf8c58ff06a3f3a0768fd8ca767d0414adad66c81bd8aa5fd281efb7e66"
+    },
+    "review": "Static source and diff review only. Returning to 3D makes atlasShown false and allows scene draw and hints again; lighting and side projections are untouched.",
+    "remaining": "Compilation, M/pause/resume lifecycle and actual frame presentation are unverified. A coherent early coarse terrain overview and full large-world completion/reopen remain open.",
+    "new_test_build_app_world_runs": 0
   }
 }
