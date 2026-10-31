@@ -62,5 +62,43 @@ import XCTest
         await session.shutdown()
     }
 
+    func testEmptyIsolateRetainsTheSourceStructureVersionAndAcceptsItsClipboard() async throws {
+        for version in [3953,3465] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            let stone = BlockState(name: "minecraft:stone",properties: [:])
+            let value = BlockClipboard(dataVersion: version,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: [])
+            try StructureFormat.write(value,to: fixture.file)
+            let bytes = try Data(contentsOf: fixture.file)
+            await fixture.open()
+            let session = fixture.session,source = try XCTUnwrap(session.editing)
+            XCTAssertNil(source.worldDataVersion)
+            XCTAssertEqual(source.structure?.clipboard.dataVersion,version)
+            source.choose(.zero,extending: false); await source.waitForSelection()
+            session.copySelection(); await source.waitForAction()
+            XCTAssertEqual(source.clipboard?.dataVersion,version)
+            let revision = source.documentRevision,history = source.statusModel.history
+            session.showIsolate(); await session.workshop.waitUntilReady()
+            let room = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(room.editing)
+            XCTAssertEqual(copy.structure?.clipboard.dataVersion,version)
+            XCTAssertEqual(copy.clipboard?.dataVersion,version)
+            room.pasteClipboard()
+            copy.keepPlacing = false
+            XCTAssertEqual(copy.preview?.placement?.clipboard.dataVersion,version)
+            let point = BlockPosition(x: 1,y: 1,z: 1)
+            XCTAssertTrue(copy.movePreview(to: point))
+            await copy.previewWork.wait()
+            copy.apply(); await copy.waitForAction()
+            let placed = try await copy.document.readSelection(BlockSelection(point,point))
+            XCTAssertEqual(placed.dataVersion,version); XCTAssertEqual(placed.state(.zero),stone)
+            XCTAssertEqual(copy.statusModel.history.entries.count,1)
+            copy.undo(); await copy.waitForAction()
+            let undone = try await copy.document.readSelection(BlockSelection(point,point))
+            XCTAssertEqual(undone.state(.zero),.air)
+            XCTAssertEqual(source.documentRevision,revision); XCTAssertEqual(source.statusModel.history,history)
+            XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+            await session.shutdown()
+        }
+    }
+
     private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
 }

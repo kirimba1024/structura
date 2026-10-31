@@ -182,5 +182,16 @@
   ],
   "selected_source_sha256": "764a4ae0c90ce64b1ae5262675007ca41a729bec04100e4cb1ddec6153c1176f",
   "snapshot_kind": "Selected Git-index source versions. This snapshot has not received final automated acceptance.",
-  "precommit_quick": "Deferred with all new test runs during the user manual app check; no automatic quick runner is claimed."
+  "precommit_quick": "Deferred with all new test runs during the user manual app check; no automatic quick runner is claimed.",
+  "structure_version_followup": {
+    "base_commit": "a336d48eb24ebd7b0696d64890e90a79df3c5f85",
+    "finding": "Structure sessions have no worldDataVersion. Empty Isolate incorrectly used the default client version instead of source structure metadata.",
+    "fix": "Prefer editing.structure.clipboard.dataVersion, then worldDataVersion, then MinecraftTarget.dataVersion.",
+    "regression": "SelectDataWorkspaceTests/testEmptyIsolateRetainsTheSourceStructureVersionAndAcceptsItsClipboard: versions 3953 and 3465, Copy → empty Isolate → Paste → Apply/Undo; source bytes/history unchanged.",
+    "verification": "Code and scenario reviewed; no new build, test or GPU run during the user pause.",
+    "files_sha256": {
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "6b05069face8f56738df88cf3746f240d6b727d598cf4a2d81f98e829e6df292",
+      "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "7b1ae44ac189ba9a6076fc338891af6088245dd1e80fdbee19d20d87aa68575e"
+    }
+  }
 }

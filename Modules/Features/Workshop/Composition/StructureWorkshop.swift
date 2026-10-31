@@ -160,7 +160,7 @@ import Observation
         guard !busy,!choosing,source.isolateWorkspaceUnavailable == nil,let editing = source.editing else { return }
         let navigation = source.workspaceRevision,returningToJigsaw = source.isIsolatedWorkspace ? isolationReturnsToJigsaw : isJigsawRoom
         let clipboard = editing.clipboard
-        let value = BlockClipboard(dataVersion: editing.worldDataVersion ?? MinecraftTarget.dataVersion,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
+        let value = BlockClipboard(dataVersion: editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
         let location = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString).appendingPathComponent("Isolate.nbt")
         choosing = true; capturingIsolation = true
         source.releaseInput(preservingPreview: true)
