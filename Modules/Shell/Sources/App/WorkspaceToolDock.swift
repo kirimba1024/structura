@@ -158,7 +158,7 @@ struct WorkspaceToolDock: View {
             let contextX = 8 + Self.railWidth + Self.gap + (secondaryShown ? secondaryWidth + Self.gap : 0)
             let obstruction = selectionArea.flatMap { $0.intersects(CGRect(x: contextX,y: 0,width: Appearance.panelWidth,height: geometry.size.height)) ? $0 : nil }
             let panelY = max(anchorY,obstruction.map { $0.maxY+Self.gap } ?? anchorY)
-            let panelHeight = min(440,max(44,geometry.size.height-panelY-8))
+            let panelHeight = min(440,available)
             ZStack(alignment: .topLeading) {
                 ContentSizedScrollView(maximumHeight: available) { rail }
                     .scrollIndicators(.hidden).frame(width: Self.railWidth)

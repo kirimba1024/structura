@@ -80,6 +80,10 @@ import simd
             ("item","entity",false),("ominous_item_spawner","entity",false),("wither","effect",false),("wither","entity",true)]
         let entries = try cases.map { try XCTUnwrap(materials.guide?.entry("minecraft:"+$0.0)) }
         let previews = cases.map { _ in CatalogPreview() }
+        func ready(_ index: Int) -> Bool {
+            let preview = previews[index]
+            return !preview.running && (cases[index].1 == "effect" ? preview.identifier == nil : preview.matches(entries[index].id,kind: cases[index].1,materials: materials))
+        }
         let host = NSHostingView(rootView: AnyView(Color.clear))
         host.frame = CGRect(x: 0,y: 0,width: 560,height: 568)
         let window = NSWindow(contentRect: host.bounds,styleMask: [.titled],backing: .buffered,defer: false)
@@ -90,10 +94,10 @@ import simd
                 .id(index).environment(\.actionIconImages,art).hoverHints())
             for _ in 0..<100 {
                 host.layoutSubtreeIfNeeded()
-                if !preview.running,preview.matches(entries[index].id,kind: cases[index].1,materials: materials) { break }
+                if ready(index) { break }
                 try await Task.sleep(for: .milliseconds(50))
             }
-            guard !preview.running,preview.matches(entries[index].id,kind: cases[index].1,materials: materials) else {
+            guard ready(index) else {
                 return XCTFail("Wiki preview did not finish: "+cases[index].0)
             }
         }
@@ -111,15 +115,14 @@ import simd
         host.rootView = AnyView(root.frame(width: 560,height: 568)); host.layoutSubtreeIfNeeded()
         for _ in 0..<100 {
             host.layoutSubtreeIfNeeded()
-            if previews.enumerated().allSatisfy({ index,preview in
-                !preview.running && preview.matches(entries[index].id,kind: cases[index].1,materials: materials)
-            }) { break }
+            if cases.indices.allSatisfy(ready) { break }
             try await Task.sleep(for: .milliseconds(50))
         }
         for (index,preview) in previews.enumerated() {
             let name = cases[index].0
             XCTAssertFalse(preview.running,name)
-            XCTAssertTrue(preview.matches(entries[index].id,kind: cases[index].1,materials: materials),name)
+            XCTAssertTrue(ready(index),name)
+            if cases[index].1 == "effect" { XCTAssertNil(preview.identifier,name); XCTAssertTrue(preview.frames.isEmpty,name) }
             XCTAssertEqual(preview.isModel,cases[index].2,name)
             if cases[index].2 {
                 XCTAssertTrue([1,72].contains(preview.frames.count),name)
