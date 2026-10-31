@@ -76,7 +76,10 @@ package struct ResourceBrowser: View {
                         Button { browser.category = category.id } label: {
                             if let image = browser.groupImages[category.id] {
                                 CatalogThumbnail(image: image,name: category.name).frame(width: 24,height: 24)
-                            } else { Text(category.name).font(.system(size: 9)) }
+                            } else {
+                                Image(systemName: category.iconKind == "entity" ? "pawprint" : category.iconKind == "effect" ? "sparkles" : "shippingbox")
+                                    .font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk).frame(width: 24,height: 24)
+                            }
                         }.buttonStyle(PixelButtonStyle(expands: true,selected: browser.category == category.id,horizontalPadding: 0))
                             .frame(width: Appearance.controlHeight,height: Appearance.controlHeight)
                             .hoverHint(category.name+" · \(category.count)").accessibilityLabel(category.name)

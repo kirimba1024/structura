@@ -69,6 +69,13 @@ package struct ResourceCatalogPage: Sendable {
         package let count: Int
         package let name: String
         package let icon: String
+        package var iconKind: String {
+            switch id {
+            case "structura:entities/creatures": "entity"
+            case "structura:effects": "effect"
+            default: "item"
+            }
+        }
         package init(id: String,count: Int,name: String? = nil,icon: String = "minecraft:chest") {
             self.id = id
             self.count = count
@@ -204,7 +211,7 @@ package struct ResourceCatalogPage: Sendable {
                 var groups: [String: RasterImage] = [:]
                 for category in content.categories {
                     try check()
-                    if let materials,let image = try? InventoryItemIcon.image(category.icon,materials: materials) { groups[category.id] = image }
+                    if let materials,let image = try? InventoryItemIcon.catalog(category.icon,kind: category.iconKind,materials: materials) { groups[category.id] = image }
                 }
                 for choice in content.choices where choice.kind != "player" {
                     try check()
