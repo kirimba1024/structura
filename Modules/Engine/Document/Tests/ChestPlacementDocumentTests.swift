@@ -146,6 +146,64 @@ final class ChestPlacementDocumentTests: XCTestCase {
             XCTAssertEqual(current?.blockEntities.first { $0.position == partner }, contents)
         }
     }
+
+    func testRepaintingEitherHalfKeepsThePairAndTurningItSeparatesBothWithOneUndoAndTypedContents() async throws {
+        for version in [3700,3837,3955] { for kind in JavaChestConnections.kinds { for facing in BlockDirection.horizontal { for half in 0..<2 {
+            let point = BlockPosition(x: 15,y: -1,z: 15),partner = point+facing.rotatedY(1).vector
+            let left = try BlockCatalog.resolve(kind+"[facing=\(facing.rawValue),type=left,waterlogged=true]")
+            let right = try BlockCatalog.resolve(kind+"[facing=\(facing.rawValue),type=right,waterlogged=true]")
+            let objects = [object(point),object(partner)],target = half == 0 ? point : partner
+            let doc = document([point:left,partner:right],objects: objects,version: version)
+            let repeated = try await doc.prepareEdit(paint(kind+"[facing=\(facing.rawValue)]",at: [target]),label: "Repaint half",context: [])
+            XCTAssertEqual(try state(repeated,point),left); XCTAssertEqual(try state(repeated,partner),right)
+            _ = try await doc.apply(repeated.edit,id: UUID())
+            let unchanged = await doc.history()
+            let turned = try await doc.prepareEdit(paint(kind+"[facing=\(facing.opposite.rawValue)]",at: [target]),label: "Turn half",context: [])
+            for position in [point,partner] {
+                XCTAssertEqual(try state(turned,position).properties["type"],"single")
+                XCTAssertEqual(try state(turned,position).properties["waterlogged"],"true")
+                XCTAssertEqual(turned.after[position.column]?.blockEntities.first { $0.position == position },objects.first { $0.position == position })
+            }
+            XCTAssertEqual(try state(turned,target).properties["facing"],facing.opposite.rawValue)
+            XCTAssertEqual(turned.edit.command.changedBlocks,2)
+            _ = try await doc.apply(turned.edit,id: UUID()); _ = try await doc.undo(id: UUID())
+            for (position,expected) in [(point,left),(partner,right)] {
+                let column = try await doc.column(position.column)
+                XCTAssertEqual(column?.sections[position.section]?.state(position.x & 15,position.y & 15,position.z & 15),expected)
+                XCTAssertEqual(column?.blockEntities.first { $0.position == position },objects.first { $0.position == position })
+            }
+            _ = try await doc.redo(id: UUID())
+            for position in [point,partner] {
+                let column = try await doc.column(position.column)
+                XCTAssertEqual(column?.sections[position.section]?.state(position.x & 15,position.y & 15,position.z & 15).properties["type"],"single")
+                XCTAssertEqual(column?.blockEntities.first { $0.position == position },objects.first { $0.position == position })
+            }
+            let history = await doc.history()
+            XCTAssertEqual(history.entries.count,unchanged.entries.count+1); XCTAssertEqual(history.cursor,unchanged.cursor+1)
+        } } } }
+    }
+
+    func testExplicitSingleSeparatesTheOtherHalfWhileUnknownNeighbourTypesRefuseWithoutLosingContents() async throws {
+        let point = BlockPosition.zero,partner = point+BlockDirection.east.vector
+        let left = try BlockCatalog.resolve("chest[facing=north,type=left]"),right = try BlockCatalog.resolve("chest[facing=north,type=right]")
+        let objects = [object(point),object(partner)],doc = document([point:left,partner:right],objects: objects)
+        let explicit = try await doc.prepareEdit(paint("chest[facing=north,type=single]",at: [point]),label: "Explicit single",context: [])
+        XCTAssertEqual(try state(explicit,point).properties["type"],"single")
+        XCTAssertEqual(try state(explicit,partner).properties["type"],"single")
+        for position in [point,partner] {
+            XCTAssertEqual(explicit.after[position.column]?.blockEntities.first { $0.position == position },objects.first { $0.position == position })
+        }
+        let unknown = BlockState(name: "minecraft:chest",properties: ["facing":"north","type":"unknown"])
+        let refused = document([point:left,partner:unknown],objects: objects)
+        do {
+            _ = try await refused.prepareEdit(paint("chest[facing=north]",at: [point]),label: "Unknown half",context: [])
+            XCTFail("An unknown connection type must not be guessed")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("known horizontal facing"),error.localizedDescription) }
+        let status = await refused.status(),history = await refused.history()
+        XCTAssertFalse(status.isDirty); XCTAssertTrue(history.entries.isEmpty)
+        let column = try await refused.column(partner.column)
+        XCTAssertEqual(column?.blockEntities.first { $0.position == partner },objects[1])
+    }
 }
 
 private struct ChestStructureContext: DocumentContext {

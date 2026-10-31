@@ -114,7 +114,11 @@ package enum HorizontalConnections {
                 }
             }
             let corrected = try ChestConnections.updates(candidates: chests, placed: placed, fixed: fixed,
-                dataVersion: { columns[$0.column]!.dataVersion }, changed: wasChanged, neighbour: { point in
+                dataVersion: { columns[$0.column]!.dataVersion }, changed: wasChanged, previous: { point in
+                    before[point.column].map { column in
+                        column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
+                    }
+                }, neighbour: { point in
                     guard let value = state(point) else {
                         throw WorldError.invalid("Chest connections need the known neighbour at \(point.x), \(point.y), \(point.z). No blocks were changed")
                     }

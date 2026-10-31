@@ -11,17 +11,24 @@ final class ChestConnectionSaveTests: XCTestCase {
     private let point = BlockPosition(x: 511, y: 0, z: 3)
     private var partner: BlockPosition { point + SIMD3(1, 0, 0) }
 
-    private func fixture(version: Int) throws -> SaveWorldFixture {
+    private func fixture(version: Int,paired: Bool = false) throws -> SaveWorldFixture {
         let fixture = try SaveWorldFixture(version: version)
         var first = try SaveWorldFixture.fields(fixture.root(SaveWorldFixture.second))
         first["xPos"] = .int(31); first["block_entities"] = .list(type: 10, [])
+        var firstIndices = [UInt16](repeating: 0,count: 4096)
+        if paired {
+            firstIndices[point.index] = 1
+            first["block_entities"] = .list(type: 10,[.compound(["id":.string("minecraft:chest"),"x":.int(511),"y":.int(0),"z":.int(3),
+                "Items":.list(type: 10,[.compound(["Slot":.byte(4),"id":.string("minecraft:emerald"),"Count":.byte(2),"test:item":SaveWorldFixture.typed])]),
+                "test:container":SaveWorldFixture.typed])])
+        }
         first["sections"] = .list(type: 10, [.compound([
-            "Y": .byte(0), "block_states": AnvilWriter.blockStates(SectionPage(y: 0, palette: [.air], indices: [UInt16](repeating: 0, count: 4096))),
+            "Y": .byte(0), "block_states": AnvilWriter.blockStates(SectionPage(y: 0, palette: paired ? [.air,try BlockCatalog.resolve("chest[facing=north,type=left]")] : [.air], indices: firstIndices)),
             "biomes": .compound(["palette": .list(type: 8, [.string("minecraft:plains")])]), "test:section": SaveWorldFixture.typed])])
         var second = try SaveWorldFixture.fields(fixture.root(SaveWorldFixture.second))
         let column = try XCTUnwrap(AnvilReader(world: fixture.world).read(partner.column)), page = try XCTUnwrap(column.sections[0])
         var palette = page.palette, indices = Array(page.indices)
-        palette.append(try BlockCatalog.resolve("chest[facing=north]")); indices[partner.index] = UInt16(palette.count - 1)
+        palette.append(try BlockCatalog.resolve("chest[facing=north,type=\(paired ? "right" : "single")]")); indices[partner.index] = UInt16(palette.count - 1)
         var sections = try second["sections"]!.compounds("sections"), section = try SaveWorldFixture.fields(sections[0])
         section["block_states"] = AnvilWriter.blockStates(SectionPage(y: 0, palette: palette, indices: indices)); sections[0] = .compound(section)
         second["sections"] = .list(type: 10, sections)
@@ -76,5 +83,35 @@ final class ChestConnectionSaveTests: XCTestCase {
         XCTAssertEqual(prepared.edit.command.columns, [point.column])
         _ = try await document.apply(prepared.edit, id: UUID()); _ = try await document.save()
         XCTAssertEqual(try Data(contentsOf: file), bytes)
+    }
+
+    func testRepaintTurnUndoRedoSaveAndFreshOpenPreserveBothTypedInventoriesAtRegionSeam() async throws {
+        for version in [3700,3837,3955] {
+            let fixture = try fixture(version: version,paired: true); defer { fixture.remove() }
+            let original = try [point.column:fixture.root(point.column),partner.column:fixture.root(partner.column)]
+            let document = fixture.document()
+            let repeated = try await prepare(document,identifier: "chest[facing=north]")
+            _ = try await document.apply(repeated.edit,id: UUID()); _ = try await document.save()
+            let northPair = [(point,try BlockCatalog.resolve("chest[facing=north,type=left]")),(partner,try BlockCatalog.resolve("chest[facing=north,type=right]"))]
+            try WorldEditNBTCheck.verify(fixture,states: northPair,version: version,columns: original)
+            let turned = try await prepare(document,identifier: "chest[facing=south]")
+            XCTAssertEqual(turned.edit.command.changedBlocks,2)
+            _ = try await document.apply(turned.edit,id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let states = phase == 1 ? northPair : [(point,try BlockCatalog.resolve("chest[facing=south,type=single]")),
+                    (partner,try BlockCatalog.resolve("chest[facing=north,type=single]"))]
+                try WorldEditNBTCheck.verify(fixture,states: states,version: version,columns: original)
+                let reopened = fixture.document()
+                for (position,state) in states {
+                    let column = try await reopened.column(position.column)
+                    XCTAssertEqual(column?.sections[position.section]?.state(position.x & 15,position.y & 15,position.z & 15),state)
+                    XCTAssertEqual(try fixture.root(position.column)["block_entities"],original[position.column]?["block_entities"])
+                }
+                XCTAssertEqual(try Data(contentsOf: fixture.profile),fixture.profileBytes)
+            }
+        }
     }
 }

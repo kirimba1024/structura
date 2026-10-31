@@ -23,8 +23,19 @@ package enum JavaChestConnections {
         return value.facing.rotatedY(value.type == "left" ? 1 : -1)
     }
 
-    package static func placement(_ state: BlockState, dataVersion: Int, neighbour: (BlockDirection) throws -> BlockState) throws -> BlockState {
+    package static func placement(_ state: BlockState, replacing previous: BlockState? = nil, dataVersion: Int,
+        neighbour: (BlockDirection) throws -> BlockState) throws -> BlockState {
         let value = try pose(state, version: dataVersion)
+        if let previous, previous.name == state.name {
+            let old = try pose(previous, version: dataVersion)
+            if old.type != "single", old.facing == value.facing {
+                let direction = try connectedDirection(previous, dataVersion: dataVersion)
+                var properties = state.properties; properties["type"] = "single"
+                let single = BlockState(name: state.name, properties: properties)
+                let restored = try reconciled(single, direction: direction, neighbour: neighbour(direction), dataVersion: dataVersion)
+                if restored.properties["type"] != "single" { return restored }
+            }
+        }
         var type = "single"
         for (direction, candidate) in [(value.facing.rotatedY(1), "left"), (value.facing.rotatedY(-1), "right")] {
             let other = try neighbour(direction)
@@ -49,5 +60,18 @@ package enum JavaChestConnections {
         guard type != value.type else { return state }
         var properties = state.properties; properties["type"] = type
         return BlockState(name: state.name, properties: properties)
+    }
+
+    package static func reconciled(_ state: BlockState, direction: BlockDirection, neighbour: BlockState, dataVersion: Int) throws -> BlockState {
+        let value = try updated(state, direction: direction, neighbour: neighbour, dataVersion: dataVersion)
+        let current = try pose(value, version: dataVersion)
+        guard current.type != "single", try connectedDirection(value, dataVersion: dataVersion) == direction else { return value }
+        if neighbour.name == value.name {
+            let other = try pose(neighbour, version: dataVersion)
+            if other.facing == current.facing, other.type == (current.type == "left" ? "right" : "left"),
+                try connectedDirection(neighbour, dataVersion: dataVersion) == direction.opposite { return value }
+        }
+        var properties = value.properties; properties["type"] = "single"
+        return BlockState(name: value.name, properties: properties)
     }
 }

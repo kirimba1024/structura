@@ -3,7 +3,8 @@ import WorldModel
 
 package enum ChestConnections {
     package static func updates(candidates: Set<BlockPosition>, placed: Set<BlockPosition>, fixed: Set<BlockPosition>,
-        dataVersion: (BlockPosition) -> Int, changed: (BlockPosition) -> Bool, neighbour: (BlockPosition) throws -> BlockState,
+        dataVersion: (BlockPosition) -> Int, changed: (BlockPosition) -> Bool, previous: (BlockPosition) -> BlockState? = { _ in nil },
+        neighbour: (BlockPosition) throws -> BlockState,
         check: @Sendable () throws -> Void = {}) throws -> [BlockPosition: BlockState] {
         var result: [BlockPosition: BlockState] = [:]
         func read(_ point: BlockPosition) throws -> BlockState { try result[point] ?? neighbour(point) }
@@ -14,14 +15,14 @@ package enum ChestConnections {
         for point in ordered where placed.contains(point) && !fixed.contains(point) && result[point] == nil {
             try check()
             let original = try read(point), version = dataVersion(point)
-            let value = try JavaChestConnections.placement(original, dataVersion: version) { direction in
+            let value = try JavaChestConnections.placement(original, replacing: previous(point), dataVersion: version) { direction in
                 let next = point + direction.vector, state = try read(next)
                 return fixed.contains(next) ? .air : state
             }
             try store(value, at: point)
             if value.properties["type"] != "single" {
                 let direction = try JavaChestConnections.connectedDirection(value, dataVersion: version), partner = point + direction.vector
-                let updated = try JavaChestConnections.updated(read(partner), direction: direction.opposite, neighbour: value, dataVersion: dataVersion(partner))
+                let updated = try JavaChestConnections.reconciled(read(partner), direction: direction.opposite, neighbour: value, dataVersion: dataVersion(partner))
                 try store(updated, at: partner)
             }
         }
@@ -35,7 +36,7 @@ package enum ChestConnections {
             for direction in BlockDirection.horizontal {
                 let next = point + direction.vector
                 guard changed(next) || result[next] != nil else { continue }
-                value = try JavaChestConnections.updated(value, direction: direction, neighbour: read(next), dataVersion: dataVersion(point))
+                value = try JavaChestConnections.reconciled(value, direction: direction, neighbour: read(next), dataVersion: dataVersion(point))
             }
             if value != original {
                 try store(value, at: point)

@@ -56,4 +56,36 @@ final class JavaChestConnectionTests: XCTestCase {
         XCTAssertFalse(JavaChestConnections.kinds.contains("minecraft:ender_chest"))
         XCTAssertFalse(JavaChestConnections.kinds.contains("mod:chest"))
     }
+
+    func testReconciliationRestoresAnIncomingHalfAndSeparatesIncompatiblePairsWithoutChangingNativeUpdates() throws {
+        for version in [3700,3837,3955] { for kind in JavaChestConnections.kinds { for facing in BlockDirection.horizontal {
+            let left = BlockState(name: kind,properties: ["facing":facing.rawValue,"type":"left","waterlogged":"true","foreign":"kept"])
+            let right = BlockState(name: kind,properties: ["facing":facing.rawValue,"type":"right","waterlogged":"true","foreign":"kept"])
+            let single = BlockState(name: kind,properties: ["facing":facing.rawValue,"type":"single","waterlogged":"true","foreign":"kept"])
+            let direction = facing.rotatedY(1)
+            XCTAssertEqual(try JavaChestConnections.reconciled(single,direction: direction,neighbour: right,dataVersion: version),left)
+            XCTAssertEqual(try JavaChestConnections.reconciled(single,direction: direction.opposite,neighbour: left,dataVersion: version),right)
+            XCTAssertEqual(try JavaChestConnections.reconciled(left,direction: direction,neighbour: right,dataVersion: version),left)
+            XCTAssertEqual(try JavaChestConnections.updated(left,direction: direction,neighbour: single,dataVersion: version),left)
+            let turned = BlockState(name: kind,properties: ["facing":facing.opposite.rawValue,"type":"right"])
+            for neighbour in [single,left,turned,.air] {
+                XCTAssertEqual(try JavaChestConnections.reconciled(left,direction: direction,neighbour: neighbour,dataVersion: version),single)
+            }
+            XCTAssertEqual(try JavaChestConnections.reconciled(left,direction: facing,neighbour: .air,dataVersion: version),left)
+            let unknown = BlockState(name: kind,properties: ["facing":facing.rawValue,"type":"unknown"])
+            XCTAssertThrowsError(try JavaChestConnections.reconciled(left,direction: direction,neighbour: unknown,dataVersion: version))
+        } } }
+    }
+
+    func testReplacementReadsOnlyThePreviousPartnerAndFreshPlacementKeepsItsUnusedSideUnread() throws {
+        let single = try BlockCatalog.resolve("chest[facing=north]"),left = try BlockCatalog.resolve("chest[facing=north,type=left]")
+        let right = try BlockCatalog.resolve("chest[facing=north,type=right]")
+        for (previous,partner,side,expected) in [(left,right,BlockDirection.east,left),(right,left,.west,right),(.air,single,.east,left)] {
+            let result = try JavaChestConnections.placement(single,replacing: previous,dataVersion: 3955) { direction in
+                guard direction == side else { throw WorldError.invalid("An unused neighbour must not be read") }
+                return partner
+            }
+            XCTAssertEqual(result,expected)
+        }
+    }
 }
