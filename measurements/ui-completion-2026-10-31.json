@@ -269,10 +269,304 @@
           }
         }
       ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 29896,
+      "head": "5321288d84402823155574a28d261089a2611302",
+      "source_sha256": "660176cb401b3a5ca8e16e9c64ca03e491c7ebb01c4701e710c55901c68d3de0",
+      "sources_unchanged": true,
+      "seconds": 14.357,
+      "run": "20261030T062533.141160Z-283005",
+      "steps": [
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 29903,
+          "seconds": 4.874,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 29924,
+          "seconds": 0.096,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 29925,
+          "seconds": 9.234,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 41362,
+      "head": "876f622818ec56f8070e5037555f945c06744b43",
+      "source_sha256": "bed6ef4dc91c89b2fac78912d6ed653aec180388f1e6ee90a7df5827f70b55d2",
+      "sources_unchanged": true,
+      "seconds": 15.066,
+      "run": "20261031T203054.948254Z-f9c2cc",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 41371,
+          "seconds": 0.072,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 41386,
+          "seconds": 5.448,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 41410,
+          "seconds": 0.167,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 41414,
+          "seconds": 9.212,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "test JavaFenceConnectionTests JavaPaneConnectionTests JavaWallConnectionTests HorizontalPlacementDocumentTests WallPlacementDocumentTests",
+      "status": "passed",
+      "pid": 42080,
+      "head": "80e026eb9177efcbec8539413b906ae3071a1e1c",
+      "source_sha256": "c70a92ce9d5fe7571f2fd94916a18206c97855fd3221bb9fd61e726c9ce24644",
+      "sources_unchanged": true,
+      "seconds": 10.559,
+      "run": "20261031T203223.894033Z-0395f2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 42091,
+          "seconds": 10.396,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 40,
+            "passedTests": 40,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test JavaFenceConnectionTests JavaPaneConnectionTests JavaWallConnectionTests HorizontalPlacementDocumentTests WallPlacementDocumentTests --configuration Release",
+      "status": "passed",
+      "pid": 42079,
+      "head": "80e026eb9177efcbec8539413b906ae3071a1e1c",
+      "source_sha256": "c70a92ce9d5fe7571f2fd94916a18206c97855fd3221bb9fd61e726c9ce24644",
+      "sources_unchanged": true,
+      "seconds": 14.042,
+      "run": "20261031T203234.499675Z-47862c",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 42280,
+          "seconds": 13.87,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 40,
+            "passedTests": 40,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
     }
   ],
   "wall_cap": {
     "status": "accepted Debug/Release",
     "scenario": "Changed fence or pane collision updates the wall underneath; three DataVersions, signed column and section seams, Apply/Erase/Undo/Redo in one action."
+  },
+  "native_shulker_neighbours": {
+    "status": "passed",
+    "inputs": {
+      "1.20.4": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar",
+        "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838"
+      },
+      "1.20.5": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar",
+        "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510"
+      },
+      "1.21.1": {
+        "jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+        "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+      }
+    },
+    "profiles": {
+      "1.20.4": {
+        "states": 26644,
+        "blocks": 1058
+      },
+      "1.20.5": {
+        "states": 26684,
+        "blocks": 1060
+      },
+      "1.21.1": {
+        "states": 26684,
+        "blocks": 1060
+      }
+    },
+    "bytes": 173074,
+    "sha256": "04120324f58c1d3c8a757598259dbf3a01cc2f7e649b7839c24ef8b9b5a21c34",
+    "game_or_server_started": false,
+    "world_read": false,
+    "extractor_pid": 42050,
+    "records": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-d",
+          "<LOCAL>/structura-horizontal-profile-lt56vuar",
+          "<PROJECT>/tools/minecraft/ExtractHorizontalConnections.java"
+        ],
+        "pid": 42051,
+        "exit_code": 0,
+        "log": "<LOCAL>/structura-neighbour-profile-0yxbkt5c/evidence/compile.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-horizontal-profile-lt56vuar:<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+          "dev.structura.tools.ExtractHorizontalConnections",
+          "aa,ahi,cwq,cws,djh,hx,cte,ash,n",
+          "minecraft:oak_fence,minecraft:acacia_fence,minecraft:dark_oak_fence,minecraft:spruce_fence,minecraft:birch_fence,minecraft:jungle_fence,minecraft:crimson_fence,minecraft:warped_fence,minecraft:mangrove_fence,minecraft:bamboo_fence,minecraft:cherry_fence",
+          "minecraft:cobblestone_wall,minecraft:mossy_cobblestone_wall,minecraft:brick_wall,minecraft:prismarine_wall,minecraft:red_sandstone_wall,minecraft:mossy_stone_brick_wall,minecraft:granite_wall,minecraft:stone_brick_wall,minecraft:nether_brick_wall,minecraft:andesite_wall,minecraft:red_nether_brick_wall,minecraft:sandstone_wall,minecraft:end_stone_brick_wall,minecraft:diorite_wall,minecraft:blackstone_wall,minecraft:polished_blackstone_brick_wall,minecraft:polished_blackstone_wall,minecraft:cobbled_deepslate_wall,minecraft:polished_deepslate_wall,minecraft:deepslate_tile_wall,minecraft:deepslate_brick_wall,minecraft:mud_brick_wall",
+          "minecraft:torch,minecraft:soul_torch,minecraft:redstone_torch,minecraft:tripwire,minecraft:oak_sign,minecraft:spruce_sign,minecraft:birch_sign,minecraft:acacia_sign,minecraft:jungle_sign,minecraft:dark_oak_sign,minecraft:crimson_sign,minecraft:warped_sign,minecraft:mangrove_sign,minecraft:bamboo_sign,minecraft:cherry_sign,minecraft:oak_wall_sign,minecraft:spruce_wall_sign,minecraft:birch_wall_sign,minecraft:acacia_wall_sign,minecraft:jungle_wall_sign,minecraft:dark_oak_wall_sign,minecraft:crimson_wall_sign,minecraft:warped_wall_sign,minecraft:mangrove_wall_sign,minecraft:bamboo_wall_sign,minecraft:cherry_wall_sign,minecraft:white_banner,minecraft:orange_banner,minecraft:magenta_banner,minecraft:light_blue_banner,minecraft:yellow_banner,minecraft:lime_banner,minecraft:pink_banner,minecraft:gray_banner,minecraft:light_gray_banner,minecraft:cyan_banner,minecraft:purple_banner,minecraft:blue_banner,minecraft:brown_banner,minecraft:green_banner,minecraft:red_banner,minecraft:black_banner,minecraft:white_wall_banner,minecraft:orange_wall_banner,minecraft:magenta_wall_banner,minecraft:light_blue_wall_banner,minecraft:yellow_wall_banner,minecraft:lime_wall_banner,minecraft:pink_wall_banner,minecraft:gray_wall_banner,minecraft:light_gray_wall_banner,minecraft:cyan_wall_banner,minecraft:purple_wall_banner,minecraft:blue_wall_banner,minecraft:brown_wall_banner,minecraft:green_wall_banner,minecraft:red_wall_banner,minecraft:black_wall_banner,minecraft:light_weighted_pressure_plate,minecraft:heavy_weighted_pressure_plate,minecraft:oak_pressure_plate,minecraft:spruce_pressure_plate,minecraft:birch_pressure_plate,minecraft:jungle_pressure_plate,minecraft:acacia_pressure_plate,minecraft:dark_oak_pressure_plate,minecraft:crimson_pressure_plate,minecraft:warped_pressure_plate,minecraft:mangrove_pressure_plate,minecraft:bamboo_pressure_plate,minecraft:cherry_pressure_plate,minecraft:stone_pressure_plate,minecraft:polished_blackstone_pressure_plate",
+          "k",
+          "q",
+          "minecraft:shulker_box,minecraft:black_shulker_box,minecraft:blue_shulker_box,minecraft:brown_shulker_box,minecraft:cyan_shulker_box,minecraft:gray_shulker_box,minecraft:green_shulker_box,minecraft:light_blue_shulker_box,minecraft:light_gray_shulker_box,minecraft:lime_shulker_box,minecraft:magenta_shulker_box,minecraft:orange_shulker_box,minecraft:pink_shulker_box,minecraft:purple_shulker_box,minecraft:red_shulker_box,minecraft:white_shulker_box,minecraft:yellow_shulker_box"
+        ],
+        "pid": 42052,
+        "exit_code": 0,
+        "log": "<LOCAL>/structura-neighbour-profile-0yxbkt5c/evidence/1.20.4.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-horizontal-profile-lt56vuar:<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractHorizontalConnections",
+          "aa,alh,dfa,dfc,dsd,iz,dbo,awp,l",
+          "minecraft:oak_fence,minecraft:acacia_fence,minecraft:dark_oak_fence,minecraft:spruce_fence,minecraft:birch_fence,minecraft:jungle_fence,minecraft:crimson_fence,minecraft:warped_fence,minecraft:mangrove_fence,minecraft:bamboo_fence,minecraft:cherry_fence",
+          "minecraft:cobblestone_wall,minecraft:mossy_cobblestone_wall,minecraft:brick_wall,minecraft:prismarine_wall,minecraft:red_sandstone_wall,minecraft:mossy_stone_brick_wall,minecraft:granite_wall,minecraft:stone_brick_wall,minecraft:nether_brick_wall,minecraft:andesite_wall,minecraft:red_nether_brick_wall,minecraft:sandstone_wall,minecraft:end_stone_brick_wall,minecraft:diorite_wall,minecraft:blackstone_wall,minecraft:polished_blackstone_brick_wall,minecraft:polished_blackstone_wall,minecraft:cobbled_deepslate_wall,minecraft:polished_deepslate_wall,minecraft:deepslate_tile_wall,minecraft:deepslate_brick_wall,minecraft:mud_brick_wall",
+          "minecraft:torch,minecraft:soul_torch,minecraft:redstone_torch,minecraft:tripwire,minecraft:oak_sign,minecraft:spruce_sign,minecraft:birch_sign,minecraft:acacia_sign,minecraft:jungle_sign,minecraft:dark_oak_sign,minecraft:crimson_sign,minecraft:warped_sign,minecraft:mangrove_sign,minecraft:bamboo_sign,minecraft:cherry_sign,minecraft:oak_wall_sign,minecraft:spruce_wall_sign,minecraft:birch_wall_sign,minecraft:acacia_wall_sign,minecraft:jungle_wall_sign,minecraft:dark_oak_wall_sign,minecraft:crimson_wall_sign,minecraft:warped_wall_sign,minecraft:mangrove_wall_sign,minecraft:bamboo_wall_sign,minecraft:cherry_wall_sign,minecraft:white_banner,minecraft:orange_banner,minecraft:magenta_banner,minecraft:light_blue_banner,minecraft:yellow_banner,minecraft:lime_banner,minecraft:pink_banner,minecraft:gray_banner,minecraft:light_gray_banner,minecraft:cyan_banner,minecraft:purple_banner,minecraft:blue_banner,minecraft:brown_banner,minecraft:green_banner,minecraft:red_banner,minecraft:black_banner,minecraft:white_wall_banner,minecraft:orange_wall_banner,minecraft:magenta_wall_banner,minecraft:light_blue_wall_banner,minecraft:yellow_wall_banner,minecraft:lime_wall_banner,minecraft:pink_wall_banner,minecraft:gray_wall_banner,minecraft:light_gray_wall_banner,minecraft:cyan_wall_banner,minecraft:purple_wall_banner,minecraft:blue_wall_banner,minecraft:brown_wall_banner,minecraft:green_wall_banner,minecraft:red_wall_banner,minecraft:black_wall_banner,minecraft:light_weighted_pressure_plate,minecraft:heavy_weighted_pressure_plate,minecraft:oak_pressure_plate,minecraft:spruce_pressure_plate,minecraft:birch_pressure_plate,minecraft:jungle_pressure_plate,minecraft:acacia_pressure_plate,minecraft:dark_oak_pressure_plate,minecraft:crimson_pressure_plate,minecraft:warped_pressure_plate,minecraft:mangrove_pressure_plate,minecraft:bamboo_pressure_plate,minecraft:cherry_pressure_plate,minecraft:stone_pressure_plate,minecraft:polished_blackstone_pressure_plate",
+          "k",
+          "q",
+          "minecraft:shulker_box,minecraft:black_shulker_box,minecraft:blue_shulker_box,minecraft:brown_shulker_box,minecraft:cyan_shulker_box,minecraft:gray_shulker_box,minecraft:green_shulker_box,minecraft:light_blue_shulker_box,minecraft:light_gray_shulker_box,minecraft:lime_shulker_box,minecraft:magenta_shulker_box,minecraft:orange_shulker_box,minecraft:pink_shulker_box,minecraft:purple_shulker_box,minecraft:red_shulker_box,minecraft:white_shulker_box,minecraft:yellow_shulker_box"
+        ],
+        "pid": 42053,
+        "exit_code": 0,
+        "log": "<LOCAL>/structura-neighbour-profile-0yxbkt5c/evidence/1.20.5.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-horizontal-profile-lt56vuar:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractHorizontalConnections",
+          "ab,akt,dfy,dga,dtc,jd,dcl,awe,l",
+          "minecraft:oak_fence,minecraft:acacia_fence,minecraft:dark_oak_fence,minecraft:spruce_fence,minecraft:birch_fence,minecraft:jungle_fence,minecraft:crimson_fence,minecraft:warped_fence,minecraft:mangrove_fence,minecraft:bamboo_fence,minecraft:cherry_fence",
+          "minecraft:cobblestone_wall,minecraft:mossy_cobblestone_wall,minecraft:brick_wall,minecraft:prismarine_wall,minecraft:red_sandstone_wall,minecraft:mossy_stone_brick_wall,minecraft:granite_wall,minecraft:stone_brick_wall,minecraft:nether_brick_wall,minecraft:andesite_wall,minecraft:red_nether_brick_wall,minecraft:sandstone_wall,minecraft:end_stone_brick_wall,minecraft:diorite_wall,minecraft:blackstone_wall,minecraft:polished_blackstone_brick_wall,minecraft:polished_blackstone_wall,minecraft:cobbled_deepslate_wall,minecraft:polished_deepslate_wall,minecraft:deepslate_tile_wall,minecraft:deepslate_brick_wall,minecraft:mud_brick_wall,minecraft:tuff_wall,minecraft:polished_tuff_wall,minecraft:tuff_brick_wall",
+          "minecraft:torch,minecraft:soul_torch,minecraft:redstone_torch,minecraft:tripwire,minecraft:oak_sign,minecraft:spruce_sign,minecraft:birch_sign,minecraft:acacia_sign,minecraft:jungle_sign,minecraft:dark_oak_sign,minecraft:crimson_sign,minecraft:warped_sign,minecraft:mangrove_sign,minecraft:bamboo_sign,minecraft:cherry_sign,minecraft:oak_wall_sign,minecraft:spruce_wall_sign,minecraft:birch_wall_sign,minecraft:acacia_wall_sign,minecraft:jungle_wall_sign,minecraft:dark_oak_wall_sign,minecraft:crimson_wall_sign,minecraft:warped_wall_sign,minecraft:mangrove_wall_sign,minecraft:bamboo_wall_sign,minecraft:cherry_wall_sign,minecraft:white_banner,minecraft:orange_banner,minecraft:magenta_banner,minecraft:light_blue_banner,minecraft:yellow_banner,minecraft:lime_banner,minecraft:pink_banner,minecraft:gray_banner,minecraft:light_gray_banner,minecraft:cyan_banner,minecraft:purple_banner,minecraft:blue_banner,minecraft:brown_banner,minecraft:green_banner,minecraft:red_banner,minecraft:black_banner,minecraft:white_wall_banner,minecraft:orange_wall_banner,minecraft:magenta_wall_banner,minecraft:light_blue_wall_banner,minecraft:yellow_wall_banner,minecraft:lime_wall_banner,minecraft:pink_wall_banner,minecraft:gray_wall_banner,minecraft:light_gray_wall_banner,minecraft:cyan_wall_banner,minecraft:purple_wall_banner,minecraft:blue_wall_banner,minecraft:brown_wall_banner,minecraft:green_wall_banner,minecraft:red_wall_banner,minecraft:black_wall_banner,minecraft:light_weighted_pressure_plate,minecraft:heavy_weighted_pressure_plate,minecraft:oak_pressure_plate,minecraft:spruce_pressure_plate,minecraft:birch_pressure_plate,minecraft:jungle_pressure_plate,minecraft:acacia_pressure_plate,minecraft:dark_oak_pressure_plate,minecraft:crimson_pressure_plate,minecraft:warped_pressure_plate,minecraft:mangrove_pressure_plate,minecraft:bamboo_pressure_plate,minecraft:cherry_pressure_plate,minecraft:stone_pressure_plate,minecraft:polished_blackstone_pressure_plate",
+          "k",
+          "q",
+          "minecraft:shulker_box,minecraft:black_shulker_box,minecraft:blue_shulker_box,minecraft:brown_shulker_box,minecraft:cyan_shulker_box,minecraft:gray_shulker_box,minecraft:green_shulker_box,minecraft:light_blue_shulker_box,minecraft:light_gray_shulker_box,minecraft:lime_shulker_box,minecraft:magenta_shulker_box,minecraft:orange_shulker_box,minecraft:pink_shulker_box,minecraft:purple_shulker_box,minecraft:red_shulker_box,minecraft:white_shulker_box,minecraft:yellow_shulker_box"
+        ],
+        "pid": 42054,
+        "exit_code": 0,
+        "log": "<LOCAL>/structura-neighbour-profile-0yxbkt5c/evidence/1.21.1.log"
+      }
+    ],
+    "changed_blocks": {
+      "3700": [
+        "minecraft:black_shulker_box",
+        "minecraft:blue_shulker_box",
+        "minecraft:brown_shulker_box",
+        "minecraft:cyan_shulker_box",
+        "minecraft:gray_shulker_box",
+        "minecraft:green_shulker_box",
+        "minecraft:light_blue_shulker_box",
+        "minecraft:light_gray_shulker_box",
+        "minecraft:lime_shulker_box",
+        "minecraft:magenta_shulker_box",
+        "minecraft:orange_shulker_box",
+        "minecraft:pink_shulker_box",
+        "minecraft:purple_shulker_box",
+        "minecraft:red_shulker_box",
+        "minecraft:shulker_box",
+        "minecraft:white_shulker_box",
+        "minecraft:yellow_shulker_box"
+      ],
+      "3837": [
+        "minecraft:black_shulker_box",
+        "minecraft:blue_shulker_box",
+        "minecraft:brown_shulker_box",
+        "minecraft:cyan_shulker_box",
+        "minecraft:gray_shulker_box",
+        "minecraft:green_shulker_box",
+        "minecraft:light_blue_shulker_box",
+        "minecraft:light_gray_shulker_box",
+        "minecraft:lime_shulker_box",
+        "minecraft:magenta_shulker_box",
+        "minecraft:orange_shulker_box",
+        "minecraft:pink_shulker_box",
+        "minecraft:purple_shulker_box",
+        "minecraft:red_shulker_box",
+        "minecraft:shulker_box",
+        "minecraft:white_shulker_box",
+        "minecraft:yellow_shulker_box"
+      ],
+      "3955": [
+        "minecraft:black_shulker_box",
+        "minecraft:blue_shulker_box",
+        "minecraft:brown_shulker_box",
+        "minecraft:cyan_shulker_box",
+        "minecraft:gray_shulker_box",
+        "minecraft:green_shulker_box",
+        "minecraft:light_blue_shulker_box",
+        "minecraft:light_gray_shulker_box",
+        "minecraft:lime_shulker_box",
+        "minecraft:magenta_shulker_box",
+        "minecraft:orange_shulker_box",
+        "minecraft:pink_shulker_box",
+        "minecraft:purple_shulker_box",
+        "minecraft:red_shulker_box",
+        "minecraft:shulker_box",
+        "minecraft:white_shulker_box",
+        "minecraft:yellow_shulker_box"
+      ]
+    },
+    "temporary_output_removed": true,
+    "validation": "Accepted targeted Debug/Release; cap above shulker remains an explicit context-dependent refusal."
   }
 }

@@ -45,7 +45,7 @@ final class JavaFenceConnectionTests: XCTestCase {
         let fence = try BlockCatalog.resolve("oak_fence")
         for neighbour in [BlockState(name: "test:stone", properties: [:]),
             BlockState(name: "minecraft:stone", properties: ["unknown": "true"]),
-            try BlockCatalog.resolve("shulker_box"), try BlockCatalog.resolve("moving_piston")] {
+            try BlockCatalog.resolve("moving_piston")] {
             XCTAssertThrowsError(try JavaHorizontalConnections.connects(fence, to: neighbour, direction: .east, dataVersion: 3955))
         }
         XCTAssertThrowsError(try JavaHorizontalConnections.connects(fence, to: BlockCatalog.resolve("stone"), direction: .up, dataVersion: 3955))
@@ -53,5 +53,19 @@ final class JavaFenceConnectionTests: XCTestCase {
         XCTAssertThrowsError(try JavaHorizontalConnections.connects(BlockState(name: "minecraft:oak_fence", properties: ["east": "unknown"]),
             to: BlockCatalog.resolve("stone"), direction: .east, dataVersion: 3955))
         XCTAssertFalse(try JavaHorizontalConnections.isConnectable(BlockState(name: "test:oak_fence", properties: [:])))
+    }
+
+    func testEveryNativeShulkerBoxIsANonConnectingNeighbourInEveryOrientation() throws {
+        let names = try BlockCatalog.shared.get().blocks.keys.filter { $0 == "minecraft:shulker_box" || $0.hasSuffix("_shulker_box") }.sorted()
+        XCTAssertEqual(names.count,17)
+        for version in [3700,3837,3955] { for name in names { for facing in BlockDirection.allCases {
+            let box = try BlockCatalog.resolve(name+"[facing="+facing.rawValue+"]")
+            for id in ["oak_fence","nether_brick_fence","glass_pane","iron_bars","cobblestone_wall"] {
+                let block = try BlockCatalog.resolve(id)
+                for side in BlockDirection.horizontal {
+                    XCTAssertFalse(try JavaHorizontalConnections.connects(block,to: box,direction: side,dataVersion: version),"\(version): \(id) → \(box.identifier)")
+                }
+            }
+        } } }
     }
 }

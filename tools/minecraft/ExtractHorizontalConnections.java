@@ -63,13 +63,14 @@ public final class ExtractHorizontalConnections {
             if (!Modifier.isStatic(field.getModifiers())) continue;
             Object value = field.get(null);
             if (value == null) continue;
-            for (String name : List.of("fences", "wooden_fences", "walls", "wall_post_override")) {
+            for (String name : List.of("fences", "wooden_fences", "walls", "wall_post_override", "shulker_boxes")) {
                 if (value.toString().endsWith("/ minecraft:" + name + "]")) tags.put(name, value);
             }
         }
-        if (tags.size() != 4) throw new IllegalStateException("Block connection tags unavailable");
+        if (tags.size() != 5) throw new IllegalStateException("Block connection tags unavailable");
         Set<String> wooden = new HashSet<>(Arrays.asList(args[1].split(",")));
         Set<String> walls = new HashSet<>(Arrays.asList(args[2].split(","))), overrides = new HashSet<>(Arrays.asList(args[3].split(",")));
+        Set<String> shulkers = new HashSet<>(Arrays.asList(args[6].split(",")));
         Method holder = Arrays.stream(block.getMethods()).filter(method -> method.getParameterCount() == 0
             && Arrays.stream(method.getReturnType().getDeclaredMethods()).anyMatch(candidate -> candidate.getParameterCount() == 1
                 && candidate.getParameterTypes()[0] == Collection.class)).findFirst().orElseThrow();
@@ -79,6 +80,7 @@ public final class ExtractHorizontalConnections {
             if (wooden.contains(entry.getKey())) memberships.add(tags.get("wooden_fences"));
             if (walls.contains(entry.getKey())) memberships.add(tags.get("walls"));
             if (overrides.contains(entry.getKey())) memberships.add(tags.get("wall_post_override"));
+            if (shulkers.contains(entry.getKey())) memberships.add(tags.get("shulker_boxes"));
             if (memberships.isEmpty()) continue;
             Object value = holder.invoke(entry.getValue());
             Method bind = Arrays.stream(value.getClass().getDeclaredMethods()).filter(method -> method.getParameterCount() == 1

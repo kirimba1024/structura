@@ -50,7 +50,7 @@ final class JavaPaneConnectionTests: XCTestCase {
             for neighbour in [
                 BlockState(name: "test:glass_pane", properties: [:]), BlockState.omitted,
                 BlockState(name: "minecraft:stone", properties: ["unknown": "true"]),
-                try BlockCatalog.resolve("shulker_box"), try BlockCatalog.resolve("moving_piston"),
+                try BlockCatalog.resolve("moving_piston"),
             ] {
                 XCTAssertThrowsError(try JavaHorizontalConnections.connects(pane, to: neighbour, direction: .east, dataVersion: version))
             }

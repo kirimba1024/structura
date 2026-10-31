@@ -118,7 +118,7 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         XCTAssertEqual(try preparedState(mismatch, at: point).properties["shape"], "straight")
     }
     private func document(_ states: [BlockPosition: BlockState], version: Int = 3955,
-        missing: Set<ColumnAddress> = [], bounds: BlockSelection? = nil) -> WorldDocument {
+        missing: Set<ColumnAddress> = [], bounds: BlockSelection? = nil, objects: [BlockEntity] = []) -> WorldDocument {
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for (address, entries) in Dictionary(grouping: states.keys, by: \.column) {
             var sections: [Int: SectionPage] = [:]
@@ -127,7 +127,8 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
                 for point in points { palette.append(states[point]!); indices[point.index] = UInt16(palette.count - 1) }
                 sections[y] = SectionPage(y: y, palette: palette, indices: indices)
             }
-            columns[address] = ChunkColumn(address: address, dataVersion: version, sections: sections, sourceBytes: 0, fingerprint: 0)
+            columns[address] = ChunkColumn(address: address, dataVersion: version, sections: sections, sourceBytes: 0, fingerprint: 0,
+                blockEntities: objects.filter { $0.position.column == address })
         }
         let captured = columns
         return WorldDocument(world: URL(fileURLWithPath: "/in-memory/fence-" + UUID().uuidString), bounds: bounds) { address in
@@ -142,6 +143,29 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         let edit = RegionEdit(selection: BlockSelection(point, point), state: choice.state,
             pattern: BlockPattern(entries: [choice], seed: 0), cells: [point])
         return try EditProposal.edit(edit, label: "Paint", brush: true).validatedEdits()
+    }
+
+    func testShulkerSidesDoNotRefuseNeighbourPaintOrChangeTypedContents() async throws {
+        for version in [3700,3837,3955] { for x in [-1,15] { for name in ["oak_fence","glass_pane","iron_bars","cobblestone_wall"] {
+            let point = BlockPosition(x: x,y: -1,z: 5),box = point+BlockDirection.east.vector
+            let state = try BlockCatalog.resolve("blue_shulker_box[facing=east]")
+            let object = BlockEntity(position: box,data: .compound(["id":.string("minecraft:shulker_box"),"Items":.list(type: 10,[]),
+                "Foreign":.long(9_007_199_254_740_993)]))
+            let doc = document([box:state],version: version,objects: [object])
+            let prepared = try await doc.prepareEdit(paint(name,at: point),label: "Paint beside shulker",context: [])
+            XCTAssertEqual(try preparedState(prepared,at: point).properties["east"],name.hasSuffix("_wall") ? "none" : "false")
+            XCTAssertEqual(prepared.edit.command.changedBlocks,1)
+            XCTAssertEqual(prepared.after[box.column]?.blockEntities,[object])
+            _ = try await doc.apply(prepared.edit,id: UUID())
+            _ = try await doc.undo(id: UUID())
+            let undone = try await doc.column(point.column),contents = try await doc.column(box.column)
+            XCTAssertEqual(undone?.sections[-1]?.state(point.x & 15,15,5) ?? .air,.air)
+            XCTAssertEqual(contents?.blockEntities,[object])
+            XCTAssertEqual(contents?.sections[-1]?.state(box.x & 15,15,5),state)
+            _ = try await doc.redo(id: UUID())
+            let redone = try await doc.column(point.column)
+            XCTAssertEqual(redone?.sections[-1]?.state(point.x & 15,15,5).name,"minecraft:"+name)
+        } } }
     }
 
     func testNeighbourPaintAndEraseKeepUntouchedSavedSidesAcrossSignedChunkSeams() async throws {
@@ -380,7 +404,7 @@ final class HorizontalPlacementDocumentTests: XCTestCase {
         XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(15, 0, 4).properties["east"], "true")
         XCTAssertEqual(prepared.after[first.column]?.sections[0]?.state(15, 0, 4).properties["waterlogged"], "true")
         XCTAssertEqual(prepared.after[second.column]?.sections[0]?.state(0, 0, 4).properties["west"], "false")
-        for unknown in [BlockState(name: "test:unknown", properties: [:]), BlockState.omitted, try BlockCatalog.resolve("shulker_box")] {
+        for unknown in [BlockState(name: "test:unknown", properties: [:]), BlockState.omitted, try BlockCatalog.resolve("moving_piston")] {
             let blocked = document([first: pane, second + SIMD3(0, 0, -1): unknown])
             do {
                 _ = try await blocked.prepareEdit(paint("iron_bars", at: second), label: "Unknown neighbour")

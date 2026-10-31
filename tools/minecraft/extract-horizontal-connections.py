@@ -59,13 +59,13 @@ def main():
                                 raise ValueError("The connection profile requires known vanilla tag entries")
                             result.extend(tag(value.removeprefix("#minecraft:")) if value.startswith("#minecraft:") else [value])
                         return result
-                    wooden, walls, overrides = (tag(name) for name in ("wooden_fences", "walls", "wall_post_override"))
+                    wooden, walls, overrides, shulkers = (tag(name) for name in ("wooden_fences", "walls", "wall_post_override", "shulker_boxes"))
                 report["inputs"][version] = {"jar": str(jar.resolve()), "sha256": hashlib.sha256(raw).hexdigest()}
                 libraries = [args.minecraft / "libraries" / item["downloads"]["artifact"]["path"]
                              for item in metadata["libraries"] if "artifact" in item.get("downloads", {})]
                 classpath = os.pathsep.join(map(str, [directory, jar.resolve(), *[p.resolve() for p in libraries if p.is_file()]]))
                 text = run([str(args.java_bin.resolve() / "java"), "-Djava.awt.headless=true", "-cp", classpath,
-                            "dev.structura.tools.ExtractHorizontalConnections", classes, ",".join(wooden), ",".join(walls), ",".join(overrides), "k", "q"], directory,
+                            "dev.structura.tools.ExtractHorizontalConnections", classes, ",".join(wooden), ",".join(walls), ",".join(overrides), "k", "q", ",".join(shulkers)], directory,
                            evidence / (version + ".log"), report["records"])
                 marker = next(line for line in text.splitlines() if line.startswith("HORIZONTAL_PROFILE="))
                 profile = json.loads(marker.split("=", 1)[1])
