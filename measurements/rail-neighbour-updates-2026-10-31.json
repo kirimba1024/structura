@@ -1,0 +1,301 @@
+{
+  "date": "2026-10-31",
+  "block": "Claude A3: native rail neighbour update triggers",
+  "implementation_commit": "8ce5a1aad69e02d7c9343e68a2dc0f62218373d9",
+  "verified_commit": "045f517bb14d9f39fdc1bd0ad0c4010f4ae16d73",
+  "verified_source_sha256": "5d1e160039d929a09f119c36159f3e56982b9607b5b632c866c2ad9fee74c77c",
+  "source_files_sha256": {
+    "Modules/Engine/Formats/Sources/JavaRailConnections.swift": "7f686ed49dfeacfa74be2519dca5ab8f6d83dc645bc92e6c6d776089e88ca663",
+    "Modules/Engine/Voxel/Sources/HorizontalConnections.swift": "8a802e0ee8804d1c511ef51df33625df32b61d2da122020cb0ef717d91bf4757",
+    "Modules/Engine/Formats/Tests/JavaCircuitConnectionTests.swift": "a4b3a98ff50e418e2b7f1ee3abb952d82783cfbd8bed06fd5a7fdc89a787dfc7",
+    "Modules/Engine/Document/Tests/CircuitPlacementDocumentTests.swift": "f21ae5518b89ec5fb81ccd50e385b056de89e55249bf7bc6554b9f9681670c3d",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "1522a1353bcd4715913d3a40a304f34fe2767b32f1378e21b10257b2a5882ba8",
+    "Modules/Shell/Sources/App/DocumentAtlas.swift": "ea1209d6e7368257fa43dca6eba6dcdf1536c3335e07dc8f182ba68c2a16e137"
+  },
+  "result": "Passed: 12 targeted package tests in Debug, 12 in Release, and quick repository checks.",
+  "coverage": [
+    "Separate forced placement from neighbour updates; preserve unrelated saved rail shapes.",
+    "An existing ordinary junction requires a changed old signal source and exactly three potential directions.",
+    "Raised neighbours at y-1, y and y+1; unchanged shape does not reconnect endpoints.",
+    "Powered, detector and activator rail neighbour updates preserve shape.",
+    "DataVersions 3700, 3837 and 3955; negative chunk/section seams; waterlogged states; one Undo/Redo.",
+    "Metal header compilation and Shell MapMode import fixed as independent compile blockers."
+  ],
+  "limits": [
+    "Historical full native circuit matrix was not rerun.",
+    "No GUI, Minecraft tick run, source world write, GPU capture, ASan or full test matrix.",
+    "The earlier consolidated UI/maps/atlas/lighting acceptance remains open.",
+    "Wall-under-fence and shulker-box-neighbour fixes remain separate next blocks."
+  ],
+  "checks": [
+    {
+      "run_id": "20261031T180726.197576Z-83fdf1",
+      "command": "test JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes CircuitPlacementDocumentTests",
+      "head": "8ce5a1aad69e02d7c9343e68a2dc0f62218373d9",
+      "source_sha256": "0fd2bc32f5b6e8a2059cf6685b5fb4ceecabd406e4f573534617e53aae4ca15f",
+      "git_status": "",
+      "sources_unchanged": true,
+      "pid": 29619,
+      "status": "failed",
+      "seconds": 51.094,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CircuitPlacementDocumentTests|FormatsTests\\.JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes|FormatsTests\\.JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails"
+          ],
+          "pid": 29631,
+          "log": "<PROJECT>/build/dev/runs/20261031T180726.197576Z-83fdf1/package-tests.log",
+          "status": "failed",
+          "seconds": 50.524,
+          "exit_code": 1,
+          "storage": {
+            "free_bytes": 281133002752,
+            "build_bytes": 6530240512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log_sha256": "a9fbb5e6859334bb14162d4ea7b73e2cd5359f825ea2648d706f2567cc59c1ce"
+        }
+      ],
+      "failure": "Compilation stopped before XCTest: vertex is a reserved Metal keyword in RenderStyle.h."
+    },
+    {
+      "run_id": "20261031T183640.719176Z-a510de",
+      "command": "test JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes CircuitPlacementDocumentTests",
+      "head": "ff919979b77f0deb2e8a628399cdd8b2f55ec717",
+      "source_sha256": "aefb730defd9fddef2db6b029c779a347a302eb35a23f96d1ce5560ddcc4397d",
+      "git_status": "",
+      "sources_unchanged": true,
+      "pid": 30879,
+      "status": "failed",
+      "seconds": 63.937,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CircuitPlacementDocumentTests|FormatsTests\\.JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes|FormatsTests\\.JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails"
+          ],
+          "pid": 30890,
+          "log": "<PROJECT>/build/dev/runs/20261031T183640.719176Z-a510de/package-tests.log",
+          "status": "failed",
+          "seconds": 63.446,
+          "exit_code": 1,
+          "storage": {
+            "free_bytes": 281063419904,
+            "build_bytes": 6539243520,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log_sha256": "ed07bf8372b26815c9d03052aa3dc6be6c245e3b29e9abf3e92fe73446742fdf"
+        }
+      ],
+      "failure": "Compilation stopped before XCTest: DocumentAtlas.swift lacks the Meshing import for MapMode."
+    },
+    {
+      "run_id": "20261031T191328.264888Z-438785",
+      "command": "test JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes CircuitPlacementDocumentTests",
+      "head": "045f517bb14d9f39fdc1bd0ad0c4010f4ae16d73",
+      "source_sha256": "5d1e160039d929a09f119c36159f3e56982b9607b5b632c866c2ad9fee74c77c",
+      "git_status": "",
+      "sources_unchanged": true,
+      "pid": 32407,
+      "status": "passed",
+      "seconds": 39.026,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.CircuitPlacementDocumentTests|FormatsTests\\.JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes|FormatsTests\\.JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails"
+          ],
+          "pid": 32418,
+          "log": "<PROJECT>/build/dev/runs/20261031T191328.264888Z-438785/package-tests.log",
+          "status": "passed",
+          "seconds": 38.545,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 281822310400,
+            "build_bytes": 6543376384,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log_sha256": "f6432827c10303aede6aacd8e73ddd8c1bfd945403387060d99ded37ba279dd4"
+        }
+      ]
+    },
+    {
+      "run_id": "20261031T192843.085163Z-6f9f14",
+      "command": "test JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes CircuitPlacementDocumentTests --configuration Release",
+      "head": "045f517bb14d9f39fdc1bd0ad0c4010f4ae16d73",
+      "source_sha256": "5d1e160039d929a09f119c36159f3e56982b9607b5b632c866c2ad9fee74c77c",
+      "git_status": "",
+      "sources_unchanged": true,
+      "pid": 32909,
+      "status": "passed",
+      "seconds": 239.808,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.CircuitPlacementDocumentTests|FormatsTests\\.JavaCircuitConnectionTests/testAnUnchangedJunctionDoesNotReconnectEndpointsButPlacementDoes|FormatsTests\\.JavaCircuitConnectionTests/testNeighbourUpdatesRequireAnOrdinaryThreeWayJunctionIncludingRaisedRails"
+          ],
+          "pid": 32920,
+          "log": "<PROJECT>/build/dev/runs/20261031T192843.085163Z-6f9f14/package-tests.log",
+          "status": "passed",
+          "seconds": 239.348,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 281805107200,
+            "build_bytes": 6555426816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log_sha256": "c48afd6195a82c821ab124c41729be2240eaf1da2e70df1cf78c1e06dce1933d"
+        }
+      ]
+    },
+    {
+      "run_id": "20261031T193823.030230Z-168527",
+      "command": "check --quick",
+      "head": "045f517bb14d9f39fdc1bd0ad0c4010f4ae16d73",
+      "source_sha256": "5d1e160039d929a09f119c36159f3e56982b9607b5b632c866c2ad9fee74c77c",
+      "git_status": " M docs/decisions/0313-painted-rail-redstone-connections.md\n M docs/plan.md\n M docs/research/2026-10-31-claude-commit-review.md\n",
+      "sources_unchanged": true,
+      "pid": 33879,
+      "status": "passed",
+      "seconds": 15.449,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "pid": 33886,
+          "log": "<PROJECT>/build/dev/runs/20261031T193823.030230Z-168527/repository-policy.log",
+          "status": "passed",
+          "seconds": 0.041,
+          "exit_code": 0,
+          "tests": null,
+          "log_sha256": "581a846da7c20b8c68615ece84d8cff8597fc00bf0d340c76b49788fcb983d53"
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 33890,
+          "log": "<PROJECT>/build/dev/runs/20261031T193823.030230Z-168527/architecture.log",
+          "status": "passed",
+          "seconds": 5.054,
+          "exit_code": 0,
+          "tests": null,
+          "log_sha256": "3bfbbf4e188ab0cf63facd3efc49c270d122ab23add239fcce37098c70ee6136"
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 33895,
+          "log": "<PROJECT>/build/dev/runs/20261031T193823.030230Z-168527/module-map.log",
+          "status": "passed",
+          "seconds": 0.152,
+          "exit_code": 0,
+          "tests": null,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 33899,
+          "log": "<PROJECT>/build/dev/runs/20261031T193823.030230Z-168527/tool-tests.log",
+          "status": "passed",
+          "seconds": 10.044,
+          "exit_code": 0,
+          "tests": null,
+          "log_sha256": "70f5949941c6b5daaeb3f4f776d12f0090b22e8872015052656dd7c41b31892e"
+        }
+      ]
+    }
+  ]
+}
