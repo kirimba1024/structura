@@ -569,6 +569,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func cancel() {
+        keepPlacing = false
         if fileSelection.running {
             fileSelection.cancel(); cancelFileChoice()
             statusModel.fileMessage = "File selection cancelled"
@@ -603,7 +604,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func copy(_ intent: CopyIntent = .copy) {
         let move = intent == .move,place = intent == .duplicate || intent == .stamp,stamping = intent == .stamp
         if let virtualStructure {
-            let options = pasteOptions
+            var options = pasteOptions
+            options.keepPlacing = false
             retainClipboard(virtualStructure.value,origin: virtualStructure.origin)
             if stamping { pasteOptions = options }
             if place { paste(stamping: stamping,followCursor: true,label: "Duplicate") }
@@ -656,10 +658,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         if stamping {
             let stamp = StampPlacement(clipboard: clipboard,anchor: clipboardAnchor,predicate: plan.predicate,includeAir: options.includeAir,label: label ?? "Duplicate")
             _ = try stamp.edit(at: origin,blocks: blocks,creatures: creatures)
-            placement.stopStamping(); placement.freezePlacement(); selectionModel.picking.cancel()
+            placement.beginStamping(stamp); selectionModel.picking.cancel()
             preview = nil
-            placement.stamp = stamp
-            self.placement.spacing = max(1,max(clipboard.size.x,clipboard.size.z))
             statusModel.message = structureStampHint
         } else {
             let proposal = EditProposal.placement(plan)
@@ -670,6 +670,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             statusModel.message = brushModel.applyImmediately ? "Move the preview, then click to place · Undo reverses the placement" : "Move the preview, click to fix its position, then Apply"
         }
         pasteOptions = options
+        if stamping { keepPlacing = false }
         _ = placement.setContents(blocks: blocks,creatures: creatures)
         brushModel.pointerTool = .select
     }
@@ -797,6 +798,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func beginClipboardRead() -> UInt64 {
+        keepPlacing = false
         clipboardTicket &+= 1
         return clipboardTicket
     }
@@ -833,6 +835,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package func perform(label: String? = nil,retaining retained: EditProposal? = nil,selecting entity: WorldEntity? = nil,selectingBlocks blocks: BlockSelection? = nil,accepting draft: NBTDraftSession.Draft? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
         guard !busy else { return }
+        let clipboardGeneration = clipboardTicket
         selectionModel.picking.cancel()
         statusModel.message = "Reading the required blocks…"
         let label = label ?? preview?.label ?? "Edit"
@@ -869,13 +872,14 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 let entry = statusModel.history.entries.first { $0.index == statusModel.history.cursor && $0.label == change.label }
                 statusModel.message = entry?.summary ?? change.label
                 await changed(change)
-                preview = retained
+                let followup = keepPlacing && clipboardTicket == clipboardGeneration ? retained : nil
+                preview = followup
                 if change.changedBlocks > 0 {
                     editHistory.recordSelection(before: selectionBefore,after: selectionModel.snapshot) { [weak self] snapshot in
                         self?.selectionModel.restore(snapshot)
                     }
                 }
-                if retained != nil { placement.followsCursor = true }
+                if followup != nil { placement.followsCursor = true }
                 if let selection,selectedEntity == nil,change.affected.contains(selection.lower.column) {
                     selectionModel.updateInformation(document: document,shapes: entityShapes)
                 }

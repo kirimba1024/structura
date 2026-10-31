@@ -196,6 +196,43 @@ import simd
         await session.shutdown()
     }
 
+    func testFixedPasteCoordinatesRejectPaintingAndConfirmTheDisplayedTargetWithOneUndo() async throws {
+        for immediate in [false,true] {
+            let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+            await fixture.open()
+            let session = fixture.session,editing = try XCTUnwrap(session.editing)
+            let bytes = try Data(contentsOf: fixture.file),target = BlockPosition(x: 9,y: 2,z: 2)
+            let glass = BlockState(name: "minecraft:glass",properties: [:])
+            editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [glass],indices: [0],objects: []))
+            editing.setApplyImmediately(immediate); session.pasteClipboard()
+            editing.setPlacementCoordinate(.x,to: Double(target.x))
+            editing.setPlacementCoordinate(.y,to: Double(target.y))
+            editing.setPlacementCoordinate(.z,to: Double(target.z))
+            XCTAssertTrue(editing.keepPlacing)
+            XCTAssertFalse(editing.placement.followsCursor)
+            XCTAssertEqual(editing.preview?.placement?.origin,target)
+            let ray = fixture.ray(14.5)
+            XCTAssertFalse(editing.beginStructureStroke(ray))
+            editing.confirmPlacement(ray)
+            await editing.placement.waitForTracking(); await editing.waitForAction()
+            if !immediate {
+                XCTAssertEqual(editing.preview?.placement?.origin,target)
+                let unchanged = await editing.document.history()
+                XCTAssertTrue(unchanged.entries.isEmpty)
+                editing.apply(); await editing.waitForAction()
+            }
+            let column = try await editing.document.column(.init(x: 0,z: 0)),history = await editing.document.history()
+            XCTAssertEqual(column?.sections[0]?.state(9,2,2),glass)
+            XCTAssertEqual(column?.sections[0]?.state(14,1,2),.air)
+            XCTAssertEqual(history.entries.count,1)
+            editing.cancel(); editing.undo(); await editing.waitForAction()
+            let undone = try await editing.document.column(.init(x: 0,z: 0))
+            XCTAssertEqual(undone?.sections[0]?.state(9,2,2),.air)
+            XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+            await session.shutdown()
+        }
+    }
+
     func testManyBlockMotionsOnlyPreviewUntilReleaseAndCommitTheLastTargetOnce() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

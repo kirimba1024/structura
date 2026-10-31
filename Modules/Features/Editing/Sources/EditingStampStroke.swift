@@ -11,15 +11,15 @@ extension EditingSession {
     package var canPaintStructure: Bool {
         guard !busy, !fileBusy else { return false }
         if isStamping { return preview == nil && !placement.drawingStructureStroke }
-        return keepPlacing && preview?.placement?.source == nil && preview?.placement?.repeatCount == 1
+        return keepPlacing && placement.followsCursor && preview?.placement?.source == nil && preview?.placement?.repeatCount == 1
     }
 
     @discardableResult package func beginStructureStroke(_ ray: BlockRay) -> Bool {
         guard canPaintStructure else { return false }
         if let plan = preview?.placement {
             _ = placement.setContents(blocks: plan.blocks, creatures: plan.creatures)
-            placement.stamp = StampPlacement(clipboard: plan.clipboard, anchor: clipboardAnchor, predicate: plan.predicate, includeAir: plan.includeAir)
-            placement.freezePlacement()
+            placement.beginStamping(StampPlacement(clipboard: plan.clipboard, anchor: clipboardAnchor, predicate: plan.predicate, includeAir: plan.includeAir))
+            keepPlacing = false
         }
         guard placement.beginStructureStroke() else { return false }
         selectionModel.picking.cancel()

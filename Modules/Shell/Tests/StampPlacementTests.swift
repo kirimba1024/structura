@@ -253,6 +253,42 @@ final class StampPlacementTests: XCTestCase {
         await editing.finish()
     }
 
+    func testNewClipboardStartsWithItsOwnSpacingAndAnActiveStampKeepsTheChosenStep() async throws {
+        let fixture = try StampInputFixture(); defer { fixture.remove() }
+        fixture.prepare()
+        let editing = fixture.editing
+        editing.placement.spacing = 1
+        let glass = BlockState(name: "minecraft:glass",properties: [:])
+        editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(4,1,3),palette: [glass],indices: Array(repeating: 0,count: 12),objects: []))
+        editing.paste(); editing.keepPlacing = true
+        editing.setApplyImmediately(false)
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        XCTAssertEqual(editing.placement.spacing,4)
+        XCTAssertFalse(editing.keepPlacing)
+        editing.releaseStructureStroke(fixture.ray(10))
+        await editing.placement.waitForStamping()
+        guard case .stamps(let preview) = editing.preview else { return XCTFail("Missing clipboard stroke preview") }
+        XCTAssertEqual(preview.edits.map { $0.selection.lower.x },[2,6,10])
+        let unchanged = await fixture.document.history()
+        XCTAssertTrue(unchanged.entries.isEmpty)
+        editing.cancel(); editing.paste(stamping: true)
+        editing.placement.spacing = 6
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(2)))
+        XCTAssertEqual(editing.placement.spacing,6)
+        editing.releaseStructureStroke(fixture.ray(8))
+        await editing.placement.waitForStamping()
+        guard case .stamps(let spaced) = editing.preview else { return XCTFail("Missing spaced stroke preview") }
+        XCTAssertEqual(spaced.edits.map { $0.selection.lower.x },[2,8])
+        editing.apply(); await editing.waitForAction()
+        let history = await fixture.document.history(),placed = await fixture.state(8)
+        XCTAssertEqual(history.entries.count,1)
+        XCTAssertEqual(placed,"minecraft:glass")
+        editing.undo(); await editing.waitForAction()
+        let undone = await fixture.state(8)
+        XCTAssertEqual(undone,"minecraft:air")
+        await editing.finish()
+    }
+
     func testStructureStrokePreservesTypedBlockDataAndGivesEachPassengerTreeFreshIDs() async throws {
         let fixture = try StampInputFixture()
         defer { fixture.remove() }

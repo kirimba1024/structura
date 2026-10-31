@@ -73,6 +73,78 @@ import XCTest
         }
     }
 
+    func testCancelAndANewCopyEndRepeatedPasteWithoutChangingTheDocument() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        let before = await editing.document.snapshot().stateDigest
+        editing.paste(); editing.keepPlacing = true
+        editing.cancel()
+        XCTAssertFalse(editing.keepPlacing)
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.canPaintStructure)
+        editing.keepPlacing = true
+        editing.copy(.duplicate); await editing.waitForAction()
+        XCTAssertNotNil(editing.preview?.placement)
+        XCTAssertFalse(editing.keepPlacing)
+        XCTAssertFalse(editing.canPaintStructure)
+        editing.cancel()
+        let after = await editing.document.snapshot().stateDigest,history = await editing.document.history()
+        XCTAssertEqual(after,before)
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),fixture.bytes)
+        await editing.finish()
+    }
+
+    func testExpansionEndsRepeatedPasteAndCommitsOnlyOnce() async throws {
+        let fixture = try PasteFixture(); defer { fixture.remove() }
+        let editing = fixture.editing
+        await fixture.copy()
+        let before = await editing.document.snapshot().stateDigest
+        editing.keepPlacing = true
+        editing.blockTransform.expand(along: .x,by: 3,in: editing)
+        editing.blockTransform.finish(in: editing,immediately: true)
+        await editing.blockTransform.waitUntilIdle(); await editing.waitForAction()
+        XCTAssertFalse(editing.keepPlacing)
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.beginStructureStroke(BlockRay(origin: SIMD3(10.5,3,1.5),direction: SIMD3(0,-1,0))))
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        XCTAssertEqual(history.entries.first?.label,"Expand")
+        editing.undo(); await editing.waitForAction()
+        let undone = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(undone,before)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),fixture.bytes)
+        await editing.finish()
+    }
+
+    func testAcceptedPasteCannotRestoreItsGhostAfterCancelOrANewClipboard() async throws {
+        for replacement in [false,true] {
+            let began = expectation(description: "Accepted placement is refreshing")
+            let gate = ExecutionGate()
+            let fixture = try PasteFixture { _ in began.fulfill(); await gate.wait() }
+            defer { fixture.remove() }
+            let editing = fixture.editing
+            await fixture.copy()
+            editing.paste(); editing.movePreview(to: fixture.destination); editing.keepPlacing = true
+            editing.apply()
+            await fulfillment(of: [began],timeout: 2)
+            if replacement {
+                editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: []))
+                editing.keepPlacing = true
+            } else { editing.cancel() }
+            await gate.release(); await editing.waitForAction()
+            XCTAssertNil(editing.preview)
+            XCTAssertFalse(editing.placement.followsCursor)
+            if replacement { XCTAssertEqual(editing.clipboard?.size,SIMD3(repeating: 1)) }
+            else { XCTAssertFalse(editing.keepPlacing) }
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count,1)
+            XCTAssertEqual(try Data(contentsOf: fixture.file),fixture.bytes)
+            await editing.finish()
+        }
+    }
+
     func testPinnedTransformsKeepCoordinatesAndTheSourceThroughApplySaveUndoAndRedo() async throws {
         for (axis,mirror,quarters) in [(BlockAxis.x,true,1),(.z,true,1),(.y,false,1),(.y,false,-1)] {
             let fixture = try PasteFixture(); defer { fixture.remove() }
@@ -293,9 +365,10 @@ import XCTest
         _ = try await editing.document.fill(BlockSelection(fixture.destination,fixture.destination),with: dirt,id: UUID())
         await editing.refreshStatus()
         editing.showVirtual(copied.value,name: "House",origin: fixture.source.lower)
-        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 5,step: SIMD3(4,0,0),filter: "gold_block"))
+        try editing.updatePasteOptions(PasteOptions(includeAir: false,copies: 5,step: SIMD3(4,0,0),filter: "gold_block",keepPlacing: true))
         editing.copy(.stamp)
         XCTAssertTrue(editing.isStamping)
+        XCTAssertFalse(editing.keepPlacing)
         XCTAssertFalse(try XCTUnwrap(editing.placement.stamp).includeAir)
         editing.setApplyImmediately(true)
         try editing.stamp(at: fixture.destination); await editing.waitForAction()
@@ -339,7 +412,7 @@ import XCTest
     let bytes: Data
     let editing: EditingSession
 
-    init() throws {
+    init(changed: @escaping @Sendable (DocumentChange) async -> Void = { _ in }) throws {
         try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)
         file = root.appendingPathComponent("house.nbt")
         let size = SIMD3(24,4,4)
@@ -354,7 +427,7 @@ import XCTest
         bytes = try Data(contentsOf: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
         let document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
-        editing = EditingSession(document: document,structure: source) { _ in }
+        editing = EditingSession(document: document,structure: source,changed: changed)
     }
 
     func copy() async {

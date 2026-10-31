@@ -159,6 +159,12 @@ import Observation
 
     package func waitForStamping() async { await stamping.waitUntilIdle() }
 
+    package func beginStamping(_ stamp: StampPlacement) {
+        stopStamping(); freezePlacement()
+        self.stamp = stamp
+        spacing = max(1,max(stamp.clipboard.size.x,stamp.clipboard.size.z))
+    }
+
     package func beginStructureStroke() -> Bool {
         guard let stamp,!operations.busy else { return false }
         freezeStamping()

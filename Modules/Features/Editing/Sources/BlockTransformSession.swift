@@ -116,6 +116,7 @@ import Observation
                     guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
                     candidate = repeated; failed = false
                     editing.placement.freezePlacement()
+                    editing.keepPlacing = false
                     editing.preview = repeated.map(EditProposal.placement)
                     editing.statusModel.message = repeated.map { "Expand · \($0.repeatCount) copies · Release to finish" } ?? "Expand · Drag farther to repeat the pattern"
                     return
