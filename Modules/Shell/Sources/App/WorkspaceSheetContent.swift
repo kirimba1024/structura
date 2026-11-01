@@ -25,7 +25,7 @@ struct WorkspaceSheetContent: View {
                 ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials,failed: { session.issues.report("Resource reference: "+$0.localizedDescription) },export: session.exportTexture)
             }
         } }
-            .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
+            .font(Appearance.body).foregroundStyle(Appearance.ink)
             .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).hoverHints()
             .environment(\.openURL,OpenURLAction { url in session.openWikiURL(url) ? .handled : .systemAction })
     }

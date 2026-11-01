@@ -44,7 +44,7 @@ struct WorkspaceView: View {
                     }
                 }
             }
-        }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
+        }.font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).disclosureGroupStyle(PixelDisclosureStyle())
             .overlay(alignment: .top) {
                 if session.editing != nil,let failure = session.openingFailure {
                     OpeningFailureNotice(session: session,failure: failure).frame(maxWidth: 480).padding(.horizontal,12).padding(.top,56)

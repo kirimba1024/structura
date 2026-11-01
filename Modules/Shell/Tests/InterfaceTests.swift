@@ -1954,7 +1954,6 @@ import CoreText
     }
 
     func testSharedNumericCellsKeepDigitsOnOneCenteredLine() async throws {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let values = ["0","-30000000","2047","-123.75","2.031","3.5","2.5"]
         for (name,font,formatted) in [("body",Appearance.body,false),("note",Appearance.note,false),("formatted",Appearance.body,true)] {
             let view = HStack(spacing: 4) {
@@ -1976,7 +1975,7 @@ import CoreText
                     for y in 0..<bitmap.pixelsHigh {
                         for x in start..<end {
                             guard let color = bitmap.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB) else { continue }
-                            if abs(color.redComponent-38/255)<0.025,abs(color.greenComponent-59/255)<0.025,abs(color.blueComponent-48/255)<0.025,color.alphaComponent>0.9 {
+                            if max(color.redComponent,color.greenComponent,color.blueComponent)<0.3,color.alphaComponent>0.9 {
                                 rows.append(y); break
                             }
                         }
@@ -2369,7 +2368,7 @@ import CoreText
         XCTAssertEqual(card.width,Appearance.panelWidth-16)
         XCTAssertGreaterThan(card.height,40)
         let values = NBTFocusValues()
-        let host = NSHostingView(rootView: NBTFocusView(values: values))
+        let host = NSHostingView(rootView: NBTFocusView(values: values,text: values.text))
         host.frame = NSRect(x: 0,y: 0,width: 640,height: 420)
         host.layoutSubtreeIfNeeded()
         func fields(_ view: NSView) -> [String] {
@@ -2380,11 +2379,13 @@ import CoreText
         }
         XCTAssertTrue(fields(host).contains("7"))
         values.text = #"{Items:[{id:"minecraft:diamond",Count:64b}]}"#
+        host.rootView = NBTFocusView(values: values,text: values.text)
         for _ in 0..<100 where !fields(host).contains("64") || fields(host).contains("7") {
             try await Task.sleep(for: .milliseconds(10)); host.layoutSubtreeIfNeeded()
         }
-        XCTAssertTrue(fields(host).contains("64"))
-        XCTAssertFalse(fields(host).contains("7"))
+        XCTAssertEqual(values.input.field?.draft,"64")
+        XCTAssertTrue(fields(host).contains("64"),fields(host).description)
+        XCTAssertFalse(fields(host).contains("7"),fields(host).description)
     }
 
     func testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText() async throws {
@@ -2510,15 +2511,17 @@ import CoreText
     }
 }
 
-@MainActor private final class NBTFocusValues: ObservableObject {
-    @Published var text = #"{Items:[{id:"minecraft:diamond",Count:7b}]}"#
+@MainActor private final class NBTFocusValues {
+    var text = #"{Items:[{id:"minecraft:diamond",Count:7b}]}"#
     let worker = WorkPool(name: "Fields focus fixture",count: 1)
+    let input = NBTTreeInput()
 }
 
 private struct NBTFocusView: View {
-    @ObservedObject var values: NBTFocusValues
+    let values: NBTFocusValues
+    let text: String
     var body: some View {
-        NBTTreePanel(text: $values.text,expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")],worker: values.worker)
+        NBTTreePanel(text: .constant(text),expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")],worker: values.worker,input: values.input)
     }
 }
 

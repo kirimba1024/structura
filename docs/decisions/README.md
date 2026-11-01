@@ -385,3 +385,4 @@
 | 0385 | [Переходы из рецепта и точные оговорки вариантов Wiki](0385-wiki-recipe-navigation.md) | — |
 | 0386 | [Плотная компоновка Wiki](0386-compact-wiki-reading.md) | — |
 | 0387 | [Общая компоновка контекстных панелей](0387-shared-context-panel-layout.md) | — |
+| 0388 | [Оболочка macOS и Minecraft в содержимом](0388-macos-shell-and-minecraft-content.md) | — |

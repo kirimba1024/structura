@@ -40,7 +40,7 @@ package struct EntityHealthRow: View {
         ceil((text as NSString).size(withAttributes: [.font:font]).width)+2
     }
     private static func preferredName(_ status: EntityStatus) -> CGFloat {
-        min(180,max(24,textWidth(status.name,font: NSFont(name: "Monocraft",size: 13.5) ?? .systemFont(ofSize: 13.5))+1))
+        min(180,max(24,textWidth(status.name,font: .systemFont(ofSize: Appearance.bodySize))+1))
     }
     private static func savedHealthWidth(_ status: EntityStatus) -> CGFloat {
         status.health.map { 17+textWidth(EntityHealthRow.hearts($0,maximum: status.maximumHealth)) } ?? 0

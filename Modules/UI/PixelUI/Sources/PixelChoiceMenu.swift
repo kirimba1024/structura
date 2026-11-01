@@ -6,7 +6,6 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package let label: (Value) -> String
     package let prominent: Bool
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.pixelOverlayControls) private var overlay
 
     package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
 
@@ -42,8 +41,11 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         button.selectItem(at: selected ?? values.count)
         button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
-        button.overlayControls = overlay
         if button.prominent != prominent { button.prominent = prominent; button.invalidateIntrinsicContentSize() }
+        button.font = .systemFont(ofSize: Appearance.bodySize,weight: prominent ? .semibold : .regular)
+        button.bezelStyle = .rounded
+        button.controlSize = .regular
+        button.isBordered = true
         button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
     }
@@ -73,38 +75,13 @@ extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String
 }
 
 package final class PixelPopUpButton: NSPopUpButton {
-    package var overlayControls = false
     package var prominent = false
-    private var titleFont: NSFont {
-        if prominent { return .monospacedSystemFont(ofSize: 13.5,weight: .semibold) }
-        return NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular)
-    }
     package override var intrinsicContentSize: NSSize {
+        let titleFont = font ?? .systemFont(ofSize: Appearance.bodySize)
         let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font:titleFont]).width }.max() ?? 0
         return NSSize(width: max(Appearance.controlHeight,ceil(width)+32),height: Appearance.controlHeight)
     }
     package func updateCheckmark() {
         for (index,item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
-    }
-    package override func draw(_ dirtyRect: NSRect) {
-        let context = NSGraphicsContext.current?.cgContext
-        context?.saveGState()
-        defer { context?.restoreGState() }
-        NSGraphicsContext.current?.cgContext.setShouldAntialias(false)
-        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
-        if !overlayControls || prominent {
-            NSColor(Appearance.paper).setFill(); bounds.fill()
-            NSColor(Appearance.muted).withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
-            let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5,dy: 0.5)); edge.lineWidth = 1; edge.stroke()
-        } else { context?.setShadow(offset: CGSize(width: 1,height: -1),blur: 1,color: NSColor.black.cgColor) }
-        let ink = NSColor(overlayControls && !prominent ? Color.white : Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
-        let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingTail
-        let attributes: [NSAttributedString.Key: Any] = [.font:titleFont,.foregroundColor: ink,.paragraphStyle: paragraph]
-        let title = titleOfSelectedItem ?? ""
-        let height = ceil(title.size(withAttributes: attributes).height)
-        title.draw(in: CGRect(x: 8,y: floor((bounds.height-height)/2),width: max(0,bounds.width-28),height: height),withAttributes: attributes)
-        let x = bounds.maxX-12,y = bounds.midY
-        let arrow = NSBezierPath(); arrow.move(to: CGPoint(x: x-3,y: y-2)); arrow.line(to: CGPoint(x: x+3,y: y-2)); arrow.line(to: CGPoint(x: x,y: y+3)); arrow.close()
-        ink.setFill(); arrow.fill()
     }
 }

@@ -1,0 +1,130 @@
+{
+  "change": "macOS shell typography, surfaces and native choices; Minecraft remains in content",
+  "user_choice": "Сделать оболочку ближе к macOS, Minecraft оставить в контенте",
+  "baseline_commit": "b0d64d2ec618c1d49d6195bb6035951a0e9d90f9",
+  "status": "UI migration implemented; 43 Debug and 43 Release tests passed on independently unchanged snapshots. A single shared full-tree Debug/Release snapshot is still open because unrelated model work continues.",
+  "preserved": [
+    "28 pt controls and 4 pt layout grid",
+    "Workspace placement, scene extent and preview surface opacity",
+    "Native resource pixels, game artwork, textures and models",
+    "Existing menu bindings, unknown values, selection and disabled hints"
+  ],
+  "sources": [
+    "https://developer.apple.com/documentation/technologyoverviews/fonts",
+    "https://developer.apple.com/design/human-interface-guidelines/color",
+    "https://developer.apple.com/design/human-interface-guidelines/dark-mode"
+  ],
+  "debug": {
+    "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
+    "pid": 42154,
+    "status": "passed",
+    "source_sha256": "b373ef65580e50968e2abd67cbe1c66c715395a608b6363dc34caad85741b116",
+    "sources_unchanged": true,
+    "seconds": 47.184,
+    "run": "20261101T174932.756320Z-c664c4",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 42165,
+        "status": "passed",
+        "seconds": 46.958,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "compact_log": "<LOCAL>/attachment-667deea48f2a"
+  },
+  "checks": [
+    "Light/dark common controls at 1x/2x: 12 hint targets inside bounds, native menu and checkbox, selected text has measurable 4.5:1 contrast.",
+    "Numeric fields 0, negative bounds and fractional values retain one centered line.",
+    "Native menu equality, reorder, unknown/empty values and passenger identity are preserved.",
+    "Select/Paint/Terrain at 1040x480 and 1440x900, catalogs, Files, inspector, Wiki and entity cards remain bounded.",
+    "NBT offscreen fixture passes a new source explicitly to the same component; both input model and displayed count change from 7 to 64. Production NBT logic is unchanged."
+  ],
+  "limits": [
+    "Headless/offscreen validation does not claim physical mouse or keyboard automation.",
+    "Verified working source snapshot includes existing unrelated selection/preview changes.",
+    "Current complete project is not declared jointly verified in Debug and Release; the independently verified full source hashes differ."
+  ],
+  "artifact_directory": "<LOCAL>/attachment-a853a19ba247",
+  "artifact_sha256": {
+    "desktop-controls-light-1x.png": "e2b45356177bc626e4c513911050ab3e3d1475d0106f4410fd7950215213d9b2",
+    "desktop-controls-light-2x.png": "c3fce8c83f688398646deaffcc06fe92dc257f1815bbb28d21ef78b13a93a1a4",
+    "desktop-controls-dark-1x.png": "6abd41fb76b4acf3e8820588ce410569c74e1c7ee2fb4d17ff156de774cc90db",
+    "desktop-controls-dark-2x.png": "f1ef882335e37c2986ad2ff8432b7ec096e54cb318957f3d74467a245bb6de59",
+    "wiki-cooked_beef-1x.png": "a21ee2b8131cb5d88bf9a9f261088d803727139391d1df8bfc9d4eb2686b20ef",
+    "wiki-cooked_beef-2x.png": "c54f97eb15576901c36392c051941c4bca11a223540a56cfb38b43643ce48453",
+    "tool-dock-1040x480-paint-1x.png": "5b4cc5bbe248f3fb4801a48b88e07b8eafc5b9d73443c1978ca3947c1dfa54ab"
+  },
+  "release": {
+    "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard --configuration Release",
+    "pid": 44819,
+    "status": "passed",
+    "source_sha256": "ad7384e3c21f21ab804be3170dc7f0cd812ce9be8f847ae8cbf43bea41b9253b",
+    "sources_unchanged": true,
+    "seconds": 354.263,
+    "run": "20261101T180810.266935Z-17c452",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 45335,
+        "status": "passed",
+        "seconds": 353.94,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "compact_log": "<LOCAL>/attachment-681fb7d7ca15"
+  },
+  "source_files_sha256": {
+    "Modules/Shell/Sources/App/Launcher.swift": "0a4b273a4c0bab9bf1b2245d212b324adc8f3293b131122fa845db14bebc7169",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "336972012549abeef91a1c830a581ee1865239a16ff26d054d1e89b747da58c0",
+    "Modules/Shell/Sources/App/WorkspaceSheetContent.swift": "a6f5d0bf201eea4f64e1c20e7f9199e9efddabb36d255cdacd1cf081075d4ad6",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "b066f776719274cf60e0bdb3878a2e4adda9e176efb61be3d929f31ccbc59726",
+    "Modules/UI/DataUI/Sources/EntityStatusCard.swift": "70ea5cfce63f74d22c843a348f77ecc6e40727b61f52814106372722ce4c33fd",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "2dc9e65c4422b016298700654af5b2b68aecd3e87bf401b7cb90f53214f08ede",
+    "Modules/UI/PixelUI/Sources/PixelActionGroup.swift": "37a12c51ca96e3ccc57a18c2e822d2252a722c3488fb44e5fea7cbc60fc73eba",
+    "Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift": "855748c4eea177095a675dc4cb97ca83414d2520fdc80488d4aa36183b2b04b1",
+    "Modules/UI/PixelUI/AGENTS.md": "52142557e20f2f722924f234024c6107ac7b2291f76341b854107988ebfdef2b",
+    "Modules/Shell/Tests/DesktopAppearanceTests.swift": "1a9edcd0d06f7434f69291f3e7ea428738875184c35cf014ac9b6961cb4267ed",
+    "Modules/Shell/Tests/InterfaceTests.swift": "ab7b4a4cf18612262afbfdaca7bb53e3c0e9ec0340ddd83d5191d727fe8aea3f"
+  },
+  "removed_source": "Modules/UI/PixelUI/Sources/PixelTextRenderer.swift",
+  "pre_commit_quick": {
+    "command": "./dev check --quick via tools/hooks/pre-commit",
+    "report": "<LOCAL>/attachment-4ebb366f1363"
+  },
+  "paired_validation": {
+    "status": "open",
+    "reason": "Concurrent changes outside the UI migration changed the full source tree during repeated validation.",
+    "latest_attempt": {
+      "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
+      "pid": 46856,
+      "status": "changed",
+      "source_sha256": "9f83a4da5292530c22907f8d9484f986d235d862be77b09296cfc44095eeccb3",
+      "sources_unchanged": false,
+      "seconds": 54.631
+    },
+    "run": "20261101T181604.248369Z-5ac58d",
+    "passed_tests": 43,
+    "outside_scope_changes": [
+      "Modules/Engine/Assets/Sources/ObjectModels.swift",
+      "Modules/Engine/Meshing/AGENTS.md",
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift",
+      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift"
+    ]
+  },
+  "ui_files_unchanged_since_release_start": true
+}

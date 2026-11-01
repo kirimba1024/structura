@@ -22,8 +22,8 @@ package struct PixelActionGroup<Content: View>: View {
 
     package var body: some View {
         PixelActionLayout(columns: columns,inset: Appearance.grid) { content }
-            .background(overlay ? Color.clear : Appearance.paper)
-            .border(overlay ? Color.clear : Appearance.muted,width: 1)
+            .background(overlay ? Color.clear : Appearance.paper,in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: Appearance.cornerRadius).strokeBorder(overlay ? .clear : Appearance.muted,lineWidth: 1))
             .frame(maxWidth: .infinity,alignment: .center)
     }
 }

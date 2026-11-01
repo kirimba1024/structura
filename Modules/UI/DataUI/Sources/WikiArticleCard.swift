@@ -18,7 +18,7 @@ package struct WikiArticleCard: View {
 
     package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            Text(page.name+(details ? " · Details" : "")).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
+            Text(page.name+(details ? " · Details" : "")).font(Appearance.body.weight(.semibold)).fixedSize(horizontal: false,vertical: true)
                 .hoverHint(page.resource?.resourceID ?? page.article.identity.articleID)
             if details { secondary }
             else {
@@ -47,7 +47,7 @@ package struct WikiArticleCard: View {
                     .buttonStyle(PixelButtonStyle(expands: true))
                 if !page.related.isEmpty {
                     VStack(alignment: .leading,spacing: 4) {
-                        Text("Related").font(Appearance.body)
+                        Text("Related").font(Appearance.body.weight(.semibold))
                         PixelActionLayout {
                             ForEach(page.related,id: \.articleID) { target in
                                 let name = target.resource.flatMap { library.manifest.record($0)?.name } ?? library.title(for: target.articleID) ?? target.articleID
@@ -66,7 +66,7 @@ package struct WikiArticleCard: View {
         VStack(alignment: .leading,spacing: 8) {
             ForEach(Array(page.article.details.enumerated()),id: \.offset) { _,section in
                 VStack(alignment: .leading,spacing: 4) {
-                    Text(section.title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
+                    Text(section.title).font(Appearance.body.weight(.semibold)).fixedSize(horizontal: false,vertical: true)
                     ForEach(Array(section.paragraphs.enumerated()),id: \.offset) { _,paragraph in prose(paragraph) }
                 }
             }

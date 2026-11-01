@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 package enum Appearance {
@@ -7,25 +8,27 @@ package enum Appearance {
     package static let panelContentWidth = panelWidth-panelPadding*2
     package static let minimumWorkspaceWidth: CGFloat = panelWidth*2+400
     package static let controlHeight: CGFloat = 28
+    package static let cornerRadius: CGFloat = 6
+    package static let bodySize: CGFloat = 13
     package static let mapWidth = panelWidth
     package static let dockHeight: CGFloat = 34
     package static let statusHeight: CGFloat = 32
-    package static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)
-    package static let ink = Color(red: 38/255,green: 59/255,blue: 48/255)
-    package static let secondaryInk = Color(red: 86/255,green: 102/255,blue: 78/255)
-    package static let muted = Color(red: 125/255,green: 140/255,blue: 116/255)
-    package static let accent = Color(red: 25/255,green: 126/255,blue: 102/255)
-    package static let highlight = Color(red: 216/255,green: 230/255,blue: 204/255)
-    package static let input = Color(red: 255/255,green: 253/255,blue: 240/255)
-    package static let pressed = Color(red: 222/255,green: 223/255,blue: 197/255)
-    package static let hover = Color(red: 255/255,green: 249/255,blue: 223/255)
+    package static let paper = Color(nsColor: .windowBackgroundColor)
+    package static let ink = Color(nsColor: .labelColor)
+    package static let secondaryInk = Color(nsColor: .secondaryLabelColor)
+    package static let muted = Color(nsColor: .separatorColor)
+    package static let accent = Color.accentColor
+    package static let highlight = Color.accentColor.opacity(0.14)
+    package static let input = Color(nsColor: .textBackgroundColor)
+    package static let pressed = Color(nsColor: .quaternaryLabelColor)
+    package static let hover = Color(nsColor: .tertiaryLabelColor).opacity(0.2)
     package static let axes = [Color(red: 0.75,green: 0.22,blue: 0.17),Color(red: 0.16,green: 0.48,blue: 0.25),Color(red: 0.15,green: 0.38,blue: 0.7)]
     package static let sceneAxes = [Color(red: 1,green: 0.3,blue: 0.25),Color(red: 0.35,green: 0.95,blue: 0.4),Color(red: 0.3,green: 0.65,blue: 1)]
-    package static let body = Font.custom("Monocraft",size: 13.5)
-    package static let title = Font.custom("Monocraft",size: 18)
+    package static let body = Font.system(size: bodySize)
+    package static let title = Font.system(size: 18,weight: .semibold)
     package static let note = Font.system(size: 12)
 
-    package static func font(_ size: CGFloat) -> Font { .custom("Monocraft",size: (size/4.5).rounded()*4.5) }
+    package static func font(_ size: CGFloat) -> Font { .system(size: size,weight: .semibold) }
 }
 
 package struct PanelNote: View {
@@ -49,23 +52,39 @@ package struct PanelHelp: View {
     }
 }
 
+private struct PixelButtonSurfaceOpacityKey: EnvironmentKey {
+    static let defaultValue = 1.0
+}
+
+extension EnvironmentValues {
+    package var pixelButtonSurfaceOpacity: Double {
+        get { self[PixelButtonSurfaceOpacityKey.self] }
+        set { self[PixelButtonSurfaceOpacityKey.self] = newValue }
+    }
+}
+
 package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
     private let horizontalPadding: CGFloat
     private let borderColor: Color?
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.pixelButtonSurfaceOpacity) private var surfaceOpacity
+    @Environment(\.isFocused) private var focused
     @State private var hovered = false
 
     package func makeBody(configuration: Configuration) -> some View {
         let color = enabled ? Appearance.ink : Appearance.secondaryInk
-        configuration.label.foregroundStyle(color).textRenderer(PixelTextRenderer(color: color))
-            .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,horizontalPadding)
+        let shape = RoundedRectangle(cornerRadius: Appearance.cornerRadius,style: .continuous)
+        configuration.label.foregroundStyle(color).font(Appearance.body).padding(.horizontal,horizontalPadding)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
-            .background(enabled && configuration.isPressed ? Appearance.pressed : selected ? Appearance.highlight : enabled && hovered ? Appearance.hover : Appearance.paper)
-            .overlay(alignment: .top) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) } }
-            .overlay(alignment: .bottom) { if borderColor == nil { Rectangle().fill(enabled ? Appearance.muted : Appearance.paper).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) } }
-            .border(borderColor.map { $0.opacity(enabled ? 1 : 0.45) } ?? (selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed),width: borderColor == nil ? 1 : 2)
+            .background {
+                shape.fill(Color(nsColor: .controlColor))
+                    .overlay(shape.fill(selected ? Appearance.highlight : .clear)).opacity(surfaceOpacity)
+            }
+            .overlay(shape.fill(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear))
+            .overlay(shape.strokeBorder(borderColor ?? (focused || selected ? Appearance.accent : Appearance.muted),lineWidth: borderColor != nil || focused ? 2 : 1).opacity(surfaceOpacity == 1 ? 1 : 0.4))
+            .contentShape(shape)
             .modifier(WorkspaceToolControlFrame())
             .onHover { hovered = $0 }
     }
@@ -85,32 +104,12 @@ package struct SceneReadoutAppearance: ViewModifier {
 }
 
 package struct PixelToggleStyle: ToggleStyle {
-    @Environment(\.isEnabled) private var enabled
     package init() {}
 
     package func makeBody(configuration: Configuration) -> some View {
-        Button { configuration.isOn.toggle() } label: {
-            HStack(spacing: 4) {
-                ActionIcon(configuration.isOn ? "checkmark" : "").font(.system(size: 12,weight: .semibold))
-                    .foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
-                    .frame(width: 16,height: 16).background(configuration.isOn ? Appearance.highlight : Appearance.input)
-                    .border(configuration.isOn ? Appearance.accent : Appearance.muted,width: 1)
-                configuration.label.font(Appearance.body).foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
-            }.frame(height: Appearance.controlHeight).contentShape(Rectangle())
-        }.buttonStyle(PixelToggleButtonStyle()).accessibilityAddTraits(.isToggle).accessibilityValue(configuration.isOn ? "On" : "Off")
-    }
-}
-
-private struct PixelToggleButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-    @State private var hovered = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .offset(y: enabled && configuration.isPressed ? 1 : 0)
-            .background(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear)
+        Toggle(configuration).toggleStyle(.checkbox).controlSize(.regular).font(Appearance.body)
+            .frame(height: Appearance.controlHeight)
             .modifier(WorkspaceToolControlFrame())
-            .onHover { hovered = $0 }
     }
 }
 
@@ -119,17 +118,19 @@ package struct PixelTextFieldAppearance: ViewModifier {
     private let title: String
     private let detail: String
     private let color: Color?
+    @Environment(\.isFocused) private var focused
 
     package init(axis: Int? = nil,title: String = "Coordinate",detail: String = "",color: Color? = nil) {
         self.axis = axis; self.title = title; self.detail = detail; self.color = color
     }
 
     package func body(content: Content) -> some View {
-        let field = content.textFieldStyle(.plain).font(Appearance.body).lineLimit(1).fixedSize(horizontal: false,vertical: true)
-            .offset(y: 2.5).padding(.horizontal,6)
+        let shape = RoundedRectangle(cornerRadius: Appearance.cornerRadius,style: .continuous)
+        let field = content.textFieldStyle(.plain).font(Appearance.body.monospacedDigit()).lineLimit(1).fixedSize(horizontal: false,vertical: true)
+            .padding(.horizontal,6)
             .frame(height: Appearance.controlHeight)
-            .background(Appearance.input)
-            .border(color ?? axis.map { Appearance.axes[$0] } ?? Appearance.muted,width: color != nil || axis != nil ? 2 : 1)
+            .background(shape.fill(Appearance.input))
+            .overlay(shape.strokeBorder(color ?? axis.map { Appearance.axes[$0] } ?? (focused ? Appearance.accent : Appearance.muted),lineWidth: focused || color != nil || axis != nil ? 2 : 1))
             .modifier(WorkspaceToolControlFrame())
         if let axis {
             field.accessibilityLabel(title+" "+AxisPresentation.names[axis])
@@ -159,7 +160,8 @@ package struct PixelTextEditorAppearance: ViewModifier {
 
     package func body(content: Content) -> some View {
         content.scrollContentBackground(.hidden).foregroundStyle(Appearance.ink)
-            .background(Appearance.input).border(Appearance.muted,width: 1)
+            .background(Appearance.input,in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: Appearance.cornerRadius).strokeBorder(Appearance.muted,lineWidth: 1))
     }
 }
 
