@@ -3,20 +3,29 @@ import SwiftUI
 package struct ContentSizedScrollView<Content: View>: View {
     package let maximumHeight: CGFloat?
     private let content: Content
+    private let position: Binding<ScrollPosition>?
     @State private var contentHeight: CGFloat = 1
 
     package var body: some View {
+        Group {
+            if let position { scrolling.scrollPosition(position) }
+            else { scrolling }
+        }.frame(height: maximumHeight.map { min(max(1, $0), max(1, contentHeight)) })
+    }
+
+    private var scrolling: some View {
         ScrollView {
             content.background {
                 GeometryReader { geometry in
                     Color.clear.onChange(of: geometry.size.height, initial: true) { _, height in contentHeight = height }
                 }
             }
-        }.frame(height: maximumHeight.map { min(max(1, $0), max(1, contentHeight)) })
+        }
     }
 
-    package init(maximumHeight: CGFloat? = nil, @ViewBuilder content: () -> Content) {
+    package init(maximumHeight: CGFloat? = nil,position: Binding<ScrollPosition>? = nil,@ViewBuilder content: () -> Content) {
         self.maximumHeight = maximumHeight
+        self.position = position
         self.content = content()
     }
 }

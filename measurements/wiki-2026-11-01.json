@@ -1,0 +1,603 @@
+{
+  "status": "first-wiki-block-verified; independent acceptance and full catalogue open",
+  "scope": {
+    "articles": 3,
+    "manifest_records": 23,
+    "typed_resources": 45,
+    "client_recipes": 22,
+    "accepted": 0,
+    "independent_editorial_review": "deferred by user; solo author"
+  },
+  "debug": {
+    "owner": "Structura dev runner",
+    "command": "test WikiLibraryTests WikiSchemaTests WikiManifestTests WikiEditorialTests WikiArticleTests WikiEffectPresentationTests WikiSearchCoverageTests ResourceBrowserWorkflowTests ResourceSearchTests",
+    "status": "passed",
+    "pid": 80776,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AssetsTests\\.WikiLibraryTests|AssetsTests\\.WikiManifestTests|AssetsTests\\.WikiSchemaTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T102011.810745Z-196857/package-tests.log",
+        "storage": {
+          "free_bytes": 276950409216,
+          "build_bytes": 7189782528,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 80787,
+        "seconds": 30.831,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 18,
+          "passedTests": 18,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261101T102011.810745Z-196857/debug.xcresult",
+          "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+          "-only-testing:StructuraTests/ResourceSearchTests",
+          "-only-testing:StructuraTests/WikiArticleTests",
+          "-only-testing:StructuraTests/WikiEditorialTests",
+          "-only-testing:StructuraTests/WikiEffectPresentationTests",
+          "-only-testing:StructuraTests/WikiSearchCoverageTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T102011.810745Z-196857/tests.log",
+        "storage": {
+          "free_bytes": 276948766720,
+          "build_bytes": 7189667840,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 81483,
+        "seconds": 34.356,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 34,
+          "passedTests": 34,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261101T102011.810745Z-196857/debug.xcresult"
+      }
+    ],
+    "started_utc": "20261101T102011.810745Z",
+    "source_sha256": "d9696dd3e56388b3b487f3ad8742d684901da7d12a1baed2419edb15f953345a",
+    "directory": "<PROJECT>/build/dev/runs/20261101T102011.810745Z-196857",
+    "head": "de50bae54d9ed30b0fc41f89aeb3398e12904a65",
+    "git_status": " M Modules/Engine/Assets/AGENTS.md\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Assets/Sources/ResourceGuide.swift\n M Modules/Engine/Assets/Sources/Wiki/blocks.json\n M Modules/Engine/Assets/Sources/Wiki/entities.json\n M Modules/Engine/Assets/Sources/Wiki/manifest.json\n M Modules/Engine/Assets/Sources/WikiArticle.swift\n M Modules/Engine/Assets/Sources/WikiSchema.swift\n M Modules/Engine/Assets/Tests/WikiManifestTests.swift\n M Modules/Engine/Assets/Tests/WikiSchemaTests.swift\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Tests/WikiArticleTests.swift\n M Modules/Shell/Tests/WikiEffectPresentationTests.swift\n M Modules/UI/DataUI/AGENTS.md\n M Modules/UI/DataUI/Sources/ResourceBrowserSession.swift\n M Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift\n M docs/decisions/README.md\n M docs/product/README.md\n M tools/minecraft/wiki-manifest.py\n?? Modules/.build/\n?? Modules/Engine/Assets/Sources/Wiki/articles/\n?? Modules/Engine/Assets/Sources/Wiki/catalog.json\n?? Modules/Engine/Assets/Sources/WikiLibrary.swift\n?? Modules/Engine/Assets/Tests/WikiLibraryTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeRendererScales.json\n?? Modules/Engine/Meshing/Tests/RendererScaleTests.swift\n?? Modules/Shell/Tests/WikiEditorialCostsTests.swift\n?? Modules/Shell/Tests/WikiEditorialTests.swift\n?? Modules/UI/DataUI/Sources/WikiArticleCard.swift\n?? Modules/UI/DataUI/Sources/WikiRecipeView.swift\n?? docs/decisions/0377-prepared-wiki-drafts.md\n?? docs/product/local-wiki.md\n?? tools/minecraft/ExtractRendererScales.java\n?? tools/minecraft/extract-renderer-scales.py\n?? tools/test_wiki_manifest.py\n",
+    "sources_unchanged": true,
+    "seconds": 65.726,
+    "exit_code": 0
+  },
+  "wiki_source_files": {
+    "Modules/Engine/Assets/Sources/ResourceGuide.swift": "cff20ea184c1be5b39fdc28b7e4a01a8dd2ed7418c51e10345b4e52ae21a298b",
+    "Modules/Engine/Assets/Sources/Wiki/articles/001-exemplars.json": "c60ed6ad90dd70d34220743ce2672e9c8a81e1dee162bc516d9499400b5b25bf",
+    "Modules/Engine/Assets/Sources/Wiki/blocks.json": "26b492f85090f98e36ad2675118b897202d6c7896175befbb9b850df99866459",
+    "Modules/Engine/Assets/Sources/Wiki/catalog.json": "9a5621a17b795e61fdbd79a764c08aaab9961a819826abb2e66867c20c79de4f",
+    "Modules/Engine/Assets/Sources/Wiki/effects.json": "d7b1d772f1d8c3ad3ac27d50c0407d6ff6557b821db60a3ea46691a9475a776e",
+    "Modules/Engine/Assets/Sources/Wiki/entities.json": "fd9e3f5e03b847c542421774e3070349d881220ad6d38e5e85eb34d0a007f6aa",
+    "Modules/Engine/Assets/Sources/Wiki/items.json": "871aece195118c18cd24cfe62291a39e089f446b0315c9b6360d2e105f6c3b42",
+    "Modules/Engine/Assets/Sources/Wiki/manifest.json": "f950d3530a1ad25517fa33f1a750d48ee09e3f8b3baf1ceef9a53c1630033757",
+    "Modules/Engine/Assets/Sources/Wiki/recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
+    "Modules/Engine/Assets/Sources/WikiArticle.swift": "c73884a8bbdb243b498d9aca0e77fa5a79e3a7759ab128a73aee94647e514d35",
+    "Modules/Engine/Assets/Sources/WikiLibrary.swift": "b0d090cf436c29cb9716a5ab2a2da55c8f912e5db4a8b472d321fd1dac971690",
+    "Modules/Engine/Assets/Sources/WikiManifest.swift": "d25af42bacc519ec2c658a733d8321cd5f05ad16ff9df66eafba730c1586f5c0",
+    "Modules/Engine/Assets/Sources/WikiSchema.swift": "0bf471a14cbf31bbf4308af453a3337ea362c6d71be5d1f7d0acc3af277a0c94",
+    "Modules/Engine/Assets/Tests/WikiLibraryTests.swift": "8f245912b41ce62d91c578a78569b9300efe15f213951fe15a0a529c242dec39",
+    "Modules/Engine/Assets/Tests/WikiManifestTests.swift": "2a5db4a0debe11db5d7a95add485ebb3e99725896503bdfc15b4d3d560f00fe2",
+    "Modules/Engine/Assets/Tests/WikiSchemaTests.swift": "646aed383885a0563d889326b89797e86efe5d76ec681438bbab6f79d9220dc1",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "c1d27c48c024e7f4bd4ef0c07e7c8370eadae386bc9a1dd8edce61234c4757f5",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "a5c86b06dc101c436b6c8d8541793699da8d1299fbf1f6ee6da852d30f5dfb42",
+    "Modules/Shell/Tests/WikiArticleTests.swift": "d2c7e58315e3f85e6a76c97d2c93ff507d40986f430f4ee5e9239ac8a7b26bef",
+    "Modules/Shell/Tests/WikiCatalogIconTests.swift": "1ec62bf5cc4651c0afab23166b4d153a26402a45d01673d59f107fa0473c8a21",
+    "Modules/Shell/Tests/WikiEditorialCostsTests.swift": "74a18e0f0a5103d069b5f533e2667bd5e27d5628f507c97a20d8e81d2fd43e0a",
+    "Modules/Shell/Tests/WikiEditorialTests.swift": "22eafb4d4215c7c6208b1387741270d9b44977edd08f13bbb5365eabd2647342",
+    "Modules/Shell/Tests/WikiEffectPresentationTests.swift": "556f3775e3267533f1033e02079bc90699faba5ad0580a91f00621a867d6ab9c",
+    "Modules/Shell/Tests/WikiPreviewTests.swift": "05c1fd9c093fda0ad8d233b2c003c96f77d50c4cc34b6cf789ac616a0ec5ee28",
+    "Modules/Shell/Tests/WikiSearchCoverageTests.swift": "ad587c954d92ea59f8a2d680d4192c53acd8c4ee4f8266aadacf66394730495d",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "82344ee88328af6221718fc5564a4aa863f73fb7ac8295e9819f77f923765c2f",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "e2b01fdebda8d48bda9c2e7fecec1d7e74abd00e2e61192e7d1e828616c2666e",
+    "Modules/UI/DataUI/Sources/WikiRecipeView.swift": "fa37a5efe73896fb17ac86bfaaf6ffb5e311202a94604a856270529cdea9fb4e",
+    "Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift": "01491b62006061bf7bde8ce00ad9281c4417bd990631e93900152b3d18ce6950",
+    "tools/minecraft/wiki-manifest.py": "45f165597f5f5736184065db3d13566c5e62a0525a3f31ab677cff671e5655e2",
+    "tools/test_wiki_manifest.py": "c5770781113ddf9aea8eac7e7c31003c68f2ed1d8f62d2b30a4278b4969508d2"
+  },
+  "wiki_source_sha256": "38234a2473b6c9823fcbaf541d9ffa7e3b5dbb732a27e525829a7ea23c3e196f",
+  "changes_since_debug": [
+    "tools/README.md"
+  ],
+  "visual_qa": {
+    "status": "author checked; independent review open",
+    "logical_width_pt": 304,
+    "fonts": "Monocraft headers, system 12 pt prose",
+    "files": [
+      {
+        "file": "<LOCAL>/attachment-a726d1dac638",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 855,
+        "sha256": "cdca4f8632f62ff696bbc5391d32c677eeaf88866a9cfc4c58f123a9a9af82af",
+        "bytes": 72939
+      },
+      {
+        "file": "<LOCAL>/attachment-3351343cc797",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1710,
+        "sha256": "c0d57c49eb0305e1f31daab858e0d13c17141655cb2ceec2d9ac40d748360c9b",
+        "bytes": 262693
+      },
+      {
+        "file": "<LOCAL>/attachment-2a4d31819c79",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 598,
+        "sha256": "41eacb3637bec13fca541044d6bf26191b040019123801a0c5cff7057631b471",
+        "bytes": 80351
+      },
+      {
+        "file": "<LOCAL>/attachment-4ef32c953531",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1196,
+        "sha256": "170dcb0bf0e61950debc10c5e72c2835a19501f66f0148698d118b797f26831c",
+        "bytes": 333453
+      },
+      {
+        "file": "<LOCAL>/attachment-ab3808216319",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 796,
+        "sha256": "31da0e60d0f48e9b80f363563d1cf047fccf0ef4e938e7d2ac752edab9950ad3",
+        "bytes": 66105
+      },
+      {
+        "file": "<LOCAL>/attachment-16de7877fa9f",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1592,
+        "sha256": "3a3022993e45c079643a8f1e9200983e68b7963170730c5a8ade34f4b3cfb0d2",
+        "bytes": 239638
+      },
+      {
+        "file": "<LOCAL>/attachment-46cd4d733e50",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 598,
+        "sha256": "907cc3af95fd367d8de7a83c6bda47792d5d3bdc0df8463ade8225f6763d702a",
+        "bytes": 82281
+      },
+      {
+        "file": "<LOCAL>/attachment-41fc8247b7e9",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1196,
+        "sha256": "ac132b8fcfd9141c771581a4503abccd3809ac8c2bfcfbd0faf9f92b135938a2",
+        "bytes": 345336
+      },
+      {
+        "file": "<LOCAL>/attachment-7668feb9d490",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 673,
+        "sha256": "9c101bb7722b59c8fe36c1005cf6219cfa5fd2e04f4c0259f6240e4e6c726fe3",
+        "bytes": 53415
+      },
+      {
+        "file": "<LOCAL>/attachment-093f09a95684",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1346,
+        "sha256": "39d971c16d0a4edf44a817f0b409296f8727eaf0c0c8c781756a3006f2c930fe",
+        "bytes": 197475
+      },
+      {
+        "file": "<LOCAL>/attachment-595a9fa8b93d",
+        "scale": 1,
+        "width_px": 304,
+        "height_px": 617,
+        "sha256": "3f5d1f9ab0eb4518756c43018bf6401da72c04265c12700b2a951896e03bd0b1",
+        "bytes": 82603
+      },
+      {
+        "file": "<LOCAL>/attachment-953418c8e98c",
+        "scale": 2,
+        "width_px": 608,
+        "height_px": 1234,
+        "sha256": "bc62004bdf7019ecad680b945166151ef7ec756762edaa18923ce6d7d96340fb",
+        "bytes": 353838
+      }
+    ],
+    "notes": [
+      "Three native model previews, 3x3 recipes and explicit result quantities.",
+      "Main cards and Details inspected without showing a window.",
+      "This covers the exemplars; remaining catalogue is not visually accepted."
+    ]
+  },
+  "release": {
+    "owner": "Structura dev runner",
+    "command": "test WikiLibraryTests WikiSchemaTests WikiManifestTests WikiEditorialTests WikiArticleTests WikiEffectPresentationTests WikiSearchCoverageTests ResourceBrowserWorkflowTests ResourceSearchTests --configuration Release",
+    "status": "passed",
+    "pid": 85103,
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "AssetsTests\\.WikiLibraryTests|AssetsTests\\.WikiManifestTests|AssetsTests\\.WikiSchemaTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T103734.094389Z-e5b0e5/package-tests.log",
+        "storage": {
+          "free_bytes": 277593690112,
+          "build_bytes": 7750221824,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 85443,
+        "seconds": 261.983,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 18,
+          "passedTests": 18,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261101T103734.094389Z-e5b0e5/release.xcresult",
+          "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+          "-only-testing:StructuraTests/ResourceSearchTests",
+          "-only-testing:StructuraTests/WikiArticleTests",
+          "-only-testing:StructuraTests/WikiEditorialTests",
+          "-only-testing:StructuraTests/WikiEffectPresentationTests",
+          "-only-testing:StructuraTests/WikiSearchCoverageTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T103734.094389Z-e5b0e5/tests.log",
+        "storage": {
+          "free_bytes": 277558628352,
+          "build_bytes": 7777701888,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 86681,
+        "seconds": 18.922,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 34,
+          "passedTests": 34,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261101T103734.094389Z-e5b0e5/release.xcresult"
+      }
+    ],
+    "started_utc": "20261101T103734.094389Z",
+    "source_sha256": "bb4c03ea4630f51d5b5d19da23ed890678683aba282a16b50034369779c64fc6",
+    "directory": "<PROJECT>/build/dev/runs/20261101T103734.094389Z-e5b0e5",
+    "head": "de50bae54d9ed30b0fc41f89aeb3398e12904a65",
+    "git_status": " M Modules/Engine/Assets/AGENTS.md\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Assets/Sources/ResourceGuide.swift\n M Modules/Engine/Assets/Sources/Wiki/blocks.json\n M Modules/Engine/Assets/Sources/Wiki/entities.json\n M Modules/Engine/Assets/Sources/Wiki/manifest.json\n M Modules/Engine/Assets/Sources/WikiArticle.swift\n M Modules/Engine/Assets/Sources/WikiSchema.swift\n M Modules/Engine/Assets/Tests/WikiManifestTests.swift\n M Modules/Engine/Assets/Tests/WikiSchemaTests.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Tests/WikiArticleTests.swift\n M Modules/Shell/Tests/WikiEffectPresentationTests.swift\n M Modules/UI/DataUI/AGENTS.md\n M Modules/UI/DataUI/Sources/ResourceBrowserSession.swift\n M Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/README.md\n M docs/product/data-and-individual.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M tools/README.md\n M tools/minecraft/wiki-manifest.py\n?? Modules/.build/\n?? Modules/Engine/Assets/Sources/Wiki/articles/\n?? Modules/Engine/Assets/Sources/Wiki/catalog.json\n?? Modules/Engine/Assets/Sources/WikiLibrary.swift\n?? Modules/Engine/Assets/Tests/WikiLibraryTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeRendererScales.json\n?? Modules/Engine/Meshing/Tests/RendererScaleTests.swift\n?? Modules/Shell/Tests/WikiEditorialCostsTests.swift\n?? Modules/Shell/Tests/WikiEditorialTests.swift\n?? Modules/UI/DataUI/Sources/WikiArticleCard.swift\n?? Modules/UI/DataUI/Sources/WikiRecipeView.swift\n?? docs/decisions/0377-prepared-wiki-drafts.md\n?? docs/decisions/0378-native-renderer-scale.md\n?? docs/product/local-wiki.md\n?? measurements/wiki-2026-11-01.json\n?? tools/minecraft/ExtractRendererScales.java\n?? tools/minecraft/extract-renderer-scales.py\n?? tools/test_wiki_manifest.py\n",
+    "sources_unchanged": true,
+    "seconds": 281.546,
+    "exit_code": 0
+  },
+  "costs": {
+    "run": {
+      "owner": "Structura dev runner",
+      "command": "test WikiEditorialCostsTests --configuration Release",
+      "status": "passed",
+      "pid": 87262,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261101T104404.182908Z-ad77f0/release.xcresult",
+            "-only-testing:StructuraTests/WikiEditorialCostsTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261101T104404.182908Z-ad77f0/tests.log",
+          "storage": {
+            "free_bytes": 277747163136,
+            "build_bytes": 7699476480,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 87314,
+          "seconds": 12.58,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261101T104404.182908Z-ad77f0/release.xcresult"
+        }
+      ],
+      "started_utc": "20261101T104404.182908Z",
+      "source_sha256": "bb4c03ea4630f51d5b5d19da23ed890678683aba282a16b50034369779c64fc6",
+      "directory": "<PROJECT>/build/dev/runs/20261101T104404.182908Z-ad77f0",
+      "head": "de50bae54d9ed30b0fc41f89aeb3398e12904a65",
+      "git_status": " M Modules/Engine/Assets/AGENTS.md\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Assets/Sources/ResourceGuide.swift\n M Modules/Engine/Assets/Sources/Wiki/blocks.json\n M Modules/Engine/Assets/Sources/Wiki/entities.json\n M Modules/Engine/Assets/Sources/Wiki/manifest.json\n M Modules/Engine/Assets/Sources/WikiArticle.swift\n M Modules/Engine/Assets/Sources/WikiSchema.swift\n M Modules/Engine/Assets/Tests/WikiManifestTests.swift\n M Modules/Engine/Assets/Tests/WikiSchemaTests.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Tests/WikiArticleTests.swift\n M Modules/Shell/Tests/WikiEffectPresentationTests.swift\n M Modules/UI/DataUI/AGENTS.md\n M Modules/UI/DataUI/Sources/ResourceBrowserSession.swift\n M Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/README.md\n M docs/product/data-and-individual.md\n M docs/proposals/2026-10-28-editorial-wiki.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M tools/README.md\n M tools/minecraft/wiki-manifest.py\n?? Modules/.build/\n?? Modules/Engine/Assets/Sources/Wiki/articles/\n?? Modules/Engine/Assets/Sources/Wiki/catalog.json\n?? Modules/Engine/Assets/Sources/WikiLibrary.swift\n?? Modules/Engine/Assets/Tests/WikiLibraryTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeRendererScales.json\n?? Modules/Engine/Meshing/Tests/RendererScaleTests.swift\n?? Modules/Shell/Tests/WikiEditorialCostsTests.swift\n?? Modules/Shell/Tests/WikiEditorialTests.swift\n?? Modules/UI/DataUI/Sources/WikiArticleCard.swift\n?? Modules/UI/DataUI/Sources/WikiRecipeView.swift\n?? docs/decisions/0377-prepared-wiki-drafts.md\n?? docs/decisions/0378-native-renderer-scale.md\n?? docs/product/local-wiki.md\n?? measurements/wiki-2026-11-01.json\n?? tools/minecraft/ExtractRendererScales.java\n?? tools/minecraft/extract-renderer-scales.py\n?? tools/test_wiki_manifest.py\n",
+      "sources_unchanged": true,
+      "seconds": 13.054,
+      "exit_code": 0
+    },
+    "measurement": {
+      "after_fifty": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 218398720,
+        "physical_footprint_bytes": 113869832,
+        "rss_bytes": 192675840,
+        "virtual_bytes": 500983070720
+      },
+      "after_first": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 218398720,
+        "physical_footprint_bytes": 109511688,
+        "rss_bytes": 186712064,
+        "virtual_bytes": 500978647040
+      },
+      "after_retire": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 218398720,
+        "physical_footprint_bytes": 112919560,
+        "rss_bytes": 192692224,
+        "virtual_bytes": 500983070720
+      },
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 218398720,
+        "physical_footprint_bytes": 98861944,
+        "rss_bytes": 158580736,
+        "virtual_bytes": 500764622848
+      },
+      "first_ready_seconds": 0.20064679166534916,
+      "network": false,
+      "pid": 87347,
+      "prepared_articles": 3,
+      "scenario": "One process after client materials load; first Wiki card then 50 visits over the prepared typed resources",
+      "typed_resources": 45,
+      "visit_seconds": [
+        0.0009401249699294567,
+        0.15650379162980244,
+        0.14940175000810996,
+        0.15829812502488494,
+        0.15493904170580208,
+        0.1585511249722913,
+        0.15914054168388247,
+        0.1542120416997932,
+        0.16632141667651013,
+        0.16308870835928246,
+        0.15495795832248405,
+        0.15923270833445713,
+        0.1589568333583884,
+        0.14680983335711062,
+        0.1480589583516121,
+        0.15791170834563673,
+        0.1559651666902937,
+        0.15386320831021294,
+        0.15576125000370666,
+        0.16107070836005732,
+        0.16039233328774571,
+        0.15821400005370378,
+        0.16010158334393054,
+        0.15909362502861768,
+        0.15153854165691882,
+        0.16088766668690369,
+        0.15798291668761522,
+        0.15321129170479253,
+        0.1540899999672547,
+        0.1529208749998361,
+        0.1529609999852255,
+        0.153348958294373,
+        0.1546914583304897,
+        0.14959729166002944,
+        0.14361241669394076,
+        0.15109266666695476,
+        0.14912216668017209,
+        0.1490792083204724,
+        0.14760529168415815,
+        0.15192341664806008,
+        0.14676354167750105,
+        0.14729837502818555,
+        0.1497791666770354,
+        0.15182525001000613,
+        0.15169554168824106,
+        0.14673779165605083,
+        0.15545129164820537,
+        0.1581812499789521,
+        0.1527748333173804,
+        0.15247179166181013
+      ],
+      "window_opened": false,
+      "world_opened": false,
+      "world_renderer": false
+    },
+    "visit_p50_seconds": 0.15397660413873382,
+    "visit_p95_seconds": 0.16107070836005732,
+    "limits": "One descriptive process, 3 articles / 45 typed resources; no whole-catalogue or comparative performance claim."
+  },
+  "quick": {
+    "owner": "Structura dev runner",
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 87961,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T104908.634227Z-5650b7/repository-policy.log",
+        "pid": 88778,
+        "seconds": 0.035,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T104908.634227Z-5650b7/architecture.log",
+        "pid": 88782,
+        "seconds": 5.537,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T104908.634227Z-5650b7/module-map.log",
+        "pid": 88787,
+        "seconds": 0.151,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261101T104908.634227Z-5650b7/tool-tests.log",
+        "pid": 88791,
+        "seconds": 10.906,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261101T104908.634227Z",
+    "source_sha256": "bb4c03ea4630f51d5b5d19da23ed890678683aba282a16b50034369779c64fc6",
+    "directory": "<PROJECT>/build/dev/runs/20261101T104908.634227Z-5650b7",
+    "head": "de50bae54d9ed30b0fc41f89aeb3398e12904a65",
+    "git_status": " M Modules/Engine/Assets/AGENTS.md\n M Modules/Engine/Assets/Sources/ObjectModels.swift\n M Modules/Engine/Assets/Sources/ResourceGuide.swift\n M Modules/Engine/Assets/Sources/Wiki/blocks.json\n M Modules/Engine/Assets/Sources/Wiki/entities.json\n M Modules/Engine/Assets/Sources/Wiki/manifest.json\n M Modules/Engine/Assets/Sources/WikiArticle.swift\n M Modules/Engine/Assets/Sources/WikiSchema.swift\n M Modules/Engine/Assets/Tests/WikiManifestTests.swift\n M Modules/Engine/Assets/Tests/WikiSchemaTests.swift\n M Modules/Engine/Meshing/AGENTS.md\n M Modules/Engine/Meshing/Sources/EntityAppearance.swift\n M Modules/Engine/Meshing/Sources/ObjectMesher.swift\n M Modules/Shell/AGENTS.md\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/WikiWorkspace.swift\n M Modules/Shell/Tests/WikiArticleTests.swift\n M Modules/Shell/Tests/WikiEffectPresentationTests.swift\n M Modules/UI/DataUI/AGENTS.md\n M Modules/UI/DataUI/Sources/ResourceBrowserSession.swift\n M Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift\n M docs/decisions/README.md\n M docs/plan.md\n M docs/product/README.md\n M docs/product/data-and-individual.md\n M docs/proposals/2026-10-28-editorial-wiki.md\n M docs/research/2026-10-28-claude-entity-animation.md\n M tools/README.md\n M tools/minecraft/wiki-manifest.py\n?? Modules/.build/\n?? Modules/Engine/Assets/Sources/Wiki/articles/\n?? Modules/Engine/Assets/Sources/Wiki/catalog.json\n?? Modules/Engine/Assets/Sources/WikiLibrary.swift\n?? Modules/Engine/Assets/Tests/WikiLibraryTests.swift\n?? Modules/Engine/Meshing/Tests/Fixtures/NativeRendererScales.json\n?? Modules/Engine/Meshing/Tests/RendererScaleTests.swift\n?? Modules/Shell/Tests/WikiEditorialCostsTests.swift\n?? Modules/Shell/Tests/WikiEditorialTests.swift\n?? Modules/UI/DataUI/Sources/WikiArticleCard.swift\n?? Modules/UI/DataUI/Sources/WikiRecipeView.swift\n?? docs/decisions/0377-prepared-wiki-drafts.md\n?? docs/decisions/0378-native-renderer-scale.md\n?? docs/product/local-wiki.md\n?? measurements/wiki-2026-11-01.json\n?? tools/minecraft/ExtractRendererScales.java\n?? tools/minecraft/extract-renderer-scales.py\n?? tools/test_wiki_manifest.py\n",
+    "sources_unchanged": true,
+    "seconds": 17.12,
+    "exit_code": 0
+  },
+  "wiki_sources_still_match_debug": true,
+  "remaining": {
+    "unprepared_manifest_records": 1626,
+    "unprepared_topics": [
+      "Crafting"
+    ],
+    "independent_editorial_review": "open",
+    "whole_catalogue_validation": "not claimed"
+  },
+  "quick_tool_test_count": 189
+}

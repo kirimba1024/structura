@@ -1,0 +1,3148 @@
+[
+  {
+    "schemaVersion": 1,
+    "identity": {
+      "articleID": "minecraft:topic/planks",
+      "name": "Planks",
+      "type": "Building material",
+      "resources": [
+        {
+          "resourceID": "minecraft:acacia_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:acacia_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:bamboo_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:bamboo_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:birch_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:birch_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:cherry_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:cherry_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:crimson_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:crimson_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:dark_oak_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:dark_oak_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:jungle_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:jungle_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:mangrove_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:mangrove_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:oak_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:oak_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:spruce_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:spruce_planks",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:warped_planks",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:warped_planks",
+          "kind": "item"
+        }
+      ],
+      "familyID": "minecraft:planks"
+    },
+    "appliesTo": {
+      "edition": "java",
+      "clientVersions": [
+        "1.21.1"
+      ],
+      "differences": []
+    },
+    "summary": "Build floors and walls, then use matching planks to craft wooden fittings and everyday tools.",
+    "preview": {
+      "presentation": "model",
+      "resource": {
+        "resourceID": "minecraft:oak_planks",
+        "kind": "block"
+      }
+    },
+    "keyFacts": [
+      {
+        "id": "use",
+        "title": "Use",
+        "value": {
+          "text": "Construction and crafting"
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "tool",
+        "title": "Breaking",
+        "value": {
+          "text": "An axe is quickest; breaking by hand still drops the block."
+        },
+        "sourceRefs": [
+          1
+        ],
+        "icon": {
+          "resourceID": "minecraft:iron_axe",
+          "kind": "item"
+        }
+      },
+      {
+        "id": "matching",
+        "title": "Wood choice",
+        "value": {
+          "text": "Use matching planks for wood-specific doors, gates and other fittings."
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "fire",
+        "title": "Fire",
+        "value": {
+          "text": "Flammable, except crimson and warped planks."
+        },
+        "sourceRefs": [
+          2
+        ]
+      },
+      {
+        "id": "fuel",
+        "title": "Furnace fuel",
+        "value": {
+          "text": "Usable as fuel, except crimson and warped planks."
+        },
+        "sourceRefs": [
+          2
+        ]
+      }
+    ],
+    "obtaining": [
+      {
+        "method": "Crafting",
+        "summary": "Logs, wood, stems and hyphae produce matching planks. Bamboo uses a block of bamboo or stripped bamboo.",
+        "recipeRefs": [
+          "minecraft:oak_planks",
+          "minecraft:spruce_planks",
+          "minecraft:birch_planks",
+          "minecraft:jungle_planks",
+          "minecraft:acacia_planks",
+          "minecraft:dark_oak_planks",
+          "minecraft:mangrove_planks",
+          "minecraft:cherry_planks",
+          "minecraft:bamboo_planks",
+          "minecraft:crimson_planks",
+          "minecraft:warped_planks"
+        ],
+        "sourceRefs": [
+          0
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "recipeRef": "minecraft:oak_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:oak_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:oak_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:spruce_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:spruce_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:spruce_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:birch_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:birch_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:birch_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:jungle_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:jungle_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:jungle_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:acacia_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:acacia_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:acacia_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:dark_oak_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:dark_oak_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:dark_oak_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:mangrove_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:mangrove_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:mangrove_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:cherry_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:cherry_logs",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:cherry_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:bamboo_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:bamboo_blocks",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:bamboo_planks",
+          "count": 2
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:crimson_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:crimson_stems",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:crimson_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      },
+      {
+        "recipeRef": "minecraft:warped_planks",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "tag",
+                "resourceID": "minecraft:warped_stems",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:warped_planks",
+          "count": 4
+        },
+        "layout": "shapeless"
+      }
+    ],
+    "variantFacts": [
+      {
+        "resource": {
+          "resourceID": "minecraft:oak_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:oak_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:oak_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:oak_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:spruce_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:spruce_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:spruce_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:spruce_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:birch_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:birch_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:birch_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:birch_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:jungle_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:jungle_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:jungle_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:jungle_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:acacia_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:acacia_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:acacia_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:acacia_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:dark_oak_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:dark_oak_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:dark_oak_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:dark_oak_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:mangrove_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:mangrove_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:mangrove_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:mangrove_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:cherry_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:cherry_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:cherry_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:cherry_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:bamboo_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 2,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:bamboo_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:bamboo_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 2,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Usable as fuel"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:bamboo_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:crimson_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Cannot fuel a furnace"
+            },
+            "sourceRefs": [
+              0,
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:crimson_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:crimson_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Cannot fuel a furnace"
+            },
+            "sourceRefs": [
+              0,
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:crimson_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:warped_planks",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Cannot fuel a furnace"
+            },
+            "sourceRefs": [
+              0,
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:warped_planks"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:warped_planks",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "yield",
+            "title": "Crafting yield",
+            "value": {
+              "number": 4,
+              "unit": "planks per ingredient"
+            },
+            "sourceRefs": [
+              0
+            ]
+          },
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          },
+          {
+            "id": "fuel",
+            "title": "Furnace fuel",
+            "value": {
+              "text": "Cannot fuel a furnace"
+            },
+            "sourceRefs": [
+              0,
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:warped_planks"
+        ]
+      }
+    ],
+    "details": [
+      {
+        "title": "Nether wood",
+        "paragraphs": [
+          "Crimson and warped planks do not catch fire and cannot fuel a furnace. Their crafted sticks remain a separate item with its own fuel behavior."
+        ],
+        "sourceRefs": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "title": "Reference recipes",
+        "paragraphs": [
+          "These recipes describe the Java 1.21.1 client. A world data pack can replace recipes. The ingredient choices preserve the matching wood family."
+        ],
+        "sourceRefs": [
+          0
+        ]
+      }
+    ],
+    "related": [
+      {
+        "articleID": "minecraft:topic/crafting",
+        "reason": "Use a crafting grid"
+      },
+      {
+        "articleID": "minecraft:topic/fence_gate",
+        "reason": "Make an opening in a fence"
+      },
+      {
+        "articleID": "minecraft:item/stick",
+        "reason": "A basic crafting ingredient"
+      }
+    ],
+    "editorialVersion": "2026-11-01.1",
+    "provenance": {
+      "editorialState": "drafted",
+      "visualState": "unreviewed",
+      "batchID": "wiki-001-exemplars",
+      "author": "Codex root",
+      "sources": [
+        {
+          "title": "Minecraft Java Edition 1.21.1 client data",
+          "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+          "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+          "readAt": "2026-11-01",
+          "license": "Mojang Studios game data; factual reference",
+          "attribution": "Mojang Studios; recipes and registry tags read from the installed client"
+        },
+        {
+          "title": "Block of the Week: Planks",
+          "url": "https://www.minecraft.net/en-us/article/block-week--planks",
+          "revision": "Published 2021-03-11; read 2026-11-01",
+          "readAt": "2026-11-01",
+          "license": "Copyright Mojang Studios; original factual summary",
+          "attribution": "Duncan Geere / Minecraft.net"
+        },
+        {
+          "title": "Planks · Minecraft Wiki",
+          "url": "https://minecraft.wiki/w/Planks",
+          "revision": "Search-index article read 2026-11-01; numerical page revision unavailable",
+          "readAt": "2026-11-01",
+          "license": "CC BY-NC-SA 3.0",
+          "attribution": "Minecraft Wiki contributors; original factual paraphrase for Java 1.21.1."
+        }
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "identity": {
+      "articleID": "minecraft:topic/fence_gate",
+      "name": "Fence Gate",
+      "type": "Switchable barrier",
+      "resources": [
+        {
+          "resourceID": "minecraft:acacia_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:acacia_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:bamboo_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:bamboo_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:birch_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:birch_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:cherry_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:cherry_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:crimson_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:crimson_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:dark_oak_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:dark_oak_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:jungle_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:jungle_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:mangrove_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:mangrove_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:oak_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:oak_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:spruce_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:spruce_fence_gate",
+          "kind": "item"
+        },
+        {
+          "resourceID": "minecraft:warped_fence_gate",
+          "kind": "block"
+        },
+        {
+          "resourceID": "minecraft:warped_fence_gate",
+          "kind": "item"
+        }
+      ],
+      "familyID": "minecraft:fence_gates"
+    },
+    "appliesTo": {
+      "edition": "java",
+      "clientVersions": [
+        "1.21.1"
+      ],
+      "differences": []
+    },
+    "summary": "Add a controllable entrance to a fence or wall while keeping its surrounding enclosure connected.",
+    "preview": {
+      "presentation": "model",
+      "resource": {
+        "resourceID": "minecraft:oak_fence_gate",
+        "kind": "block"
+      }
+    },
+    "keyFacts": [
+      {
+        "id": "control",
+        "title": "Opening",
+        "value": {
+          "text": "Use by hand, with redstone, or with a wind charge."
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "barrier",
+        "title": "Closed barrier",
+        "value": {
+          "number": 1.5,
+          "unit": "blocks high"
+        },
+        "sourceRefs": [
+          2
+        ]
+      },
+      {
+        "id": "open",
+        "title": "When open",
+        "value": {
+          "text": "Entities can pass through the opening."
+        },
+        "sourceRefs": [
+          2
+        ]
+      },
+      {
+        "id": "connections",
+        "title": "Connections",
+        "value": {
+          "text": "Fences and walls connect to compatible gate sides; panes and iron bars do not."
+        },
+        "sourceRefs": [
+          2
+        ]
+      },
+      {
+        "id": "fire",
+        "title": "Fire",
+        "value": {
+          "text": "Flammable, except crimson and warped gates."
+        },
+        "sourceRefs": [
+          2
+        ]
+      }
+    ],
+    "obtaining": [
+      {
+        "method": "Crafting",
+        "summary": "Arrange four sticks around two matching planks in a crafting table. The plank type determines the gate.",
+        "recipeRefs": [
+          "minecraft:oak_fence_gate",
+          "minecraft:spruce_fence_gate",
+          "minecraft:birch_fence_gate",
+          "minecraft:jungle_fence_gate",
+          "minecraft:acacia_fence_gate",
+          "minecraft:dark_oak_fence_gate",
+          "minecraft:mangrove_fence_gate",
+          "minecraft:cherry_fence_gate",
+          "minecraft:bamboo_fence_gate",
+          "minecraft:crimson_fence_gate",
+          "minecraft:warped_fence_gate"
+        ],
+        "sourceRefs": [
+          0
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "recipeRef": "minecraft:oak_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:oak_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:oak_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:oak_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:spruce_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:spruce_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:spruce_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:spruce_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:birch_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:birch_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:birch_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:birch_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:jungle_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:jungle_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:jungle_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:jungle_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:acacia_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:acacia_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:acacia_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:acacia_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:dark_oak_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:dark_oak_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:dark_oak_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:dark_oak_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:mangrove_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:mangrove_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:mangrove_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:mangrove_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:cherry_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:cherry_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:cherry_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:cherry_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:bamboo_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:bamboo_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:bamboo_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:bamboo_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:crimson_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:crimson_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:crimson_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:crimson_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      },
+      {
+        "recipeRef": "minecraft:warped_fence_gate",
+        "state": "resolved",
+        "origin": "client",
+        "slots": [
+          {
+            "index": 0,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:warped_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:warped_planks",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "alternatives": [
+              {
+                "kind": "item",
+                "resourceID": "minecraft:stick",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "result": {
+          "resourceID": "minecraft:warped_fence_gate",
+          "count": 1
+        },
+        "layout": "grid",
+        "width": 3,
+        "height": 2
+      }
+    ],
+    "variantFacts": [
+      {
+        "resource": {
+          "resourceID": "minecraft:oak_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:oak_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:oak_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:oak_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:spruce_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:spruce_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:spruce_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:spruce_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:birch_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:birch_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:birch_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:birch_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:jungle_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:jungle_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:jungle_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:jungle_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:acacia_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:acacia_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:acacia_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:acacia_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:dark_oak_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:dark_oak_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:dark_oak_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:dark_oak_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:mangrove_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:mangrove_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:mangrove_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:mangrove_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:cherry_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:cherry_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:cherry_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:cherry_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:bamboo_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:bamboo_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:bamboo_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Flammable"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:bamboo_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:crimson_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:crimson_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:crimson_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:crimson_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:warped_fence_gate",
+          "kind": "block"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:warped_fence_gate"
+        ]
+      },
+      {
+        "resource": {
+          "resourceID": "minecraft:warped_fence_gate",
+          "kind": "item"
+        },
+        "facts": [
+          {
+            "id": "fire",
+            "title": "Fire",
+            "value": {
+              "text": "Does not catch fire"
+            },
+            "sourceRefs": [
+              2
+            ]
+          }
+        ],
+        "recipeRefs": [
+          "minecraft:warped_fence_gate"
+        ]
+      }
+    ],
+    "details": [
+      {
+        "title": "Redstone",
+        "paragraphs": [
+          "Power opens the gate and removing power closes it. A player can still operate a powered gate; another power transition updates it again."
+        ],
+        "sourceRefs": [
+          2
+        ]
+      },
+      {
+        "title": "Placement",
+        "paragraphs": [
+          "Facing and open states determine its passage direction. A gate between walls sits lower visually while retaining its closed barrier. The block below is not required to keep it in place."
+        ],
+        "sourceRefs": [
+          2
+        ]
+      }
+    ],
+    "related": [
+      {
+        "articleID": "minecraft:topic/planks",
+        "reason": "Choose the gate material"
+      },
+      {
+        "articleID": "minecraft:block/oak_fence",
+        "reason": "Build the surrounding fence"
+      },
+      {
+        "articleID": "minecraft:item/redstone",
+        "reason": "Control the opening"
+      }
+    ],
+    "editorialVersion": "2026-11-01.1",
+    "provenance": {
+      "editorialState": "drafted",
+      "visualState": "unreviewed",
+      "batchID": "wiki-001-exemplars",
+      "author": "Codex root",
+      "sources": [
+        {
+          "title": "Minecraft Java Edition 1.21.1 client data",
+          "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+          "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+          "readAt": "2026-11-01",
+          "license": "Mojang Studios game data; factual reference",
+          "attribution": "Mojang Studios; recipes and registry tags read from the installed client"
+        },
+        {
+          "title": "Block of the Month: Fence gate",
+          "url": "https://www.minecraft.net/en-us/article/fence-gate",
+          "revision": "Published 2025-11-01; read 2026-11-01",
+          "readAt": "2026-11-01",
+          "license": "Copyright Mojang Studios; original factual summary",
+          "attribution": "Duncan Geere / Minecraft.net"
+        },
+        {
+          "title": "Fence Gate · Minecraft Wiki",
+          "url": "https://minecraft.wiki/w/Fence_Gate",
+          "revision": "Search-index article read 2026-11-01; numerical page revision unavailable",
+          "readAt": "2026-11-01",
+          "license": "CC BY-NC-SA 3.0",
+          "attribution": "Minecraft Wiki contributors; original factual paraphrase for Java 1.21.1."
+        }
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "identity": {
+      "articleID": "minecraft:entity/skeleton",
+      "name": "Skeleton",
+      "type": "Hostile creature",
+      "resources": [
+        {
+          "resourceID": "minecraft:skeleton",
+          "kind": "entity"
+        }
+      ]
+    },
+    "appliesTo": {
+      "edition": "java",
+      "clientVersions": [
+        "1.21.1"
+      ],
+      "differences": []
+    },
+    "summary": "An undead archer that attacks at range and supplies bones and arrows when defeated.",
+    "preview": {
+      "presentation": "model",
+      "resource": {
+        "resourceID": "minecraft:skeleton",
+        "kind": "entity"
+      }
+    },
+    "keyFacts": [
+      {
+        "id": "health",
+        "title": "Typical health",
+        "value": {
+          "number": 20,
+          "unit": "HP"
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "behavior",
+        "title": "Behavior",
+        "value": {
+          "text": "Hostile"
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "attack",
+        "title": "Usual attack",
+        "value": {
+          "text": "Bow and arrows"
+        },
+        "sourceRefs": [
+          1
+        ],
+        "icon": {
+          "resourceID": "minecraft:bow",
+          "kind": "item"
+        }
+      },
+      {
+        "id": "daylight",
+        "title": "Daylight",
+        "value": {
+          "text": "Burns in direct sunlight unless protected."
+        },
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "id": "drops",
+        "title": "Common drops",
+        "value": {
+          "text": "Bones and arrows; Looting can increase their amounts."
+        },
+        "sourceRefs": [
+          0
+        ],
+        "icon": {
+          "resourceID": "minecraft:bone",
+          "kind": "item"
+        }
+      }
+    ],
+    "obtaining": [
+      {
+        "method": "Encountering",
+        "summary": "Found in dark Overworld areas and at night, and in Nether locations including soul sand valleys. Trial spawners can also produce skeletons.",
+        "recipeRefs": [],
+        "sourceRefs": [
+          1
+        ]
+      }
+    ],
+    "recipes": [],
+    "variantFacts": [],
+    "details": [
+      {
+        "title": "Drops",
+        "paragraphs": [
+          "The ordinary loot table rolls 0–2 bones and 0–2 arrows independently. Looting can add more. Picked-up equipment and naturally spawned equipment follow separate drop rules."
+        ],
+        "sourceRefs": [
+          0,
+          1
+        ]
+      },
+      {
+        "title": "Sunlight and equipment",
+        "paragraphs": [
+          "Shade, water or head armor can prevent burning. Protective head armor can lose durability. Equipment shown on an individual belongs to its saved data, not to every skeleton."
+        ],
+        "sourceRefs": [
+          1
+        ]
+      },
+      {
+        "title": "Cold variant",
+        "paragraphs": [
+          "A skeleton kept in powder snow can convert to a stray. Bogged are a separate poisonous-arrow variant; they are not the result of that conversion."
+        ],
+        "sourceRefs": [
+          1
+        ]
+      }
+    ],
+    "related": [
+      {
+        "articleID": "minecraft:item/bone",
+        "reason": "A common drop"
+      },
+      {
+        "articleID": "minecraft:item/arrow",
+        "reason": "A common drop and projectile"
+      },
+      {
+        "articleID": "minecraft:entity/stray",
+        "reason": "Cold skeleton variant"
+      },
+      {
+        "articleID": "minecraft:entity/bogged",
+        "reason": "Poison-arrow relative"
+      }
+    ],
+    "editorialVersion": "2026-11-01.1",
+    "provenance": {
+      "editorialState": "drafted",
+      "visualState": "unreviewed",
+      "batchID": "wiki-001-exemplars",
+      "author": "Codex root",
+      "sources": [
+        {
+          "title": "Minecraft Java Edition 1.21.1 client data",
+          "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+          "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+          "readAt": "2026-11-01",
+          "license": "Mojang Studios game data; factual reference",
+          "attribution": "Mojang Studios; recipes and registry tags read from the installed client"
+        },
+        {
+          "title": "Skeleton — Minecraft Wiki",
+          "url": "https://minecraft.wiki/w/Skeleton",
+          "revision": "Search-index article read 2026-11-01; numerical page revision unavailable",
+          "readAt": "2026-11-01",
+          "license": "CC BY-NC-SA 3.0",
+          "attribution": "Minecraft Wiki contributors; original paraphrase, Java 1.21.1 scope"
+        }
+      ]
+    }
+  }
+]

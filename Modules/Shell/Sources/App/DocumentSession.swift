@@ -444,6 +444,7 @@ struct DocumentOpenFailure {
     private func retireDocument() -> Task<Void,Never> {
         dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         atlas.retire()
+        wiki.reset()
         atlasReturn = nil
         lastMapWasAtlas = false
         terrainDemand.cancel()
@@ -1187,6 +1188,7 @@ struct DocumentOpenFailure {
         dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         modelPlayback.select(.still)
         atlas.retire()
+        wiki.retire()
         generation += 1
         if ownsSharedContext { individual.cancel(); catalog.stop() }
         if !isWorkshop { workshop.opening?.cancelOpening() }

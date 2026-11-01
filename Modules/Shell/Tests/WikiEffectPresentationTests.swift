@@ -55,7 +55,11 @@ import XCTest
         let entry = try XCTUnwrap(materials.guide?.entry("minecraft:wither"))
         session.openWiki(); session.wiki.open(.resource(entry,kind: "effect")); session.wiki.open(.resource(entry,kind: "entity"))
         let view = host(WikiWorkspace(session: session,editing: editing,height: 500))
-        view.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(30))
+        for _ in 0..<100 {
+            view.layoutSubtreeIfNeeded()
+            if targets(view).contains(where: { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true }) { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
         XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true })
         XCTAssertTrue(session.wiki.goBack())
         view.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(30)); view.layoutSubtreeIfNeeded()

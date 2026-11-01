@@ -1,0 +1,178 @@
+import AppKit
+import Assets
+import Concurrency
+import DataUI
+import PixelUI
+import SwiftUI
+import TestSupport
+import XCTest
+@testable import Shell
+
+@MainActor final class WikiEditorialTests: XCTestCase {
+    func testFamilyBooksDetailsAndRelatedKeepTheirLocalAddressAndScroll() async throws {
+        let wiki = WikiSession()
+        wiki.open(title: "Planks",guide: nil)
+        await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.article.identity.articleID,"minecraft:topic/planks")
+        wiki.scrollOffset = 180
+        wiki.showDetails(); await wiki.load(materials: nil)
+        XCTAssertTrue(wiki.showsDetails); XCTAssertEqual(wiki.scrollOffset,0)
+        wiki.open(articleID: "minecraft:topic/fence_gate"); await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.name,"Fence Gate"); XCTAssertFalse(wiki.showsDetails)
+        XCTAssertTrue(wiki.goBack()); await wiki.load(materials: nil)
+        XCTAssertTrue(wiki.showsDetails)
+        XCTAssertTrue(wiki.goBack()); await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.scrollOffset,180); XCTAssertFalse(wiki.showsDetails)
+        XCTAssertEqual(wiki.article?.recipes.count,1)
+        wiki.open(WikiSchema.Resource(resourceID: "minecraft:warped_planks",kind: .block)); await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.name,"Warped Planks")
+        XCTAssertEqual(wiki.article?.recipes.first?.recipeRef,"minecraft:warped_planks")
+        wiki.open(articleID: "minecraft:item/stick"); await wiki.load(materials: nil)
+        XCTAssertNil(wiki.article); XCTAssertEqual(wiki.entryID,"minecraft:stick"); XCTAssertEqual(wiki.entryKind,"item")
+    }
+
+    func testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle() async throws {
+        let materials = try TestResources.java1211Materials(),guide = try XCTUnwrap(materials.guide),wiki = WikiSession()
+        let chicken = try XCTUnwrap(guide.entry("minecraft:chicken"))
+        XCTAssertEqual(CatalogChoice.resource(chicken,kind: "entity").name,"Chicken")
+        XCTAssertEqual(CatalogChoice.resource(chicken,kind: "item").name,"Raw Chicken")
+        for (query,kind) in [("Chicken","entity"),("Raw  Chicken","item")] {
+            let results = ResourceCatalogPage(guide: guide,kind: nil,request: .init(search: query,category: nil,page: 0))
+            XCTAssertEqual(results.choices.first?.identifier,"minecraft:chicken")
+            XCTAssertEqual(results.choices.first?.kind,kind)
+        }
+        wiki.open(title: "Chicken",guide: guide); await wiki.load(materials: materials)
+        XCTAssertEqual(wiki.entryKind,"entity"); XCTAssertEqual(wiki.selectedTitle,"Chicken")
+        wiki.open(title: "Raw Chicken",guide: guide); await wiki.load(materials: materials)
+        XCTAssertEqual(wiki.entryKind,"item")
+        wiki.open(title: "Wither",guide: guide); await wiki.load(materials: materials)
+        XCTAssertNil(wiki.entryID)
+        XCTAssertEqual(Set(wiki.alternatives.flatMap(\.kinds)),[.entity,.effect])
+        wiki.open(try XCTUnwrap(wiki.alternatives.first { $0.kinds == [.effect] })); await wiki.load(materials: materials)
+        XCTAssertEqual(wiki.entryKind,"effect"); XCTAssertNil(wiki.article)
+        XCTAssertEqual(wiki.webURL(in: guide),WikiArticle.source("Wither (effect)"))
+        XCTAssertTrue(wiki.goBack()); await wiki.load(materials: materials)
+        XCTAssertEqual(wiki.alternatives.count,2)
+        wiki.open(.resource(.init(id: "mod:skeleton",name: "Skeleton",kinds: ["entity"],description: "",tags: [],properties: [:]),kind: "entity"))
+        await wiki.load(materials: materials)
+        XCTAssertNil(wiki.article); XCTAssertNil(wiki.webURL(in: guide))
+        wiki.open(title: "Planks",guide: guide)
+        await wiki.load(materials: MaterialLibrary(textures: [],layers: [:],guide: guide))
+        XCTAssertNil(wiki.library); XCTAssertNil(wiki.article)
+    }
+
+    func testCancelledOldReadCannotClearANewerReadAndRetirementRejectsItsResult() async throws {
+        let worker = WorkPool(name: "Held Wiki read",count: 1),release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let occupied = expectation(description: "Wiki worker held")
+        let holding = Task { try await worker.run { occupied.fulfill(); release.wait() } }
+        await fulfillment(of: [occupied],timeout: 5)
+        let wiki = WikiSession(); wiki.open(title: "Planks",guide: nil)
+        let oldStarted = expectation(description: "Old read started"),newStarted = expectation(description: "New read started")
+        let old = Task { oldStarted.fulfill(); await wiki.load(materials: nil,worker: worker) }
+        await fulfillment(of: [oldStarted],timeout: 5)
+        let latest = Task { newStarted.fulfill(); await wiki.load(materials: nil,worker: worker) }
+        await fulfillment(of: [newStarted],timeout: 5)
+        old.cancel(); await old.value
+        XCTAssertTrue(wiki.loading)
+        wiki.retire(); release.signal(); try await holding.value; await latest.value
+        XCTAssertNil(wiki.article); XCTAssertNil(wiki.library); XCTAssertFalse(wiki.loading)
+        wiki.reset(); wiki.open(title: "Skeleton",guide: nil); await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.name,"Skeleton")
+    }
+
+    func testExemplarsFit304PointsWithRealPreviewsRecipesAndReadableChildrenAtBothScales() async throws {
+        let materials = try TestResources.java1211Materials(),wiki = WikiSession()
+        for id in ["minecraft:oak_planks","minecraft:oak_fence_gate","minecraft:skeleton"] {
+            let entry = try XCTUnwrap(materials.guide?.entry(id))
+            wiki.open(entry); await wiki.load(materials: materials)
+            let page = try XCTUnwrap(wiki.article),library = try XCTUnwrap(wiki.library)
+            let host = host(WikiArticleCard(page: page,library: library,materials: materials,open: { _ in },openResource: { _ in },showDetails: {}).padding(8).frame(width: 304))
+            for _ in 0..<100 {
+                host.layoutSubtreeIfNeeded()
+                if hints(host).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            host.frame.size = host.fittingSize; host.layoutSubtreeIfNeeded()
+            XCTAssertEqual(host.bounds.width,304,accuracy: 0.5)
+            let preview = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(page.name+" preview\n") == true })
+            XCTAssertEqual(preview.bounds.width,112,accuracy: 0.5); XCTAssertEqual(preview.bounds.height,112,accuracy: 0.5)
+            XCTAssertTrue(preview.accessibilityHelp()?.contains("3D model rendered") == true,id)
+            for child in hints(host) {
+                let rect = child.convert(child.bounds,to: host)
+                XCTAssertGreaterThanOrEqual(rect.minX,-0.5,id); XCTAssertLessThanOrEqual(rect.maxX,304.5,id)
+                XCTAssertGreaterThan(rect.height,0,id)
+            }
+            XCTAssertEqual(hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Java 1.21.1 recipe\n") == true }.count,id.contains("skeleton") ? 0 : 1)
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                for scale in [1,2] { try capture(host,scale: scale).write(to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-"+id.dropFirst(10)+"-\(scale)x.png")) }
+            }
+            let details = self.host(WikiArticleCard(page: page,library: library,materials: materials,details: true,open: { _ in },openResource: { _ in },showDetails: {}).padding(8).frame(width: 304))
+            details.frame.size = details.fittingSize; details.layoutSubtreeIfNeeded()
+            for child in hints(details) {
+                let rect = child.convert(child.bounds,to: details)
+                XCTAssertGreaterThanOrEqual(rect.minX,-0.5,id); XCTAssertLessThanOrEqual(rect.maxX,304.5,id)
+                XCTAssertGreaterThan(rect.height,0,id)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                for scale in [1,2] { try capture(details,scale: scale).write(to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-"+id.dropFirst(10)+"-details-\(scale)x.png")) }
+            }
+        }
+    }
+
+    func testRenderedBackRestoresTheActualScrollPosition() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let materials = try TestResources.java1211Materials()
+        fixture.session.open(fixture.file,preparedMaterials: materials)
+        await fixture.session.waitForOpening()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.openWiki("minecraft:oak_planks")
+        XCTAssertEqual(editing.exportMaterials?.objects?.version,WikiLibrary.referenceVersion)
+        let view = host(WikiWorkspace(session: session,editing: editing,height: 450))
+        view.frame.size = CGSize(width: 320,height: 450)
+        let window = NSWindow(contentRect: view.frame,styleMask: .borderless,backing: .buffered,defer: true)
+        window.isReleasedWhenClosed = false; window.contentView = view
+        defer { window.contentView = nil; window.close() }
+        XCTAssertFalse(window.isVisible)
+        try await settleReader(view,wiki: session.wiki)
+        view.layoutSubtreeIfNeeded()
+        let scroll = try XCTUnwrap(scrolls(view).first)
+        scroll.contentView.scroll(to: CGPoint(x: 0,y: 180)); scroll.reflectScrolledClipView(scroll.contentView)
+        try await Task.sleep(for: .milliseconds(80)); view.layoutSubtreeIfNeeded()
+        let saved = session.wiki.scrollOffset
+        XCTAssertGreaterThan(saved,100,"clip=\(scroll.contentView.bounds), document=\(scroll.documentView?.bounds ?? .zero)")
+        session.wiki.showDetails(); try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded()
+        XCTAssertTrue(session.wiki.goBack())
+        try await settleReader(view,wiki: session.wiki,preview: false)
+        try await Task.sleep(for: .milliseconds(80)); view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(session.wiki.scrollOffset,saved,accuracy: 2)
+        XCTAssertEqual(try XCTUnwrap(scrolls(view).first).contentView.bounds.minY,saved,accuracy: 2)
+        XCTAssertFalse(window.isVisible)
+        await session.shutdown()
+    }
+
+    private func host(_ content: some View) -> NSHostingView<AnyView> {
+        PixelUI.registerFonts()
+        let view = NSHostingView(rootView: AnyView(content.font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper).preferredColorScheme(.light).hoverHints()))
+        view.frame = NSRect(x: 0,y: 0,width: 304,height: 1200); view.layoutSubtreeIfNeeded()
+        return view
+    }
+    private func hints(_ view: NSView) -> [HoverHintTarget] { (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints) }
+    private func scrolls(_ view: NSView) -> [NSScrollView] { (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrolls) }
+    private func settleReader(_ view: NSView,wiki: WikiSession,preview: Bool = true) async throws {
+        for _ in 0..<200 {
+            view.layoutSubtreeIfNeeded()
+            if !wiki.loading,wiki.article != nil,let scroll = scrolls(view).first,
+               scroll.contentView.bounds.height > 100,
+               preview ? hints(view).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) : abs(scroll.contentView.bounds.minY-wiki.scrollOffset) < 1 { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTFail("Wiki reader not ready: title=\(wiki.selectedTitle ?? "none"), article=\(wiki.article?.name ?? "none"), profile=\(wiki.library?.index.clientVersion ?? "none"), loading=\(wiki.loading), error=\(wiki.failure), scroll=\(scrolls(view).map { "\($0.contentView.bounds) / \($0.documentView?.bounds ?? .zero)" })")
+    }
+    private func capture(_ view: NSView,scale: Int) throws -> Data {
+        let image = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(view.bounds.width)*scale,pixelsHigh: Int(view.bounds.height)*scale,
+            bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
+        image.size = view.bounds.size; view.cacheDisplay(in: view.bounds,to: image)
+        return try XCTUnwrap(image.representation(using: .png,properties: [:]))
+    }
+}

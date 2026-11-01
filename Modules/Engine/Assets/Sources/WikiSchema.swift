@@ -6,6 +6,7 @@ package enum WikiSchema {
     package struct Resource: Codable, Hashable, Sendable {
         package let resourceID: String
         package let kind: Kind
+        package init(resourceID: String,kind: Kind) { self.resourceID = resourceID; self.kind = kind }
     }
     package enum EditorialState: String, Codable, Sendable {
         case unassigned, researching, drafted, editorialReviewed = "editorial-reviewed", visualReviewed = "visual-reviewed", accepted, blocked
@@ -180,6 +181,15 @@ package enum WikiSchema {
 }
 
 extension WikiSchema.Article {
+    package func facts(for resource: WikiSchema.Resource) -> [WikiSchema.Fact] {
+        var result = keyFacts
+        for fact in variantFacts.first(where: { $0.resource == resource })?.facts ?? [] {
+            if let index = result.firstIndex(where: { $0.id == fact.id }) { result[index] = fact }
+            else { result.append(fact) }
+        }
+        return result
+    }
+
     package func validate(in manifest: WikiManifest) throws {
         let articles = Set(manifest.records.map(\.articleID) + manifest.header.topics.map(\.articleID))
         let recipeIndex = Dictionary(uniqueKeysWithValues: manifest.recipes.map { ($0.recipeRef, $0) })
@@ -300,6 +310,7 @@ extension WikiSchema.Article {
         for variant in variantFacts {
             try WikiSchema.require(identity.resources.contains(variant.resource), "Wiki variant is outside the article scope")
             try facts(variant.facts, limit: 32)
+            try WikiSchema.require(self.facts(for: variant.resource).count <= 6,"Wiki variant needs a compact main fact list; move secondary information to Details")
             try recipeRefs(variant.recipeRefs)
             if let image = variant.preview {
                 try preview(image)

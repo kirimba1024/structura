@@ -21,8 +21,9 @@ final class WikiManifestTests: XCTestCase {
         XCTAssertEqual(manifest.records.count, 1649)
         XCTAssertEqual(manifest.registryCounts.values.reduce(0, +), 2562)
         XCTAssertEqual(manifest.plannedArticleCount, 1630)
-        XCTAssertTrue(manifest.records.allSatisfy { $0.review.editorialState == .unassigned && $0.review.visualState == .unreviewed })
-        XCTAssertTrue(manifest.header.topics.allSatisfy { $0.review.editorialState == .unassigned })
+        XCTAssertEqual(manifest.records.filter { $0.review.editorialState == .drafted }.count,23)
+        XCTAssertTrue(manifest.records.allSatisfy { [.unassigned,.drafted].contains($0.review.editorialState) && $0.review.reviewer == nil })
+        XCTAssertEqual(manifest.header.topics.filter { $0.review.editorialState == .drafted }.count,2)
         XCTAssertEqual(manifest.header.registrySHA256, try sha(Data(contentsOf: TestResources.repositoryURL("fixtures/client-resource-ids-1.21.1.json"))))
         XCTAssertEqual(
             manifest.header.entityAliasesSHA256,

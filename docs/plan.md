@@ -21,7 +21,7 @@
 [obs:O1](decisions/0230-performance-run-provenance.md): perf проверяет завершённый снимок/процессы/сценарии; частичный отказ сохранён, Debug/Release и одна пара headless Open прошли.
 [obs:O2](decisions/0231-independent-performance-resources.md): время/CPU/RSS/footprint имеют отдельные вердикты и бюджеты; Debug/Release прошли; headless Open — отдельный сценарий. [obs:O4 / sanity:R2](decisions/0232-scoped-memory-observation.md): scoped-выборка и две отдельные headless-серии по 20 циклов готовы; по 63 Debug/Release прошли.
 
-## Исправлено 27.10
+**Wiki 01.11 — первый блок пункта 3:** [0377](decisions/0377-prepared-wiki-drafts.md) — локальный loader, typed-навигация, Details/Back/scroll и три черновика Planks/Fence Gate/Skeleton; 23 записи / 45 типизированных ресурсов / 22 рецепта. [Проверки и границы](../measurements/wiki-2026-11-01.json). Независимая приёмка отложена пользователем; accepted — 0, остальные 1 626 записей и Crafting открыты. Следующий блок — пакет 25–50 ресурсов по WIKI28-04; полная Wiki не объявлена готовой.
 
 ## Очередь — уточнено 01.11
 

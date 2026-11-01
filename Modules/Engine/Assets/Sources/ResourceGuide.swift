@@ -16,13 +16,22 @@ package struct ResourceGuide: Sendable {
         package let facts: [ResourceKnowledge.Fact]
         package let source: URL?
         package let aliases: [String]
+        package let kindNames: [String:String]
 
-        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil,facts: [ResourceKnowledge.Fact] = [],source: URL? = nil,aliases: [String] = []) {
+        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil,facts: [ResourceKnowledge.Fact] = [],source: URL? = nil,aliases: [String] = [],kindNames: [String:String] = [:]) {
             self.id = id; self.name = name; self.kinds = kinds; self.description = description
             self.tags = tags; self.properties = properties; self.groupDescription = groupDescription
             self.facts = facts+ResourceKnowledge.facts(tags: tags,properties: properties); self.source = source
             self.stateCatalogVersion = stateCatalogVersion
             self.aliases = aliases
+            self.kindNames = kindNames
+        }
+
+        package func name(for kind: String) -> String { kindNames[kind] ?? name }
+
+        package func kinds(named name: String) -> Set<String> {
+            let query = ResourceGuide.normalized(name)
+            return Set(kinds.filter { ResourceGuide.normalized(self.name(for: $0)) == query })
         }
 
         package var summary: String {
@@ -41,7 +50,7 @@ package struct ResourceGuide: Sendable {
     private let indices: [String: Int]
     private struct SearchEntry: Sendable {
         let index: Int
-        let name: String
+        let names: [String]
         let id: String
         let path: String
         let primary: String
@@ -64,9 +73,9 @@ package struct ResourceGuide: Sendable {
         }
         indices = Dictionary(uniqueKeysWithValues: self.entries.enumerated().map { ($0.element.id,$0.offset) })
         searchEntries = self.entries.enumerated().map { index,entry in
-            let name = Self.normalized(entry.name),id = Self.normalized(entry.id)
-            return SearchEntry(index: index,name: name,id: id,path: Self.normalized(entry.id.minecraftPath),
-                primary: Self.normalized(([name,id]+entry.aliases).joined(separator: " ")),information: Self.normalized(([entry.summary,entry.groupDescription ?? ""]+entry.facts.map { $0.title+" "+$0.text }+entry.tags+entry.properties.keys.sorted().map {
+            let names = Set(([entry.name]+Array(entry.kindNames.values)).map(Self.normalized)).sorted(),id = Self.normalized(entry.id)
+            return SearchEntry(index: index,names: names,id: id,path: Self.normalized(entry.id.minecraftPath),
+                primary: Self.normalized((names+[id]+entry.aliases).joined(separator: " ")),information: Self.normalized(([entry.summary,entry.groupDescription ?? ""]+entry.facts.map { $0.title+" "+$0.text }+entry.tags+entry.properties.keys.sorted().map {
                     $0+" "+entry.properties[$0]!.joined(separator: " ")
                 }).joined(separator: " ")))
         }
@@ -80,7 +89,7 @@ package struct ResourceGuide: Sendable {
         return searchEntries.compactMap { entry -> (Int,Int)? in
             if let kind,!entries[entry.index].kinds.contains(kind) { return nil }
             guard words.allSatisfy({ entry.primary.contains($0) || entry.information.contains($0) }) else { return nil }
-            let rank = entry.name == query || entry.id == query ? 0 : entry.name.hasPrefix(query) || entry.path.hasPrefix(query) ? 1 : entry.primary.contains(query) ? 2 : words.allSatisfy({ entry.primary.contains($0) }) ? 3 : 4
+            let rank = entry.names.contains(query) || entry.id == query ? 0 : entry.names.contains(where: { $0.hasPrefix(query) }) || entry.path.hasPrefix(query) ? 1 : entry.primary.contains(query) ? 2 : words.allSatisfy({ entry.primary.contains($0) }) ? 3 : 4
             return (entry.index,rank)
         }.sorted { ($0.1,$0.0) < ($1.1,$1.0) }.prefix(limit).map { entries[$0.0] }
     }
@@ -106,6 +115,7 @@ package struct ResourceGuide: Sendable {
         }
         var names: [String: String] = [:],kinds: [String: Set<String>] = [:],namePriority: [String: Int] = [:]
         var aliases: [String:Set<String>] = [:]
+        var kindNames: [String:[String:String]] = [:]
         for (key,name) in language {
             let parts = key.split(separator: ".")
             guard parts.count == 3,["block","item","entity","effect"].contains(String(parts[0])) else { continue }
@@ -119,6 +129,7 @@ package struct ResourceGuide: Sendable {
                 aliases[canonical,default: []].formUnion([id,name]); continue
             }
             aliases[id,default: []].insert(name)
+            kindNames[id,default: [:]][kind] = name
             kinds[id,default: []].insert(kind)
             if priority > (namePriority[id] ?? 0) { names[id] = name; namePriority[id] = priority }
         }
@@ -179,7 +190,7 @@ package struct ResourceGuide: Sendable {
             return Entry(id: id,name: names[id] ?? id,kinds: types,description: articles[id]?.summary ?? notes[id] ?? "",tags: tags,
                          properties: catalog.blocks[id]?.properties ?? [:],groupDescription: categoryDescription(tags: tags),
                          stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version,facts: (articles[id]?.facts ?? [])+(food[id] ?? []),source: articles[id]?.source,
-                         aliases: (aliases[id] ?? []).subtracting([names[id] ?? id,id]).sorted())
+                         aliases: (aliases[id] ?? []).subtracting([names[id] ?? id,id]).sorted(),kindNames: kindNames[id] ?? [:])
         },recipes: recipes)
     }
 

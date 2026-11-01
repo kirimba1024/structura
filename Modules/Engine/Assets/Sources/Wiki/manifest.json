@@ -17,9 +17,36 @@
       "articleID": "minecraft:topic/planks",
       "title": "Planks",
       "review": {
-        "editorialState": "unassigned",
+        "editorialState": "drafted",
         "visualState": "unreviewed",
-        "sources": []
+        "batchID": "wiki-001-exemplars",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; recipes and registry tags read from the installed client"
+          },
+          {
+            "title": "Block of the Week: Planks",
+            "url": "https://www.minecraft.net/en-us/article/block-week--planks",
+            "revision": "Published 2021-03-11; read 2026-11-01",
+            "readAt": "2026-11-01",
+            "license": "Copyright Mojang Studios; original factual summary",
+            "attribution": "Duncan Geere / Minecraft.net"
+          },
+          {
+            "title": "Planks · Minecraft Wiki",
+            "url": "https://minecraft.wiki/w/Planks",
+            "revision": "Search-index article read 2026-11-01; numerical page revision unavailable",
+            "readAt": "2026-11-01",
+            "license": "CC BY-NC-SA 3.0",
+            "attribution": "Minecraft Wiki contributors; original factual paraphrase for Java 1.21.1."
+          }
+        ]
       },
       "familyID": "minecraft:planks"
     },
@@ -27,9 +54,36 @@
       "articleID": "minecraft:topic/fence_gate",
       "title": "Fence Gate",
       "review": {
-        "editorialState": "unassigned",
+        "editorialState": "drafted",
         "visualState": "unreviewed",
-        "sources": []
+        "batchID": "wiki-001-exemplars",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; recipes and registry tags read from the installed client"
+          },
+          {
+            "title": "Block of the Month: Fence gate",
+            "url": "https://www.minecraft.net/en-us/article/fence-gate",
+            "revision": "Published 2025-11-01; read 2026-11-01",
+            "readAt": "2026-11-01",
+            "license": "Copyright Mojang Studios; original factual summary",
+            "attribution": "Duncan Geere / Minecraft.net"
+          },
+          {
+            "title": "Fence Gate · Minecraft Wiki",
+            "url": "https://minecraft.wiki/w/Fence_Gate",
+            "revision": "Search-index article read 2026-11-01; numerical page revision unavailable",
+            "readAt": "2026-11-01",
+            "license": "CC BY-NC-SA 3.0",
+            "attribution": "Minecraft Wiki contributors; original factual paraphrase for Java 1.21.1."
+          }
+        ]
       },
       "familyID": "minecraft:fence_gates"
     },
@@ -45,9 +99,9 @@
   ],
   "files": {
     "recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
-    "blocks.json": "fd02b28b263eaa4b299dda31ae56d8463e60d6dcc0d508890ac6761d5722bd81",
+    "blocks.json": "26b492f85090f98e36ad2675118b897202d6c7896175befbb9b850df99866459",
     "items.json": "871aece195118c18cd24cfe62291a39e089f446b0315c9b6360d2e105f6c3b42",
-    "entities.json": "2a12998213bc763b67150003bc84e2d62a27f9bfc9a3b13f7800305dc72abe2c",
+    "entities.json": "fd9e3f5e03b847c542421774e3070349d881220ad6d38e5e85eb34d0a007f6aa",
     "effects.json": "d7b1d772f1d8c3ad3ac27d50c0407d6ff6557b821db60a3ea46691a9475a776e"
   }
 }

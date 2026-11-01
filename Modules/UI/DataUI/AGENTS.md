@@ -4,6 +4,7 @@
 
 Исходники: `Modules/UI/DataUI/Sources`.
 InventoryWorkspace/InventoryGridPanel — формы; состояние ввода принадлежит DataEditing.
+WikiArticleCard/WikiRecipeView получают проверенные Assets-значения и действия; адрес/история принадлежат Shell, чтение — Assets.
 Каноны: [UI](../../../docs/ui.md).
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).

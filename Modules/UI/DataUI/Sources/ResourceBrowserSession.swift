@@ -43,7 +43,7 @@ package enum CatalogChoice: Identifiable,Sendable {
     package var identifier: String { switch self { case .resource(let value,_): value.id; case .player(let value): value.id } }
     package var kind: String { switch self { case .resource(_,let kind): kind; case .player: "player" } }
     package var id: String { kind+"|"+identifier }
-    package var name: String { switch self { case .resource(let value,_): value.name; case .player(let value): value.name } }
+    package var name: String { switch self { case .resource(let value,let kind): value.name(for: kind); case .player(let value): value.name } }
     package var detail: String { switch self { case .resource: identifier; case .player(let value): [value.id,value.detail].filter { !$0.isEmpty }.joined(separator: "\n") } }
     package var resource: ResourceGuide.Entry? { if case .resource(let entry,_) = self { entry } else { nil } }
 }
@@ -115,7 +115,9 @@ package struct ResourceCatalogPage: Sendable {
         let resolvedKind = kind ?? (selected?.id == "structura:effects" ? "effect" : selected?.id.hasPrefix("minecraft:") == true || catalog?.tabs.contains(where: { $0.id == selected?.id }) == true ? "item" : nil)
         self.kind = resolvedKind
         choices = entries.map { entry in
-            .resource(entry,kind: resolvedKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item"))
+            let exactKinds = entry.kinds(named: request.search)
+            let exactKind = exactKinds.count == 1 ? exactKinds.first : nil
+            return .resource(entry,kind: resolvedKind ?? exactKind ?? (entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : entry.kinds.contains("effect") ? "effect" : "item"))
         }
     }
 

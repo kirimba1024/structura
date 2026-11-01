@@ -134,6 +134,36 @@ def inventory(client):
                    'acceptedResources': 0, 'bytes': sum(map(len, files.values()))}
 
 
+def verify(files, output):
+    expected = json.loads(files['manifest.json'])
+    current = json.loads((output / 'manifest.json').read_text())
+    for key in ['schemaVersion', 'edition', 'clientVersion', 'clientSHA256', 'registrySHA256', 'entityAliasesSHA256']:
+        if current.get(key) != expected[key]:
+            raise ValueError('The bundled inventory source differs: ' + key)
+    for filename, checksum in current['files'].items():
+        if Path(filename).name != filename or '..' in filename:
+            raise ValueError('Unsafe Wiki resource path')
+        path = output / filename
+        if path.stat().st_size > 512 << 10 or digest(path) != checksum:
+            raise ValueError('The bundled inventory checksum differs: ' + filename)
+
+    def native(records):
+        return {tuple([value['resourceID'], *value['kinds']]):
+                {key: item for key, item in value.items() if key not in {'review', 'relatedIDs', 'articleID', 'familyID'}}
+                for value in records}
+
+    records = [record for name in current['resourceFiles'] for record in json.loads((output / name).read_text())]
+    original = [record for name in expected['resourceFiles'] for record in json.loads(files[name])]
+    actual, wanted = native(records), native(original)
+    changed = {'added': sorted(set(wanted) - set(actual)), 'removed': sorted(set(actual) - set(wanted)),
+               'changed': sorted(key for key in set(actual) & set(wanted) if actual[key] != wanted[key])}
+    if any(changed.values()) or len(actual) != len(records):
+        raise ValueError('The native resource inventory differs: ' + json.dumps(changed))
+    if json.loads((output / current['recipeFile']).read_text()) != json.loads(files[expected['recipeFile']]):
+        raise ValueError('The native recipe inventory differs')
+    return collections.Counter(record['review']['editorialState'] for record in records)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Inventory the installed Java 1.21.1 resources without network access')
     parser.add_argument('--client', type=Path, required=True)
@@ -151,10 +181,10 @@ def main():
         for filename, data in files.items():
             (OUTPUT / filename).write_bytes(data)
     else:
-        changed = [filename for filename, data in files.items()
-                   if not (OUTPUT / filename).is_file() or (OUTPUT / filename).read_bytes() != data]
-        if changed:
-            raise ValueError('The bundled inventory differs: ' + ', '.join(changed))
+        states = verify(files, OUTPUT)
+        current = json.loads((OUTPUT / 'manifest.json').read_text())
+        summary.update(editorialStates=dict(states), acceptedResources=states['accepted'],
+                       bytes=sum((OUTPUT / name).stat().st_size for name in [*current['files'], 'manifest.json']))
     print(json.dumps(summary, sort_keys=True))
 
 

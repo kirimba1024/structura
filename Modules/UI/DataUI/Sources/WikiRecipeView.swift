@@ -1,0 +1,108 @@
+import Assets
+import PixelUI
+import SwiftUI
+
+package struct WikiRecipeView: View {
+    package let recipe: WikiSchema.Recipe
+    package let library: WikiLibrary
+    package let materials: MaterialLibrary?
+
+    package init(recipe: WikiSchema.Recipe,library: WikiLibrary,materials: MaterialLibrary?) {
+        self.recipe = recipe; self.library = library; self.materials = materials
+    }
+
+    package var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            Text(title).font(Appearance.note).hoverHint("Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.")
+            if recipe.state == .resolved,let result = recipe.result {
+                HStack(spacing: 12) {
+                    if recipe.layout == .grid || recipe.layout == .shapeless || recipe.layout == .special {
+                        VStack(spacing: 4) {
+                            ForEach(0..<3) { row in
+                                HStack(spacing: 4) {
+                                    ForEach(0..<3) { column in cell(at: row*3+column) }
+                                }
+                            }
+                        }.accessibilityLabel(recipe.layout == .shapeless ? "Shapeless ingredients" : "Crafting grid")
+                    } else {
+                        HStack(spacing: 4) { ForEach(recipe.slots,id: \.index) { WikiIngredient(slot: $0,library: library,materials: materials) } }
+                    }
+                    Image(systemName: "arrow.right").font(Appearance.note).accessibilityHidden(true)
+                    WikiIngredientIcon(identifier: result.resourceID,count: result.count,library: library,materials: materials,showsCount: true)
+                }.frame(maxWidth: .infinity,alignment: .center)
+            } else {
+                Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            }
+        }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.5))
+    }
+
+    private var title: String {
+        switch recipe.layout {
+        case .grid: "Crafting"
+        case .shapeless: "Crafting · Any arrangement"
+        case .single: "Processing"
+        case .smithing: "Smithing"
+        case .special: "Special recipe"
+        }
+    }
+
+    @ViewBuilder private func cell(at index: Int) -> some View {
+        let width = recipe.width ?? 3
+        let column = index%3,row = index/3
+        let slot = recipe.slots.first { $0.index == row*width+column && column < width }
+        if let slot { WikiIngredient(slot: slot,library: library,materials: materials) }
+        else { Rectangle().fill(Appearance.paper.opacity(0.5)).frame(width: 32,height: 32).accessibilityHidden(true) }
+    }
+}
+
+private struct WikiIngredient: View {
+    let slot: WikiSchema.Recipe.Slot
+    let library: WikiLibrary
+    let materials: MaterialLibrary?
+    @State private var choices = false
+    @State private var selected: String?
+    private var identifiers: [String] { library.ingredients(slot) }
+
+    var body: some View {
+        if let identifier = selected ?? identifiers.first {
+            Button { choices.toggle() } label: {
+                WikiIngredientIcon(identifier: identifier,count: slot.alternatives.first?.count ?? 1,library: library,materials: materials)
+                    .overlay(alignment: .topTrailing) {
+                        if identifiers.count > 1 { Text("+").font(.system(size: 10,weight: .bold)).padding(.horizontal,2).background(Appearance.input) }
+                    }
+            }.buttonStyle(.plain).disabled(identifiers.count < 2)
+                .hoverHint(name(identifier)+(identifiers.count > 1 ? "\nChoose from \(identifiers.count) interchangeable ingredients." : ""))
+                .hintPopover(isPresented: $choices) {
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))],spacing: 8) {
+                            ForEach(identifiers,id: \.self) { id in
+                                Button { selected = id; choices = false } label: {
+                                    WikiIngredientIcon(identifier: id,count: 1,library: library,materials: materials)
+                                }.buttonStyle(.plain).hoverHint(name(id))
+                            }
+                        }.padding(8)
+                    }.frame(width: 248,height: min(240,CGFloat((identifiers.count+4)/5)*40+16)).background(Appearance.paper)
+                }
+        } else { Text("?").font(Appearance.note).frame(width: 32,height: 32).background(Appearance.input).hoverHint("Ingredient group unavailable") }
+    }
+
+    private func name(_ identifier: String) -> String {
+        library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier
+    }
+}
+
+private struct WikiIngredientIcon: View {
+    let identifier: String
+    let count: Int
+    let library: WikiLibrary
+    let materials: MaterialLibrary?
+    var showsCount = false
+
+    var body: some View {
+        ResourceIcon(identifier,kind: "item",materials: materials,side: 32).background(Appearance.input)
+            .overlay(alignment: .bottomTrailing) {
+                if showsCount || count > 1 { Text("\(count)").font(.system(size: 12,weight: .bold,design: .monospaced)).padding(.horizontal,2).background(Appearance.input) }
+            }.accessibilityElement(children: .ignore)
+            .accessibilityLabel((library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier)+" ×\(count)")
+    }
+}

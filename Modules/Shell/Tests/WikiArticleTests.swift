@@ -55,7 +55,7 @@ import XCTest
         XCTAssertFalse(wiki.goBack())
     }
 
-    func testWikiIndexUsesCompactNamedStaticIconsAndKeepsBackInTheUpperRight() async throws {
+    func testWikiIndexUsesCompactNamedStaticIconsAndCenteredNavigation() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),wiki = session.wiki
@@ -77,12 +77,12 @@ import XCTest
         }.map { $0.convert($0.bounds,to: host) }
         XCTAssertGreaterThanOrEqual(cells.count,16)
         let rows = Dictionary(grouping: cells,by: { Int($0.midY.rounded()) })
-        XCTAssertTrue(rows.values.contains { $0.count == 4 })
+        XCTAssertTrue(rows.values.contains { $0.count == 5 })
         XCTAssertTrue(cells.allSatisfy { $0.minX >= 8 && $0.maxX <= 312 && $0.height <= 76 })
         let back = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Back · Esc\n") == true })
         let index = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Wiki index\n") == true })
         let backFrame = back.convert(back.bounds,to: host),indexFrame = index.convert(index.bounds,to: host)
-        XCTAssertEqual(backFrame.maxX,312,accuracy: 0.5)
+        XCTAssertEqual((backFrame.maxX+indexFrame.minX)/2,160,accuracy: 0.5)
         XCTAssertEqual(backFrame.minY,indexFrame.minY,accuracy: 0.5)
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
@@ -97,6 +97,14 @@ import XCTest
         XCTAssertNil(WikiArticle.title(from: URL(string: "https://example.com/w/Skeleton")!))
         XCTAssertNil(WikiArticle.title(from: URL(string: "https://minecraft.wiki/w/Special:Search")!))
         XCTAssertNil(WikiArticle.title(from: URL(string: "http://minecraft.wiki/w/Skeleton")!))
+        let effect = WikiSchema.Resource(resourceID: "minecraft:wither",kind: .effect)
+        XCTAssertEqual(WikiArticle.resource(for: "Wither_(effect)"),effect)
+        XCTAssertEqual(WikiArticle.resource(for: "Wither (status effect)"),effect)
+        XCTAssertNil(WikiArticle.resource(for: "Wither"))
+        XCTAssertEqual(WikiArticle.source("Wither",resource: effect),WikiArticle.source("Wither (effect)"))
+        let wiki = WikiSession()
+        wiki.open(title: "Wither (effect)",guide: nil)
+        XCTAssertEqual(wiki.entryID,"minecraft:wither"); XCTAssertEqual(wiki.entryKind,"effect")
     }
 
     func testLocalSelectionUsesTheGivenReferenceAndOnlyTheExplicitWebActionLeavesIt() {
