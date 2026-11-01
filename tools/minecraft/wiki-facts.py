@@ -21,6 +21,8 @@ def verify(output):
               facts['blocks']['minecraft:obsidian']['blastResistance'] == 1200,
               facts['blocks']['minecraft:bedrock']['hardness'] == -1,
               facts['blocks']['minecraft:torch']['light'] == 14,
+              facts['blocks']['minecraft:brain_coral_wall_fan']['lootTable'] == 'minecraft:blocks/brain_coral_fan',
+              facts['blocks']['minecraft:dead_brain_coral_wall_fan']['lootTable'] == 'minecraft:blocks/dead_brain_coral_fan',
               facts['items']['minecraft:diamond_pickaxe']['durability'] == 1561,
               facts['items']['minecraft:ender_pearl']['stack'] == 16,
               facts['entities']['minecraft:skeleton']['baseHealth'] == 20]

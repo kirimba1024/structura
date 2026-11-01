@@ -1,0 +1,277 @@
+{
+  "status": "verified author correction and recipe-reference navigation; independent editorial acceptance deferred",
+  "profile": "Java 1.21.1",
+  "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+  "articles": [
+    "minecraft:topic/logs",
+    "minecraft:topic/nether_stems",
+    "minecraft:topic/coral_blocks",
+    "minecraft:topic/coral_plants"
+  ],
+  "typed_resources": 150,
+  "review": "Same author; independent reviewer remains deferred; accepted remains 0.",
+  "native_inputs_sha256": {
+    "data/minecraft/tags/block/mineable/pickaxe.json": "e31b952f7df00a46e2e442e601b1139e87085314364e9137381c71e66f55700f",
+    "data/minecraft/loot_table/blocks/brain_coral_block.json": "fd41c1a5149b8b6b1b0957b0ea6b44de93c24c44734af3cb4007142faa2ab009",
+    "data/minecraft/loot_table/blocks/brain_coral.json": "bbd58e612720a52fe6288e0e80e4a441e2c321adc967fc6d734865e404eaa14d",
+    "data/minecraft/loot_table/blocks/brain_coral_fan.json": "e3f0752ed37e94c20463cb38c1cc02d922b8e34548078aa291dbb98c17cea096",
+    "data/minecraft/loot_table/blocks/dead_brain_coral_block.json": "8f48ba656de98d5e340bfa284cbf5db3462427f7ff2b0693c3b861d1bb0376cc",
+    "data/minecraft/loot_table/blocks/dead_brain_coral.json": "aab70a8e331d1111265940b983565ef0a03ac39c9b60c85233c025f5eb1467ab",
+    "data/minecraft/loot_table/blocks/dead_brain_coral_fan.json": "10cbc97c31ff91a60686890f805f324d805c1093b724662fdae378d9cd3e09d1",
+    "data/minecraft/loot_table/blocks/bubble_coral_block.json": "febb017de7226590633f484bd162865657eedabbd038dabc6a1947b1e7784ac0",
+    "data/minecraft/loot_table/blocks/bubble_coral.json": "2a00aa90e179711dd6e071397d4a4c2b09942f17f5910174bad8df04128b52b0",
+    "data/minecraft/loot_table/blocks/bubble_coral_fan.json": "8586e234f44b01223f355963e9202db1aba673fb8138cca5103a659d90fd29bb",
+    "data/minecraft/loot_table/blocks/dead_bubble_coral_block.json": "1de79d248da151e44adfcc290535b2831cfe3907f74811383327079487a0a160",
+    "data/minecraft/loot_table/blocks/dead_bubble_coral.json": "d5f8997008db1d02f7e82264a50a6b2238de595cd49eedc10f9afa982d17d9a4",
+    "data/minecraft/loot_table/blocks/dead_bubble_coral_fan.json": "2b25092c15ef9d79f5235461560e6329ebad54b966147c8255b6d3393f840b50",
+    "data/minecraft/loot_table/blocks/fire_coral_block.json": "1fef14091932389f2c38d4c3651453a84c5c5f9e4bf70bdd38453ca1e63eeb15",
+    "data/minecraft/loot_table/blocks/fire_coral.json": "2306020a133df1c71c4c510119a0d9cfacb0bd503bd447c0f46b430d13cc9841",
+    "data/minecraft/loot_table/blocks/fire_coral_fan.json": "7ec2e9403cf6e6a00adad28305f997d6ff94fab91bcf23a33e30688b2e238da8",
+    "data/minecraft/loot_table/blocks/dead_fire_coral_block.json": "fc36dc9243f8545aa82dbb713da54fe204372cbe8b15601cd4a4bd7a1d7c5401",
+    "data/minecraft/loot_table/blocks/dead_fire_coral.json": "5f6e640026a522c450f7a90b480d7b1c9c81856328e967e14479fb86dab7e72b",
+    "data/minecraft/loot_table/blocks/dead_fire_coral_fan.json": "29932e3592e784df2ffe87e89bd146d09f49c086b169f5ffd446cf01ee189d86",
+    "data/minecraft/loot_table/blocks/horn_coral_block.json": "6c0cdfff3ef616d49009a19273aaf50e3a14c60cf442639413808558e5e7a0ae",
+    "data/minecraft/loot_table/blocks/horn_coral.json": "a58973cc6d59f58f1f5be7aa1681eead40a921d0d0a0892bfef1d6fa2b127fea",
+    "data/minecraft/loot_table/blocks/horn_coral_fan.json": "a8c970f8cfeb76f7c98cab5acf0716e26ee4cb4e6651afb391814f894eba0756",
+    "data/minecraft/loot_table/blocks/dead_horn_coral_block.json": "3646ffa0e8a0475d4ec3fc3518abfef2a9eef01dbf34676fa06aaa9e1b494a32",
+    "data/minecraft/loot_table/blocks/dead_horn_coral.json": "c578119adbd3cddb50af60fb266f702f2b7140a4abe0731050ac712c4073a005",
+    "data/minecraft/loot_table/blocks/dead_horn_coral_fan.json": "d7a1ee0f26a3ee6f2cd13cb4d926549712ad17e82698447af67731b4593f4ee4",
+    "data/minecraft/loot_table/blocks/tube_coral_block.json": "dbe2ed02e23fdb0c012b50a966f82303be27246d216c9ada4c262ba743d88455",
+    "data/minecraft/loot_table/blocks/tube_coral.json": "212ebfa6a919369731dafaf8363e106f15840c4ab09827ecd0d3643d9e412b71",
+    "data/minecraft/loot_table/blocks/tube_coral_fan.json": "c6174071972c6c495f030107dc501d68705b296ddd819418d06db1ef74422640",
+    "data/minecraft/loot_table/blocks/dead_tube_coral_block.json": "e9a56865da2297697242677f176f8c1d3a8484dd62935d7e88667e25fcb4de1e",
+    "data/minecraft/loot_table/blocks/dead_tube_coral.json": "ce1cb9ac97ffde1a11506d11f86017a1f4e2bb575f9e8858117c86fb2efe0c8d",
+    "data/minecraft/loot_table/blocks/dead_tube_coral_fan.json": "710ba1d1445574684152ce61b8fb50b1dcba30331bcc90c35c5e578aff2689c9",
+    "data/minecraft/recipe/stripped_acacia_wood.json": "75a148d0e3369d507f7a6735b364a6679848bf6e2abd9936f6b9c6ca9e0f3147",
+    "assets/minecraft/models/block/stripped_acacia_wood.json": "9842bc2111e3db13b6293038b027e87ad26de25594705207fd45461c9b737718",
+    "data/minecraft/recipe/stripped_birch_wood.json": "d7f4dfaa40c0417d7c9999812a69ca431d6edba89654b09bc26babc1737c5640",
+    "assets/minecraft/models/block/stripped_birch_wood.json": "644caecf16a0bd37a010050fc1f001ee25eaeea0c40b808a0d826e2544550cd3",
+    "data/minecraft/recipe/stripped_cherry_wood.json": "829def2ff3dd9a8f266065968d20fc59fee6fccaa8583b99a255bcd7ba178d55",
+    "assets/minecraft/models/block/stripped_cherry_wood.json": "23179c7001157c0fb78810fd8a145405fabb659fc17d1bd829dc2d924a987607",
+    "data/minecraft/recipe/stripped_dark_oak_wood.json": "1b7330fc0de4fcd3261822afb2112d8ba2414cb7e3d13854ae1f8b88c666c49b",
+    "assets/minecraft/models/block/stripped_dark_oak_wood.json": "1f41807c05b652060451a5b595765ca06ba3427b237893f57c935a9248f64f77",
+    "data/minecraft/recipe/stripped_jungle_wood.json": "c3536f4d5785a7507612ac4d51b8e2a18d813356aad5f67ac3c17c5c74a2b6cc",
+    "assets/minecraft/models/block/stripped_jungle_wood.json": "86b3029c9de6b8488327c21f5ec2af55c7f51c56579f7d3560c0640ee073323d",
+    "data/minecraft/recipe/stripped_mangrove_wood.json": "db36e9cd603ffa1605495473f7d8618eef784a2383c708d4f84ed4728177591f",
+    "assets/minecraft/models/block/stripped_mangrove_wood.json": "b49324e7c1ebe08dda4a9bcf6e42b31c71cca13c2e3eb60c1c5e4edd968d99a1",
+    "data/minecraft/recipe/stripped_oak_wood.json": "a87442228ceb67e753346a2ebf0e9fe58a5da85bd2290e82b17664ce10c31f1b",
+    "assets/minecraft/models/block/stripped_oak_wood.json": "c97360dc7f10080ce5cb9e6ea02dc252d40e285d7d36be41bfe2502455c1e41a",
+    "data/minecraft/recipe/stripped_spruce_wood.json": "4c4972f15f6470579d5753cc2cc482f1dc4a81a8abb8d3d880f5fb0bba30b3ae",
+    "assets/minecraft/models/block/stripped_spruce_wood.json": "741ed9d7a0d0519c60e29c4fa745ea46c07bef1e4d0681295a80736cc0bdefcf",
+    "data/minecraft/recipe/crimson_hyphae.json": "242e137e7f59c2a61b7deacf56dbbfaff5edf2744f676443a94f724d25a35d0f",
+    "data/minecraft/recipe/stripped_crimson_hyphae.json": "7e17346af3525d40a1ea2984d9a3d9cf43fef6817de9c4564ada11f1bffb1a79",
+    "data/minecraft/recipe/warped_hyphae.json": "00aabba67352ad998377b6db8f20f47be6981b9d76ac21aed0649d4b333b24a1",
+    "data/minecraft/recipe/stripped_warped_hyphae.json": "01b53e5f215e92d72ea5a8f2ec24a7743f573d9ad0e256630e669c1584a3826b"
+  },
+  "native_loot_aliases": {
+    "brain_coral": "minecraft:blocks/brain_coral",
+    "brain_coral_fan": "minecraft:blocks/brain_coral_fan",
+    "brain_coral_wall_fan": "minecraft:blocks/brain_coral_fan",
+    "dead_brain_coral": "minecraft:blocks/dead_brain_coral",
+    "dead_brain_coral_fan": "minecraft:blocks/dead_brain_coral_fan",
+    "dead_brain_coral_wall_fan": "minecraft:blocks/dead_brain_coral_fan",
+    "bubble_coral": "minecraft:blocks/bubble_coral",
+    "bubble_coral_fan": "minecraft:blocks/bubble_coral_fan",
+    "bubble_coral_wall_fan": "minecraft:blocks/bubble_coral_fan",
+    "dead_bubble_coral": "minecraft:blocks/dead_bubble_coral",
+    "dead_bubble_coral_fan": "minecraft:blocks/dead_bubble_coral_fan",
+    "dead_bubble_coral_wall_fan": "minecraft:blocks/dead_bubble_coral_fan",
+    "fire_coral": "minecraft:blocks/fire_coral",
+    "fire_coral_fan": "minecraft:blocks/fire_coral_fan",
+    "fire_coral_wall_fan": "minecraft:blocks/fire_coral_fan",
+    "dead_fire_coral": "minecraft:blocks/dead_fire_coral",
+    "dead_fire_coral_fan": "minecraft:blocks/dead_fire_coral_fan",
+    "dead_fire_coral_wall_fan": "minecraft:blocks/dead_fire_coral_fan",
+    "horn_coral": "minecraft:blocks/horn_coral",
+    "horn_coral_fan": "minecraft:blocks/horn_coral_fan",
+    "horn_coral_wall_fan": "minecraft:blocks/horn_coral_fan",
+    "dead_horn_coral": "minecraft:blocks/dead_horn_coral",
+    "dead_horn_coral_fan": "minecraft:blocks/dead_horn_coral_fan",
+    "dead_horn_coral_wall_fan": "minecraft:blocks/dead_horn_coral_fan",
+    "tube_coral": "minecraft:blocks/tube_coral",
+    "tube_coral_fan": "minecraft:blocks/tube_coral_fan",
+    "tube_coral_wall_fan": "minecraft:blocks/tube_coral_fan",
+    "dead_tube_coral": "minecraft:blocks/dead_tube_coral",
+    "dead_tube_coral_fan": "minecraft:blocks/dead_tube_coral_fan",
+    "dead_tube_coral_wall_fan": "minecraft:blocks/dead_tube_coral_fan"
+  },
+  "corrections": [
+    "Stripped wood and hyphae have side textures on all faces; removed the claim that stripped wood retains bark.",
+    "Stripped wood and hyphae can be crafted from stripped logs or stems; exact 2x2 inputs and three-block output checked.",
+    "Living coral blocks need a Silk Touch pickaxe to drop alive; ordinary pickaxe drops dead coral. Dead blocks do not need Silk Touch.",
+    "Living coral plants and fans require Silk Touch; dead forms require a Silk Touch pickaxe. Wall fans use their corresponding fan loot table."
+  ],
+  "bundle_files_sha256": {
+    "catalog.json": "03f62b1b024e0957aecf7943ef70ce88907be8df05b7bbe8acfe3b2f9e207904",
+    "articles/002-reference.json": "a467c6dcb694f86914cce9888ae3d32290a96cbd59543465019c06abe4ee7d81",
+    "articles/004-reference.json": "84d63fafcd90a8ee3f802b4a400d072f66ec1a349539d6506d9bdeb0faf2bb61"
+  },
+  "debug_cards": {
+    "command": "test ResourceIconPixelTests WikiEditorialTests WikiEffectPresentationTests WikiSearchCoverageTests",
+    "pid": 26982,
+    "status": "failed",
+    "source_sha256": "9cc9797cdbbbecc87796d6ab315a0fe36f776987adfe506f758ce901eba1623f",
+    "sources_unchanged": true,
+    "seconds": 34.867,
+    "run": "20261101T144307.409141Z-31f2d6",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 26991,
+        "status": "failed",
+        "seconds": 34.65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 16,
+          "passedTests": 15,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTUnwrap failed: expected non-nil value of type \"Recipe\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 1,
+              "testIdentifierString": "ResourceIconPixelTests/testRecipeLinksKeepNativeColorsAndReturnToTheTypedArticleAndScroll()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceIconPixelTests/testRecipeLinksKeepNativeColorsAndReturnToTheTypedArticleAndScroll",
+              "testName": "testRecipeLinksKeepNativeColorsAndReturnToTheTypedArticleAndScroll()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "debug_links_and_colors": {
+    "command": "test ResourceIconPixelTests",
+    "pid": 28127,
+    "status": "passed",
+    "source_sha256": "aa583249adeded7ac9358e2179683112b6970cae239d6d198ee71c7e36c69166",
+    "sources_unchanged": true,
+    "seconds": 12.831,
+    "run": "20261101T145220.029687Z-424028",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 28138,
+        "status": "passed",
+        "seconds": 12.612,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "test_scope": "Offscreen native-color/pixel checks, visible link hints, and the callback passed to the recipe with typed Back/scroll. A physical mouse click and native alternatives popover are not exercised.",
+  "diagnostics": [
+    "A first test fixture called typed navigation before the initial Wiki library load; fixture now follows workspace loading order.",
+    "The hidden hosting view did not expose the SwiftUI accessibility action tree. The final test checks the callback contract directly; no visible window or accessibility automation was used."
+  ],
+  "release": {
+    "command": "test WikiLibraryTests WikiManifestTests WikiSchemaTests ResourceIconPixelTests WikiEditorialTests WikiEffectPresentationTests WikiSearchCoverageTests --configuration Release",
+    "pid": 28217,
+    "status": "passed",
+    "source_sha256": "aa583249adeded7ac9358e2179683112b6970cae239d6d198ee71c7e36c69166",
+    "sources_unchanged": true,
+    "seconds": 365.155,
+    "run": "20261101T145425.723975Z-bdb754",
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 28228,
+        "status": "passed",
+        "seconds": 54.112,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tests",
+        "pid": 28411,
+        "status": "passed",
+        "seconds": 310.654,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 16,
+          "passedTests": 16,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "verified_files_sha256": {
+    "Modules/Engine/Assets/Sources/Wiki/articles/002-reference.json": "a467c6dcb694f86914cce9888ae3d32290a96cbd59543465019c06abe4ee7d81",
+    "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json": "84d63fafcd90a8ee3f802b4a400d072f66ec1a349539d6506d9bdeb0faf2bb61",
+    "Modules/Engine/Assets/Sources/Wiki/catalog.json": "03f62b1b024e0957aecf7943ef70ce88907be8df05b7bbe8acfe3b2f9e207904",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "06c496531accbb09f8b8c9b6cd53f6ef6a02e199feba0064a237185639039ebc",
+    "Modules/UI/DataUI/Sources/WikiRecipeView.swift": "7932dc62c36f358443ca66d291b87bb2e4ad17ca7f1616f2b34b440941ece77d",
+    "Modules/Shell/Tests/ResourceIconPixelTests.swift": "b31eef82e95ef2427ac8db43f8cd5fc21698e4a4097b3887a16f172e22db1a6c",
+    "tools/minecraft/ExtractWikiFacts.java": "486abcbc5396ad1a36ad84cb6cf20fe7b66afe11230de6e30e9ab9be2c33763f",
+    "tools/minecraft/wiki-facts.py": "1184598cd109a7ea8da639791ab477d12ea36e50c8eeab02027a693689e9c55b"
+  },
+  "raw_beef_colors": {
+    "native_opaque_colors": 8,
+    "present_on_previous_card": 0,
+    "present_on_corrected_card": 8,
+    "scales_checked": [
+      1,
+      2
+    ]
+  },
+  "visual_sampling": {
+    "path": "<LOCAL>/attachment-c3844e617832",
+    "files_sha256": {
+      "wiki-cooked_beef-1x.png": "c923cf7d995cdf37adfcfec697986d45d770cd2f01e4203a1e7f7c515b44cbec",
+      "wiki-cooked_beef-2x.png": "59639301f4768883fa4af745c17a20786d2a82f9fd5b735c59a815325fc53c34",
+      "wiki-netherite_pickaxe-1x.png": "40c8c6e69de906b74fc5e621073eadb57df3408a4705fec3e5a6a66dc14b41bd",
+      "wiki-netherite_pickaxe-2x.png": "a73b3ccbdd22a52af3f7127be449fc73b0f5ddc19bca5b89630600b8e36a70aa"
+    },
+    "scope": "Author review of native ingredient colors and recipe cards at 304 pt, 1x/2x; not visual acceptance of all 150 resource variants."
+  },
+  "native_capture": {
+    "command": "wiki-native-facts 1.21.1",
+    "pid": 29300,
+    "status": "passed",
+    "source_sha256": "aa583249adeded7ac9358e2179683112b6970cae239d6d198ee71c7e36c69166",
+    "sources_unchanged": true,
+    "seconds": 2.867,
+    "run": "20261101T150240.264938Z-d5ed7a",
+    "steps": [
+      {
+        "name": "compile-wiki-facts",
+        "pid": 29304,
+        "status": "passed",
+        "seconds": 0.541
+      },
+      {
+        "name": "read-wiki-facts",
+        "pid": 29310,
+        "status": "passed",
+        "seconds": 2.129
+      },
+      {
+        "name": "verify-wiki-facts",
+        "pid": 29333,
+        "status": "passed",
+        "seconds": 0.029
+      }
+    ]
+  },
+  "native_blocks_sha256": "1c4f98e308d6c90ba93beae766b5c2217368fc65946d2102dc7e3eba96f4187e",
+  "quick_check": {
+    "command": "./dev check --quick",
+    "required_by": "tools/hooks/pre-commit",
+    "compact_result": "<LOCAL>/attachment-43a296cff439"
+  }
+}

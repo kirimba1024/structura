@@ -48,6 +48,8 @@ public class ExtractWikiFacts {
             row.addProperty("blastResistance",(Number)type("dfy").getMethod("e").invoke(block));
             row.addProperty("light",(Number)type("dtb$a").getMethod("h").invoke(state));
             row.addProperty("correctToolRequired",(Boolean)type("dtb$a").getMethod("y").invoke(state));
+            Object loot=type("dtb").getMethod("v").invoke(block);
+            row.addProperty("lootTable",type("akq").getMethod("a").invoke(loot).toString());
             blockFacts.add(identifier(blocks,block),row);
         }
         JsonObject itemFacts=new JsonObject();

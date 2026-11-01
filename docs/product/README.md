@@ -20,7 +20,7 @@ Cavern и основание для естественной посадки в �
 | Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; автоматический охват — в сценарии / Maps |
 | Обзор всего сохранённого мира | [World atlas](maps.md), [0320](../decisions/0320-world-atlas-workspace.md) | pan/zoom, Cancel, проверенный кэш и переход; headless/offscreen Debug/Release/ASan / Atlas, AtlasCore, Maps |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
-| Читать Wiki и рецепты | [Локальная Wiki](local-wiki.md) | три черновика Java 1.21.1; независимое ревью и остальной каталог открыты / Assets, DataUI, Shell |
+| Читать Wiki и рецепты | [Локальная Wiki](local-wiki.md) | полный черновой выпуск Java 1.21.1: 598 статей, 2 562 типизированных ресурса; независимое ревью открыто / Assets, DataUI, Shell |
 | Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; Expand принят в Debug/Release/ASan по [0287](../decisions/0287-axis-pattern-expansion.md) / Editing, Document |
 | Select: Properties, NBT, инвентари и игроки; структуры в Isolate | [Данные](data-and-individual.md), [0359](../decisions/0359-select-and-isolate-workspaces.md) | общий UI принят целевыми Debug/Release 01.11; границы наборов — [запись проверки](../../measurements/ui-completion-2026-10-31.json) / DataEditing, DataUI, Formats |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |

@@ -51,7 +51,7 @@ package struct WikiArticleCard: View {
                         prose(method.summary)
                     }
                 }
-                if let recipe = page.recipes.first { WikiRecipeView(recipe: recipe,library: library,materials: materials) }
+                if let recipe = page.recipes.first { WikiRecipeView(recipe: recipe,library: library,materials: materials,openResource: openResource) }
                 Button("Details and sources",action: showDetails).font(Appearance.note)
                     .buttonStyle(PixelButtonStyle(expands: true))
                 if !page.related.isEmpty {
@@ -77,7 +77,7 @@ package struct WikiArticleCard: View {
                     ForEach(Array(section.paragraphs.enumerated()),id: \.offset) { _,paragraph in prose(paragraph) }
                 }
             }
-            ForEach(page.recipes.dropFirst(),id: \.recipeRef) { WikiRecipeView(recipe: $0,library: library,materials: materials) }
+            ForEach(page.recipes.dropFirst(),id: \.recipeRef) { WikiRecipeView(recipe: $0,library: library,materials: materials,openResource: openResource) }
             VStack(alignment: .leading,spacing: 4) {
                 Text("Reference").font(Appearance.body)
                 prose("Java "+page.article.appliesTo.clientVersions.joined(separator: ", "))

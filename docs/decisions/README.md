@@ -382,3 +382,4 @@
 | 0381 | [Глубина сущности под кронами](0381-terrain-depth-under-canopies.md) | — |
 | 0382 | [Полный черновой выпуск локальной Wiki](0382-full-local-wiki-draft.md) | — |
 | 0383 | [Чёткие пиксели увеличенной иконки](0383-native-icon-pixel-scaling.md) | — |
+| 0385 | [Переходы из рецепта и точные оговорки вариантов Wiki](0385-wiki-recipe-navigation.md) | — |
