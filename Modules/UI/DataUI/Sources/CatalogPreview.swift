@@ -118,14 +118,6 @@ package struct CatalogThumbnail: View {
     }
     @ViewBuilder private func picture(_ value: CGImage) -> some View {
         if smooth || !frames.isEmpty { Image(decorative: value,scale: 1).resizable().interpolation(smooth ? .high : .none).scaledToFit() }
-        else {
-            GeometryReader { space in
-                let fit = min(space.size.width/CGFloat(value.width),space.size.height/CGFloat(value.height))
-                let scale = fit >= 1 ? floor(fit) : max(0,fit)
-                Image(decorative: value,scale: 1).resizable().interpolation(.none)
-                    .frame(width: CGFloat(value.width)*scale,height: CGFloat(value.height)*scale)
-                    .position(x: space.size.width/2,y: space.size.height/2)
-            }
-        }
+        else { PixelArtImage(value) }
     }
 }

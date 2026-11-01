@@ -27,12 +27,13 @@ import XCTest
                 try await Task.sleep(for: .milliseconds(20))
             }
             XCTAssertTrue(visible,identifier)
-            XCTAssertLessThan(host.fittingSize.height,350,"A short article must not reserve a full-height empty panel")
+            XCTAssertNotNil(session.wiki.article)
+            XCTAssertLessThanOrEqual(host.fittingSize.height,500,"The prepared article must scroll within its panel")
             host.frame.size.height = host.fittingSize.height
             host.layoutSubtreeIfNeeded()
             XCTAssertEqual(session.wiki.entryKind,"effect")
-            XCTAssertEqual(targets(host).filter { $0.accessibilityHelp()?.hasPrefix("2D icon\n") == true }.count,1)
-            XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true })
+            XCTAssertEqual(targets(host).filter { $0.accessibilityHelp()?.hasPrefix(entry.name+" preview\n") == true && $0.accessibilityHelp()?.contains("2D icon") == true }.count,1)
+            XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
             for scale in [1,2] {
                 let image = try capture(host,scale: scale)
                 XCTAssertGreaterThan(nativePixels(image,matching: native),16*scale*scale)
@@ -57,14 +58,19 @@ import XCTest
         let view = host(WikiWorkspace(session: session,editing: editing,height: 500))
         for _ in 0..<100 {
             view.layoutSubtreeIfNeeded()
-            if targets(view).contains(where: { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true }) { break }
+            if targets(view).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) { break }
             try await Task.sleep(for: .milliseconds(20))
         }
-        XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true })
+        XCTAssertTrue(targets(view).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
         XCTAssertTrue(session.wiki.goBack())
-        view.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(30)); view.layoutSubtreeIfNeeded()
+        for _ in 0..<100 {
+            view.layoutSubtreeIfNeeded()
+            if session.wiki.article?.resource?.kind == .effect,!session.wiki.loading { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
         XCTAssertEqual(session.wiki.entryKind,"effect"); XCTAssertEqual(session.wiki.entryID,entry.id)
-        XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.hasPrefix("3D overview\n") == true })
+        XCTAssertEqual(session.wiki.article?.resource?.kind,.effect)
+        XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.contains("3D model rendered") == true })
         await session.shutdown()
     }
 

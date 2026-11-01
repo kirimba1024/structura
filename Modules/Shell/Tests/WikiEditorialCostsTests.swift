@@ -20,12 +20,11 @@ import XCTest
         try await present(wiki,materials: materials,in: XCTUnwrap(host))
         let firstSeconds = ProcessInfo.processInfo.systemUptime-first
         let afterFirst = try XCTUnwrap(ProcessMemory.read()).fields,library = try XCTUnwrap(wiki.library)
-        var resources: [WikiSchema.Resource] = []
-        for id in library.index.articles.keys.sorted() { resources += try XCTUnwrap(library.article(id)).identity.resources }
+        let resources = library.manifest.records.flatMap { record in record.kinds.map { WikiSchema.Resource(resourceID: record.resourceID,kind: $0) } }
         var samples: [Double] = []
         for index in 0..<50 {
             let start = ProcessInfo.processInfo.systemUptime
-            wiki.open(resources[index%resources.count]); await wiki.load(materials: materials)
+            wiki.open(resources[index*resources.count/50]); await wiki.load(materials: materials)
             try await present(wiki,materials: materials,in: XCTUnwrap(host))
             samples.append(ProcessInfo.processInfo.systemUptime-start)
         }
@@ -50,7 +49,10 @@ import XCTest
         host.frame.size = host.fittingSize
         for _ in 0..<200 {
             host.layoutSubtreeIfNeeded()
-            if WorkPool.inventory.outstanding == 0,hints(host).contains(where: { $0.accessibilityHelp()?.contains("3D model rendered") == true }) { return }
+            if WorkPool.inventory.outstanding == 0,!hints(host).contains(where: { $0.accessibilityHelp()?.contains("Type symbol.") == true }),hints(host).contains(where: {
+                guard let help = $0.accessibilityHelp(),help.hasPrefix(page.name+" preview\n") else { return false }
+                return !help.contains("Preparing the local 3D model")
+            }) { return }
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTFail("The local resource preview did not become ready: "+page.name)

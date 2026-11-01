@@ -27,8 +27,10 @@ import XCTest
         wiki.open(WikiSchema.Resource(resourceID: "minecraft:warped_planks",kind: .block)); await wiki.load(materials: nil)
         XCTAssertEqual(wiki.article?.name,"Warped Planks")
         XCTAssertEqual(wiki.article?.recipes.first?.recipeRef,"minecraft:warped_planks")
+        let variantView = host(WikiArticleCard(page: try XCTUnwrap(wiki.article),library: try XCTUnwrap(wiki.library),materials: nil,open: { _ in },openResource: { _ in },showDetails: {}))
+        XCTAssertTrue(hints(variantView).contains { $0.accessibilityHelp()?.hasPrefix("Choose variant\n") == true })
         wiki.open(articleID: "minecraft:item/stick"); await wiki.load(materials: nil)
-        XCTAssertNil(wiki.article); XCTAssertEqual(wiki.entryID,"minecraft:stick"); XCTAssertEqual(wiki.entryKind,"item")
+        XCTAssertEqual(wiki.article?.name,"Stick"); XCTAssertEqual(wiki.entryID,"minecraft:stick"); XCTAssertEqual(wiki.entryKind,"item")
     }
 
     func testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle() async throws {
@@ -49,7 +51,7 @@ import XCTest
         XCTAssertNil(wiki.entryID)
         XCTAssertEqual(Set(wiki.alternatives.flatMap(\.kinds)),[.entity,.effect])
         wiki.open(try XCTUnwrap(wiki.alternatives.first { $0.kinds == [.effect] })); await wiki.load(materials: materials)
-        XCTAssertEqual(wiki.entryKind,"effect"); XCTAssertNil(wiki.article)
+        XCTAssertEqual(wiki.entryKind,"effect"); XCTAssertEqual(wiki.article?.article.identity.articleID,"minecraft:effect/wither")
         XCTAssertEqual(wiki.webURL(in: guide),WikiArticle.source("Wither (effect)"))
         XCTAssertTrue(wiki.goBack()); await wiki.load(materials: materials)
         XCTAssertEqual(wiki.alternatives.count,2)
@@ -149,6 +151,40 @@ import XCTest
         XCTAssertEqual(try XCTUnwrap(scrolls(view).first).contentView.bounds.minY,saved,accuracy: 2)
         XCTAssertFalse(window.isVisible)
         await session.shutdown()
+    }
+
+    func testProcessingSmithingDynamicRecipesAndLongVariantsFit304Points() async throws {
+        let materials = try TestResources.java1211Materials(),library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        let cases: [(String,WikiSchema.Kind)] = [("cooked_beef",.item),("netherite_pickaxe",.item),("suspicious_stew",.item),
+            ("light_gray_glazed_terracotta",.block),("oxidized_cut_copper_stairs",.block),("wither",.effect)]
+        for (id,kind) in cases {
+            let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:"+id,kind: kind)))
+            for details in [false,true] {
+                let view = host(WikiArticleCard(page: page,library: library,materials: materials,details: details,open: { _ in },openResource: { _ in },showDetails: {})
+                    .padding(8).frame(width: 304))
+                view.frame.size = view.fittingSize
+                var ready = false
+                for _ in 0..<100 {
+                    view.layoutSubtreeIfNeeded(); await Task.yield()
+                    if WorkPool.inventory.outstanding == 0,!hints(view).contains(where: {
+                        let hint = $0.accessibilityHelp() ?? ""
+                        return hint.contains("Preparing the local 3D model") || hint.contains("Type symbol.")
+                    }) { ready = true; break }
+                    try await Task.sleep(for: .milliseconds(20))
+                }
+                XCTAssertTrue(ready,"Native artwork did not replace its loading symbol: "+id)
+                view.frame.size = view.fittingSize; view.layoutSubtreeIfNeeded()
+                for child in hints(view) {
+                    let bounds = child.convert(child.bounds,to: view)
+                    XCTAssertGreaterThanOrEqual(bounds.minX,-0.5,id); XCTAssertLessThanOrEqual(bounds.maxX,304.5,id)
+                    XCTAssertGreaterThan(bounds.height,0,id)
+                }
+                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                    for scale in [1,2] { try capture(view,scale: scale).write(to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-"+id+(details ? "-details" : "")+"-\(scale)x.png")) }
+                }
+                view.rootView = AnyView(EmptyView())
+            }
+        }
     }
 
     private func host(_ content: some View) -> NSHostingView<AnyView> {

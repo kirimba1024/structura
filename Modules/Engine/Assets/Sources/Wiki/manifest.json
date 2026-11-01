@@ -6,7 +6,9 @@
   "registrySHA256": "ed5ec89c3c2148ec21f4e02088948e36638d4caf9c0d6517849441959aaa5f58",
   "entityAliasesSHA256": "bf0ab708c6d31ae6d91097b63fafb3b19c0a40ad56903deea6ae6cb2ffe3c777",
   "resourceFiles": [
-    "blocks.json",
+    "blocks-01.json",
+    "blocks-02.json",
+    "blocks-03.json",
     "items.json",
     "entities.json",
     "effects.json"
@@ -91,17 +93,2718 @@
       "articleID": "minecraft:topic/crafting",
       "title": "Crafting",
       "review": {
-        "editorialState": "unassigned",
+        "editorialState": "drafted",
         "visualState": "unreviewed",
-        "sources": []
+        "batchID": "wiki-002-crafting",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
       }
+    },
+    {
+      "articleID": "minecraft:topic/logs",
+      "title": "Logs and wood",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-logs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:logs"
+    },
+    {
+      "articleID": "minecraft:topic/nether_stems",
+      "title": "Nether stems and hyphae",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nether_stems",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nether_stems"
+    },
+    {
+      "articleID": "minecraft:topic/bamboo_blocks",
+      "title": "Blocks of bamboo",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-bamboo_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:bamboo_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/wood_slabs",
+      "title": "Wooden slabs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_slabs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_slabs"
+    },
+    {
+      "articleID": "minecraft:topic/stone_slabs",
+      "title": "Stone and metal slabs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stone_slabs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stone_slabs"
+    },
+    {
+      "articleID": "minecraft:topic/wood_stairs",
+      "title": "Wooden stairs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_stairs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_stairs"
+    },
+    {
+      "articleID": "minecraft:topic/stone_stairs",
+      "title": "Stone and metal stairs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stone_stairs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stone_stairs"
+    },
+    {
+      "articleID": "minecraft:topic/walls",
+      "title": "Walls",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-walls",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:walls"
+    },
+    {
+      "articleID": "minecraft:topic/wood_fences",
+      "title": "Wooden fences",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_fences",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_fences"
+    },
+    {
+      "articleID": "minecraft:topic/signs",
+      "title": "Signs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-signs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:signs"
+    },
+    {
+      "articleID": "minecraft:topic/hanging_signs",
+      "title": "Hanging signs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-hanging_signs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:hanging_signs"
+    },
+    {
+      "articleID": "minecraft:topic/wood_doors",
+      "title": "Wooden doors",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_doors",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_doors"
+    },
+    {
+      "articleID": "minecraft:topic/wood_trapdoors",
+      "title": "Wooden trapdoors",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_trapdoors",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_trapdoors"
+    },
+    {
+      "articleID": "minecraft:topic/wood_buttons",
+      "title": "Wooden buttons",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_buttons",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_buttons"
+    },
+    {
+      "articleID": "minecraft:topic/stone_buttons",
+      "title": "Stone buttons",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stone_buttons",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stone_buttons"
+    },
+    {
+      "articleID": "minecraft:topic/wood_pressure_plates",
+      "title": "Wooden pressure plates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wood_pressure_plates",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wood_pressure_plates"
+    },
+    {
+      "articleID": "minecraft:topic/stone_pressure_plates",
+      "title": "Stone pressure plates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stone_pressure_plates",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stone_pressure_plates"
+    },
+    {
+      "articleID": "minecraft:topic/weighted_pressure_plates",
+      "title": "Weighted pressure plates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-weighted_pressure_plates",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:weighted_pressure_plates"
+    },
+    {
+      "articleID": "minecraft:topic/wool",
+      "title": "Wool",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wool",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wool"
+    },
+    {
+      "articleID": "minecraft:topic/carpet",
+      "title": "Carpets",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-carpet",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:carpet"
+    },
+    {
+      "articleID": "minecraft:topic/concrete",
+      "title": "Concrete",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-concrete",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:concrete"
+    },
+    {
+      "articleID": "minecraft:topic/concrete_powder",
+      "title": "Concrete powder",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-concrete_powder",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:concrete_powder"
+    },
+    {
+      "articleID": "minecraft:topic/stained_glass",
+      "title": "Stained glass",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stained_glass",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stained_glass"
+    },
+    {
+      "articleID": "minecraft:topic/stained_glass_pane",
+      "title": "Stained glass panes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stained_glass_pane",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stained_glass_pane"
+    },
+    {
+      "articleID": "minecraft:topic/terracotta",
+      "title": "Colored terracotta",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-terracotta",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:terracotta"
+    },
+    {
+      "articleID": "minecraft:topic/glazed_terracotta",
+      "title": "Glazed terracotta",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-glazed_terracotta",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:glazed_terracotta"
+    },
+    {
+      "articleID": "minecraft:topic/bed",
+      "title": "Beds",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-bed",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:bed"
+    },
+    {
+      "articleID": "minecraft:topic/banners",
+      "title": "Banners",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-banners",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:banners"
+    },
+    {
+      "articleID": "minecraft:topic/candles",
+      "title": "Candles",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-candles",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:candles"
+    },
+    {
+      "articleID": "minecraft:topic/candle_cakes",
+      "title": "Candle cakes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-candle_cakes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:candle_cakes"
+    },
+    {
+      "articleID": "minecraft:topic/shulker_boxes",
+      "title": "Shulker boxes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-shulker_boxes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:shulker_boxes"
+    },
+    {
+      "articleID": "minecraft:topic/copper_blocks",
+      "title": "Copper blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-copper_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:copper_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/cut_copper",
+      "title": "Cut copper",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-cut_copper",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:cut_copper"
+    },
+    {
+      "articleID": "minecraft:topic/chiseled_copper",
+      "title": "Chiseled copper",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-chiseled_copper",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:chiseled_copper"
+    },
+    {
+      "articleID": "minecraft:topic/copper_grates",
+      "title": "Copper grates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-copper_grates",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:copper_grates"
+    },
+    {
+      "articleID": "minecraft:topic/copper_bulbs",
+      "title": "Copper bulbs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-copper_bulbs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:copper_bulbs"
+    },
+    {
+      "articleID": "minecraft:topic/copper_doors",
+      "title": "Copper doors",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-copper_doors",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:copper_doors"
+    },
+    {
+      "articleID": "minecraft:topic/copper_trapdoors",
+      "title": "Copper trapdoors",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-copper_trapdoors",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:copper_trapdoors"
+    },
+    {
+      "articleID": "minecraft:topic/stone_bricks",
+      "title": "Stone bricks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-stone_bricks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:stone_bricks"
+    },
+    {
+      "articleID": "minecraft:topic/andesite",
+      "title": "Andesite",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-andesite",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:andesite"
+    },
+    {
+      "articleID": "minecraft:topic/diorite",
+      "title": "Diorite",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-diorite",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:diorite"
+    },
+    {
+      "articleID": "minecraft:topic/granite",
+      "title": "Granite",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-granite",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:granite"
+    },
+    {
+      "articleID": "minecraft:topic/deepslate",
+      "title": "Deepslate masonry",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-deepslate",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:deepslate"
+    },
+    {
+      "articleID": "minecraft:topic/sandstone",
+      "title": "Sandstone",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-sandstone",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:sandstone"
+    },
+    {
+      "articleID": "minecraft:topic/tuff",
+      "title": "Tuff masonry",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-tuff",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:tuff"
+    },
+    {
+      "articleID": "minecraft:topic/blackstone",
+      "title": "Blackstone masonry",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-blackstone",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:blackstone"
+    },
+    {
+      "articleID": "minecraft:topic/quartz_blocks",
+      "title": "Quartz building blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-quartz_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:quartz_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/prismarine",
+      "title": "Prismarine",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-prismarine",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:prismarine"
+    },
+    {
+      "articleID": "minecraft:topic/nether_bricks",
+      "title": "Nether-brick masonry",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nether_bricks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nether_bricks"
+    },
+    {
+      "articleID": "minecraft:topic/end_stone",
+      "title": "End stone",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-end_stone",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:end_stone"
+    },
+    {
+      "articleID": "minecraft:topic/purpur",
+      "title": "Purpur",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-purpur",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:purpur"
+    },
+    {
+      "articleID": "minecraft:topic/mineral_blocks",
+      "title": "Mineral storage blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-mineral_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:mineral_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/ores_coal",
+      "title": "Coal Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_coal",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_coal"
+    },
+    {
+      "articleID": "minecraft:topic/ores_iron",
+      "title": "Iron Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_iron",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_iron"
+    },
+    {
+      "articleID": "minecraft:topic/ores_copper",
+      "title": "Copper Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_copper",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_copper"
+    },
+    {
+      "articleID": "minecraft:topic/ores_gold",
+      "title": "Gold Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_gold",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_gold"
+    },
+    {
+      "articleID": "minecraft:topic/ores_redstone",
+      "title": "Redstone Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_redstone",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_redstone"
+    },
+    {
+      "articleID": "minecraft:topic/ores_lapis",
+      "title": "Lapis Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_lapis",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_lapis"
+    },
+    {
+      "articleID": "minecraft:topic/ores_diamond",
+      "title": "Diamond Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_diamond",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_diamond"
+    },
+    {
+      "articleID": "minecraft:topic/ores_emerald",
+      "title": "Emerald Ore",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ores_emerald",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ores_emerald"
+    },
+    {
+      "articleID": "minecraft:topic/soil",
+      "title": "Soil",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-soil",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:soil"
+    },
+    {
+      "articleID": "minecraft:topic/loose_ground",
+      "title": "Sand and gravel",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-loose_ground",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:loose_ground"
+    },
+    {
+      "articleID": "minecraft:topic/ice",
+      "title": "Ice",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ice",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ice"
+    },
+    {
+      "articleID": "minecraft:topic/snow_blocks",
+      "title": "Snow",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-snow_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:snow_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/coral_blocks",
+      "title": "Coral blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-coral_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:coral_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/coral_plants",
+      "title": "Coral plants and fans",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-coral_plants",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:coral_plants"
+    },
+    {
+      "articleID": "minecraft:topic/leaves",
+      "title": "Leaves",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-leaves",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:leaves"
+    },
+    {
+      "articleID": "minecraft:topic/saplings",
+      "title": "Tree saplings",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-saplings",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:saplings"
+    },
+    {
+      "articleID": "minecraft:topic/azaleas",
+      "title": "Azaleas",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-azaleas",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:azaleas"
+    },
+    {
+      "articleID": "minecraft:topic/small_flowers",
+      "title": "Small flowers",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-small_flowers",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:small_flowers"
+    },
+    {
+      "articleID": "minecraft:topic/tall_flowers",
+      "title": "Tall flowers",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-tall_flowers",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:tall_flowers"
+    },
+    {
+      "articleID": "minecraft:topic/potted_plants",
+      "title": "Potted plants",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-potted_plants",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:potted_plants"
+    },
+    {
+      "articleID": "minecraft:topic/ground_plants",
+      "title": "Grasses and ferns",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-ground_plants",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:ground_plants"
+    },
+    {
+      "articleID": "minecraft:topic/anvils",
+      "title": "Anvils",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-anvils",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:anvils"
+    },
+    {
+      "articleID": "minecraft:topic/bee_homes",
+      "title": "Bee homes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-bee_homes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:bee_homes"
+    },
+    {
+      "articleID": "minecraft:topic/amethyst_buds",
+      "title": "Amethyst buds",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-amethyst_buds",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:amethyst_buds"
+    },
+    {
+      "articleID": "minecraft:topic/rails",
+      "title": "Rails",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-rails",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:rails"
+    },
+    {
+      "articleID": "minecraft:topic/pistons",
+      "title": "Pistons",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-pistons",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:pistons"
+    },
+    {
+      "articleID": "minecraft:topic/torches",
+      "title": "Torches",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-torches",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:torches"
+    },
+    {
+      "articleID": "minecraft:topic/lanterns",
+      "title": "Lanterns",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-lanterns",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:lanterns"
+    },
+    {
+      "articleID": "minecraft:topic/campfires",
+      "title": "Campfires",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-campfires",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:campfires"
+    },
+    {
+      "articleID": "minecraft:topic/glass",
+      "title": "Glass",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-glass",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:glass"
+    },
+    {
+      "articleID": "minecraft:topic/cauldrons",
+      "title": "Cauldrons",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-cauldrons",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:cauldrons"
+    },
+    {
+      "articleID": "minecraft:topic/mob_heads",
+      "title": "Mob heads",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-mob_heads",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:mob_heads"
+    },
+    {
+      "articleID": "minecraft:topic/froglights",
+      "title": "Froglights",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-froglights",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:froglights"
+    },
+    {
+      "articleID": "minecraft:topic/infested_blocks",
+      "title": "Infested blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-infested_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:infested_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/archaeology",
+      "title": "Brushable blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-archaeology",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:archaeology"
+    },
+    {
+      "articleID": "minecraft:topic/nether_fungi",
+      "title": "Nether fungi",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nether_fungi",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nether_fungi"
+    },
+    {
+      "articleID": "minecraft:topic/nylium",
+      "title": "Nylium",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nylium",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nylium"
+    },
+    {
+      "articleID": "minecraft:topic/nether_plants",
+      "title": "Nether ground plants",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nether_plants",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nether_plants"
+    },
+    {
+      "articleID": "minecraft:topic/wart_blocks",
+      "title": "Wart blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-wart_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:wart_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/nether_vines",
+      "title": "Hanging Nether vines",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-nether_vines",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:nether_vines"
+    },
+    {
+      "articleID": "minecraft:topic/cave_vines",
+      "title": "Cave vines",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-cave_vines",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:cave_vines"
+    },
+    {
+      "articleID": "minecraft:topic/kelp",
+      "title": "Kelp",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-kelp",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:kelp"
+    },
+    {
+      "articleID": "minecraft:topic/seagrass",
+      "title": "Seagrass",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-seagrass",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:seagrass"
+    },
+    {
+      "articleID": "minecraft:topic/dripleaves",
+      "title": "Dripleaves",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-dripleaves",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:dripleaves"
+    },
+    {
+      "articleID": "minecraft:topic/mushrooms",
+      "title": "Mushrooms",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-mushrooms",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:mushrooms"
+    },
+    {
+      "articleID": "minecraft:topic/mushroom_blocks",
+      "title": "Huge mushroom blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-mushroom_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:mushroom_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/chorus",
+      "title": "Chorus plants",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-chorus",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:chorus"
+    },
+    {
+      "articleID": "minecraft:topic/fruit_crops",
+      "title": "Melons and pumpkins",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-fruit_crops",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:fruit_crops"
+    },
+    {
+      "articleID": "minecraft:topic/sculk_sensors",
+      "title": "Sculk sensors",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-sculk_sensors",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:sculk_sensors"
+    },
+    {
+      "articleID": "minecraft:topic/command_blocks",
+      "title": "Command blocks",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-command_blocks",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:command_blocks"
+    },
+    {
+      "articleID": "minecraft:topic/air",
+      "title": "Air states",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-air",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:air"
+    },
+    {
+      "articleID": "minecraft:topic/pickaxes",
+      "title": "Pickaxes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-pickaxes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:pickaxes"
+    },
+    {
+      "articleID": "minecraft:topic/axes",
+      "title": "Axes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-axes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:axes"
+    },
+    {
+      "articleID": "minecraft:topic/shovels",
+      "title": "Shovels",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-shovels",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:shovels"
+    },
+    {
+      "articleID": "minecraft:topic/hoes",
+      "title": "Hoes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-hoes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:hoes"
+    },
+    {
+      "articleID": "minecraft:topic/swords",
+      "title": "Swords",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-swords",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:swords"
+    },
+    {
+      "articleID": "minecraft:topic/helmets",
+      "title": "Helmets",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-helmets",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:helmets"
+    },
+    {
+      "articleID": "minecraft:topic/chestplates",
+      "title": "Chestplates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-chestplates",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:chestplates"
+    },
+    {
+      "articleID": "minecraft:topic/leggingss",
+      "title": "Leggings",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-leggingss",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:leggingss"
+    },
+    {
+      "articleID": "minecraft:topic/bootss",
+      "title": "Boots",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-bootss",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:bootss"
+    },
+    {
+      "articleID": "minecraft:topic/boats",
+      "title": "Boats and rafts",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-boats",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:boats"
+    },
+    {
+      "articleID": "minecraft:topic/spawn_eggs",
+      "title": "Spawn eggs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-spawn_eggs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:spawn_eggs"
+    },
+    {
+      "articleID": "minecraft:topic/dyes",
+      "title": "Dyes",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-dyes",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:dyes"
+    },
+    {
+      "articleID": "minecraft:topic/armor_trims",
+      "title": "Armor trim templates",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-armor_trims",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:armor_trims"
+    },
+    {
+      "articleID": "minecraft:topic/pottery_sherds",
+      "title": "Pottery sherds",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-pottery_sherds",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:pottery_sherds"
+    },
+    {
+      "articleID": "minecraft:topic/banner_patterns",
+      "title": "Banner patterns",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-banner_patterns",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:banner_patterns"
+    },
+    {
+      "articleID": "minecraft:topic/music_discs",
+      "title": "Music discs",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-music_discs",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:music_discs"
+    },
+    {
+      "articleID": "minecraft:topic/fish_buckets",
+      "title": "Fish buckets",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-fish_buckets",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:fish_buckets"
+    },
+    {
+      "articleID": "minecraft:topic/horse_armor",
+      "title": "Horse armor",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-horse_armor",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:horse_armor"
+    },
+    {
+      "articleID": "minecraft:topic/minecarts",
+      "title": "Minecarts",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-minecarts",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:minecarts"
+    },
+    {
+      "articleID": "minecraft:topic/crop_seeds",
+      "title": "Crop seeds",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-crop_seeds",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:crop_seeds"
+    },
+    {
+      "articleID": "minecraft:topic/potions",
+      "title": "Potion containers",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-potions",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:potions"
+    },
+    {
+      "articleID": "minecraft:topic/arrows",
+      "title": "Arrows",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-arrows",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:arrows"
+    },
+    {
+      "articleID": "minecraft:topic/item_frames",
+      "title": "Item frames",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-item_frames",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:item_frames"
+    },
+    {
+      "articleID": "minecraft:topic/books",
+      "title": "Books",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-books",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:books"
+    },
+    {
+      "articleID": "minecraft:topic/maps",
+      "title": "Maps",
+      "review": {
+        "editorialState": "drafted",
+        "visualState": "unreviewed",
+        "batchID": "wiki-002-maps",
+        "author": "Codex root",
+        "sources": [
+          {
+            "title": "Minecraft Java Edition 1.21.1 client data",
+            "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+            "revision": "SHA-256 499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+            "readAt": "2026-11-01",
+            "license": "Mojang Studios game data; factual reference",
+            "attribution": "Mojang Studios; Java 1.21.1 registry defaults, components, recipes, tags and loot read from the installed client. Original editorial explanations."
+          }
+        ]
+      },
+      "familyID": "minecraft:maps"
     }
   ],
   "files": {
     "recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
-    "blocks.json": "26b492f85090f98e36ad2675118b897202d6c7896175befbb9b850df99866459",
-    "items.json": "871aece195118c18cd24cfe62291a39e089f446b0315c9b6360d2e105f6c3b42",
-    "entities.json": "fd9e3f5e03b847c542421774e3070349d881220ad6d38e5e85eb34d0a007f6aa",
-    "effects.json": "d7b1d772f1d8c3ad3ac27d50c0407d6ff6557b821db60a3ea46691a9475a776e"
+    "blocks-01.json": "9a96c29285917f7102faded384e0a5bceb4d621cb4b239c4de0acd66b585e2ad",
+    "blocks-02.json": "bfeb5065286e28b4e3d3b49f8b6d84204adf80c85e6552a5bd9d8bf32b460a14",
+    "blocks-03.json": "3b93a4ebe7aabe45dad5ebccf44c696df9f25ec41b0cc8879ea523de31e71635",
+    "items.json": "abd2911c457744369e4632d151aaa4124e002363ed9d8893a1b3b18a412db17e",
+    "entities.json": "660d3e1446e741a398e28005f4a24ffb11f1ce4abec153105ce21d39453363b2",
+    "effects.json": "e8115c856517e692237b741ac2c6d36344f6947d45a18cce75614c7f9e933d1d"
   }
 }

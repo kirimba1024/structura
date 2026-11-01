@@ -84,6 +84,9 @@ final class WikiSchemaTests: XCTestCase {
 
     func testDynamicRecipeKeepsItsReasonWithoutAnInventedGridOrResult() throws {
         let value = try article {
+            var variants = $0["variantFacts"] as! [[String:Any]]
+            variants[0]["recipeRefs"] = [] as [String]
+            $0["variantFacts"] = variants
             $0["recipes"] = [
                 [
                     "recipeRef": "minecraft:decorated_pot", "state": "dynamic", "origin": "client",

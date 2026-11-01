@@ -380,3 +380,5 @@
 | 0378 | [Нативный масштаб renderer живых моделей](0378-native-renderer-scale.md) | принято 01.11.2026 — AN1, размеры renderer; Debug/Release по 167 пакетных и 97 hosted на одном снимке, quick. |
 | 0379 | [Собственные setupRotations кальмаров и фантома](0379-native-squid-and-phantom-roots.md) | принято 01.11.2026 — AN1, особые ветки renderer; Debug/Release по 170 пакетных и 105 hosted на одном снимке, quick. |
 | 0381 | [Глубина сущности под кронами](0381-terrain-depth-under-canopies.md) | — |
+| 0382 | [Полный черновой выпуск локальной Wiki](0382-full-local-wiki-draft.md) | — |
+| 0383 | [Чёткие пиксели увеличенной иконки](0383-native-icon-pixel-scaling.md) | — |

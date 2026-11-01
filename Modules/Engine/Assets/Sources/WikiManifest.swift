@@ -44,15 +44,18 @@ package struct WikiManifest: Sendable {
     package let header: Header
     package let records: [Record]
     package let recipes: [Recipe]
+    package let articleIDs: Set<String>
     private let indices: [WikiSchema.Resource: Int]
+    private let recipeIndices: [String:Int]
 
     package var uniqueResourceCount: Int { Set(records.map(\.resourceID)).count }
-    package var plannedArticleCount: Int { Set(records.map(\.articleID) + header.topics.map(\.articleID)).count }
+    package var plannedArticleCount: Int { articleIDs.count }
     package var registryCounts: [WikiSchema.Kind: Int] {
         Dictionary(uniqueKeysWithValues: WikiSchema.Kind.allCases.map { kind in (kind, records.filter { $0.kinds.contains(kind) }.count) })
     }
 
     package func record(_ resource: WikiSchema.Resource) -> Record? { indices[resource].map { records[$0] } }
+    package func recipe(_ identifier: String) -> Recipe? { recipeIndices[identifier].map { recipes[$0] } }
 
     package func bookTargets(_ title: String, kind: WikiSchema.Kind? = nil) -> [Record] {
         let title = title.replacingOccurrences(of: "_", with: " ").lowercased()
@@ -163,6 +166,8 @@ package struct WikiManifest: Sendable {
         self.header = header
         self.records = records
         self.recipes = recipes
+        self.articleIDs = articleIDs
         self.indices = indices
+        self.recipeIndices = Dictionary(uniqueKeysWithValues: recipes.enumerated().map { ($0.element.recipeRef,$0.offset) })
     }
 }

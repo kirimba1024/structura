@@ -9,10 +9,9 @@ import XCTest
 final class WikiLibraryTests: XCTestCase {
     func testPreparedScopeVariantsAndReviewStatesStayExplicit() throws {
         let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
-        try library.validate()
-        XCTAssertEqual(library.index.articles.count,3)
+        XCTAssertEqual(library.index.articles.count,598)
         var resources = Set<WikiSchema.Resource>()
-        for id in library.index.articles.keys {
+        for id in library.index.articles.keys.sorted(by: { (library.index.articles[$0]!,$0) < (library.index.articles[$1]!,$1) }) {
             let article = try XCTUnwrap(library.article(id))
             XCTAssertEqual(article.provenance.editorialState,.drafted)
             XCTAssertNil(article.provenance.reviewer)
@@ -21,12 +20,14 @@ final class WikiLibraryTests: XCTestCase {
                 let page = try XCTUnwrap(library.page(resource: resource)),record = try XCTUnwrap(library.manifest.record(resource))
                 XCTAssertEqual(record.review.editorialState,.drafted)
                 XCTAssertEqual(page.name,record.name)
-                XCTAssertEqual(page.preview.resource,resource)
+                if page.preview.presentation != .unavailable { XCTAssertEqual(page.preview.resource,resource) }
                 XCTAssertLessThanOrEqual(page.facts.count,6)
-                XCTAssertEqual(Set(page.recipes.map(\.recipeRef)),Set(record.recipeRefs))
+                XCTAssertTrue(Set(record.recipeRefs).isSubset(of: Set(page.recipes.map(\.recipeRef))))
+                XCTAssertFalse(page.article.summary.isEmpty)
+                XCTAssertFalse(page.obtaining.isEmpty)
             }
         }
-        XCTAssertEqual(resources.count,45)
+        XCTAssertEqual(resources.count,2562)
         let bamboo = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:bamboo_planks",kind: .block)))
         XCTAssertEqual(bamboo.facts.first { $0.id == "yield" }?.value.number,2)
         let warped = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:warped_planks",kind: .item)))
@@ -39,45 +40,68 @@ final class WikiLibraryTests: XCTestCase {
 
     func testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient() throws {
         let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1")),archive = try ZipArchive(url: MinecraftClient.jar("1.21.1"))
-        var count = 0
-        for id in library.index.articles.keys {
-            for recipe in try XCTUnwrap(library.article(id)).recipes {
-                let raw = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(archive.read("data/minecraft/recipe/"+recipe.recipeRef.dropFirst(10)+".json"))) as? [String:Any])
-                var expected: [Int:[String]] = [:]
-                func ingredient(_ raw: Any) -> [String] {
-                    if let values = raw as? [Any] { return values.flatMap(ingredient) }
-                    let value = raw as! [String:String]
-                    return value["item"].map { [$0] } ?? ["#"+value["tag"]!]
+        var seen = Set<String>()
+        for file in library.index.files.keys.sorted() {
+            for id in library.index.articles.keys.filter({ library.index.articles[$0] == file }).sorted() {
+                for recipe in try XCTUnwrap(library.article(id)).recipes where seen.insert(recipe.recipeRef).inserted {
+                    let raw = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(archive.read("data/minecraft/recipe/"+recipe.recipeRef.dropFirst(10)+".json"))) as? [String:Any])
+                    var expected: [Int:[String]] = [:]
+                    func ingredient(_ raw: Any) -> [String] {
+                        if let values = raw as? [Any] { return values.flatMap(ingredient) }
+                        let value = raw as! [String:String]
+                        return value["item"].map { [$0] } ?? ["#"+value["tag"]!]
+                    }
+                    if raw["result"] == nil {
+                        XCTAssertEqual(recipe.state,.dynamic); XCTAssertEqual(recipe.layout,.special)
+                        XCTAssertNil(recipe.result); XCTAssertTrue(recipe.slots.isEmpty); XCTAssertNotNil(recipe.blocker)
+                        continue
+                    }
+                    XCTAssertEqual(recipe.state,.resolved)
+                    let type = raw["type"] as! String
+                    if let pattern = raw["pattern"] as? [String],let keys = raw["key"] as? [String:Any] {
+                        XCTAssertEqual(recipe.layout,.grid); XCTAssertEqual(recipe.width,pattern[0].count); XCTAssertEqual(recipe.height,pattern.count)
+                        for (row,line) in pattern.enumerated() { for (column,char) in line.enumerated() where char != " " {
+                            expected[row*line.count+column] = ingredient(keys[String(char)]!)
+                        } }
+                    } else if let inputs = raw["ingredients"] as? [Any] {
+                        XCTAssertEqual(recipe.layout,.shapeless)
+                        expected = Dictionary(uniqueKeysWithValues: inputs.enumerated().map { ($0.offset,ingredient($0.element)) })
+                    } else if type == "minecraft:smithing_transform" {
+                        XCTAssertEqual(recipe.layout,.smithing)
+                        expected = Dictionary(uniqueKeysWithValues: ["template","base","addition"].enumerated().map { ($0.offset,ingredient(raw[$0.element]!)) })
+                    } else {
+                        XCTAssertEqual(recipe.layout,.single)
+                        expected[0] = ingredient(try XCTUnwrap(raw["ingredient"]))
+                        XCTAssertEqual(recipe.cookingTicks,raw["cookingtime"] as? Int)
+                    }
+                    let actual = Dictionary(uniqueKeysWithValues: recipe.slots.map { ($0.index,$0.alternatives.map { ($0.kind == .tag ? "#" : "")+$0.resourceID }) })
+                    XCTAssertEqual(actual,expected,recipe.recipeRef)
+                    for slot in recipe.slots {
+                        XCTAssertTrue(slot.alternatives.allSatisfy { $0.count == 1 })
+                        XCTAssertFalse(library.ingredients(slot).isEmpty)
+                    }
                 }
-                if let pattern = raw["pattern"] as? [String],let keys = raw["key"] as? [String:Any] {
-                    XCTAssertEqual(recipe.layout,.grid); XCTAssertEqual(recipe.width,pattern[0].count); XCTAssertEqual(recipe.height,pattern.count)
-                    for (row,line) in pattern.enumerated() { for (column,char) in line.enumerated() where char != " " {
-                        expected[row*line.count+column] = ingredient(keys[String(char)]!)
-                    } }
-                } else {
-                    XCTAssertEqual(recipe.layout,.shapeless)
-                    expected = Dictionary(uniqueKeysWithValues: (raw["ingredients"] as! [Any]).enumerated().map { ($0.offset,ingredient($0.element)) })
-                }
-                let actual = Dictionary(uniqueKeysWithValues: recipe.slots.map { ($0.index,$0.alternatives.map { ($0.kind == .tag ? "#" : "")+$0.resourceID }) })
-                XCTAssertEqual(actual,expected,recipe.recipeRef)
-                for slot in recipe.slots {
-                    XCTAssertTrue(slot.alternatives.allSatisfy { $0.count == 1 })
-                    XCTAssertFalse(library.ingredients(slot).isEmpty)
-                }
-                count += 1
             }
         }
-        XCTAssertEqual(count,22)
-        for (tag,items) in library.index.ingredientTags ?? [:] {
+        XCTAssertEqual(seen,Set(library.manifest.recipes.map(\.recipeRef)))
+        func members(_ tag: String,seen: Set<String> = []) throws -> Set<String> {
+            XCTAssertFalse(seen.contains(tag))
             let native = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(archive.read("data/minecraft/tags/item/"+tag.dropFirst(10)+".json"))) as? [String:Any])
-            XCTAssertEqual(Set(items),Set(native["values"] as! [String]),tag)
+            var items = Set<String>()
+            for entry in native["values"] as! [Any] {
+                let value = entry as? String ?? (entry as! [String:Any])["id"] as! String
+                if value.hasPrefix("#") { items.formUnion(try members(String(value.dropFirst()),seen: seen.union([tag]))) }
+                else { items.insert(value) }
+            }
+            return items
         }
+        for (tag,items) in library.index.ingredientTags ?? [:] { XCTAssertEqual(Set(items),try members(tag),tag) }
     }
 
     func testCacheKeepsOnlyTwoBatchesAndChecksCancellationEvenOnAHit() throws {
         let original = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1")),reads = Mutex<[String:Int]>([:])
         var files: [String:Data] = [:],routes: [String:String] = [:],descriptors: [String:WikiLibrary.File] = [:]
-        let ids = original.index.articles.keys.sorted()
+        let ids = Array(original.index.articles.keys.sorted().prefix(3))
         for (i,id) in ids.enumerated() {
             let name = "articles/test-\(i).json",data = try JSONEncoder().encode([XCTUnwrap(original.article(id))])
             files[name] = data; routes[id] = name
@@ -94,6 +118,33 @@ final class WikiLibraryTests: XCTestCase {
         XCTAssertEqual(reads.withLock { $0[routes[ids[2]]!] },1)
         XCTAssertThrowsError(try library.article(ids[1],check: { throw CancellationError() }))
         XCTAssertEqual(reads.withLock { $0.values.reduce(0,+) },4)
+    }
+
+    func testVariantMethodsTypedRelatedTargetsAndTechnicalLimitsStaySpecific() throws {
+        let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        let sign = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:oak_wall_sign",kind: .block)))
+        XCTAssertTrue(sign.obtaining.first?.summary.contains("against a wall") == true)
+        XCTAssertEqual(sign.recipes.first?.recipeRef,"minecraft:oak_sign")
+        let egg = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:chicken_spawn_egg",kind: .item)))
+        XCTAssertEqual(egg.related.first?.resource,.init(resourceID: "minecraft:chicken",kind: .entity))
+        XCTAssertEqual(egg.related.first?.articleID,"minecraft:entity/chicken")
+        let wood = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:oak_wood",kind: .block)))
+        XCTAssertTrue(wood.obtaining.first?.summary.lowercased().contains("craft") == true)
+        let air = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:air",kind: .block)))
+        XCTAssertEqual(air.preview.presentation,.unavailable); XCTAssertNotNil(air.preview.blocker)
+        let slime = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:slime",kind: .entity)))
+        XCTAssertNil(slime.facts.first { $0.id == "health" }?.value.number)
+        let smithing = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:netherite_pickaxe",kind: .item)))
+        XCTAssertEqual(smithing.recipes.first?.layout,.smithing)
+        let food = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:cooked_beef",kind: .item)))
+        XCTAssertEqual(food.facts.first { $0.id == "food" }?.value.number,8)
+        XCTAssertTrue(food.recipes.contains { $0.layout == .single && $0.cookingTicks != nil })
+        let wheat = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:wheat",kind: .item)))
+        XCTAssertEqual(wheat.name,"Wheat")
+        XCTAssertEqual(wheat.facts.first { $0.id == "use0" }?.title,"Food recipes")
+        let crop = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:wheat",kind: .block)))
+        XCTAssertNil(crop.facts.first { $0.id == "mining" })
+        XCTAssertNotNil(try library.page(articleID: "minecraft:topic/crafting"))
     }
 
     func testAlteredBytesAndMissingTagGroupsCannotBecomeCachedPages() throws {

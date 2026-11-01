@@ -59,6 +59,23 @@ import XCTest
         XCTAssertEqual(browser.content?.entries.first?.id,"minecraft:stone")
     }
 
+    func testOfflineWikiIndexIncludesItemsMobsAndEffectsWithoutChangingOtherPickers() async throws {
+        let wiki = WikiSession()
+        wiki.prepareIndex(materials: nil)
+        let browser = try XCTUnwrap(wiki.index)
+        await browser.update()
+        XCTAssertEqual(browser.content?.total,1620)
+        XCTAssertEqual(browser.catalogNotice,"Offline reference. Choose a Minecraft client in Settings for previews.")
+        for (query,identifier,kind) in [("Ghast","minecraft:ghast","entity"),("Raw Chicken","minecraft:chicken","item"),("Speed","minecraft:speed","effect")] {
+            browser.search = query; await browser.update()
+            let choice = try XCTUnwrap(browser.content?.choices.first)
+            XCTAssertEqual(choice.identifier,identifier); XCTAssertEqual(choice.kind,kind)
+            wiki.open(choice); await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource,.init(resourceID: identifier,kind: try XCTUnwrap(WikiSchema.Kind(rawValue: kind))))
+            XCTAssertTrue(wiki.goBack())
+        }
+    }
+
     func testGlobalMobSearchAndExplicitPagedCategorySurviveWikiBackWithoutDocumentChanges() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

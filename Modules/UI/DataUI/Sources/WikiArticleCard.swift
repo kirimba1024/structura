@@ -26,9 +26,9 @@ package struct WikiArticleCard: View {
                     WikiPreview(preview: page.preview,name: page.name,materials: materials)
                     prose(page.article.summary).frame(maxWidth: .infinity,alignment: .leading)
                 }
-                if page.resource == nil,page.article.identity.familyID != nil,let preview = page.preview.resource {
+                if page.article.identity.familyID != nil,let preview = page.resource ?? page.preview.resource ?? page.article.identity.resources.first {
                     let variants = page.article.identity.resources.filter { $0.kind == preview.kind }
-                    PixelChoiceMenu(selection: Binding(get: { preview },set: openResource),values: variants,label: {
+                    PixelChoiceMenu(selection: Binding(get: { preview },set: { openResource($0) }),values: variants,label: {
                         library.manifest.record($0)?.name ?? $0.resourceID
                     }).hoverHint("Choose variant\nOpen the exact material, facts and recipe for this variant.")
                 }
@@ -45,7 +45,7 @@ package struct WikiArticleCard: View {
                         } else { prose(fact.value.text ?? "") }
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 }
-                ForEach(Array(page.article.obtaining.enumerated()),id: \.offset) { _,method in
+                ForEach(Array(page.obtaining.enumerated()),id: \.offset) { _,method in
                     VStack(alignment: .leading,spacing: 4) {
                         Text(method.recipeRefs.isEmpty ? method.method : "Obtaining").font(Appearance.body)
                         prose(method.summary)
@@ -54,12 +54,12 @@ package struct WikiArticleCard: View {
                 if let recipe = page.recipes.first { WikiRecipeView(recipe: recipe,library: library,materials: materials) }
                 Button("Details and sources",action: showDetails).font(Appearance.note)
                     .buttonStyle(PixelButtonStyle(expands: true))
-                if !page.article.related.isEmpty {
+                if !page.related.isEmpty {
                     VStack(alignment: .leading,spacing: 4) {
                         Text("Related").font(Appearance.body)
-                        ForEach(page.article.related,id: \.articleID) { target in
-                            Button { open(target.articleID) } label: {
-                                Text(library.title(for: target.articleID) ?? target.articleID).font(Appearance.note)
+                        ForEach(page.related,id: \.articleID) { target in
+                            Button { if let resource = target.resource { openResource(resource) } else { open(target.articleID) } } label: {
+                                Text(target.resource.flatMap { library.manifest.record($0)?.name } ?? library.title(for: target.articleID) ?? target.articleID).font(Appearance.note)
                                     .lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
                             }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(target.reason)
                         }

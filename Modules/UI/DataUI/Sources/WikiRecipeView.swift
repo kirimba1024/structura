@@ -33,16 +33,30 @@ package struct WikiRecipeView: View {
             } else {
                 Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
+            if let ticks = recipe.cookingTicks {
+                Text(String(format: "%g seconds",Double(ticks)/20)).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+                    .hoverHint("Processing time\nNominal time at 20 game ticks per second.")
+            }
         }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.5))
     }
 
     private var title: String {
+        switch library.manifest.recipe(recipe.recipeRef)?.type {
+        case "minecraft:smelting": return "Smelting"
+        case "minecraft:blasting": return "Blasting"
+        case "minecraft:smoking": return "Smoking"
+        case "minecraft:campfire_cooking": return "Campfire cooking"
+        case "minecraft:stonecutting": return "Stonecutting"
+        case "minecraft:smithing_transform": return "Smithing upgrade"
+        case "minecraft:smithing_trim": return "Armor trim"
+        default: break
+        }
         switch recipe.layout {
-        case .grid: "Crafting"
-        case .shapeless: "Crafting · Any arrangement"
-        case .single: "Processing"
-        case .smithing: "Smithing"
-        case .special: "Special recipe"
+        case .grid: return "Crafting"
+        case .shapeless: return "Crafting · Any arrangement"
+        case .single: return "Processing"
+        case .smithing: return "Smithing"
+        case .special: return "Special recipe"
         }
     }
 
@@ -101,7 +115,7 @@ private struct WikiIngredientIcon: View {
     var body: some View {
         ResourceIcon(identifier,kind: "item",materials: materials,side: 32).background(Appearance.input)
             .overlay(alignment: .bottomTrailing) {
-                if showsCount || count > 1 { Text("\(count)").font(.system(size: 12,weight: .bold,design: .monospaced)).padding(.horizontal,2).background(Appearance.input) }
+                if showsCount || count > 1 { Text("\(count)").font(.system(size: 12,weight: .bold,design: .monospaced)).foregroundStyle(.white).shadow(color: .black,radius: 0,x: 1,y: 1).padding(.horizontal,2) }
             }.accessibilityElement(children: .ignore)
             .accessibilityLabel((library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier)+" ×\(count)")
     }

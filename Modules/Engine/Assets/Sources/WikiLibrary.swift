@@ -24,6 +24,8 @@ package final class WikiLibrary: Sendable {
         package let preview: WikiSchema.Preview
         package let facts: [WikiSchema.Fact]
         package let recipes: [WikiSchema.Recipe]
+        package let obtaining: [WikiSchema.Obtaining]
+        package let related: [WikiSchema.Related]
     }
     private struct Cache {
         var files: [String:[String:WikiSchema.Article]] = [:]
@@ -42,6 +44,17 @@ package final class WikiLibrary: Sendable {
             try bytes(root.appendingPathComponent(name))
         }
     }
+    package static let referenceGuide: Result<ResourceGuide,Error> = Result {
+        let manifest = try reference.get().manifest
+        let groups = Dictionary(grouping: manifest.records,by: \.resourceID)
+        let entries = groups.map { id,records in
+            let primary = records.first { $0.kinds.contains(.block) } ?? records.first { $0.kinds.contains(.item) } ?? records[0]
+            let names = Dictionary(uniqueKeysWithValues: records.flatMap { record in record.kinds.map { ($0.rawValue,record.name) } })
+            return ResourceGuide.Entry(id: id,name: primary.name,kinds: Set(names.keys),description: "",tags: [],properties: [:],
+                aliases: Array(Set(records.flatMap { $0.aliases+$0.bookTitles })).sorted(),kindNames: names)
+        }
+        return ResourceGuide(entries: entries,coverage: .bundledWiki)
+    }
 
     package static func bundled(clientVersion: String) throws -> WikiLibrary? {
         guard clientVersion == referenceVersion else { return nil }
@@ -51,7 +64,7 @@ package final class WikiLibrary: Sendable {
     package init(index: Index,manifest: WikiManifest,read: @escaping @Sendable (String) throws -> Data) throws {
         try WikiSchema.require(index.schemaVersion == 1 && index.clientVersion == manifest.header.clientVersion
             && index.clientSHA256 == manifest.header.clientSHA256,"Prepared Wiki content belongs to another client")
-        let ids = Set(manifest.records.map(\.articleID)+manifest.header.topics.map(\.articleID))
+        let ids = manifest.articleIDs
         try WikiSchema.require(index.files.count <= 256 && index.articles.count <= 8192 && Set(index.articles.keys).isSubset(of: ids)
             && Set(index.articles.values) == Set(index.files.keys),"Prepared Wiki index has missing or unknown articles")
         var total = 0
@@ -78,16 +91,20 @@ package final class WikiLibrary: Sendable {
         guard let record = manifest.record(resource),let article = try article(record.articleID,check: check),
               article.identity.resources.contains(resource) else { return nil }
         let variant = article.variantFacts.first { $0.resource == resource }
-        let recipes = article.recipes.filter { record.recipeRefs.contains($0.recipeRef) }
+        let refs = variant?.recipeRefs ?? record.recipeRefs
+        let recipes = article.identity.familyID == nil ? article.recipes : refs.compactMap { ref in article.recipes.first { $0.recipeRef == ref } }
         return Page(article: article,resource: resource,name: record.name,preview: variant?.preview ?? .init(presentation: article.preview.presentation,resource: resource,blocker: article.preview.blocker),
-            facts: article.facts(for: resource),recipes: recipes)
+            facts: article.facts(for: resource),recipes: recipes,obtaining: variant?.obtaining ?? article.obtaining,related: variant?.related ?? article.related)
     }
 
     package func page(articleID: String,check: @Sendable () throws -> Void = {}) throws -> Page? {
         guard let article = try article(articleID,check: check) else { return nil }
-        let references = article.preview.resource.flatMap(manifest.record)?.recipeRefs
-        let recipes = references.map { refs in article.recipes.filter { refs.contains($0.recipeRef) } } ?? article.recipes
-        return Page(article: article,resource: nil,name: article.identity.name,preview: article.preview,facts: article.keyFacts,recipes: recipes)
+        let variant = article.preview.resource.flatMap { resource in article.variantFacts.first { $0.resource == resource } }
+        let references = variant?.recipeRefs ?? article.preview.resource.flatMap { manifest.record($0)?.recipeRefs }
+        let recipes = article.identity.familyID == nil ? article.recipes : references.map { refs in refs.compactMap { ref in article.recipes.first { $0.recipeRef == ref } } } ?? article.recipes
+        return Page(article: article,resource: nil,name: article.identity.name,preview: article.preview,
+            facts: article.preview.resource.map { article.facts(for: $0) } ?? article.keyFacts,recipes: recipes,
+            obtaining: variant?.obtaining ?? article.obtaining,related: variant?.related ?? article.related)
     }
 
     package func article(_ identifier: String,check: @Sendable () throws -> Void = {}) throws -> WikiSchema.Article? {

@@ -150,6 +150,7 @@ package struct ResourceCatalogPage: Sendable {
     package var profileNotice: String?
     private var sourceVersion = 0
     private var guide: ResourceGuide?
+    private let fallbackGuide: (@Sendable () throws -> ResourceGuide)?
     package let materials: MaterialLibrary?
     package let kind: String?
     private let worker: WorkPool
@@ -161,6 +162,7 @@ package struct ResourceCatalogPage: Sendable {
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var catalogNotice: String? {
         if kind == "player" { return profileNotice }
+        if guide?.coverage == .bundledWiki { return "Offline reference. Choose a Minecraft client in Settings for previews." }
         if guide?.coverage == .bundledBlocks { return "Only bundled blocks are available. Choose a Minecraft client in Settings for items, entities and effects." }
         if materials != nil,materials?.creativeCatalog == nil { return "Creative categories are not available for this client. All resources remain searchable." }
         if content?.missingModTabs == true {
@@ -183,10 +185,10 @@ package struct ResourceCatalogPage: Sendable {
         }
     }
 
-    package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory,
+    package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,fallbackGuide: (@Sendable () throws -> ResourceGuide)? = nil,worker: WorkPool = .inventory,
                  waitForSearch: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: RequestTiming.resourceSearch) },
                  accepts: @escaping @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
-        self.materials = materials; self.kind = kind; self.guide = guide
+        self.materials = materials; self.kind = kind; self.guide = guide; self.fallbackGuide = fallbackGuide
         self.worker = worker; self.waitForSearch = waitForSearch
         self.accepts = accepts
     }
@@ -197,7 +199,7 @@ package struct ResourceCatalogPage: Sendable {
     }
 
     package func update() async {
-        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,accepts = accepts,profiles = profiles,id = UUID()
+        let requested = request,materials = materials,kind = kind,guide = guide,fallbackGuide = fallbackGuide,worker = worker,accepts = accepts,profiles = profiles,id = UUID()
         let debounce = searchInput.receive(requested.search)
         updateID = id
         loading = true; error = ""
@@ -205,7 +207,7 @@ package struct ResourceCatalogPage: Sendable {
         do {
             if debounce { try await waitForSearch() }
             let ready = try await worker.runCancellable { check in
-                let guide = kind == "player" ? nil : try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
+                let guide = kind == "player" ? nil : try guide ?? materials?.guide ?? (materials == nil ? fallbackGuide?() : nil) ?? ResourceGuide.catalog.get()
                 let catalog = try kind == "player" ? nil : materials == nil ? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion) : materials?.creativeCatalog
                 let content = guide.map { ResourceCatalogPage(guide: $0,kind: kind,request: requested,catalog: catalog,accepts: accepts) }
                     ?? ResourceCatalogPage(profiles: profiles,request: requested)

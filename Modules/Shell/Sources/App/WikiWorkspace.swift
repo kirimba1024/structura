@@ -39,7 +39,7 @@ import AppKit
 
     func prepareIndex(materials: MaterialLibrary?) {
         guard !retired,index == nil || index?.materials?.fingerprint != materials?.fingerprint else { return }
-        index = ResourceBrowserSession(materials: materials,kind: nil)
+        index = ResourceBrowserSession(materials: materials,kind: nil,fallbackGuide: { try WikiLibrary.referenceGuide.get() })
     }
 
     func open(_ entry: ResourceGuide.Entry) {
@@ -235,7 +235,7 @@ struct WikiWorkspace: View {
                 }
             }
             Text(wiki.article.map { "Java "+$0.article.appliesTo.clientVersions.joined(separator: ", ")+($0.article.provenance.editorialState == .accepted ? " · Local Wiki" : " · Editorial review pending") }
-                ?? "Local reference · Full wiki in preparation").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
+                ?? (wiki.library != nil ? "Java "+WikiLibrary.referenceVersion+" · Local Wiki" : "Local reference")).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 .padding(.horizontal,8).frame(height: footerHeight)
         }.frame(width: Appearance.panelWidth,height: wiki.selectedTitle == nil ? height : nil,alignment: .topLeading).background(Appearance.paper)
             .task(id: editing.exportMaterials?.fingerprint) { wiki.prepareIndex(materials: editing.exportMaterials) }

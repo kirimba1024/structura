@@ -97,7 +97,8 @@ def inventory(client):
             groups += [[kind] for kind in ['entity', 'effect'] if kind in kinds]
             for group in groups:
                 kind = group[0]
-                display_name = name(identifier, kind)
+                display_kind = 'item' if 'item' in group and 'item.' + identifier.replace(':', '.') in language else kind
+                display_name = name(identifier, display_kind)
                 namespace, path = identifier.split(':', 1)
                 record = {'resourceID': identifier, 'kinds': group, 'name': display_name,
                           'articleID': namespace + ':' + kind + '/' + path,
@@ -183,7 +184,9 @@ def main():
     else:
         states = verify(files, OUTPUT)
         current = json.loads((OUTPUT / 'manifest.json').read_text())
+        records = [record for name in current['resourceFiles'] for record in json.loads((OUTPUT / name).read_text())]
         summary.update(editorialStates=dict(states), acceptedResources=states['accepted'],
+                       plannedArticles=len({record['articleID'] for record in records} | {topic['articleID'] for topic in current['topics']}),
                        bytes=sum((OUTPUT / name).stat().st_size for name in [*current['files'], 'manifest.json']))
     print(json.dumps(summary, sort_keys=True))
 

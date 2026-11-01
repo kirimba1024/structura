@@ -3,7 +3,7 @@ import Formats
 import Foundation
 
 package struct ResourceGuide: Sendable {
-    package enum Coverage: Sendable { case clientResources,bundledBlocks }
+    package enum Coverage: Sendable { case clientResources,bundledBlocks,bundledWiki }
     package struct Entry: Identifiable, Sendable {
         package let id: String
         package let name: String
