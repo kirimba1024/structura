@@ -2,7 +2,7 @@
   "change": "macOS shell typography, surfaces and native choices; Minecraft remains in content",
   "user_choice": "Сделать оболочку ближе к macOS, Minecraft оставить в контенте",
   "baseline_commit": "b0d64d2ec618c1d49d6195bb6035951a0e9d90f9",
-  "status": "UI migration implemented; 43 Debug and 43 Release tests passed on independently unchanged snapshots. A single shared full-tree Debug/Release snapshot is still open because unrelated model work continues.",
+  "status": "Paired UI acceptance completed on 2026-11-02: quick, 43 Debug and 43 Release tests passed without skips on one unchanged source snapshot.",
   "preserved": [
     "28 pt controls and 4 pt layout grid",
     "Workspace placement, scene extent and preview surface opacity",
@@ -16,29 +16,22 @@
   ],
   "debug": {
     "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
-    "pid": 42154,
+    "runner_pid": 58452,
+    "pid": 59043,
     "status": "passed",
-    "source_sha256": "b373ef65580e50968e2abd67cbe1c66c715395a608b6363dc34caad85741b116",
+    "source_sha256": "c4580566929ff7329bb8efc41ae5621ba0ef4888cefc105a49759d8647fe3fc0",
     "sources_unchanged": true,
-    "seconds": 47.184,
-    "run": "20261101T174932.756320Z-c664c4",
-    "steps": [
-      {
-        "name": "tests",
-        "pid": 42165,
-        "status": "passed",
-        "seconds": 46.958,
-        "tests": {
-          "result": "Passed",
-          "totalTestCount": 43,
-          "passedTests": 43,
-          "failedTests": 0,
-          "skippedTests": 0,
-          "testFailures": []
-        }
-      }
-    ],
-    "compact_log": "<LOCAL>/attachment-667deea48f2a"
+    "seconds": 43.326,
+    "run": "20261101T211019.021507Z-c297b9",
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 43,
+      "passedTests": 43,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "compact_log": "<LOCAL>/attachment-322b9b2d4352"
   },
   "checks": [
     "Light/dark common controls at 1x/2x: 12 hint targets inside bounds, native menu and checkbox, selected text has measurable 4.5:1 contrast.",
@@ -50,7 +43,7 @@
   "limits": [
     "Headless/offscreen validation does not claim physical mouse or keyboard automation.",
     "Verified working source snapshot includes existing unrelated selection/preview changes.",
-    "Current complete project is not declared jointly verified in Debug and Release; the independently verified full source hashes differ."
+    "Acceptance covers the 43 listed UI scenarios in the current working source tree, including the existing uncommitted selection/preview changes; it is not the complete project test matrix."
   ],
   "artifact_directory": "<LOCAL>/attachment-a853a19ba247",
   "artifact_sha256": {
@@ -64,29 +57,22 @@
   },
   "release": {
     "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard --configuration Release",
-    "pid": 44819,
+    "runner_pid": 58452,
+    "pid": 59132,
     "status": "passed",
-    "source_sha256": "ad7384e3c21f21ab804be3170dc7f0cd812ce9be8f847ae8cbf43bea41b9253b",
+    "source_sha256": "c4580566929ff7329bb8efc41ae5621ba0ef4888cefc105a49759d8647fe3fc0",
     "sources_unchanged": true,
-    "seconds": 354.263,
-    "run": "20261101T180810.266935Z-17c452",
-    "steps": [
-      {
-        "name": "tests",
-        "pid": 45335,
-        "status": "passed",
-        "seconds": 353.94,
-        "tests": {
-          "result": "Passed",
-          "totalTestCount": 43,
-          "passedTests": 43,
-          "failedTests": 0,
-          "skippedTests": 0,
-          "testFailures": []
-        }
-      }
-    ],
-    "compact_log": "<LOCAL>/attachment-681fb7d7ca15"
+    "seconds": 342.751,
+    "run": "20261101T211019.021507Z-c297b9",
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 43,
+      "passedTests": 43,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "compact_log": "<LOCAL>/attachment-0981d7425f9c"
   },
   "source_files_sha256": {
     "Modules/Shell/Sources/App/Launcher.swift": "0a4b273a4c0bab9bf1b2245d212b324adc8f3293b131122fa845db14bebc7169",
@@ -107,23 +93,170 @@
     "report": "<LOCAL>/attachment-4ebb366f1363"
   },
   "paired_validation": {
-    "status": "open",
-    "reason": "Concurrent changes outside the UI migration changed the full source tree during repeated validation.",
-    "latest_attempt": {
-      "command": "test DesktopAppearanceTests PixelChoiceMenuTests PixelActionGroupTests PixelActionGlyphTests PixelActionCoverageTests WikiEditorialTests ResourceIconPixelTests ResourceCatalogDensityTests InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
-      "pid": 46856,
-      "status": "changed",
-      "source_sha256": "9f83a4da5292530c22907f8d9484f986d235d862be77b09296cfc44095eeccb3",
-      "sources_unchanged": false,
-      "seconds": 54.631
-    },
-    "run": "20261101T181604.248369Z-5ac58d",
-    "passed_tests": 43,
-    "outside_scope_changes": [
-      "Modules/Engine/Assets/Sources/ObjectModels.swift",
-      "Modules/Engine/Meshing/AGENTS.md",
-      "Modules/Engine/Meshing/Sources/EntityAppearance.swift",
-      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift"
+    "status": "passed",
+    "date": "2026-11-02",
+    "command": "macOS shell acceptance: quick + 43 Debug + 43 Release on one source snapshot",
+    "pid": 58452,
+    "head": "e1ebb6943e11577979695a2a9673576c9004abc2",
+    "source_sha256": "c4580566929ff7329bb8efc41ae5621ba0ef4888cefc105a49759d8647fe3fc0",
+    "sources_unchanged": true,
+    "seconds": 402.093,
+    "run": "20261101T211019.021507Z-c297b9",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "pid": 58456,
+        "status": "passed",
+        "seconds": 0.034,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "pid": 58460,
+        "status": "passed",
+        "seconds": 5.108,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 58464,
+        "status": "passed",
+        "seconds": 0.169,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "pid": 58468,
+        "status": "passed",
+        "seconds": 10.133,
+        "tests": null
+      },
+      {
+        "name": "debug",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261101T211019.021507Z-c297b9/debug.xcresult",
+          "-only-testing:StructuraTests/DesktopAppearanceTests",
+          "-only-testing:StructuraTests/EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
+          "-only-testing:StructuraTests/EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection",
+          "-only-testing:StructuraTests/HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow",
+          "-only-testing:StructuraTests/InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen",
+          "-only-testing:StructuraTests/InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible",
+          "-only-testing:StructuraTests/InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+          "-only-testing:StructuraTests/InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT",
+          "-only-testing:StructuraTests/InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine",
+          "-only-testing:StructuraTests/PixelActionCoverageTests",
+          "-only-testing:StructuraTests/PixelActionGlyphTests",
+          "-only-testing:StructuraTests/PixelActionGroupTests",
+          "-only-testing:StructuraTests/PixelChoiceMenuTests",
+          "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+          "-only-testing:StructuraTests/ResourceIconPixelTests",
+          "-only-testing:StructuraTests/WikiEditorialTests",
+          "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+          "test"
+        ],
+        "pid": 59043,
+        "status": "passed",
+        "seconds": 43.326,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261101T211019.021507Z-c297b9/release.xcresult",
+          "-only-testing:StructuraTests/DesktopAppearanceTests",
+          "-only-testing:StructuraTests/EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard",
+          "-only-testing:StructuraTests/EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection",
+          "-only-testing:StructuraTests/HoverStatusTests/testNarrowCaptionsKeepHealthDepthEffectsAndEquipmentWithVisibleOverflow",
+          "-only-testing:StructuraTests/InterfaceTests/testCompactInspectorAndDirectPaletteFitOffscreen",
+          "-only-testing:StructuraTests/InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible",
+          "-only-testing:StructuraTests/InterfaceTests/testDisabledButtonTextKeepsItsResolvedReadableColor",
+          "-only-testing:StructuraTests/InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT",
+          "-only-testing:StructuraTests/InterfaceTests/testSharedNumericCellsKeepDigitsOnOneCenteredLine",
+          "-only-testing:StructuraTests/PixelActionCoverageTests",
+          "-only-testing:StructuraTests/PixelActionGlyphTests",
+          "-only-testing:StructuraTests/PixelActionGroupTests",
+          "-only-testing:StructuraTests/PixelChoiceMenuTests",
+          "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+          "-only-testing:StructuraTests/ResourceIconPixelTests",
+          "-only-testing:StructuraTests/WikiEditorialTests",
+          "-only-testing:StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+          "test"
+        ],
+        "pid": 59132,
+        "status": "passed",
+        "seconds": 342.751,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
     ]
   },
   "ui_files_unchanged_since_release_start": true
