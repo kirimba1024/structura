@@ -22,7 +22,7 @@ final class RendererScaleTests: XCTestCase {
         let native = try reference()
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         var checked = 0, mismatched: [String] = []
-        for kind in models.creatures.keys.sorted() where kind != "ender_dragon" {
+        for kind in models.creatures.keys.sorted() where !["ender_dragon", "squid", "glow_squid"].contains(kind) {
             let record = try XCTUnwrap(native.types["minecraft:" + kind] ?? native.types["minecraft:\(kind)#wide"], kind)
             for (variant, values) in record.scale.sorted(by: { $0.key < $1.key }) {
                 let saved = try entity(kind, variant: variant)
@@ -44,7 +44,7 @@ final class RendererScaleTests: XCTestCase {
             }
         }
         XCTAssertEqual(mismatched, [])
-        XCTAssertEqual(checked, 97)
+        XCTAssertEqual(checked, 95)
     }
 
     func testWorldPreviewPickingAndExportShareTheNativeScaleAndKeepSavedData() throws {

@@ -52,8 +52,7 @@ public class ExtractRendererScales {
         return result;
     }
 
-    public static void main(String[] args) throws Exception {
-        ab.a(); akt.a();
+    static gkj.a context() throws Exception {
         Field access = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); access.setAccessible(true); unsafe = (sun.misc.Unsafe) access.get(null);
         fyg models = (fyg) unsafe.allocateInstance(fyg.class);
         field(fyg.class, Map.class).set(models, fyh.a());
@@ -65,22 +64,35 @@ public class ExtractRendererScales {
         Object manager = unsafe.allocateInstance(gst.class); field(gst.class, gsl.class).set(manager, atlases);
         Object shaper = unsafe.allocateInstance(gfs.class); field(gfs.class, gst.class).set(shaper, manager);
         Object blocks = unsafe.allocateInstance(gft.class); field(gft.class, gfs.class).set(blocks, shaper);
-        gkj.a context = new gkj.a(null, null, (gft) blocks, null, null, models, null);
-        Method scale = glk.class.getDeclaredMethod("a", btn.class, fbi.class, float.class); scale.setAccessible(true);
+        return new gkj.a(null, null, (gft) blocks, null, null, models, null);
+    }
+
+    static Map<String, Object> renderers(JsonObject failures) throws Exception {
+        gkj.a context = context();
         Field providersField = gkk.class.getDeclaredField("b"); providersField.setAccessible(true);
         Field playersField = gkk.class.getDeclaredField("c"); playersField.setAccessible(true);
-        JsonObject out = new JsonObject(), types = new JsonObject(), failures = new JsonObject();
-        List<Object[]> renderers = new ArrayList<>();
+        List<Object[]> providers = new ArrayList<>();
         for (Map.Entry<?, ?> provider : ((Map<?, ?>) providersField.get(null)).entrySet())
-            renderers.add(new Object[]{lt.f.b((bsx<?>) provider.getKey()).toString(), provider.getValue()});
+            providers.add(new Object[]{lt.f.b((bsx<?>) provider.getKey()).toString(), provider.getValue()});
         for (Map.Entry<?, ?> provider : ((Map<?, ?>) playersField.get(null)).entrySet())
-            renderers.add(new Object[]{"minecraft:player#" + provider.getKey().toString().toLowerCase(Locale.ROOT), provider.getValue()});
-        for (Object[] item : renderers) {
-            String id = (String) item[0];
-            Object renderer;
-            try { renderer = ((gkj<?>) item[1]).create(context); }
-            catch (Throwable error) { failures.addProperty(id, error.toString()); continue; }
-            if (!(renderer instanceof glk)) continue;
+            providers.add(new Object[]{"minecraft:player#" + provider.getKey().toString().toLowerCase(Locale.ROOT), provider.getValue()});
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Object[] item : providers) {
+            try {
+                Object renderer = ((gkj<?>) item[1]).create(context);
+                if (renderer instanceof glk) result.put((String) item[0], renderer);
+            } catch (Throwable error) { failures.addProperty((String) item[0], error.toString()); }
+        }
+        return result;
+    }
+
+    public static void main(String[] args) throws Exception {
+        ab.a(); akt.a();
+        Method scale = glk.class.getDeclaredMethod("a", btn.class, fbi.class, float.class); scale.setAccessible(true);
+        JsonObject out = new JsonObject(), types = new JsonObject(), failures = new JsonObject();
+        for (Map.Entry<String, Object> item : renderers(failures).entrySet()) {
+            String id = item.getKey();
+            Object renderer = item.getValue();
             Class<?> entity = scaledEntity(renderer.getClass());
             JsonObject record = new JsonObject(), values = new JsonObject();
             record.addProperty("renderer", renderer.getClass().getName());

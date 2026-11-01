@@ -13,7 +13,7 @@ BlockRay связывает чтение с VoxelRayTraversal; размещен�
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Meshing`; тесты — `./dev test Meshing ModelInspectionTests EntityPreviewTests`.
-EntityAppearance владеет native-этапом `scale()` renderer: масштаб и сдвиг модели; RendererScaleTests сверяет все живые виды с NativeRendererScales.json.
+EntityAppearance владеет native-этапами renderer: `scale()` и собственные setupRotations кальмаров/фантома; RendererScaleTests и RendererRootTests сверяют их с native-эталонами.
 NativeEntityIdentityTests не требует клиента: чужие minecart/trim остаются unknown,
 исходный ID/NBT и броня сохраняются. ObjectModels fingerprint версионирует алгоритм.
 Предмет кровати содержит обе части; illager выбирает один набор рук по экипировке. Отсутствующая модель брони явно попадает в Issues, исходный NBT сохраняется.

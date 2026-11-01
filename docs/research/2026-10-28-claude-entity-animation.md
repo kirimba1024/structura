@@ -223,7 +223,8 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
   silverfish и endermite, у остальных 90.
 - setupRotations целиком свои у squid/glow squid (T(0, 0.5)·Y·X·Y·T(0, −1.2) без
   super), armor stand и игрока; pufferfish сдвигает модель до super;
-  остальные переопределения вызывают super первым.
+  остальные переопределения вызывают super первым. Кальмары и наклон фантома
+  приняты в [0379](../decisions/0379-native-squid-and-phantom-roots.md).
 
 Не делать: не менять NBT; неизвестное значение — прежняя стоячая поза; модовые
 поля не угадывать.

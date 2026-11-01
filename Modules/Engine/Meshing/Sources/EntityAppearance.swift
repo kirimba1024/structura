@@ -34,8 +34,22 @@ package struct EntityAppearance {
         let named = NamedEntityPose.transform(entity,baseline: baseline,scale: scale)
         var renderer: simd_float4x4?
         if offset != .zero { renderer = matrix_identity_float4x4; renderer!.columns.3 = SIMD4(offset,1) }
-        let parts = [named,attachment,renderer].compactMap { $0 }
+        let parts = [named,root(entity),attachment,renderer].compactMap { $0 }
         return parts.first.map { parts.dropFirst().reduce($0,*) }
+    }
+
+    private func root(_ entity: WorldEntity) -> simd_float4x4? {
+        var world = matrix_identity_float4x4
+        switch entity.id {
+        case "minecraft:squid", "minecraft:glow_squid": world.columns.3.y = -0.7
+        case "minecraft:phantom":
+            guard let pitch = entity.data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite,pitch != 0 else { return nil }
+            world = simd_float4x4(simd_quatf(angle: Float(pitch)*Float.pi/180,axis: SIMD3(1,0,0)))
+        default: return nil
+        }
+        let size = simd_float4x4(diagonal: SIMD4(-scale/16,-scale/16,scale/16,1))
+        var lift = matrix_identity_float4x4; lift.columns.3.y = baseline*scale/16
+        return size.inverse*lift.inverse*world*lift*size
     }
     package let layer: String
     package let texture: String
