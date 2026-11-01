@@ -28,7 +28,7 @@ import simd
             "active_effects":.list(type: 10,[.compound(["id":.string("minecraft:poison"),"amplifier":.byte(1),"duration":.int(200)]),.compound(["id":.string("minecraft:speed"),"amplifier":.byte(2),"duration":.int(600)])])]
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(fields)])).first)
         let geometry = MapGeometry(bounds: .init(.zero,.init(x: 0,y: 15,z: 0)),projection: .top,mode: .surface,plane: 0)
-        let surface = MapFrame(origin: .init(x: 0,z: 0),width: 1,pixels: Data([255,255,255,255]),loaded: 1,total: 1,geometry: geometry,depths: [3])
+        let surface = MapFrame(origin: .init(x: 0,z: 0),width: 1,pixels: Data([255,255,255,255]),loaded: 1,total: 1,geometry: geometry,depths: [3],terrainHeights: [12])
         let depth = MapMarkerLayout.heightBelowSurface(.init(name: "Skeleton",position: .init(x: 0,y: 1,z: 0),entity: entity),frame: surface)
         XCTAssertEqual(depth,12)
         let status = EntityStatus(entity: entity,name: "Skeleton sentinel of the old northern gate",guide: materials.guide,belowSurface: depth)

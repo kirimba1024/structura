@@ -15,7 +15,7 @@ package final class MapProjectionCache: Sendable {
         let frame: MapFrame
 
         var bytes: Int {
-            frame.pixels.count+(frame.depths?.count ?? 0)*4+(frame.known?.count ?? 0)+frame.coverage.count*32+(frame.textures?.byteCount ?? 0)
+            frame.pixels.count+(frame.depths?.count ?? 0)*4+(frame.terrainHeights?.count ?? 0)*4+(frame.known?.count ?? 0)+frame.coverage.count*32+(frame.textures?.byteCount ?? 0)
         }
     }
     private let entries = Mutex<[Entry]>([])

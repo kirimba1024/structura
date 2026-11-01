@@ -11,6 +11,7 @@ package enum MapSurfaceRaster {
         let air: [Bool]
         let solid: [Bool]
         let omitted: [Bool]
+        let terrain: [Bool?]
     }
 
     package static func build(
@@ -19,6 +20,7 @@ package enum MapSurfaceRaster {
     ) throws -> ProjectedMap {
         var cache: [BlockState: SIMD4<UInt8>] = [:]
         var biomeColors: [ColorKey: SIMD4<UInt8>] = [:]
+        let measuresTerrain = geometry.mode == .surface && geometry.projection == .top
         let prepared = columns.mapValues { column in
             column.sections.keys.filter { sy in
                 geometry.mode != .slice || sy == floorDiv(geometry.plane,16)
@@ -37,12 +39,14 @@ package enum MapSurfaceRaster {
                 return Section(
                     page: page, colors: colors, air: page.palette.map(\.isAir),
                     solid: page.palette.map { !$0.isAir && !$0.isOmitted },
-                    omitted: page.palette.map(\.isOmitted))
+                    omitted: page.palette.map(\.isOmitted),
+                    terrain: measuresTerrain ? page.palette.map { BlockTraits.terrainSurface($0,guide: materials.guide) } : [])
             }
         }
         var pixels = [UInt8](repeating: 0, count: geometry.width * geometry.height * 4)
         var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
         var known = Data(count: geometry.width * geometry.height)
+        var terrainHeights = measuresTerrain ? [Int32](repeating: .min,count: geometry.width*geometry.height) : nil
         let reverse = geometry.projection.reverseDepth
         let plane = geometry.planeDepth
         for y in 0..<geometry.height {
@@ -52,6 +56,18 @@ package enum MapSurfaceRaster {
                 guard let sections = prepared[point.column] else { continue }
                 known[x+y*geometry.width] = 255
                 let offset = (point.x & 15) + (point.z & 15) * 16
+                if measuresTerrain {
+                    terrain: for section in sections {
+                        guard section.terrain.contains(true) || section.terrain.contains(nil) else { continue }
+                        for ly in stride(from: 15,through: 0,by: -1) {
+                            let wy = section.page.y*16+ly
+                            guard wy >= geometry.low.y,wy <= geometry.high.y else { continue }
+                            let id = Int(section.page.indices[offset+ly*256])
+                            guard let ground = section.terrain[id] else { break terrain }
+                            if ground { terrainHeights?[x+y*geometry.width] = Int32(wy); break terrain }
+                        }
+                    }
+                }
                 var cave = geometry.mode == .cave
                 if geometry.mode == .auto {
                     cave = sections.contains { section in
@@ -113,6 +129,6 @@ package enum MapSurfaceRaster {
                 }
             }
         }
-        return ProjectedMap(pixels: Data(pixels), depths: depths, known: known)
+        return ProjectedMap(pixels: Data(pixels), depths: depths, known: known,terrainHeights: terrainHeights)
     }
 }

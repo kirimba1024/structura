@@ -399,8 +399,10 @@ enum MapMarkerLayout {
     static func heightBelowSurface(_ entity: MapEntity,frame: MapFrame) -> Int? {
         guard (frame.geometry?.mode ?? .surface) == .surface,(frame.geometry?.projection ?? .top).depthAxis == 1 else { return nil }
         let unit = frame.coordinates(entity.position)
-        guard let surface = frame.exactPosition(x: unit.x,z: unit.y) else { return nil }
-        return surface.y+1-entity.position.y
+        guard let surface = frame.terrainHeight(x: unit.x,z: unit.y) else { return nil }
+        let feet = entity.entity?.position.y ?? Double(entity.position.y)
+        guard feet.isFinite,feet >= Double(Int32.min),feet <= Double(Int32.max) else { return nil }
+        return Int(floor(Double(surface)+1-feet))
     }
     static func hit(_ point: CGPoint,entities: [MapEntity],region: MapViewRegion,size: CGSize,icons: Bool,selected: WorldEntity? = nil) -> MapEntity? {
         hit(point,markers: visible(entities,region: region,size: size,icons: icons,selected: selected),icons: icons)

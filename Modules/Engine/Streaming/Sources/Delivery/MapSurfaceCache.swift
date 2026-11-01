@@ -82,7 +82,7 @@ package final class MapSurfaceCache: Sendable {
             state.withLock { state in
                 state.builds += 1
                 let bytes =
-                    raster.pixels.count + raster.depths.count * 4 + (raster.known?.count ?? 0) + 256 + RecencyOrder<Key>.entryBytes + key.version.pages
+                    raster.pixels.count + raster.depths.count * 4 + (raster.terrainHeights?.count ?? 0)*4 + (raster.known?.count ?? 0) + 256 + RecencyOrder<Key>.entryBytes + key.version.pages
                     .count * 128
                 state.bytes -= state.entries[key]?.bytes ?? 0
                 state.entries[key] = Entry(raster: raster, bytes: bytes)
@@ -100,6 +100,7 @@ package final class MapSurfaceCache: Sendable {
         var pixels = [UInt32](repeating: 0, count: geometry.width * geometry.height)
         var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
         var known = [UInt8](repeating: 0, count: geometry.width * geometry.height)
+        var terrainHeights = geometry.mode == .surface && geometry.projection == .top ? [Int32](repeating: .min,count: geometry.width*geometry.height) : nil
         for (address, tile) in tiles {
             try check()
             let step = geometry.step
@@ -118,10 +119,11 @@ package final class MapSurfaceCache: Sendable {
                         pixels[target] = bytes.loadUnaligned(fromByteOffset: source * 4, as: UInt32.self)
                         depths[target] = tile.depths[source]
                         known[target] = tile.known?[source] ?? 255
+                        terrainHeights?[target] = tile.terrainHeights?[source] ?? .min
                     }
                 }
             }
         }
-        return ProjectedMap(pixels: pixels.withUnsafeBytes { Data($0) }, depths: depths, known: Data(known))
+        return ProjectedMap(pixels: pixels.withUnsafeBytes { Data($0) }, depths: depths, known: Data(known),terrainHeights: terrainHeights)
     }
 }

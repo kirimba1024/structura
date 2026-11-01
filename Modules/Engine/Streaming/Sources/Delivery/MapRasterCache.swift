@@ -9,7 +9,7 @@ import Synchronization
 package struct MapRasterProduct: Sendable {
     package let raster: ProjectedMap
     package let textures: MapTextureGrid?
-    package var byteCount: Int { raster.pixels.count+raster.depths.count*4+(raster.known?.count ?? 0)+(raster.unknownDepths?.count ?? 0)*8+(textures?.byteCount ?? 0) }
+    package var byteCount: Int { raster.pixels.count+raster.depths.count*4+(raster.terrainHeights?.count ?? 0)*4+(raster.known?.count ?? 0)+(raster.unknownDepths?.count ?? 0)*8+(textures?.byteCount ?? 0) }
     package init(raster: ProjectedMap, textures: MapTextureGrid?) {
         self.raster = raster
         self.textures = textures
@@ -195,6 +195,7 @@ package enum MapRasterAssembly {
                       check: @Sendable () throws -> Void) throws -> MapRasterProduct {
         let count = geometry.width*geometry.height
         var pixels = Data(count: count*4),known = Data(count: count),depths = [Int32](repeating: -1,count: count)
+        var terrainHeights = geometry.mode == .surface && geometry.projection == .top ? [Int32](repeating: .min,count: count) : nil
         var indices = [UInt16](repeating: 0,count: count),tiles: [RasterImage] = [],identities: [Data: UInt16] = [:]
         for (part,product) in parts {
             try check()
@@ -226,6 +227,12 @@ package enum MapRasterAssembly {
                     }
                 }
             }
+            if let heights = product.raster.terrainHeights {
+                for y in y0..<y1 { for x in x0..<x1 {
+                    let source = x-offset.x+(y-offset.y)*part.width
+                    if heights.indices.contains(source) { terrainHeights?[x+y*geometry.width] = heights[source] }
+                } }
+            }
             known.withUnsafeMutableBytes { destination in
                 if let sourceKnown = product.raster.known {
                     sourceKnown.withUnsafeBytes { source in
@@ -251,7 +258,7 @@ package enum MapRasterAssembly {
                 }
             }
         }
-        return MapRasterProduct(raster: ProjectedMap(pixels: pixels,depths: depths,known: known),
+        return MapRasterProduct(raster: ProjectedMap(pixels: pixels,depths: depths,known: known,terrainHeights: terrainHeights),
             textures: tiles.isEmpty ? nil : MapTextureGrid(indices: indices,tiles: tiles))
     }
 }

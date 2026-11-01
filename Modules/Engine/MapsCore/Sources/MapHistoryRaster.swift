@@ -12,6 +12,7 @@ package enum MapHistoryRaster {
         let imageWidth = geometry.width*scale
         var pixels = Data(count: count*scale*scale*4),known = Data(count: count)
         var depths = [Int32](repeating: -1,count: count)
+        var terrainHeights = geometry.step == 1 ? [Int32](repeating: .min,count: count) : nil
         var sums = geometry.step > 1 ? [SIMD4<UInt64>](repeating: .zero,count: count) : []
         var weights = geometry.step > 1 ? [UInt32](repeating: 0,count: count) : []
         var textures: [String: RasterImage] = [:]
@@ -27,6 +28,7 @@ package enum MapHistoryRaster {
                 let position = geometry.coordinate(point),target = position.x+position.y*geometry.width,source = x+row*16
                 if tile.known?[source] == 0 { continue }
                 known[target] = 255
+                if let ground = tile.terrainHeights,ground.indices.contains(source) { terrainHeights?[target] = ground[source] }
                 if heights[source] != Int32.min { depths[target] = max(depths[target],Int32(geometry.high.y)-heights[source]) }
                 let color = colors[source]
                 if let tileIndices,tileIndices.indices.contains(source) {
@@ -77,7 +79,7 @@ package enum MapHistoryRaster {
             }
         }
         return MapFrame(origin: geometry.bounds.lower.column,width: geometry.width,pixels: pixels,loaded: tiles.count,total: tiles.count,
-                        geometry: geometry,depths: depths,isApproximate: geometry.step > 1,
+                        geometry: geometry,depths: depths,terrainHeights: terrainHeights,isApproximate: geometry.step > 1,
                         textures: nativeTextures && !builder.tiles.isEmpty ? MapTextureGrid(indices: indices,tiles: builder.tiles) : nil,
                         pixelScale: scale,known: known,coverage: MapCoverage.rectangles(known,width: geometry.width,height: geometry.height))
     }

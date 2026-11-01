@@ -151,7 +151,7 @@ import simd
     func testMapMarkerDepthIsAvailableOnlyForKnownSurfaceFrames() {
         let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 95,z: 15)),projection: .top,mode: .surface,plane: 0)
         let depths = [Int32](repeating: 31,count: 256)
-        var frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1,geometry: geometry,depths: depths)
+        var frame = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 1024),loaded: 1,total: 1,geometry: geometry,depths: depths,terrainHeights: [Int32](repeating: 64,count: 256))
         for y in [8,45,65] {
             let marker = MapEntity(name: "Creeper",position: .init(x: 3,y: y,z: 3))
             XCTAssertEqual(MapMarkerLayout.heightBelowSurface(marker,frame: frame),65-y)

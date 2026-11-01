@@ -110,6 +110,7 @@ package struct CatalogThumbnail: View {
                     Image(systemName: symbol).resizable().scaledToFit().padding(3)
                 } else {
                     Image(systemName: kind == "player" ? "person" : kind == "block" ? "cube" : kind == "entity" ? "pawprint" : kind == "effect" || kind == "worldEffect" ? "sparkles" : "shippingbox")
+                        .resizable().scaledToFit().frame(maxWidth: 18,maxHeight: 18).padding(3)
                 }
             }.font(.system(size: 18)).foregroundStyle(Appearance.secondaryInk)
                 .accessibilityLabel(name+" · Type symbol; no default model").hoverHint(name+"\nType symbol. A visible model may depend on this instance's saved contents.")

@@ -46,6 +46,17 @@ package struct BlockTraits: Sendable {
             || tagged(["leaves","logs","flowers","snow"])
     }
 
+    package static func terrainSurface(_ state: BlockState,guide: ResourceGuide? = nil) -> Bool? {
+        guard !state.isOmitted else { return nil }
+        let traits = Self(state,guide: guide),vanilla = state.name.hasPrefix("minecraft:")
+        let path = ResourceIdentifier(state.name).path
+        let tags = guide?.entry(state.name)?.tags ?? []
+        if traits.ground || traits.ore || vanilla && (terrainNames.contains(path) || path.hasSuffix("_terracotta") && !path.contains("_glazed_"))
+            || tags.contains(where: { ["minecraft:terracotta","minecraft:ice","minecraft:snow","minecraft:nylium"].contains($0) }) { return true }
+        if state.isAir || traits.foliage || traits.wood { return false }
+        return vanilla && (try? BlockCatalog.shared.get())?.blocks[state.name] != nil ? false : nil
+    }
+
     private static func emitsLight(_ state: BlockState,known: Bool) -> Bool {
         guard known else { return false }
         let defaults = (try? BlockCatalog.shared.get())?.blocks[state.name]?.defaults ?? [:]
@@ -63,6 +74,8 @@ package struct BlockTraits: Sendable {
         "grass_block","podzol","mycelium","mud","clay","sand","red_sand","gravel","netherrack","end_stone","soul_sand","soul_soil","basalt","blackstone"]
     private static let landscapeNames: Set<String> = ["bedrock","snow","snow_block","ice","packed_ice","blue_ice","water","lava","short_grass",
         "tall_grass","fern","large_fern","dead_bush","seagrass","tall_seagrass","kelp","kelp_plant","vine","glow_lichen"]
+    private static let terrainNames: Set<String> = ["bedrock","snow","snow_block","powder_snow","ice","packed_ice","blue_ice",
+        "frosted_ice","terracotta","farmland","dirt_path","moss_block","crimson_nylium","warped_nylium","dripstone_block","smooth_basalt"]
     private static let crops: Set<String> = ["wheat","carrots","potatoes","beetroots","nether_wart","cocoa","sweet_berry_bush","melon_stem",
         "pumpkin_stem","attached_melon_stem","attached_pumpkin_stem","torchflower_crop","pitcher_crop"]
     private static let plants: Set<String> = crops.union(crossPlants).union(["bush","pink_petals","wildflowers","leaf_litter","sunflower","lilac","rose_bush","peony","torchflower","pitcher_plant","glow_lichen","hanging_roots","lily_pad","kelp","kelp_plant",

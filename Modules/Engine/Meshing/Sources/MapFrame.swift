@@ -12,6 +12,7 @@ package struct MapFrame: Sendable {
     package var revision: UInt64 = 0
     package var geometry: MapGeometry? = nil
     package var depths: [Int32]? = nil
+    package var terrainHeights: [Int32]? = nil
     package var entities: [MapEntity] = []
     package var icons: [String: EntityIcon] = [:]
     package var hasEntityMarkers = false
@@ -63,6 +64,14 @@ package struct MapFrame: Sendable {
         if let known, !known.indices.contains(index) || known[index] == 0 { return nil }
         return geometry.position(x: column, y: row, depth: Int(depths[index]))
     }
+    package func terrainHeight(x: Double,z: Double) -> Int? {
+        guard x.isFinite,z.isFinite,x >= 0,x < 1,z >= 0,z < 1,!isApproximate,
+              let geometry,geometry.step == 1,geometry.mode == .surface,geometry.projection == .top,let terrainHeights else { return nil }
+        let index = Int(x*Double(width))+Int(z*Double(height))*width
+        guard terrainHeights.indices.contains(index),terrainHeights[index] != Int32.min else { return nil }
+        if let known,!known.indices.contains(index) || known[index] != 255 { return nil }
+        return Int(terrainHeights[index])
+    }
     package func position(x: Double, z: Double) -> BlockPosition {
         if let geometry {
             let x = min(width - 1, max(0, Int(x * Double(width))))
@@ -81,7 +90,7 @@ package struct MapFrame: Sendable {
         }
         return SIMD2(Double(point.x - origin.x * 16) / Double(width), Double(point.z - origin.z * 16) / Double(height))
     }
-    package init(renderID: UUID = UUID(), origin: ColumnAddress, width: Int, pixels: Data, loaded: Int, total: Int, revision: UInt64 = 0, geometry: MapGeometry? = nil, depths: [Int32]? = nil, entities: [MapEntity] = [], icons: [String: EntityIcon] = [:], hasEntityMarkers: Bool = false, isComplete: Bool = true, isApproximate: Bool = false, occupiedHeight: WorldHeight? = nil, heightProfile: MapHeightProfile? = nil, textures: MapTextureGrid? = nil, pixelScale: Int = 1, known: Data? = nil, coverage: [MapPixelRect] = [], documentRevision: UInt64? = nil, dependencies: DocumentDependencies? = nil) {
+    package init(renderID: UUID = UUID(), origin: ColumnAddress, width: Int, pixels: Data, loaded: Int, total: Int, revision: UInt64 = 0, geometry: MapGeometry? = nil, depths: [Int32]? = nil,terrainHeights: [Int32]? = nil, entities: [MapEntity] = [], icons: [String: EntityIcon] = [:], hasEntityMarkers: Bool = false, isComplete: Bool = true, isApproximate: Bool = false, occupiedHeight: WorldHeight? = nil, heightProfile: MapHeightProfile? = nil, textures: MapTextureGrid? = nil, pixelScale: Int = 1, known: Data? = nil, coverage: [MapPixelRect] = [], documentRevision: UInt64? = nil, dependencies: DocumentDependencies? = nil) {
         self.renderID = renderID
         self.origin = origin
         self.width = width
@@ -91,6 +100,7 @@ package struct MapFrame: Sendable {
         self.revision = revision
         self.geometry = geometry
         self.depths = depths
+        self.terrainHeights = terrainHeights
         self.entities = entities
         self.icons = icons
         self.hasEntityMarkers = hasEntityMarkers

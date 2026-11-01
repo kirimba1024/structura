@@ -35,7 +35,8 @@ import XCTest
             if let depth = status.belowSurface { XCTAssertTrue(hints.contains { $0.accessibilityHelp() == "\(depth) blocks below surface" }) }
             for hint in hints {
                 let rect = hint.convert(hint.bounds,to: host)
-                XCTAssertGreaterThanOrEqual(rect.minX,-0.5,status.name); XCTAssertLessThanOrEqual(rect.maxX,width+0.5,status.name)
+                let context = "\(status.name) @\(width), hint=\(hint.accessibilityHelp() ?? ""), rect=\(rect), name=\(layout.nameWidth), health=\(layout.healthWidth), inline=\(layout.inline)"
+                XCTAssertGreaterThanOrEqual(rect.minX,-0.5,context); XCTAssertLessThanOrEqual(rect.maxX,width+0.5,context)
                 XCTAssertGreaterThanOrEqual(rect.minY,-0.5,status.name); XCTAssertLessThanOrEqual(rect.maxY,layout.height+0.5,status.name)
             }
         } }
@@ -127,7 +128,7 @@ import XCTest
         let entity = entity("skeleton",x: 0.5,fields: ["Health":.float(7)])
         let session = DocumentSession(options: try LaunchOptions([]))
         let geometry = MapGeometry(bounds: .init(.zero,.init(x: 15,y: 15,z: 15)),projection: .top,mode: .surface,plane: 0)
-        let surface = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 16*16*4),loaded: 1,total: 1,geometry: geometry,depths: [Int32](repeating: 3,count: 256))
+        let surface = MapFrame(origin: .init(x: 0,z: 0),width: 16,pixels: Data(count: 16*16*4),loaded: 1,total: 1,geometry: geometry,depths: [Int32](repeating: 3,count: 256),terrainHeights: [Int32](repeating: 12,count: 256))
         XCTAssertEqual(session.preparedEntityStatus(entity,surface: surface).belowSurface,12)
         let unknown = MapFrame(origin: surface.origin,width: 16,pixels: surface.pixels,loaded: 0,total: 1,geometry: geometry,depths: [Int32](repeating: -1,count: 256))
         XCTAssertNil(session.preparedEntityStatus(entity,surface: unknown).belowSurface)

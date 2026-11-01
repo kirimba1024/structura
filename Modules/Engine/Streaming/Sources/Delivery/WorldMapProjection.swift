@@ -196,7 +196,7 @@ extension WorldMap {
         var frame = MapFrame(
             origin: geometry.bounds.lower.column, width: geometry.width, pixels: pixels, loaded: loaded,
             total: total, revision: ticket, geometry: geometry,
-            depths: raster.depths, isComplete: complete, isApproximate: geometry.step > 1,
+            depths: raster.depths,terrainHeights: raster.terrainHeights, isComplete: complete, isApproximate: geometry.step > 1,
             occupiedHeight: raster.occupiedHeight(in: geometry),
             heightProfile: profile,
             pixelScale: pixels.count == raster.pixels.count ? 1 : scale,

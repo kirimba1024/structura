@@ -29,6 +29,7 @@ final class MapRasterCacheTests: XCTestCase {
         let expected = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
         XCTAssertEqual(product.raster.pixels,expected.pixels)
         XCTAssertEqual(product.raster.depths,expected.depths)
+        XCTAssertEqual(product.raster.terrainHeights,expected.terrainHeights)
         XCTAssertEqual(product.raster.known,expected.known)
         let textures = try MapTextureGrid.build(expected,geometry: geometry,columns: columns,materials: materials,cache: MapTileCache(),check: {})
         if let textures,let actual = product.textures {
@@ -123,7 +124,7 @@ final class MapRasterCacheTests: XCTestCase {
 
     func testReservedRasterSurvivesEvictionWithoutUnpackingColumnsAgain() throws {
         let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0,y: 0,z: 0),.init(x: 31,y: 15,z: 31)),projection: .top,mode: .surface,plane: 0)
-        let materials = MaterialLibrary(textures: [],layers: [:]),tiles = MapTileCache(),columns = columns(),cache = MapRasterCache(byteLimit: 16 << 10,countLimit: 4)
+        let materials = MaterialLibrary(textures: [],layers: [:]),tiles = MapTileCache(),columns = columns(),cache = MapRasterCache(byteLimit: 24 << 10,countLimit: 4)
         _ = try cache.build(geometry,columns: columns,view: DocumentView(),materials: materials,tiles: tiles,check: {})
         let fingerprints = columns.mapValues(\.fingerprint)
         let plan = try cache.prepare(geometry,fingerprints: fingerprints,view: DocumentView(),materials: materials,check: {})

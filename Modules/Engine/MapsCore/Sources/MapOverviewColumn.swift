@@ -9,13 +9,15 @@ package struct MapOverviewColumn: Codable, Sendable {
     package let sections: [Int: [UInt32]]
     package var surface: [UInt32]?
     package var heights: [Int32]?
+    package var terrainHeights: [Int32]?
     package var samples: MapSurfaceSamples?
     package var known: Data?
 
-    package var byteCount: Int { 2048+(samples?.byteCount ?? 0)+(known?.count ?? 0)+sections.count*256 }
+    package var byteCount: Int { 2048+(terrainHeights?.count ?? 0)*4+(samples?.byteCount ?? 0)+(known?.count ?? 0)+sections.count*256 }
 
-    package init(address: ColumnAddress,sections: [Int: [UInt32]],surface: [UInt32]? = nil,heights: [Int32]? = nil,samples: [MapSurfaceSample]? = nil,known: Data? = nil) {
+    package init(address: ColumnAddress,sections: [Int: [UInt32]],surface: [UInt32]? = nil,heights: [Int32]? = nil,terrainHeights: [Int32]? = nil,samples: [MapSurfaceSample]? = nil,known: Data? = nil) {
         self.address = address; self.sections = sections; self.surface = surface; self.heights = heights
+        self.terrainHeights = terrainHeights
         self.samples = samples.map(MapSurfaceSamples.init)
         self.known = known
     }
@@ -77,7 +79,7 @@ package struct MapOverviewColumn: Codable, Sendable {
                 return MapSurfaceSample(states: states,biome: biome)
             }
         }
-        return Self(address: column.address,sections: sections,surface: surface,heights: heights,samples: samples,known: raster?.known)
+        return Self(address: column.address,sections: sections,surface: surface,heights: heights,terrainHeights: raster?.terrainHeights,samples: samples,known: raster?.known)
     }
 }
 

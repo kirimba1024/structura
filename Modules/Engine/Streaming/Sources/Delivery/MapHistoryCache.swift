@@ -23,7 +23,7 @@ package final class MapHistoryCache: Sendable {
         let images: [Data]
         let materials: Data
         var bytes: Int {
-            product.raster.pixels.count+product.raster.depths.count*4+(product.raster.known?.count ?? 0) +
+            product.raster.pixels.count+product.raster.depths.count*4+(product.raster.terrainHeights?.count ?? 0)*4+(product.raster.known?.count ?? 0) +
             (product.textures?.indices.count ?? 0)*2+images.count*64+materials.count+256+RecencyOrder<ColumnAddress>.entryBytes
         }
     }
@@ -103,7 +103,7 @@ package final class MapHistoryCache: Sendable {
                 var indices = !materials.textures.isEmpty ? try source.samples?.textureIndices(&builder) : nil
                 if let existing = indices,existing.count < 256 { indices = existing+[UInt16](repeating: 0,count: 256-existing.count) }
                 let depths = heights.map { $0 == Int32.min ? -1 : max(-1,Int32(geometry.high.y)-$0) }
-                product = MapRasterProduct(raster: ProjectedMap(pixels: colors.withUnsafeBytes { Data($0) },depths: depths,known: source.known),
+                product = MapRasterProduct(raster: ProjectedMap(pixels: colors.withUnsafeBytes { Data($0) },depths: depths,known: source.known,terrainHeights: source.terrainHeights),
                     textures: indices.map { MapTextureGrid(indices: $0,tiles: builder.tiles) })
             } else {
                 product = MapRasterProduct(raster: ProjectedMap(pixels: Data(count: 1024),depths: [Int32](repeating: -1,count: 256),known: Data(count: 256)),textures: nil)
@@ -126,7 +126,7 @@ package final class MapHistoryCache: Sendable {
         }
         let product = try MapRasterAssembly.build(parts,geometry: geometry,check: check)
         return MapFrame(origin: geometry.bounds.lower.column,width: geometry.width,pixels: product.raster.pixels,loaded: sources.count,total: sources.count,
-            geometry: geometry,depths: product.raster.depths,textures: product.textures,known: product.raster.known,
+            geometry: geometry,depths: product.raster.depths,terrainHeights: product.raster.terrainHeights,textures: product.textures,known: product.raster.known,
             coverage: MapCoverage.rectangles(product.raster.known,width: geometry.width,height: geometry.height))
     }
 }

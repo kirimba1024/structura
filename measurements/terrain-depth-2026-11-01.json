@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-01",
+  "status": "passed Debug and Release; original A read-only evidence confirmed",
+  "scenario": "A chicken standing on grass under jungle leaves and vines must not be labelled 14 blocks underground.",
+  "implementation": "Meshing prepares terrainHeights separately from visible top depths. Maps consumes only exact Top/Surface/step-1 prepared ground heights. Unknown remains unknown; no hover I/O.",
+  "actual_A": {
+    "source": "<LOCAL>/Library/Application Support/minecraft/saves/A/region/r.0.-1.mca",
+    "source_sha256_before": "0fb51add578ca06304971a42341921e4dcf1346e857f71d216e59c289d363208",
+    "source_sha256_after": "0fb51add578ca06304971a42341921e4dcf1346e857f71d216e59c289d363208",
+    "unchanged": true,
+    "position": [
+      26.177,
+      99,
+      -7.291
+    ],
+    "block_column": [
+      26,
+      -8
+    ],
+    "states": [
+      {
+        "y": 91,
+        "block": "minecraft:stone"
+      },
+      {
+        "y": 92,
+        "block": "minecraft:stone"
+      },
+      {
+        "y": 93,
+        "block": "minecraft:stone"
+      },
+      {
+        "y": 94,
+        "block": "minecraft:stone"
+      },
+      {
+        "y": 95,
+        "block": "minecraft:gravel"
+      },
+      {
+        "y": 96,
+        "block": "minecraft:dirt"
+      },
+      {
+        "y": 97,
+        "block": "minecraft:dirt"
+      },
+      {
+        "y": 98,
+        "block": "minecraft:grass_block"
+      },
+      {
+        "y": 99,
+        "block": "minecraft:fern"
+      },
+      {
+        "y": 100,
+        "block": "minecraft:jungle_leaves"
+      },
+      {
+        "y": 101,
+        "block": "minecraft:jungle_leaves"
+      },
+      {
+        "y": 102,
+        "block": "minecraft:vine"
+      },
+      {
+        "y": 109,
+        "block": "minecraft:jungle_leaves"
+      },
+      {
+        "y": 110,
+        "block": "minecraft:jungle_leaves"
+      },
+      {
+        "y": 111,
+        "block": "minecraft:vine"
+      },
+      {
+        "y": 112,
+        "block": "minecraft:vine"
+      }
+    ],
+    "read_only": true,
+    "entity_source": {
+      "path": "<LOCAL>/Library/Application Support/minecraft/saves/A/entities/r.0.-1.mca",
+      "sha256_before": "7c11c01587812a329dcb9a3f7a0377bda3650f02536c606e01686fbf34650bc3",
+      "sha256_after": "7c11c01587812a329dcb9a3f7a0377bda3650f02536c606e01686fbf34650bc3",
+      "unchanged": true,
+      "matches": [
+        {
+          "id": "minecraft:chicken",
+          "position": [
+            26.17683697487193,
+            99.0,
+            -7.290666638023664
+          ],
+          "on_ground": 1
+        }
+      ]
+    }
+  },
+  "verification": [
+    {
+      "run": "20261101T124032.453979Z-d4b4ed",
+      "pid": 10524,
+      "configuration": "Release",
+      "source_sha256": "614d57e05c4e48c3d28870ca5bb9352118def61ab3a11b72be131cadb9678d7d",
+      "sources_unchanged": true,
+      "package_passed": 23,
+      "hosted_passed": 68,
+      "skipped": 0,
+      "scope": "Wiki and map-depth integration, working sets, raster cache, hover, markers and captions"
+    },
+    {
+      "run": "20261101T125115.095682Z-4f97d2",
+      "pid": 13055,
+      "configuration": "Debug",
+      "source_sha256": "efaddaae0814af0da6a8e8bafdc412f9dab35c63870bec540e6baee6ba564224",
+      "sources_unchanged": true,
+      "package_passed": 4,
+      "hosted_passed": 11,
+      "command": "./dev test MapGroundDepthTests MapSurfaceKnowledgeTests MapRasterCacheTests WikiEditorialTests/testProcessingSmithingDynamicRecipesAndLongVariantsFit304Points",
+      "seconds": 65.176
+    },
+    {
+      "run": "20261101T125317.198453Z-afb3f7",
+      "pid": 14133,
+      "configuration": "Release",
+      "source_sha256": "efaddaae0814af0da6a8e8bafdc412f9dab35c63870bec540e6baee6ba564224",
+      "sources_unchanged": true,
+      "package_passed": 4,
+      "hosted_passed": 11,
+      "command": "./dev test MapGroundDepthTests MapSurfaceKnowledgeTests MapRasterCacheTests WikiEditorialTests/testProcessingSmithingDynamicRecipesAndLongVariantsFit304Points --configuration Release",
+      "seconds": 618.688
+    }
+  ],
+  "regressions": [
+    "Grass below a canopy, trunk, plants, wooden roof or water: 0. Natural-stone cover: 14.",
+    "Missing, omitted, approximate or unclassified cover: unknown. Classified mod ground and foliage remain distinct.",
+    "Fractional feet on partial surfaces: no fake one-block depth.",
+    "Overview serialization, map history, assembly and cache hits preserve terrain heights and byte budgets."
+  ],
+  "resolved_failures": [
+    "Fixture cache budget adjusted from 16 to 24 KiB for its four entries; production limits unchanged.",
+    "Unloaded type-symbol glyph constrained to the proposed icon cell."
+  ],
+  "limits": [
+    "Placed natural stone or soil counts as terrain; the raster does not infer how a block was created.",
+    "No visible window or source-world writes.",
+    "Earlier full logs retained only within the shared runner last-five-report policy; compact summaries retained here."
+  ],
+  "final_file_sha256": {
+    "Modules/Engine/Assets/Sources/BlockTraits.swift": "6faed8a7b836fe1c121afcfb65cb7ecd062437dcde6b6715d2a66e8ba7cd9995",
+    "Modules/Engine/Meshing/Sources/MapSurfaceRaster.swift": "2b7b324278f44051c55b3bea28656c649986b1c32e2afc1868b5a1019cc2ea5e",
+    "Modules/Engine/Meshing/Sources/MapFrame.swift": "21ea132ea55711d57a29fa3b3d02d8e20b7e3e068c3dfc259814fb2ce434a5ba",
+    "Modules/Features/Maps/Composition/MapCanvas.swift": "3984e8c8e63c7f719d4b4fe48f28a5209d393f13ddaa4176a44df8afe519da3a",
+    "Modules/Shell/Tests/MapGroundDepthTests.swift": "2aa1de1814c198044e5989c7edf0ab8e912dfb4cddadee355cfabc78d28204be"
+  }
+}

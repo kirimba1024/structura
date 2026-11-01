@@ -63,6 +63,7 @@ package enum MapMode: String, CaseIterable, Codable, Sendable {
 package struct ProjectedMap: Sendable {
     package let pixels: Data
     package let depths: [Int32]
+    package var terrainHeights: [Int32]? = nil
     package var known: Data? = nil
     package var unknownDepths: [SIMD2<Int32>]? = nil
 
@@ -76,7 +77,7 @@ package struct ProjectedMap: Sendable {
                 depths[index] = -1
             }
         }
-        return Self(pixels: pixels,depths: depths,known: known,unknownDepths: unknownDepths)
+        return Self(pixels: pixels,depths: depths,known: known,unknownDepths: unknownDepths,terrainHeights: terrainHeights)
     }
 
     package func occupiedHeight(in geometry: MapGeometry) -> WorldHeight? {
@@ -87,9 +88,10 @@ package struct ProjectedMap: Sendable {
         let b = geometry.position(x: 0,y: last/geometry.width,depth: 0).y
         return WorldHeight(minimum: min(a,b),height: abs(a-b)+1)
     }
-    package init(pixels: Data, depths: [Int32], known: Data? = nil, unknownDepths: [SIMD2<Int32>]? = nil) {
+    package init(pixels: Data, depths: [Int32], known: Data? = nil, unknownDepths: [SIMD2<Int32>]? = nil,terrainHeights: [Int32]? = nil) {
         self.pixels = pixels
         self.depths = depths
+        self.terrainHeights = terrainHeights
         self.known = known
         self.unknownDepths = unknownDepths
     }
