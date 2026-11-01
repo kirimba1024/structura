@@ -25,16 +25,19 @@ package struct EntityAppearance {
         }
     }
     package func placement(yaw: Float) -> Placement {
-        let angle = (layer == "SHULKER" ? 0 : yaw)*Float.pi/180
+        let angle = placementYaw(yaw)*Float.pi/180
         return Placement(c: cos(angle),s: sin(angle),scale: scale,baseline: baseline)
     }
 
-    package func modelTransform(_ entity: WorldEntity) -> simd_float4x4? {
+    private func placementYaw(_ yaw: Float) -> Float { layer == "SHULKER" ? 0 : yaw }
+
+    package func modelTransform(_ entity: WorldEntity,bed: BlockState? = nil) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data,baseline: baseline)
-        let named = NamedEntityPose.transform(entity,baseline: baseline,scale: scale)
+        let pose = LivingRootPose.sleeping(entity,bed: bed,body: layer == "SHULKER" ? 180 : entity.yaw).map { placed($0,yaw: entity.yaw) }
+            ?? NamedEntityPose.transform(entity,baseline: baseline,scale: scale)
         var renderer: simd_float4x4?
         if offset != .zero { renderer = matrix_identity_float4x4; renderer!.columns.3 = SIMD4(offset,1) }
-        let parts = [named,root(entity),attachment,renderer].compactMap { $0 }
+        let parts = [pose,root(entity).map(modelSpace),attachment,renderer].compactMap { $0 }
         return parts.first.map { parts.dropFirst().reduce($0,*) }
     }
 
@@ -47,6 +50,15 @@ package struct EntityAppearance {
             world = simd_float4x4(simd_quatf(angle: Float(pitch)*Float.pi/180,axis: SIMD3(1,0,0)))
         default: return nil
         }
+        return world
+    }
+
+    private func placed(_ world: simd_float4x4,yaw: Float) -> simd_float4x4 {
+        let turn = placement(yaw: yaw)
+        return modelSpace(simd_float4x4(SIMD4(turn.c,0,turn.s,0),SIMD4(0,1,0,0),SIMD4(-turn.s,0,turn.c,0),SIMD4(0,0,0,1)).transpose*world)
+    }
+
+    private func modelSpace(_ world: simd_float4x4) -> simd_float4x4 {
         let size = simd_float4x4(diagonal: SIMD4(-scale/16,-scale/16,scale/16,1))
         var lift = matrix_identity_float4x4; lift.columns.3.y = baseline*scale/16
         return size.inverse*lift.inverse*world*lift*size

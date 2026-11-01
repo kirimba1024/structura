@@ -46,7 +46,7 @@ package enum ArticulatedModel {
     }
 
     package static func anchor(_ root: ModelPart,name target: String,data: NBT) -> simd_float4x4? {
-        let inverted = NamedEntityPose.active(data)
+        let inverted = NamedEntityPose.upsideDown(data)
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int) -> simd_float4x4? {
             guard part.transform.count == 9,depth <= 32 else { return nil }
             let matrix = parent*local(part,name: name,data: data,rootChild: depth == 1,inverted: inverted)
@@ -75,7 +75,7 @@ package enum ArticulatedModel {
     }
 
     package static func geometry(_ root: ModelPart,data: NBT,only: Set<String>? = nil,hiddenParts: Set<String> = [],animate: Bool) -> [Face] {
-        let armorStand = data["id"]?.text == "minecraft:armor_stand", inverted = NamedEntityPose.active(data)
+        let armorStand = data["id"]?.text == "minecraft:armor_stand", inverted = NamedEntityPose.upsideDown(data)
         var result: [Face] = []
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool,inherited: EntityPartMotion?) {
             guard depth <= 32,part.transform.count == 9,part.visible != false,!hiddenParts.contains(name),EntityModelParts.visible(name,data: data) else { return }

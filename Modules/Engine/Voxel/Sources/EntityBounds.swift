@@ -33,6 +33,23 @@ package enum EntityBounds {
         "frog","goat","hoglin","horse","husk","llama","mooshroom","mule","ocelot","panda","pig","piglin","polar_bear","rabbit","sheep",
         "skeleton_horse","sniffer","squid","glow_squid","strider","trader_llama","turtle","villager","wolf","zoglin","zombie",
         "zombie_horse","zombie_villager","zombified_piglin"]
+    private static let eyes: [String: Float] = [
+        "allay": 0.36,"armadillo": 0.26,"armor_stand": 1.7775,"axolotl": 0.2751,"bat": 0.45,"bee": 0.3,"blaze": 1.53,"bogged": 1.74,"breeze": 1.3452,
+        "camel": 2.275,"cat": 0.35,"cave_spider": 0.45,"chicken": 0.644,"cod": 0.195,"cow": 1.3,"creeper": 1.445,"dolphin": 0.3,"donkey": 1.425,
+        "drowned": 1.74,"elder_guardian": 0.99875,"enderman": 2.55,"endermite": 0.13,"evoker": 1.6575,"fox": 0.4,"frog": 0.425,"ghast": 2.6,
+        "giant": 10.44,"glow_squid": 0.4,"goat": 1.105,"guardian": 0.425,"hoglin": 1.19,"horse": 1.52,"husk": 1.74,"illusioner": 1.6575,
+        "iron_golem": 2.295,"llama": 1.7765,"magma_cube": 0.325,"mooshroom": 1.3,"mule": 1.52,"ocelot": 0.595,"panda": 1.0625,"parrot": 0.54,
+        "phantom": 0.175,"pig": 0.765,"piglin": 1.79,"piglin_brute": 1.79,"pillager": 1.6575,"polar_bear": 1.19,"pufferfish": 0.455,"rabbit": 0.425,
+        "ravager": 1.8700001,"salmon": 0.26,"sheep": 1.235,"shulker": 0.5,"silverfish": 0.13,"skeleton": 1.74,"skeleton_horse": 1.52,"slime": 0.325,
+        "sniffer": 1.05,"snow_golem": 1.7,"spider": 0.65,"squid": 0.4,"stray": 1.74,"strider": 1.445,"tadpole": 0.19500001,"trader_llama": 1.7765,
+        "tropical_fish": 0.26,"turtle": 0.34,"vex": 0.51875,"villager": 1.62,"vindicator": 1.6575,"wandering_trader": 1.62,"warden": 2.4650002,
+        "witch": 1.62,"wither": 2.9750001,"wither_skeleton": 2.1,"wolf": 0.68,"zoglin": 1.19,"zombie": 1.74,"zombie_horse": 1.52,
+        "zombie_villager": 1.74,"zombified_piglin": 1.79
+    ]
+    private static let babyEyes: [String: Float] = [
+        "armadillo": 0.156,"chicken": 0.2975,"cow": 0.665,"drowned": 0.93,"fox": 0.2975,"husk": 0.93,"mooshroom": 0.665,"piglin": 0.97,
+        "turtle": 0.102000006,"zombie": 0.93,"zombie_villager": 0.93,"zombified_piglin": 0.97
+    ]
     private static let hanging: Set<String> = ["painting","item_frame","glow_item_frame"]
     private static let hidden: Set<String> = ["marker"]
 
@@ -60,5 +77,12 @@ package enum EntityBounds {
         if baby && ageable.contains(kind) { size *= 0.5 }
         let half = size.x/2
         return (SIMD3(p.x-half,p.y,p.z-half),SIMD3(p.x+half,p.y+size.y,p.z+half))
+    }
+
+    package static func standingEyeHeight(_ entity: WorldEntity) -> Float? {
+        let kind = entity.id.minecraftPath,data = entity.data
+        guard let eye = eyes[kind] else { return nil }
+        let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
+        return baby && ageable.contains(kind) ? babyEyes[kind] ?? eye*0.5 : eye
     }
 }

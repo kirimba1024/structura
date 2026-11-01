@@ -386,3 +386,4 @@
 | 0386 | [Плотная компоновка Wiki](0386-compact-wiki-reading.md) | — |
 | 0387 | [Общая компоновка контекстных панелей](0387-shared-context-panel-layout.md) | — |
 | 0388 | [Оболочка macOS и Minecraft в содержимом](0388-macos-shell-and-minecraft-content.md) | — |
+| 0389 | [Сон по кровати и голова спящих](0389-native-bed-sleeping-pose.md) | принято 01.11.2026 — AN1, сон; Debug/Release по 180 пакетных (3 необязательных пропуска) и 95 hosted на одном снимке, один посторонний отказ; quick. |

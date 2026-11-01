@@ -108,14 +108,19 @@ package struct SurfaceMesh: Sendable {
         return Self(faces: faces,limitations: limitations.sorted())
     }
 
-    package static func build(entity: WorldEntity,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(entity: WorldEntity,materials: MaterialLibrary,bed: BlockState? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
         guard let models = materials.objects else { throw WorldError.invalid("Entity models are still loading") }
         let origin = try EntityTree.block(entity.data),address = origin.column
-        let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,
+        var sections: [Int: SectionPage] = [:]
+        if let bed,let point = LivingRootPose.sleepingPosition(entity.data),point.column == address {
+            var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+            sections[point.section] = SectionPage(y: point.section,palette: [.air,bed],indices: indices)
+        }
+        let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: sections,sourceBytes: 0,fingerprint: 0,
             entities: try WorldEntity.read(.list(type: 10,[entity.data])))
         let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: [])
-        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column,animate: true,check: check)
+        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column,cells: [],animate: true,check: check)
         let offset = SIMD3<Float>(Float(address.x*16-origin.x),-Float(origin.y),Float(address.z*16-origin.z))
         let faces = try packet.objects.map { object in
             try check()

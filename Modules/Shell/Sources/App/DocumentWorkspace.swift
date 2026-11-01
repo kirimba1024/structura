@@ -89,7 +89,10 @@ import Metal
     func connect(clipboard: BlockClipboard?) async throws {
         guard active else { throw CancellationError() }
         connected = true
-        await entityShapes.connect(materials)
+        let document = document
+        await entityShapes.connect(materials) { position in
+            try await document.column(position.column).flatMap { LivingRootPose.bed(at: position,in: $0) }
+        }
         if !isolatedWorkspace { await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds) { [weak self] issue in
             guard let self,self.active else { return }
             self.issues.report(issue.description,code: "map.preparation")

@@ -106,7 +106,7 @@ package struct ObjectMesher {
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
             let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
             let c = coordinates.c,s = coordinates.s
-            let placement = appearance.modelTransform(entity)
+            let placement = appearance.modelTransform(entity,bed: LivingRootPose.sleepingPosition(entity.data).flatMap { LivingRootPose.bed(at: $0,in: column) })
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
                 if let placement {
                     let p = placement*SIMD4(vertex,1)

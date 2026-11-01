@@ -4,24 +4,13 @@ import WorldModel
 import simd
 
 package enum NamedEntityPose {
-    private static let supported: Set<String> = [
-        "allay","armadillo","axolotl","bat","bee","blaze","bogged","breeze",
-        "cat","cave_spider","chicken","cod","cow","creeper","dolphin","donkey",
-        "drowned","elder_guardian","enderman","endermite","evoker","fox","frog","ghast",
-        "giant","goat","guardian","hoglin","horse","husk","illusioner","iron_golem",
-        "llama","mooshroom","mule","ocelot","panda","parrot","pig","piglin",
-        "piglin_brute","pillager","polar_bear","rabbit","ravager","salmon","sheep","shulker",
-        "silverfish","skeleton","skeleton_horse","sniffer","snow_golem","spider","stray","strider",
-        "tadpole","trader_llama","tropical_fish","turtle","vex","villager","vindicator","wandering_trader",
-        "warden","witch","wither_skeleton","wolf","zoglin","zombie","zombie_horse","zombie_villager",
-        "zombified_piglin",
-    ]
-
     package static func active(_ data: NBT) -> Bool {
+        upsideDown(data) && !LivingRootPose.dying(data) && LivingRootPose.sleepingPosition(data) == nil
+    }
+
+    package static func upsideDown(_ data: NBT) -> Bool {
         guard let raw = data["CustomName"]?.text, raw.utf8.count <= 65_536, let id = data["id"]?.text,
-              id.hasPrefix("minecraft:"), supported.contains(String(id.dropFirst(10))),
-              (data["DeathTime"]?.number ?? 0) == 0,
-              !["SleepingX", "SleepingY", "SleepingZ"].allSatisfy({ data[$0]?.integer != nil }) else { return false }
+              id.hasPrefix("minecraft:"), LivingRootPose.common.contains(String(id.dropFirst(10))) else { return false }
         let text: String
         if let first = raw.first, "{[\"".contains(first), let value = raw.data(using: .utf8), let json = try? JSONSerialization.jsonObject(with: value, options: .fragmentsAllowed),
            let plain = plain(json, depth: 0) { text = plain }

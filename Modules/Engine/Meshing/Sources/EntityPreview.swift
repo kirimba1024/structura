@@ -10,10 +10,10 @@ package struct EntityPreview: Sendable {
     package let geometry: PreviewGeometry
     package let shape: EntityShape?
 
-    package static func build(before: WorldEntity,after: WorldEntity,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(before: WorldEntity,after: WorldEntity,materials: MaterialLibrary,bed: BlockState? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
         let origin = try EntityTree.block(after.data)
-        let mesh = try SurfaceMesh.build(entity: after,materials: materials,check: check)
+        let mesh = try SurfaceMesh.build(entity: after,materials: materials,bed: bed,check: check)
         guard mesh.faces.count <= PreviewGeometry.faceLimit else { throw WorldError.invalid("Entity preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         var vertices: [PreviewVertex] = []
         vertices.reserveCapacity(mesh.faces.count*6)

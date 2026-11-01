@@ -174,6 +174,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         case .multipleHeads: return "This model uses separate head joints; independent head editing is not supported."
         case .nativeAnimation: return "The native model has no independently adjustable saved head tilt."
         case .savedPose: return "The saved pose fixes this creature's head angle."
+        case .sleeping: return "Sleeping creatures lie in their bed pose. Edit the saved Rotation to tilt the head."
         }
     }
 

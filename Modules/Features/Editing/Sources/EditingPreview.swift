@@ -49,7 +49,9 @@ extension EditingSession {
                         _ = try? await show(nil)
                         return
                     }
-                    let prepared = try await previewPool.runCancellable { check in try EntityPreview.build(before: plan.before,after: plan.after,materials: materials,check: check) }
+                    var bed: BlockState?
+                    if LivingRootPose.asleep(plan.after),let position = LivingRootPose.sleepingPosition(plan.after.data) { bed = try await document.column(position.column).flatMap { LivingRootPose.bed(at: position,in: $0) } }
+                    let prepared = try await previewPool.runCancellable { [bed] check in try EntityPreview.build(before: plan.before,after: plan.after,materials: materials,bed: bed,check: check) }
                     guard previewWork.accepts(request),previewGeneration == generation,await document.matches(edit) else { return }
                     let render = try await show(prepared.geometry)
                     guard previewWork.accepts(request),previewGeneration == generation,await document.matches(edit) else { return }

@@ -7,7 +7,7 @@ import simd
 
 package enum EntityHeadPose: Equatable,Sendable {
     package enum Unavailable: Equatable,Sendable {
-        case model, joint, attachment, armorStand, flightHistory, bodyPitch, multipleHeads, nativeAnimation, savedPose
+        case model, joint, attachment, armorStand, flightHistory, bodyPitch, multipleHeads, nativeAnimation, savedPose, sleeping
     }
 
     case available(origin: SIMD3<Double>,range: ClosedRange<Double>)
@@ -57,6 +57,7 @@ package enum EntityHeadPose: Equatable,Sendable {
         if EntityAttachment.kind(for: entity.id) != nil { return .unavailable(.attachment) }
         guard let models,let appearance = EntityAppearance(entity,models: models) else { return .unavailable(.model) }
         if let reason = restriction(entity.data) { return .unavailable(reason) }
+        if LivingRootPose.asleep(entity) { return .unavailable(.sleeping) }
         guard models.creatures[entity.id.minecraftPath] != nil else { return .unavailable(.joint) }
         let range = nativeRange(entity.data)
         let key = appearance.layer+(appearance.exactBaby ? "_BABY" : "")
@@ -68,14 +69,15 @@ package enum EntityHeadPose: Equatable,Sendable {
         if let transform = appearance.modelTransform(entity) { point = transform*point }
         let coordinates = appearance.placement(yaw: entity.yaw)
         let origin = entity.position+SIMD3<Double>(coordinates.point(SIMD3(point.x,point.y,point.z)))
-        let limits = range.lowerBound != -range.upperBound && NamedEntityPose.active(entity.data) ? -range.upperBound ... -range.lowerBound : range
+        let limits = range.lowerBound != -range.upperBound && NamedEntityPose.upsideDown(entity.data) ? -range.upperBound ... -range.lowerBound : range
         return .available(origin: origin,range: limits)
     }
 
     package static func aim(_ entity: WorldEntity,models: ObjectModels?,to point: SIMD3<Double>) -> SIMD2<Double>? {
         guard case .available(let origin,let range) = read(entity,models: models) else { return nil }
         guard entity.id == "minecraft:shulker" else {
-            return EntityLook.aim(from: entity.position,head: origin,to: point,yaw: Double(entity.yaw))
+            let look = EntityLook.aim(from: entity.position,head: origin,to: point,yaw: Double(entity.yaw))
+            return NamedEntityPose.upsideDown(entity.data) && !NamedEntityPose.active(entity.data) ? look.map { SIMD2($0.x,-$0.y) } : look
         }
         guard let models,let appearance = EntityAppearance(entity,models: models),let root = models.parts[appearance.layer] else { return nil }
         let data = EntityTransform.rotation(entity.data,yaw: 0,pitch: 0)
@@ -92,7 +94,7 @@ package enum EntityHeadPose: Equatable,Sendable {
         let down = simd_dot(delta,simd_normalize(vector(SIMD4(0,1,0,0))))
         let horizontal = hypot(right,forward)
         let yaw = horizontal > 0.0001 ? atan2(-right,forward)*180/Double.pi : Double(entity.yaw)
-        let pitch = atan2(down,horizontal)*180/Double.pi * (NamedEntityPose.active(data) ? -1 : 1)
+        let pitch = atan2(down,horizontal)*180/Double.pi * (NamedEntityPose.upsideDown(data) ? -1 : 1)
         guard pitch >= range.lowerBound-1e-5,pitch <= range.upperBound+1e-5 else { return nil }
         return SIMD2(yaw,max(range.lowerBound,min(range.upperBound,pitch)))
     }

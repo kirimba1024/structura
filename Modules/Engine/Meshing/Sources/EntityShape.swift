@@ -18,10 +18,10 @@ package final class EntityShape: Sendable {
         self.faces = faces; self.lines = lines
     }
 
-    package static func build(_ entity: WorldEntity,materials: MaterialLibrary) throws -> Self? {
+    package static func build(_ entity: WorldEntity,materials: MaterialLibrary,bed: BlockState? = nil) throws -> Self? {
         guard materials.objects != nil else { return nil }
         let point = try EntityTree.block(entity.data)
-        let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
+        let mesh = try SurfaceMesh.build(entity: entity,materials: materials,bed: bed)
         guard !mesh.limitations.contains(MeshApproximation.entity(entity.id)) else { return nil }
         return build(mesh,origin: point.vector)
     }

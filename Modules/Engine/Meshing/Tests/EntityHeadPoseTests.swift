@@ -149,6 +149,19 @@ final class EntityHeadPoseTests: XCTestCase {
         XCTAssertNil(EntityHeadPose.aim(source,models: models,to: origin))
     }
 
+    func testDyingNamedLookKeepsTheNativeInvertedPitch() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        let plain = try entity("minecraft:cow",pitch: 12,yaw: -61,fields: ["DeathTime":.short(5)])
+        let named = try entity("minecraft:cow",pitch: 12,yaw: -61,fields: ["DeathTime":.short(5),"CustomName":.string("Dinnerbone")])
+        let origin = try XCTUnwrap(EntityHeadPose.read(plain,models: models).origin)
+        XCTAssertEqual(EntityHeadPose.read(named,models: models).origin,origin)
+        for offset in [SIMD3<Double>(2,-1.5,3),SIMD3(-3,1,0.5)] {
+            let expected = try XCTUnwrap(EntityHeadPose.aim(plain,models: models,to: origin+offset))
+            XCTAssertEqual(EntityHeadPose.aim(named,models: models,to: origin+offset),SIMD2(expected.x,-expected.y))
+        }
+        XCTAssertEqual(EntityHeadPose.read(try entity("minecraft:armadillo",fields: ["CustomName":.string("Grumm"),"DeathTime":.short(5)]),models: models).range,-25...22.5)
+    }
+
     func testMountedLookHandlesTargetsDirectlyAboveAndBelowTheBody() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for face in 0..<6 { for name in ["Normal","Dinnerbone"] {

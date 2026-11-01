@@ -217,7 +217,10 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
   До scale — сдвиг −facing·(eyeHeight(STANDING) − 0.1); затем Y(g), Z(flip), Y(270)
   без обычного Y(180 − yaw). g по кровати: south 90, west 0, north 270, east 180;
   без кровати g = yaw тела и сдвига нет. Кровать читается из блока мира,
-  поэтому точной форме выбора нужен тот же блок, что и миру.
+  поэтому точной форме выбора нужен тот же блок, что и миру. Принят в
+  [0389](../decisions/0389-native-bed-sleeping-pose.md); там же находка: обычное
+  размещение Structura развёрнуто на 180° к клиенту, прежние тесты сравнивали
+  с отражением (−x, −z).
 - Смерть: Z(min(1, √((DeathTime − 1)/20·1.6))·flip) после Y; порядок веток —
   смерть → вращение → сон → Dinnerbone. flip 180 у spider, cave spider,
   silverfish и endermite, у остальных 90.
