@@ -1,4 +1,5 @@
 import Assets
+import Document
 import PixelUI
 import WorldModel
 import SwiftUI
@@ -8,28 +9,25 @@ struct ResourceRecipeCard: View {
     let materials: MaterialLibrary?
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 6) {
-            Text(recipe.method+" recipe").font(Appearance.note).hoverHint("Recipe from installed Minecraft resources")
-            HStack(spacing: 10) {
-                VStack(spacing: 3) {
-                    ForEach(0..<3) { row in HStack(spacing: 3) {
-                        ForEach(0..<3) { column in
-                            if let ingredient = recipe.grid[row*3+column] {
-                                ResourceRecipeIngredient(identifier: ingredient.identifier,materials: materials)
-                                    .hoverHint(ingredient.alternatives.joined(separator: " or "))
-                            } else { Rectangle().fill(Appearance.highlight).frame(width: 32,height: 32) }
-                        }
-                    } }
+        RecipeCard(title: recipe.method,hint: "Recipe from installed Minecraft resources\nWorld data packs may change recipes.") {
+            HStack(spacing: 12) {
+                let occupied = recipe.grid.indices.filter { recipe.grid[$0] != nil }
+                let columns = (occupied.map { $0%3 }.min() ?? 0)..<((occupied.map { $0%3 }.max() ?? 0)+1)
+                let rows = (occupied.map { $0/3 }.min() ?? 0)..<((occupied.map { $0/3 }.max() ?? 0)+1)
+                RecipeGrid(columns: columns,rows: rows) { row,column in
+                    if let ingredient = recipe.grid[row*3+column] {
+                        RecipeItemIcon(identifier: ingredient.identifier,name: name(ingredient.identifier),count: 1,materials: materials)
+                            .hoverHint("Ingredient · "+name(ingredient.identifier)+"\n"+ingredient.alternatives.joined(separator: " or "))
+                    } else { Rectangle().fill(Appearance.paper.opacity(0.5)).accessibilityHidden(true) }
                 }
-                Image(systemName: "arrow.right")
-                VStack(spacing: 3) {
-                    ResourceRecipeIngredient(identifier: recipe.result,materials: materials)
-                    Text("×\(recipe.count)").font(Appearance.note)
-                }
-            }
-            if let ticks = recipe.ticks { Text("Cooking time: \(ticks) game ticks").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
-        }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.35))
+                RecipeArrow(ticks: recipe.ticks)
+                RecipeItemIcon(identifier: recipe.result,name: name(recipe.result),count: recipe.count,materials: materials,showsCount: true)
+                    .hoverHint(name(recipe.result)+" ×\(recipe.count)\nRecipe result.")
+            }.frame(maxWidth: .infinity,alignment: .center)
+        }
     }
+
+    private func name(_ identifier: String) -> String { materials?.guide?.entry(identifier)?.name(for: "item") ?? ObjectNames.display(identifier) }
 }
 
 struct ResourceDropsCard: View {
@@ -40,24 +38,11 @@ struct ResourceDropsCard: View {
             Text("Possible drops").font(Appearance.note).hoverHint("Tools, enchantments and conditions affect drops. Loaded world data packs may change them.")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))],alignment: .leading,spacing: 6) {
                 ForEach(identifiers.prefix(24),id: \.self) { id in
-                    ResourceRecipeIngredient(identifier: id,materials: materials)
+                    RecipeItemIcon(identifier: id,name: materials?.guide?.entry(id)?.name ?? id,count: 1,materials: materials)
                         .hoverHint(materials?.guide?.entry(id)?.name ?? id)
                 }
             }
         }.padding(8).background(Appearance.highlight.opacity(0.35))
-    }
-}
-
-private struct ResourceRecipeIngredient: View {
-    let identifier: String
-    let materials: MaterialLibrary?
-
-    var body: some View {
-        Group {
-            if identifier.hasPrefix("#") { Image(systemName: "square.stack.3d.up").foregroundStyle(Appearance.ink) }
-            else { ResourceIcon(identifier,kind: materials?.guide?.entry(identifier)?.kinds.contains("block") == true ? "block" : "item",materials: materials) }
-        }.frame(width: 32,height: 32).background(Appearance.paper)
-            .accessibilityLabel(identifier)
     }
 }
 

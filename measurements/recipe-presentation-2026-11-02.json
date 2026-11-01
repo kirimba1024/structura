@@ -1,0 +1,79 @@
+{
+  "status": "14 Debug and 14 Release tests passed without skips on one unchanged source snapshot.",
+  "scope": "Shared read-only recipe presentation in DataUI for Wiki and the resource reference",
+  "baseline_commit": "d576e1ec84be2b963af1901371b213704f5c8af1",
+  "checks": [
+    "Single-input processing has one 32 pt input cell instead of padded outer rows.",
+    "1x2, shifted 1x2, 2x2, hollow 3x3, shapeless and tagged inputs preserve all ingredients, alternative identifiers and internal holes.",
+    "Output count stays inside a 32 pt result cell; compact 10 s sits above the arrow and the heading is centered.",
+    "Installed Java 1.21.1 recipes match Wiki card heights at 288 pt; native pixels and typed Back/scroll navigation remain covered."
+  ],
+  "limits": [
+    "Offscreen validation does not claim physical mouse or keyboard interaction.",
+    "Wiki editorial acceptance remains independently deferred."
+  ],
+  "debug": {
+    "command": "test ResourceRecipePresentationTests ResourceIconPixelTests WikiEditorialTests InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT",
+    "pid": 64555,
+    "status": "passed",
+    "source_sha256": "ddf23c69117396c96faf0f532a4bee5700a58908df706d82a4ccf482016bd5ee",
+    "sources_unchanged": true,
+    "seconds": 45.064,
+    "run": "20261101T214027.911092Z-1969e8",
+    "test_pid": 64569,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "compact_log": "<LOCAL>/attachment-4e2c13ed5df3"
+  },
+  "release": {
+    "command": "test ResourceRecipePresentationTests ResourceIconPixelTests WikiEditorialTests InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT --configuration Release",
+    "pid": 64869,
+    "status": "passed",
+    "source_sha256": "ddf23c69117396c96faf0f532a4bee5700a58908df706d82a4ccf482016bd5ee",
+    "sources_unchanged": true,
+    "seconds": 316.513,
+    "run": "20261101T214212.313891Z-4b3e40",
+    "test_pid": 64878,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "compact_log": "<LOCAL>/attachment-f92766a30787"
+  },
+  "user_refinement": "Center the operation heading, place 10 s above the arrow, and let the surface wrap its content.",
+  "reference_view_heights_at_288_pt": {
+    "cooked_beef": 67,
+    "stick": 103,
+    "crafting_table": 103,
+    "furnace": 139
+  },
+  "artifact_directory": "<LOCAL>/attachment-fe4c1eb974d2",
+  "artifact_sha256": {
+    "recipe-reference-cooked_beef-1x.png": "50a5ed0e36551172d08f129b0716e256fa3a76642a287e6d83910beb42ee2c8a",
+    "recipe-reference-cooked_beef-2x.png": "3bf4e8438d0469520cd30dc606d74faff81ba5db98e82f21f44801c5900ccb0a",
+    "recipe-reference-stick-1x.png": "1213d1a3016d8551e3247e4ee01ae0b38ec76ecea7b14a373582db1d2e708b72",
+    "recipe-reference-stick-2x.png": "5b843c13815edda64da1e4b714aab2e0a4a3d808e37c678a7520b693a52e82b2",
+    "recipe-reference-furnace-1x.png": "a71c741a6cfb19123a83fc54538113490dfa6b5f0984cf34aefa5c8eb95c4b6e",
+    "recipe-reference-furnace-2x.png": "a31b7e1b791879ccf1387b6e81acfa1f89d6172b827d5fe41f15f708f53c11f6"
+  },
+  "source_files_sha256": {
+    "Modules/UI/DataUI/Sources/RecipeCard.swift": "cbd6c22f29d08b8e2b6ced87e21fa18b2cc4b588a7512c6e2d334a2b99147088",
+    "Modules/UI/DataUI/Sources/ResourceRecipeCard.swift": "c9b40283be35b361cc421c075cfd196ef4e2014cff2135d0af1600f2fcbefd77",
+    "Modules/UI/DataUI/Sources/WikiRecipeView.swift": "2d55a74689212a6b5ab3d39a9e5312c6ceff4069c8cf857940ae94f863911080",
+    "Modules/Shell/Tests/ResourceRecipePresentationTests.swift": "29679b8ce15d3befadf9a363928a776f500bf4f501bbd328dbf8671418ed2820"
+  },
+  "pre_commit_quick": {
+    "command": "./dev check --quick via pre-commit",
+    "report": "<LOCAL>/attachment-9d0cc79374eb"
+  }
+}

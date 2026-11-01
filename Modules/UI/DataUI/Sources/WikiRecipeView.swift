@@ -14,40 +14,28 @@ package struct WikiRecipeView: View {
     }
 
     package var body: some View {
-        VStack(alignment: .leading,spacing: 8) {
-            HStack(alignment: .firstTextBaseline,spacing: 8) {
-                Text(title).hoverHint("Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.")
-                if let ticks = recipe.cookingTicks {
-                    Spacer(minLength: 0)
-                    Text(String(format: "%g seconds",Double(ticks)/20)).foregroundStyle(Appearance.secondaryInk)
-                        .hoverHint("Processing time\nNominal time at 20 game ticks per second.")
-                }
-            }.font(Appearance.note)
+        RecipeCard(title: title,hint: "Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.") {
             if recipe.state == .resolved,let result = recipe.result {
                 HStack(spacing: 12) {
                     if recipe.layout == .grid || recipe.layout == .shapeless || recipe.layout == .special {
                         let columns = recipe.layout == .shapeless ? min(3,max(1,recipe.slots.count)) : recipe.width ?? 3
                         let rows = recipe.layout == .shapeless ? max(1,(recipe.slots.count+columns-1)/columns) : recipe.height ?? 3
-                        VStack(spacing: 4) {
-                            ForEach(0..<rows,id: \.self) { row in
-                                HStack(spacing: 4) {
-                                    ForEach(0..<columns,id: \.self) { column in cell(at: row*columns+column) }
-                                }
-                            }
-                        }.accessibilityLabel(recipe.layout == .shapeless ? "Shapeless ingredients" : "Crafting grid")
+                        RecipeGrid(columns: 0..<columns,rows: 0..<rows) { row,column in cell(at: row*columns+column) }
+                            .accessibilityLabel(recipe.layout == .shapeless ? "Shapeless ingredients" : "Crafting grid")
                     } else {
                         HStack(spacing: 4) { ForEach(recipe.slots,id: \.index) { WikiIngredient(slot: $0,library: library,materials: materials,openResource: openResource) } }
                     }
-                    Image(systemName: "arrow.right").font(Appearance.note).accessibilityHidden(true)
+                    RecipeArrow(ticks: recipe.cookingTicks)
                     Button { openResource(.init(resourceID: result.resourceID,kind: .item)) } label: {
-                        WikiIngredientIcon(identifier: result.resourceID,count: result.count,library: library,materials: materials,showsCount: true)
+                        RecipeItemIcon(identifier: result.resourceID,name: library.manifest.record(.init(resourceID: result.resourceID,kind: .item))?.name ?? result.resourceID,
+                            count: result.count,materials: materials,showsCount: true)
                     }.buttonStyle(.plain).accessibilityIdentifier("wiki.recipe.result")
                         .hoverHint((library.manifest.record(.init(resourceID: result.resourceID,kind: .item))?.name ?? result.resourceID)+" ×\(result.count)\nOpen local reference.")
                 }.frame(maxWidth: .infinity,alignment: .center)
             } else {
                 Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
-        }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.5))
+        }
     }
 
     private var title: String {
@@ -92,7 +80,7 @@ private struct WikiIngredient: View {
                 if identifiers.count > 1 { choices.toggle() }
                 else { openResource(.init(resourceID: identifier,kind: .item)) }
             } label: {
-                WikiIngredientIcon(identifier: identifier,count: slot.alternatives.first?.count ?? 1,library: library,materials: materials)
+                RecipeItemIcon(identifier: identifier,name: name(identifier),count: slot.alternatives.first?.count ?? 1,materials: materials)
                     .overlay(alignment: .topTrailing) {
                         if identifiers.count > 1 { Text("+").font(.system(size: 10,weight: .bold)).padding(.horizontal,2).background(Appearance.input) }
                     }
@@ -104,7 +92,7 @@ private struct WikiIngredient: View {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))],spacing: 8) {
                                 ForEach(identifiers,id: \.self) { id in
                                     Button { selected = id; choices = false } label: {
-                                        WikiIngredientIcon(identifier: id,count: 1,library: library,materials: materials)
+                                        RecipeItemIcon(identifier: id,name: name(id),count: 1,materials: materials)
                                     }.buttonStyle(.plain).hoverHint(name(id))
                                 }
                             }
@@ -120,21 +108,5 @@ private struct WikiIngredient: View {
 
     private func name(_ identifier: String) -> String {
         library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier
-    }
-}
-
-private struct WikiIngredientIcon: View {
-    let identifier: String
-    let count: Int
-    let library: WikiLibrary
-    let materials: MaterialLibrary?
-    var showsCount = false
-
-    var body: some View {
-        ResourceIcon(identifier,kind: "item",materials: materials,side: 32).background(Appearance.input)
-            .overlay(alignment: .bottomTrailing) {
-                if showsCount || count > 1 { Text("\(count)").font(.system(size: 12,weight: .bold,design: .monospaced)).foregroundStyle(.white).shadow(color: .black,radius: 0,x: 1,y: 1).padding(.horizontal,2) }
-            }.accessibilityElement(children: .ignore)
-            .accessibilityLabel((library.manifest.record(.init(resourceID: identifier,kind: .item))?.name ?? identifier)+" ×\(count)")
     }
 }
