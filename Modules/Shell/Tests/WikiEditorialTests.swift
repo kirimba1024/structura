@@ -128,9 +128,10 @@ import XCTest
         fixture.session.open(fixture.file,preparedMaterials: materials)
         await fixture.session.waitForOpening()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        session.openWiki("minecraft:oak_planks")
+        session.openWiki("minecraft:oxidized_cut_copper_stairs")
         XCTAssertEqual(editing.exportMaterials?.objects?.version,WikiLibrary.referenceVersion)
         let view = host(WikiWorkspace(session: session,editing: editing,height: 450))
+        view.sizingOptions = []
         view.frame.size = CGSize(width: 320,height: 450)
         let window = NSWindow(contentRect: view.frame,styleMask: .borderless,backing: .buffered,defer: true)
         window.isReleasedWhenClosed = false; window.contentView = view
@@ -174,6 +175,8 @@ import XCTest
                 }
                 XCTAssertTrue(ready,"Native artwork did not replace its loading symbol: "+id)
                 view.frame.size = view.fittingSize; view.layoutSubtreeIfNeeded()
+                if !details,id == "cooked_beef" { XCTAssertLessThanOrEqual(view.fittingSize.height,464,"The food reference should fit a compact reading panel") }
+                if !details,id == "netherite_pickaxe" { XCTAssertLessThanOrEqual(view.fittingSize.height,640,"The equipment reference should not regain empty rows") }
                 for child in hints(view) {
                     let bounds = child.convert(child.bounds,to: view)
                     XCTAssertGreaterThanOrEqual(bounds.minX,-0.5,id); XCTAssertLessThanOrEqual(bounds.maxX,304.5,id)

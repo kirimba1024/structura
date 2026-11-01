@@ -10,7 +10,7 @@ package struct PixelArtImage: View {
         Canvas { graphics,size in
             graphics.withCGContext { context in
                 let fit = min(size.width/CGFloat(image.width),size.height/CGFloat(image.height))
-                let scale = fit >= 1 ? floor(fit) : max(0,fit)
+                let scale = max(0,fit)
                 let width = CGFloat(image.width)*scale,height = CGFloat(image.height)*scale
                 guard width > 0,height > 0 else { return }
                 context.translateBy(x: 0,y: size.height)

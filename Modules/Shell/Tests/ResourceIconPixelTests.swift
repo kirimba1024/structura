@@ -107,4 +107,61 @@ import XCTest
     }
 
     private func hints(_ view: NSView) -> [HoverHintTarget] { (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints) }
+
+    func testCompactRecipeShapesPreserveEveryIngredientAndTheirEmptyInternalSlots() async throws {
+        PixelUI.registerFonts()
+        let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        var heights: [String:CGFloat] = [:]
+        for id in ["oak_planks","stick","crafting_table","furnace","purple_dye"] {
+            let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:"+id,kind: .item)))
+            let recipe = try XCTUnwrap(page.recipes.first { $0.recipeRef == "minecraft:"+id })
+            let view = NSHostingView(rootView: WikiRecipeView(recipe: recipe,library: library,materials: nil,openResource: { _ in })
+                .frame(width: 288).foregroundStyle(Appearance.ink).hoverHints())
+            view.frame.size = view.fittingSize; view.layoutSubtreeIfNeeded()
+            await Task.yield(); view.layoutSubtreeIfNeeded()
+            heights[id] = view.fittingSize.height
+            let expected = try recipe.slots.map { slot in
+                let identifier = try XCTUnwrap(library.ingredients(slot).first)
+                return try XCTUnwrap(library.manifest.record(.init(resourceID: identifier,kind: .item))).name
+            }
+            let targets = hints(view).filter {
+                guard let help = $0.accessibilityHelp() else { return false }
+                return (help.contains("\nOpen local reference.") || help.contains("\nChoose from ")) && !help.contains(" ×")
+            }
+            XCTAssertEqual(targets.compactMap { $0.accessibilityHelp()?.components(separatedBy: "\n").first }.sorted(),expected.sorted(),id)
+            for target in targets {
+                let rect = target.convert(target.bounds,to: view)
+                XCTAssertEqual(rect.width,32,accuracy: 0.5,id); XCTAssertEqual(rect.height,32,accuracy: 0.5,id)
+                XCTAssertGreaterThanOrEqual(rect.minX,0,id); XCTAssertLessThanOrEqual(rect.maxX,288.5,id)
+            }
+        }
+        XCTAssertEqual(try XCTUnwrap(heights["stick"])-XCTUnwrap(heights["oak_planks"]),36,accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(heights["crafting_table"]),try XCTUnwrap(heights["stick"]),accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(heights["furnace"])-XCTUnwrap(heights["crafting_table"]),36,accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(heights["purple_dye"]),try XCTUnwrap(heights["oak_planks"]),accuracy: 1)
+    }
+
+    func testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette() throws {
+        let materials = try TestResources.java1211Materials()
+        let native = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:beef",kind: "item",materials: materials))
+        let image = try XCTUnwrap(PixelImage.rgba(Data(native.pixels),width: native.width,height: native.height))
+        let palette = Set(stride(from: 0,to: native.pixels.count,by: 4).filter { native.pixels[$0+3] == 255 }.map { Array(native.pixels[$0..<$0+3]) })
+        let opaque = stride(from: 0,to: native.pixels.count,by: 4).filter { native.pixels[$0+3] == 255 }.count
+        let view = NSHostingView(rootView: PixelArtImage(image).frame(width: 26,height: 26).background(Color.white))
+        view.frame = CGRect(x: 0,y: 0,width: 26,height: 26); view.layoutSubtreeIfNeeded()
+        for scale in [1,2] {
+            let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: 26*scale,pixelsHigh: 26*scale,
+                bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
+            bitmap.size = view.bounds.size; view.cacheDisplay(in: view.bounds,to: bitmap)
+            let pixels = try XCTUnwrap(bitmap.bitmapData)
+            var matched = 0,colors = Set<[UInt8]>()
+            for y in 0..<bitmap.pixelsHigh { for x in 0..<bitmap.pixelsWide {
+                let rgb = Array(UnsafeBufferPointer(start: pixels+y*bitmap.bytesPerRow+x*4,count: 3))
+                colors.insert(rgb); if palette.contains(rgb) { matched += 1 }
+            } }
+            XCTAssertTrue(palette.isSubset(of: colors))
+            XCTAssertLessThanOrEqual(colors.count,palette.count+1)
+            XCTAssertGreaterThan(matched,Int(Double(opaque)*1.8)*scale*scale)
+        }
+    }
 }

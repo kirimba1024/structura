@@ -54,4 +54,51 @@ import XCTest
     private func targets(_ view: NSView) -> [HoverHintTarget] {
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
     }
+
+    func testResourcePopoverGrowsWithResultsAndKeepsItsChromeInsideTheLimit() async throws {
+        let guide = ResourceGuide(entries: (0..<36).map {
+            .init(id: "example:tile_\($0)",name: "Tile \($0)",kinds: ["block"],description: "",tags: [],properties: [:])
+        })
+        let materials = MaterialLibrary(textures: [],layers: [:],guide: guide)
+        let browser = ResourceBrowserSession(materials: materials,kind: "block",waitForSearch: {})
+        let view = NSHostingView(rootView: ResourceBrowser(browser: browser,selected: "",allows3DPreviews: false,choose: { _ in }).hoverHints())
+        view.frame = CGRect(x: 0,y: 0,width: 416,height: 800)
+        var heights: [CGFloat] = []
+        for (query,total) in [("",36),("Tile 17",1),("missing resource",0)] {
+            browser.search = query; await browser.update()
+            for _ in 0..<12 { view.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(20)) }
+            view.frame.size = view.fittingSize; view.layoutSubtreeIfNeeded()
+            XCTAssertEqual(browser.content?.total,total)
+            XCTAssertLessThanOrEqual(view.fittingSize.height,496.5)
+            heights.append(view.fittingSize.height)
+            for target in targets(view) where !target.visibleRect.isEmpty {
+                let rect = target.convert(target.visibleRect,to: view)
+                XCTAssertGreaterThanOrEqual(rect.minX,-0.5); XCTAssertLessThanOrEqual(rect.maxX,416.5)
+                XCTAssertGreaterThanOrEqual(rect.minY,-0.5); XCTAssertLessThanOrEqual(rect.maxY,view.bounds.height+0.5)
+            }
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+                view.cacheDisplay(in: view.bounds,to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: folder).appendingPathComponent("resource-popover-\(total).png"))
+            }
+        }
+        XCTAssertLessThan(heights[1],heights[0]-100,"One match must not reserve the height of a full catalog")
+        XCTAssertLessThan(heights[2],heights[0]-100)
+    }
+
+    func testContentSizedPanelCompressesItsScrollAreaBeforeItsHeaderAndFooter() async throws {
+        let view = NSHostingView(rootView: VStack(spacing: 0) {
+            Text("Header").frame(height: 28).hoverHint("panel.header")
+            ContentSizedScrollView(maximumHeight: 300) { Color.clear.frame(height: 500) }
+            Text("Footer").frame(height: 28).hoverHint("panel.footer")
+        }.frame(width: 200,height: 180).hoverHints())
+        view.frame = CGRect(x: 0,y: 0,width: 200,height: 180)
+        for _ in 0..<6 { view.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(20)) }
+        for key in ["panel.header","panel.footer"] {
+            let target = try XCTUnwrap(targets(view).first { $0.accessibilityHelp() == key })
+            let rect = target.convert(target.bounds,to: view)
+            XCTAssertGreaterThanOrEqual(rect.minY,-0.5,key); XCTAssertLessThanOrEqual(rect.maxY,180.5,key)
+            XCTAssertEqual(rect.height,28,accuracy: 0.5,key)
+        }
+    }
 }

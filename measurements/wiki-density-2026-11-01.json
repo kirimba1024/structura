@@ -1,0 +1,177 @@
+{
+  "status": "35 Debug tests across two disjoint runs and 35 Release tests passed without skips on the same unchanged source snapshot; shared UI review complete",
+  "scope": "Shared context panel geometry, static resource icons and compact Wiki; existing fonts, slots, commands and ownership retained",
+  "examples": [
+    {
+      "card": "wiki-cooked_beef-1x.png",
+      "width_pt": 304,
+      "before_height_pt": 582,
+      "after_height_pt": 428,
+      "reduction_percent": 26.46
+    },
+    {
+      "card": "wiki-netherite_pickaxe-1x.png",
+      "width_pt": 304,
+      "before_height_pt": 794,
+      "after_height_pt": 562,
+      "reduction_percent": 29.22
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.nngroup.com/articles/gestalt-proximity/",
+      "applied": "Related facts and values are grouped with consistent spacing."
+    },
+    {
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/",
+      "applied": "Main reference remains focused; all details and sources stay available."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/compact-sizing",
+      "applied": "Desktop density adjusted locally through layout, rather than a new global theme."
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/layout",
+      "applied": "Content priority, clear groups and consistent component roles."
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars",
+      "applied": "Group related commands and preserve discoverability of primary tasks."
+    },
+    {
+      "url": "https://developer.apple.com/design/human-interface-guidelines/panels",
+      "applied": "Contextual supplementary controls should remain smaller and quieter than the main content."
+    }
+  ],
+  "debug": {
+    "command": "test ResourceCatalogDensityTests ResourceIconPixelTests WikiEditorialTests WikiEffectPresentationTests ResourceBrowserWorkflowTests InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries",
+    "pid": 36342,
+    "status": "passed",
+    "source_sha256": "f098f303671beb2a63040108fd492c6e56161f821c6d04553c76b8f40014d003",
+    "sources_unchanged": true,
+    "seconds": 32.487,
+    "run": "20261101T161852.542933Z-1dbec6",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 36353,
+        "status": "passed",
+        "seconds": 32.261,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 29,
+          "passedTests": 29,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "compact_log": "<LOCAL>/attachment-766bd800e9ba"
+  },
+  "artifact_directory": "<LOCAL>/attachment-f2063aeb4f60",
+  "artifact_sha256": {
+    "wiki-cooked_beef-1x.png": "9bef2905332115c43263d48b01fcb959016a8c9924de29f00300eb3cca8af063",
+    "wiki-cooked_beef-2x.png": "d839f12edaef911f6726691378776b3d07612d5eca5bfec8d012a66c7a50de40",
+    "wiki-netherite_pickaxe-1x.png": "24b7734eea0f874479399b309e2cebe68cf102f20f728f7c5279cbe13df917f3",
+    "wiki-netherite_pickaxe-2x.png": "6a90eb56017dd45bb1ae9668a4cb760ec0d81ffc8e43ab28976fa602b4be0927",
+    "wiki-oak_planks-1x.png": "4868afbe64f54426d22026d2f671a26b2c70f598d582843db0cb763340e26e33",
+    "wiki-skeleton-1x.png": "39c6b54fd2a466ce23be6686e5a139099073e364f3c6654bc16b7f23e2782905",
+    "resource-popover-0.png": "b0cfd740fb0d835e54fb51fb50911442a893c84994be065c60f4a49a74c949a0",
+    "resource-popover-1.png": "e2f3bee4f9256ef704ac77cd1dadf042d3235c4b376f226e445f2d5c0af44c52",
+    "resource-popover-36.png": "4f428448d379f14e3d9af8db2921c0b5e638f42cad9078fe42c0e09ef5ccdc2b",
+    "inventory-direct-cells-2x.png": "b2fc2335ade05504114e8c66c59c17469f13322c901b7a72a07206dbfed99bfe",
+    "tool-dock-1040x480-paint-1x.png": "59458a9cefbd963098c4a7b27f425525a381d985dd493057962bee8481eeaa0d"
+  },
+  "checks": [
+    "Native recipe shapes 1x1, 1x2, 2x2, 3x3 and shapeless preserve every ingredient, 32 pt cells and internal empty slots.",
+    "Food/equipment cards stay below 464/640 pt at 304 pt width.",
+    "Native pixel colors, typed Back/scroll, long names and main/details views pass offscreen.",
+    "Small 26 pt static icon at 1x/2x fills its slot and retains all eight opaque native colors without new blended colors.",
+    "Content-sized scroll area yields to its parent before the 28 pt header and footer leave the panel.",
+    "Catalog keyboard selection and request workflow, compact Files overlay and inventory layouts pass.",
+    "Select/Paint/Terrain at 1040x480 and 1440x900, captured at 1x/2x: 28 pt tool cells, no full-height left sidebar, bounded exclusions and two complete Paint rows retained."
+  ],
+  "review": "Own diff and existing component owners reviewed with slop-review: no new controller, cache, module, dependency, global density mode or I/O on the GUI thread.",
+  "limits": [
+    "Offscreen checks do not claim physical mouse/popover verification.",
+    "Independent editorial acceptance of Wiki content remains deferred."
+  ],
+  "resource_popover": {
+    "width_pt": 416,
+    "before_height_pt": 496,
+    "full_height_pt": 496,
+    "one_result_height_pt": 282,
+    "empty_height_pt": 274,
+    "fixture": "36 named guide entries; header, category notice, search and footer remain inside the panel"
+  },
+  "debug_scene_and_coverage": {
+    "command": "test WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales WikiSearchCoverageTests",
+    "pid": 36503,
+    "status": "passed",
+    "source_sha256": "f098f303671beb2a63040108fd492c6e56161f821c6d04553c76b8f40014d003",
+    "sources_unchanged": true,
+    "seconds": 24.349,
+    "run": "20261101T162057.261188Z-a5e392",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 36514,
+        "status": "passed",
+        "seconds": 24.128,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 6,
+          "passedTests": 6,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "compact_log": "<LOCAL>/attachment-92885651ff3b"
+  },
+  "working_tree": "Verified source snapshot includes existing unrelated selection/preview changes; this change preserves them.",
+  "release": {
+    "command": "test ResourceCatalogDensityTests ResourceIconPixelTests WikiEditorialTests WikiEffectPresentationTests ResourceBrowserWorkflowTests WikiSearchCoverageTests InterfaceTests/testCompactUtilitiesGrowWithContentAndLeaveTheSceneVisible InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales --configuration Release",
+    "pid": 36601,
+    "status": "passed",
+    "source_sha256": "f098f303671beb2a63040108fd492c6e56161f821c6d04553c76b8f40014d003",
+    "sources_unchanged": true,
+    "seconds": 329.891,
+    "run": "20261101T162213.022869Z-314f50",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 36612,
+        "status": "passed",
+        "seconds": 329.501,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 35,
+          "passedTests": 35,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "compact_log": "<LOCAL>/attachment-e4626a5dbc3e"
+  },
+  "source_files_sha256": {
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "46e9017bae99ff67d7a29fee5b903823befd041e2c0bf53ae63a98d8dfed84a1",
+    "Modules/UI/DataUI/Sources/WikiRecipeView.swift": "aad38f921d545f0f2494512779cb67a22729217de35f3b3ed95a36edd7a28663",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "220dfcb0d72bc2c8e5e1eae97520842c5915534c2c41ab8b61aed26a1fdaa30c",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "808d5472ddfd32244bf094d90aaff29eead049b711cc8b68bb1299729be8e0c0",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "3127fd2147d9fe3f5758240a96b81840d05be8eb0b6c05378d979174dbbd639c",
+    "Modules/UI/PixelUI/Sources/ContentSizedScrollView.swift": "116406e3cb3ca241b26aefb7a05c2a20cea3bddaa68069e2a3863e645f902680",
+    "Modules/UI/PixelUI/Sources/PixelArtImage.swift": "baf1cc6d7f13d2a1d8e5f37138f332a999194510607cd25f868e0bca1250f245",
+    "Modules/Shell/Tests/WikiEditorialTests.swift": "4839b4ba443783605dd1cea1fa793e96a40c48b60401afa02c5f1448630f5584",
+    "Modules/Shell/Tests/ResourceIconPixelTests.swift": "422bd95b8686f222e8e9b18ae60362a98b46a421bfa925c00001c8226e7e3233",
+    "Modules/Shell/Tests/ResourceCatalogDensityTests.swift": "dc31c8cacf7dadb6a38401670f7c03ad49c2d650dedb813db7c7c4089d563bde"
+  },
+  "pre_commit_quick": {
+    "command": "./dev check --quick via tools/hooks/pre-commit",
+    "report": "<LOCAL>/attachment-c272f6373ae4"
+  }
+}

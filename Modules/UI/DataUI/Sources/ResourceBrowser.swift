@@ -29,10 +29,12 @@ package struct ResourceBrowser: View {
         [GridItem(.adaptive(minimum: 48,maximum: 48),spacing: 4)]
     }
     private var usesModels: Bool { allows3DPreviews && models && browser.kind != "player" }
+    private var popupHeight: CGFloat { showsHeader ? 496 : 456 }
 
     package var body: some View {
-        content.frame(width: embedded ? nil : 416,height: embedded ? nil : showsHeader ? 496 : 456)
-            .frame(maxWidth: embedded ? .infinity : nil,minHeight: embedded ? 0 : nil,maxHeight: embedded && maximumContentHeight == nil ? .infinity : nil)
+        content.frame(width: embedded ? nil : 416)
+            .frame(maxWidth: embedded ? .infinity : nil,minHeight: embedded ? 0 : nil,
+                   maxHeight: embedded ? maximumContentHeight == nil ? .infinity : nil : popupHeight)
             .font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
             .task(id: usesModels ? (hoveredKind ?? "")+"|"+(hovered ?? "") : nil) { await preview.load(usesModels ? hovered : nil,kind: hoveredKind,materials: browser.materials,motion: !reduceMotion) }
@@ -85,7 +87,7 @@ package struct ResourceBrowser: View {
                             .hoverHint(category.name+" · \(category.count)").accessibilityLabel(category.name)
                     }
             } }
-            if let maximumContentHeight {
+            if let maximumContentHeight = maximumContentHeight ?? (embedded ? nil : popupHeight) {
                 ContentSizedScrollView(maximumHeight: maximumContentHeight) { results }
             } else { ScrollView { results }.frame(maxWidth: .infinity,minHeight: 0,maxHeight: .infinity) }
             footer

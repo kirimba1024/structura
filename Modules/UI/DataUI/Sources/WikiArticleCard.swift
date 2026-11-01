@@ -17,7 +17,7 @@ package struct WikiArticleCard: View {
     }
 
     package var body: some View {
-        VStack(alignment: .leading,spacing: 12) {
+        VStack(alignment: .leading,spacing: 8) {
             Text(page.name+(details ? " · Details" : "")).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
                 .hoverHint(page.resource?.resourceID ?? page.article.identity.articleID)
             if details { secondary }
@@ -32,23 +32,14 @@ package struct WikiArticleCard: View {
                         library.manifest.record($0)?.name ?? $0.resourceID
                     }).hoverHint("Choose variant\nOpen the exact material, facts and recipe for this variant.")
                 }
-                ForEach(page.facts,id: \.id) { fact in
-                    VStack(alignment: .leading,spacing: 2) {
-                        Text(fact.title).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-                        if let number = fact.value.number {
-                            if fact.value.unit == "HP" {
-                                HStack(spacing: 4) {
-                                    ActionIcon("heart.fill",gameArtwork: true).foregroundStyle(.red).frame(width: 14,height: 14)
-                                    Text(EntityHealthRow.hearts(number,maximum: nil)+" hearts · "+String(format: "%g HP",number)).font(Appearance.note)
-                                }.accessibilityElement(children: .combine)
-                            } else { prose(String(format: "%g",number)+" "+(fact.value.unit ?? "")) }
-                        } else { prose(fact.value.text ?? "") }
-                    }.frame(maxWidth: .infinity,alignment: .leading)
+                if !page.facts.isEmpty {
+                    VStack(alignment: .leading,spacing: 4) { ForEach(page.facts,id: \.id) { factRow($0) } }
                 }
-                ForEach(Array(page.obtaining.enumerated()),id: \.offset) { _,method in
+                if !page.obtaining.isEmpty {
                     VStack(alignment: .leading,spacing: 4) {
-                        Text(method.recipeRefs.isEmpty ? method.method : "Obtaining").font(Appearance.body)
-                        prose(method.summary)
+                        ForEach(Array(page.obtaining.enumerated()),id: \.offset) { _,method in
+                            labelledProse(method.recipeRefs.isEmpty ? method.method : "Obtaining",method.summary)
+                        }
                     }
                 }
                 if let recipe = page.recipes.first { WikiRecipeView(recipe: recipe,library: library,materials: materials,openResource: openResource) }
@@ -57,12 +48,14 @@ package struct WikiArticleCard: View {
                 if !page.related.isEmpty {
                     VStack(alignment: .leading,spacing: 4) {
                         Text("Related").font(Appearance.body)
-                        ForEach(page.related,id: \.articleID) { target in
-                            Button { if let resource = target.resource { openResource(resource) } else { open(target.articleID) } } label: {
-                                Text(target.resource.flatMap { library.manifest.record($0)?.name } ?? library.title(for: target.articleID) ?? target.articleID).font(Appearance.note)
-                                    .lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
-                            }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(target.reason)
-                        }
+                        PixelActionLayout {
+                            ForEach(page.related,id: \.articleID) { target in
+                                let name = target.resource.flatMap { library.manifest.record($0)?.name } ?? library.title(for: target.articleID) ?? target.articleID
+                                Button { if let resource = target.resource { openResource(resource) } else { open(target.articleID) } } label: {
+                                    Text(name).font(Appearance.note).lineLimit(1)
+                                }.buttonStyle(PixelButtonStyle()).hoverHint(name+"\n"+target.reason)
+                            }
+                        }.frame(maxWidth: .infinity,alignment: .center)
                     }
                 }
             }
@@ -70,7 +63,7 @@ package struct WikiArticleCard: View {
     }
 
     private var secondary: some View {
-        VStack(alignment: .leading,spacing: 12) {
+        VStack(alignment: .leading,spacing: 8) {
             ForEach(Array(page.article.details.enumerated()),id: \.offset) { _,section in
                 VStack(alignment: .leading,spacing: 4) {
                     Text(section.title).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
@@ -101,6 +94,36 @@ package struct WikiArticleCard: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder private func factRow(_ fact: WikiSchema.Fact) -> some View {
+        if let number = fact.value.number {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline,spacing: 8) {
+                    Text(fact.title).foregroundStyle(Appearance.secondaryInk).fixedSize()
+                    Spacer(minLength: 0)
+                    numberValue(number,unit: fact.value.unit).fixedSize()
+                }
+                VStack(alignment: .leading,spacing: 2) {
+                    Text(fact.title).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
+                    numberValue(number,unit: fact.value.unit)
+                }
+            }.font(Appearance.note).accessibilityElement(children: .combine)
+        } else { labelledProse(fact.title,fact.value.text ?? "") }
+    }
+
+    @ViewBuilder private func numberValue(_ number: Double,unit: String?) -> some View {
+        if unit == "HP" {
+            HStack(spacing: 4) {
+                ActionIcon("heart.fill",gameArtwork: true).foregroundStyle(.red).frame(width: 14,height: 14)
+                Text(EntityHealthRow.hearts(number,maximum: nil)+" hearts · "+String(format: "%g HP",number))
+            }
+        } else { Text(String(format: "%g",number)+" "+(unit ?? "")).textSelection(.enabled) }
+    }
+
+    private func labelledProse(_ title: String,_ text: String) -> some View {
+        Text("\(Text(title+": ").foregroundStyle(Appearance.secondaryInk))\(text)")
+            .font(Appearance.note).fixedSize(horizontal: false,vertical: true).textSelection(.enabled)
     }
 
     private func prose(_ text: String) -> some View {

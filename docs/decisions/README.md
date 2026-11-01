@@ -383,3 +383,5 @@
 | 0382 | [Полный черновой выпуск локальной Wiki](0382-full-local-wiki-draft.md) | — |
 | 0383 | [Чёткие пиксели увеличенной иконки](0383-native-icon-pixel-scaling.md) | — |
 | 0385 | [Переходы из рецепта и точные оговорки вариантов Wiki](0385-wiki-recipe-navigation.md) | — |
+| 0386 | [Плотная компоновка Wiki](0386-compact-wiki-reading.md) | — |
+| 0387 | [Общая компоновка контекстных панелей](0387-shared-context-panel-layout.md) | — |

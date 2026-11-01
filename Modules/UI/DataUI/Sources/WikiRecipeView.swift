@@ -15,14 +15,23 @@ package struct WikiRecipeView: View {
 
     package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            Text(title).font(Appearance.note).hoverHint("Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.")
+            HStack(alignment: .firstTextBaseline,spacing: 8) {
+                Text(title).hoverHint("Java "+library.index.clientVersion+" recipe\nInstalled-client reference. World data packs may change recipes.")
+                if let ticks = recipe.cookingTicks {
+                    Spacer(minLength: 0)
+                    Text(String(format: "%g seconds",Double(ticks)/20)).foregroundStyle(Appearance.secondaryInk)
+                        .hoverHint("Processing time\nNominal time at 20 game ticks per second.")
+                }
+            }.font(Appearance.note)
             if recipe.state == .resolved,let result = recipe.result {
                 HStack(spacing: 12) {
                     if recipe.layout == .grid || recipe.layout == .shapeless || recipe.layout == .special {
+                        let columns = recipe.layout == .shapeless ? min(3,max(1,recipe.slots.count)) : recipe.width ?? 3
+                        let rows = recipe.layout == .shapeless ? max(1,(recipe.slots.count+columns-1)/columns) : recipe.height ?? 3
                         VStack(spacing: 4) {
-                            ForEach(0..<3) { row in
+                            ForEach(0..<rows,id: \.self) { row in
                                 HStack(spacing: 4) {
-                                    ForEach(0..<3) { column in cell(at: row*3+column) }
+                                    ForEach(0..<columns,id: \.self) { column in cell(at: row*columns+column) }
                                 }
                             }
                         }.accessibilityLabel(recipe.layout == .shapeless ? "Shapeless ingredients" : "Crafting grid")
@@ -37,10 +46,6 @@ package struct WikiRecipeView: View {
                 }.frame(maxWidth: .infinity,alignment: .center)
             } else {
                 Text(recipe.blocker ?? "This recipe needs a Minecraft interaction.").font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-            }
-            if let ticks = recipe.cookingTicks {
-                Text(String(format: "%g seconds",Double(ticks)/20)).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-                    .hoverHint("Processing time\nNominal time at 20 game ticks per second.")
             }
         }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.5))
     }
@@ -66,9 +71,7 @@ package struct WikiRecipeView: View {
     }
 
     @ViewBuilder private func cell(at index: Int) -> some View {
-        let width = recipe.width ?? 3
-        let column = index%3,row = index/3
-        let slot = recipe.slots.first { $0.index == row*width+column && column < width }
+        let slot = recipe.layout == .shapeless ? recipe.slots.dropFirst(index).first : recipe.slots.first { $0.index == index }
         if let slot { WikiIngredient(slot: slot,library: library,materials: materials,openResource: openResource) }
         else { Rectangle().fill(Appearance.paper.opacity(0.5)).frame(width: 32,height: 32).accessibilityHidden(true) }
     }

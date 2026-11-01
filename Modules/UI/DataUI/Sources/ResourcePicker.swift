@@ -98,7 +98,7 @@ package struct ResourcePicker: View {
     private func icon(_ id: String) -> some View {
         Group {
             if let image = images[id] {
-                Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit()
+                PixelArtImage(image)
             } else {
                 if id.isEmpty { Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk) }
                 else { CatalogThumbnail(image: nil,name: ObjectNames.display(id),kind: kind,identifier: id) }
