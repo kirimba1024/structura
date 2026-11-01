@@ -2354,6 +2354,26 @@ import CoreText
         return host.fittingSize
     }
 
+    func testReferenceFactsKeepShortValuesOnOneRowAndWrapLongDescriptions() throws {
+        func card(_ facts: [ResourceKnowledge.Fact],width: CGFloat) -> some View {
+            let entry = ResourceGuide.Entry(id: "example:reference",name: "Reference",kinds: ["item"],description: "",tags: [],properties: [:],facts: facts)
+            return ResourceGuideCard(entry: entry,showsSummary: false,showsLinks: false,showsBlockStates: false).frame(width: width).background(Appearance.paper)
+        }
+        let short: [ResourceKnowledge.Fact] = [.init(title: "Food restored",text: "8 hunger points"),
+            .init(title: "Saturation restored",text: "12.8 points"),.init(title: "Stack size",text: "64")]
+        for width in [CGFloat(240),304] {
+            let size = try layout(card(short,width: width),name: "reference-facts-short-\(Int(width))")
+            XCTAssertEqual(size.width,width)
+            XCTAssertLessThanOrEqual(size.height,60,"Short facts should leave room for the recipe")
+        }
+        let long: [ResourceKnowledge.Fact] = [.init(title: "How this individual remains in the world after leaving this area",text: "Marked to remain in the world instead of naturally despawning. The saved state belongs to this individual."),
+            .init(title: "Source",text: "First line\nSecond line\nLast line")]
+        let wide = try layout(card(long,width: 304),name: "reference-facts-long-304")
+        let narrow = try layout(card(long,width: 240),name: "reference-facts-long-240")
+        XCTAssertGreaterThan(wide.height,100,"Long descriptions must retain their lines")
+        XCTAssertGreaterThanOrEqual(narrow.height,wide.height,"A narrower panel must grow instead of clipping text")
+    }
+
     func testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT() async throws {
         let materials = try TestResources.materials()
         let guide = try XCTUnwrap(materials.guide)

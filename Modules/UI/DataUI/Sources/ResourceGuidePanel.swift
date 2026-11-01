@@ -124,10 +124,7 @@ package struct ResourceGuideCard: View {
                 Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
             ForEach(Array(entry.facts.enumerated()),id: \.offset) { _,fact in
-                VStack(alignment: .leading,spacing: 2) {
-                    Text(fact.title).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
-                    Text(fact.text).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                }
+                ReferenceFactRow(fact.title) { Text(fact.text) }
             }
             if let first = recipes.first {
                 ResourceRecipeCard(recipe: first,materials: materials)

@@ -96,20 +96,11 @@ package struct WikiArticleCard: View {
         }
     }
 
-    @ViewBuilder private func factRow(_ fact: WikiSchema.Fact) -> some View {
-        if let number = fact.value.number {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline,spacing: 8) {
-                    Text(fact.title).foregroundStyle(Appearance.secondaryInk).fixedSize()
-                    Spacer(minLength: 0)
-                    numberValue(number,unit: fact.value.unit).fixedSize()
-                }
-                VStack(alignment: .leading,spacing: 2) {
-                    Text(fact.title).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false,vertical: true)
-                    numberValue(number,unit: fact.value.unit)
-                }
-            }.font(Appearance.note).accessibilityElement(children: .combine)
-        } else { labelledProse(fact.title,fact.value.text ?? "") }
+    private func factRow(_ fact: WikiSchema.Fact) -> some View {
+        ReferenceFactRow(fact.title) {
+            if let number = fact.value.number { numberValue(number,unit: fact.value.unit) }
+            else { Text(fact.value.text ?? "") }
+        }
     }
 
     @ViewBuilder private func numberValue(_ number: Double,unit: String?) -> some View {
@@ -118,7 +109,7 @@ package struct WikiArticleCard: View {
                 ActionIcon("heart.fill",gameArtwork: true).foregroundStyle(.red).frame(width: 14,height: 14)
                 Text(EntityHealthRow.hearts(number,maximum: nil)+" hearts · "+String(format: "%g HP",number))
             }
-        } else { Text(String(format: "%g",number)+" "+(unit ?? "")).textSelection(.enabled) }
+        } else { Text(String(format: "%g",number)+" "+(unit ?? "")) }
     }
 
     private func labelledProse(_ title: String,_ text: String) -> some View {

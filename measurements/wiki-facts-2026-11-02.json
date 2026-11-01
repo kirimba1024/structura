@@ -1,0 +1,118 @@
+{
+  "status": "Six targeted Debug tests and a focused long-label recheck passed without skips; production sources match both runs.",
+  "scope": "Shared adaptive reference facts in DataUI; short values fit on one baseline, long labels and values wrap without clipping.",
+  "baseline_commit": "e5e636bb62e651b811db91948329b9514ae628aa",
+  "checks": [
+    {
+      "name": "reference-and-wiki",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261101T221034.530991Z-f01929/debug.xcresult",
+        "-only-testing:StructuraTests/InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT",
+        "-only-testing:StructuraTests/InterfaceTests/testReferenceFactsKeepShortValuesOnOneRowAndWrapLongDescriptions",
+        "-only-testing:StructuraTests/ResourceRecipePresentationTests",
+        "-only-testing:StructuraTests/WikiEditorialTests/testExemplarsFit304PointsWithRealPreviewsRecipesAndReadableChildrenAtBothScales",
+        "-only-testing:StructuraTests/WikiEditorialTests/testProcessingSmithingDynamicRecipesAndLongVariantsFit304Points",
+        "test"
+      ],
+      "runner_pid": 67877,
+      "test_pid": 68152,
+      "run": "20261101T221034.530991Z-f01929",
+      "source_sha256": "b99b6de3b53fc4db32cacaca0fc3332740f7b1fdb484f321082fa62168d46090",
+      "sources_unchanged": true,
+      "seconds": 19.963,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 6,
+        "passedTests": 6,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "compact_log": "<LOCAL>/attachment-1bdf4ad983c9"
+    },
+    {
+      "name": "long-label-edge-case",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261101T221248.107475Z-1d6467/debug.xcresult",
+        "-only-testing:StructuraTests/InterfaceTests/testReferenceFactsKeepShortValuesOnOneRowAndWrapLongDescriptions",
+        "test"
+      ],
+      "runner_pid": 68923,
+      "test_pid": 68933,
+      "run": "20261101T221248.107475Z-1d6467",
+      "source_sha256": "65696dc5651594f1d9840ae4e4bde33df12b8b77d6b212c81def75dd3ff2cedb",
+      "sources_unchanged": true,
+      "seconds": 9.907,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "compact_log": "<LOCAL>/attachment-d57f5747a8b2"
+    }
+  ],
+  "snapshot_difference": "Only InterfaceTests.swift changed between runs to lengthen the stress-test label; all three production files are identical.",
+  "fact_card_heights_pt": {
+    "short_three_facts_at_240_and_304": 57,
+    "long_label_and_multiline_value_at_240_and_304": 128
+  },
+  "source_files_sha256": {
+    "Modules/UI/DataUI/Sources/ReferenceFactRow.swift": "822f2f22823cc8be7310b85492a467f200e3318f9019d20e68ec8dc4d1d592ce",
+    "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift": "daafc470066532f790c5ee4cae97b92f6d15348b3dca8f49d97d5c3f77c5856e",
+    "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "4fce52ae4b25528f3bd9c2ceacd65e922a92158c2bbf76fac47d72f657b0c7ac",
+    "Modules/Shell/Tests/InterfaceTests.swift": "a2b3518dc6e4d1230d1c09a88e5773594ef7f951eafe686a7ee82aaeceb299ee"
+  },
+  "artifact_directory": "<LOCAL>/attachment-9e80e68861f0",
+  "artifact_sha256": {
+    "reference-facts-short-304-1x.png": "f92a5ef4c365873f70400e7a9711848a0844b813e07dd9d1381264ffe413fa11",
+    "reference-facts-short-304-2x.png": "0af3ceec48253695b02faa7d1dd49b3e3c6a47b727174343a5701e319b291e0d",
+    "reference-facts-long-240-1x.png": "b550f1a5eecb51cb53249107352927aec1156630a6e60826a0c998abe289b400",
+    "reference-facts-long-240-2x.png": "0e68817e2dcb8b81d35fefb9bd8928bd7f2931686c0f37f8df1ed8ce930a1836",
+    "wiki-skeleton-1x.png": "b0ef38255e66852efe2f77074db9929fce1db8c311efaf2df4055c9683c4a328",
+    "wiki-skeleton-2x.png": "06446c3a12ae1854bb87dc53684c50503d096d81e2bd6f476e06e876023759e3"
+  },
+  "pre_commit_quick": {
+    "command": "./dev check --quick via pre-commit",
+    "report": "<LOCAL>/attachment-b4da6b750db4"
+  },
+  "limits": [
+    "Offscreen layout and native resource frames; no physical input claim.",
+    "Wiki independent editorial review remains deferred.",
+    "No opening, map, cancellation or lifetime behavior changed; no Release matrix was needed."
+  ]
+}
