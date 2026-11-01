@@ -205,6 +205,26 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
   блок, руки вперёд; имя Dinnerbone или Grumm — вверх ногами.
 - [Хвост волка по Health, Owner и AngerTime — 0331](../decisions/0331-native-saved-wolf-tail.md) принят: нативные max-health modifiers, взрослый/детёныш и сидячая поза.
 
+Сверка с байткодом локального 1.21.1, 01.11.2026 (`javap`, без загрузок):
+
+- Размер: этап `scale()` renderer принят в [0378](../decisions/0378-native-renderer-scale.md).
+- Посадка: `model.riding = isPassenger()` для любого транспорта, но флаг читают только
+  HumanoidModel и IllagerModel: ноги −1.4137167 рад, ±π/10, ±0.0785398; руки −π/5.
+  VillagerModel его не читает: житель в лодке в 1.21.1 стоит, это native-вид.
+  У живого транспорта yaw тела берётся от транспорта: разница ограничена ±85°,
+  сверх 50° добавляется 0.2 разницы; голова получает остаток.
+- Сон: `SleepingX/Y/Z` любого числового типа дают SLEEPING, Pos не меняется.
+  До scale — сдвиг −facing·(eyeHeight(STANDING) − 0.1); затем Y(g), Z(flip), Y(270)
+  без обычного Y(180 − yaw). g по кровати: south 90, west 0, north 270, east 180;
+  без кровати g = yaw тела и сдвига нет. Кровать читается из блока мира,
+  поэтому точной форме выбора нужен тот же блок, что и миру.
+- Смерть: Z(min(1, √((DeathTime − 1)/20·1.6))·flip) после Y; порядок веток —
+  смерть → вращение → сон → Dinnerbone. flip 180 у spider, cave spider,
+  silverfish и endermite, у остальных 90.
+- setupRotations целиком свои у squid/glow squid (T(0, 0.5)·Y·X·Y·T(0, −1.2) без
+  super), armor stand и игрока; pufferfish сдвигает модель до super;
+  остальные переопределения вызывают super первым.
+
 Не делать: не менять NBT; неизвестное значение — прежняя стоячая поза; модовые
 поля не угадывать.
 Как: в нынешнем `ArticulatedModel.local`, без ожидания AN2. Позы перенести из

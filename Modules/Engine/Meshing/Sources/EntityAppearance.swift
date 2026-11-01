@@ -32,19 +32,24 @@ package struct EntityAppearance {
     package func modelTransform(_ entity: WorldEntity) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data,baseline: baseline)
         let named = NamedEntityPose.transform(entity,baseline: baseline,scale: scale)
-        return named.map { $0 * (attachment ?? matrix_identity_float4x4) } ?? attachment
+        var renderer: simd_float4x4?
+        if offset != .zero { renderer = matrix_identity_float4x4; renderer!.columns.3 = SIMD4(offset,1) }
+        let parts = [named,attachment,renderer].compactMap { $0 }
+        return parts.first.map { parts.dropFirst().reduce($0,*) }
     }
     package let layer: String
     package let texture: String
     package let scale: Float
+    package let offset: SIMD3<Float>
     package let baby: Bool
     package let exactBaby: Bool
+    package let approximateBaby: Bool
     package let baseline: Float
 
     package init?(_ entity: WorldEntity,models: ObjectModels) {
         guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
         let kind = entity.id.minecraftPath, data = entity.data
-        var layer: String, texture: String, scale: Float = 1
+        var layer: String, texture: String, scale: Float = 1, offset = SIMD3<Float>.zero
         let details: [String:(String,String,Float)] = [
             "end_crystal":("END_CRYSTAL","entity/end_crystal/end_crystal",4),
             "evoker_fangs":("EVOKER_FANGS","entity/illager/evoker_fangs",38),
@@ -71,11 +76,15 @@ package struct EntityAppearance {
         let named = (data["variant"]?.text ?? data["Variant"]?.text ?? "").minecraftPath
         switch kind {
         case "axolotl": texture = "entity/axolotl/axolotl_"+variant("Variant",["lucy","wild","gold","cyan","blue"])
-        case "cat": texture = "entity/cat/"+(named.isEmpty ? variant("CatType",["tabby","black","red","siamese","british_shorthair","calico","persian","ragdoll","white","jellie","all_black"]) : named)
+        case "cat":
+            texture = "entity/cat/"+(named.isEmpty ? variant("CatType",["tabby","black","red","siamese","british_shorthair","calico","persian","ragdoll","white","jellie","all_black"]) : named)
+            scale = 0.8
         case "fox":
             texture = (data["Type"]?.text == "snow" ? "entity/fox/snow_fox" : "entity/fox/fox") + (data["Sleeping"]?.integer == 1 ? "_sleep" : "")
         case "frog": texture = "entity/frog/"+(named.isEmpty ? "temperate" : named)+"_frog"
-        case "horse": texture = "entity/horse/horse_"+["white","creamy","chestnut","brown","black","gray","darkbrown"][min(6,number("Variant") & 255)]
+        case "horse":
+            texture = "entity/horse/horse_"+["white","creamy","chestnut","brown","black","gray","darkbrown"][min(6,number("Variant") & 255)]
+            scale = 1.1
         case "llama", "trader_llama": texture = "entity/llama/"+variant("Variant",["creamy","white","brown","gray"])
         case "mooshroom": texture = "entity/cow/"+(data["Type"]?.text ?? "red")+"_mooshroom"
         case "parrot": texture = "entity/parrot/parrot_"+variant("Variant",["red_blue","blue","green","yellow_blue","grey"])
@@ -91,13 +100,23 @@ package struct EntityAppearance {
         case "giant": scale = 6
         case "elder_guardian": scale = 2.35
         case "ghast": scale = 4.5
-        case "wither_skeleton": scale = 1.2
-        case "slime", "magma_cube": scale = Float(min(16,max(1,number("Size")+1)))
-        case "phantom": scale = 1+Float(max(0,number("Size")))*0.15
+        case "wither_skeleton", "polar_bear": scale = 1.2
+        case "villager", "wandering_trader", "witch", "evoker", "illusioner", "pillager", "vindicator", "player": scale = 0.9375
+        case "husk": scale = 1.0625
+        case "donkey": scale = 0.87
+        case "mule": scale = 0.92
+        case "wither": scale = 2-Float(max(0,number("Invul")))/440
+        case "slime":
+            let size = Float(min(127,max(1,number("Size")+1)))
+            scale = 0.999*size; offset = SIMD3(0,0.016/size,0)
+        case "magma_cube": scale = Float(min(127,max(1,number("Size")+1)))
+        case "phantom": scale = 1+Float(min(64,max(0,number("Size"))))*0.15; offset = SIMD3(0,21,3)
         default: break
         }
         baby = Self.isBaby(data)
         exactBaby = baby && models.models[layer+"_BABY"] != nil
+        approximateBaby = baby && !exactBaby && kind != "villager" && kind != "strider"
+        self.offset = offset
         let smallStand = kind == "armor_stand" && (data["Small"]?.integer ?? data["small"]?.integer ?? 0) != 0
         self.scale = (baby && !exactBaby) || smallStand ? scale*0.5 : scale
         guard models.models[layer] != nil else { return nil }

@@ -102,7 +102,7 @@ package struct ObjectMesher {
                 try append(unavailableGeometry(entity),offset: position)
                 continue
             }
-            if appearance.baby && !appearance.exactBaby { approximate.insert("Baby proportions: "+entity.id) }
+            if appearance.approximateBaby { approximate.insert("Baby proportions: "+entity.id) }
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
             let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
             let c = coordinates.c,s = coordinates.s
