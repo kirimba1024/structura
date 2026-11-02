@@ -9,6 +9,89 @@ import XCTest
 @testable import Shell
 
 @MainActor final class MapGroundDepthTests: XCTestCase {
+    func testGroundChangeUnderAnUnchangedOpaqueRoofReplacesTheRetainedSurface() throws {
+        let materials = MaterialLibrary(textures: [],layers: [:])
+        let palette = [BlockState.air,BlockState(name: "minecraft:grass_block",properties: [:]),BlockState(name: "minecraft:oak_planks",properties: [:]),BlockState(name: "minecraft:stone",properties: [:])]
+        var indices = [UInt32](repeating: 0,count: 16)
+        indices[0] = 1; indices[14] = 2
+        var retention = MapSurfaceRetention(),colors: [BlockState:UInt32] = [:]
+        let cache = MapHistoryCache(),textures = MapTileCache()
+        var previous: MapOverviewColumn?
+        for revision in 0...1 {
+            if revision == 1 { indices[8] = 3 }
+            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,16,1),palette: palette,indices: indices,objects: [])
+            let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
+            let tile = MapOverviewColumn.build(column,materials: materials,colors: &colors,includeVolume: false)
+            if let previous {
+                XCTAssertEqual(tile.surface,previous.surface); XCTAssertEqual(tile.heights,previous.heights)
+                XCTAssertEqual(tile.samples,previous.samples); XCTAssertNotEqual(tile.terrainHeights,previous.terrainHeights)
+            }
+            XCTAssertTrue(retention.record(tile,revision: UInt64(revision),signature: nil,entities: []))
+            let frame = try cache.build(Array(retention.snapshots.values),geometry: MapGeometry(bounds: value.selection(at: .zero),projection: .top,mode: .surface,plane: 0),materials: materials,tiles: textures,check: {})
+            let marker = MapEntity(name: "Wolf",position: .init(x: 0,y: 1,z: 0))
+            XCTAssertEqual(MapMarkerLayout.heightBelowSurface(marker,frame: frame),revision == 0 ? 0 : 8)
+            previous = tile
+        }
+    }
+
+    func testSnowLayersKeepCanopyCoverSeparateFromTerrainThroughTheMapCaches() throws {
+        var cases: [(state: BlockState,y: Int,ground: Int32,feet: Double)] = (1...8).map { layers in
+            (BlockState(name: "minecraft:snow",properties: ["layers":String(layers)]),14,layers == 8 ? 14 : 0,1)
+        }
+        cases += [
+            (BlockState(name: "minecraft:snow",properties: [:]),14,0,1),
+            (BlockState(name: "minecraft:snow_block",properties: [:]),14,14,1),
+            (BlockState(name: "minecraft:powder_snow",properties: [:]),14,14,1)
+        ]
+        for layers in 1...8 {
+            let state = BlockState(name: "minecraft:snow",properties: ["layers":String(layers)])
+            cases.append((state,1,Int32(layers == 8 ? 1 : 0),1+Double(layers-1)/8))
+        }
+        cases += ["0","9","invalid"].map { (BlockState(name: "minecraft:snow",properties: ["layers":$0]),14,Int32.min,1) }
+        let width = cases.count
+        var palette = [BlockState.air,BlockState(name: "minecraft:grass_block",properties: [:]),BlockState(name: "minecraft:spruce_leaves",properties: [:])]
+        let covers = cases.map { test -> UInt32 in
+            if let index = palette.firstIndex(of: test.state) { return UInt32(index) }
+            palette.append(test.state)
+            return UInt32(palette.count-1)
+        }
+        var indices = [UInt32](repeating: 0,count: width*16)
+        for (x,test) in cases.enumerated() {
+            indices[x] = 1
+            if test.y > 1 { indices[x+(test.y-1)*width] = 2 }
+            indices[x+test.y*width] = covers[x]
+        }
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(width,16,1),palette: palette,indices: indices,objects: [])
+        let columns = try ClipboardColumns.build(value),geometry = MapGeometry(bounds: value.selection(at: .zero),projection: .top,mode: .surface,plane: 0)
+        let tagged = ResourceGuide(entries: [.init(id: "minecraft:snow",name: "Snow",kinds: ["block"],description: "",tags: ["minecraft:snow"],properties: [:])])
+        for guide in [nil,tagged] {
+            let materials = MaterialLibrary(textures: [],layers: [:],guide: guide)
+            let raster = try MapSurfaceRaster.build(geometry,columns: columns,materials: materials,check: {})
+            XCTAssertEqual(raster.terrainHeights,cases.map(\.ground))
+            XCTAssertEqual(raster.depths,cases.map { Int32(15-$0.y) })
+            var colors: [BlockState:UInt32] = [:]
+            let tiles = try columns.values.sorted { $0.address.x < $1.address.x }.map { column in
+                let tile = MapOverviewColumn.build(column,materials: materials,colors: &colors,includeVolume: false)
+                return try PropertyListDecoder().decode(MapOverviewColumn.self,from: PropertyListEncoder().encode(tile))
+            }
+            let cache = MapHistoryCache(),textures = MapTileCache(),session = DocumentSession(options: try LaunchOptions([]))
+            for revision in [UInt64(0),0,1] {
+                let frame = try cache.build(tiles.map { .init(tile: $0,revision: revision) },geometry: geometry,materials: materials,tiles: textures,check: {})
+                XCTAssertEqual(frame.terrainHeights,raster.terrainHeights)
+                for (x,test) in cases.enumerated() {
+                    let entity = WorldEntity(id: "minecraft:wolf",position: SIMD3(Double(x)+0.5,test.feet,0.5),yaw: 0,data: .compound([:]))
+                    let marker = MapEntity(name: "Wolf",position: .init(x: x,y: Int(floor(test.feet)),z: 0),entity: entity)
+                    let depth = MapMarkerLayout.heightBelowSurface(marker,frame: frame)
+                    if test.ground == .min { XCTAssertNil(depth) }
+                    else { XCTAssertEqual(depth,Int(floor(Double(test.ground)+1-test.feet))) }
+                    XCTAssertEqual(session.preparedEntityStatus(entity,surface: frame).belowSurface,test.ground == 14 ? 14 : nil)
+                }
+            }
+            XCTAssertEqual(cache.statistics.builds,tiles.count*2)
+            XCTAssertEqual(cache.statistics.hits,tiles.count)
+        }
+    }
+
     func testForestFloorAndCaveDepthSurviveRasterHistoryEncodingAndCacheAssembly() throws {
         let materials = MaterialLibrary(textures: [],layers: [:])
         let names = ["air","grass_block","jungle_leaves","jungle_log","tall_grass","oak_planks","stone","water"]

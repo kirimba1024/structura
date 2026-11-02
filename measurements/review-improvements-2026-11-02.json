@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "date": "2026-11-02",
+  "status": "in-progress",
+  "snow_and_ground": {
+    "status": "passed",
+    "checks": [
+      {
+        "command": "test MapGroundDepthTests MapCachedTerrainTests MapEditContractTests",
+        "pid": 90522,
+        "status": "passed",
+        "seconds": 17.592,
+        "source_sha256": "eea25579c057e4c7c6d05b4439f1f56be7bd9cfa431831f6d8d1b031a0998009",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T094014.229501Z-236970",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "StreamingTests\\.MapCachedTerrainTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T094014.229501Z-236970/package-tests.log",
+            "storage": {
+              "free_bytes": 275557548032,
+              "build_bytes": 9618460672,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 90533,
+            "seconds": 7.689,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261102T094014.229501Z-236970/debug.xcresult",
+              "-only-testing:StructuraTests/MapEditContractTests",
+              "-only-testing:StructuraTests/MapGroundDepthTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T094014.229501Z-236970/tests.log",
+            "storage": {
+              "free_bytes": 275557318656,
+              "build_bytes": 9618505728,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 90711,
+            "seconds": 9.565,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 6,
+              "passedTests": 6,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T094014.229501Z-236970/debug.xcresult"
+          }
+        ]
+      },
+      {
+        "command": "test MapGroundDepthTests MapCachedTerrainTests MapEditContractTests --configuration Release",
+        "pid": 90828,
+        "status": "passed",
+        "seconds": 181.442,
+        "source_sha256": "eea25579c057e4c7c6d05b4439f1f56be7bd9cfa431831f6d8d1b031a0998009",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T094446.688576Z-aada78",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "StreamingTests\\.MapCachedTerrainTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T094446.688576Z-aada78/package-tests.log",
+            "storage": {
+              "free_bytes": 275551858688,
+              "build_bytes": 9618444288,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 90839,
+            "seconds": 41.161,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 7,
+              "passedTests": 7,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261102T094446.688576Z-aada78/release.xcresult",
+              "-only-testing:StructuraTests/MapEditContractTests",
+              "-only-testing:StructuraTests/MapGroundDepthTests",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T094446.688576Z-aada78/tests.log",
+            "storage": {
+              "free_bytes": 275548979200,
+              "build_bytes": 9618432000,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 91368,
+            "seconds": 139.906,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 6,
+              "passedTests": 6,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T094446.688576Z-aada78/release.xcresult"
+          }
+        ]
+      }
+    ],
+    "cases": "22 snow states, with/without native snow tag, two columns, direct raster, serialized history, revision/cache reuse, depth labels; separate unchanged-roof/new-ground regression",
+    "limits": "Layers 1–7 are cover; layer 8, snow_block and powder_snow retain their terrain classification. No additional hover reads or cache budgets."
+  },
+  "wiki": {
+    "status": "pending"
+  },
+  "memory": {
+    "status": "pending"
+  },
+  "clean_head": {
+    "status": "pending"
+  }
+}

@@ -48,6 +48,11 @@ package struct BlockTraits: Sendable {
 
     package static func terrainSurface(_ state: BlockState,guide: ResourceGuide? = nil) -> Bool? {
         guard !state.isOmitted else { return nil }
+        if state.name == "minecraft:snow" {
+            let value = state.properties["layers"] ?? (try? BlockCatalog.shared.get())?.blocks[state.name]?.defaults["layers"]
+            guard let value,let layers = Int(value),(1...8).contains(layers) else { return nil }
+            return layers == 8
+        }
         let traits = Self(state,guide: guide),vanilla = state.name.hasPrefix("minecraft:")
         let path = ResourceIdentifier(state.name).path
         let tags = guide?.entry(state.name)?.tags ?? []

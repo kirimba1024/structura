@@ -60,7 +60,7 @@ package struct MapSurfaceRetention {
     package mutating func record(_ tile: MapOverviewColumn,revision: UInt64,signature: MapSurfaceSource.Signature?,entities: [WorldEntity],sourceFingerprint: UInt32? = nil) -> Bool {
         let previous = entries[tile.address]?.snapshot
         let snapshot: MapSurfaceSnapshot
-        if let previous,previous.tile.surface == tile.surface,previous.tile.heights == tile.heights,previous.tile.samples == tile.samples,
+        if let previous,previous.tile.surface == tile.surface,previous.tile.heights == tile.heights,previous.tile.terrainHeights == tile.terrainHeights,previous.tile.samples == tile.samples,
            previous.tile.known == tile.known {
             snapshot = previous
         } else { snapshot = MapSurfaceSnapshot(tile: tile,revision: revision) }
