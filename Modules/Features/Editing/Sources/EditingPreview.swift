@@ -12,6 +12,13 @@ extension EditingSession {
         previewGeneration &+= 1
         let generation = previewGeneration
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
+        if case .stamps = proposal,placement.drawingStructureStroke {
+            clearPlacementBody(); previewWork.cancel()
+            closeHistoryInspection()
+            presentedPreview = proposal.map { PreviewPresentation(proposal: $0,shape: nil,render: nil,generation: generation) }
+            previewFailure = nil; previewDetail = "Structure stroke bounds · Release to prepare exact preview"
+            return
+        }
         let reusedBody = updatePlacementBody(proposal,materials: materials,generation: generation)
         if !reusedBody || rotationRevision != documentRevision { updateRotationAxes() }
         if proposal != nil { closeHistoryInspection() }

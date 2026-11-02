@@ -35,6 +35,8 @@ package struct DrawableFrame: @unchecked Sendable {
     package var terrainStroke: BrushStrokeOutline? = nil
     package var auras: [EntityAura] = []
     package var pending: BlockSelection? = nil
+    package var stampBounds: [BlockSelection] = []
+    package var showsPendingEdits = true
     package var guides: GuideLines? = nil
     package var view = ViewOptions()
     package var clip: SIMD4<Float> = .zero
@@ -191,6 +193,7 @@ package actor MetalRenderer: TerrainDestination {
     package var strokeOutlineBytes: Int { strokeGeometry?.buffer.length ?? 0 }
     private var maskedEntities = Set<Data>()
     private var committedPreview: (preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>)?
+    private var previewHandoffs = PreviewHandoffs()
     private let modelOwner = UUID()
     private var model: RenderModel?
     private let allocateModelBuffer: @Sendable ([PreviewVertex]) -> (any MTLBuffer)?
@@ -563,6 +566,7 @@ package actor MetalRenderer: TerrainDestination {
             await withCheckedContinuation { finishWaiters.append($0) }
         }
         strokeGeometry = nil
+        committedPreview = nil; previewHandoffs = PreviewHandoffs()
         model = nil;modelDepth.removeAll();modelDepthOrder.removeAll()
     }
 
@@ -781,6 +785,11 @@ package actor MetalRenderer: TerrainDestination {
             maskedColumns: Set(geometry.replacedBlocks.map(\.column)).union(geometry.sourceMask?.blocks.map(\.column) ?? []),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects,invalidatedLight: geometry.invalidatedLight,
             sourceMaskOrigin: mask.sourceOrigin,sourceMaskedColumns: Set(geometry.sourceMask?.blocks.map(\.column) ?? []))
         result.translucent = try geometryBuffer(blended)
+        result.bounds = [geometry.replacedBlocks,geometry.sourceMask?.blocks ?? []].compactMap { points in
+            guard let first = points.first else { return nil }
+            return points.dropFirst().reduce(BlockSelection(first,first)) { $0.union(BlockSelection($1,$1)) }
+        }
+        if geometry.replacedBlocks.isEmpty { result.bounds.insert(BlockSelection(geometry.origin,geometry.origin),at: 0) }
         if let translucent = result.translucent {
             result.blendOrder = try BlendOrder.preview(blended,buffer: translucent.buffer,slots: RenderingResources.frameSlots,device: device,check: check)
         }
@@ -788,14 +797,18 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func commitPreview(_ preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>) {
+        guard !stopped,previewHandoffs.append(preview.bounds,revision: revision,addresses: addresses.union(preview.invalidatedLight),retained: retained,installed: installedRevision) else { return }
         committedPreview = (preview,revision,addresses.union(preview.invalidatedLight).intersection(Set(geometry.keys)))
         retireCommittedPreview()
     }
 
     private func retireCommittedPreview() {
+        previewHandoffs.retire(retained: retained,installed: installedRevision)
         guard let committedPreview,committedPreview.addresses.intersection(retained).allSatisfy({ installedRevision[$0,default: 0] >= committedPreview.revision }) else { return }
         self.committedPreview = nil
     }
+
+    package var pendingPreviewBounds: [BlockSelection] { previewHandoffs.bounds() }
 
     private func maskEntities(_ entities: Set<Data>) {
         guard entities != maskedEntities else { return }
@@ -897,8 +910,8 @@ package actor MetalRenderer: TerrainDestination {
             frame.fogStart = atmosphereState.fogStart
         }
         stage(.prepare)
-        let preview = submission.preview ?? committedPreview?.preview
-        frame.acceptedPreview = submission.preview == nil && committedPreview != nil ? 1 : 0
+        let preview = submission.preview ?? (submission.showsPendingEdits ? committedPreview?.preview : nil)
+        frame.acceptedPreview = submission.showsPendingEdits && submission.preview == nil && committedPreview != nil ? 1 : 0
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]
         let culling = submission.visibleArea.map { area in
@@ -1260,6 +1273,15 @@ package actor MetalRenderer: TerrainDestination {
             let outline = SelectionUniforms(box: box,camera: camera.position,color: color)
             encoder.setCullMode(.none)
             drawOutline(outline)
+        }
+        let acceptedBounds = submission.showsPendingEdits ? previewHandoffs.bounds(excluding: submission.preview == nil ? committedPreview?.revision : nil) : []
+        for bounds in acceptedBounds {
+            encoder.setCullMode(.none)
+            drawOutline(SelectionUniforms(box: OutlineBox(bounds),camera: camera.position,color: SIMD4(0.1,0.8,1,0.8)))
+        }
+        for bounds in submission.stampBounds.prefix(64) {
+            encoder.setCullMode(.none)
+            drawOutline(SelectionUniforms(box: OutlineBox(bounds),camera: camera.position,color: SIMD4(1,0.85,0.12,0.9)))
         }
         func drawBrushOutline(buffer: any MTLBuffer,count: Int,center: BlockPosition,tint: SIMD4<Float>) {
             encoder.setRenderPipelineState(brushOutlinePipeline)

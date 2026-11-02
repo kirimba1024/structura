@@ -1,0 +1,142 @@
+import Assets
+import Meshing
+import Metal
+import Rendering
+import Voxel
+import WorldModel
+import XCTest
+import simd
+
+@MainActor final class PreviewHandoffRenderingTests: XCTestCase {
+    func testEarlierCopiesStayVisibleAsBoundsWhileTheNextCopyIsActive() async throws {
+        let fixture = try await HandoffRenderFixture()
+        let a = BlockPosition.zero
+        let b = BlockPosition(x: 4, y: 0, z: 0)
+        let c = BlockPosition(x: 8, y: 0, z: 0)
+        await fixture.renderer.commitPreview(fixture.body.placed(at: a), revision: 1, addresses: [a.column])
+        await fixture.renderer.commitPreview(fixture.body.placed(at: b), revision: 2, addresses: [b.column])
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(pending, [BlockSelection(a, a), BlockSelection(b, b)])
+        let current = fixture.body.placed(at: c)
+        let withBounds = await fixture.pixels(preview: current)
+        let withoutBounds = await fixture.pixels(preview: current, pending: false)
+        XCTAssertGreaterThan(fixture.difference(withBounds, withoutBounds), 20)
+        _ = try await fixture.renderer.install([fixture.packet([a, b])], documentRevision: 1)
+        let partial = await fixture.renderer.pendingPreviewBounds
+        XCTAssertEqual(partial, [BlockSelection(b, b)])
+        _ = try await fixture.renderer.install([fixture.packet([a, b])], documentRevision: 2)
+        let complete = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(complete.isEmpty)
+        let installed = await fixture.pixels(preview: current)
+        let reference = await fixture.pixels(preview: current, pending: false)
+        XCTAssertEqual(fixture.difference(installed, reference), 0)
+        await fixture.renderer.commitPreview(fixture.body.placed(at: a), revision: 1, addresses: [a.column])
+        let afterLate = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(afterLate.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testStrokeBoundsAreVisibleBeforeThereIsAnyDetailedPreview() async throws {
+        let fixture = try await HandoffRenderFixture()
+        let first = BlockSelection(.zero, .init(x: 2, y: 2, z: 2))
+        let second = BlockSelection(.init(x: 6, y: 0, z: 0), .init(x: 8, y: 2, z: 2))
+        let empty = await fixture.pixels()
+        let coarse = await fixture.pixels(stamps: [first, second])
+        XCTAssertGreaterThan(fixture.difference(empty, coarse), 20)
+        let pending = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(pending.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testChangingRetentionAndFinishingReleaseAllAcceptedBounds() async throws {
+        let fixture = try await HandoffRenderFixture()
+        await fixture.renderer.commitPreview(fixture.body.placed(at: .zero), revision: 1, addresses: [.init(x: 0, z: 0)])
+        _ = await fixture.renderer.retain([], revision: 2)
+        let released = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(released.isEmpty)
+        _ = await fixture.renderer.retain([.init(x: 0, z: 0)], revision: 3)
+        _ = try await fixture.renderer.install([fixture.packet([])], documentRevision: 1)
+        await fixture.renderer.commitPreview(fixture.body.placed(at: .zero), revision: 2, addresses: [.init(x: 0, z: 0)])
+        await fixture.renderer.finish()
+        await fixture.renderer.commitPreview(fixture.body.placed(at: .zero), revision: 3, addresses: [.init(x: 0, z: 0)])
+        let stopped = await fixture.renderer.pendingPreviewBounds
+        XCTAssertTrue(stopped.isEmpty)
+    }
+}
+
+@MainActor final class HandoffRenderFixture {
+    let renderer: MetalRenderer
+    let body: RenderPlacementBody
+    let materials: MaterialLibrary
+    let target: any MTLTexture
+    let allocations = PlacementBodyProbe()
+
+    init() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let allocations = allocations
+        materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        let renderer = try MetalRenderer(
+            device: device, materials: materials, openedAt: 0,
+            geometryAllocator: { data in
+                allocations.allocate(data.count)
+                return device.makeBuffer(bytes: data.baseAddress!, length: data.count, options: .storageModeShared)
+            })
+        self.renderer = renderer
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 160, height: 120, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let ready = try await renderer.preparePreview(PreviewGeometry.placement(value, at: .zero, materials: materials))
+        body = RenderPlacementBody(try XCTUnwrap(ready), size: value.size)
+        _ = await renderer.retain([.init(x: 0, z: 0)], revision: 1)
+        _ = try await renderer.install([packet([])], documentRevision: 0)
+    }
+
+    func packet(_ points: [BlockPosition]) -> TerrainPacket {
+        var indices = [UInt16](repeating: 0, count: 4096)
+        for point in points { indices[point.index] = 1 }
+        let column = ChunkColumn(
+            address: .init(x: 0, z: 0), dataVersion: 3955,
+            sections: [0: SectionPage(y: 0, palette: [.air, .init(name: "minecraft:stone", properties: [:])], indices: indices)], sourceBytes: 0, fingerprint: 0
+        )
+        return TerrainMesher.build(column, neighbors: [column.address: column], materials: materials)
+    }
+
+    func pixels(preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = []) async -> [UInt8] {
+        _ = await render(preview: preview, pending: pending, stamps: stamps)
+        var bytes = [UInt8](repeating: 0, count: target.width * target.height * 4)
+        target.getBytes(&bytes, bytesPerRow: target.width * 4, from: MTLRegionMake2D(0, 0, target.width, target.height), mipmapLevel: 0)
+        return bytes
+    }
+
+    func render(preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = []) async -> (wall: Double, gpu: Double) {
+        let eye = SIMD3<Double>(12, 10, 18)
+        let focus = SIMD3<Double>(4, 0.5, 0.5)
+        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 4 / 3, inputAt: nil)
+        var frame = DrawableFrame(texture: target, camera: camera, preview: preview)
+        frame.time = 0
+        frame.view.animatedTextures = false
+        frame.view.weatherMode = .clear
+        frame.view.clouds = false
+        frame.showsPendingEdits = pending
+        frame.stampBounds = stamps
+        let began = ProcessInfo.processInfo.systemUptime
+        let gpu = await withCheckedContinuation { (done: CheckedContinuation<Double, Never>) in
+            Task {
+                await renderer.draw(frame) { gpu, error in
+                    XCTAssertNil(error)
+                    done.resume(returning: gpu)
+                }
+            }
+        }
+        return ((ProcessInfo.processInfo.systemUptime - began) * 1000, gpu)
+    }
+
+    func difference(_ a: [UInt8], _ b: [UInt8]) -> Int {
+        stride(from: 0, to: a.count, by: 4).reduce(0) { result, offset in
+            result + ((0..<3).contains { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 8 } ? 1 : 0)
+        }
+    }
+}

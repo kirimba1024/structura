@@ -8,6 +8,11 @@ extension EditingSession {
         brushModel.applyImmediately ? "Drag to paint copies · Release to place · Undo reverses the stroke" : "Drag to preview copies · Apply or Cancel"
     }
 
+    package var structureStrokeBounds: [BlockSelection] {
+        guard case .stamps(let plan) = preview, placement.drawingStructureStroke || presentedPreview?.render == nil else { return [] }
+        return plan.edits.map(\.selection)
+    }
+
     package var canPaintStructure: Bool {
         guard !busy, !fileBusy else { return false }
         if isStamping { return preview == nil && !placement.drawingStructureStroke }
@@ -24,7 +29,7 @@ extension EditingSession {
         guard placement.beginStructureStroke() else { return false }
         selectionModel.picking.cancel()
         preview = nil
-        enqueueStructureStroke(ray, first: true)
+        enqueueStructureStroke(ray)
         return true
     }
 
@@ -37,13 +42,22 @@ extension EditingSession {
         if case .stamps = preview { preview = nil }
     }
 
-    private func enqueueStructureStroke(_ ray: BlockRay, first: Bool = false, releasing: Bool = false) {
+    private func enqueueStructureStroke(_ ray: BlockRay, releasing: Bool = false) {
         placement.planeY = buildPlaneY
-        placement.sampleStructureStroke(ray, first: first, releasing: releasing) { [self] plan in
+        placement.sampleStructureStroke(ray, releasing: releasing) { [self] plan in
             preview = .stamps(plan)
             statusModel.message = "\(plan.edits.count) structures · Release to finish the stroke"
         } finished: { [self] hasEdits in
-            if hasEdits { submitPreview(immediately: brushModel.applyImmediately) } else { statusModel.message = "Point at a surface to paint structures" }
+            if hasEdits {
+                updatePreviewGeometry()
+                if brushModel.applyImmediately {
+                    submitPreview(immediately: true)
+                } else {
+                    statusModel.message = "Paint structures · Apply to accept, Cancel to keep the original"
+                }
+            } else {
+                statusModel.message = "Point at a surface to paint structures"
+            }
         } failed: { [self] error in
             preview = nil
             fail(error)

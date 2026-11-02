@@ -1,0 +1,1466 @@
+{
+  "date": "2026-11-02",
+  "status": "complete",
+  "baseline": {
+    "receipt": {
+      "command": "structure stroke baseline: 10001 delivered rays under a held read",
+      "status": "passed",
+      "pid": 42148,
+      "head": "0204707032372687a993b53780d669760a053577",
+      "source_sha256": "3063ba5d00bf3706d9868c5d331122071433ad0d0c5dec2798ed58ba9ddb8557",
+      "sources_unchanged": true,
+      "seconds": 117.884,
+      "run": "20261102T171237.476312Z-8347a8",
+      "steps": [
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T171237.476312Z-8347a8/release.xcresult",
+            "-only-testing:StructuraTests/StructureStrokeMeasurementsTests/testTenThousandStructureSamplesWhileTheSurfaceReadIsHeld",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 42156,
+          "log": "<PROJECT>/build/dev/runs/20261102T171237.476312Z-8347a8/release.log",
+          "seconds": 117.473,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270822309888,
+            "build_bytes": 12029349888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "metrics": {
+      "configuration": "Release",
+      "cpu_milliseconds": 13.411000000000001,
+      "enqueue_milliseconds": 9.316958370618522,
+      "exact_preview_publications": 1,
+      "expected_origins": 32,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 42500096,
+        "physical_footprint_bytes": 12092088,
+        "rss_bytes": 42500096,
+        "virtual_bytes": 500707442688
+      },
+      "memory_queued": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 42565632,
+        "physical_footprint_bytes": 12141240,
+        "rss_bytes": 42565632,
+        "virtual_bytes": 500707442688
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 44367872,
+        "physical_footprint_bytes": 12403384,
+        "rss_bytes": 44367872,
+        "virtual_bytes": 500707442688
+      },
+      "memory_scope": "Three boundary snapshots, including the sample array; no phase peak or repeated-cycle retention measurement",
+      "observed_origins": [
+        [
+          8,
+          1,
+          8
+        ]
+      ],
+      "process_id": 42248,
+      "released_to_exact_milliseconds": 2.927541674580425,
+      "sample_handler_milliseconds": {
+        "maximum": 0.020000035874545574,
+        "p50": 0.0008333590812981129,
+        "p95": 0.00100000761449337,
+        "p99": 0.0011249794624745846
+      },
+      "samples": 10001,
+      "scenario": "structure-stroke-10000-held-surface",
+      "scope": "Headless delivered-ray burst, CPU preparation and preview readiness; no drawn frame or hardware input-to-present",
+      "source_sha256": "3063ba5d00bf3706d9868c5d331122071433ad0d0c5dec2798ed58ba9ddb8557",
+      "status": "complete",
+      "thermal_state": 0
+    }
+  },
+  "scope": "Delivered structure-stroke rays and coarse accepted edit handoff; exact operation/history/NBT unchanged.",
+  "diagnostic_runs": [
+    {
+      "run": "20261102T172038.974297Z-f331f9",
+      "command": "test StructureStrokePathTests PreviewHandoffBoundsTests PreviewHandoffRenderingTests",
+      "pid": 42494,
+      "source_sha256": "0aaec8f0805cbcdab60f9955023bde16d90b51754d149524056757115960d315",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 48.375,
+      "tests": [
+        {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ],
+      "reason": "Compile-only failure: the new package type needed an explicit package initializer; two awaited frame reads were inside an XCTest autoclosure. Corrected before tests ran."
+    },
+    {
+      "run": "20261102T172306.313510Z-93ed48",
+      "command": "structure path and accepted bounds: targeted Debug",
+      "pid": 43037,
+      "source_sha256": "2c8e899a2501f0091d91f84961c32efc4aedf9d8ab8ac022081e78852b41c309",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 34.689,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 23,
+          "passedTests": 23,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "run": "20261102T172815.777956Z-3be5d7",
+      "command": "structure path and accepted bounds: final Debug/Release/ASan and resource measurements",
+      "pid": 43485,
+      "source_sha256": "d085751557007fe9653f9a57c7302614b4d3aa78917c7ad43c59603e59167cb1",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 318.513,
+      "steps": [
+        {
+          "name": "debug",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T172815.777956Z-3be5d7/debug.xcresult",
+            "-only-testing:StructuraTests/StructureStrokePathTests",
+            "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+            "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "test"
+          ],
+          "pid": 43494,
+          "seconds": 33.953,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 77,
+            "passedTests": 77,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T172815.777956Z-3be5d7/release.xcresult",
+            "-only-testing:StructuraTests/StructureStrokePathTests",
+            "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+            "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "test"
+          ],
+          "pid": 43663,
+          "seconds": 191.299,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 77,
+            "passedTests": 77,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T172815.777956Z-3be5d7/debug-asan.xcresult",
+            "-only-testing:StructuraTests/StructureStrokePathTests",
+            "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+            "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/BrushInputTests/testStructureStrokePreservesTypedBlockDataAndGivesEachPassengerTreeFreshIDs",
+            "-only-testing:StructuraTests/BrushInputTests/testCancelledStructureStrokeRejectsALateSurfaceRead",
+            "test"
+          ],
+          "pid": 43942,
+          "seconds": 92.778,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 18,
+            "passedTests": 17,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+                "targetName": "StructuraTests",
+                "testIdentifier": 17,
+                "testIdentifierString": "StructureStrokePathTests/testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/StructureStrokePathTests/testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo",
+                "testName": "testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo()"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "checked_worktree_sources_sha256": {
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "3814641e97fbaf04f28320db9e7034178f210a3218d964184ea445133dc33096",
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": "b8c913802b8a30843c8484041a23294cdbd304857c0e98ca7dc7a8f9ce9d3a69",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "457cd5e20ce72766399d038182dd801ce84aed11750b6ad858e0ff52387ccf86",
+    "Modules/Features/Editing/AGENTS.md": "288eb553c8b1843b3a31e04676d702845eb6974c78b147636211d0ce17528001",
+    "Modules/Engine/Rendering/AGENTS.md": "78dedcc5a2c987604bfc60568c344692cf539bc72d8d4583c73d28b085f72dd4",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "3328e86a795b495a0587cb8ac5212d4cee26c5048f534679f6d992027c1599d5",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "4bc532aa6b589796020f049b70285d26704099d61d5d6985ec2854b468044d2a",
+    "Modules/Engine/Rendering/Sources/PreviewHandoffs.swift": "fa7879295b08fdcd07022acb3e19ea9384af0842ec2d3b6ce40b9965ec3584ad",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "cab7cd25497a8e4b043591eaf734bb23e7615f949831e07894477da89acd5503",
+    "Modules/Shell/Tests/StructureStrokeMeasurementsTests.swift": "af9a9f82782d711977e1e076b231ed4dec3918655996456ee5a4e9d6f50aef26",
+    "Modules/Shell/Tests/StructureStrokePathTests.swift": "3eaf5f7ec62ab12becff8b1e74e5495364d206eadc37397203e2c98a9ac4087e",
+    "Modules/Shell/Tests/PreviewHandoffBoundsTests.swift": "fda11cd03df87a09b2e79b254f2fe6b9b045026a525dd3f1210d02fb4f89a43c",
+    "Modules/Shell/Tests/PreviewHandoffRenderingTests.swift": "ae4cde4b8f4bfd85bfa03c4bebde80e01e6f2d799b3134043224e435583d1e4e",
+    "Modules/Shell/Tests/PreviewHandoffMeasurementsTests.swift": "9fca50db4a2ece9674eb4d254fc582c5ef087b791b16dda45d900d7b42f85a95"
+  },
+  "asan_diagnosis": {
+    "observed": "heap-buffer-overflow WRITE8 immediately after a 4000-byte Swift async task allocation; generated StructureStrokePathTests large-case resume #15 +0x688, atos points to await editing.finish() at line 154. No production frame in the fault stack.",
+    "test_sha256_before": "6e52f443393b07317fe2efc11cc5ee6b8721e5296ab434e9703d37ab49966458",
+    "stderr_excerpt": "taWithOneUndo]' started.\n=================================================================\n==44283==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6210000024a0 at pc 0x000121943b80 bp 0x00016ce4a710 sp 0x00016ce4a708\nWRITE of size 8 at 0x6210000024a0 thread T0\n    #0 0x000121943b7c in (15) suspend resume partial function for StructuraTests.StructureStrokePathTests.testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo() async throws -> ()+0x688 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x385bb7c)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x6210000024a0 is located 0 bytes after 4000-byte region [0x621000001500,0x6210000024a0)\nallocated by thread T0 here:\n    #0 0x000103f41274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x0001219456d8 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.StructureStrokePathTests.testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x385d6d8)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x385bb7c) in (15) suspend resume partial function for StructuraTests.StructureStrokePathTests.testLargeOverlappingCopiesKeepTheirBoundsAndTypedDataWithOneUndo() async throws -> ()+0x688\n",
+    "state": "Resolved in the new test using reference-held snapshots. Production unchanged by that repair; final 19-test ASan suite passed with assertions enabled.",
+    "isolated_reproduction": {
+      "command": "isolate unchanged large structure stroke ASan failure",
+      "pid": 44393,
+      "source_sha256": "d085751557007fe9653f9a57c7302614b4d3aa78917c7ad43c59603e59167cb1",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 16.309,
+      "run": "20261102T173628.501250Z-aa1f23"
+    },
+    "repair": "Only the new test retains its clipboard and read-back in the existing AsyncTestCheckpoint reference wrapper. Same values and assertions, ASan remains enabled. This is consistent with the local 0120 async-frame issue; the exact Swift defect is not established.",
+    "test_sha256_after": "3eaf5f7ec62ab12becff8b1e74e5495364d206eadc37397203e2c98a9ac4087e",
+    "production_sources_unchanged": true,
+    "resolution": {
+      "command": "verify reference-held large structure test with ASan",
+      "pid": 44478,
+      "source_sha256": "c63bed0b5cb76d4ce8f414a87622a4cda7843fc441eec7d0a4f1f1df6e08d019",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 11.209,
+      "run": "20261102T173731.892829Z-b759f1"
+    }
+  },
+  "pre_tuning": {
+    "reason": "64 repeated bounds cost GPU p95 0.973 ms at 160x120. Limit reduced to 16 entries and identical bounds merged with exact per-column dependencies; measure the same repeated case and a new distinct case.",
+    "receipt": {
+      "command": "structure path and accepted bounds: final immutable Debug/Release/ASan and measurements",
+      "pid": 44546,
+      "source_sha256": "c63bed0b5cb76d4ce8f414a87622a4cda7843fc441eec7d0a4f1f1df6e08d019",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 168.435,
+      "run": "20261102T173844.614450Z-e83857"
+    },
+    "tests": [
+      {
+        "result": "Passed",
+        "totalTestCount": 77,
+        "passedTests": 77,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      {
+        "result": "Passed",
+        "totalTestCount": 77,
+        "passedTests": 77,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      {
+        "result": "Passed",
+        "totalTestCount": 18,
+        "passedTests": 18,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      {
+        "result": "Passed",
+        "totalTestCount": 3,
+        "passedTests": 3,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    ],
+    "metrics": {
+      "structure-stroke-10000": {
+        "configuration": "Release",
+        "cpu_milliseconds": 476.73599999999993,
+        "enqueue_milliseconds": 1.7452500178478658,
+        "exact_preview_publications": 1,
+        "expected_origins": 32,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 69092144,
+          "rss_bytes": 99631104,
+          "virtual_bytes": 500791705600
+        },
+        "memory_queued": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 66700080,
+          "rss_bytes": 100696064,
+          "virtual_bytes": 500791705600
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 64340784,
+          "rss_bytes": 100679680,
+          "virtual_bytes": 500789051392
+        },
+        "memory_scope": "Three boundary snapshots, including the sample array; no phase peak or repeated-cycle retention measurement",
+        "observed_origins": [
+          [
+            8,
+            1,
+            8
+          ],
+          [
+            9,
+            1,
+            8
+          ],
+          [
+            10,
+            1,
+            8
+          ],
+          [
+            11,
+            1,
+            8
+          ],
+          [
+            12,
+            1,
+            8
+          ],
+          [
+            13,
+            1,
+            8
+          ],
+          [
+            14,
+            1,
+            8
+          ],
+          [
+            15,
+            1,
+            8
+          ],
+          [
+            16,
+            1,
+            8
+          ],
+          [
+            16,
+            1,
+            9
+          ],
+          [
+            16,
+            1,
+            10
+          ],
+          [
+            16,
+            1,
+            11
+          ],
+          [
+            16,
+            1,
+            12
+          ],
+          [
+            16,
+            1,
+            13
+          ],
+          [
+            16,
+            1,
+            14
+          ],
+          [
+            16,
+            1,
+            15
+          ],
+          [
+            16,
+            1,
+            16
+          ],
+          [
+            15,
+            1,
+            16
+          ],
+          [
+            14,
+            1,
+            16
+          ],
+          [
+            13,
+            1,
+            16
+          ],
+          [
+            12,
+            1,
+            16
+          ],
+          [
+            11,
+            1,
+            16
+          ],
+          [
+            10,
+            1,
+            16
+          ],
+          [
+            9,
+            1,
+            16
+          ],
+          [
+            8,
+            1,
+            16
+          ],
+          [
+            8,
+            1,
+            15
+          ],
+          [
+            8,
+            1,
+            14
+          ],
+          [
+            8,
+            1,
+            13
+          ],
+          [
+            8,
+            1,
+            12
+          ],
+          [
+            8,
+            1,
+            11
+          ],
+          [
+            8,
+            1,
+            10
+          ],
+          [
+            8,
+            1,
+            9
+          ]
+        ],
+        "process_id": 44884,
+        "queued_samples": 10000,
+        "queued_storage_bytes": 4193952,
+        "ready_storage_bytes": 0,
+        "released_to_exact_milliseconds": 317.1002500457689,
+        "sample_handler_milliseconds": {
+          "maximum": 0.02112501533702016,
+          "p50": 0.00012497184798121452,
+          "p95": 0.0001666485331952572,
+          "p99": 0.00016670674085617065
+        },
+        "samples": 10001,
+        "scenario": "structure-stroke-10000-held-surface",
+        "scope": "Headless delivered-ray burst, CPU preparation and preview readiness; no drawn frame or hardware input-to-present",
+        "source_sha256": "c63bed0b5cb76d4ce8f414a87622a4cda7843fc441eec7d0a4f1f1df6e08d019",
+        "status": "complete",
+        "thermal_state": 0
+      },
+      "accepted-copy-bounds-100": {
+        "accepted_commands": 100,
+        "after_commits_geometry_allocations": {
+          "bytes": 1760,
+          "count": 2,
+          "preparations": 0
+        },
+        "after_frames_geometry_allocations": {
+          "bytes": 1760,
+          "count": 2,
+          "preparations": 0
+        },
+        "bounds_after_install": 0,
+        "configuration": "Release",
+        "frames_per_mode": 30,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 181388080,
+          "rss_bytes": 99434496,
+          "virtual_bytes": 500793606144
+        },
+        "memory_queued": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 181388080,
+          "rss_bytes": 99434496,
+          "virtual_bytes": 500793606144
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107397120,
+          "physical_footprint_bytes": 181830448,
+          "rss_bytes": 99778560,
+          "virtual_bytes": 500793802752
+        },
+        "memory_scope": "Three boundary snapshots; after-install also includes new terrain buffers. No phase peak or repeated-cycle retention measurement",
+        "pending_bounds": 64,
+        "process_id": 44884,
+        "register_cpu_milliseconds": 2.2620000000000005,
+        "register_wall_milliseconds": 1.4071250334382057,
+        "scenario": "accepted-copy-bounds-100",
+        "scope": "One process, interleaved offscreen 160x120 frames with and without 64 coarse bounds; not FPS, a world-scene budget or hardware input-to-present",
+        "source_sha256": "c63bed0b5cb76d4ce8f414a87622a4cda7843fc441eec7d0a4f1f1df6e08d019",
+        "status": "complete",
+        "thermal_state": 0,
+        "warm_geometry_allocations": {
+          "bytes": 1760,
+          "count": 2,
+          "preparations": 0
+        },
+        "with_bounds_frame_wall_milliseconds": {
+          "maximum": 1.6065833624452353,
+          "p50": 0.49483333714306355,
+          "p95": 1.4070000033825636
+        },
+        "with_bounds_gpu_milliseconds": {
+          "maximum": 0.9746666764840484,
+          "p50": 0.2454999485053122,
+          "p95": 0.9725833660922945
+        },
+        "with_bounds_process_cpu_milliseconds": {
+          "maximum": 0.4060000000000059,
+          "p50": 0.19700000000000273,
+          "p95": 0.29899999999997817
+        },
+        "without_bounds_frame_wall_milliseconds": {
+          "maximum": 0.5869166343472898,
+          "p50": 0.19408331718295813,
+          "p95": 0.545083312317729
+        },
+        "without_bounds_gpu_milliseconds": {
+          "maximum": 0.23920834064483643,
+          "p50": 0.009958341252058744,
+          "p95": 0.06550003308802843
+        },
+        "without_bounds_process_cpu_milliseconds": {
+          "maximum": 0.3149999999999977,
+          "p50": 0.15300000000002,
+          "p95": 0.20800000000002683
+        }
+      },
+      "placement-body-200": {
+        "blocked_allocations": {
+          "bytes": 10568960,
+          "count": 4,
+          "preparations": 2
+        },
+        "clipboard_cells": 26488,
+        "clipboard_size": [
+          43,
+          22,
+          28
+        ],
+        "cold_exact_milliseconds": 66.23741664225236,
+        "configuration": "Release",
+        "cpu_milliseconds": 133.903,
+        "current_pose_samples": 200,
+        "distinct_visible_geometry_buffers": 1,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 96174080,
+          "physical_footprint_bytes": 61424432,
+          "rss_bytes": 96174080,
+          "virtual_bytes": 500787232768
+        },
+        "memory_blocked": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 96256000,
+          "physical_footprint_bytes": 56181552,
+          "rss_bytes": 91029504,
+          "virtual_bytes": 500783087616
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 107216896,
+          "physical_footprint_bytes": 72221488,
+          "rss_bytes": 107216896,
+          "virtual_bytes": 500801044480
+        },
+        "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+        "moving_milliseconds": 1.1362083023414016,
+        "pose_handler_milliseconds": {
+          "maximum": 0.017291633412241936,
+          "p50": 0.0046666827984154224,
+          "p95": 0.005999987479299307,
+          "p99": 0.011333322618156672
+        },
+        "pose_samples": 200,
+        "process_id": 44884,
+        "ready_allocations": {
+          "bytes": 15858336,
+          "count": 6,
+          "preparations": 3
+        },
+        "released_to_exact_milliseconds": 56.94945837603882,
+        "scenario": "placement-body-200-held-destination",
+        "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+        "source_sha256": "c63bed0b5cb76d4ce8f414a87622a4cda7843fc441eec7d0a4f1f1df6e08d019",
+        "status": "complete",
+        "thermal_state": 0,
+        "warm_allocations": {
+          "bytes": 10568960,
+          "count": 4,
+          "preparations": 2
+        }
+      }
+    }
+  },
+  "acceptance": {
+    "command": "bounded structure feedback: final Debug/Release/ASan and repeated/distinct copy measurements",
+    "pid": 44985,
+    "head": "0204707032372687a993b53780d669760a053577",
+    "source_sha256": "b9c8f11c3eea263eb8b441be0458967278fd7668dbb91bdcc59790acaea0d86f",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 295.211,
+    "exit_code": 0,
+    "run": "20261102T174413.422165Z-fe7cbc",
+    "steps": [
+      {
+        "name": "debug",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/debug.xcresult",
+          "-only-testing:StructuraTests/StructureStrokePathTests",
+          "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+          "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "-only-testing:StructuraTests/BrushInputTests",
+          "-only-testing:StructuraTests/GestureCompletionTests",
+          "-only-testing:StructuraTests/PlacementBodyTests",
+          "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/BrushPathTests",
+          "-only-testing:StructuraTests/LeafMovePreviewTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/StampPreparationTests",
+          "test"
+        ],
+        "status": "passed",
+        "pid": 44995,
+        "log": "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/debug.log",
+        "seconds": 45.856,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 78,
+          "passedTests": 78,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270421405696,
+          "build_bytes": 12190167040,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "release",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/release.xcresult",
+          "-only-testing:StructuraTests/StructureStrokePathTests",
+          "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+          "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "-only-testing:StructuraTests/BrushInputTests",
+          "-only-testing:StructuraTests/GestureCompletionTests",
+          "-only-testing:StructuraTests/PlacementBodyTests",
+          "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/BrushPathTests",
+          "-only-testing:StructuraTests/LeafMovePreviewTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/StampPreparationTests",
+          "test"
+        ],
+        "status": "passed",
+        "pid": 45195,
+        "log": "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/release.log",
+        "seconds": 219.446,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 78,
+          "passedTests": 78,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270414651392,
+          "build_bytes": 12191203328,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "asan",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/debug-asan.xcresult",
+          "-only-testing:StructuraTests/StructureStrokePathTests",
+          "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+          "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+          "-only-testing:StructuraTests/BrushInputTests/testStructureStrokePreservesTypedBlockDataAndGivesEachPassengerTreeFreshIDs",
+          "-only-testing:StructuraTests/BrushInputTests/testCancelledStructureStrokeRejectsALateSurfaceRead",
+          "test"
+        ],
+        "status": "passed",
+        "pid": 45351,
+        "log": "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/asan.log",
+        "seconds": 24.666,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 19,
+          "passedTests": 19,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270408429568,
+          "build_bytes": 12192718848,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "measurements",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/measurement/release.xcresult",
+          "-only-testing:StructuraTests/StructureStrokeMeasurementsTests",
+          "-only-testing:StructuraTests/PreviewHandoffMeasurementsTests",
+          "-only-testing:StructuraTests/PlacementBodyMeasurementsTests",
+          "test"
+        ],
+        "status": "passed",
+        "pid": 45477,
+        "log": "<PROJECT>/build/dev/runs/20261102T174413.422165Z-fe7cbc/measurements.log",
+        "seconds": 4.745,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270400192512,
+          "build_bytes": 12193476608,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      }
+    ]
+  },
+  "candidate_metrics": {
+    "structure-stroke-10000": {
+      "configuration": "Release",
+      "cpu_milliseconds": 452.413,
+      "enqueue_milliseconds": 1.7346666427329183,
+      "exact_preview_publications": 1,
+      "expected_origins": 32,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 82772760,
+        "rss_bytes": 93356032,
+        "virtual_bytes": 500787478528
+      },
+      "memory_queued": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 60310296,
+        "rss_bytes": 94355456,
+        "virtual_bytes": 500787478528
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 58082072,
+        "rss_bytes": 94502912,
+        "virtual_bytes": 500784988160
+      },
+      "memory_scope": "Three boundary snapshots, including the sample array; no phase peak or repeated-cycle retention measurement",
+      "observed_origins": [
+        [
+          8,
+          1,
+          8
+        ],
+        [
+          9,
+          1,
+          8
+        ],
+        [
+          10,
+          1,
+          8
+        ],
+        [
+          11,
+          1,
+          8
+        ],
+        [
+          12,
+          1,
+          8
+        ],
+        [
+          13,
+          1,
+          8
+        ],
+        [
+          14,
+          1,
+          8
+        ],
+        [
+          15,
+          1,
+          8
+        ],
+        [
+          16,
+          1,
+          8
+        ],
+        [
+          16,
+          1,
+          9
+        ],
+        [
+          16,
+          1,
+          10
+        ],
+        [
+          16,
+          1,
+          11
+        ],
+        [
+          16,
+          1,
+          12
+        ],
+        [
+          16,
+          1,
+          13
+        ],
+        [
+          16,
+          1,
+          14
+        ],
+        [
+          16,
+          1,
+          15
+        ],
+        [
+          16,
+          1,
+          16
+        ],
+        [
+          15,
+          1,
+          16
+        ],
+        [
+          14,
+          1,
+          16
+        ],
+        [
+          13,
+          1,
+          16
+        ],
+        [
+          12,
+          1,
+          16
+        ],
+        [
+          11,
+          1,
+          16
+        ],
+        [
+          10,
+          1,
+          16
+        ],
+        [
+          9,
+          1,
+          16
+        ],
+        [
+          8,
+          1,
+          16
+        ],
+        [
+          8,
+          1,
+          15
+        ],
+        [
+          8,
+          1,
+          14
+        ],
+        [
+          8,
+          1,
+          13
+        ],
+        [
+          8,
+          1,
+          12
+        ],
+        [
+          8,
+          1,
+          11
+        ],
+        [
+          8,
+          1,
+          10
+        ],
+        [
+          8,
+          1,
+          9
+        ]
+      ],
+      "process_id": 45507,
+      "queued_samples": 10000,
+      "queued_storage_bytes": 4193952,
+      "ready_storage_bytes": 0,
+      "released_to_exact_milliseconds": 293.2901250314899,
+      "sample_handler_milliseconds": {
+        "maximum": 0.01929170684888959,
+        "p50": 0.00012497184798121452,
+        "p95": 0.0001666485331952572,
+        "p99": 0.00016670674085617065
+      },
+      "samples": 10001,
+      "scenario": "structure-stroke-10000-held-surface",
+      "scope": "Headless delivered-ray burst, CPU preparation and preview readiness; no drawn frame or hardware input-to-present",
+      "source_sha256": "b9c8f11c3eea263eb8b441be0458967278fd7668dbb91bdcc59790acaea0d86f",
+      "status": "complete",
+      "thermal_state": 0
+    },
+    "accepted-copy-bounds-100": {
+      "accepted_commands": 100,
+      "after_commits_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "after_frames_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "bounds_after_install": 0,
+      "configuration": "Release",
+      "frames_per_mode": 30,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175080216,
+        "rss_bytes": 93061120,
+        "virtual_bytes": 500789542912
+      },
+      "memory_queued": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175096600,
+        "rss_bytes": 93077504,
+        "virtual_bytes": 500789542912
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175227672,
+        "rss_bytes": 93192192,
+        "virtual_bytes": 500789542912
+      },
+      "memory_scope": "Three boundary snapshots; after-install also includes new terrain buffers. No phase peak or repeated-cycle retention measurement",
+      "pending_bounds": 8,
+      "process_id": 45507,
+      "register_cpu_milliseconds": 2.210000000000008,
+      "register_wall_milliseconds": 1.1865416308864951,
+      "scenario": "accepted-copy-bounds-100",
+      "scope": "One process, interleaved offscreen 160x120 frames with and without bounded coarse feedback; not FPS, a world-scene budget or hardware input-to-present",
+      "source_sha256": "b9c8f11c3eea263eb8b441be0458967278fd7668dbb91bdcc59790acaea0d86f",
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "with_bounds_frame_wall_milliseconds": {
+        "maximum": 0.6299166707322001,
+        "p50": 0.32383331563323736,
+        "p95": 0.5236249999143183
+      },
+      "with_bounds_gpu_milliseconds": {
+        "maximum": 0.14700001338496804,
+        "p50": 0.1438749604858458,
+        "p95": 0.14658330474048853
+      },
+      "with_bounds_process_cpu_milliseconds": {
+        "maximum": 0.24099999999998545,
+        "p50": 0.1290000000000191,
+        "p95": 0.17599999999998772
+      },
+      "without_bounds_frame_wall_milliseconds": {
+        "maximum": 0.4320000298321247,
+        "p50": 0.2039583632722497,
+        "p95": 0.4135416238568723
+      },
+      "without_bounds_gpu_milliseconds": {
+        "maximum": 0.045874970965087414,
+        "p50": 0.031208328437060118,
+        "p95": 0.035375007428228855
+      },
+      "without_bounds_process_cpu_milliseconds": {
+        "maximum": 0.1670000000000016,
+        "p50": 0.1290000000000191,
+        "p95": 0.15899999999999181
+      }
+    },
+    "placement-body-200": {
+      "blocked_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      },
+      "clipboard_cells": 26488,
+      "clipboard_size": [
+        43,
+        22,
+        28
+      ],
+      "cold_exact_milliseconds": 65.35066664218903,
+      "configuration": "Release",
+      "cpu_milliseconds": 133.413,
+      "current_pose_samples": 200,
+      "distinct_visible_geometry_buffers": 1,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 91963392,
+        "physical_footprint_bytes": 57197336,
+        "rss_bytes": 91963392,
+        "virtual_bytes": 500783169536
+      },
+      "memory_blocked": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 92028928,
+        "physical_footprint_bytes": 51987224,
+        "rss_bytes": 86900736,
+        "virtual_bytes": 500779024384
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101007360,
+        "physical_footprint_bytes": 65962776,
+        "rss_bytes": 101007360,
+        "virtual_bytes": 500796981248
+      },
+      "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+      "moving_milliseconds": 1.1759166955016553,
+      "pose_handler_milliseconds": {
+        "maximum": 0.01591665204614401,
+        "p50": 0.004458299372345209,
+        "p95": 0.004958303179591894,
+        "p99": 0.008041621185839176
+      },
+      "pose_samples": 200,
+      "process_id": 45507,
+      "ready_allocations": {
+        "bytes": 15858336,
+        "count": 6,
+        "preparations": 3
+      },
+      "released_to_exact_milliseconds": 57.668458321131766,
+      "scenario": "placement-body-200-held-destination",
+      "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+      "source_sha256": "b9c8f11c3eea263eb8b441be0458967278fd7668dbb91bdcc59790acaea0d86f",
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      }
+    },
+    "accepted-distinct-copy-bounds-100": {
+      "accepted_commands": 100,
+      "after_commits_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "after_frames_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "bounds_after_install": 0,
+      "configuration": "Release",
+      "frames_per_mode": 30,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175244056,
+        "rss_bytes": 93405184,
+        "virtual_bytes": 500789542912
+      },
+      "memory_queued": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175260440,
+        "rss_bytes": 93421568,
+        "virtual_bytes": 500789542912
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 101203968,
+        "physical_footprint_bytes": 175407896,
+        "rss_bytes": 93503488,
+        "virtual_bytes": 500789575680
+      },
+      "memory_scope": "Three boundary snapshots; after-install also includes new terrain buffers. No phase peak or repeated-cycle retention measurement",
+      "pending_bounds": 16,
+      "process_id": 45507,
+      "register_cpu_milliseconds": 1.9540000000000077,
+      "register_wall_milliseconds": 1.2014166568405926,
+      "scenario": "accepted-distinct-copy-bounds-100",
+      "scope": "One process, interleaved offscreen 160x120 frames with and without bounded coarse feedback; not FPS, a world-scene budget or hardware input-to-present",
+      "source_sha256": "b9c8f11c3eea263eb8b441be0458967278fd7668dbb91bdcc59790acaea0d86f",
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_geometry_allocations": {
+        "bytes": 1760,
+        "count": 2,
+        "preparations": 0
+      },
+      "with_bounds_frame_wall_milliseconds": {
+        "maximum": 0.3939583548344672,
+        "p50": 0.3638333291746676,
+        "p95": 0.38487499114125967
+      },
+      "with_bounds_gpu_milliseconds": {
+        "maximum": 0.19300001440569758,
+        "p50": 0.18900004215538502,
+        "p95": 0.19225000869482756
+      },
+      "with_bounds_process_cpu_milliseconds": {
+        "maximum": 0.15100000000001046,
+        "p50": 0.12700000000000955,
+        "p95": 0.14100000000001955
+      },
+      "without_bounds_frame_wall_milliseconds": {
+        "maximum": 0.25450001703575253,
+        "p50": 0.18575001740828156,
+        "p95": 0.20720832981169224
+      },
+      "without_bounds_gpu_milliseconds": {
+        "maximum": 0.03549997927621007,
+        "p50": 0.03108329838141799,
+        "p95": 0.0351249473169446
+      },
+      "without_bounds_process_cpu_milliseconds": {
+        "maximum": 0.13400000000001455,
+        "p50": 0.12000000000000455,
+        "p95": 0.12999999999999545
+      }
+    }
+  },
+  "acceptance_summary": {
+    "Debug": 78,
+    "Release": 78,
+    "ASan": 19,
+    "Release_measurements": 4,
+    "skipped": 0,
+    "one_immutable_source_snapshot": true
+  },
+  "boundaries": [
+    "Measurements are descriptive, not statistical speedup evidence. Final measurement tests share one process; the initial structure baseline used its own process.",
+    "The structure benchmark uses delivered rays, a held read and a CPU geometry callback; exact readiness is not a drawn frame.",
+    "Handoff benchmarks simulate renderer acceptance calls, bypassing Document Apply. Offscreen 160x120 frames are not full-world performance or hardware input-to-present.",
+    "Allocation counters cover the geometry allocator, not all Metal/driver transient allocations.",
+    "Memory is three boundary snapshots, not phase peak or cycle retention. After-install includes new terrain buffers.",
+    "The shared checkout contains unrelated UI WIP. Only owned hunks are staged; this is not a clean-commit build."
+  ],
+  "resource_policy": {
+    "pending_rays": 16384,
+    "ray_batch": 64,
+    "queued_bytes_in_scenario": 4193952,
+    "ready_queue_bytes": 0,
+    "handoff_entries": 16,
+    "maximum_handoff_boxes": 32,
+    "dependencies": "Per-column revisions restricted to retained addresses; cleared after install, retention loss or finish.",
+    "extra_handoff_geometry_uploads": 0
+  },
+  "comparison": {
+    "expected_placements": 32,
+    "baseline_observed_placements": 1,
+    "candidate_observed_placements": 32,
+    "enqueue_milliseconds": 1.7346666427329183,
+    "released_to_exact_milliseconds": 293.2901250314899,
+    "pose_p95_milliseconds": 0.004958303179591894,
+    "coarse_feedback_gpu_p95_milliseconds": {
+      "accepted-copy-bounds-100": 0.14658330474048853,
+      "accepted-distinct-copy-bounds-100": 0.19225000869482756
+    }
+  },
+  "post_validation_formatting": {
+    "file": "Modules/Features/Editing/Sources/EditingStampStroke.swift",
+    "before_sha256": "9afa26d52b837c4969d4585aba876831b08a5933e979cf03e6a07cec200c906d",
+    "after_sha256": "b8c913802b8a30843c8484041a23294cdbd304857c0e98ca7dc7a8f9ce9d3a69",
+    "command": [
+      "xcrun",
+      "swift-format",
+      "format",
+      "--configuration",
+      ".swift-format",
+      "--assume-filename",
+      "Modules/Features/Editing/Sources/EditingStampStroke.swift",
+      "-"
+    ],
+    "reason": "The file was already formatted in HEAD; required canonical whitespace restored after tests. Current bytes exactly equal swift-format output for the validated bytes; formatter idempotency verified. No behavior changed, no rebuild repeated for whitespace.",
+    "only_source_file_changed": true,
+    "source_sha256_after_formatting": "93e69bd4c4c336f481575459c097bbf713b7b3e5aabb88f27f146b7459d0f1e4"
+  }
+}

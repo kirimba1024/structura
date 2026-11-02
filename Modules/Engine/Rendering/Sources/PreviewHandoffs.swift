@@ -1,0 +1,48 @@
+import WorldModel
+
+package struct PreviewHandoffs {
+    package static let capacity = 16
+    private struct Entry {
+        let newestRevision: UInt64
+        let bounds: [BlockSelection]
+        var required: [ColumnAddress: UInt64]
+    }
+    private var entries: [Entry] = []
+    package private(set) var latestRevision: UInt64 = 0
+    package var count: Int { entries.count }
+    package var dependencyCount: Int { entries.reduce(0) { $0 + $1.required.count } }
+    package init() {}
+
+    @discardableResult package mutating func append(
+        _ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, retained: Set<ColumnAddress>, installed: [ColumnAddress: UInt64]
+    ) -> Bool {
+        guard revision > latestRevision else { return false }
+        latestRevision = revision
+        var required = Dictionary(uniqueKeysWithValues: addresses.intersection(retained).filter { installed[$0, default: 0] < revision }.map { ($0, revision) })
+        if let previous = entries.firstIndex(where: { $0.bounds == bounds }) {
+            required = entries.remove(at: previous).required.merging(required, uniquingKeysWith: max)
+        }
+        if !required.isEmpty, !bounds.isEmpty { entries.append(Entry(newestRevision: revision, bounds: bounds, required: required)) }
+        while entries.count > Self.capacity {
+            let first = entries.removeFirst()
+            let second = entries.removeFirst()
+            let boxes = first.bounds + second.bounds
+            let bounds = boxes.dropFirst().reduce(boxes[0]) { $0.union($1) }
+            let merged = Entry(
+                newestRevision: second.newestRevision, bounds: [bounds], required: first.required.merging(second.required, uniquingKeysWith: max))
+            entries.insert(merged, at: 0)
+        }
+        return true
+    }
+
+    package mutating func retire(retained: Set<ColumnAddress>, installed: [ColumnAddress: UInt64]) {
+        for index in entries.indices {
+            entries[index].required = entries[index].required.filter { retained.contains($0.key) && installed[$0.key, default: 0] < $0.value }
+        }
+        entries.removeAll { $0.required.isEmpty }
+    }
+
+    package func bounds(excluding revision: UInt64? = nil) -> [BlockSelection] {
+        entries.filter { $0.newestRevision != revision }.flatMap(\.bounds)
+    }
+}
