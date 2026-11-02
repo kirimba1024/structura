@@ -19,10 +19,10 @@ package struct BrushStroke {
     package init(radius: Int,round: Bool) { self.init(settings: BrushSettings(radius: radius,shape: round ? .sphere : .box)) }
     package init(settings: BrushSettings,height: WorldHeight = .overworld) { self.settings = settings; self.height = height; offsets = settings.offsets }
 
-    package mutating func append(_ point: BlockPosition,check: @Sendable () throws -> Void = {}) throws {
+    @discardableResult package mutating func append(_ point: BlockPosition,check: @Sendable () throws -> Void = {}) throws -> Set<BlockPosition> {
         try check()
         guard (0...16).contains(radius) else { throw WorldError.invalid("Brush radius must be 0…16") }
-        guard point != last else { return }
+        guard point != last else { return [] }
         let start = last ?? point
         let delta = SIMD3(point.x-start.x,point.y-start.y,point.z-start.z)
         let steps = max(1,abs(delta.x),abs(delta.y),abs(delta.z))
@@ -56,7 +56,7 @@ package struct BrushStroke {
             }
         }
         additions.subtract(cells)
-        guard let first = additions.first else { last = point; return }
+        guard let first = additions.first else { last = point; return [] }
         var low = bounds?.lower ?? first,high = bounds?.upper ?? first
         for p in additions {
             low = BlockPosition(x: min(low.x,p.x),y: min(low.y,p.y),z: min(low.z,p.z))
@@ -66,6 +66,7 @@ package struct BrushStroke {
         try next.validateEdit()
         guard cells.count+additions.count <= 524_288 else { throw WorldError.invalid("Finish this stroke before painting more than 524,288 cells") }
         cells.formUnion(additions); bounds = next; last = point
+        return additions
     }
 }
 

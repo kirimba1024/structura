@@ -17,7 +17,9 @@ final class BrushStrokeTests: XCTestCase {
             stroke.limit = limit
             for point in path {
                 stamp(from: last,to: point,offsets: expectedOffsets,height: height,limit: limit,into: &expected)
-                try stroke.append(point)
+                let previous = stroke.cells
+                let additions = try stroke.append(point)
+                XCTAssertEqual(additions,expected.subtracting(previous))
                 XCTAssertEqual(stroke.cells,expected,"\(shape) \(axis) r\(radius) at \(point)")
                 XCTAssertEqual(stroke.last,point)
                 XCTAssertEqual(stroke.bounds,bounds(expected))

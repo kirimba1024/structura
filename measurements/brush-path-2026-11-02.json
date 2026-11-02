@@ -1,0 +1,704 @@
+{
+  "date": "2026-11-02",
+  "status": "complete",
+  "scope": "Paint/Erase trajectory and progressive footprint; placement-body reuse remains a subsequent block",
+  "diagnostic_runs": [
+    {
+      "run": "20261102T120845.469622Z-48ab78",
+      "command": "test BrushPathTests BrushPreviewWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests TerrainStrokeFeedbackTests BrushFootprintTests GestureCompletionTests StampPlacementTests",
+      "pid": 9149,
+      "status": "failed",
+      "source_sha256": "015dc2cacd82ae57c3adf11de1bffaae341d174c6f85419f538e1a0d7cb90b58",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift",
+        "Modules/Features/Inspection/Composition/TargetMiniInspector.swift",
+        "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/InspectorPage.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+        "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift"
+      ],
+      "tests": {
+        "result": "Failed",
+        "totalTestCount": 58,
+        "passedTests": 56,
+        "failedTests": 2,
+        "skippedTests": 0,
+        "testFailures": [
+          {
+            "failureText": "XCTAssertEqual failed: (\"Optional(\"north_south\")\") is not equal to (\"Optional(\"south_west\")\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 16,
+            "testIdentifierString": "BrushPreviewWorkflowTests/testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BrushPreviewWorkflowTests/testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply",
+            "testName": "testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply()"
+          },
+          {
+            "failureText": "XCTAssertEqual failed: (\"Replace Stone → Glass · All states · 1 block\") is not equal to (\"Replace Stone → Glass · Exact state · 1 block\")",
+            "targetName": "StructuraTests",
+            "testIdentifier": 17,
+            "testIdentifierString": "BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials()",
+            "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials",
+            "testName": "testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials()"
+          }
+        ]
+      }
+    }
+  ],
+  "baseline_audit": {
+    "run": "20261102T120556.535930Z-39729f",
+    "status": "same two existing workflow failures reproduced before the brush changes",
+    "method": "Temporarily restore only the four owned modified Swift files from HEAD, remove only the two new owned Shell tests, run the two cases, restore the patch and files, verify their hashes. No tree copy or branch change.",
+    "retention": "The shared runner pruned this completed run before compact extraction; PID and its source hash were not retained. This note is not a clean-snapshot acceptance.",
+    "cases": [
+      "BrushPreviewWorkflowTests/testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply",
+      "BrushPreviewWorkflowTests/testReplacePreviewCountsPreparedChangesAndMatchesHistoryWithoutRenderMaterials"
+    ]
+  },
+  "selection_correction": "The original ASan command misqualified testCancelledReadCannotReplaceRestartedStrokePreview under StampPlacementTests; that selector ran zero tests. The supplemental BrushInputTests class covers it and the 7 other brush/stamp input regressions in Debug, Release and ASan.",
+  "functional_totals": {
+    "Debug": {
+      "passed": 78,
+      "skipped": 0
+    },
+    "Release": {
+      "passed": 78,
+      "skipped": 0
+    },
+    "ASan": {
+      "passed": 19,
+      "skipped": 0
+    }
+  },
+  "performance_runs": [
+    {
+      "command": "test BrushPathMeasurementsTests/testTenThousandQueuedSamplesKeepThePathAndBoundInputWork --configuration Release",
+      "status": "passed",
+      "pid": 16695,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+      "sources_unchanged": true,
+      "seconds": 4.224,
+      "exit_code": 0,
+      "run": "20261102T123829.655761Z-66903b",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 16706,
+          "seconds": 4.002,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271550156800,
+            "build_bytes": 11900116992,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ],
+      "environment": {
+        "STRUCTURA_PERFORMANCE": "1",
+        "STRUCTURA_PERFORMANCE_OUTPUT": "<PROJECT>/build/dev/reviews/brush-path-20261102",
+        "TEST_RUNNER_STRUCTURA_PERFORMANCE_SOURCE_SHA256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480"
+      },
+      "metrics": {
+        "batch_size": 64,
+        "configuration": "Release",
+        "cpu_milliseconds": 282.333,
+        "enqueue_milliseconds": 5.9769583167508245,
+        "exact_preview_publications": 1,
+        "expected_cells": 64,
+        "input_samples": 10000,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 42090496,
+          "physical_footprint_bytes": 11829944,
+          "rss_bytes": 42090496,
+          "virtual_bytes": 500706951168
+        },
+        "memory_queued": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 51675136,
+          "physical_footprint_bytes": 21398200,
+          "rss_bytes": 51675136,
+          "virtual_bytes": 500716437504
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 56147968,
+          "physical_footprint_bytes": 23839416,
+          "rss_bytes": 56147968,
+          "virtual_bytes": 500716437504
+        },
+        "memory_scope": "Three boundary snapshots; peak is unknown. Includes the benchmark sample array and exact preview.",
+        "process_id": 16746,
+        "queue_capacity": 16384,
+        "queued_samples": 9999,
+        "released_to_ready_milliseconds": 228.1208333442919,
+        "sample_handler_milliseconds": {
+          "count": 9999,
+          "maximum": 0.14833331806585193,
+          "p50": 0.000500003807246685,
+          "p95": 0.0005833571776747704,
+          "p99": 0.0012500095181167126
+        },
+        "scenario": "brush-path-10000-blocked-read",
+        "scope": "Headless CPU input burst and exact preview readiness; no window, GPU frame or hardware input-to-present measurement",
+        "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+        "status": "complete",
+        "thermal_state": 0
+      },
+      "note": "Initial valid result before releasing the retained sample-array capacity on stroke completion. This is not the final implementation."
+    },
+    {
+      "command": "test BrushPathMeasurementsTests/testTenThousandQueuedSamplesKeepThePathAndBoundInputWork --configuration Release",
+      "status": "passed",
+      "pid": 18074,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "490eaa953204bfd7d05a5a2b73419cd62556f4baa18b7eb5f0681f8a8f4f5df1",
+      "sources_unchanged": true,
+      "seconds": 4.577,
+      "exit_code": 0,
+      "run": "20261102T125125.365262Z-e86e47",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T125125.365262Z-e86e47/release.xcresult",
+            "-only-testing:StructuraTests/BrushPathMeasurementsTests/testTenThousandQueuedSamplesKeepThePathAndBoundInputWork",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 18085,
+          "log": "<PROJECT>/build/dev/runs/20261102T125125.365262Z-e86e47/tests.log",
+          "seconds": 4.353,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271515127808,
+            "build_bytes": 11902115840,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ],
+      "environment": {
+        "STRUCTURA_PERFORMANCE": "1",
+        "STRUCTURA_PERFORMANCE_OUTPUT": "<PROJECT>/build/dev/reviews/brush-path-20261102",
+        "TEST_RUNNER_STRUCTURA_PERFORMANCE_SOURCE_SHA256": "490eaa953204bfd7d05a5a2b73419cd62556f4baa18b7eb5f0681f8a8f4f5df1"
+      },
+      "metrics": {
+        "batch_size": 64,
+        "configuration": "Release",
+        "cpu_milliseconds": 281.92400000000004,
+        "enqueue_milliseconds": 5.749541684053838,
+        "exact_preview_publications": 1,
+        "expected_cells": 64,
+        "input_samples": 10000,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 42090496,
+          "physical_footprint_bytes": 11862736,
+          "rss_bytes": 42090496,
+          "virtual_bytes": 500707180544
+        },
+        "memory_queued": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 51920896,
+          "physical_footprint_bytes": 21676752,
+          "rss_bytes": 51920896,
+          "virtual_bytes": 500716666880
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 56229888,
+          "physical_footprint_bytes": 24003304,
+          "rss_bytes": 56229888,
+          "virtual_bytes": 500716666880
+        },
+        "memory_scope": "Three boundary snapshots; peak is unknown. Includes the benchmark sample array and exact preview.",
+        "process_id": 18120,
+        "queue_capacity": 16384,
+        "queued_samples": 9999,
+        "queued_storage_bytes": 6291264,
+        "ready_storage_bytes": 0,
+        "released_to_ready_milliseconds": 227.60637500323355,
+        "sample_handler_milliseconds": {
+          "count": 9999,
+          "maximum": 0.16083335503935814,
+          "p50": 0.00045832712203264236,
+          "p95": 0.000500003807246685,
+          "p99": 0.001333362888544798
+        },
+        "scenario": "brush-path-10000-blocked-read",
+        "scope": "Headless CPU input burst and exact preview readiness; no window, GPU frame or hardware input-to-present measurement",
+        "source_sha256": "490eaa953204bfd7d05a5a2b73419cd62556f4baa18b7eb5f0681f8a8f4f5df1",
+        "status": "complete",
+        "thermal_state": 0
+      },
+      "raw_sha256": "f5c7494c9086ffd86238acaf0d4305457b82d249bb520717eb8c1d16592947fa",
+      "raw_removed_after_extraction": true
+    }
+  ],
+  "initial_owned_sources_sha256": {
+    "Modules/Engine/Voxel/Sources/BrushStroke.swift": "425e7d4bafcdcddf5ec598663e945dff5752c96d79adad0e8351bca845a0985a",
+    "Modules/Engine/Voxel/Tests/BrushStrokeTests.swift": "232191777136ebd6c65396d7c73979b74bee2aae244fa99a4ea0ce344a78caf5",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "924875b0f2d71a16f1883a23129a4be301b7fd70a7a67d21ea8c38cc4d7b821d",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "f78b6375d0e841495105718f66dc14479902f9473696465fcfac565e854d437f",
+    "Modules/Features/Editing/Sources/BrushStrokeSamples.swift": "89ea862350b9bdc9f69fc17739c025ae37ddc4304805b5b7ffeb0a194ea0b49d",
+    "Modules/Shell/Tests/BrushPathTests.swift": "4cde5e66595e677f4333fc48ef756b3a2a129069b4f6ddbc1a03843af059b1a9",
+    "Modules/Shell/Tests/BrushPathMeasurementsTests.swift": "fad9d58f5853253fa83a2f33caba146afc7c19e47892807610a54ac39851a53d",
+    "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "ca07e2e40c81eeadeb228f599fe434863dd61e327b0aea480567402f862c6df5"
+  },
+  "initial_validation_runs": [
+    {
+      "command": "test BrushPathTests BrushStrokeTests JavaCircuitConnectionTests BrushPreviewWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests TerrainStrokeFeedbackTests BrushFootprintTests GestureCompletionTests StampPlacementTests",
+      "status": "passed",
+      "pid": 12488,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 97.912,
+      "exit_code": 0,
+      "run": "20261102T122303.042296Z-4fd8cd",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 12499,
+          "status": "passed",
+          "passed": 12,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "pid": 12773,
+          "status": "passed",
+          "passed": 58,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "command": "test BrushPathTests BrushStrokeTests JavaCircuitConnectionTests BrushPreviewWorkflowTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests TerrainStrokeFeedbackTests BrushFootprintTests GestureCompletionTests StampPlacementTests --configuration Release",
+      "status": "passed",
+      "pid": 12879,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 214.383,
+      "exit_code": 0,
+      "run": "20261102T122510.299365Z-7f9cca",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 12890,
+          "status": "passed",
+          "passed": 12,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "pid": 13681,
+          "status": "passed",
+          "passed": 58,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "command": "test BrushPathTests BrushStrokeTests StampPlacementTests/testCancelledReadCannotReplaceRestartedStrokePreview TerrainStrokeFeedbackTests/testCancelFocusLossAndToolChangeRejectLateOutlinesAndTerrainResults --asan",
+      "status": "passed",
+      "pid": 13757,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 271.22,
+      "exit_code": 0,
+      "run": "20261102T122930.245451Z-248969",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 13768,
+          "status": "passed",
+          "passed": 5,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "pid": 15837,
+          "status": "passed",
+          "passed": 6,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "command": "test BrushInputTests Debug/Release/ASan via explicit XCTest selector",
+      "status": "passed",
+      "pid": 16558,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "c8808a452b17d4b62315aadcdf34fc3b634f0673eff14e0b233ac2ca3c637480",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 11.036,
+      "exit_code": 0,
+      "run": "20261102T123645.885574Z-74f604",
+      "steps": [
+        {
+          "name": "brush-input-debug",
+          "pid": 16566,
+          "status": "passed",
+          "passed": 8,
+          "skipped": 0
+        },
+        {
+          "name": "brush-input-release",
+          "pid": 16604,
+          "status": "passed",
+          "passed": 8,
+          "skipped": 0
+        },
+        {
+          "name": "brush-input-asan",
+          "pid": 16638,
+          "status": "passed",
+          "passed": 8,
+          "skipped": 0
+        }
+      ],
+      "selector_note": "BrushInputTests is the second XCTest class in StampPlacementTests.swift. The CLI discovers hosted classes by filename, so its name is passed directly to the existing run_steps/xcode_command API, retaining the shared lock, storage guards and derived cache. All 8 tests ran in each configuration. No runner code changed."
+    }
+  ],
+  "acceptance_runs": [
+    {
+      "command": "brush path final snapshot: Debug 78, Release 78, ASan 19; explicit hosted class selectors",
+      "status": "passed",
+      "pid": 16853,
+      "head": "252082dff202952b7fe05402d726ff2dbe8643f0",
+      "source_sha256": "490eaa953204bfd7d05a5a2b73419cd62556f4baa18b7eb5f0681f8a8f4f5df1",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 430.971,
+      "exit_code": 0,
+      "run": "20261102T124255.005928Z-8a6ba0",
+      "steps": [
+        {
+          "name": "debug-package",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.JavaCircuitConnectionTests|VoxelTests\\.BrushStrokeTests"
+          ],
+          "status": "passed",
+          "pid": 16861,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/debug-package.log",
+          "seconds": 65.413,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271530389504,
+            "build_bytes": 11900162048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "debug",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/debug.xcresult",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/PaintPlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 17103,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/debug.log",
+          "seconds": 56.586,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 66,
+            "passedTests": 66,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271528361984,
+            "build_bytes": 11900219392,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release-package",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "FormatsTests\\.JavaCircuitConnectionTests|VoxelTests\\.BrushStrokeTests"
+          ],
+          "status": "passed",
+          "pid": 17341,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/release-package.log",
+          "seconds": 56.834,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271524683776,
+            "build_bytes": 11901337600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/release.xcresult",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/PaintPlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests",
+            "-only-testing:StructuraTests/BrushFootprintTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 17489,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/release.log",
+          "seconds": 168.206,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 66,
+            "passedTests": 66,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271523430400,
+            "build_bytes": 11901370368,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan-package",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.BrushStrokeTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "pid": 17624,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/asan-package.log",
+          "seconds": 32.094,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271522529280,
+            "build_bytes": 11903614976,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/TerrainStrokeFeedbackTests/testCancelFocusLossAndToolChangeRejectLateOutlinesAndTerrainResults",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 17847,
+          "log": "<PROJECT>/build/dev/runs/20261102T124255.005928Z-8a6ba0/asan.log",
+          "seconds": 51.37,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271521546240,
+            "build_bytes": 11903832064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    }
+  ],
+  "owned_sources_sha256": {
+    "Modules/Engine/Voxel/Sources/BrushStroke.swift": "425e7d4bafcdcddf5ec598663e945dff5752c96d79adad0e8351bca845a0985a",
+    "Modules/Engine/Voxel/Tests/BrushStrokeTests.swift": "232191777136ebd6c65396d7c73979b74bee2aae244fa99a4ea0ce344a78caf5",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "9deb23f735aebbf0a5fb0130dc4e9c0c1c2d7ffaa4049adc16db84ab9268cf7e",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "f78b6375d0e841495105718f66dc14479902f9473696465fcfac565e854d437f",
+    "Modules/Features/Editing/Sources/BrushStrokeSamples.swift": "861e2c4bc3f766f0e901160e2ab137743374bcf755b4df0066d99c6b2dbda604",
+    "Modules/Shell/Tests/BrushPathTests.swift": "4c14c9e52c424c5e51eebdf64993dc90f63cfdf429039e110bc16481f8aa5659",
+    "Modules/Shell/Tests/BrushPathMeasurementsTests.swift": "04326c8aa4c28a752459a1a27266946c71953b1532cb75ca353f1159db1c2180",
+    "Modules/Shell/Tests/BrushPreviewWorkflowTests.swift": "ca07e2e40c81eeadeb228f599fe434863dd61e327b0aea480567402f862c6df5"
+  },
+  "refinement": "The initial burst retained the backing array after all input had drained. The completed gesture now releases its buffer; queued and ready buffer payload bytes are exposed only as a compact diagnostic and regression assertion. A final unchanged snapshot is revalidated in all required configurations.",
+  "verification_scope": "Headless working-tree verification with unrelated UI WIP present. This is not a clean-commit verify-head or a hardware frame-latency claim.",
+  "final_source_sha256": "490eaa953204bfd7d05a5a2b73419cd62556f4baa18b7eb5f0681f8a8f4f5df1",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "memory_bytes": 25769803776,
+    "macos": "27.2"
+  },
+  "interpretation": "One descriptive headless burst per source version, not an A/B speedup study or hardware frame-latency test. The final run preserves all 10,000 delivered rays, makes one exact preview, and releases the input-array storage after the gesture. RSS/footprint are boundary snapshots, not a phase-peak or repeated-cycle leak measurement. The final input-array payload is 0 bytes after completion, but this does not imply that malloc returned the pages to the OS. The boundary RSS/footprint did not improve; no process-memory reduction is claimed.",
+  "existing_test_expectations_corrected": [
+    "Rail preview: two changed cells; the second rail across the chunk seam is unchanged, while its geometry remains visible. The accepted delta is independently counted; native circuit tests pass and production rail logic is unchanged.",
+    "Replace fixture explicitly chooses Exact state; a no-op expects the actionable refusal and disabled Apply while the prepared command summary remains No changes."
+  ],
+  "quick_enforcement": "The configured pre-commit hook runs ./dev check --quick; its runner receipt is retained by the shared five-report policy."
+}

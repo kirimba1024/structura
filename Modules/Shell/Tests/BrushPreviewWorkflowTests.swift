@@ -18,7 +18,7 @@ private actor StairPreviewCapture {
 }
 
 @MainActor final class BrushPreviewWorkflowTests: XCTestCase {
-    func testRailPartnerTwoBlocksFromTheStrokeIsVisibleBeforeApply() async throws {
+    func testRailContextAcrossTheChunkSeamIsVisibleBeforeApply() async throws {
         let origin = BlockPosition(x: 14,y: 0,z: 0),first = origin+SIMD3(1,0,0),second = origin+SIMD3(2,0,0)
         let rail = try BlockCatalog.resolve("rail")
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,2),palette: [.air,rail],indices: [0,1,1,0,0,1],objects: [])
@@ -26,6 +26,7 @@ private actor StairPreviewCapture {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory-rail-preview/"+UUID().uuidString)) { address in
             DocumentSource(column: columns[address] ?? ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
         }
+        let original = AsyncTestCheckpoint(try await document.readSelection(value.selection(at: origin)))
         let capture = StairPreviewCapture()
         let editing = EditingSession(document: document,showPreview: { geometry in await capture.store(geometry); return nil }) { _ in }
         editing.exportMaterials = try TestResources.java1211Materials()
@@ -34,7 +35,7 @@ private actor StairPreviewCapture {
         editing.preview = .edit(edit,brush: true)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure,editing.previewDetail)
-        XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("3 blocks") == true,editing.previewDetail)
+        XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("2 blocks") == true,editing.previewDetail)
         let captured = await capture.geometry
         let geometry = try XCTUnwrap(captured)
         XCTAssertTrue(Set(geometry.replacedBlocks).isSuperset(of: [origin,first,second]))
@@ -43,7 +44,15 @@ private actor StairPreviewCapture {
         XCTAssertFalse(clean.isDirty)
         editing.apply(); await editing.waitForAction()
         let after = try await document.column(second.column)
-        XCTAssertEqual(after?.sections[0]?.state(0,0,0).properties["shape"],"south_west")
+        let linked = try await document.column(first.column)
+        XCTAssertEqual(linked?.sections[0]?.state(15,0,0).properties["shape"],"east_west")
+        XCTAssertEqual(after?.sections[0]?.state(0,0,0),rail)
+        let accepted = AsyncTestCheckpoint(try await document.readSelection(value.selection(at: origin)))
+        let changed = (0..<value.indices.count).filter { index in
+            let point = BlockPosition(x: index%3,y: 0,z: index/3)
+            return original.value.state(point) != accepted.value.state(point)
+        }
+        XCTAssertEqual(changed.count,2)
         editing.undo(); await editing.waitForAction()
         let restored = try await document.column(second.column)
         XCTAssertEqual(restored?.sections[0]?.state(0,0,0),rail)
@@ -106,13 +115,18 @@ private actor StairPreviewCapture {
             let editing = EditingSession(document: document) { _ in }
             editing.select(bounds)
             editing.materialModel.replaceIdentifier = "minecraft:stone"
+            editing.materialModel.replaceMatch = .exactState
             editing.materialModel.blockIdentifier = "minecraft:glass"
             editing.propose(erase: false,replace: true)
             XCTAssertEqual(editing.previewDetail,"Preparing exact preview…")
             XCTAssertFalse(editing.statusModel.message.contains("616"))
             await editing.previewWork.wait()
             let expected = count == 0 ? "No changes" : "Replace Stone → Glass · Exact state · \(count) block\(count == 1 ? "" : "s")"
-            XCTAssertEqual(editing.previewDetail,expected)
+            if count == 0 {
+                XCTAssertTrue(editing.previewDetail.contains("No blocks would change"),editing.previewDetail)
+                XCTAssertEqual(editing.previewDetail,editing.previewFailure)
+                XCTAssertFalse(editing.canApplyPreview)
+            } else { XCTAssertEqual(editing.previewDetail,expected) }
             XCTAssertEqual(editing.presentedPreview?.edit?.summary,expected)
             let before = await document.history()
             XCTAssertTrue(before.entries.isEmpty)

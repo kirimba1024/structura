@@ -181,7 +181,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var strokeTerrain: TerrainBrushSettings?
     package var terrainStrokeOutline: BrushStrokeOutline?
     @ObservationIgnored  package var strokeReleased = false
-    @ObservationIgnored  package let strokeInput = InputQueue<BlockRay>()
+    @ObservationIgnored  package let strokeInput = LatestTask()
+    @ObservationIgnored  package let strokePreviewWork = LatestTask()
+    @ObservationIgnored  package var strokeSamples = BrushStrokeSamples()
+    @ObservationIgnored  package var strokePreviewDirty = false
     @ObservationIgnored  package var issues: (any IssueSink)? { didSet { operations.issues = issues; search.issues = issues } }
     package private(set) var clipboard: BlockClipboard? {
         didSet { clipboardTicket &+= 1 }
