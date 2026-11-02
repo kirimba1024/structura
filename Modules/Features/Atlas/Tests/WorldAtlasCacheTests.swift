@@ -184,7 +184,7 @@ final class WorldAtlasCacheTests: XCTestCase {
             process.standardError = FileHandle.nullDevice
             try process.run()
             defer {
-                if process.isRunning { kill(process.processIdentifier,SIGKILL); process.waitUntilExit() }
+                if process.isRunning { kill(process.processIdentifier,SIGKILL) }
                 try? input.fileHandleForWriting.close()
             }
             let deadline = ProcessInfo.processInfo.systemUptime+3
@@ -197,8 +197,11 @@ final class WorldAtlasCacheTests: XCTestCase {
             else { try input.fileHandleForWriting.close() }
             let exitDeadline = ProcessInfo.processInfo.systemUptime+3
             while process.isRunning,ProcessInfo.processInfo.systemUptime < exitDeadline { try await Task.sleep(for: .milliseconds(10)) }
-            if process.isRunning { XCTFail("Atlas lease child \(process.processIdentifier) did not exit"); kill(process.processIdentifier,SIGKILL) }
-            process.waitUntilExit()
+            guard !process.isRunning else {
+                XCTFail("Atlas lease child \(process.processIdentifier) did not exit")
+                kill(process.processIdentifier,SIGKILL)
+                return
+            }
             XCTAssertEqual(process.terminationReason,crash ? .uncaughtSignal : .exit)
             try write(b,root: root,world: world)
             XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(a).path))

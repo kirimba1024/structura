@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-02",
+  "scope": "World atlas presentation: material alpha and known coverage, retained intermediate previews, filtering and Retina LOD",
+  "status": "passed",
+  "runs": [
+    {
+      "configuration": "Debug",
+      "report": "build/dev/runs/20261102T113356.438929Z-87c6c3/run.json",
+      "command": "./dev test Atlas AtlasCore WorldAtlasPresentationTests WorldAtlasWorkflowTests",
+      "pid": 1828,
+      "source_snapshot_sha256": "64285a4ab5464137ba47f249f11f52332256785a53fe713809a9b97e70ea720b",
+      "seconds": 30.636,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 1838,
+          "log": "<PROJECT>/build/dev/runs/20261102T113356.438929Z-87c6c3/package-tests.log",
+          "seconds": 12.027,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 47,
+            "passedTests": 47,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 2015,
+          "log": "<PROJECT>/build/dev/runs/20261102T113356.438929Z-87c6c3/tests.log",
+          "seconds": 18.388,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "report": "build/dev/runs/20261102T113603.444651Z-482029/run.json",
+      "command": "./dev test Atlas AtlasCore WorldAtlasPresentationTests WorldAtlasWorkflowTests --configuration Release",
+      "pid": 2125,
+      "source_snapshot_sha256": "64285a4ab5464137ba47f249f11f52332256785a53fe713809a9b97e70ea720b",
+      "seconds": 393.271,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 2143,
+          "log": "<PROJECT>/build/dev/runs/20261102T113603.444651Z-482029/package-tests.log",
+          "seconds": 211.148,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 47,
+            "passedTests": 47,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 3143,
+          "log": "<PROJECT>/build/dev/runs/20261102T113603.444651Z-482029/tests.log",
+          "seconds": 181.812,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "2a81ea587c2810755125425cfaa7bd1009d9784ee662352a39f08a1080286b7f",
+    "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "cb4d5b9a89937b65d2d239f7e15b0365aeaa2a94195abe9e730d0a11e57d54bb",
+    "Modules/Features/Atlas/Tests/WorldAtlasCacheTests.swift": "fdfe4f1d028c3b70ab0a0dbb35080ec61b0faf3f3a9372bf3d200727557de95c",
+    "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "ecbf6bd009b22936f806f02b69af946206127d728fddb6d66f07ffdf61e5be56",
+    "Modules/Features/Maps/Composition/WorldAtlasRaster.swift": "6716bf3c38dad7f9126b7c6b1049a2ed17bf6dd28026a85b150182224220528c",
+    "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "829fb7199ae3b3d782f05c25fce780191348dd8ac0d7e2d6062faef77b9d5be5",
+    "Modules/Shell/Tests/WorldAtlasPresentationTests.swift": "65e7f5ed399cf69585ec8dab6c20747b1d2e111f71118c9fc9ef8662f3427e20"
+  },
+  "offscreen": {
+    "scales": [
+      1,
+      2
+    ],
+    "checks": [
+      "Fractional coverage introduces no extra paper color",
+      "Known empty clears the previous image; unknown preserves it",
+      "Material transparency remains separate from coverage",
+      "Sparse refinement preserves the intermediate overview",
+      "Interpolation reaches the captured frame",
+      "Retina chooses a finer cached level without changing the viewport"
+    ]
+  },
+  "payload_bounds": {
+    "normal_overview_rgba_bytes": 87040,
+    "maximum_prepared_tile_rgba_bytes": 16777216,
+    "note": "Derived bounds for four normal overview levels and 64 tiles of side 256, not measured RSS/GPU; previous and new frames coexist briefly"
+  },
+  "test_harness_recovery": {
+    "report": "build/dev/runs/20261102T112756.361415Z-6a00bd/run.json",
+    "runner_pid": 1654,
+    "xctest_pid": 1779,
+    "observed_stack": "WorldAtlasCacheTests.testWriterAndGenerationLeasesReleaseAfterEOFAndCrash -> NSConcreteTask.waitUntilExit",
+    "action": "Interrupted the own runner after a one-second sample; removed redundant unbounded waits after the existing bounded isRunning poll. EOF/crash and lease-release assertions remain."
+  },
+  "limits": [
+    "No A world run or source-world writes",
+    "No live input-to-present, FPS, GPU or RSS measurement",
+    "World read order and atlas disk format are unchanged",
+    "Checks use the current working tree with unrelated changes present; actual source hashes are retained"
+  ]
+}

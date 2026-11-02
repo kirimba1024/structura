@@ -218,9 +218,7 @@ package struct WorldAtlasImage: Sendable {
 
     package init(_ tile: AtlasTile) {
         key = tile.key
-        var pixels = tile.rgba
-        for index in tile.known.indices { pixels[index * 4 + 3] = UInt8(Int(pixels[index * 4 + 3]) * Int(tile.known[index]) / 255) }
-        rgba = pixels
+        rgba = tile.rgba
         known = tile.known
         heights = tile.heightBytes
     }

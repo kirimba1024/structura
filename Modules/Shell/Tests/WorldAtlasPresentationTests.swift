@@ -1,0 +1,149 @@
+import AppKit
+import Atlas
+import AtlasCore
+import PixelUI
+import SwiftUI
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class WorldAtlasPresentationTests: XCTestCase {
+    func testPartialCoverageBlendsOnceAndKnownEmptyClearsThePreviousImage() throws {
+        let image = try terrain()
+        XCTAssertEqual(image.known[0], 128)
+        XCTAssertEqual(image.rgba[3], 255)
+        for paper: SIMD4<Float> in [.init(1, 1, 1, 1), .init(0, 0, 0, 1)] {
+            let bitmap = try XCTUnwrap(WorldAtlasRaster.bitmap(image, paper: paper))
+            for scale in [1, 2] {
+                let side = image.key.side * scale
+                let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+                let context = try XCTUnwrap(
+                    CGContext(
+                        data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.setFillColor(try XCTUnwrap(CGColor(colorSpace: space, components: [0, 1, 0, 1])))
+                context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+                context.interpolationQuality = .none
+                context.draw(bitmap, in: CGRect(x: 0, y: 0, width: side, height: side))
+                let bytes = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+                func color(_ x: Int) -> SIMD3<Double> {
+                    let offset = x * scale * 4
+                    return SIMD3(Double(bytes[offset]), Double(bytes[offset + 1]), Double(bytes[offset + 2])) / 255
+                }
+                let partial = color(0)
+                XCTAssertEqual(partial.x, 128.0 / 255, accuracy: 0.01)
+                XCTAssertEqual(partial.y, 127.0 / 255, accuracy: 0.01)
+                XCTAssertEqual(partial.z, 0, accuracy: 0.01)
+                let empty = color(1)
+                XCTAssertEqual(empty.x, Double(paper.x), accuracy: 0.01)
+                XCTAssertEqual(empty.y, Double(paper.y), accuracy: 0.01)
+                XCTAssertEqual(empty.z, Double(paper.z), accuracy: 0.01)
+                let missing = color(2)
+                XCTAssertEqual(missing.x, 0, accuracy: 0.01)
+                XCTAssertEqual(missing.y, 1, accuracy: 0.01)
+                XCTAssertEqual(missing.z, 0, accuracy: 0.01)
+                let translucent = color(3)
+                XCTAssertEqual(translucent.x, 0.5 + 0.5 * Double(paper.x), accuracy: 0.01)
+                XCTAssertEqual(translucent.y, 0.5 * Double(paper.y), accuracy: 0.01)
+                XCTAssertEqual(translucent.z, 0.5 * Double(paper.z), accuracy: 0.01)
+            }
+        }
+    }
+
+    func testIntermediateOverviewRemainsVisibleUnderSparseFinerSamples() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = String(repeating: "a", count: 64)
+        func overview(step: Int, fill: Bool = false, point: SIMD2<Int>, rgba: [UInt8]) throws -> AtlasOverview {
+            let side = 64 / step
+            var pixels = Data(repeating: 0, count: side * side * 4)
+            for index in 0..<(side * side) where fill || index == point.x + point.y * side {
+                for c in 0..<4 { pixels[index * 4 + c] = rgba[c] }
+            }
+            return try JSONDecoder().decode(
+                AtlasOverview.self,
+                from: JSONSerialization.data(withJSONObject: [
+                    "sourceKey": source, "origin": [0, 0], "step": step, "width": side, "height": side,
+                    "rgba": pixels.base64EncodedString(), "knownSourceCells": 256,
+                ]))
+        }
+        let coarse = try overview(step: 16, fill: true, point: .zero, rgba: [0, 0, 255, 255])
+        let middle = try overview(step: 8, point: .init(2, 4), rgba: [255, 0, 0, 255])
+        let fine = try overview(step: 4, point: .init(12, 8), rgba: [0, 255, 0, 255])
+        let index = WorldAtlasIndex(sourceKey: source, level: 2, side: 256, bounds: [0, 0, 63, 63], columns: 1, totalTiles: 1)
+        let events: [WorldAtlasEvent] = [.indexed(index), .overview(coarse), .overview(middle), .overview(fine)]
+        var text = "#!/usr/bin/env python3\nimport base64,time\n"
+        for event in events {
+            let data = Data("STRUCTURA_ATLAS ".utf8) + (try JSONEncoder().encode(event))
+            text += "print(base64.b64decode('" + data.base64EncodedString() + "').decode(),flush=True)\n"
+        }
+        text += "time.sleep(10)\n"
+        let executable = root.appendingPathComponent("overview.py")
+        try text.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off"]))
+        session.atlas.open(
+            WorldAtlasRequest(
+                world: root.appendingPathComponent("world"), client: root.appendingPathComponent("client.jar"),
+                cache: root.appendingPathComponent("cache")), executable: executable)
+        for _ in 0..<100 {
+            if session.atlas.overviews.count == 3 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.atlas.overviews.count, 3)
+        session.atlas.cancel()
+        await WorldAtlasProcess.waitUntilIdle()
+        session.atlas.viewport = WorldAtlasViewport(center: SIMD2(31.5, 31.5), blocksPerPoint: 0.25)
+        let host = NSHostingView(rootView: WorldAtlasWorkspace(session: session, embedded: true).preferredColorScheme(.light))
+        host.frame = CGRect(x: 0, y: 0, width: 304, height: 304)
+        host.appearance = NSAppearance(named: .aqua)
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100))
+        for scale in [1, 2] {
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: 304 * scale, pixelsHigh: 304 * scale,
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = host.bounds.size
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: path).appendingPathComponent("atlas-retained-overview-\(scale)x.png"))
+            }
+            func color(_ x: Int, _ y: Int) throws -> NSColor {
+                try XCTUnwrap(bitmap.colorAt(x: x * scale, y: y * scale)?.usingColorSpace(.deviceRGB))
+            }
+            let retained = try color(106, 170)
+            XCTAssertGreaterThan(retained.redComponent, 0.8)
+            XCTAssertLessThan(retained.blueComponent, 0.2)
+            let transition = try color(90, 170)
+            XCTAssertGreaterThan(transition.redComponent, 0.2)
+            XCTAssertLessThan(transition.redComponent, 0.8)
+            XCTAssertGreaterThan(transition.blueComponent, 0.2)
+            let refined = try color(226, 162)
+            XCTAssertGreaterThan(refined.greenComponent, 0.8)
+            let base = try color(186, 226)
+            XCTAssertGreaterThan(base.blueComponent, 0.8)
+        }
+        XCTAssertNil(host.window)
+        await session.shutdown()
+    }
+
+    private func terrain() throws -> WorldAtlasImage {
+        var accumulator = AtlasTileAccumulator(key: try AtlasTileKey(x: 0, z: 0, level: 5, side: 128))
+        func add(x: Int, z: Int, color: SIMD4<Float>) throws {
+            var surface = AtlasSurface()
+            surface.colors = .init(repeating: color, count: 256)
+            try accumulator.add(surface, at: .init(x: x, z: z))
+        }
+        try add(x: 0, z: 0, color: .init(1, 0, 0, 1))
+        try add(x: 1, z: 0, color: .init(1, 0, 0, 1))
+        for z in 0...1 {
+            for x in 2...3 { try add(x: x, z: z, color: .zero) }
+            for x in 6...7 { try add(x: x, z: z, color: .init(0.5, 0, 0, 0.5)) }
+        }
+        return WorldAtlasImage(accumulator.finish(sourceKey: String(repeating: "a", count: 64), columns: 10))
+    }
+}

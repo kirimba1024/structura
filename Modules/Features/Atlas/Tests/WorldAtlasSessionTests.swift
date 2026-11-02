@@ -72,6 +72,92 @@ import XCTest
         XCTAssertNotEqual(second.rgba, first.rgba)
         XCTAssertEqual(second.known.filter { $0 > 0 }.count, 2 * 16)
     }
+
+    func testRefiningOverviewKeepsIntermediateCoverageUntilRetirement() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = String(repeating: "a", count: 64)
+        let index = WorldAtlasIndex(sourceKey: source, level: 2, side: 256, bounds: [0, 0, 63, 63], columns: 1, totalTiles: 1)
+        func overview(step: Int, color: UInt8) throws -> AtlasOverview {
+            let data = try JSONSerialization.data(withJSONObject: [
+                "sourceKey": source, "origin": [0, 0], "step": step, "width": 1, "height": 1,
+                "rgba": Data([color, 0, 0, 255]).base64EncodedString(), "knownSourceCells": 256
+            ])
+            return try JSONDecoder().decode(AtlasOverview.self, from: data)
+        }
+        let coarse = try overview(step: 16, color: 40)
+        let middle = try overview(step: 8, color: 80)
+        let fine = try overview(step: 4, color: 120)
+        let replacement = try overview(step: 8, color: 100)
+        let events: [WorldAtlasEvent] = [.indexed(index), .overview(coarse), .overview(middle), .overview(fine), .overview(replacement)]
+        var text = "#!/usr/bin/env python3\nimport base64,time\n"
+        for event in events {
+            let data = Data("STRUCTURA_ATLAS ".utf8) + (try JSONEncoder().encode(event))
+            text += "print(base64.b64decode('" + data.base64EncodedString() + "').decode(),flush=True)\n"
+        }
+        text += "time.sleep(10)\n"
+        let executable = root.appendingPathComponent("overview.py")
+        try text.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        let session = WorldAtlasSession()
+        session.open(WorldAtlasRequest(world: root.appendingPathComponent("world"), client: root.appendingPathComponent("client.jar"),
+            cache: root.appendingPathComponent("cache")), executable: executable)
+        for _ in 0..<100 {
+            if session.overviews.contains(replacement) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.overviews, [coarse, replacement, fine])
+        XCTAssertEqual(session.overview, fine)
+        XCTAssertFalse(session.canNavigate)
+        session.cancel()
+        await WorldAtlasProcess.waitUntilIdle()
+        XCTAssertEqual(session.overviews, [coarse, replacement, fine])
+        session.retire()
+        XCTAssertTrue(session.overviews.isEmpty)
+        XCTAssertNil(session.overview)
+    }
+
+    func testRetinaRequestsFinerSavedTilesWithoutMovingTheViewport() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let request = WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache"))
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let original = try await WorldAtlasWorker.build(request, materials: materials)
+        let store = try AtlasTileStore(directory: request.cache, sourceKey: original.sourceKey, world: world)
+        var tile = try XCTUnwrap(store.read(try XCTUnwrap(original.tiles.first)))
+        var keys = [tile.key]
+        for level in 3...4 {
+            var accumulator = AtlasTileAccumulator(key: try AtlasTileKey(x: 0, z: 0, level: level, side: 256))
+            try accumulator.add(tile)
+            tile = accumulator.finish(sourceKey: original.sourceKey, columns: original.columns)
+            try store.write(tile)
+            keys.append(tile.key)
+        }
+        let manifest = WorldAtlasManifest(world: world, sourceFingerprint: original.sourceFingerprint, sourceKey: original.sourceKey,
+            level: original.level, bounds: original.bounds, tiles: keys, columns: original.columns)
+        let session = WorldAtlasSession()
+        session.open(request, executable: try completeScript(manifest, root: root, finalOnly: true))
+        await session.wait()
+        session.viewport = WorldAtlasViewport(center: SIMD2(7.5, 7.5), blocksPerPoint: 16)
+        let viewport = session.viewport
+        session.resize(SIMD2(720, 480), displayScale: 1)
+        await session.wait()
+        XCTAssertEqual(Set(session.images.keys.map(\.level)), [4])
+        session.resize(SIMD2(720, 480), displayScale: 2)
+        await session.wait()
+        XCTAssertEqual(Set(session.images.keys.map(\.level)), [3])
+        XCTAssertEqual(session.viewport, viewport)
+        XCTAssertNil(session.failure)
+        session.retire()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
     private func completeScript(_ manifest: WorldAtlasManifest, root: URL, finalOnly: Bool = false, delay: Double = 0) throws -> URL {
         let index = WorldAtlasIndex(
             sourceKey: manifest.sourceKey, level: manifest.level, bounds: manifest.bounds, columns: manifest.columns, totalTiles: manifest.tiles.count)

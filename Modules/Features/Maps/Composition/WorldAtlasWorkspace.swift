@@ -5,6 +5,8 @@ import PixelUI
 import SwiftUI
 
 struct WorldAtlasWorkspace: View {
+    @Environment(\.self) private var environment
+    @Environment(\.displayScale) private var displayScale
     @Bindable var session: DocumentSession
     let embedded: Bool
     let controlsHeight: CGFloat
@@ -12,8 +14,7 @@ struct WorldAtlasWorkspace: View {
     @State private var canvasSize = CGSize(width: 720, height: 480)
     @State private var drawables: [WorldAtlasDrawable] = []
     @State private var footprintBitmap: CGImage?
-    @State private var overviewBitmap: CGImage?
-    @State private var overviewBaseBitmap: CGImage?
+    @State private var overviewBitmaps: [Int: CGImage] = [:]
     @State private var helpShown = false
     static let instructions =
         "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain."
@@ -23,9 +24,21 @@ struct WorldAtlasWorkspace: View {
         self.embedded = embedded
         self.controlsHeight = controlsHeight
         _footprintBitmap = State(initialValue: session.atlas.footprint.flatMap(Self.footprint))
+        _overviewBitmaps = State(initialValue: Dictionary(uniqueKeysWithValues:
+            session.atlas.overviews.compactMap { value in Self.overview(value).map { (value.step, $0) } }))
     }
 
     private var atlas: WorldAtlasSession { session.atlas }
+    private struct RasterRequest: Hashable, Sendable {
+        let owner: ObjectIdentifier
+        let revision: UInt64
+        let paper: SIMD4<Float>
+    }
+    private var rasterRequest: RasterRequest {
+        let paper = Appearance.paper.resolve(in: environment)
+        return RasterRequest(owner: ObjectIdentifier(atlas), revision: atlas.imageRevision,
+            paper: SIMD4(paper.linearRed, paper.linearGreen, paper.linearBlue, paper.opacity))
+    }
     var body: some View {
         Group {
             if embedded {
@@ -54,13 +67,28 @@ struct WorldAtlasWorkspace: View {
         }.background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
             .onAppear { if embedded,session.atlasShown { atlas.resume() } }
             .onDisappear { if embedded { atlas.pause() } }
-            .onChange(of: atlas.imageRevision,initial: true) { _,_ in
-                let cached = Dictionary(uniqueKeysWithValues: drawables.map { ($0.image.id,$0) })
-                drawables = atlas.images.values.map { cached[$0.id] ?? WorldAtlasDrawable(image: $0,bitmap: Self.bitmap($0),mask: Self.mask($0)) }
-            }
+            .task(id: rasterRequest) { await prepareImages(rasterRequest) }
+            .onChange(of: atlas.imageRevision) { _,_ in if atlas.images.isEmpty { drawables = [] } }
             .onChange(of: atlas.footprint,initial: true) { _,value in footprintBitmap = value.flatMap(Self.footprint) }
-            .onChange(of: atlas.overview,initial: true) { _,value in overviewBitmap = value.flatMap(Self.overview) }
-            .onChange(of: atlas.overviewBase,initial: true) { _,value in overviewBaseBitmap = value.flatMap(Self.overview) }
+            .onChange(of: atlas.overviews,initial: true) { _,values in
+                overviewBitmaps = Dictionary(uniqueKeysWithValues: values.compactMap { value in Self.overview(value).map { (value.step, $0) } })
+            }
+    }
+
+    private func prepareImages(_ request: RasterRequest) async {
+        let images = Array(atlas.images.values)
+        let cached = Dictionary(uniqueKeysWithValues: drawables.filter { $0.paper == request.paper }.map { ($0.image.id, $0) })
+        let task = Task.detached(priority: .utility) {
+            try images.map { image in
+                try Task.checkCancellation()
+                return cached[image.id] ?? WorldAtlasDrawable(image: image, paper: request.paper, bitmap: WorldAtlasRaster.bitmap(image, paper: request.paper))
+            }
+        }
+        do {
+            let result = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard !Task.isCancelled, rasterRequest == request else { return }
+            drawables = result.sorted { $0.image.key.level > $1.image.key.level }
+        } catch {}
     }
 
     private var canvas: some View {
@@ -69,7 +97,7 @@ struct WorldAtlasWorkspace: View {
                 context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Appearance.paper))
                 for y in stride(from: 0.0, to: size.height, by: 24) {
                     for x in stride(from: 0.0, to: size.width, by: 24) where Int(x / 24 + y / 24) & 1 == 0 {
-                        context.fill(Path(CGRect(x: x, y: y, width: 24, height: 24)), with: .color(Appearance.muted.opacity(0.12)))
+                        context.fill(Path(CGRect(x: x, y: y, width: 24, height: 24)), with: .color(Appearance.ink.opacity(0.06)))
                     }
                 }
                 if atlas.running || atlas.stopped, let footprint = atlas.footprint, let bitmap = footprintBitmap {
@@ -81,17 +109,16 @@ struct WorldAtlasWorkspace: View {
                     context.draw(Image(decorative: bitmap, scale: 1).interpolation(.none), in: rect)
                 }
                 if atlas.running || atlas.stopped {
-                    let latest = atlas.overview?.step == atlas.overviewBase?.step ? nil : atlas.overview
-                    for (value,image) in [(atlas.overviewBase,overviewBaseBitmap),(latest,overviewBitmap)] {
-                        guard let overview = value,let bitmap = image else { continue }
+                    for overview in atlas.overviews {
+                        guard let bitmap = overviewBitmaps[overview.step] else { continue }
                         let scale = atlas.viewport.blocksPerPoint
                         let rect = CGRect(x: size.width/2+(Double(overview.origin[0])-atlas.viewport.center.x)/scale,
                             y: size.height/2+(Double(overview.origin[1])-atlas.viewport.center.y)/scale,
                             width: Double(overview.width*overview.step)/scale,height: Double(overview.height*overview.step)/scale)
-                        context.draw(Image(decorative: bitmap,scale: 1).interpolation(.none),in: rect)
+                        context.draw(Image(decorative: bitmap,scale: 1).interpolation(.low),in: rect)
                     }
                 }
-                for drawable in drawables {
+                for drawable in atlas.images.isEmpty ? [] : drawables {
                     let image = drawable.image
                     let key = image.key
                     let scale = atlas.viewport.blocksPerPoint
@@ -99,19 +126,8 @@ struct WorldAtlasWorkspace: View {
                         x: size.width / 2 + (Double(key.x * key.span) - atlas.viewport.center.x) / scale,
                         y: size.height / 2 + (Double(key.z * key.span) - atlas.viewport.center.y) / scale,
                         width: Double(key.span) / scale, height: Double(key.span) / scale)
-                    if let mask = drawable.mask {
-                        context.withCGContext { draw in
-                            draw.saveGState()
-                            let flip = CGAffineTransform(translationX: 0, y: rect.minY + rect.maxY).scaledBy(x: 1, y: -1)
-                            draw.concatenate(flip)
-                            draw.clip(to: rect, mask: mask)
-                            draw.concatenate(flip)
-                            draw.setFillColor(NSColor(Appearance.paper).cgColor)
-                            draw.fill(rect)
-                            draw.restoreGState()
-                        }
-                    }
-                    if let bitmap = drawable.bitmap { context.draw(Image(decorative: bitmap, scale: 1).interpolation(.none), in: rect) }
+                    let interpolation: Image.Interpolation = Double(key.step) / scale * displayScale >= 4 ? .none : .low
+                    if let bitmap = drawable.bitmap { context.draw(Image(decorative: bitmap, scale: 1).interpolation(interpolation), in: rect) }
                 }
             }.overlay {
                 WorldAtlasInput(
@@ -120,8 +136,9 @@ struct WorldAtlasWorkspace: View {
             }
             .onChange(of: geometry.size, initial: true) { _, value in
                 canvasSize = value
-                atlas.resize(SIMD2(Double(value.width), Double(value.height)))
+                atlas.resize(SIMD2(Double(value.width), Double(value.height)), displayScale: displayScale)
             }
+            .onChange(of: displayScale) { _,value in atlas.resize(SIMD2(Double(canvasSize.width), Double(canvasSize.height)), displayScale: value) }
         }
     }
 
@@ -162,13 +179,6 @@ struct WorldAtlasWorkspace: View {
         }.font(Appearance.note).padding(8).lineLimit(2)
     }
 
-    private static func bitmap(_ image: WorldAtlasImage) -> CGImage? {
-        guard let provider = CGDataProvider(data: image.rgba as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        return CGImage(
-            width: image.key.side, height: image.key.side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: image.key.side * 4,
-            space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
-            decode: nil, shouldInterpolate: false, intent: .defaultIntent)
-    }
     private static func footprint(_ value: AtlasFootprint) -> CGImage? {
         let pixels = Data(value.density.flatMap { [UInt8(100), 126, 145, $0 == 0 ? 0 : 96 + $0 / 2] })
         guard let provider = CGDataProvider(data: pixels as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
@@ -181,12 +191,6 @@ struct WorldAtlasWorkspace: View {
         guard let provider = CGDataProvider(data: value.rgba as CFData),let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         return CGImage(width: value.width,height: value.height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: value.width*4,
             space: space,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
-    }
-    private static func mask(_ image: WorldAtlasImage) -> CGImage? {
-        guard let provider = CGDataProvider(data: image.known as CFData) else { return nil }
-        return CGImage(
-            maskWidth: image.key.side, height: image.key.side, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: image.key.side,
-            provider: provider, decode: [1, 0], shouldInterpolate: false)
     }
 }
 
@@ -210,10 +214,10 @@ struct WorldAtlasNavigation: View {
     }
 }
 
-private struct WorldAtlasDrawable {
+private struct WorldAtlasDrawable: @unchecked Sendable {
     let image: WorldAtlasImage
+    let paper: SIMD4<Float>
     let bitmap: CGImage?
-    let mask: CGImage?
 }
 
 private struct WorldAtlasInput: NSViewRepresentable {

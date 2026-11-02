@@ -8,8 +8,7 @@ import WorldModel
 @Observable @MainActor package final class WorldAtlasSession {
     package private(set) var index: WorldAtlasIndex?
     package private(set) var footprint: AtlasFootprint?
-    package private(set) var overview: AtlasOverview?
-    package private(set) var overviewBase: AtlasOverview?
+    package private(set) var overviews: [AtlasOverview] = []
     package private(set) var manifest: WorldAtlasManifest?
     package private(set) var images: [AtlasTileKey: WorldAtlasImage] = [:]
     package private(set) var imageRevision: UInt64 = 0
@@ -31,6 +30,7 @@ import WorldModel
     @ObservationIgnored private var worker: WorldAtlasProcess.Control?
     @ObservationIgnored private var available = Set<AtlasTileKey>()
     @ObservationIgnored private var size = SIMD2<Double>(720, 480)
+    @ObservationIgnored private var displayScale = 1.0
     @ObservationIgnored private var needsFit = true
     @ObservationIgnored private var demand: UInt64 = 0
     @ObservationIgnored private var imageSource: String?
@@ -38,6 +38,7 @@ import WorldModel
 
     package init() {}
     deinit { worker?.cancel() }
+    package var overview: AtlasOverview? { overviews.last }
     package var failure: String? { preparationFailure ?? imageFailure }
     package var canNavigate: Bool { manifest != nil && imageSource == manifest?.sourceKey && !running && !stopped && failure == nil }
     package var status: String {
@@ -100,8 +101,7 @@ import WorldModel
         pointFailure = nil
         manifest = nil
         statistics = nil
-        overview = nil
-        overviewBase = nil
+        overviews = []
         if changed {
             footprint = nil
             images = [:]
@@ -136,8 +136,10 @@ import WorldModel
                         fitIfNeeded()
                     case .overview(let value):
                         guard value.sourceKey == index?.sourceKey else { throw WorldError.invalid("The partial atlas colors belong to another source") }
-                        if overviewBase == nil || overviewBase?.step == value.step { overviewBase = value }
-                        overview = value
+                        overviews.removeAll { $0.step == value.step }
+                        overviews.append(value)
+                        overviews.sort { $0.step > $1.step }
+                        if overviews.count > 4 { overviews.remove(at: 1) }
                     case .indexed(let value):
                         if index?.sourceKey != value.sourceKey { available = [] }
                         index = value
@@ -218,8 +220,7 @@ import WorldModel
         available = []
         index = nil
         footprint = nil
-        overview = nil
-        overviewBase = nil
+        overviews = []
         manifest = nil
         statistics = nil
         progress = nil
@@ -241,8 +242,7 @@ import WorldModel
         available = []
         index = nil
         footprint = nil
-        overview = nil
-        overviewBase = nil
+        overviews = []
         manifest = nil
         statistics = nil
         progress = nil
@@ -267,9 +267,10 @@ import WorldModel
             }
         }
     }
-    package func resize(_ size: SIMD2<Double>) {
-        guard size.x.isFinite, size.y.isFinite, size.x > 0, size.y > 0 else { return }
+    package func resize(_ size: SIMD2<Double>, displayScale: Double = 1) {
+        guard size.x.isFinite, size.y.isFinite, size.x > 0, size.y > 0, displayScale.isFinite, displayScale > 0 else { return }
         self.size = size
+        self.displayScale = displayScale
         fitIfNeeded()
         requestImages()
     }
@@ -312,7 +313,8 @@ import WorldModel
         let source = index.sourceKey
         let viewport = viewport
         let size = size
-        let desired = max(index.level, min(16, Int(floor(log2(max(1, viewport.blocksPerPoint))))))
+        let blocksPerPixel = max(1, min(65536, viewport.blocksPerPoint / displayScale))
+        let desired = max(index.level, Int(floor(log2(blocksPerPixel))))
         let low = viewport.world(at: .zero, size: size)
         let high = viewport.world(at: size, size: size)
         let visible = available.filter { key in
