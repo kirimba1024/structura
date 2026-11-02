@@ -197,7 +197,77 @@
     "limits": "Layers 1–7 are cover; layer 8, snow_block and powder_snow retain their terrain classification. No additional hover reads or cache budgets."
   },
   "wiki": {
-    "status": "pending"
+    "changed_articles": 225,
+    "qualified_phrases_replaced": 311,
+    "unique_phrases": 250,
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "status": "passed",
+    "checks": [
+      {
+        "command": "test WikiLibraryTests WikiManifestTests WikiSchemaTests",
+        "pid": 92618,
+        "status": "passed",
+        "seconds": 8.822,
+        "source_sha256": "375b0fe25356b08052ccd5745398a774bf474b6525361b8d5cff702be137342e",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T100251.149209Z-7161a8",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests\\.WikiLibraryTests|AssetsTests\\.WikiManifestTests|AssetsTests\\.WikiSchemaTests"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T100251.149209Z-7161a8/package-tests.log",
+            "storage": {
+              "free_bytes": 275543912448,
+              "build_bytes": 9623912448,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 92631,
+            "seconds": 8.652,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 19,
+              "passedTests": 19,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "editorial_state": "598 drafted, 0 accepted; independent review remains deferred",
+    "native_evidence": [
+      "tags/item/bookshelf_books.json",
+      "tags/item/beacon_payment_items.json",
+      "tags/item/cluster_max_harvestables.json",
+      "tags/block/needs_stone_tool.json",
+      "tags/block/needs_iron_tool.json",
+      "tags/block/needs_diamond_tool.json",
+      "tags/block/sniffer_diggable_block.json",
+      "tags/block/snaps_goat_horn.json",
+      "worldgen/biome/*.json",
+      "loot_table/entities/{breeze,blaze,ghast,rabbit,spider,cave_spider}.json",
+      "loot_table/chests/trial_chambers/*.json",
+      "loot_table/pots/trial_chambers/corridor.json"
+    ],
+    "scope": "Context-specific editorial clarification; tool tiers, loot gates and counts, biome examples, named recipe/brewing inputs, bookshelf knowledge book. Identity, resource routes, recipe inputs/results, and review states unchanged. Durability units clarified as points."
   },
   "memory": {
     "status": "pending"
