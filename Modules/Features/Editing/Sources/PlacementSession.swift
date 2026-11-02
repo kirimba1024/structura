@@ -9,6 +9,7 @@ import Observation
 @Observable @MainActor  package final class PlacementSession {
     package var followsCursor = false
     package var hintChanged: (() -> Void)?
+    package var targetRefined: ((SIMD3<Double>) -> Void)?
     package var hint: EditProposal? { didSet { hintChanged?() } }
     package var stamp: StampPlacement? {
         get { stampValue }
@@ -30,6 +31,23 @@ import Observation
     private let structureInput = LatestTask()
     private var structureSamples = BrushStrokeSamples()
     private let confirmation = LatestTask()
+    package final class CursorRequest: Sendable {
+        package let ray: BlockRay
+        fileprivate let predicts: Bool
+        fileprivate init(_ ray: BlockRay,predicts: Bool) { self.ray = ray; self.predicts = predicts }
+    }
+    private struct TrackingContext: Equatable {
+        let content: UUID?
+        let revision: UInt64
+        let anchor: BlockPosition
+        let plane: Int?
+    }
+    private var trackingContext: TrackingContext?
+    private var cursorRequest: CursorRequest?
+    private var trackingSurface: BlockRay.Hit?
+    private var provisionalPoint: SIMD3<Double>?
+    package var pendingCursor: CursorRequest? { cursorRequest?.predicts == true ? cursorRequest : nil }
+    package var isProvisional: Bool { provisionalPoint != nil }
     private var lastOrigin: SIMD3<Double>?
     private var hintPoint: SIMD3<Double>?
     private var stampValue: StampPlacement?
@@ -54,17 +72,37 @@ import Observation
         return true
     }
 
-    package func track(_ ray: @autoclosure () -> BlockRay?,anchor: BlockPosition,entityOnly: Bool,
-                       move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) {
-        guard followsCursor,!confirmation.running,!operations.busy,let ray = ray() else { return }
+    @discardableResult package func track(_ ray: @autoclosure () -> BlockRay?,anchor: BlockPosition,entityOnly: Bool,
+                       predicting: Bool = false,content: UUID? = nil,revision: UInt64 = 0,
+                       move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) -> Bool {
+        guard followsCursor,!confirmation.running,!operations.busy,let ray = ray() else { return false }
+        let context = TrackingContext(content: content,revision: revision,anchor: anchor,plane: planeY)
+        if trackingContext != context { tracking.cancel(); resetCursor(); trackingContext = context }
+        let request = CursorRequest(ray,predicts: predicting && !entityOnly)
+        cursorRequest = request
+        if request.predicts,let surface = trackingSurface,let projected = ray.projectedHit(on: surface) {
+            let point = (projected.position+projected.normal-anchor).vector
+            provisionalPoint = point
+            move(point)
+        }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
                 let hit = try await hit(ray)
-                guard followsCursor,!operations.busy,tracking.accepts(ticket),let hit else { return }
-                move(entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector)
+                guard followsCursor,!operations.busy,tracking.accepts(ticket),trackingContext == context else { return }
+                guard let hit else {
+                    if cursorRequest === request,request.predicts { failed(WorldError.invalid("Point at a block to place the preview")) }
+                    return
+                }
+                trackingSurface = hit
+                guard cursorRequest === request else { return }
+                cursorRequest = nil; provisionalPoint = nil
+                let target = entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector
+                move(target)
+                targetRefined?(target)
             } catch is CancellationError {
-            } catch { if tracking.accepts(ticket) { failed(error) } }
+            } catch { if tracking.accepts(ticket),cursorRequest === request { failed(error) } }
         }
+        return true
     }
 
     package func trackStamp(_ ray: @autoclosure () -> BlockRay?,failed: @escaping @MainActor (Error) -> Void) {
@@ -95,18 +133,23 @@ import Observation
 
     package func waitForTracking() async { await tracking.waitUntilIdle(); await confirmation.wait() }
 
-    package func confirm(_ ray: BlockRay?,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Bool,
+    package func confirm(_ ray: BlockRay?,anchor: BlockPosition,entityOnly: Bool,predicting: Bool = false,move: @escaping @MainActor (SIMD3<Double>) -> Bool,
                  accept: @escaping @MainActor () -> Void,failed: @escaping @MainActor (Error) -> Void) {
         guard !confirmation.running,!operations.busy else { return }
+        let ray = ray ?? pendingCursor?.ray
         tracking.cancel()
         guard followsCursor,let ray else { accept(); return }
+        cursorRequest = CursorRequest(ray,predicts: predicting || pendingCursor != nil)
         confirmation.start { [self] ticket in
             do {
                 let hit = try await hit(ray)
                 guard confirmation.accepts(ticket),!operations.busy,followsCursor else { return }
                 guard let hit else { failed(WorldError.invalid("Point at a block to place the preview")); return }
                 let point = entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector
+                let pending = cursorRequest,provisional = provisionalPoint
+                cursorRequest = nil; provisionalPoint = nil; trackingSurface = hit
                 if move(point) { accept() }
+                else { cursorRequest = pending; provisionalPoint = provisional }
             } catch is CancellationError {
             } catch { if confirmation.accepts(ticket) { failed(error) } }
         }
@@ -251,12 +294,18 @@ import Observation
         confirmation.cancel()
         followsCursor = false
         tracking.cancel()
+        resetCursor()
+    }
+
+    private func resetCursor() {
+        cursorRequest = nil; provisionalPoint = nil; trackingSurface = nil; trackingContext = nil
     }
 
     package func freezeStamping() {
         stamping.cancel()
         structureInput.cancel(); structureSamples = BrushStrokeSamples()
         tracking.cancel(); hintPoint = nil
+        resetCursor()
         lastOrigin = nil; gestureView = nil
         structureStroke = nil; strokeReleased = false
         if reading { reading = false }

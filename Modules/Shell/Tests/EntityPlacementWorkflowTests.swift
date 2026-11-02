@@ -132,7 +132,11 @@ import simd
         let before = try XCTUnwrap(editing.projections.sheet)
         let request = try XCTUnwrap(editing.selectionRequest)
         let content = try await editing.document.readSelection(request)
-        let text = try SNBT.encode(.compound(["Entities":.list(type: 10,content.value.entities ?? [])]))
+        var entities = content.value.entities ?? []
+        guard case .compound(var entity)? = entities.first else { return XCTFail("Missing grouped entity") }
+        entity["ProjectionProbe"] = .long(42)
+        entities[0] = .compound(entity)
+        let text = try SNBT.encode(.compound(["Entities":.list(type: 10,entities)]))
         let prepared = try EntityNBTEdit(original: content.value,request: request,text: text,baseline: nil,remove: false)
         XCTAssertTrue(editing.submit(prepared.proposal,immediately: false))
         await settle(editing)
@@ -140,6 +144,8 @@ import simd
         XCTAssertNil(editing.sceneEntity)
         XCTAssertEqual(editing.selectionModel.snapshot,original)
         XCTAssertFalse(editing.projections.isEntity)
+        XCTAssertNil(editing.previewFailure)
+        XCTAssertTrue(editing.presentedPreview?.edit?.hasChanges == true)
         XCTAssertEqual(editing.projections.sheet?.views.map(\.pixels),before.views.map(\.pixels))
         editing.cancel()
         await settle(editing)

@@ -20,6 +20,13 @@ extension EditingSession {
             return
         }
         let reusedBody = updatePlacementBody(proposal,materials: materials,generation: generation)
+        if placement.pendingCursor != nil,let proposal,proposal.isPlacement {
+            previewWork.cancel(); previewFailure = nil
+            previewDetail = placement.isProvisional ? "Approximate placement · Checking surface…" : "Checking placement surface…"
+            if placementBody == nil { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,generation: generation) }
+            presentedPreview?.awaitingSurface = true
+            return
+        }
         if !reusedBody || rotationRevision != documentRevision { updateRotationAxes() }
         if proposal != nil { closeHistoryInspection() }
         let pivot = blockTransform.pivot

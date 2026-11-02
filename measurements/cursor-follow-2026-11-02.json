@@ -1,0 +1,762 @@
+{
+  "date": "2026-11-02",
+  "status": "complete",
+  "baseline": {
+    "receipt": {
+      "command": "cursor ray baseline: 200 poses with a held surface read",
+      "pid": 46962,
+      "source_sha256": "8d0771e7f5c2bfc9ed0fd02781a7860ede1ec3ae11fdb8b2df927edde643ecb2",
+      "head": "3ec7f09eede607705cfabb7ed9e9b90753fd276f",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 131.173,
+      "run": "20261102T182624.316174Z-271b20",
+      "steps": [
+        {
+          "name": "release",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T182624.316174Z-271b20/release.xcresult",
+            "-only-testing:StructuraTests/CursorFollowMeasurementsTests",
+            "test"
+          ],
+          "pid": 46970,
+          "log": "<PROJECT>/build/dev/runs/20261102T182624.316174Z-271b20/release.log",
+          "seconds": 130.731,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270453432320,
+            "build_bytes": 12113354752,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "metrics": {
+      "blocked_geometry_allocations": {
+        "bytes": 16277376,
+        "count": 6,
+        "preparations": 0
+      },
+      "blocked_source_reads": 1,
+      "clipboard_cells": 26488,
+      "configuration": "Release",
+      "cpu_milliseconds": 62.86600000000004,
+      "fresh_pose_samples": 0,
+      "handler_milliseconds": {
+        "maximum": 0.058375007938593626,
+        "p50": 0.0007916823960840702,
+        "p95": 0.0008333590812981129,
+        "p99": 0.0010416842997074127
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 105447424,
+        "physical_footprint_bytes": 70665008,
+        "rss_bytes": 105447424,
+        "virtual_bytes": 500804796416
+      },
+      "memory_blocked": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 105611264,
+        "physical_footprint_bytes": 70730544,
+        "rss_bytes": 105611264,
+        "virtual_bytes": 500805943296
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 105807872,
+        "physical_footprint_bytes": 70878000,
+        "rss_bytes": 105807872,
+        "virtual_bytes": 500805943296
+      },
+      "memory_scope": "Three boundary snapshots; no phase peak or repeated-cycle retention",
+      "process_id": 47115,
+      "ray_samples": 200,
+      "released_to_exact_milliseconds": 54.49974996736273,
+      "scenario": "follow-cursor-200-held-surface",
+      "scope": "Delivered rays and prepared Metal buffers; no drawn frame or hardware input-to-present",
+      "source_sha256": "8d0771e7f5c2bfc9ed0fd02781a7860ede1ec3ae11fdb8b2df927edde643ecb2",
+      "status": "complete",
+      "thermal_state": 0,
+      "tracking_milliseconds": 0.8246249635703862,
+      "visible_geometry_buffers": 1,
+      "warm_geometry_allocations": {
+        "bytes": 16277376,
+        "count": 6,
+        "preparations": 0
+      }
+    }
+  },
+  "diagnostic_runs": [
+    {
+      "run": "20261102T183651.116358Z-acaba6",
+      "command": "test BlockRayProjectionTests CursorFollowTests PlacementRayPreparationTests",
+      "pid": 47372,
+      "status": "passed",
+      "source_sha256": "5490b42c39abec55d9209b3c7026e7d72ab0ad45e965dc10e095e66e3280ee8b",
+      "sources_unchanged": true,
+      "seconds": 168.023,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 12,
+          "passedTests": 12,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "run": "20261102T184113.654132Z-dd8a6d",
+      "command": "test BlockRayProjectionTests CursorFollowTests PlacementRayPreparationTests GestureCompletionTests CurrentPlacementTests",
+      "pid": 49179,
+      "status": "passed",
+      "source_sha256": "f2012f9038e38a88e27c692450adecc8ac9e59ef8a0f6ab06167c40cf3a1e256",
+      "sources_unchanged": true,
+      "seconds": 58.477,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 42,
+          "passedTests": 42,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "run": "20261102T184827.987909Z-84b3b1",
+      "command": "follow cursor surface prediction: final Debug/Release/ASan and held-read measurement",
+      "pid": 49977,
+      "status": "failed",
+      "source_sha256": "34f3150d39b11d6a9789ea7a29ab57ca4cee88a6f50c1d6d69a75114d29d5610",
+      "sources_unchanged": true,
+      "seconds": 3.319,
+      "reason": "Compile-only failure after adding the shared WorldLimits guard; missing Minecraft import added. No tests executed."
+    },
+    {
+      "run": "20261102T185017.898088Z-6d72b6",
+      "command": "follow cursor surface prediction: final Debug/Release/ASan and held-read measurement",
+      "pid": 50101,
+      "status": "failed",
+      "source_sha256": "949a782d829e0ad857435ad9892f80b5de052d1d276eca64ab07f94b16f1afce",
+      "sources_unchanged": true,
+      "seconds": 192.472,
+      "steps": [
+        {
+          "name": "debug-package",
+          "pid": 50109,
+          "seconds": 73.861,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockRayProjectionTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T185017.898088Z-6d72b6/debug-package.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "debug",
+          "pid": 51196,
+          "seconds": 118.198,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T185017.898088Z-6d72b6/debug.xcresult",
+            "-only-testing:StructuraTests/CursorFollowTests",
+            "-only-testing:StructuraTests/PlacementRayPreparationTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/StampPreparationTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/BrushInputTests",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T185017.898088Z-6d72b6/debug.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 77,
+            "passedTests": 76,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "test": "EntityPlacementWorkflowTests/testGroupedEntityNBTPreviewKeepsTheRegionProjection()",
+              "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([[143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261102T185622.313125Z-896bbc",
+      "command": "baseline NBT projection: restore only Session and Preview implementations from HEAD",
+      "pid": 51878,
+      "status": "failed",
+      "source_sha256": "ff458ca2345d8fc2dc2da8e0892688847b9958966b7f26b20faaed92d9b02a20",
+      "sources_unchanged": true,
+      "seconds": 23.326,
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 51896,
+          "seconds": 22.935,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T185622.313125Z-896bbc/debug.xcresult",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests/testGroupedEntityNBTPreviewKeepsTheRegionProjection",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T185622.313125Z-896bbc/debug.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "test": "EntityPlacementWorkflowTests/testGroupedEntityNBTPreviewKeepsTheRegionProjection()",
+              "message": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([[143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, 143, 149, 157, 255, "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261102T185752.690818Z-ea0a45",
+      "command": "test EntityPlacementWorkflowTests/testGroupedEntityNBTPreviewKeepsTheRegionProjection CursorFollowTests",
+      "pid": 52110,
+      "status": "passed",
+      "source_sha256": "40835963bf8849aea8304e66d284ac2f59fd7c2dac7510bed339d4f45a0c419a",
+      "sources_unchanged": true,
+      "seconds": 34.975,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    }
+  ],
+  "checked_sources_sha256": {
+    "Modules/Engine/Meshing/AGENTS.md": "0b0944e3a6eee5760b090a810856b02e8fea6a537567fabab03f4ab3fbfa2612",
+    "Modules/Engine/Meshing/Sources/BlockRayProjection.swift": "54d17af4449b7dffbf67e193230accf0f5338bb2f811eb15d8d694e3b2868de5",
+    "Modules/Engine/Meshing/Tests/BlockRayProjectionTests.swift": "225ee578f1773c78c313cc4ab250b903147a1ab039c8782bcbde4455074872bc",
+    "Modules/Features/Editing/AGENTS.md": "dd550301d72666c2cd35e8043b93f3d6001dc7148445b72ff4e93d0e6508526f",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "10d3e7ba46ab6aa256c38bc46ac9a2334e44f2c605f99a16e4065f2893ede016",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "2a412357c0e8c24a2feedc61951937ba8b189f2c43bb01ab2b09d70e2f743657",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "389cc9cbd719d6732ce7be272e361fac9f9b63397a0b988fceca8b94f4a1551b",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "8f966e5f37ed4b75ed334c1251da8900d2267c96a62fa41b2a110dbf445945d5",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "513d27ea4271c23b1b47399c95e8cd834d6d77d3f081efadc3963ea58be19c42",
+    "Modules/Features/Editing/Sources/PreviewPresentation.swift": "aaaf4bff9cf3c8d1e386a99a51fc631568bce2eb77e49c006de19c32afe07be9",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "63f7180a7630cac1c9b4e0f3dcaed4e569970bfc6acbbb93f7af310c4282e8f3",
+    "Modules/Shell/Tests/CursorFollowFixture.swift": "99c35be51a1070345d57bbb8070cc00bc2b6ae268551ab0f4e84fc601ce1cf71",
+    "Modules/Shell/Tests/CursorFollowTests.swift": "520baa360478e5da7c78d0a90f10d66dffe69386d2e02d1595cd3bee42eed5ad",
+    "Modules/Shell/Tests/CursorFollowMeasurementsTests.swift": "83e3082b95c04a895af681b694eb7cb77c9f06c897c723b70090d85dd03a7bcd",
+    "Modules/Shell/Tests/EntityPlacementWorkflowTests.swift": "a2db79fd338d47f1be0963c923c96a95b73047b11b60563066bc62d3f6d9d7a9"
+  },
+  "scope": "Single unfiltered block Follow cursor, including Move. A known face predicts display only; precise clicks, Apply, fixed-target toggle and canonical edits retain their own checks.",
+  "existing_test_correction": {
+    "baseline_method": "Restore only EditingSession and EditingPreview implementations from HEAD, retaining inactive cursor helpers and foreign WIP. A single grouped NBT test reproduces the same nil projection. Restore owned diff and verify byte-for-byte source hashes. No tree copy.",
+    "cause": "The original test submitted unchanged entity NBT. The pre-existing no-change branch clears the projection; the test did not exercise a real NBT preview.",
+    "change": "Change only a nonvisual long field on the first grouped entity; assert hasChanges, no preview failure, same region/selection and the same projection pixels. No production NBT/projection behavior changed."
+  },
+  "acceptance": {
+    "command": "follow cursor final: immutable Debug/Release/ASan and 200 held surface rays",
+    "pid": 52301,
+    "source_sha256": "40835963bf8849aea8304e66d284ac2f59fd7c2dac7510bed339d4f45a0c419a",
+    "head": "3ec7f09eede607705cfabb7ed9e9b90753fd276f",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 678.34,
+    "exit_code": 0,
+    "run": "20261102T190004.799899Z-f420d3",
+    "steps": [
+      {
+        "name": "debug-package",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.BlockRayProjectionTests"
+        ],
+        "pid": 52307,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/debug-package.log",
+        "seconds": 8.645,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270209347584,
+          "build_bytes": 12201082880,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "debug",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/debug.xcresult",
+          "-only-testing:StructuraTests/CursorFollowTests",
+          "-only-testing:StructuraTests/PlacementRayPreparationTests",
+          "-only-testing:StructuraTests/GestureCompletionTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/PlacementBodyTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/StampPreparationTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "-only-testing:StructuraTests/BrushInputTests",
+          "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+          "test"
+        ],
+        "pid": 52450,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/debug.log",
+        "seconds": 35.067,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270208819200,
+          "build_bytes": 12201074688,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "release-package",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "MeshingTests\\.BlockRayProjectionTests"
+        ],
+        "pid": 52528,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/release-package.log",
+        "seconds": 162.573,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270205833216,
+          "build_bytes": 12202213376,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "release",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/release.xcresult",
+          "-only-testing:StructuraTests/CursorFollowTests",
+          "-only-testing:StructuraTests/PlacementRayPreparationTests",
+          "-only-testing:StructuraTests/GestureCompletionTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/PlacementBodyTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/StampPreparationTests",
+          "-only-testing:StructuraTests/StampPlacementTests",
+          "-only-testing:StructuraTests/BrushInputTests",
+          "-only-testing:StructuraTests/EntityPlacementWorkflowTests",
+          "test"
+        ],
+        "pid": 53084,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/release.log",
+        "seconds": 239.63,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270197059584,
+          "build_bytes": 12210958336,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "asan-package",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MeshingTests\\.BlockRayProjectionTests",
+          "--sanitize",
+          "address"
+        ],
+        "pid": 53336,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/asan-package.log",
+        "seconds": 80.118,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270172557312,
+          "build_bytes": 12232048640,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "asan",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/debug-asan.xcresult",
+          "-only-testing:StructuraTests/CursorFollowTests",
+          "-only-testing:StructuraTests/PlacementRayPreparationTests",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/GestureCompletionTests/testCancelRejectsALatePasteClickWhileANewClickCanFinish",
+          "-only-testing:StructuraTests/GestureCompletionTests/testEarlierTrackingCannotReplaceAConfirmedClickWhenItFinishesLate",
+          "test"
+        ],
+        "pid": 54269,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/asan.log",
+        "seconds": 145.711,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 22,
+          "passedTests": 22,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270100627456,
+          "build_bytes": 12263899136,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      },
+      {
+        "name": "measurement",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/measurement/release.xcresult",
+          "-only-testing:StructuraTests/CursorFollowMeasurementsTests",
+          "test"
+        ],
+        "pid": 54760,
+        "log": "<PROJECT>/build/dev/runs/20261102T190004.799899Z-f420d3/measurement.log",
+        "seconds": 6.03,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 270096826368,
+          "build_bytes": 12272283648,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      }
+    ]
+  },
+  "candidate_metrics": {
+    "blocked_geometry_allocations": {
+      "bytes": 16277376,
+      "count": 6,
+      "preparations": 0
+    },
+    "blocked_source_reads": 1,
+    "clipboard_cells": 26488,
+    "configuration": "Release",
+    "cpu_milliseconds": 60.382000000000005,
+    "fresh_pose_samples": 200,
+    "handler_milliseconds": {
+      "maximum": 0.06583333015441895,
+      "p50": 0.006583344656974077,
+      "p95": 0.006916699931025505,
+      "p99": 0.011249969247728586
+    },
+    "memory_before": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 105627648,
+      "physical_footprint_bytes": 70746928,
+      "rss_bytes": 105627648,
+      "virtual_bytes": 500801503232
+    },
+    "memory_blocked": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 105627648,
+      "physical_footprint_bytes": 65241880,
+      "rss_bytes": 100237312,
+      "virtual_bytes": 500796588032
+    },
+    "memory_ready": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 106070016,
+      "physical_footprint_bytes": 71058224,
+      "rss_bytes": 106070016,
+      "virtual_bytes": 500802076672
+    },
+    "memory_scope": "Three boundary snapshots; no phase peak or repeated-cycle retention",
+    "process_id": 54794,
+    "ray_samples": 200,
+    "released_to_exact_milliseconds": 51.172500010579824,
+    "scenario": "follow-cursor-200-held-surface",
+    "scope": "Delivered rays and prepared Metal buffers; no drawn frame or hardware input-to-present",
+    "source_sha256": "40835963bf8849aea8304e66d284ac2f59fd7c2dac7510bed339d4f45a0c419a",
+    "status": "complete",
+    "thermal_state": 0,
+    "tracking_milliseconds": 1.9914166769012809,
+    "visible_geometry_buffers": 1,
+    "warm_geometry_allocations": {
+      "bytes": 16277376,
+      "count": 6,
+      "preparations": 0
+    }
+  },
+  "comparison": {
+    "baseline_fresh_poses": 0,
+    "candidate_fresh_poses": 200,
+    "baseline_handler_p95_milliseconds": 0.0008333590812981129,
+    "candidate_handler_p95_milliseconds": 0.006916699931025505,
+    "tracking_delta_milliseconds": 1.1667917133308947,
+    "baseline_released_to_exact_milliseconds": 54.49974996736273,
+    "candidate_released_to_exact_milliseconds": 51.172500010579824,
+    "additional_warm_geometry_bytes": 0,
+    "per_motion_geometry_uploads": 0,
+    "blocked_source_reads": 1
+  },
+  "acceptance_summary": {
+    "Debug": 80,
+    "Release": 80,
+    "ASan": 25,
+    "Release_measurements": 1,
+    "skipped": 0,
+    "one_immutable_source_snapshot": true
+  },
+  "limits": [
+    "One descriptive Release process before and after; freshness and buffer reuse are checked, timing differences are not statistical speedup evidence.",
+    "Warm surface seed, fixed synthetic floor with a height change, 26488-cell clipboard. Cold input with no known face still waits for exact hit.",
+    "Delivered-ray publication and GPU-buffer preparation, not a drawn frame, full-world frame budget or hardware input-to-present.",
+    "Three boundary memory samples are not phase peaks or repeated-cycle retention measurements. Geometry counters do not include every Metal/driver allocation.",
+    "The current checkout includes unrelated UI/Atlas WIP. Only owned files and decision/plan rows are staged; this is not a clean-commit build."
+  ],
+  "resource_policy": {
+    "source_work": "Existing InputQueue: one current exact hover and one latest pending hover. Confirmation retains its own ray. No new worker pool or column cache.",
+    "retained_prediction": "One face, one current cursor request and existing bounded queue captures; cancellation and context change clear state.",
+    "new_gpu_buffers": 0,
+    "data": "Exact WorldDocument edits, typed NBT, Undo and explicit Save unchanged."
+  }
+}

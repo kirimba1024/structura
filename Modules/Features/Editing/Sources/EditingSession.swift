@@ -258,6 +258,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         search = ObjectSearchSession(document: document)
         projections = ProjectionSession(document: document, settings: preferences?.preview ?? PreviewSettings(), persist: { [weak preferences] in preferences?.preview = $0 })
         placement.hintChanged = { [weak self] in if self?.preview == nil { self?.updatePreviewGeometry() } }
+        placement.targetRefined = { [weak self] point in
+            guard let self,self.presentedPreview?.awaitingSurface == true,let plan = self.preview?.placement,
+                  (plan.clipboard.isEntityOnly ? plan.position : plan.origin.vector) == point else { return }
+            self.updatePreviewGeometry()
+        }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }
     package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
@@ -412,6 +417,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package func apply() {
         guard canApplyPreview,!busy,!brushModel.strokeActive else { return }
+        if placement.pendingCursor != nil,preview?.isPlacement == true { confirmPlacement(immediately: true); return }
         guard submitPreview(immediately: true) else { return }
         let retainedStamp = placement.stamp
         placement.stopStamping()
@@ -421,6 +427,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     @discardableResult package func submitPreview(immediately: Bool) -> Bool {
         guard let preview else { return false }
+        if placement.pendingCursor != nil,preview.isPlacement {
+            guard canApplyPreview,!busy,!placement.confirming else { return false }
+            confirmPlacement(immediately: immediately); return true
+        }
+        if preview.isPlacement,presentedPreview?.awaitingSurface == true { return false }
         return submit(preview,immediately: immediately,preparation: previewGeneration)
     }
 
@@ -490,16 +501,19 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     private func preparedEdit(generation: UInt64?) -> PreparedDocumentEdit? {
-        guard let generation,generation == previewGeneration,presentedPreview?.generation == generation else { return nil }
+        guard let generation,generation == previewGeneration,presentedPreview?.generation == generation,presentedPreview?.awaitingSurface != true else { return nil }
         return presentedPreview?.edit
     }
     package var canApplyPreview: Bool {
-        guard let preview,previewFailure == nil,!placement.drawingStructureStroke else { return false }
+        guard let preview,!placement.confirming,!placement.drawingStructureStroke else { return false }
         if let pendingNBTDraft {
             guard let current = objectModel.drafts.current(pendingNBTDraft.target),current.id == pendingNBTDraft.id,
                   current.text == pendingNBTDraft.text,current.inputSnapshot == pendingNBTDraft.inputSnapshot,
                   current.propertySnapshot == pendingNBTDraft.propertySnapshot else { return false }
         }
+        if placement.pendingCursor != nil,preview.isPlacement { return true }
+        if presentedPreview?.awaitingSurface == true { return false }
+        guard previewFailure == nil else { return false }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return true
     }
@@ -717,6 +731,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func transform(mirror: Bool,quarters: Int = 1) {
         guard !busy,let value = preview?.placement?.clipboard ?? placement.stamp?.clipboard ?? clipboard else { return }
         let original = preview?.placement ?? PlacementPlan(clipboard: value,origin: .zero)
+        let cursor = placement.pendingCursor
         placement.freezeStamping()
         let transform = BlockTransform(axis: mirror ? mirrorAxis : transformAxis,mirror: mirror),allowed = allowedStates,files = files
         let originalAnchor = clipboardAnchor,followsCursor = placement.followsCursor,ticket = clipboardTicket
@@ -753,7 +768,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 self.projections.showVirtual(result)
             }
             self.clipboardAnchor = anchor
-            if let proposal { self.preview = proposal; self.placement.followsCursor = followsCursor }
+            if let proposal {
+                self.preview = proposal; self.placement.followsCursor = followsCursor
+                if followsCursor,let cursor { self.trackPlacement(cursor.ray) }
+            }
             self.statusModel.message = self.isStamping ? (self.brushModel.applyImmediately ? "Clipboard transformed · click to duplicate" : "Clipboard transformed · click to preview a copy") : "Clipboard transformed · Apply to accept the placement"
         }
     }

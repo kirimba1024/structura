@@ -81,6 +81,7 @@ extension EditingSession {
         presentedPreview = PreviewPresentation(
             proposal: .placement(plan), shape: nil, render: placementBody?.body?.placed(at: plan.origin, invalidatedLight: edit?.invalidatedLightColumns ?? []),
             pivot: blockTransform.pivot, edit: edit, generation: generation, isPlacementBody: true)
+        presentedPreview?.awaitingSurface = placement.pendingCursor != nil
     }
 
     package func hasPlacementBody(generation: UInt64?) -> Bool {

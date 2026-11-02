@@ -85,7 +85,17 @@ extension EditingSession {
             guard value.rounded() == value else { return }
             changed = movePreview(to: plan.origin.replacing(axis,with: Int(value)))
         }
-        if changed { placement.freezePlacement() }
+        if changed {
+            placement.freezePlacement()
+            if presentedPreview?.awaitingSurface == true { updatePreviewGeometry() }
+        }
+    }
+
+    package func setFollowsCursor(_ follows: Bool) {
+        guard !busy,!placement.confirming else { return }
+        if !follows,placement.pendingCursor != nil { confirmPlacement(immediately: false); return }
+        if follows { placement.followsCursor = true }
+        else { placement.freezePlacement() }
     }
 
     package func trackPlacement(_ ray: @autoclosure () -> BlockRay?) {
@@ -95,14 +105,17 @@ extension EditingSession {
             return
         }
         guard let plan = preview?.placement else { return }
-        placement.track(ray(),anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [self] target in
+        let generation = previewGeneration
+        let tracked = placement.track(ray(),anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly,predicting: placementBody != nil,
+                        content: plan.contentID,revision: documentRevision) { [self] target in
             if plan.clipboard.isEntityOnly {
                 if preview?.placement?.position != target { moveEntityPreview(to: target) }
             } else {
                 let point = BlockPosition(x: Int(target.x),y: Int(target.y),z: Int(target.z))
                 if preview?.selection.lower != point { movePreview(to: point) }
             }
-        } failed: { [self] error in statusModel.message = error.localizedDescription }
+        } failed: { [self] error in placementTargetFailed(error) }
+        if tracked,placement.pendingCursor != nil,previewGeneration == generation { updatePreviewGeometry() }
     }
 
     @discardableResult  package func moveEntityPreview(to point: SIMD3<Double>) -> Bool {
@@ -138,21 +151,27 @@ extension EditingSession {
         submit(.edit(edit,label: placement.stamp?.label ?? "Duplicate"),immediately: immediately)
     }
 
-    package func confirmPlacement(_ ray: BlockRay? = nil) {
+    package func confirmPlacement(_ ray: BlockRay? = nil,immediately: Bool? = nil) {
         placement.planeY = brushModel.planeY
         guard let plan = preview?.placement else { return }
-        let immediate = brushModel.applyImmediately
-        placement.confirm(ray,anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [weak self] point in
+        let immediate = immediately ?? brushModel.applyImmediately
+        placement.confirm(ray,anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly,predicting: placementBody != nil) { [weak self] point in
             guard let self else { return false }
             if plan.clipboard.isEntityOnly { return moveEntityPreview(to: point) }
             return movePreview(to: BlockPosition(x: Int(point.x),y: Int(point.y),z: Int(point.z)))
         } accept: { [weak self] in self?.acceptPlacement(immediately: immediate) }
-        failed: { [weak self] error in self?.statusModel.message = error.localizedDescription }
+        failed: { [weak self] error in self?.placementTargetFailed(error) }
+        if placement.pendingCursor != nil { updatePreviewGeometry() }
     }
 
     private func acceptPlacement(immediately: Bool) {
         guard preview?.isPlacement == true else { return }
         placement.freezePlacement()
         submitPreview(immediately: immediately)
+    }
+
+    private func placementTargetFailed(_ error: Error) {
+        statusModel.message = error.localizedDescription
+        if presentedPreview?.awaitingSurface == true { previewDetail = "Unconfirmed placement · "+error.localizedDescription }
     }
 }

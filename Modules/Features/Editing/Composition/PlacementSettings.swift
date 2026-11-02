@@ -34,7 +34,8 @@ struct PlacementSettings: View {
                     .hoverHint("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
                 Text((editing.pasteOptions.includeAir ? "Include air" : "Ignore air")+(editing.pasteOptions.filter.isEmpty ? " · No filter" : " · Filter: "+editing.pasteOptions.filter)).font(Appearance.note)
             } else {
-                PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move the placement preview with the pointed surface. Turn off to keep a fixed destination.",isOn: $placing.followsCursor)
+                PixelIconToggle("cursorarrow.motionlines",title: "Follow cursor",detail: "Move with the pointed surface. Turning off checks the surface before fixing the destination.",isOn: Binding(get: { placing.followsCursor },set: { editing.setFollowsCursor($0) }))
+                    .disabled(placing.confirming)
                 if showsTransformFields { HStack {
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         if editing.preview?.placement?.clipboard.isEntityOnly == true {

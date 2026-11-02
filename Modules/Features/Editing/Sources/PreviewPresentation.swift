@@ -14,6 +14,7 @@ package struct PreviewPresentation {
     package var pivot: SIMD3<Double>? = nil
     package let inspection: BlockClipboard?
     package let isPlacementBody: Bool
+    package var awaitingSurface = false
     package init(proposal: EditProposal, shape: EntityShape?, render: RenderPreview?, pivot: SIMD3<Double>? = nil,edit: PreparedDocumentEdit? = nil,generation: UInt64? = nil,inspection: BlockClipboard? = nil,isPlacementBody: Bool = false) {
         self.proposal = proposal
         self.shape = shape
