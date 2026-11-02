@@ -690,7 +690,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         pasteOptions = options
         if stamping { keepPlacing = false }
         _ = placement.setContents(blocks: blocks,creatures: creatures)
-        brushModel.pointerTool = .select
     }
 
     @discardableResult  package func movePreview(to point: BlockPosition) -> Bool {

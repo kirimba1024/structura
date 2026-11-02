@@ -112,6 +112,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         cancel(); catalogKind = kind
         busy = true; message = "Preparing individual…"
         let worker = editing.files
+        let navigation = session.workspaceRevision
         let version = editing.structure?.clipboard.dataVersion,world = session.players.world
         let guide = editing.exportMaterials?.guide
         work.start { [self] ticket in
@@ -123,11 +124,14 @@ enum IndividualPlacementTarget { case current,world,structure }
                     _ = try value.clipboard()
                     return value
                 }
-                guard work.accepts(ticket),session.editing === editing,session.templateFieldsShown else { return }
+                guard work.accepts(ticket),session.editing === editing,session.templateFieldsShown,
+                      session.canNavigateWorkspace,session.workspaceRevision == navigation else { return }
                 if let draft,draft.value.kind == kind,draft.identifier == identifier,draft.value.dataVersion == value.dataVersion { show(draft,in: session); return }
                 let draft = IndividualDraft(value: value,source: "Catalog",name: guide?.entry(identifier)?.name ?? ObjectNames.display(identifier),identifier: identifier)
                 show(draft,in: session)
-            } catch { if work.accepts(ticket) { message = error.localizedDescription } }
+            } catch {
+                if work.accepts(ticket),session.editing === editing,session.canNavigateWorkspace,session.workspaceRevision == navigation { message = error.localizedDescription }
+            }
         }
     }
 

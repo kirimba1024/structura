@@ -73,9 +73,46 @@ extension DocumentSession {
         return nil
     }
 
+    func cancelDataPreview() {
+        dataPreviewID = nil
+        dataPreviewTask?.cancel()
+        dataPreviewTask = nil
+    }
+
+    func refreshDataPreview(_ context: DataEditorContext) {
+        guard activeDataContext?.id == context.id,context.target != .player,let editing,
+              !editing.retired,!editing.busy,!editing.fileBusy else { return }
+        cancelDataPreview()
+        if editing.preview != nil,editing.canApplyPreview { return }
+        if editing.preview != nil { editing.cancel() }
+        guard let draft = context.draft(in: editing),draft.isDirty else { return }
+        let ticket = UUID(),navigation = workspaceRevision,revision = editing.objectModel.drafts.revision
+        dataPreviewID = ticket
+        dataPreviewTask = Task { [weak self,weak editing] in
+            do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+            guard let self,let editing else { return }
+            defer { if dataPreviewID == ticket { dataPreviewID = nil; dataPreviewTask = nil } }
+            guard dataPreviewID == ticket,!Task.isCancelled,self.editing === editing,!closing,!editing.retired,
+                  workspaceRevision == navigation,activeDataContext?.id == context.id,!editing.busy,!editing.fileBusy,
+                  editing.objectModel.drafts.revision == revision,context.draft(in: editing)?.id == draft.id else { return }
+            let accepts: @MainActor () -> Bool = { [weak self,weak editing] in
+                guard let self,let editing else { return false }
+                return self.dataPreviewID == ticket && self.editing === editing && !self.closing &&
+                    self.workspaceRevision == navigation && self.activeDataContext?.id == context.id
+            }
+            if context.target == .entities { editing.proposeEntities(acceptPreview: accepts) }
+            else { editing.proposeNBT(acceptPreview: accepts) }
+            await editing.waitForDataChange()
+            await editing.previewWork.wait()
+        }
+    }
+
+    func waitForDataPreview() async { await dataPreviewTask?.value }
+
     func applyDataEditorChanges(_ context: DataEditorContext) {
         guard dataAcceptanceID == nil,activeDataContext?.id == context.id,context.target != .player,let editing,
               !editing.retired,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        cancelDataPreview()
         let ticket = UUID()
         dataAcceptanceID = ticket
         dataAcceptanceTask = Task { [weak self] in
@@ -94,12 +131,14 @@ extension DocumentSession {
     func previewDataRemoval(_ context: DataEditorContext) {
         guard canNavigateWorkspace,sheet == nil,activeDataContext?.id == context.id,context.target != .player,dataAcceptanceID == nil,
               let editing,!editing.retired,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
+        cancelDataPreview()
         if context.target == .entities { editing.proposeEntities(remove: true) }
         else { editing.proposeNBT(remove: true) }
     }
 
     func rejectDataEditorChanges(_ context: DataEditorContext) {
         guard dataAcceptanceID == nil,activeDataContext?.id == context.id,context.target != .player,let editing,!editing.retired else { return }
+        cancelDataPreview()
         let ticket = UUID(),navigation = workspaceRevision,draft = context.draft(in: editing)
         dataAcceptanceID = ticket
         dataAcceptanceTask = Task { [weak self] in
@@ -162,15 +201,7 @@ struct DataWorkspace: View {
                 await sections.refresh(requested,entities: false,worker: players.worker)
                 return
             }
-            guard session.activeDataContext?.id == context.id,!busy else { return }
-            if editing.preview != nil,editing.canApplyPreview { return }
-            if editing.preview != nil { editing.cancel() }
-            guard context.draft(in: editing)?.isDirty == true else { return }
-            do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
-            guard !Task.isCancelled,session.activeDataContext?.id == context.id,!busy,text.wrappedValue == requested else { return }
-            preview()
-            await editing.previewWork.wait()
-            guard !Task.isCancelled,text.wrappedValue == requested else { return }
+            session.refreshDataPreview(context)
         }
         .onChange(of: editing.documentRevision) { _, _ in refreshAcceptedValues() }
         .onChange(of: editing.busy) { _, _ in refreshAcceptedValues() }
@@ -359,10 +390,6 @@ struct DataWorkspace: View {
         guard context.target != .player,!editing.busy,!editing.fileBusy,editing.preview == nil,refreshedRevision != editing.documentRevision else { return }
         refreshedRevision = editing.documentRevision
         reload(discard: false)
-    }
-    private func preview() {
-        if context.target == .entities { editing.proposeEntities() }
-        else { editing.proposeNBT() }
     }
     private func savePlayer() {
         guard !busy,session.editing === editing,players.chosen == context.playerID else { return }

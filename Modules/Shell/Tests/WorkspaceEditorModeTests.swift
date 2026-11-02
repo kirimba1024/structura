@@ -73,6 +73,7 @@ import XCTest
                 await choose(from); await choose(to)
                 let active = session.workshop.activeEditor ?? session
                 XCTAssertEqual(active.editorMode,to,"\(from) → \(to)")
+                XCTAssertEqual(active.selectedPointerTool,active.editing?.brushModel.pointerTool)
                 XCTAssertEqual(modes.filter { active.editorMode == $0 },[to])
                 XCTAssertEqual(active.canPickScene,to == .select || to == .isolate || to == .wiki || to == .search || to == .jigsaw && active.editsJigsawPart)
                 XCTAssertEqual(active.isIsolatedWorkspace,to == .isolate)

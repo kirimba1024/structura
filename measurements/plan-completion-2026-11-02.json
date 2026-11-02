@@ -1,0 +1,1479 @@
+{
+  "format": 1,
+  "date": "2026-11-02",
+  "status": "partial",
+  "parent": "400751edd5aaafede797736aecc568f1f476d2b3",
+  "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+  "scope": "Selected R2, R3 and S2/M3/first NBT path of S3; headless/offscreen; current working tree includes pre-existing UI changes",
+  "checks": [
+    {
+      "command": "test NBTFieldSessionTests EditSequenceContractTests WorldOracleTests SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests UserJourneyTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+      "status": "passed",
+      "pid": 84574,
+      "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+      "sources_unchanged": true,
+      "seconds": 79.559,
+      "directory": "<PROJECT>/build/dev/runs/20261102T072200.602154Z-f57530",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.NBTFieldSessionTests|WorldFilesTests\\.EditSequenceContractTests|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T072200.602154Z-f57530/package-tests.log",
+          "storage": {
+            "free_bytes": 275078459392,
+            "build_bytes": 9698893824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84585,
+          "seconds": 19.203,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T072200.602154Z-f57530/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T072200.602154Z-f57530/tests.log",
+          "storage": {
+            "free_bytes": 275078451200,
+            "build_bytes": 9698910208,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84714,
+          "seconds": 60.109,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 83,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T072200.602154Z-f57530/debug.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test NBTFieldSessionTests EditSequenceContractTests WorldOracleTests SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests UserJourneyTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners --configuration Release",
+      "status": "passed",
+      "pid": 84860,
+      "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+      "sources_unchanged": true,
+      "seconds": 159.59,
+      "directory": "<PROJECT>/build/dev/runs/20261102T072320.216178Z-e3bc11",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DataEditingTests\\.NBTFieldSessionTests|WorldFilesTests\\.EditSequenceContractTests|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T072320.216178Z-e3bc11/package-tests.log",
+          "storage": {
+            "free_bytes": 275075596288,
+            "build_bytes": 9698729984,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84871,
+          "seconds": 8.129,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T072320.216178Z-e3bc11/release.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testTwentyOpenAlternateCancelCyclesReleasePreviousOwners",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T072320.216178Z-e3bc11/tests.log",
+          "storage": {
+            "free_bytes": 275075694592,
+            "build_bytes": 9698746368,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84998,
+          "seconds": 151.071,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 84,
+            "passedTests": 84,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T072320.216178Z-e3bc11/release.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests UserJourneyTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners --asan",
+      "status": "passed",
+      "pid": 84393,
+      "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+      "sources_unchanged": true,
+      "seconds": 144.595,
+      "directory": "<PROJECT>/build/dev/runs/20261102T071710.579067Z-76b085",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T071710.579067Z-76b085/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+            "-only-testing:StructuraTests/NBTPreviewAcceptanceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/SessionOwnershipTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T071710.579067Z-76b085/tests.log",
+          "storage": {
+            "free_bytes": 275094827008,
+            "build_bytes": 9683357696,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 84404,
+          "seconds": 144.339,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 83,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T071710.579067Z-76b085/debug-asan.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "world-contracts --configuration Release",
+      "status": "passed",
+      "pid": 85139,
+      "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+      "sources_unchanged": true,
+      "seconds": 14.548,
+      "directory": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6",
+      "steps": [
+        {
+          "name": "world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts.log",
+          "pid": 85143,
+          "seconds": 14.373,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "quick": {
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 85326,
+    "source_sha256": "ad04df4159700189522000a71f9afc43a47fbe858b632da82d7906136476ecba",
+    "sources_unchanged": true,
+    "seconds": 15.833,
+    "directory": "<PROJECT>/build/dev/runs/20261102T073047.188950Z-b28077",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T073047.188950Z-b28077/repository-policy.log",
+        "pid": 85333,
+        "seconds": 0.037,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T073047.188950Z-b28077/architecture.log",
+        "pid": 85335,
+        "seconds": 5.291,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T073047.188950Z-b28077/module-map.log",
+        "pid": 85342,
+        "seconds": 0.171,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T073047.188950Z-b28077/tool-tests.log",
+        "pid": 85346,
+        "seconds": 10.157,
+        "exit_code": 0,
+        "tests": null
+      }
+    ]
+  },
+  "r2": {
+    "status": "failed-retention-budget",
+    "measurement": "measurements/open-cancel-2026-11-02.json",
+    "rss_growth_bytes": 32194560,
+    "footprint_growth_bytes": 32899096,
+    "budget_bytes": 16777216,
+    "large_world_source_sha256": "65696dc5651594f1d9840ae4e4bde33df12b8b77d6b212c81def75dd3ff2cedb",
+    "source_unchanged": true,
+    "large_copies_removed": 2,
+    "not_rerun_after_ownership_changes": true,
+    "next": "Localize retained process allocations; owner release and constant GPU bytes do not prove an allocator or driver cause"
+  },
+  "r3": {
+    "status": "partially-verified",
+    "twenty_edit_contract": "20 distinct accepted edits across X 511/512 and Y 15/16, all 20 Undo/Redo steps, Save and reopen match a separate reference model",
+    "independent_save_cases": 6,
+    "publication_crash_cases": 28,
+    "server_status": "not-run-missing-inputs",
+    "required_inputs": [
+      "Local vanilla server JAR 1.21.1",
+      "Existing user-accepted eula.txt"
+    ],
+    "limits": "No Minecraft ticks or combined Open/flight/20-edits/server route claimed; engine edit history, editor ownership, independent byte checks and server rewrite remain separate results"
+  },
+  "ownership": {
+    "status": "verified-finite-block",
+    "decision": "docs/decisions/0391-session-owned-tools-and-nbt-preparation.md",
+    "changes": [
+      "EditingBrushModel owns the current PointerTool; scene destination carries no duplicate tool and viewport does not synchronize it",
+      "Open advances the navigation generation; a late template is refused after Open/Cancel as well as replacement",
+      "DocumentWorkspace owns retirement and shutdown of its document resources; accepted Save completes at its source",
+      "DocumentSession owns delayed NBT preparation and rejects a late result after navigation",
+      "NBTFieldSession and NBTTreeInput, including the no-View/no-Metal unit test, belong to DataEditing"
+    ],
+    "small_open_cycles": {
+      "cycles": 20,
+      "sampling": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 380895232,
+          "physical_footprint_bytes": 342606952,
+          "rss_bytes": 344522752,
+          "virtual_bytes": 500937015296
+        },
+        "attempted_samples": 175,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 380518400,
+          "physical_footprint_bytes": 396739688,
+          "rss_bytes": 379486208,
+          "virtual_bytes": 500975108096
+        },
+        "elapsed_ms": 18599.20825000154,
+        "interval_ms": 100,
+        "max_gap_ms": 110.32787500880659,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 397853800,
+        "max_observed_rss_bytes": 380583936,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "ready_median_ms": 918.5608541592956,
+      "rss_growth_bytes": -34963456,
+      "footprint_growth_bytes": -54132736,
+      "scope": "Headless offscreen scene and CPU map; no native map view texture or live presentation; process totals are not owner sums",
+      "source_bytes_unchanged": true,
+      "previous_owners_released": true
+    },
+    "remaining": "Placement/GPU-preview paths of S3 need their own measured block; no comparative performance gain is claimed"
+  },
+  "diagnostic_failures": [
+    {
+      "command": "test NBTFieldSessionTests EditSequenceContractTests WorldOracleTests SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+      "pid": 74835,
+      "source_sha256": "ae1f06abcd2ea2941c2688daedae79cce6d17e37c7bf3f5d31a11705ba7a3592",
+      "failures": [
+        {
+          "failureText": "XCTAssertEqual failed: (\"Optional(\"minecraft:sheep\")\") is not equal to (\"Optional(\"minecraft:diamond\")\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 30,
+          "testIdentifierString": "IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+          "testName": "testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument()"
+        }
+      ]
+    },
+    {
+      "command": "test SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests UserJourneyTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners --asan",
+      "pid": 80795,
+      "source_sha256": "c04f2978545ab680e58c0f6fa2499c4123d0ebc6b979e0058834b8c7f6254554",
+      "failures": [
+        {
+          "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+          "targetName": "StructuraTests",
+          "testIdentifier": 56,
+          "testIdentifierString": "SessionOwnershipTests/testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SessionOwnershipTests/testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView",
+          "testName": "testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView()"
+        },
+        {
+          "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+          "targetName": "StructuraTests",
+          "testIdentifier": 39,
+          "testIdentifierString": "IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo",
+          "testName": "testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo()"
+        }
+      ]
+    },
+    {
+      "command": "test SessionOwnershipTests WorkspaceEditorModeTests WorkspaceNavigationTests IndividualWorkflowTests UserJourneyTests NBTPreviewAcceptanceTests OpeningTests ApplicationExitTests MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners --asan",
+      "pid": 84059,
+      "source_sha256": "9d827877f9baf101777155589322ce519619ea13fd85bf6669b2773322c81d4c",
+      "failures": [
+        {
+          "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+          "targetName": "StructuraTests",
+          "testIdentifier": 39,
+          "testIdentifierString": "IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo",
+          "testName": "testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo()"
+        }
+      ]
+    }
+  ],
+  "asan_test_frame_adjustment": {
+    "first_report": {
+      "run": "20261102T070054.998769Z-81969e",
+      "source_sha256": "c04f2978545ab680e58c0f6fa2499c4123d0ebc6b979e0058834b8c7f6254554",
+      "faults": [
+        {
+          "pid": 83180,
+          "file": "Modules/Shell/Tests/IndividualWorkflowTests.swift",
+          "line": 125,
+          "kind": "heap-buffer-overflow",
+          "write_bytes": 8,
+          "allocation_bytes": 4288,
+          "location": "generated suspend/resume function in the XCTest async frame"
+        },
+        {
+          "pid": 83611,
+          "file": "Modules/Shell/Tests/SessionOwnershipTests.swift",
+          "line": 129,
+          "kind": "heap-buffer-overflow",
+          "write_bytes": 8,
+          "allocation_bytes": 1504,
+          "location": "generated await/resume function in the XCTest async frame"
+        }
+      ],
+      "excerpt_sha256": "809e207adeb47f491dc5eb6dee6f55c8f71ed2bf4641d18eaf602597b851c299"
+    },
+    "second_report": "==84124==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x621000219530 at pc 0x00011cf335e8 bp 0x00016efce670 sp 0x00016efce668\nWRITE of size 8 at 0x621000219530 thread T0\n    #0 0x00011cf335e4 in (41) suspend resume partial function for StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x77c (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x142f5e4)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x621000219530 is located 0 bytes after 4144-byte region [0x621000218500,0x621000219530)\nallocated by thread T0 here:\n    #0 0x000101da5274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011cf36da0 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x1432da0)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x142f5e4) in (41) suspend resume partial function for StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x77c\n",
+    "change": "Existing AsyncTestCheckpoint retains large control values in two XCTest functions. All assertions and sanitizer instrumentation remain enabled. Compiler root cause is not established. Final complete ASan set passed.",
+    "first_excerpt": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x621002a4f1c0 at pc 0x00011c4133e8 bp 0x00016fdaeb60 sp 0x00016fdaeb58\nWRITE of size 8 at 0x621002a4f1c0 thread T22\n    #0 0x00011c4133e4 in (40) suspend resume partial function for StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x318 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x142f3e4)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x621002a4f1c0 is located 0 bytes after 4288-byte region [0x621002a4e100,0x621002a4f1c0)\nallocated by thread T0 here:\n    #0 0x0001012f1274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00011c4174f0 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x14334f0)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nThread T22 created by T0 here:\n    <empty stack>\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x142f3e4) in (40) suspend resume partial function for StructuraTests.IndividualWorkflowTests.testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo() async throws -> ()+0x318\n\nERROR: AddressSanitizer: heap-buffer-overflow on address 0x61b00012d660 at pc 0x00012299b2a0 bp 0x00016b59e7a0 sp 0x00016b59e798\nWRITE of size 8 at 0x61b00012d660 thread T0\n    #0 0x00012299b29c in (24) await resume partial function for StructuraTests.SessionOwnershipTests.testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView() async throws -> ()+0x1c8 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x34f729c)\n    #1 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61b00012d660 is located 0 bytes after 1504-byte region [0x61b00012d080,0x61b00012d660)\nallocated by thread T0 here:\n    #0 0x0001056b5274 in malloc+0x78 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001944d3ed4 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1eed4)\n    #2 0x000196c8dda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00012299e0f8 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.SessionOwnershipTests.testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView() async throws -> ()+0x174 (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x34fa0f8)\n    #4 0x000196c81c4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (<PROJECT>/build/dev/derived/debug-asan/Build/Products/Debug/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x34f729c) in (24) await resume partial function for StructuraTests.SessionOwnershipTests.testNBTPreviewBelongsToTheSessionAndRejectsInputABAWithoutAView() async throws -> ()+0x1c8\n"
+  },
+  "independent_save": {
+    "status": "passed",
+    "cases": [
+      {
+        "data_version": 3465,
+        "input_compression": 1,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-1/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-1/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-1/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85156,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "922f191c80b18a8d0784a8d2d43376ab0aaf22795fcf49b55b51c35d23f6792d",
+          "level.dat": "30ad4ef89cd24df2a22fc63d8ecdd0b0e470fac0ad1b34f575183861110f2152",
+          "playerdata/local-id-7ac1b8d7010b.dat": "4472cc51f7426fc4aa35f8c7d3b2b36fa587cd45263027db22341d8f03818444",
+          "poi/r.-1.-1.mca": "aeaa6b93570f841e0dab8b810655e4310678dabea07e4ce23291f36061678814",
+          "region/r.-1.-1.mca": "dc16ec5356be44849bfa81865fcdcbb2cf904393a8677c51caca0ca93f07448e",
+          "region/r.0.-1.mca": "ca516b97d068e5d6ffad129928968460df18b99d52d2cdcf30584d038eb99528"
+        }
+      },
+      {
+        "data_version": 3465,
+        "input_compression": 2,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-2/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-2/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-2/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85159,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "7d1ba3093727b6dd010139a275fee0b192f0aeadf4136ad19adc84b8cddd5f9d",
+          "level.dat": "30ad4ef89cd24df2a22fc63d8ecdd0b0e470fac0ad1b34f575183861110f2152",
+          "playerdata/local-id-7ac1b8d7010b.dat": "4472cc51f7426fc4aa35f8c7d3b2b36fa587cd45263027db22341d8f03818444",
+          "poi/r.-1.-1.mca": "470fadbf15e528388a39aeef00618ed58cdb073db43ae3295f31e68f07a62360",
+          "region/r.-1.-1.mca": "d54c78a0f47dd0afee6b1b96f2697ddf97680e61a25d6b2e74a28ded1746dd51",
+          "region/r.0.-1.mca": "aaccc5aefd2428a68d01ede4f072a1b56e7001173f7728b1918bf879ee6b09e1"
+        }
+      },
+      {
+        "data_version": 3465,
+        "input_compression": 3,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-3/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-3/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3465-compression-3/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85165,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "5483bb72b0c2691c6f9be0ea12f04398db68e8d6afe0cd459bbc41e32967f49f",
+          "level.dat": "30ad4ef89cd24df2a22fc63d8ecdd0b0e470fac0ad1b34f575183861110f2152",
+          "playerdata/local-id-7ac1b8d7010b.dat": "4472cc51f7426fc4aa35f8c7d3b2b36fa587cd45263027db22341d8f03818444",
+          "poi/r.-1.-1.mca": "a403ff7cf6df60603b0091de5a11c8f69390ae98a75ccabb57624d7f4863b48d",
+          "region/r.-1.-1.mca": "03d93cb923314e02c344060598e723be4ef28420e53c745c95b26f590e408ef4",
+          "region/r.0.-1.mca": "aab16fe05308d4d8fd1afbe7c9928b20abe0aab82099b7ff2fc82494af8f3a69"
+        }
+      },
+      {
+        "data_version": 3955,
+        "input_compression": 1,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-1/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-1/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-1/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85169,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "c0fa1e8c8f8a3c577b271e1311506c661a45f482d8e64926bed808ed17e1c9ef",
+          "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+          "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+          "poi/r.-1.-1.mca": "3d4d7239f405add1412a83c6a80f8d921bb926119a23e1a1ae4f9434c8a23f1e",
+          "region/r.-1.-1.mca": "aa71e352d20014d223736b1f6f90bfd8253ddb1b1567de8ae740a370d531c22d",
+          "region/r.0.-1.mca": "3810352d2b9e58918b3b34d41438bff403f88e2742c49a56f298f91c2210b0aa"
+        }
+      },
+      {
+        "data_version": 3955,
+        "input_compression": 2,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-2/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-2/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-2/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85172,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "8322edfb1c4e546f4823cdb9e43b7c3d6c81b1b5270f09e33039bfe09cc4a1a3",
+          "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+          "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+          "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+          "region/r.-1.-1.mca": "c8763a0c4ea72acabdc9d10bd6c015332617789debdf3ca8164796b43680df09",
+          "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+        }
+      },
+      {
+        "data_version": 3955,
+        "input_compression": 3,
+        "status": "passed",
+        "save": {
+          "command": [
+            "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+            "edit-block",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-3/edited",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-3/scenario.json",
+            "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/java-3955-compression-3/save/report.json"
+          ],
+          "expected_exit": 0,
+          "pid": 85175,
+          "exit_code": 0
+        },
+        "source_sha256": {
+          "entities/r.-1.-1.mca": "93ddcbe312eef898cb99e405b9aaefaf1a34e4957300359656b0104b4d062dea",
+          "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+          "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+          "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+          "region/r.-1.-1.mca": "3b0a60ba7ca4394da57ec21f3810c0f0fb0f93601eff98f62ca117c73a15baac",
+          "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+        }
+      }
+    ],
+    "publication": {
+      "status": "passed",
+      "cases": [
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-before/checkpoint.json",
+              "before:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": false,
+            "pid": 85179,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "c8763a0c4ea72acabdc9d10bd6c015332617789debdf3ca8164796b43680df09",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-after/checkpoint.json",
+              "after:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": true,
+            "pid": 85181,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/region_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "ceebb667a2dd567017d56f1f84c16ed5f61406c4f165fda360920912f6ea1afb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-before/checkpoint.json",
+              "before:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": false,
+            "pid": 85183,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "ceebb667a2dd567017d56f1f84c16ed5f61406c4f165fda360920912f6ea1afb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-after/checkpoint.json",
+              "after:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": true,
+            "pid": 85185,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/poi_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "e6e9b32ce8c3f1fe5e15581f38e8797b295cee7b60e8025d244e289699d17277",
+            "region/r.-1.-1.mca": "ceebb667a2dd567017d56f1f84c16ed5f61406c4f165fda360920912f6ea1afb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-before/checkpoint.json",
+              "before:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": false,
+            "pid": 85189,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "e6e9b32ce8c3f1fe5e15581f38e8797b295cee7b60e8025d244e289699d17277",
+            "region/r.-1.-1.mca": "ceebb667a2dd567017d56f1f84c16ed5f61406c4f165fda360920912f6ea1afb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "normal",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-after/checkpoint.json",
+              "after:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": true,
+            "pid": 85191,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/normal/entities_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "bccef05b3a18807c3a93036717c0d0735cfc81731fcdecf1de9e0d8b4f268ef9",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "e6e9b32ce8c3f1fe5e15581f38e8797b295cee7b60e8025d244e289699d17277",
+            "region/r.-1.-1.mca": "ceebb667a2dd567017d56f1f84c16ed5f61406c4f165fda360920912f6ea1afb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-before/checkpoint.json",
+              "before:region/c.-1.-1.mcc"
+            ],
+            "target": "region/c.-1.-1.mcc",
+            "after": false,
+            "pid": 85196,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "466a08e211712be0e9462f877b6ec1d67f40bd172fb57f1ba8219c7702f1dc78",
+            "region/r.-1.-1.mca": "4e01fbb3da1c2c0608de5ead5e7495a9a3c6d4f937f2ba9c980e31b06c8ceae4",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-after/checkpoint.json",
+              "after:region/c.-1.-1.mcc"
+            ],
+            "target": "region/c.-1.-1.mcc",
+            "after": true,
+            "pid": 85200,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_c.-1.-1.mcc-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "4e01fbb3da1c2c0608de5ead5e7495a9a3c6d4f937f2ba9c980e31b06c8ceae4",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-before/checkpoint.json",
+              "before:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": false,
+            "pid": 85204,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "4e01fbb3da1c2c0608de5ead5e7495a9a3c6d4f937f2ba9c980e31b06c8ceae4",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-after/checkpoint.json",
+              "after:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": true,
+            "pid": 85208,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/region_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "903ae398923a23659513484b7432b31f5ef4625f11c2a3af8fb54b55b200828e",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-before/checkpoint.json",
+              "before:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": false,
+            "pid": 85211,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "903ae398923a23659513484b7432b31f5ef4625f11c2a3af8fb54b55b200828e",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-after/checkpoint.json",
+              "after:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": true,
+            "pid": 85215,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/poi_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "62a3a317a37c23c575264bda8545e2b61433f23fdd87211006ef8c3e5ea6cd73",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "4881e9f48be52590ed01f7f48b9ad6e7444d55863a3ecef340a4b373106a34db",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-before/checkpoint.json",
+              "before:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": false,
+            "pid": 85219,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "62a3a317a37c23c575264bda8545e2b61433f23fdd87211006ef8c3e5ea6cd73",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "4881e9f48be52590ed01f7f48b9ad6e7444d55863a3ecef340a4b373106a34db",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "external",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-after/checkpoint.json",
+              "after:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": true,
+            "pid": 85223,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/external/entities_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "39746612e9f1820fc6adbcc684a1d9dcd936fc88d6b9e211065d5e4314690bd9",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "784471ed445d8487ca54e7f885ee9dccc150c4f96e588f65864d3b6e2b2b6e8f",
+            "region/c.-1.-1.mcc": "255e895001632e73adb1bc56c7333e70c8c7946eb81407de691fc0036574873d",
+            "region/r.-1.-1.mca": "bf6eb4956f4bdf2cf01cdd5ff02d9ab9d728f53aab6efe0434c9d57280eb5307",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-before/checkpoint.json",
+              "before:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": false,
+            "pid": 85229,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "1f9d366501525d9183199d1a8f390be60a5b3a4b4ac220b808d566f1d3461f0b",
+            "region/r.-1.-1.mca": "4e01fbb3da1c2c0608de5ead5e7495a9a3c6d4f937f2ba9c980e31b06c8ceae4",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-after/checkpoint.json",
+              "after:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": true,
+            "pid": 85233,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "1f9d366501525d9183199d1a8f390be60a5b3a4b4ac220b808d566f1d3461f0b",
+            "region/r.-1.-1.mca": "b0481c6ecc209a64a849c1024613af7024b23388a7bed32880bb1fba0ab333e8",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-before/checkpoint.json",
+              "before:region/c.-1.-1.mcc"
+            ],
+            "target": "region/c.-1.-1.mcc",
+            "after": false,
+            "pid": 85236,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/c.-1.-1.mcc": "1f9d366501525d9183199d1a8f390be60a5b3a4b4ac220b808d566f1d3461f0b",
+            "region/r.-1.-1.mca": "b0481c6ecc209a64a849c1024613af7024b23388a7bed32880bb1fba0ab333e8",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-after/checkpoint.json",
+              "after:region/c.-1.-1.mcc"
+            ],
+            "target": "region/c.-1.-1.mcc",
+            "after": true,
+            "pid": 85240,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/region_c.-1.-1.mcc-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/r.-1.-1.mca": "48e1ea73d28b501afe977e1c1cdfb5ed69127d2067093078b2efb12739909fe6",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-before/checkpoint.json",
+              "before:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": false,
+            "pid": 85243,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "c11af8e17c5000378ea83c92050941934e92aaaa2d301ba99543dd208b9c4dbb",
+            "region/r.-1.-1.mca": "48e1ea73d28b501afe977e1c1cdfb5ed69127d2067093078b2efb12739909fe6",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-after/checkpoint.json",
+              "after:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": true,
+            "pid": 85247,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/poi_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "b5eacc3eaa5569229c8c698f36f5679dc577f623121a6f94f69c5592afa4b718",
+            "region/r.-1.-1.mca": "a21828fb6d3c6169d9a957c3fd4a52ff41ebc4150507c21c5be279887f941deb",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-before/checkpoint.json",
+              "before:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": false,
+            "pid": 85250,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "b5eacc3eaa5569229c8c698f36f5679dc577f623121a6f94f69c5592afa4b718",
+            "region/r.-1.-1.mca": "a21828fb6d3c6169d9a957c3fd4a52ff41ebc4150507c21c5be279887f941deb",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cleanup",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-after/checkpoint.json",
+              "after:entities/r.-1.-1.mca"
+            ],
+            "target": "entities/r.-1.-1.mca",
+            "after": true,
+            "pid": 85254,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cleanup/entities_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "c31fedc1e5acf5eb6b47fa21640bf5b377475662aba46f9bd9c3c496e9114618",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "8dd01ca8c31f715e7cb5aa4c39c4f19530b7cd87002e5a02995fb61a52236654",
+            "region/r.-1.-1.mca": "64c347d6e169ba7a47ee3f66e124cb1316b41eaf1e0b56ec6db88ff15614ca6d",
+            "region/r.0.-1.mca": "7ccdae082f32a54c0857b9ce1f7d6e656d1100d5887c8e75e7e7105531626427"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-before/checkpoint.json",
+              "before:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": false,
+            "pid": 85259,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "entities/r.0.-1.mca": "d5e81058e263d30f2844a18a8d1f1b73c75e2afcd640cbc06bc15d970a070e0d",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "c8763a0c4ea72acabdc9d10bd6c015332617789debdf3ca8164796b43680df09",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-after/checkpoint.json",
+              "after:region/r.-1.-1.mca"
+            ],
+            "target": "region/r.-1.-1.mca",
+            "after": true,
+            "pid": 85261,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/region_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "entities/r.0.-1.mca": "d5e81058e263d30f2844a18a8d1f1b73c75e2afcd640cbc06bc15d970a070e0d",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "5dbacfab6fa9c04db95d30ecb2bb9235fe7bafcd4790cc805839ae8421a26edb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-before/checkpoint.json",
+              "before:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": false,
+            "pid": 85263,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "entities/r.0.-1.mca": "d5e81058e263d30f2844a18a8d1f1b73c75e2afcd640cbc06bc15d970a070e0d",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "28a29471f11180b30eb25db5b77d944f9cad0cca147820c52b3c195602973094",
+            "region/r.-1.-1.mca": "5dbacfab6fa9c04db95d30ecb2bb9235fe7bafcd4790cc805839ae8421a26edb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-after/checkpoint.json",
+              "after:poi/r.-1.-1.mca"
+            ],
+            "target": "poi/r.-1.-1.mca",
+            "after": true,
+            "pid": 85265,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/poi_r.-1.-1.mca-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "entities/r.0.-1.mca": "d5e81058e263d30f2844a18a8d1f1b73c75e2afcd640cbc06bc15d970a070e0d",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "8dd01ca8c31f715e7cb5aa4c39c4f19530b7cd87002e5a02995fb61a52236654",
+            "region/r.-1.-1.mca": "5dbacfab6fa9c04db95d30ecb2bb9235fe7bafcd4790cc805839ae8421a26edb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-before/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-before/checkpoint.json",
+              "before:entities-exchange"
+            ],
+            "target": "entities-exchange",
+            "after": false,
+            "pid": 85268,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-before/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "788aa300720106c54f77ba14fde2723bc974d13526556effcf561ad4c425b669",
+            "entities/r.0.-1.mca": "d5e81058e263d30f2844a18a8d1f1b73c75e2afcd640cbc06bc15d970a070e0d",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "8dd01ca8c31f715e7cb5aa4c39c4f19530b7cd87002e5a02995fb61a52236654",
+            "region/r.-1.-1.mca": "5dbacfab6fa9c04db95d30ecb2bb9235fe7bafcd4790cc805839ae8421a26edb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        },
+        {
+          "kind": "cycle",
+          "status": "passed",
+          "stop": {
+            "command": [
+              "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+              "edit-stop",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-after/world",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/scenario.json",
+              "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-after/checkpoint.json",
+              "after:entities-exchange"
+            ],
+            "target": "entities-exchange",
+            "after": true,
+            "pid": 85270,
+            "exit_code": -9
+          },
+          "reopened": "<PROJECT>/build/dev/runs/20261102T072648.475898Z-6c57d6/world-contracts/publication/cycle/entities-exchange-after/reopened/snapshot.json",
+          "public_files_sha256": {
+            "entities/r.-1.-1.mca": "8762d6e0b082a8c6069078456c167a09b0e34ab0e3da7c1e5853a9d9260197ab",
+            "entities/r.0.-1.mca": "deaf44ea0ba781ff2d04799d0be5f25e6dcab2c65bdb4ade6191145f00010d71",
+            "level.dat": "4b8e0aa54544bee930eaa874f20b0f0d77352e9869387e3dc675e25014babc15",
+            "playerdata/local-id-7ac1b8d7010b.dat": "bebd7c7fd25fb9933b79a0f77829a241c4b9ff288dab4c10914371681bccce8c",
+            "poi/r.-1.-1.mca": "8dd01ca8c31f715e7cb5aa4c39c4f19530b7cd87002e5a02995fb61a52236654",
+            "region/r.-1.-1.mca": "5dbacfab6fa9c04db95d30ecb2bb9235fe7bafcd4790cc805839ae8421a26edb",
+            "region/r.0.-1.mca": "cc89648ee9c3dca302bfc1189dba8a073d463d114eef3d7deb5422621c7a4478"
+          }
+        }
+      ]
+    }
+  },
+  "resource_budget_after": {
+    "free_bytes": 274841600000,
+    "build_bytes": 9541754880,
+    "minimum_free_bytes": 32212254720,
+    "maximum_build_bytes": 21474836480
+  },
+  "cleanup": {
+    "large_world_copies_removed": true,
+    "exported_system_logs_removed": true,
+    "generated_contract_worlds": "removed after successful extraction of commands, PIDs, hashes and results",
+    "shared_build_cache": "retained within 20 GiB budget",
+    "task_review_outputs": "compact facts extracted; temporary task directory removed"
+  }
+}

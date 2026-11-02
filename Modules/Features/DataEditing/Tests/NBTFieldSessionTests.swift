@@ -1,12 +1,9 @@
-import DataUI
-import Voxel
-import Meshing
+import DataEditing
 import Concurrency
 import Formats
 import Document
 @testable import Concurrency
 import XCTest
-@testable import Shell
 
 @MainActor final class NBTFieldSessionTests: XCTestCase {
     func testLargeNBTRefreshIsScheduledOutsideTheMainActorAndFieldChangesKeepTypes() async throws {

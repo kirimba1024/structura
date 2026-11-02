@@ -328,7 +328,7 @@ ComputationPerformanceTests; результат сверять с нынешни
 
 ### A12. Typed NBT без повторного разбора собственного результата
 
-Владельцы: DataEditing, DataUI, Document. [NBTFieldSession.replacing](../Modules/UI/DataUI/Sources/NBTFieldSession.swift)
+Владельцы: DataEditing, DataUI, Document. [NBTFieldSession.replacing](../Modules/Features/DataEditing/Sources/NBTFieldSession.swift)
 меняет typed root, затем кодирует весь SNBT и возвращает только строку.
 [NBTTreePanel](../Modules/UI/DataUI/Sources/NBTTreePanel.swift) по новому text запускает
 refresh; старый source не совпадает, и root снова разбирается из только что созданного текста.
@@ -737,7 +737,7 @@ R512, 3 357 готовых колонок, независимый Isolate 43×22
 настоящие native map prepare/encode/completion на 1280×720. После трёх прогревов
 20 циклов дали RSS +1,03 MiB при бюджете 16 MiB и медиану возврата 30,49 ms;
 история, камера, Undo/Redo и полные хеши мира A/копии сохранены. Пик выборки —
-нижняя оценка этих циклов. Большая серия Open A/B/Cancel остаётся следующим блоком.
+нижняя оценка этих циклов. [Большая серия Open A/B/Cancel 02.11](../measurements/open-cancel-2026-11-02.json) прошла проверки освобождения владельцев и сохранности исходников, но рост RSS/footprint 30,7/31,4 MiB превысил бюджет 16 MiB. Следующий блок — локализовать удержание процесса; прежний native-map результат не заменяет этот отказ.
 
 У [Streaming](../Modules/Engine/Streaming/AGENTS.md) отдельные пределы владельцев;
 их сумма не учитывает все документы, историю, подготовку и незавершённые кадры.
@@ -1124,6 +1124,8 @@ Isolate, его собственные Undo/Save и неизменного ро�
 
 ### maint:M3 — жизненный цикл документа у одного владельца
 
+02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) направляет shutdown в существующий идемпотентный retirement DocumentWorkspace; ожидание принятой записи и общий cache flush сохраняют своих владельцев. Ниже — исходные условия блока.
+
 Владелец: Shell. В [DocumentSession](../Modules/Shell/Sources/App/DocumentSession.swift)
 рядом находятся Open, Cancel, retireDocument, stop и shutdown; они координируют
 несколько одинаковых ресурсов, но имеют разные обязанности. После M2 выделить
@@ -1304,6 +1306,8 @@ ComputationPerformanceTests; не принимать ускорение по о�
 
 ### simp:S2 — один инструмент, одна цель, явные переходы
 
+02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) убирает текущий инструмент из destination и согласование на каждом обновлении viewport; Open инвалидирует поздний выбор шаблона. Ниже — исходные условия блока.
+
 [WorkspaceNavigation](../Modules/Shell/Sources/App/WorkspaceNavigation.swift)
 согласует инструмент в destination с brushModel.pointerTool;
 [IndividualSession.place](../Modules/Features/DataEditing/Composition/IndividualSession.swift)
@@ -1327,9 +1331,10 @@ A → B → A, Esc/Cancel, один Apply/Undo/Redo и Save/reopen времен�
 
 ### simp:S3 — операция независимо от существования View
 
-В [DataWorkspace](../Modules/Features/DataEditing/Composition/DataWorkspace.swift)
-View отменяет и запускает preview; [NBTFieldSession](../Modules/UI/DataUI/Sources/NBTFieldSession.swift)
-содержит подготовку замены данных. Переносить управление подготовкой/принятием/отменой
+02.11: [0391](decisions/0391-session-owned-tools-and-nbt-preparation.md) переносит отложенную NBT-подготовку из задачи View к DocumentSession, а NBTFieldSession/NBTTreeInput — из DataUI к DataEditing. Проверки без View сохраняют typed NBT, Cancel, один Undo и отказ позднего ответа. Остальные размещение/GPU-пути остаются открытыми.
+
+Исходный NBT-путь — [DataWorkspace](../Modules/Features/DataEditing/Composition/DataWorkspace.swift)
+и [NBTFieldSession](../Modules/Features/DataEditing/Sources/NBTFieldSession.swift). Переносить управление подготовкой/принятием/отменой
 к существующему владельцу сеанса, оставляя форме ввод и представление.
 Добавлять EditingTests по появлению самостоятельных контрактов; массовый перенос
 Xcode-тестов не нужен. Gates проверяют новый ввод, уход из формы и поздний ответ.

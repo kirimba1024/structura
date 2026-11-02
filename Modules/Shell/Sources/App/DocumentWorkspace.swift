@@ -122,16 +122,18 @@ import Metal
 
     func mapDiagnostics() async throws -> Data { try await maps.diagnostics() }
 
-    func retire() -> Task<Void,Never> {
+    func retire(drainRendering: Bool? = nil) -> Task<Void,Never> {
         if let retirement { return retirement }
         stopAcceptingChanges()
         let mapRetirement = connected ? maps.retire() : nil
         let task = Task {
             await coordinator.stop()
             await mapRetirement?.value
-            await editingSession?.finish(drainRendering: ready)
-            await coordinator.finish(flushCache: false)
-            await renderer.finish()
+            await editingSession?.finish(drainRendering: drainRendering ?? ready)
+            if drainRendering != false {
+                await coordinator.finish(flushCache: false)
+                await renderer.finish()
+            }
         }
         retirement = task
         return task

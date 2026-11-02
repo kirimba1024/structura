@@ -140,7 +140,7 @@ extension DocumentSession {
         guard (workshop.activeEditor ?? applicationRoot) === owner else { return false }
         owner.modelStudyShown = false
         owner.framingMessage = nil
-        owner.showWorkspace(.scene(.select))
+        owner.showScene(tool: .select)
         owner.startSelecting()
         return true
     }

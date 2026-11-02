@@ -18,7 +18,7 @@ extension DocumentSession {
         editing.copy(intent)
         let follows = editing.placement.followsCursor
         if intent != .move { paletteTab = tab }
-        showWorkspace(.scene(intent == .move ? .select : .paint))
+        showScene(tool: intent == .move ? .select : .paint)
         editing.placement.followsCursor = follows
         revealSidePanels()
         startSelecting()

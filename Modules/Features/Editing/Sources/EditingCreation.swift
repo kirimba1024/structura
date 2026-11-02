@@ -43,7 +43,6 @@ extension EditingSession {
             return
         }
         preview = proposal; placement.followsCursor = true
-        brushModel.pointerTool = .select
         statusModel.message = brushModel.applyImmediately ? "Move the copy, then click to place · Undo reverses the placement" : "Move the copy, click to choose its position, then Apply"
     }
 

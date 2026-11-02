@@ -453,7 +453,6 @@ private struct SceneBackdropState: Equatable {
             trackpadRotation.cancel(); rotationInputRevision = nil
             selectionPress = nil; pointerPressRevision = nil
         }
-        session.synchronizeSceneTool()
         let active = window?.isKeyWindow == true && window?.firstResponder === self && session.acceptsSceneInput && !menuActive
         if !active,session.input.active { session.releaseInput(); selectionPress = nil }
         var input = session.input

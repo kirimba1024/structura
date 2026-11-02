@@ -1,0 +1,439 @@
+{
+  "cancel_guarantees": "Same document, editor, renderer, coordinator, maps, camera, selection, dirty history and Undo/Redo; no implicit Save",
+  "configuration": "Release",
+  "cycles": [
+    {
+      "cycle": 1,
+      "ready_ms": 13000.104958366137,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1292156928,
+        "physical_footprint_bytes": 1358759616,
+        "rss_bytes": 1286275072,
+        "virtual_bytes": 501462614016
+      }
+    },
+    {
+      "cycle": 2,
+      "ready_ms": 12879.812541708816,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1292877824,
+        "physical_footprint_bytes": 1359414976,
+        "rss_bytes": 1286995968,
+        "virtual_bytes": 501462614016
+      }
+    },
+    {
+      "cycle": 3,
+      "ready_ms": 12837.460999959148,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1299070976,
+        "physical_footprint_bytes": 1365657280,
+        "rss_bytes": 1293172736,
+        "virtual_bytes": 501462614016
+      }
+    },
+    {
+      "cycle": 4,
+      "ready_ms": 12862.526750017423,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1301020672,
+        "physical_footprint_bytes": 1367639744,
+        "rss_bytes": 1295155200,
+        "virtual_bytes": 501462614016
+      }
+    },
+    {
+      "cycle": 5,
+      "ready_ms": 12322.777000023052,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1308164096,
+        "physical_footprint_bytes": 1374783192,
+        "rss_bytes": 1302282240,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 6,
+      "ready_ms": 13109.030958323274,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1309016064,
+        "physical_footprint_bytes": 1375749848,
+        "rss_bytes": 1303134208,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 7,
+      "ready_ms": 12950.419666653033,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1311031296,
+        "physical_footprint_bytes": 1377847000,
+        "rss_bytes": 1305247744,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 8,
+      "ready_ms": 12291.617083305027,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1312260096,
+        "physical_footprint_bytes": 1378961112,
+        "rss_bytes": 1306361856,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 9,
+      "ready_ms": 12367.510375042912,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1317224448,
+        "physical_footprint_bytes": 1384023768,
+        "rss_bytes": 1311424512,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 10,
+      "ready_ms": 12365.366250043735,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1317388288,
+        "physical_footprint_bytes": 1384187608,
+        "rss_bytes": 1311490048,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 11,
+      "ready_ms": 13079.596791649237,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1317437440,
+        "physical_footprint_bytes": 1384416984,
+        "rss_bytes": 1311555584,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 12,
+      "ready_ms": 12303.777166642249,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1318436864,
+        "physical_footprint_bytes": 1385498328,
+        "rss_bytes": 1312636928,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 13,
+      "ready_ms": 12307.31754162116,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1318567936,
+        "physical_footprint_bytes": 1385563864,
+        "rss_bytes": 1312669696,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 14,
+      "ready_ms": 12249.809250002727,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1318633472,
+        "physical_footprint_bytes": 1385629400,
+        "rss_bytes": 1312735232,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 15,
+      "ready_ms": 12564.747291617095,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1318682624,
+        "physical_footprint_bytes": 1385678552,
+        "rss_bytes": 1312784384,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 16,
+      "ready_ms": 12407.591999974102,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1319567360,
+        "physical_footprint_bytes": 1386727128,
+        "rss_bytes": 1313669120,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 17,
+      "ready_ms": 13061.594541650265,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1319665664,
+        "physical_footprint_bytes": 1386923736,
+        "rss_bytes": 1313865728,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 18,
+      "ready_ms": 12452.244041662198,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1319829504,
+        "physical_footprint_bytes": 1386989272,
+        "rss_bytes": 1313947648,
+        "virtual_bytes": 501463138304
+      }
+    },
+    {
+      "cycle": 19,
+      "ready_ms": 12295.43574998388,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1324122112,
+        "physical_footprint_bytes": 1391265496,
+        "rss_bytes": 1318223872,
+        "virtual_bytes": 501467332608
+      }
+    },
+    {
+      "cycle": 20,
+      "ready_ms": 12292.43062500609,
+      "memory": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1324122112,
+        "physical_footprint_bytes": 1391281880,
+        "rss_bytes": 1318240256,
+        "virtual_bytes": 501467332608
+      }
+    }
+  ],
+  "os": "Version 27.2 (Build 26B123)",
+  "process_id": 72069,
+  "reason": "The warmed Open cycle exceeded its 16 MiB retention budget",
+  "replacement_guarantees": "Previous document, editor, renderer, coordinator and map owners release; exact terrain ready, no errors, GPU drained",
+  "retention_budget_bytes": 16777216,
+  "sampling": {
+    "after": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 1324122112,
+      "physical_footprint_bytes": 1391281880,
+      "rss_bytes": 1318240256,
+      "virtual_bytes": 501467332608
+    },
+    "attempted_samples": 22085,
+    "before": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 1291124736,
+      "physical_footprint_bytes": 1358382784,
+      "rss_bytes": 1286045696,
+      "virtual_bytes": 501462614016
+    },
+    "elapsed_ms": 252312.63962498633,
+    "interval_ms": 10,
+    "max_gap_ms": 21.051208372227848,
+    "max_observed_compressed_bytes": 0,
+    "max_observed_footprint_bytes": 1392330456,
+    "max_observed_rss_bytes": 1320615936,
+    "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+    "sampling_cancelled": false,
+    "unavailable_samples": 0,
+    "unobserved_intervals_lower_bound": 1
+  },
+  "scenario": "large-world-open-a-b-cancel",
+  "scope": "Headless offscreen exact scene and GPU completion; no physical presentation; initial Open and resource loading precede observation",
+  "settled_footprint_growth_bytes": 32899096,
+  "settled_rss_growth_bytes": 32194560,
+  "status": "failed",
+  "thermal_state_after": 0,
+  "viewport": [
+    1280,
+    720
+  ],
+  "warmup_cycles": 3,
+  "working_set": "Two independent temporary Java worlds, R512, at least 1024 ready columns per accepted Open;40 accepted opens and20 immediate cancels after3 warmups; one prepared installed Java1.21.1 profile",
+  "date": "2026-11-02",
+  "block": "sanity:R2 Open A/B/Cancel",
+  "checks": [
+    {
+      "command": "test MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+      "status": "passed",
+      "pid": 71499,
+      "source_sha256": "65696dc5651594f1d9840ae4e4bde33df12b8b77d6b212c81def75dd3ff2cedb",
+      "seconds": 12.246,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T061310.408157Z-65f0f8/debug.xcresult",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T061310.408157Z-65f0f8/tests.log",
+          "storage": {
+            "free_bytes": 273543745536,
+            "build_bytes": 7829262336,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 71510,
+          "seconds": 11.805,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T061310.408157Z-65f0f8/debug.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess --configuration Release",
+      "status": "failed",
+      "pid": 71564,
+      "source_sha256": "65696dc5651594f1d9840ae4e4bde33df12b8b77d6b212c81def75dd3ff2cedb",
+      "seconds": 624.629,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T061349.176674Z-0718c9/release.xcresult",
+            "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261102T061349.176674Z-0718c9/tests.log",
+          "storage": {
+            "free_bytes": 273543786496,
+            "build_bytes": 7829094400,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 71573,
+          "seconds": 624.272,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "failed: caught error: \"invalid(\"The warmed Open cycle exceeded its 16 MiB retention budget\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess",
+                "testName": "testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess()"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "source_input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+  "source_bytes": 2042785595,
+  "temporary_worlds": [
+    {
+      "status": "cleaned",
+      "pid": 72164,
+      "outcome": "failed",
+      "source_unchanged": true,
+      "input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+      "world_files_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+      "world_files": 799,
+      "world_bytes": 2042785595,
+      "temporary_world_unchanged": true
+    },
+    {
+      "status": "cleaned",
+      "pid": 72164,
+      "outcome": "failed",
+      "source_unchanged": true,
+      "input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+      "world_files_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+      "world_files": 799,
+      "world_bytes": 2042785595,
+      "temporary_world_unchanged": true
+    }
+  ],
+  "exact_ready_and_release_ms": {
+    "median": 5537.927729135845,
+    "maximum": 5602.775708306581
+  },
+  "owner_checks": {
+    "accepted_opens": 40,
+    "cancel_cycles": 20,
+    "previous_owners_released": true,
+    "loaded_columns": [
+      3357
+    ],
+    "gpu_geometry_bytes": [
+      380432748
+    ],
+    "device_allocated_bytes": [
+      456589312
+    ],
+    "document_sessions": [
+      1
+    ],
+    "queues_empty": true
+  },
+  "conclusion": "Behavior, source hashes and owner release passed. Process retention exceeded 16 MiB; cause is unresolved. No cache budget, warmup or retention threshold was changed.",
+  "next_step": "Localize retained process allocations; unchanged owner sizes do not prove allocator or driver responsibility."
+}

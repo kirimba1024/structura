@@ -10,7 +10,7 @@ extension DocumentSession {
         if selectedPointerTool != .select || !showsScene {
             endEditorMode()
             editing.choosePointerTool(.select)
-            showWorkspace(.scene(.select))
+            showScene(tool: .select)
         }
         replacementShown = true
         revealSidePanels()

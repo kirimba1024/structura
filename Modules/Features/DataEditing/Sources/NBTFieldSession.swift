@@ -1,5 +1,3 @@
-import PixelUI
-import Meshing
 import Formats
 import Document
 import Concurrency

@@ -1,6 +1,7 @@
 # DataEditing
 
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
+NBTFieldSession/NBTTreeInput готовят типизированные поля без View и Metal; DataUI передаёт ввод и показывает результат.
 Не зависит от DataUI/PixelUI; формы инвентаря — DataUI, файловая запись — WorldFiles.
 Прямых зависимостей на Assets/Voxel/Meshing/MapsCore нет; операции NBT получает от Document/Formats.
 

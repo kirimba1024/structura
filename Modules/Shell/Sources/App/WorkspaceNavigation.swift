@@ -82,7 +82,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
 }
 
 enum WorkspaceDestination {
-    case scene(PointerTool),map(MapProjection?),atlas,tools(ToolSection),data(DataEditorContext)
+    case scene,map(MapProjection?),atlas,tools(ToolSection),data(DataEditorContext)
 }
 
 enum WorkspaceEditorMode { case select,paint,terrain,erase,search,isolate,jigsaw,wiki }
@@ -105,10 +105,15 @@ extension DocumentSession {
             if application.jigsaw.shown { return .jigsaw }
             if isIsolatedWorkspace || editing?.isolation != nil || modelStudyShown { return .isolate }
         }
+        if case .scene = destination,let editing {
+            return switch editing.brushModel.pointerTool {
+            case .select: .select
+            case .paint: editing.usesTerrainBrush ? .terrain : .paint
+            case .erase: .erase
+            }
+        }
         return switch destination {
-        case .scene(.select): .select
-        case .scene(.paint): editing?.usesTerrainBrush == true ? .terrain : .paint
-        case .scene(.erase): .erase
+        case .scene: nil
         case .tools(.search): .search
         case .tools(.wiki): .wiki
         default: nil
@@ -117,8 +122,7 @@ extension DocumentSession {
 
     var selectedPointerTool: PointerTool? {
         switch destination {
-        case .scene(let tool): tool
-        case .tools(.wiki),.tools(.search): .select
+        case .scene,.tools(.wiki),.tools(.search): editing?.brushModel.pointerTool
         default: nil
         }
     }
@@ -135,7 +139,7 @@ extension DocumentSession {
         guard flyUnavailable == nil else { return }
         if !showsScene || toolWorkspace != nil {
             modelStudyShown = false
-            showWorkspace(.scene(lastSceneTool),preservingPreview: true)
+            showScene(preservingPreview: true)
         }
         startLooking()
     }
@@ -157,13 +161,13 @@ extension DocumentSession {
         if case .scene = destination,!workshop.capturingIsolation,selectedPointerTool == tool,tool != .paint || editing.usesTerrainBrush == terrain { startSelecting(); return }
         if isFlying {
             editing.choosePointerTool(tool,terrain: terrain,keepingSelection: true,keepingPreview: true)
-            showWorkspace(.scene(tool),preservingPreview: true)
+            showScene(tool: tool,preservingPreview: true)
             startSelecting()
             return
         }
         endEditorMode()
         editing.choosePointerTool(tool,terrain: terrain,keepingSelection: isLocalWorkspace)
-        showWorkspace(.scene(tool))
+        showScene(tool: tool)
         startSelecting()
     }
 
@@ -177,13 +181,7 @@ extension DocumentSession {
         editing?.selectionModel.pickingCorner = nil
     }
 
-    func synchronizeSceneTool() {
-        guard let tool = selectedPointerTool,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,
-              !editing.isStamping,!editing.brushModel.strokeActive,editing.brushModel.pointerTool != tool else { return }
-        editing.choosePointerTool(tool)
-    }
-
-    func showScene(preservingPreview: Bool = false) { showWorkspace(.scene(lastSceneTool),preservingPreview: preservingPreview) }
+    func showScene(tool: PointerTool? = nil,preservingPreview: Bool = false) { showWorkspace(.scene,tool: tool,preservingPreview: preservingPreview) }
 
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }

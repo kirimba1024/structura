@@ -388,3 +388,4 @@
 | 0388 | [Оболочка macOS и Minecraft в содержимом](0388-macos-shell-and-minecraft-content.md) | — |
 | 0389 | [Сон по кровати и голова спящих](0389-native-bed-sleeping-pose.md) | принято 01.11.2026 — AN1, сон; Debug/Release по 180 пакетных (3 необязательных пропуска) и 95 hosted на одном снимке, один посторонний отказ; quick. |
 | 0390 | [Общее представление локальных рецептов](0390-shared-recipe-presentation.md) | — |
+| 0391 | [Инструмент, освобождение документа и подготовка NBT у своих владельцев](0391-session-owned-tools-and-nbt-preparation.md) | принято 02.11.2026 — S2/M3 и первый NBT-путь S3. |

@@ -90,7 +90,7 @@ extension DocumentSession {
         guard canChangeEditorMode,let editing else { return false }
         endEditorMode()
         paletteTab = tab
-        showWorkspace(.scene(.paint))
+        showScene(tool: .paint)
         editing.hoverBrush(at: nil)
         revealSidePanels()
         startSelecting()

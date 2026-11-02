@@ -54,7 +54,7 @@ extension DocumentSession {
         guard case .atlas = destination else { return }
         atlas.pause()
         maps.cancelPicking()
-        let target = toScene ? WorkspaceDestination.scene(lastSceneTool) : atlasReturn ?? .scene(lastSceneTool)
+        let target = toScene ? WorkspaceDestination.scene : atlasReturn ?? .scene
         if case .map = target { lastMapWasAtlas = false }
         atlasReturn = nil
         showWorkspace(target,preservingPreview: true)

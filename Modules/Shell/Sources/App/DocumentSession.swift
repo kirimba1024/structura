@@ -73,12 +73,14 @@ struct DocumentOpenFailure {
     var status = "Open a world or structure"
     var dataAcceptanceID: UUID?
     @ObservationIgnored var dataAcceptanceTask: Task<Void,Never>?
+    @ObservationIgnored var dataPreviewID: UUID?
+    @ObservationIgnored var dataPreviewTask: Task<Void,Never>?
     private(set) var openingStage: String?
     private(set) var openingName = ""
     private(set) var openingFailure: DocumentOpenFailure?
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
-    private(set) var destination = WorkspaceDestination.scene(.select)
+    private(set) var destination = WorkspaceDestination.scene
     var replacementShown = false {
         didSet {
             if oldValue,!replacementShown {
@@ -263,6 +265,7 @@ struct DocumentOpenFailure {
         previousOpening?.cancel()
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
+        workspaceRevision &+= 1
         let ticket = generation,retirement = retirement
         openingFailure = nil
         terrainLoading = nil
@@ -356,7 +359,7 @@ struct DocumentOpenFailure {
                         editing.clear()
                         editing.chooseMaterial("minecraft:stone")
                         editing.choosePointerTool(.paint)
-                        destination = .scene(.paint); lastSceneTool = .paint
+                        destination = .scene; lastSceneTool = .paint
                         camera.yaw = 135; camera.pitch = 35
                         var center = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2+0.5
                         center.y = Double(structure.bounds.lower.y)
@@ -442,6 +445,7 @@ struct DocumentOpenFailure {
     func waitForOpening() async { await retryingOpening?.value; await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        cancelDataPreview()
         dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         atlas.retire()
         wiki.reset()
@@ -449,7 +453,7 @@ struct DocumentOpenFailure {
         lastMapWasAtlas = false
         terrainDemand.cancel()
         palettePlacement.cancel(); lightingShown = false; framingMessage = nil
-        destination = .scene(.select); lastSceneTool = .select
+        destination = .scene; lastSceneTool = .select
         maps.shown = false
         documentGeneration = nil
         dialogs.cancel()
@@ -557,7 +561,7 @@ struct DocumentOpenFailure {
     func toggleLook() {
         guard canNavigateWorkspace,sheet == nil else { return }
         let looking = !input.prefersLook
-        if !showsScene { showWorkspace(.scene(lastSceneTool),preservingPreview: true) }
+        if !showsScene { showScene(preservingPreview: true) }
         if looking { startLooking() } else { startSelecting() }
     }
 
@@ -810,12 +814,13 @@ struct DocumentOpenFailure {
 
     func clearHover() { inspection.clear() }
 
-    func showWorkspace(_ destination: WorkspaceDestination,preservingPreview: Bool = false) {
+    func showWorkspace(_ destination: WorkspaceDestination,tool: PointerTool? = nil,preservingPreview: Bool = false) {
         guard canNavigateWorkspace else { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom,case .atlas = destination { return }
         if case .atlas = destination {} else { atlas.pause() }
         replacementShown = false
+        cancelDataPreview()
         workspaceRevision &+= 1
         if case .scene = destination {} else { palettePlacement.cancel() }
         if templateFieldsShown {
@@ -828,15 +833,16 @@ struct DocumentOpenFailure {
         maps.cancelPicking()
         maps.shown = false
         maps.returnToScene()
+        if case .scene = self.destination,let editing { lastSceneTool = editing.brushModel.pointerTool }
+        if let tool { lastSceneTool = tool }
         self.destination = destination
-        if case .scene(let tool) = destination,tool != .select { modelStudyShown = false }
+        if case .scene = destination,lastSceneTool != .select { modelStudyShown = false }
         if case .map = destination { modelStudyShown = false }
         if case .atlas = destination { modelStudyShown = false }
         if case .tools = destination { modelStudyShown = false }
         switch destination {
-        case .scene(let tool):
-            lastSceneTool = tool
-            synchronizeSceneTool()
+        case .scene:
+            editing?.brushModel.pointerTool = lastSceneTool
             updateMap()
             focusScene?()
         case .map(let projection):
@@ -845,6 +851,7 @@ struct DocumentOpenFailure {
             maps.focus(projection)
         case .atlas: break
         case .tools:
+            if showsScene { editing?.brushModel.pointerTool = .select }
             revealSidePanels()
             if showsScene { focusScene?() }
         case .data: revealSidePanels()
@@ -1185,6 +1192,7 @@ struct DocumentOpenFailure {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        cancelDataPreview()
         dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         modelPlayback.select(.still)
         atlas.retire()
@@ -1264,21 +1272,18 @@ struct DocumentOpenFailure {
     func shutdown(drainRendering: Bool = true) async {
         terrainDemand.cancel()
         if ownsSharedContext { issues.stopObservingWorkspace() }
-        destination = .scene(.select); lastSceneTool = .select
+        destination = .scene; lastSceneTool = .select
         maps.shown = false
         stop()
         if !isWorkshop { for child in workshop.documents { await child.shutdown(drainRendering: drainRendering) } }
-        await coordinator?.stop()
-        await maps.stop()
+        let current = workspace?.retire(drainRendering: drainRendering)
+        if current == nil { await maps.retire().value }
         if !drainRendering { await cache?.stop() }
         await opening?.value
         await retirement?.value
-        await editing?.finish(drainRendering: drainRendering)
+        await current?.value
         await releaseJigsawFile()
         guard drainRendering else { return }
-        await coordinator?.finish()
-        await maps.finish()
-        await renderer?.finish()
         await cache?.flush()
     }
 

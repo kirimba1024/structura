@@ -42,7 +42,7 @@ extension EditingSession {
     }
 
 
-    package func proposeNBT(remove: Bool = false,immediately: Bool = false) {
+    package func proposeNBT(remove: Bool = false,immediately: Bool = false,acceptPreview: @escaping @MainActor () -> Bool = { true }) {
         guard !busy,let inspected = blockInspection,objectModel.inspectedObject else { return }
         let files = files
         prepareAction("Preview NBT") { document,_ in
@@ -54,6 +54,7 @@ extension EditingSession {
             guard await document.revision == captured.revision else { throw WorldError.invalid("The document changed while preparing NBT; preview again") }
             return (prepared,input.draft)
         } receive: { prepared,draft in
+            guard acceptPreview() else { return }
             self.pendingNBTDraft = draft
             guard self.submit(prepared.proposal,immediately: immediately) else { self.pendingNBTDraft = nil; return }
             self.placement.stopStamping()

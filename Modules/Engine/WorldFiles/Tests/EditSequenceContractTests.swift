@@ -224,6 +224,29 @@ final class EditSequenceContractTests: XCTestCase {
         }
     }
 
+    func testTwentyAcceptedEditsUndoRedoAndReopenAcrossRegionAndSectionSeams() async throws {
+        let domain = ContractBox(origin: .init(x: 510,y: 15,z: -2),size: .init(x: 8,y: 4,z: 8))
+        let driver = try EditContractDriver(domain: domain)
+        defer { driver.remove() }
+        var model = ReferenceEdits(domain)
+        let edits: [ContractAction] = (0..<20).map { index in
+            .fill(.init(origin: .init(x: 510+index%8,y: 15+index/8,z: -1),size: .init(x: 1,y: 1,z: 1)),states[1+index%3])
+        }
+        let actions = edits+Array(repeating: ContractAction.undo,count: 20)+Array(repeating: .redo,count: 20)+[.save,.reopen]
+        for (step,action) in actions.enumerated() {
+            try await driver.perform(action)
+            model.apply(action)
+            let actual = try await driver.observe(),context = "Step \(step): \(action)"
+            XCTAssertEqual(actual.cells,model.cells,context)
+            XCTAssertEqual(actual.disk,model.saved,context)
+            XCTAssertEqual(actual.canUndo,model.cursor > 0,context)
+            XCTAssertEqual(actual.canRedo,model.cursor+1 < model.history.count,context)
+            XCTAssertEqual(actual.dirty,model.cells != model.saved,context)
+            if step == 19 { XCTAssertEqual(model.cursor,20) }
+            if step == 39 { XCTAssertEqual(model.cursor,0) }
+        }
+    }
+
     private func run(seed: UInt64) async throws {
         let driver = try EditContractDriver(domain: domain)
         defer { driver.remove() }

@@ -40,7 +40,7 @@ extension EditingSession {
         }
     }
 
-    package func proposeEntities(remove: Bool = false,immediately: Bool = false) {
+    package func proposeEntities(remove: Bool = false,immediately: Bool = false,acceptPreview: @escaping @MainActor () -> Bool = { true }) {
         guard let inspection = entityInspection else { return }
         fileAction("Preparing creature changes…",kind: .preparation) {
             guard self.selectionRequest == inspection.request else {
@@ -56,6 +56,7 @@ extension EditingSession {
                 throw WorldError.invalid("The document or selection changed; find creatures again")
             }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
+            guard acceptPreview() else { return }
             self.acceptEntityNBT(prepared,draft: input.draft,immediately: immediately)
         }
     }

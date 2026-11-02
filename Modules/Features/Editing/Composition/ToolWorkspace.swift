@@ -19,7 +19,7 @@ extension DocumentSession {
         if toolWorkspace == .search { return }
         endEditorMode()
         editing.choosePointerTool(.select)
-        showWorkspace(.scene(.select))
+        showScene(tool: .select)
         openTools(.search)
     }
 
