@@ -55,6 +55,7 @@ private struct SceneBackdropState: Equatable {
     let revision: UInt64
     let preview: UInt64
     let presentation: UInt64?
+    let presentationBuffer: ObjectIdentifier?
     let player: UInt64
     let camera: CameraPresentation
     let pixels: SIMD2<Int>
@@ -298,6 +299,7 @@ private struct SceneBackdropState: Equatable {
             let planes = session.clipPlanes
             let state = SceneBackdropState(document: ObjectIdentifier(editing),navigation: session.workspaceRevision,
                 revision: editing.documentRevision,preview: editing.previewTicket,presentation: editing.presentedPreview?.generation,
+                presentationBuffer: editing.presentedPreview?.render.map { ObjectIdentifier($0.mask.buffer) },
                 player: session.scenePlayer.revision,camera: session.cameraPresentation,pixels: SIMD2(texture.width,texture.height),
                 options: session.sceneViewOptions,environment: session.sceneEnvironment,clip: planes.0,clip2: planes.1,
                 panels: session.sceneRightPanelWidth,bounds: session.showsBounds,terrain: session.progress)

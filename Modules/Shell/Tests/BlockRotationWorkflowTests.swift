@@ -344,7 +344,13 @@ import simd
         XCTAssertNotNil(editing.preview)
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
         XCTAssertEqual(prepared.command.changedBlocks,expected == original ? 0 : 1)
-        XCTAssertTrue(editing.previewDetail.hasPrefix(expected == original ? "No changes" : "Rotate · 1 block"),editing.previewDetail)
+        if expected == original {
+            XCTAssertTrue(editing.previewDetail.hasPrefix("No blocks would change"),editing.previewDetail)
+            XCTAssertFalse(editing.canApplyPreview)
+        } else {
+            XCTAssertTrue(editing.previewDetail.hasPrefix("Rotate · 1 block"),editing.previewDetail)
+            XCTAssertTrue(editing.canApplyPreview)
+        }
         try await verifyState(original)
         let shown = try await SceneCapture.pixels(viewport.sceneFrame(texture: texture,camera: camera),in: fixture.session)
         XCTAssertGreaterThan(Set(shown).count,4)

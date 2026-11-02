@@ -124,16 +124,22 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     return out;
 }
 
-bool previewReplaces(float3 point,const device int4 *slots,uint size) {
+bool previewMaskContains(int3 key,const device int4 *slots,uint size,uint tag) {
     if (size == 0) { return false; }
-    int3 key = int3(floor(point));
-    uint hash = (uint(key.x)*73856093u) ^ (uint(key.y)*19349663u) ^ (uint(key.z)*83492791u);
+    uint hash = (uint(key.x)*73856093u) ^ (uint(key.y)*19349663u) ^ (uint(key.z)*83492791u) ^ (tag-1u);
     uint index = hash & (size-1);
     while (slots[index].w != 0) {
-        if (all(slots[index].xyz == key)) { return true; }
+        if (slots[index].w == int(tag) && all(slots[index].xyz == key)) { return true; }
         index = (index+1) & (size-1);
     }
     return false;
+}
+
+bool previewReplaces(float3 point,const device int4 *slots,uint size,constant int4 *offsets) {
+    if (size == 0) { return false; }
+    int3 key = int3(floor(point));
+    return previewMaskContains(key+offsets[0].xyz,slots,size,1u)
+        || (offsets[1].w != 0 && previewMaskContains(key+offsets[1].xyz,slots,size,2u));
 }
 
 float4 portalColor(float2 position,constant CameraFrame &camera,uint4 frames,texture2d<float> sky,texture2d<float> surface) {
@@ -153,8 +159,8 @@ float4 portalColor(float2 position,constant CameraFrame &camera,uint4 frames,tex
 
 fragment float4 terrainFragment(RasterFragment in [[stage_in]],bool frontFacing [[front_facing]], texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],
-    const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
-    if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
+    const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]],constant int4 *maskOffsets [[buffer(4)]]) {
+    if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize,maskOffsets)) { discard_fragment(); }
     constexpr sampler mipSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     constexpr sampler pixelSampler(coord::normalized, address::repeat, filter::nearest);
     uint surface = RenderSurfaceFlagsForTerrain((in.material >> 16) & 7u);
@@ -249,9 +255,9 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]],
 }
 
 fragment float4 objectFragment(ObjectFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d<float> atlas [[texture(0)]],texture2d_array<float> tiles [[texture(1)]],
-    texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+    texture2d<float> portalSky [[texture(5)]],texture2d<float> portalSurface [[texture(6)]],const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]],constant int4 *maskOffsets [[buffer(4)]]) {
     if ((in.material & RenderSurfaceSingleSided) != 0 && !frontFacing) { discard_fragment(); }
-    if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
+    if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize,maskOffsets)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     constexpr sampler tileSampler(coord::normalized,address::repeat,filter::nearest);
     constexpr sampler mipSampler(coord::normalized,address::repeat,mag_filter::nearest,min_filter::nearest,mip_filter::linear);

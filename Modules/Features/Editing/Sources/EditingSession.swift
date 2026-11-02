@@ -73,6 +73,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
     }
     package let previewWork = LatestTask()
+    @ObservationIgnored package let placementBodyWork = LatestTask()
+    @ObservationIgnored package var placementBody: PlacementBodyState?
     @ObservationIgnored package var previewGeneration: UInt64 = 0
     package let rotationWork = LatestTask()
     package var rotationAxes: Set<BlockAxis> = []
@@ -452,6 +454,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let work: @Sendable (WorldDocument,UUID) async throws -> DocumentChange = { [weak self] document,id in
             let prepared = await self?.preparedEdit(generation: generation)
             if let prepared,let change = try await document.apply(prepared,id: id) { return change }
+            if await self?.hasPlacementBody(generation: generation) == true {
+                let candidate = try await document.prepareEdit(edits,label: proposal.label).edit
+                let prepared = await self?.preparedEdit(generation: generation) ?? candidate
+                await self?.bindPlacementBody(prepared,generation: generation)
+                if let change = try await document.apply(prepared,id: id) { return change }
+            }
             return try await document.edit(edits,label: proposal.label,id: id)
         }
         switch proposal {
@@ -864,7 +872,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
         let region = issues?.enabled == true ? selection.map { "\($0.lower.x),\($0.lower.y),\($0.lower.z):\($0.upper.x),\($0.upper.y),\($0.upper.z)" } ?? "" : ""
         let previewWork = previewWork
-        let needsPreview = preview != nil
+        let needsPreview = preview != nil && presentedPreview?.isPlacementBody != true
         let selectionBefore = selectionModel.snapshot
         if !needsPreview { previewWork.cancel() }
         operations.start(kind: .change,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: { document,id in
@@ -944,6 +952,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         projections.cancel()
         roomProjections?.cancel()
         previewWork.cancel()
+        placementBodyWork.cancel()
+        if placementBody?.prepared != true { placementBody = nil }
         rotationWork.cancel()
         operations.cancelPreparation()
     }
@@ -952,6 +962,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         blockTransform.cancel(); placement.stop()
         cancelStroke()
         pauseBackgroundWork()
+        clearPlacementBody()
     }
 
     package func settleAcceptedChanges() async {

@@ -24,7 +24,8 @@ final class PreviewRotationTests: XCTestCase {
         let empty = pixels(texture)
         var images: [[UInt8]] = []
         for mode: Float in [0,2,1] {
-            let vertices = [SIMD4<Float>(-1,0,0,1),SIMD4<Float>(1,0,0,1),SIMD4<Float>(0,2,0,1)].map {
+            let vertices = [SIMD4<Float>(-1,0,0,1),SIMD4<Float>(1,0,0,1),SIMD4<Float>(1,2,0,1),
+                SIMD4<Float>(-1,0,0,1),SIMD4<Float>(1,2,0,1),SIMD4<Float>(-1,2,0,1)].map {
                 PreviewVertex(position: $0,texture: SIMD4(0.5,0.5,0,mode),color: SIMD4(repeating: 1))
             }
             frame.preview = try await renderer.preparePreview(PreviewGeometry(vertices: vertices,origin: .zero,changedCells: 1))
@@ -50,7 +51,8 @@ final class PreviewRotationTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 160,height: 120,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let vertices = [SIMD4<Float>(-1,0,0,1),SIMD4<Float>(2,0,0,1),SIMD4<Float>(0,2,1,1)].map {
+        let vertices = [SIMD4<Float>(-1,0,0,1),SIMD4<Float>(2,0,0,1),SIMD4<Float>(2,2,1,1),
+            SIMD4<Float>(-1,0,0,1),SIMD4<Float>(2,2,1,1),SIMD4<Float>(-1,2,1,1)].map {
             PreviewVertex(position: $0,texture: SIMD4(0.5,0.5,0,0),color: SIMD4(0.9,0.2,0.3,0.7))
         }
         let prepared = try await renderer.preparePreview(PreviewGeometry(vertices: vertices,origin: .zero,changedCells: 1))

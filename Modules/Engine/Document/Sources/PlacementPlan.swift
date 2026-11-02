@@ -9,9 +9,11 @@ package struct PlacementPlan: Sendable {
         package let offset: SIMD3<Int>
         package init(clipboard: BlockClipboard,offset: SIMD3<Int>) { self.clipboard = clipboard; self.offset = offset }
     }
-    package var clipboard: BlockClipboard
+    package private(set) var contentID = UUID()
+    package var clipboard: BlockClipboard { didSet { contentID = UUID() } }
     package var origin: BlockPosition
-    package var source: SelectionRequest? = nil
+    package var source: SelectionRequest? = nil { didSet { contentID = UUID(); sourceEntities = source == nil ? nil : clipboard.entities } }
+    package private(set) var sourceEntities: [NBT]?
     package var predicate: BlockPredicate = .any
     package var includeAir = true
     package var repeatCount = 1
@@ -91,6 +93,7 @@ package struct PlacementPlan: Sendable {
         self.clipboard = clipboard
         self.origin = origin
         self.source = source
+        sourceEntities = source == nil ? nil : clipboard.entities
         self.predicate = predicate
         self.includeAir = includeAir
         self.repeatCount = repeatCount

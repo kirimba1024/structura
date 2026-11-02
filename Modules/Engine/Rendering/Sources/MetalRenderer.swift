@@ -738,7 +738,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func preparePreview(_ geometry: PreviewGeometry?) async throws -> RenderPreview? {
-        guard !stopped,let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty || !geometry.replacedBlocks.isEmpty || !geometry.replacedEntities.isEmpty else { return nil }
+        guard !stopped,let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty || !geometry.replacedBlocks.isEmpty || !geometry.replacedEntities.isEmpty || geometry.sourceMask?.blocks.isEmpty == false else { return nil }
         guard geometry.vertices.count <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         await beginResourcePreparation()
         defer { endResourcePreparation() }
@@ -753,7 +753,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private nonisolated func uploadPreview(_ geometry: PreviewGeometry,check: @Sendable () throws -> Void = {}) throws -> RenderPreview {
-        let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
+        let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin,source: geometry.sourceMask)
         let faceSize = Int(RenderPreviewVertexCount)
         guard geometry.vertices.count%faceSize == 0 else { throw WorldError.invalid("Invalid preview faces") }
         var vertices: [PreviewVertex] = [],blended: [PreviewVertex] = [],overlays: [PreviewVertex] = []
@@ -778,7 +778,8 @@ package actor MetalRenderer: TerrainDestination {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
         var result = try RenderPreview(geometry: geometryBuffer(vertices),overlays: geometryBuffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
-            maskedColumns: Set(geometry.replacedBlocks.map(\.column)),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects,invalidatedLight: geometry.invalidatedLight)
+            maskedColumns: Set(geometry.replacedBlocks.map(\.column)).union(geometry.sourceMask?.blocks.map(\.column) ?? []),mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects,invalidatedLight: geometry.invalidatedLight,
+            sourceMaskOrigin: mask.sourceOrigin,sourceMaskedColumns: Set(geometry.sourceMask?.blocks.map(\.column) ?? []))
         result.translucent = try geometryBuffer(blended)
         if let translucent = result.translucent {
             result.blendOrder = try BlendOrder.preview(blended,buffer: translucent.buffer,slots: RenderingResources.frameSlots,device: device,check: check)
@@ -948,6 +949,11 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFragmentTexture(texture,index: 1)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         let mask = preview?.mask
+        let maskOrigin = preview?.sourceMaskOrigin != nil ? (try? BlockPosition.containing(camera.position)) ?? mask?.origin ?? .zero : mask?.origin ?? .zero
+        func offset(from origin: BlockPosition) -> SIMD4<Int32> {
+            SIMD4(Int32(maskOrigin.x-origin.x),Int32(maskOrigin.y-origin.y),Int32(maskOrigin.z-origin.z),1)
+        }
+        var maskOffsets = (offset(from: mask?.origin ?? maskOrigin),preview?.sourceMaskOrigin.map(offset) ?? SIMD4<Int32>.zero)
         var maskSize = mask?.count ?? 0
         let supportsCompact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && (submission.isolation == nil || submission.isolatedTerrain != nil)
         let compactObjects = supportsCompact && maskSize == 0 && submission.view.showsCreatures
@@ -955,6 +961,7 @@ package actor MetalRenderer: TerrainDestination {
         let compactWater = submission.view.surfaceGrid ? gridWaterPipeline : compactWaterPipeline
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: MemoryLayout<UInt32>.size,index: 3)
+        encoder.setFragmentBytes(&maskOffsets,length: MemoryLayout<(SIMD4<Int32>,SIMD4<Int32>)>.stride,index: 4)
         var emptyMaskOffset = SIMD4<Float>.zero
         encoder.setVertexBytes(&emptyMaskOffset,length: MemoryLayout<SIMD4<Float>>.stride,index: 4)
         sample.visibleColumns = ordered.count
@@ -1091,7 +1098,6 @@ package actor MetalRenderer: TerrainDestination {
                 var origin = columnOrigin(address,terrain: !objects)
                 encoder.setVertexBytes(&origin,length: MemoryLayout<SIMD4<Float>>.stride,index: 2)
                 if !columnCompact && (mask != nil || submission.referenceTerrain) {
-                    let maskOrigin = mask?.origin ?? .zero
                     var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                     encoder.setVertexBytes(&maskOffset,length: MemoryLayout<SIMD4<Float>>.stride,index: 4)
                 }
@@ -1157,7 +1163,6 @@ package actor MetalRenderer: TerrainDestination {
                 var origin = columnOrigin(blend.address,terrain: !objects)
                 encoder.setVertexBytes(&origin,length: MemoryLayout<SIMD4<Float>>.stride,index: 2)
                 encoder.setFragmentBytes(&maskSize,length: MemoryLayout<UInt32>.size,index: 3)
-                let maskOrigin = mask?.origin ?? .zero
                 var maskOffset = SIMD4<Float>(Float(blend.address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(blend.address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: MemoryLayout<SIMD4<Float>>.stride,index: 4)
             } else if let actor = sceneObjects,blend.kind == 2 {

@@ -73,14 +73,19 @@ import XCTest
             }
             editing.apply()
             await editing.waitForAction()
+            if !stale {
+                XCTAssertFalse(editing.canApplyPreview)
+                XCTAssertTrue(probe.events.isEmpty)
+                XCTAssertFalse(prepared.hasChanges)
+                let history = await editing.document.history()
+                XCTAssertTrue(history.entries.isEmpty)
+                await editing.finish()
+                continue
+            }
             XCTAssertEqual(probe.events, ["changed"])
             XCTAssertTrue(probe.commands.isEmpty)
             let change = try XCTUnwrap(probe.changes.first)
             XCTAssertNotEqual(change.commandID, prepared.identifier)
-            if !stale {
-                XCTAssertNil(change.commandID)
-                XCTAssertTrue(change.affected.isEmpty)
-            }
             await editing.finish()
         }
     }

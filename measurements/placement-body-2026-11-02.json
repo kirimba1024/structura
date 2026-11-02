@@ -1,0 +1,1254 @@
+{
+  "date": "2026-11-02",
+  "status": "complete",
+  "baseline": {
+    "command": "test PlacementBodyMeasurementsTests/testTwoHundredPosesWhileDestinationReadIsHeld --configuration Release",
+    "status": "passed",
+    "pid": 21840,
+    "head": "687891d4956131c47f9acc4a232c303a403386c8",
+    "source_sha256": "26d0c2c09fc29c1c2e945458433a95ed6ad5c85cdcb95a5cc3fc1c18549ebe4d",
+    "sources_unchanged": true,
+    "seconds": 114.36,
+    "run": "20261102T143602.094129Z-e13f79",
+    "metrics": {
+      "blocked_allocations": {
+        "bytes": 5284480,
+        "count": 2
+      },
+      "clipboard_cells": 26488,
+      "clipboard_size": [
+        43,
+        22,
+        28
+      ],
+      "cold_exact_milliseconds": 59.020833345130086,
+      "configuration": "Release",
+      "cpu_milliseconds": 121.25299999999999,
+      "current_pose_samples": 0,
+      "distinct_visible_geometry_buffers": 1,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 85114880,
+        "physical_footprint_bytes": 50463512,
+        "rss_bytes": 85114880,
+        "virtual_bytes": 500777517056
+      },
+      "memory_blocked": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 86196224,
+        "physical_footprint_bytes": 51430168,
+        "rss_bytes": 86196224,
+        "virtual_bytes": 500777517056
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 99762176,
+        "physical_footprint_bytes": 59736880,
+        "rss_bytes": 94486528,
+        "virtual_bytes": 500783824896
+      },
+      "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+      "moving_milliseconds": 1.507250010035932,
+      "pose_handler_milliseconds": {
+        "maximum": 0.02012500772252679,
+        "p50": 0.005499983672052622,
+        "p95": 0.007541675586253405,
+        "p99": 0.009750016033649445
+      },
+      "pose_samples": 200,
+      "process_id": 21925,
+      "ready_allocations": {
+        "bytes": 10573856,
+        "count": 4
+      },
+      "released_to_exact_milliseconds": 52.39370831986889,
+      "scenario": "placement-body-200-held-destination",
+      "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+      "source_sha256": "26d0c2c09fc29c1c2e945458433a95ed6ad5c85cdcb95a5cc3fc1c18549ebe4d",
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_allocations": {
+        "bytes": 5284480,
+        "count": 2
+      }
+    },
+    "steps": [
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 21851,
+        "log": "<PROJECT>/build/dev/runs/20261102T143602.094129Z-e13f79/tests.log",
+        "seconds": 113.952,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "storage": {
+          "free_bytes": 271653998592,
+          "build_bytes": 11897753600,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        }
+      }
+    ]
+  },
+  "verification_scope": "Headless current checkout with existing unrelated UI changes; no window, source-world writes, downloads or clean-commit verification.",
+  "diagnostic_runs": [
+    {
+      "command": "test PlacementPreviewTests PreviewSurfaceContextTests PlacementBodyTests PlacementBodyRenderingTests CurrentPlacementTests AcceptedPreviewHandoffTests PreviewRotationTests LightingRegressionTests BrushPathTests GestureCompletionTests BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+      "status": "failed",
+      "pid": 24886,
+      "source_sha256": "a4c372eda67f5f297dbf93886c5c21243413b736d35b8f72c627550106df9043",
+      "sources_unchanged": true,
+      "seconds": 48.719,
+      "run": "20261102T152307.187485Z-1b7e0c",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Failed",
+          "totalTestCount": 61,
+          "passedTests": 57,
+          "failedTests": 4,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "failed: caught error: \"invalid(\"Invalid preview faces\")\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 59,
+              "testIdentifierString": "PreviewRotationTests/testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewRotationTests/testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted",
+              "testName": "testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted()"
+            },
+            {
+              "failureText": "failed: caught error: \"invalid(\"Invalid preview faces\")\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 61,
+              "testIdentifierString": "PreviewRotationTests/testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewRotationTests/testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable",
+              "testName": "testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"[]\") is not equal to (\"[\"changed\"]\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 2,
+              "testIdentifierString": "AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame",
+              "testName": "testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed - No blocks would change. Cancel this preview to adjust the operation.",
+              "targetName": "StructuraTests",
+              "testIdentifier": 6,
+              "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+              "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "test PlacementPreviewTests PreviewSurfaceContextTests PlacementBodyTests PlacementBodyRenderingTests CurrentPlacementTests AcceptedPreviewHandoffTests PreviewRotationTests LightingRegressionTests BrushPathTests GestureCompletionTests BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+      "status": "failed",
+      "pid": 27123,
+      "source_sha256": "ec104fea5a11c506818635d5a20857fa01f3ca0678dd93aebf400b1253988f07",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "seconds": 5.126,
+      "run": "20261102T153758.961241Z-768083",
+      "reason": "Concurrent Atlas edit failed compilation: optional WorldAtlasCache.Lease passed to a required Lease argument. No placement test executed."
+    },
+    {
+      "command": "placement body stable snapshot: Debug/Release/ASan and 200-pose measurement",
+      "status": "failed",
+      "pid": 34085,
+      "source_sha256": "5c249e7bc114c055d7c937a47bbb72ebe62c9a5c4c0391ee9e36e4ff361667a1",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift"
+      ],
+      "seconds": 125.061,
+      "run": "20261102T161416.598106Z-554585",
+      "reason": "Concurrent BlendOrder radix code failed Release compilation due to a stride name collision; Debug 66 had passed."
+    }
+  ],
+  "existing_test_baseline": {
+    "method": "Restore only the 10 owned modified production files from HEAD, retain the foreign MetalRenderer cancellation check, move only 5 new owned files aside. Restore the diff and verify all 15 file hashes. No checkout/tree copy.",
+    "runs": [
+      {
+        "command": "test PreviewRotationTests AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+        "status": "failed",
+        "pid": 26176,
+        "source_sha256": "4e916d95b742559b691c1894f4a26dd7f585178c9dfa3cea9156ae22bb32eca0",
+        "sources_unchanged": true,
+        "seconds": 105.298,
+        "run": "20261102T153217.122376Z-a42c91",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 26202,
+            "log": "<PROJECT>/build/dev/runs/20261102T153217.122376Z-a42c91/tests.log",
+            "seconds": 104.919,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 5,
+              "passedTests": 1,
+              "failedTests": 4,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "failed: caught error: \"invalid(\"Invalid preview faces\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 3,
+                  "testIdentifierString": "PreviewRotationTests/testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewRotationTests/testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted",
+                  "testName": "testDestinationMaterialKeepsItsColorsWhenThePreviewBecomesCommitted()"
+                },
+                {
+                  "failureText": "failed: caught error: \"invalid(\"Invalid preview faces\")\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 5,
+                  "testIdentifierString": "PreviewRotationTests/testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewRotationTests/testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable",
+                  "testName": "testGPUPreviewRotationMatchesRotatedVerticesAndLeavesTheOriginalBufferUsable()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"[]\") is not equal to (\"[\"changed\"]\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/AcceptedPreviewHandoffTests/testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame",
+                  "testName": "testRepreparedStaleAndNoChangeCommandsNeverPublishAnOldFrame()"
+                },
+                {
+                  "failureText": "XCTAssertTrue failed - No blocks would change. Cancel this preview to adjust the operation.",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+                  "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+                }
+              ]
+            },
+            "storage": {
+              "free_bytes": 271302115328,
+              "build_bytes": 12079038464,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      }
+    ],
+    "exit_code": 65
+  },
+  "atlas_compile_support": "The concurrent loadProgressively callback incorrectly required Lease, while readLease returns Lease? and imageLease accepts Lease?. Changed only that callback parameter to Lease?, matching loadPinned and legacy-cache handling; the line stays with the foreign Atlas WIP and is excluded from this commit.",
+  "owned_sources_sha256": {
+    "Modules/Engine/Document/Sources/PlacementPlan.swift": "7301fcad94cb20d61fad32a684b08bd36b51fe530760c4fd19f30405f21a6974",
+    "Modules/Engine/Meshing/Sources/PreviewCellMask.swift": "4f278c49ff0f90e90ec25da8d10795e4ab00c9e86595a1ecc35f111003dfeb7f",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "81e639c23307762ad7b3feeb60796a864733440934f55090abb230b9599f0c18",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "8ff9ef7e6947baf4bf847e4c50cd2da725e708a99ecbb0e6ed07cfdd723962fd",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "538fe259ac959e7b8c380f1366d717ebbcc7f0f4d316234ce6195d2debe42de7",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "081e708ff0d838d99cdafd012bd6dff8eb418f79a7fa8b5171428ec63f227323",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "1b1862f98be14d6af380c34a9004885af6ca65bd9617c36acfc0125ec0cddd3b",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "fa45cf12c174749ca44347882f4805edcbdd0a50a2878846f656dcc876bbc5c4",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "fd141c922cb9bd927d59a103446d8230d35bb5b91115ce144789c3b97a8b5179",
+    "Modules/Features/Editing/Sources/PreviewPresentation.swift": "ab8dc88fad2697a6d54962e7af07976226b3bc854caf94a48156b5890a8e664c",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "f16a1114f3e1cfb2670a51be195e08c6d08287abab0d446e22cc8abbcecfc4ce",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "7585244a53e37d6a0f8eb3e1e798e2108f4533031f1739e2a1f26b0f3ced856f",
+    "Modules/Engine/Meshing/Tests/PlacementPreviewTests.swift": "3122ed3d3139bc81c6e37ac89377218132fb199abaf115eb2048d05eaeddba21",
+    "Modules/Shell/Tests/PlacementBodyMeasurementsTests.swift": "136202000c237abf2c0e2a30a452f9579bcd5333f19c38dd73c1cfc58e488d76",
+    "Modules/Shell/Tests/PlacementBodyTests.swift": "6dbd2679708d0e6df35b99321b0b8e66c4195a7cb4f41a0ef601e1d6aebdf947",
+    "Modules/Shell/Tests/PlacementBodyRenderingTests.swift": "99f57e786358528e557a732baee31e42d30428721ee17a40f54c8fb69061af64",
+    "Modules/Shell/Tests/AcceptedPreviewHandoffTests.swift": "cc17806226116e423030cbe8804c0cc493e47a76e652162e08ba50d47d402543",
+    "Modules/Shell/Tests/BlockRotationWorkflowTests.swift": "029de5eb907539fe98870c9f746983ff3dd51192e3fa8922e337346f934c1dbc",
+    "Modules/Shell/Tests/PreviewRotationTests.swift": "d42baeb89e137094919aa5f1d852e3510157165e64a6f32f9e481fb877acfa73"
+  },
+  "existing_test_expectations_corrected": [
+    "PreviewRotationTests supplied 3 vertices, while the pre-existing renderer contract requires 6 per face; fixtures now describe full quads and retain the color/rotation comparisons.",
+    "AcceptedPreviewHandoffTests now expects the already-known no-op to disable Apply and emit no command; the stale command still re-prepares and must not publish an old frame.",
+    "BlockRingScenario expects the actionable no-change refusal for symmetric rotations and enabled Apply for a real state change."
+  ],
+  "scope": "One reusable body for a single unfiltered block placement, including Move and Keep placing. Repeats, predicates, entity-only and hit-test latency keep their existing routes. Canonical edits, NBT, Undo and Save remain exact.",
+  "memory_policy": "One current body, existing face/cell limits and scheduler. No per-pose GPU upload, new worker pool, global LRU, copied source tree or large temporary world.",
+  "last_owned_changes": [],
+  "sort_compile_support": "Qualified Swift.stride in the concurrent new BlendOrder radix pass because its existing stride property shadows the global function. No sort logic changed; the line stays with the foreign sort WIP.",
+  "superseded_runs": [
+    {
+      "command": "placement body final: targeted Debug/Release, lifetime and GPU ASan",
+      "status": "changed",
+      "pid": 29766,
+      "source_sha256": "cb2b9e3fe476fca8e6e9623d4ce2b915ab8925bda921897f98ff48acf953b5d8",
+      "sources_unchanged": false,
+      "changed_sources": [
+        ".swift-format",
+        "Modules/Engine/Meshing/Sources/PlacementPreview.swift",
+        "Modules/Engine/Meshing/Tests/PlacementPreviewTests.swift",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift",
+        "Modules/Features/Atlas/Sources/WorldAtlasImages.swift",
+        "Modules/Features/Editing/Sources/EditingPlacementPreview.swift",
+        "Modules/Features/Inspection/Composition/TargetModelView.swift",
+        "Modules/Shell/Tests/CursorPreviewCacheTests.swift",
+        "Modules/Shell/Tests/PlacementBodyMeasurementsTests.swift",
+        "Modules/Shell/Tests/PlacementBodyRenderingTests.swift",
+        "Modules/Shell/Tests/PlacementBodyTests.swift",
+        "Modules/Shell/Tests/PreviewSortMeasurementsTests.swift",
+        "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift",
+        "Modules/Shell/Tests/WorkbenchFeedbackTests.swift",
+        "Modules/Shell/Tests/WorldAtlasPresentationTests.swift"
+      ],
+      "seconds": 812.421,
+      "exit_code": 1,
+      "run": "20261102T155455.599602Z-75ceaa",
+      "steps": [
+        {
+          "name": "debug-package",
+          "status": "passed",
+          "pid": 29775,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/debug-package.log",
+          "seconds": 15.67,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271393914880,
+            "build_bytes": 11934990336,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "debug",
+          "status": "passed",
+          "pid": 30134,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/debug.log",
+          "seconds": 91.227,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271392325632,
+            "build_bytes": 11935297536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release-package",
+          "status": "passed",
+          "pid": 30655,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/release-package.log",
+          "seconds": 197.43,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271386578944,
+            "build_bytes": 11937816576,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release",
+          "status": "passed",
+          "pid": 31583,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/release.log",
+          "seconds": 291.17,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271378325504,
+            "build_bytes": 11946688512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan-package",
+          "status": "passed",
+          "pid": 32007,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/asan-package.log",
+          "seconds": 94.535,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271359545344,
+            "build_bytes": 11961933824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan",
+          "status": "passed",
+          "pid": 33162,
+          "log": "<PROJECT>/build/dev/runs/20261102T155455.599602Z-75ceaa/asan.log",
+          "seconds": 121.963,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271289217024,
+            "build_bytes": 12003741696,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    {
+      "command": "placement body final stable validation and 200-pose measurement",
+      "status": "changed",
+      "pid": 36237,
+      "source_sha256": "e98adab7e90b92ced7e000ba0db7082441eb46251326383bb90f66e59b6461b2",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift",
+        "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift"
+      ],
+      "seconds": 372.647,
+      "exit_code": 1,
+      "run": "20261102T162745.890768Z-db082e",
+      "steps": [
+        {
+          "name": "debug-package",
+          "status": "passed",
+          "pid": 36245,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewSurfaceContextTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/debug-package.log",
+          "seconds": 32.076,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271066095616,
+            "build_bytes": 12101771264,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "debug",
+          "status": "passed",
+          "pid": 36569,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/debug.log",
+          "seconds": 72.681,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271062503424,
+            "build_bytes": 12102242304,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release-package",
+          "status": "passed",
+          "pid": 36917,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewSurfaceContextTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/release-package.log",
+          "seconds": 16.953,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271059292160,
+            "build_bytes": 12103639040,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release",
+          "status": "passed",
+          "pid": 37037,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/release.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/release.log",
+          "seconds": 18.173,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271058804736,
+            "build_bytes": 12103651328,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan-package",
+          "status": "passed",
+          "pid": 37113,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests",
+            "--sanitize",
+            "address"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/asan-package.log",
+          "seconds": 32.46,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271056699392,
+            "build_bytes": 12104433664,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan",
+          "status": "passed",
+          "pid": 37456,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests/testCursorFollowingTransformsKeepTheWorldAnchorAndReturnAfterAFullCycle",
+            "-only-testing:StructuraTests/GestureCompletionTests/testCancelRejectsALatePasteClickWhileANewClickCanFinish",
+            "-only-testing:StructuraTests/GestureCompletionTests/testEarlierTrackingCannotReplaceAConfirmedClickWhenItFinishesLate",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/asan.log",
+          "seconds": 71.465,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271060594688,
+            "build_bytes": 12105375744,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "pose-measurement",
+          "status": "passed",
+          "pid": 37779,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/pose-measurement/release.xcresult",
+            "-only-testing:StructuraTests/PlacementBodyMeasurementsTests/testTwoHundredPosesWhileDestinationReadIsHeld",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T162745.890768Z-db082e/pose-measurement.log",
+          "seconds": 128.299,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 271050805248,
+            "build_bytes": 12108709888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ],
+      "provisional_metrics": {
+        "blocked_allocations": {
+          "bytes": 10568960,
+          "count": 4,
+          "preparations": 2
+        },
+        "clipboard_cells": 26488,
+        "clipboard_size": [
+          43,
+          22,
+          28
+        ],
+        "cold_exact_milliseconds": 71.52054167818278,
+        "configuration": "Release",
+        "cpu_milliseconds": 138.88000000000002,
+        "current_pose_samples": 200,
+        "distinct_visible_geometry_buffers": 1,
+        "memory_before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 92012544,
+          "physical_footprint_bytes": 57393968,
+          "rss_bytes": 92012544,
+          "virtual_bytes": 500782989312
+        },
+        "memory_blocked": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 92078080,
+          "physical_footprint_bytes": 52101912,
+          "rss_bytes": 86884352,
+          "virtual_bytes": 500778270720
+        },
+        "memory_ready": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 100941824,
+          "physical_footprint_bytes": 66093872,
+          "rss_bytes": 100941824,
+          "virtual_bytes": 500796227584
+        },
+        "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+        "moving_milliseconds": 1.3384167104959488,
+        "pose_handler_milliseconds": {
+          "maximum": 0.014125020243227482,
+          "p50": 0.0045416527427732944,
+          "p95": 0.005375011824071407,
+          "p99": 0.005624955520033836
+        },
+        "pose_samples": 200,
+        "process_id": 37875,
+        "ready_allocations": {
+          "bytes": 15858336,
+          "count": 6,
+          "preparations": 3
+        },
+        "released_to_exact_milliseconds": 56.31537502631545,
+        "scenario": "placement-body-200-held-destination",
+        "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+        "source_sha256": "e98adab7e90b92ced7e000ba0db7082441eb46251326383bb90f66e59b6461b2",
+        "status": "complete",
+        "thermal_state": 0,
+        "warm_allocations": {
+          "bytes": 10568960,
+          "count": 4,
+          "preparations": 2
+        }
+      }
+    }
+  ],
+  "acceptance_runs": [
+    {
+      "command": "placement body: final unchanged Debug/Release/ASan and 200-pose measurement",
+      "status": "passed",
+      "pid": 39320,
+      "head": "687891d4956131c47f9acc4a232c303a403386c8",
+      "source_sha256": "a55ce804adaff99f948c6566f9ad630605bae3adf981004630ebc37a8e71f5e0",
+      "sources_unchanged": true,
+      "seconds": 79.687,
+      "exit_code": 0,
+      "run": "20261102T163749.673837Z-388e78",
+      "steps": [
+        {
+          "name": "debug-package",
+          "status": "passed",
+          "pid": 39328,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewSurfaceContextTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/debug-package.log",
+          "seconds": 11.456,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270737432576,
+            "build_bytes": 12106829824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "debug",
+          "status": "passed",
+          "pid": 39481,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/debug.log",
+          "seconds": 25.556,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270735405056,
+            "build_bytes": 12106846208,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release-package",
+          "status": "passed",
+          "pid": 39554,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewSurfaceContextTests"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/release-package.log",
+          "seconds": 6.669,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270733893632,
+            "build_bytes": 12107829248,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "release",
+          "status": "passed",
+          "pid": 39656,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/release.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testLargeRingRotationHasBoundedPreviewPreservesNBTAndSurvivesUndoSaveAndReopen",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPendingMoveShowsItsSourceUntilCancelOrApplyAndPasteHasNoSource",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+            "-only-testing:StructuraTests/BrushPathTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMatchingMaterialAcrossPreviewModesKeepsTheSameSurface",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PreviewRotationTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/release.log",
+          "seconds": 7.187,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270733930496,
+            "build_bytes": 12107841536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan-package",
+          "status": "passed",
+          "pid": 39697,
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.PlacementPreviewTests",
+            "--sanitize",
+            "address"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/asan-package.log",
+          "seconds": 7.57,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270732546048,
+            "build_bytes": 12108828672,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "asan",
+          "status": "passed",
+          "pid": 39798,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests/testCursorFollowingTransformsKeepTheWorldAnchorAndReturnAfterAFullCycle",
+            "-only-testing:StructuraTests/GestureCompletionTests/testCancelRejectsALatePasteClickWhileANewClickCanFinish",
+            "-only-testing:StructuraTests/GestureCompletionTests/testEarlierTrackingCannotReplaceAConfirmedClickWhenItFinishesLate",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/asan.log",
+          "seconds": 16.984,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270732271616,
+            "build_bytes": 12108840960,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "pose-measurement",
+          "status": "passed",
+          "pid": 39887,
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/pose-measurement/release.xcresult",
+            "-only-testing:StructuraTests/PlacementBodyMeasurementsTests/testTwoHundredPosesWhileDestinationReadIsHeld",
+            "test"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261102T163749.673837Z-388e78/pose-measurement.log",
+          "seconds": 3.897,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 270730702848,
+            "build_bytes": 12109484032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    }
+  ],
+  "candidate": {
+    "metrics": {
+      "blocked_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      },
+      "clipboard_cells": 26488,
+      "clipboard_size": [
+        43,
+        22,
+        28
+      ],
+      "cold_exact_milliseconds": 62.78454163111746,
+      "configuration": "Release",
+      "cpu_milliseconds": 127.495,
+      "current_pose_samples": 200,
+      "distinct_visible_geometry_buffers": 1,
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 91947008,
+        "physical_footprint_bytes": 57213720,
+        "rss_bytes": 91947008,
+        "virtual_bytes": 500783300608
+      },
+      "memory_blocked": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 92012544,
+        "physical_footprint_bytes": 51987224,
+        "rss_bytes": 86867968,
+        "virtual_bytes": 500778008576
+      },
+      "memory_ready": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 100859904,
+        "physical_footprint_bytes": 65930008,
+        "rss_bytes": 100859904,
+        "virtual_bytes": 500795965440
+      },
+      "memory_scope": "Three process boundary snapshots; not a phase peak or repeated-cycle retention measurement.",
+      "moving_milliseconds": 1.088083314243704,
+      "pose_handler_milliseconds": {
+        "maximum": 0.015333353076130152,
+        "p50": 0.004125002305954695,
+        "p95": 0.0044166226871311665,
+        "p99": 0.005333335138857365
+      },
+      "pose_samples": 200,
+      "process_id": 39917,
+      "ready_allocations": {
+        "bytes": 15858336,
+        "count": 6,
+        "preparations": 3
+      },
+      "released_to_exact_milliseconds": 54.85929164569825,
+      "scenario": "placement-body-200-held-destination",
+      "scope": "Headless pose publication and Metal buffer preparation; no drawn frame or hardware input-to-present measurement",
+      "source_sha256": "a55ce804adaff99f948c6566f9ad630605bae3adf981004630ebc37a8e71f5e0",
+      "status": "complete",
+      "thermal_state": 0,
+      "warm_allocations": {
+        "bytes": 10568960,
+        "count": 4,
+        "preparations": 2
+      }
+    },
+    "run": "20261102T163749.673837Z-388e78"
+  },
+  "comparison": {
+    "kind": "One descriptive Release process per version; behavior and allocation reuse are checked, timing differences are not statistical speedup evidence.",
+    "current_poses_before": 0,
+    "current_poses_after": 200,
+    "per_pose_gpu_allocations": 0,
+    "additional_warm_gpu_buffer_bytes": 5284480,
+    "cold_exact_delta_milliseconds": 3.763708285987377,
+    "released_to_exact_delta_milliseconds": 2.465583325829357,
+    "cpu_delta_milliseconds": 6.242000000000019,
+    "warm_rss_delta_bytes": 6832128,
+    "warm_footprint_delta_bytes": 6750208,
+    "ready_rss_delta_bytes": 6373376,
+    "ready_footprint_delta_bytes": 6193128
+  },
+  "owned_sources_hash_scope": "Full tested working-tree files, including concurrent changes in shared MetalRenderer and MetalViewport. Only placement-owned hunks are staged; this receipt is not a clean-commit build.",
+  "acceptance_summary": {
+    "Debug": 66,
+    "Release": 66,
+    "ASan": 20,
+    "Release_measurement": 1,
+    "skipped": 0,
+    "same_source_snapshot": true
+  }
+}

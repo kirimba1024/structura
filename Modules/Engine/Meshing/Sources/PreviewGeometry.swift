@@ -18,6 +18,11 @@ package struct PreviewVertex: Sendable {
 }
 
 package struct PreviewGeometry: Sendable {
+    package struct SourceMask: Sendable {
+        package let origin: BlockPosition
+        package let blocks: [BlockPosition]
+        package init(origin: BlockPosition,blocks: [BlockPosition]) { self.origin = origin; self.blocks = blocks }
+    }
     package let vertices: [PreviewVertex]
     package let origin: BlockPosition
     package let changedCells: Int
@@ -25,9 +30,12 @@ package struct PreviewGeometry: Sendable {
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
     package var invalidatedLight: Set<ColumnAddress> = []
+    package var sourceMask: SourceMask?
     package var destinationOnly: Self {
-        Self(vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
+        var result = Self(vertices: vertices.filter { RenderPreviewMode(UInt32($0.texture.w)) != RenderPreviewRemoved },origin: origin,changedCells: changedCells,
              replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects,invalidatedLight: invalidatedLight)
+        result.sourceMask = sourceMask
+        return result
     }
     package static let faceLimit = 131_072
     package static let vertexLimit = faceLimit*6
@@ -70,6 +78,7 @@ package struct PreviewGeometry: Sendable {
                 PreviewVertex(position: $0.position+SIMD4(offset,0),texture: $0.texture,color: $0.color)
             }
             replacedBlocks += part.replacedBlocks
+            replacedBlocks += part.sourceMask?.blocks ?? []
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
             effects += part.effects.prefix(max(0,EntityEffect.frameLimit-effects.count))

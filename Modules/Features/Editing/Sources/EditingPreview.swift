@@ -8,22 +8,27 @@ import Foundation
 
 extension EditingSession {
     package func updatePreviewGeometry() {
-        guard !retired else { previewWork.cancel(); return }
+        guard !retired else { previewWork.cancel(); clearPlacementBody(); return }
         previewGeneration &+= 1
         let generation = previewGeneration
-        updateRotationAxes()
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
+        let reusedBody = updatePlacementBody(proposal,materials: materials,generation: generation)
+        if !reusedBody || rotationRevision != documentRevision { updateRotationAxes() }
         if proposal != nil { closeHistoryInspection() }
         let pivot = blockTransform.pivot
         previewFailure = nil
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
-        if let proposal,proposal.displayedEntity == nil { projections.preparePreview(matching: proposal.placement?.clipboard) }
+        if let proposal,proposal.displayedEntity == nil,!reusedBody { projections.preparePreview(matching: proposal.placement?.clipboard) }
         if proposal == nil { presentedPreview = nil }
         else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
-        previewWork.start(coalescing: proposal?.brush == true) { [self] request in
+        previewWork.start(coalescing: proposal?.brush == true || reusedBody) { [self] request in
             guard let proposal else { _ = try? await show(nil); return }
             do {
                 try Task.checkCancellation()
+                if placementBody != nil {
+                    try await placementBodyWork.waitCancellable()
+                    guard previewWork.accepts(request),previewGeneration == generation else { return }
+                }
                 if case .quarantineRemoval(let entry) = proposal {
                     let edit = try await document.prepareQuarantineRemoval(entry.record,expectedSource: entry.sourceDigest)
                     guard previewWork.accepts(request),previewGeneration == generation,await document.matches(edit) else { return }
@@ -112,7 +117,8 @@ extension EditingSession {
             } catch is CancellationError {
             } catch {
                 if previewWork.accepts(request),previewGeneration == generation {
-                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot)
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: presentedPreview?.isPlacementBody == true ? presentedPreview?.render : nil,pivot: pivot,
+                        generation: generation,isPlacementBody: presentedPreview?.isPlacementBody == true)
                     previewFailure = error.localizedDescription
                     previewDetail = error.localizedDescription
                     projections.preparePreview(error.localizedDescription)
