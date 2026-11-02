@@ -1,6 +1,7 @@
 import Assets
 import Concurrency
 import Diagnostics
+import Darwin
 import Document
 import Editing
 import Formats
@@ -61,6 +62,7 @@ import Synchronization
             for _ in 0..<3 {
                 _ = try await alternateCycle(session,first: first,second: second,materials: materials,texture: texture,minimumLoaded: 1024)
             }
+            let heapBefore = Self.heapFields(),materialCountBefore = materials.cachedMaterialCount
             let (result,observation) = await ProcessMemory.observing(every: .milliseconds(10)) { @MainActor in
                 for index in 0..<20 {
                     let started = ProcessInfo.processInfo.systemUptime
@@ -87,6 +89,8 @@ import Synchronization
                 "scope":"Headless offscreen exact scene and GPU completion; no physical presentation; initial Open and resource loading precede observation",
                 "working_set":"Two independent temporary Java worlds, R512, at least 1024 ready columns per accepted Open;40 accepted opens and20 immediate cancels after3 warmups; one prepared installed Java1.21.1 profile",
                 "viewport":[1280,720],"retention_budget_bytes":16<<20,
+                "heap_before":heapBefore,"heap_after":Self.heapFields(),
+                "material_cache_entries_before":materialCountBefore,"material_cache_entries_after":materials.cachedMaterialCount,
                 "settled_rss_growth_bytes":growth?.rss as Any? ?? NSNull(),"settled_footprint_growth_bytes":growth?.footprint as Any? ?? NSNull(),
                 "cancel_guarantees":"Same document, editor, renderer, coordinator, maps, camera, selection, dirty history and Undo/Redo; no implicit Save",
                 "replacement_guarantees":"Previous document, editor, renderer, coordinator and map owners release; exact terrain ready, no errors, GPU drained"
@@ -436,10 +440,18 @@ import Synchronization
         let execution = WorkScheduler.shared.statistics
         let terrain = await session.coordinator?.statistics()
         return ["cycle":index+1,"ready_ms":returnMilliseconds,"process_memory":memory?.fields as Any? ?? NSNull(),
+            "heap":Self.heapFields(),
             "device_allocated_bytes":session.device?.currentAllocatedSize as Any? ?? NSNull(),"renderer":report,"maps":maps,
             "document_sessions":session.application.documentSessions.count,
             "terrain":["active":terrain?.active as Any? ?? NSNull(),"loaded":terrain?.loaded as Any? ?? NSNull(),"missing":terrain?.missing as Any? ?? NSNull(),"requested":terrain?.requested as Any? ?? NSNull()],
             "queues":["running":execution.running,"waiting":execution.waiting,"files":session.editing?.files.outstanding as Any? ?? NSNull()]]
+    }
+
+    private nonisolated static func heapFields() -> [String:UInt64] {
+        var value = malloc_statistics_t()
+        malloc_zone_statistics(nil,&value)
+        return ["blocks_in_use":UInt64(value.blocks_in_use),"size_in_use":UInt64(value.size_in_use),
+            "max_size_in_use":UInt64(value.max_size_in_use),"size_allocated":UInt64(value.size_allocated)]
     }
 
     private func texture(_ session: DocumentSession) throws -> any MTLTexture {

@@ -45,6 +45,7 @@ package struct MaterialLibrary: Sendable {
         let values = Mutex<[BlockState: BlockMaterial]>([:])
     }
     private let materialCache = MaterialCache()
+    package var cachedMaterialCount: Int { materialCache.values.withLock { $0.count } }
     private let textureAverages: [SIMD3<Double>]
     package let identity = UUID()
     package static let textureLayerLimit = 2048

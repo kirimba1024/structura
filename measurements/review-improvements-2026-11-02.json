@@ -1,7 +1,7 @@
 {
   "format": 1,
   "date": "2026-11-02",
-  "status": "in-progress",
+  "status": "checked",
   "snow_and_ground": {
     "status": "passed",
     "checks": [
@@ -270,9 +270,643 @@
     "scope": "Context-specific editorial clarification; tool tiers, loot gates and counts, biome examples, named recipe/brewing inputs, bookshelf knowledge book. Identity, resource routes, recipe inputs/results, and review states unchanged. Durability units clarified as points."
   },
   "memory": {
-    "status": "pending"
+    "cancel_guarantees": "Same document, editor, renderer, coordinator, maps, camera, selection, dirty history and Undo/Redo; no implicit Save",
+    "configuration": "Release",
+    "cycles": 20,
+    "heap_after": {
+      "blocks_in_use": 1801840,
+      "max_size_in_use": 0,
+      "size_allocated": 827473920,
+      "size_in_use": 607036576
+    },
+    "heap_before": {
+      "blocks_in_use": 1788429,
+      "max_size_in_use": 0,
+      "size_allocated": 814514176,
+      "size_in_use": 605761200
+    },
+    "material_cache_entries_after": 714,
+    "material_cache_entries_before": 714,
+    "os": "Version 27.2 (Build 26B123)",
+    "process_id": 94127,
+    "replacement_guarantees": "Previous document, editor, renderer, coordinator and map owners release; exact terrain ready, no errors, GPU drained",
+    "retention_budget_bytes": 16777216,
+    "sampling": {
+      "after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1324859392,
+        "physical_footprint_bytes": 1369491208,
+        "rss_bytes": 1319075840,
+        "virtual_bytes": 501461581824
+      },
+      "attempted_samples": 22261,
+      "before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1312129024,
+        "physical_footprint_bytes": 1356056328,
+        "rss_bytes": 1306263552,
+        "virtual_bytes": 501461008384
+      },
+      "elapsed_ms": 256153.22325000307,
+      "interval_ms": 10,
+      "max_gap_ms": 779.4428750057705,
+      "max_observed_compressed_bytes": 0,
+      "max_observed_footprint_bytes": 1370294024,
+      "max_observed_rss_bytes": 1322303488,
+      "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+      "sampling_cancelled": false,
+      "unavailable_samples": 0,
+      "unobserved_intervals_lower_bound": 124
+    },
+    "scenario": "large-world-open-a-b-cancel",
+    "scope": "Headless offscreen exact scene and GPU completion; no physical presentation; initial Open and resource loading precede observation",
+    "settled_footprint_growth_bytes": 13434880,
+    "settled_rss_growth_bytes": 12812288,
+    "status": "passed-current-snapshot",
+    "thermal_state_after": 0,
+    "viewport": [
+      1280,
+      720
+    ],
+    "warmup_cycles": 3,
+    "working_set": "Two independent temporary Java worlds, R512, at least 1024 ready columns per accepted Open;40 accepted opens and20 immediate cancels after3 warmups; one prepared installed Java1.21.1 profile",
+    "source_input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+    "source_bytes": 2042785595,
+    "checks": [
+      {
+        "command": "test MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners --configuration Release",
+        "pid": 93721,
+        "status": "passed",
+        "seconds": 287.14,
+        "source_sha256": "17d3c57d09c68d2450c4826894369b3e1fc82b5f8b67faabde5a3102be202a7c",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T100505.092108Z-e74257",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261102T100505.092108Z-e74257/release.xcresult",
+              "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T100505.092108Z-e74257/tests.log",
+            "storage": {
+              "free_bytes": 275616456704,
+              "build_bytes": 9548296192,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 93732,
+            "seconds": 286.796,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T100505.092108Z-e74257/release.xcresult"
+          }
+        ]
+      },
+      {
+        "command": "test MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess --configuration Release",
+        "pid": 94082,
+        "status": "passed",
+        "seconds": 304.565,
+        "source_sha256": "17d3c57d09c68d2450c4826894369b3e1fc82b5f8b67faabde5a3102be202a7c",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T101048.010831Z-4667c8",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261102T101048.010831Z-4667c8/release.xcresult",
+              "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testLargeWorldOpenAlternateCancelCyclesMeasureTheWholeProcess",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T101048.010831Z-4667c8/tests.log",
+            "storage": {
+              "free_bytes": 271537451008,
+              "build_bytes": 9552166912,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 94093,
+            "seconds": 304.326,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T101048.010831Z-4667c8/release.xcresult"
+          }
+        ]
+      },
+      {
+        "command": "test MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+        "pid": 94192,
+        "status": "passed",
+        "seconds": 71.395,
+        "source_sha256": "17d3c57d09c68d2450c4826894369b3e1fc82b5f8b67faabde5a3102be202a7c",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261102T101712.397168Z-34651c",
+        "steps": [
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261102T101712.397168Z-34651c/debug.xcresult",
+              "-only-testing:StructuraTests/MemoryLifecycleMeasurementsTests/testWorldAlternateCancelKeepsHistoryAndReleasesPreviousOwners",
+              "test"
+            ],
+            "status": "passed",
+            "log": "<PROJECT>/build/dev/runs/20261102T101712.397168Z-34651c/tests.log",
+            "storage": {
+              "free_bytes": 271535824896,
+              "build_bytes": 9552347136,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            },
+            "pid": 94204,
+            "seconds": 71.173,
+            "exit_code": 0,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "result_bundle_removed": "<PROJECT>/build/dev/runs/20261102T101712.397168Z-34651c/debug.xcresult"
+          }
+        ]
+      }
+    ],
+    "cycles_after_ready": [
+      {
+        "cycle": 1,
+        "ready_ms": 13050.05408328725,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1314586624,
+          "physical_footprint_bytes": 1358464776,
+          "rss_bytes": 1308721152,
+          "virtual_bytes": 501461008384
+        },
+        "heap": {
+          "blocks_in_use": 1792447,
+          "max_size_in_use": 0,
+          "size_allocated": 818741248,
+          "size_in_use": 605412304
+        }
+      },
+      {
+        "cycle": 2,
+        "ready_ms": 13571.337624976877,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1314996224,
+          "physical_footprint_bytes": 1358776072,
+          "rss_bytes": 1309097984,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1789587,
+          "max_size_in_use": 0,
+          "size_allocated": 819167232,
+          "size_in_use": 605528928
+        }
+      },
+      {
+        "cycle": 3,
+        "ready_ms": 12343.854166625533,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1315536896,
+          "physical_footprint_bytes": 1359824648,
+          "rss_bytes": 1309638656,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1792570,
+          "max_size_in_use": 0,
+          "size_allocated": 818741248,
+          "size_in_use": 606096816
+        }
+      },
+      {
+        "cycle": 4,
+        "ready_ms": 12342.100166657474,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1318207488,
+          "physical_footprint_bytes": 1362691848,
+          "rss_bytes": 1312407552,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1791330,
+          "max_size_in_use": 0,
+          "size_allocated": 818708480,
+          "size_in_use": 605973600
+        }
+      },
+      {
+        "cycle": 5,
+        "ready_ms": 12312.041666649748,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1318469632,
+          "physical_footprint_bytes": 1362855688,
+          "rss_bytes": 1312571392,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1792394,
+          "max_size_in_use": 0,
+          "size_allocated": 823361536,
+          "size_in_use": 604548320
+        }
+      },
+      {
+        "cycle": 6,
+        "ready_ms": 12322.765583288856,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1318469632,
+          "physical_footprint_bytes": 1362921200,
+          "rss_bytes": 1312653312,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1794358,
+          "max_size_in_use": 0,
+          "size_allocated": 822935552,
+          "size_in_use": 605993584
+        }
+      },
+      {
+        "cycle": 7,
+        "ready_ms": 12984.781916660722,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1318469632,
+          "physical_footprint_bytes": 1363019528,
+          "rss_bytes": 1312735232,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1791441,
+          "max_size_in_use": 0,
+          "size_allocated": 823001088,
+          "size_in_use": 605980224
+        }
+      },
+      {
+        "cycle": 8,
+        "ready_ms": 13089.16570834117,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1318993920,
+          "physical_footprint_bytes": 1363379976,
+          "rss_bytes": 1313112064,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1792526,
+          "max_size_in_use": 0,
+          "size_allocated": 823001088,
+          "size_in_use": 605948464
+        }
+      },
+      {
+        "cycle": 9,
+        "ready_ms": 12321.069875033572,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1319043072,
+          "physical_footprint_bytes": 1363429128,
+          "rss_bytes": 1313161216,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1794458,
+          "max_size_in_use": 0,
+          "size_allocated": 823033856,
+          "size_in_use": 606134992
+        }
+      },
+      {
+        "cycle": 10,
+        "ready_ms": 12941.545833309647,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1320615936,
+          "physical_footprint_bytes": 1365133064,
+          "rss_bytes": 1314734080,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1796475,
+          "max_size_in_use": 0,
+          "size_allocated": 823361536,
+          "size_in_use": 605650496
+        }
+      },
+      {
+        "cycle": 11,
+        "ready_ms": 12576.040708343498,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1320697856,
+          "physical_footprint_bytes": 1365214984,
+          "rss_bytes": 1314799616,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1795028,
+          "max_size_in_use": 0,
+          "size_allocated": 823033856,
+          "size_in_use": 606193008
+        }
+      },
+      {
+        "cycle": 12,
+        "ready_ms": 12955.731291673146,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1320714240,
+          "physical_footprint_bytes": 1365231368,
+          "rss_bytes": 1314816000,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1796369,
+          "max_size_in_use": 0,
+          "size_allocated": 823001088,
+          "size_in_use": 605808016
+        }
+      },
+      {
+        "cycle": 13,
+        "ready_ms": 12848.528333299328,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1320747008,
+          "physical_footprint_bytes": 1365821192,
+          "rss_bytes": 1315405824,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1798575,
+          "max_size_in_use": 0,
+          "size_allocated": 827228160,
+          "size_in_use": 606644704
+        }
+      },
+      {
+        "cycle": 14,
+        "ready_ms": 12539.511708368082,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1321369600,
+          "physical_footprint_bytes": 1365870320,
+          "rss_bytes": 1315471360,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1801214,
+          "max_size_in_use": 0,
+          "size_allocated": 827195392,
+          "size_in_use": 607508000
+        }
+      },
+      {
+        "cycle": 15,
+        "ready_ms": 12577.735041675624,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324007424,
+          "physical_footprint_bytes": 1368524552,
+          "rss_bytes": 1318109184,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1801128,
+          "max_size_in_use": 0,
+          "size_allocated": 827473920,
+          "size_in_use": 607213936
+        }
+      },
+      {
+        "cycle": 16,
+        "ready_ms": 12423.166125023272,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324580864,
+          "physical_footprint_bytes": 1369097992,
+          "rss_bytes": 1318682624,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1798280,
+          "max_size_in_use": 0,
+          "size_allocated": 827228160,
+          "size_in_use": 606436256
+        }
+      },
+      {
+        "cycle": 17,
+        "ready_ms": 13054.006499995012,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324613632,
+          "physical_footprint_bytes": 1369147144,
+          "rss_bytes": 1318731776,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1799116,
+          "max_size_in_use": 0,
+          "size_allocated": 827473920,
+          "size_in_use": 606025328
+        }
+      },
+      {
+        "cycle": 18,
+        "ready_ms": 12992.371583357453,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324679168,
+          "physical_footprint_bytes": 1369196296,
+          "rss_bytes": 1318780928,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1800045,
+          "max_size_in_use": 0,
+          "size_allocated": 827113472,
+          "size_in_use": 606341488
+        }
+      },
+      {
+        "cycle": 19,
+        "ready_ms": 13550.261541677173,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324695552,
+          "physical_footprint_bytes": 1369229064,
+          "rss_bytes": 1318813696,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1803378,
+          "max_size_in_use": 0,
+          "size_allocated": 827113472,
+          "size_in_use": 607021696
+        }
+      },
+      {
+        "cycle": 20,
+        "ready_ms": 13008.274250023533,
+        "process_memory": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1324859392,
+          "physical_footprint_bytes": 1369409288,
+          "rss_bytes": 1318993920,
+          "virtual_bytes": 501461581824
+        },
+        "heap": {
+          "blocks_in_use": 1801925,
+          "max_size_in_use": 0,
+          "size_allocated": 827473920,
+          "size_in_use": 607054816
+        }
+      }
+    ],
+    "owner_checks": {
+      "accepted_opens": 40,
+      "cancel_cycles": 20,
+      "previous_owners_released": true,
+      "loaded_columns": [
+        3357
+      ],
+      "device_allocated_bytes": [
+        456589312
+      ],
+      "gpu_geometry_bytes": [
+        380867968
+      ],
+      "document_sessions": [
+        1
+      ],
+      "queues_empty": true,
+      "gpu_in_flight": 0,
+      "pending_replacements": 0
+    },
+    "heap_accounting": {
+      "live_growth_bytes": 1275376,
+      "allocated_growth_bytes": 12959744,
+      "scope": "All malloc zones. Allocated bytes are reserve, not live payload. The benchmark itself retains 20 diagnostic rows. max_size_in_use is 0 on this runtime and is not interpreted as a peak."
+    },
+    "temporary_worlds": [
+      {
+        "status": "cleaned",
+        "pid": 94213,
+        "outcome": "passed",
+        "source_unchanged": true,
+        "input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+        "world_files_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+        "world_files": 799,
+        "world_bytes": 2042785595,
+        "temporary_world_unchanged": true
+      },
+      {
+        "status": "cleaned",
+        "pid": 94213,
+        "outcome": "passed",
+        "source_unchanged": true,
+        "input_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+        "world_files_sha256": "bfc2ad1da5a87dcb0d2af9a9d4ccceaee39315b24e8300825b59a0f033c336e4",
+        "world_files": 799,
+        "world_bytes": 2042785595,
+        "temporary_world_unchanged": true
+      }
+    ],
+    "conclusion": "The current post-0391 snapshot passed the original 3-warmup/20-cycle budget. Live malloc grew about 1.2 MiB, allocator reserve about 12.4 MiB, and material cache stayed at 714 entries. This localizes most of the current growth to allocator reserve; it does not establish the cause of the earlier 31 MiB failure on another snapshot. No threshold, cache limit, warmup or queue lifetime was changed.",
+    "previous_negative_result": "open-cancel-2026-11-02.json",
+    "limitations": "One diagnostic process, not a speed comparison or proof of all lifetime paths. Two external vmmap summaries were taken during unaligned Open phases; their differing region totals are not a settled before/after comparison. These probes widened sampling gaps; exact peaks remain unknown.",
+    "invocation_environment": {
+      "STRUCTURA_PERFORMANCE": "1",
+      "STRUCTURA_PERFORMANCE_OUTPUT": "<PROJECT>/build/dev/reviews/review-improvements-20261102/allocation-baseline",
+      "STRUCTURA_MEMORY_WORLD": "owned input-a/world-copy.json; removed after unchanged hashes",
+      "STRUCTURA_MEMORY_WORLD_B": "owned input-b/world-copy.json; removed after unchanged hashes",
+      "custom_environment_forwarding": "TEST_RUNNER_ prefix for both world paths"
+    }
   },
   "clean_head": {
-    "status": "pending"
+    "status": "separate-final-gate",
+    "command": "./dev verify-head",
+    "method": "Current clean checkout and shared cache; pre-existing UI work temporarily stashed, then restored with SHA-256 equality. No source copy or push.",
+    "evidence": "build/dev/runs/<run>/exact-commit.json binds the result to the clean commit. The actual run path is reported after this final gate, without changing the verified commit."
   }
 }
