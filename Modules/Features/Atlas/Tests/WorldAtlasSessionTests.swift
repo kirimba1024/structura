@@ -2,10 +2,71 @@ import Assets
 import Atlas
 import AtlasCore
 import Foundation
+import Synchronization
 import TestSupport
 import XCTest
 
 @MainActor final class WorldAtlasSessionTests: XCTestCase {
+    func testProgressiveImagesPublishTheFirstTileAndCancellationStopsTheRemainingReads() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let request = WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache"))
+        let manifest = try await WorldAtlasWorker.build(request, materials: MaterialLibrary(textures: [], layers: [:]))
+        let store = try AtlasTileStore(directory: request.cache, sourceKey: manifest.sourceKey, world: world)
+        let keys = try (0..<3).map { try AtlasTileKey(x: $0, z: 0, level: manifest.level, side: manifest.side) }
+        for key in keys { try store.write(AtlasTileAccumulator(key: key).finish(sourceKey: manifest.sourceKey, columns: 0)) }
+        let images = WorldAtlasImages()
+        let batches = Mutex<[Int]>([])
+        let result = try await images.loadProgressively(keys, root: request.cache, source: manifest.sourceKey, world: world, retaining: nil) { batch, _ in
+            batches.withLock { $0.append(batch.count) }
+        }
+        XCTAssertEqual(batches.withLock { $0 }, [1, 2])
+        XCTAssertEqual(Set(result.keys), Set(keys))
+        let cancelled = WorldAtlasImages()
+        do {
+            _ = try await cancelled.loadProgressively(keys, root: request.cache, source: manifest.sourceKey, world: world, retaining: nil) { _, _ in
+                throw CancellationError()
+            }
+            XCTFail("The delivery cancellation must stop loading")
+        } catch is CancellationError {}
+        let retained = await cancelled.retainedBytes
+        XCTAssertEqual(retained, try XCTUnwrap(result[keys[0]]).byteCount)
+    }
+
+    func testPanInsideReadyTilesDoesNotPublishOrReloadTheSameImages() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let request = WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache"))
+        let manifest = try await WorldAtlasWorker.build(request, materials: MaterialLibrary(textures: [], layers: [:]))
+        let session = WorldAtlasSession()
+        session.open(request, executable: try completeScript(manifest, root: root, finalOnly: true))
+        await session.wait()
+        XCTAssertNil(session.failure)
+        XCTAssertFalse(session.images.isEmpty)
+        let revision = session.imageRevision
+        let ids = session.images.mapValues(\.id)
+        for _ in 0..<100 {
+            session.pan(.init(0.001, 0.001))
+            await session.wait()
+        }
+        XCTAssertEqual(session.imageRevision, revision)
+        XCTAssertEqual(session.images.mapValues(\.id), ids)
+        session.retire()
+        let retired = session.imageRevision
+        session.retire()
+        XCTAssertEqual(session.imageRevision, retired)
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
     func testProvisionalFootprintSupportsPanZoomAndStopButNeverTerrainNavigation() async throws {
         let world = try makeTestWorld()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -82,7 +143,7 @@ import XCTest
         func overview(step: Int, color: UInt8) throws -> AtlasOverview {
             let data = try JSONSerialization.data(withJSONObject: [
                 "sourceKey": source, "origin": [0, 0], "step": step, "width": 1, "height": 1,
-                "rgba": Data([color, 0, 0, 255]).base64EncodedString(), "knownSourceCells": 256
+                "rgba": Data([color, 0, 0, 255]).base64EncodedString(), "knownSourceCells": 256,
             ])
             return try JSONDecoder().decode(AtlasOverview.self, from: data)
         }
@@ -101,8 +162,10 @@ import XCTest
         try text.write(to: executable, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
         let session = WorldAtlasSession()
-        session.open(WorldAtlasRequest(world: root.appendingPathComponent("world"), client: root.appendingPathComponent("client.jar"),
-            cache: root.appendingPathComponent("cache")), executable: executable)
+        session.open(
+            WorldAtlasRequest(
+                world: root.appendingPathComponent("world"), client: root.appendingPathComponent("client.jar"),
+                cache: root.appendingPathComponent("cache")), executable: executable)
         for _ in 0..<100 {
             if session.overviews.contains(replacement) { break }
             try await Task.sleep(for: .milliseconds(10))
@@ -139,7 +202,8 @@ import XCTest
             try store.write(tile)
             keys.append(tile.key)
         }
-        let manifest = WorldAtlasManifest(world: world, sourceFingerprint: original.sourceFingerprint, sourceKey: original.sourceKey,
+        let manifest = WorldAtlasManifest(
+            world: world, sourceFingerprint: original.sourceFingerprint, sourceKey: original.sourceKey,
             level: original.level, bounds: original.bounds, tiles: keys, columns: original.columns)
         let session = WorldAtlasSession()
         session.open(request, executable: try completeScript(manifest, root: root, finalOnly: true))
@@ -207,19 +271,19 @@ import XCTest
         let retainedView = session.viewport
         let retainedImages = session.images.mapValues(\.id)
         let retainedCreated = session.manifest?.created
-        XCTAssertFalse(session.reopen(world: world.appendingPathComponent("other"),client: request.client,packs: request.packs))
-        XCTAssertFalse(session.reopen(world: world,client: root.appendingPathComponent("other-client.jar"),packs: request.packs))
-        XCTAssertFalse(session.reopen(world: world,client: request.client,packs: [root.appendingPathComponent("other-pack")]))
-        XCTAssertTrue(session.reopen(world: world,client: request.client,packs: request.packs))
+        XCTAssertFalse(session.reopen(world: world.appendingPathComponent("other"), client: request.client, packs: request.packs))
+        XCTAssertFalse(session.reopen(world: world, client: root.appendingPathComponent("other-client.jar"), packs: request.packs))
+        XCTAssertFalse(session.reopen(world: world, client: request.client, packs: [root.appendingPathComponent("other-pack")]))
+        XCTAssertTrue(session.reopen(world: world, client: request.client, packs: request.packs))
         let alias = root.appendingPathComponent("same-world")
-        try FileManager.default.createSymbolicLink(at: alias,withDestinationURL: world)
-        XCTAssertTrue(session.reopen(world: alias,client: request.client,packs: request.packs))
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: world)
+        XCTAssertTrue(session.reopen(world: alias, client: request.client, packs: request.packs))
         XCTAssertFalse(session.running)
-        XCTAssertEqual(session.viewport,retainedView)
-        XCTAssertEqual(session.images.mapValues(\.id),retainedImages)
-        XCTAssertEqual(session.manifest?.created,retainedCreated)
+        XCTAssertEqual(session.viewport, retainedView)
+        XCTAssertEqual(session.images.mapValues(\.id), retainedImages)
+        XCTAssertEqual(session.manifest?.created, retainedCreated)
         session.retire()
-        XCTAssertFalse(session.reopen(world: world,client: request.client,packs: request.packs))
+        XCTAssertFalse(session.reopen(world: world, client: request.client, packs: request.packs))
         XCTAssertFalse(session.canNavigate)
         XCTAssertTrue(session.images.isEmpty)
         XCTAssertNil(session.index)

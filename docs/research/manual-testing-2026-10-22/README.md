@@ -132,7 +132,7 @@ python3 docs/research/manual-testing-2026-10-22/harness/reproduce_batch.py \
 Сохранены 183 PNG; вручную осмотрены 14 выбранных кадров. В этом пакете оставлены
 пять кадров, доказывающих находки. Полные PNG, `.xcresult`, сборки, точные команды,
 PID и журналы находятся в `build/dev/reviews/manual-exploration-20261022T065920Z`.
-[Точные версии исследовательского кода](harness/ManualExplorationTests.swift),
+Точные версии исследовательского кода (`docs/research/manual-testing-2026-10-22/harness/ManualExplorationTests.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)),
 [первый прогон](evidence/run.json), [проверка данных](evidence/followup-run.json),
 [проверка палитры](evidence/palette-run.json) и [хеши](provenance.json) сохранены.
 

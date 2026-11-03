@@ -1,13 +1,13 @@
-import Combine
-import Voxel
-import Meshing
-import Formats
 import Assets
-import Document
 import Concurrency
-import WorldModel
 import CoreGraphics
+import Document
+import Formats
 import Foundation
+import Meshing
+import Observation
+import Voxel
+import WorldModel
 
 package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     case model = "3D"
@@ -24,7 +24,7 @@ package enum ProjectionScope: Equatable, Sendable {
     case selection, structure
 }
 
-@MainActor  package final class ProjectionSession: ObservableObject {
+@Observable @MainActor package final class ProjectionSession {
     private struct ContentKey: Equatable {
         let request: Request
         let dependencies: DocumentDependencies
@@ -37,10 +37,8 @@ package enum ProjectionScope: Equatable, Sendable {
         let key: ContentKey
         let sheet: ProjectionSheet
         let images: [CGImage]
-        let icons: [String:CGImage]
         var bytes: Int {
             sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 }
-                + sheet.markerBytes
         }
     }
     private struct BlockContent: Equatable {
@@ -50,65 +48,62 @@ package enum ProjectionScope: Equatable, Sendable {
     }
     package typealias Request = SelectionRequest
 
-    @Published  package var shown: Bool {
+    package var shown: Bool {
         didSet {
             storeSettings()
             if shown != oldValue { refresh() }
         }
     }
-    @Published  package var mode: SelectionViewMode {
+    package var mode: SelectionViewMode {
         didSet {
             storeSettings()
             if mode != oldValue { refresh() }
         }
     }
-    @Published  package var layers: ProjectionLayers {
+    package var layers: ProjectionLayers {
         didSet {
             storeSettings()
             if layers != oldValue { refresh() }
         }
     }
-    @Published  package var coloring: ProjectionColoring {
+    package var coloring: ProjectionColoring {
         didSet {
             storeSettings()
             if coloring != oldValue { refresh() }
         }
     }
-    @Published private var ready: SheetEntry?
+    private var ready: SheetEntry?
     package var sheet: ProjectionSheet? { ready?.sheet }
     package var images: [CGImage] { ready?.images ?? [] }
-    package var icons: [String:CGImage] { ready?.icons ?? [:] }
-    @Published  package private(set) var model: SelectionModel?
-    @Published  package private(set) var composition: SelectionComposition?
-    @Published  package private(set) var modelRevision = 0
-    @Published  package private(set) var status = "Select an area to inspect it."
-    @Published package private(set) var failure: String?
+    package private(set) var model: SelectionModel?
+    package private(set) var composition: SelectionComposition?
+    package private(set) var modelRevision = 0
+    package private(set) var status = "Select an area to inspect it."
+    package private(set) var failure: String?
     package var cachedSheetCount: Int { sheets.count }
-    package var cachedSheetBytes: Int { sheets.reduce(0) { $0+$1.bytes } }
-    package var markersAreCurrent: Bool {
-        guard shown,mode == .sides,!running,failure == nil,let ready,let request else { return false }
-        return ready.key.request == request && ready.key.dependencies == view.dependencies(in: request.selection)
-            && ready.key.materials == materials?.fingerprint && ready.key.virtualRevision == virtualRevision
-            && ready.key.layers == layers && ready.key.coloring == coloring
-    }
+    package var cachedSheetBytes: Int { sheets.reduce(0) { $0 + $1.bytes } }
 
-    package func modelFailed(_ error: Error,revision: Int) {
-        guard modelRevision == revision else { return }
-        status = "Unable to display the selection model: "+error.localizedDescription
+    @discardableResult package func modelFailed(_ error: Error, revision: Int) -> Bool {
+        guard model != nil, modelRevision == revision, failedModelRevision != revision else { return false }
+        failedModelRevision = revision
+        guard !running else { return false }
+        status = "Unable to display the selection model: " + error.localizedDescription
         failure = status
+        return true
     }
 
-    @Published  package private(set) var running = false
+    package private(set) var running = false
     package var materials: MaterialLibrary? { didSet { refresh() } }
     package var preservesEntityPose = false {
         didSet {
             guard preservesEntityPose != oldValue else { return }
-            modelKey = nil; modelEntityContent = nil
+            modelKey = nil
+            modelEntityContent = nil
             refresh()
         }
     }
     package var orbit = ModelOrbit()
-    @Published  package var rotationPaused = false
+    package var rotationPaused = false
     private let document: WorldDocument
     private let scope: ProjectionScope
     private let persist: @MainActor (PreviewSettings) -> Void
@@ -120,6 +115,7 @@ package enum ProjectionScope: Equatable, Sendable {
     private var view = DocumentView()
     private let work = LatestTask()
     private var modelKey: ContentKey?
+    private var failedModelRevision: Int?
     private var modelEntityContent: NBT?
     private var modelEntityMaterials: Data?
     private var modelBlockContent: BlockContent?
@@ -129,8 +125,10 @@ package enum ProjectionScope: Equatable, Sendable {
     package var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
     package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
-    package init(document: WorldDocument, settings: PreviewSettings = PreviewSettings(), scope: ProjectionScope = .selection,
-        persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }) {
+    package init(
+        document: WorldDocument, settings: PreviewSettings = PreviewSettings(), scope: ProjectionScope = .selection,
+        persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }
+    ) {
         self.document = document
         self.scope = scope
         self.persist = persist
@@ -144,19 +142,22 @@ package enum ProjectionScope: Equatable, Sendable {
         persist(PreviewSettings(shown: shown, mode: mode, layers: layers, coloring: coloring))
     }
 
-    package func update(_ request: Request?,preservingModel: Bool = false) {
+    package func update(_ request: Request?, preservingModel: Bool = false) {
         guard request != self.request || virtualValue != nil || standaloneEntity != nil else { return }
         let acceptsPreview = virtualValue != nil && request == self.request && modelBlockContent != nil
-        if virtualValue != nil { clearReadyContent(preservingModel: preservingModel || acceptsPreview) }
-        else if !preservingModel && !Self.sameEntity(self.request?.entity,request?.entity) { clearReadyContent() }
+        if virtualValue != nil {
+            clearReadyContent(preservingModel: preservingModel || acceptsPreview)
+        } else if !preservingModel && !Self.sameEntity(self.request?.entity, request?.entity) {
+            clearReadyContent()
+        }
         virtualValue = nil
         standaloneEntity = nil
         self.request = request
         refresh()
     }
 
-    package func showVirtual(_ value: BlockClipboard,at origin: BlockPosition = .zero,reveal: Bool = true) {
-        let content = Self.blockContent(value,materials: materials?.fingerprint)
+    package func showVirtual(_ value: BlockClipboard, at origin: BlockPosition = .zero, reveal: Bool = true) {
+        let content = Self.blockContent(value, materials: materials?.fingerprint)
         clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
         standaloneEntity = nil
         virtualRevision += 1
@@ -167,19 +168,23 @@ package enum ProjectionScope: Equatable, Sendable {
         refresh()
     }
 
-    package func preparePreview(_ message: String = "Preparing exact preview…",matching value: BlockClipboard? = nil) {
-        let content = value.flatMap { Self.blockContent($0,materials: materials?.fingerprint) }
-        cancel(); clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
-        request = nil; virtualValue = nil; standaloneEntity = nil
+    package func preparePreview(_ message: String = "Preparing exact preview…", matching value: BlockClipboard? = nil) {
+        let content = value.flatMap { Self.blockContent($0, materials: materials?.fingerprint) }
+        cancel()
+        clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
+        request = nil
+        virtualValue = nil
+        standaloneEntity = nil
         status = message
     }
 
     package func showEntity(_ entity: WorldEntity) {
-        guard standaloneEntity != entity,let point = try? EntityTree.block(entity.data) else { return }
-        if !Self.sameEntity(standaloneEntity ?? request?.entity,entity) { clearReadyContent() }
+        guard standaloneEntity != entity, let point = try? EntityTree.block(entity.data) else { return }
+        if !Self.sameEntity(standaloneEntity ?? request?.entity, entity) { clearReadyContent() }
         virtualRevision += 1
-        standaloneEntity = entity; virtualValue = nil
-        request = Request(selection: BlockSelection(point,point),entity: entity)
+        standaloneEntity = entity
+        virtualValue = nil
+        request = Request(selection: BlockSelection(point, point), entity: entity)
         captured = nil
         shown = true
         refresh()
@@ -190,14 +195,14 @@ package enum ProjectionScope: Equatable, Sendable {
         let changed =
             request.map { self.view.dependencies(in: $0.selection) != view.dependencies(in: $0.selection) } ?? false
         self.view = view
-        if let entity = request?.entity,let identity = EntityIdentity(entity.data),
-           let current = view.entities.values.joined().first(where: { EntityIdentity($0.data) == identity }),
-           current != entity,let point = try? EntityTree.block(current.data) {
-            if standaloneEntity != nil { showEntity(current) }
-            else { update(Request(selection: BlockSelection(point,point),entity: current)) }
+        if let entity = request?.entity, let identity = EntityIdentity(entity.data),
+            let current = view.entities.values.joined().first(where: { EntityIdentity($0.data) == identity }),
+            current != entity, let point = try? EntityTree.block(current.data)
+        {
+            if standaloneEntity != nil { showEntity(current) } else { update(Request(selection: BlockSelection(point, point), entity: current)) }
             return
         }
-        if changed,virtualValue == nil { refresh() }
+        if changed, virtualValue == nil { refresh() }
     }
 
     package func waitUntilIdle() async { await work.wait() }
@@ -207,7 +212,8 @@ package enum ProjectionScope: Equatable, Sendable {
         running = false
     }
 
-    private func publish(model value: SelectionModel?,entityContent: NBT? = nil,blockContent: BlockContent? = nil) {
+    private func publish(model value: SelectionModel?, entityContent: NBT? = nil, blockContent: BlockContent? = nil) {
+        failedModelRevision = nil
         model = value
         modelEntityContent = entityContent
         modelEntityMaterials = materials?.fingerprint
@@ -215,14 +221,26 @@ package enum ProjectionScope: Equatable, Sendable {
         modelRevision += 1
     }
 
-    private func clearReadyContent(preservingModel: Bool = false) {
-        ready = nil; composition = nil
-        if !preservingModel,model != nil { publish(model: nil) }
-        modelKey = nil; captured = nil; sheets = []
+    private func reuseModel(_ model: SelectionModel) {
+        if failedModelRevision == modelRevision {
+            failedModelRevision = nil
+            modelRevision += 1
+        }
+        let summary = Self.summary(model)
+        if status != summary { status = summary }
     }
 
-    private static func sameEntity(_ first: WorldEntity?,_ second: WorldEntity?) -> Bool {
-        guard let first,let second else { return false }
+    private func clearReadyContent(preservingModel: Bool = false) {
+        ready = nil
+        composition = nil
+        if !preservingModel, model != nil { publish(model: nil) }
+        modelKey = nil
+        captured = nil
+        sheets = []
+    }
+
+    private static func sameEntity(_ first: WorldEntity?, _ second: WorldEntity?) -> Bool {
+        guard let first, let second else { return false }
         if let identity = EntityIdentity(first.data) { return EntityIdentity(second.data) == identity }
         return previewContent(first) == previewContent(second)
     }
@@ -245,17 +263,18 @@ package enum ProjectionScope: Equatable, Sendable {
             return
         }
         let entityContent = (standaloneEntity ?? request.entity).flatMap { preservesEntityPose ? $0.data : Self.previewContent($0) }
-        if mode == .model,let entityContent,model != nil,modelEntityContent == entityContent,modelEntityMaterials == materials?.fingerprint {
+        if mode == .model, let entityContent, let model, modelEntityContent == entityContent, modelEntityMaterials == materials?.fingerprint {
             running = false
+            reuseModel(model)
             return
         }
         let dependencies = view.dependencies(in: request.selection)
-        let baseKey = ContentKey(request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision)
+        let baseKey = ContentKey(request: request, dependencies: dependencies, materials: materials?.fingerprint, virtualRevision: virtualRevision)
         let key =
             mode != .sides
             ? baseKey
             : ContentKey(
-                request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision, layers: layers,
+                request: request, dependencies: dependencies, materials: materials?.fingerprint, virtualRevision: virtualRevision, layers: layers,
                 coloring: coloring)
         if mode == .sides, let index = sheets.firstIndex(where: { $0.key == key }) {
             let ready = sheets.remove(at: index)
@@ -267,7 +286,7 @@ package enum ProjectionScope: Equatable, Sendable {
         }
         if mode != .sides, key == modelKey, let model {
             running = false
-            status = Self.summary(model)
+            reuseModel(model)
             return
         }
         let limit = mode != .sides ? SelectionModel.cellLimit : SelectionProjections.cellLimit
@@ -289,7 +308,7 @@ package enum ProjectionScope: Equatable, Sendable {
         let materials = materials
         let mode = mode
         let scope = scope
-        let virtualContent = virtualValue.map { CapturedSelection(revision: 0,value: $0,dependencies: dependencies) }
+        let virtualContent = virtualValue.map { CapturedSelection(revision: 0, value: $0, dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
         let preservesPose = preservesEntityPose
@@ -301,16 +320,24 @@ package enum ProjectionScope: Equatable, Sendable {
                 try Task.checkCancellation()
                 if let standaloneEntity {
                     guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
-                    let mesh = try await pool.runCancellable { check in try SurfaceMesh.build(entity: preservesPose ? standaloneEntity : EntityTransform.aligned(standaloneEntity),materials: materials,check: check) }
+                    let mesh = try await pool.runCancellable { check in
+                        try SurfaceMesh.build(
+                            entity: preservesPose ? standaloneEntity : EntityTransform.aligned(standaloneEntity), materials: materials, check: check)
+                    }
                     guard work.accepts(ticket) else { return }
                     if mode != .sides {
-                        let built = try await pool.runCancellable { check in try SelectionModel.build(mesh,materials: materials,check: check) }
+                        let built = try await pool.runCancellable { check in try SelectionModel.build(mesh, materials: materials, check: check) }
                         guard work.accepts(ticket) else { return }
-                        publish(model: built,entityContent: entityContent); modelKey = key; status = Self.summary(built)
+                        publish(model: built, entityContent: entityContent)
+                        modelKey = key
+                        status = Self.summary(built)
                     } else {
-                        let sheet = try await pool.runCancellable { check in try EntityProjections.render(mesh,origin: request.selection.lower,materials: materials,check: check) }
+                        let sheet = try await pool.runCancellable { check in
+                            try EntityProjections.render(mesh, origin: request.selection.lower, materials: materials, check: check)
+                        }
                         guard work.accepts(ticket) else { return }
-                        remember(sheet,key: key); status = Self.summary(sheet)
+                        remember(sheet, key: key)
+                        status = Self.summary(sheet)
                     }
                     return
                 }
@@ -328,55 +355,61 @@ package enum ProjectionScope: Equatable, Sendable {
                 }
                 guard work.accepts(ticket) else { return }
                 let readyKey = ContentKey(
-                    request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
+                    request: request, dependencies: content.dependencies, materials: key.materials, virtualRevision: key.virtualRevision, layers: key.layers,
                     coloring: key.coloring)
-                let preview = Self.preview(content,excludingEntities: scope == .selection && virtualContent == nil && request.entity == nil && request.selection.volume == 1)
-                let composition = try await pool.runCancellable { check in try SelectionComposition(preview.value,check: check) }
+                let preview = Self.preview(
+                    content, excludingEntities: scope == .selection && virtualContent == nil && request.entity == nil && request.selection.volume == 1)
+                let composition = try await pool.runCancellable { check in try SelectionComposition(preview.value, check: check) }
                 guard work.accepts(ticket) else { return }
                 self.composition = composition
                 let entityOnly = entityOnly || scope == .structure && preview.value.isEntityOnly
-                if scope == .structure,!preview.value.isEntityOnly,composition.excluded > 0 {
+                if scope == .structure, !preview.value.isEntityOnly, composition.excluded > 0 {
                     throw WorldError.invalid("Some Isolate blocks are unavailable. Six sides cannot show them as empty space.")
                 }
                 if mode != .sides {
                     guard let materials else { return }
-                    let blockContent = entityOnly ? nil : Self.blockContent(preview,materials: materials.fingerprint)
-                    if let blockContent,blockContent == modelBlockContent,let model {
-                        let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
-                        guard current,work.accepts(ticket) else { return }
-                        modelKey = readyKey; status = Self.summary(model)
+                    let blockContent = entityOnly ? nil : Self.blockContent(preview, materials: materials.fingerprint)
+                    if let blockContent, blockContent == modelBlockContent, let model {
+                        let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
+                        guard current, work.accepts(ticket) else { return }
+                        modelKey = readyKey
+                        reuseModel(model)
                         return
                     }
                     let built = try await pool.runCancellable { check in
-                        try SelectionModel.build(entityOnly && !preservesPose ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
+                        try SelectionModel.build(
+                            entityOnly && !preservesPose ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
                     }
-                    let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                    let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
                     guard current, work.accepts(ticket)
                     else { return }
-                    publish(model: built,entityContent: entityContent,blockContent: blockContent)
+                    publish(model: built, entityContent: entityContent, blockContent: blockContent)
                     modelKey = readyKey
                     status = Self.summary(built)
                     return
                 }
                 let sheet = try await pool.runCancellable { check in
-                    if entityOnly,scope != .structure {
+                    if entityOnly, scope != .structure {
                         guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
-                        return try EntityProjections.render(preview.value,origin: request.selection.lower,materials: materials,
-                            preservingPose: preservesPose,check: check)
+                        return try EntityProjections.render(
+                            preview.value, origin: request.selection.lower, materials: materials,
+                            preservingPose: preservesPose, check: check)
                     }
-                    if scope == .structure,composition.entities > 0 {
+                    if scope == .structure, composition.entities > 0 {
                         guard composition.blocks <= SelectionModel.faceLimit / 6 else {
-                            throw WorldError.invalid("Detailed room projections with entities exceed the geometry budget of \(SelectionModel.faceLimit.formatted()) faces.")
+                            throw WorldError.invalid(
+                                "Detailed room projections with entities exceed the geometry budget of \(SelectionModel.faceLimit.formatted()) faces.")
                         }
                     }
-                    return try SelectionProjections.render(preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
+                    return try SelectionProjections.render(
+                        preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
                         layers: scope == .structure && composition.blocks == 0 ? [] : layers, scope: scope, check: check)
                 }
-                let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.selection)
                 guard current, work.accepts(ticket) else {
                     return
                 }
-                remember(sheet,key: readyKey)
+                remember(sheet, key: readyKey)
                 status = Self.summary(sheet)
             } catch is CancellationError {
             } catch {
@@ -387,33 +420,36 @@ package enum ProjectionScope: Equatable, Sendable {
         }
     }
 
-    private static func preview(_ content: CapturedSelection,excludingEntities: Bool) -> CapturedSelection {
-        guard excludingEntities,content.value.entities != nil else { return content }
-        return CapturedSelection(revision: content.revision,value: content.value.withoutEntities,dependencies: content.dependencies)
+    private static func preview(_ content: CapturedSelection, excludingEntities: Bool) -> CapturedSelection {
+        guard excludingEntities, content.value.entities != nil else { return content }
+        return CapturedSelection(revision: content.revision, value: content.value.withoutEntities, dependencies: content.dependencies)
     }
 
-    private static func blockContent(_ content: CapturedSelection,materials: Data?) -> BlockContent? {
-        blockContent(content.value,materials: materials)
+    private static func blockContent(_ content: CapturedSelection, materials: Data?) -> BlockContent? {
+        blockContent(content.value, materials: materials)
     }
 
-    private static func blockContent(_ value: BlockClipboard,materials: Data?) -> BlockContent? {
-        guard value.size == SIMD3(1,1,1),value.entities?.isEmpty != false,let state = value.state(.zero) else { return nil }
-        return BlockContent(state: state,object: value.objects.first?.data,materials: materials)
+    private static func blockContent(_ value: BlockClipboard, materials: Data?) -> BlockContent? {
+        guard value.size == SIMD3(1, 1, 1), value.entities?.isEmpty != false, let state = value.state(.zero) else { return nil }
+        return BlockContent(state: state, object: value.objects.first?.data, materials: materials)
     }
 
     private static func previewContent(_ entity: WorldEntity) -> NBT? {
         guard case .compound(var fields) = entity.data else { return nil }
-        fields["Pos"] = nil; fields["Rotation"] = nil
+        fields["Pos"] = nil
+        fields["Rotation"] = nil
         return .compound(fields)
     }
 
-    private func remember(_ sheet: ProjectionSheet,key: ContentKey) {
-        let entry = SheetEntry(key: key,sheet: sheet,images: sheet.views.compactMap(Self.image),
-            icons: sheet.icons.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) })
+    private func remember(_ sheet: ProjectionSheet, key: ContentKey) {
+        let entry = SheetEntry(key: key, sheet: sheet, images: sheet.views.compactMap(Self.image))
         ready = entry
-        guard entry.bytes <= 32 << 20 else { sheets.removeAll(); return }
+        guard entry.bytes <= 32 << 20 else {
+            sheets.removeAll()
+            return
+        }
         sheets.append(entry)
-        while sheets.count > 4 || sheets.reduce(0, { $0+$1.bytes }) > 32 << 20 { sheets.removeFirst() }
+        while sheets.count > 4 || sheets.reduce(0, { $0 + $1.bytes }) > 32 << 20 { sheets.removeFirst() }
     }
 
     private static func summary(_ sheet: ProjectionSheet) -> String {

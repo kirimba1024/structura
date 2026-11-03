@@ -60,7 +60,7 @@ nearest-выборка в terrain/object/model/preview и неодинаковы
 возможный скачок яркости без движения вершин, но не измеряет распространённость
 таких сочетаний в настоящем мире и не заменяет GPU-переходы. Формулы, SHA исходников
 и полный результат — [evidence](evidence/quad-corner-contract-audit.json),
-воспроизведение — [script](probes/audit-quad-corners.py).
+воспроизведение — script (`docs/research/2026-10-28-render-surfaces/probes/audit-quad-corners.py`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)).
 
 **Контрпример к слишком общей правке:** нельзя просто присвоить `singleSided=true`
 всем граням SurfaceMesh. Мировой opaque/overlay проход использует back cull, а
@@ -161,8 +161,8 @@ Stage A кристалла не меняет геометрию, материа�
   независимые парные процессы и одинаковая среда по [0019](../../decisions/0019-optimization-complexity.md).
   Неопределённый результат не переименовывать в отсутствие регрессии.
 
-Подготовлены [probe переходов](probes/LeafTransitionProbe.swift) и
-[probe CPU/GPU](probes/EndCrystalPerformanceProbe.swift). На момент этого дополнения
+Подготовлены probe переходов (`docs/research/2026-10-28-render-surfaces/probes/LeafTransitionProbe.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)) и
+probe CPU/GPU (`docs/research/2026-10-28-render-surfaces/probes/EndCrystalPerformanceProbe.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)). На момент этого дополнения
 они ещё не запущены: основной runner занят общим checkpoint другого чата.
 Probe переходов использует настоящие WorldDocument prepare/apply/Undo/Redo и
 EditPreview/MetalRenderer, но не ввод мыши и не SurfacePlacement. Поэтому он проверяет

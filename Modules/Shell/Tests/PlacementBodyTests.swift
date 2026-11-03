@@ -211,7 +211,7 @@ import XCTest
         await fixture.renderer.finish()
     }
 
-    func testMoveKeepsItsSourceMaskAndTypedBlockDataUntilOneUndo() async throws {
+    func testMoveKeepsThePreparedContextUntilTheNextDestinationAndPreservesTypedDataThroughUndo() async throws {
         let began = expectation(description: "Move destination held")
         let gate = PlacementBodyReadGate(began)
         defer { Task { await gate.release() } }
@@ -230,19 +230,19 @@ import XCTest
         await editing.previewWork.wait()
         editing.movePreview(to: .init(x: 80, y: 2, z: 0))
         await fulfillment(of: [began], timeout: 5)
-        let initial = try XCTUnwrap(editing.presentedPreview?.render, editing.previewDetail)
+        let initial = editing.presentedPreview?.render.map { ObjectIdentifier($0.mask.buffer) }
         for x in 81...94 {
             editing.movePreview(to: .init(x: x, y: 2, z: 0))
-            let body = try XCTUnwrap(editing.presentedPreview?.render)
-            XCTAssertTrue(body.mask.buffer === initial.mask.buffer)
-            XCTAssertEqual(body.sourceMaskOrigin, source)
-            XCTAssertEqual(body.origin, .init(x: x, y: 2, z: 0))
-            XCTAssertTrue(body.sourceMaskedColumns.contains(source.column))
+            XCTAssertFalse(editing.presentedPreview?.isPlacementBody == true)
+            XCTAssertEqual(editing.presentedPreview?.render.map { ObjectIdentifier($0.mask.buffer) }, initial)
+            XCTAssertEqual(editing.preview?.selection.lower, .init(x: x, y: 2, z: 0))
         }
         let untouched = AsyncTestCheckpoint(try await editing.document.readSelection(value.selection(at: source)))
         XCTAssertEqual(untouched.value.objects.first?.data["Typed"], .long(9_007_199_254_740_993))
         await gate.release()
         await editing.previewWork.wait()
+        XCTAssertNotNil(editing.presentedPreview?.render)
+        XCTAssertFalse(editing.presentedPreview?.isPlacementBody == true)
         editing.apply()
         await editing.waitForAction()
         let destination = value.selection(at: .init(x: 94, y: 2, z: 0))

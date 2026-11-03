@@ -16,7 +16,7 @@
 
 | ID | Наблюдаемый механизм / оставшееся условие | Граница следующего изменения |
 |---|---|---|
-| debt:A3 | DocumentSession использует Observation, ProjectionSession — Combine | Перенос одного UI-сценария с проверкой публикации, ввода и отмены; смешение само по себе не доказывает дефект |
+| debt:A3 — закрыто | [0400](decisions/0400-presentation-owners-and-work-budgets.md): ProjectionSession и CursorPreview перенесены на Observation | Публикация, ввод, кэш, поздние ответы и отмена приняты целевыми Debug/Release/ASan; чужие ObservableObject не переписываются по одному признаку |
 | debt:B4 | DocumentSave выполняет prepare/install через detached Task и ограниченный WorkPool | Сохранить завершение принятой записи, частичный отказ и retry по [0007](decisions/0007-accepted-writes-on-exit.md) |
 | debt:G5 | MetalViewport отправляет draw через Task | Цена очереди draw/install и input-to-present измеряются по R7; наличие Task не доказывает лишнюю работу |
 | debt:I5 | Исходные raw ZIP содержат локальные пути; [0076](decisions/0076-evidence-text-export.md) создаёт отдельный обезличенный текстовый экспорт с перечнем пропусков | Перед M5 отдельно проверить содержимое текста и непроверенные вложения; исходные доказательства остаются локальными |

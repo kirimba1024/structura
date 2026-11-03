@@ -1,0 +1,619 @@
+{
+  "status": "passed",
+  "date": "2026-11-02",
+  "scope": "PF1-PF6 and RL1-RL7, selected by the user; headless/offscreen only",
+  "sort_profiles": {
+    "before": {
+      "budget_cpu_ms": 2,
+      "faces": 131072,
+      "p50_cpu_ms": 8.159333,
+      "p95_cpu_ms": 8.223333,
+      "pid": 34065,
+      "resident_order_bytes": 4227008,
+      "samples_cpu_ms": [
+        8.623708,
+        8.310834,
+        8.082375,
+        7.935542,
+        8.076416,
+        8.1045,
+        8.217542,
+        8.154583,
+        8.163333,
+        8.184625,
+        8.156666,
+        8.110417,
+        8.087125,
+        8.138542,
+        8.176375,
+        8.139208,
+        8.136875,
+        8.199167,
+        8.188625,
+        7.976292,
+        8.159333,
+        8.163709,
+        8.223333,
+        8.219375
+      ],
+      "scope": "One Release process, three warmup and 24 camera directions; CPU transparency ordering only, no frame-rate or input-latency claim",
+      "status": "over-budget"
+    },
+    "first_radix": {
+      "budget_cpu_ms": 2,
+      "faces": 131072,
+      "p50_cpu_ms": 2.096875,
+      "p95_cpu_ms": 2.246,
+      "pid": 35616,
+      "resident_order_bytes": 4767648,
+      "samples_cpu_ms": [
+        2.0595,
+        2.219667,
+        2.241708,
+        2.059375,
+        2.146792,
+        2.092709,
+        2.090791,
+        2.071792,
+        2.062416,
+        2.052208,
+        2.233167,
+        2.245875,
+        2.056375,
+        2.069542,
+        2.061375,
+        2.07575,
+        2.221666,
+        2.068083,
+        2.257583,
+        2.188833,
+        2.096875,
+        2.174584,
+        2.246,
+        2.28125
+      ],
+      "scope": "One Release process, three warmup and 24 camera directions; CPU transparency ordering only, no frame-rate or input-latency claim",
+      "status": "over-budget"
+    },
+    "packed_radix": {
+      "budget_cpu_ms": 2,
+      "faces": 131072,
+      "p50_cpu_ms": 1.968833,
+      "p95_cpu_ms": 2.058375,
+      "pid": 36100,
+      "prepare_cpu_ms": 6.886625,
+      "resident_order_bytes": 4767648,
+      "samples_cpu_ms": [
+        2.01725,
+        1.904833,
+        2.036583,
+        1.962167,
+        2.058375,
+        1.880708,
+        1.883375,
+        1.968833,
+        1.945959,
+        1.993292,
+        1.88775,
+        2.036333,
+        1.882541,
+        2.060625,
+        1.894416,
+        1.903375,
+        2.025,
+        2.062417,
+        1.979667,
+        1.900959,
+        1.8885,
+        2.036,
+        2.051875,
+        1.963542
+      ],
+      "scope": "One Release process, three warmup and 24 camera directions; CPU transparency ordering only, no frame-rate or input-latency claim",
+      "status": "over-budget"
+    },
+    "accepted": {
+      "budget_cpu_ms": 2,
+      "faces": 131072,
+      "p50_cpu_ms": 1.555708,
+      "p95_cpu_ms": 1.620709,
+      "pid": 38835,
+      "prepare_cpu_ms": 6.862875,
+      "resident_order_bytes": 4767648,
+      "samples_cpu_ms": [
+        1.555708,
+        1.534417,
+        1.419083,
+        1.481958,
+        1.533333,
+        1.533,
+        1.572041,
+        1.434333,
+        1.575042,
+        1.538958,
+        1.524041,
+        1.595583,
+        1.573458,
+        1.555208,
+        1.601208,
+        1.629917,
+        1.500542,
+        1.651625,
+        1.620709,
+        1.584125,
+        1.62,
+        1.580083,
+        1.429291,
+        1.473041
+      ],
+      "scope": "One Release process, three warmup and 24 camera directions; CPU transparency ordering only, no frame-rate or input-latency claim",
+      "status": "within-budget"
+    }
+  },
+  "runs": [
+    {
+      "command": "test PreviewSortMeasurementsTests --configuration Release",
+      "status": "passed",
+      "pid": 33905,
+      "source_sha256": "5c249e7bc114c055d7c937a47bbb72ebe62c9a5c4c0391ee9e36e4ff361667a1",
+      "head": "687891d4956131c47f9acc4a232c303a403386c8",
+      "sources_unchanged": true,
+      "seconds": 167.684,
+      "directory": "<PROJECT>/build/dev/runs/20261102T160945.967562Z-f74e5f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 33915,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T160945.967562Z-f74e5f/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PreviewSortMeasurementsTests BlendOrderRadixTests SurfaceOrderRenderingTests --configuration Release",
+      "status": "passed",
+      "pid": 35521,
+      "source_sha256": "60a4dd5f0d8fa646388fc586e2a994d11ff34e9edcfac84f8317614a0430af28",
+      "head": "687891d4956131c47f9acc4a232c303a403386c8",
+      "sources_unchanged": true,
+      "seconds": 124.678,
+      "directory": "<PROJECT>/build/dev/runs/20261102T161844.817706Z-44259a",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 35531,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T161844.817706Z-44259a/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Atlas PreviewReuseTests PreviewSortMeasurementsTests BlendOrderRadixTests SurfaceOrderRenderingTests MetalSurfaceTests WorldAtlasPresentationTests WorldAtlasWorkflowTests PreparedRenderModelTests CursorPreviewCacheTests WorkbenchFeedbackTests SelectionPreviewRegressionTests EntityIdlePreviewTests --configuration Release",
+      "status": "failed",
+      "pid": 35704,
+      "source_sha256": "e98adab7e90b92ced7e000ba0db7082441eb46251326383bb90f66e59b6461b2",
+      "head": "687891d4956131c47f9acc4a232c303a403386c8",
+      "sources_unchanged": true,
+      "seconds": 215.575,
+      "directory": "<PROJECT>/build/dev/runs/20261102T162229.369914Z-c4e3e2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 35716,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261102T162229.369914Z-c4e3e2/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 35979,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261102T162229.369914Z-c4e3e2/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 57,
+            "passedTests": 56,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"1.0\") is not equal to (\"0.11764705882352941\") +/- (\"0.01\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 56,
+                "testIdentifierString": "WorldAtlasWorkflowTests/testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldAtlasWorkflowTests/testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard",
+                "testName": "testKnownEmptyCoverageUsesPaperWhileMissingCoverageKeepsCheckerboard()"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "final_run": {
+    "command": "presentation rails: quick, targeted Release/Debug/ASan and large-preview sort budget",
+    "status": "passed",
+    "pid": 37856,
+    "source_sha256": "a55ce804adaff99f948c6566f9ad630605bae3adf981004630ebc37a8e71f5e0",
+    "head": "687891d4956131c47f9acc4a232c303a403386c8",
+    "sources_unchanged": true,
+    "seconds": 172.721,
+    "directory": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "pid": 37892,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/repository-policy.log",
+        "tests": null
+      },
+      {
+        "name": "swift-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "pid": 37894,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/swift-format.log",
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "pid": 38049,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/architecture.log",
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "pid": 38052,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/module-map.log",
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "pid": 38054,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/tool-tests.log",
+        "tests": null
+      },
+      {
+        "name": "release-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "AnalysisTests\\.PreviewReuseTests|AtlasTests"
+        ],
+        "pid": 38629,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/release-package-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/release.xcresult",
+          "-only-testing:StructuraTests/BlendOrderRadixTests",
+          "-only-testing:StructuraTests/CursorPreviewCacheTests",
+          "-only-testing:StructuraTests/EntityIdlePreviewTests",
+          "-only-testing:StructuraTests/MetalSurfaceTests",
+          "-only-testing:StructuraTests/PreparedRenderModelTests",
+          "-only-testing:StructuraTests/PreviewSortMeasurementsTests",
+          "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+          "-only-testing:StructuraTests/SurfaceOrderRenderingTests",
+          "-only-testing:StructuraTests/WorkbenchFeedbackTests",
+          "-only-testing:StructuraTests/WorldAtlasPresentationTests",
+          "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+          "test"
+        ],
+        "pid": 38801,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/release-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 57,
+          "passedTests": 57,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "sort-budget",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-c",
+          "import json; p=json.load(open('/tmp/structura-preview-sort-accepted.json')); print('SORT_P95',p['p95_cpu_ms']); assert p['status']=='within-budget',p"
+        ],
+        "pid": 38873,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/sort-budget.log",
+        "tests": null
+      },
+      {
+        "name": "debug-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AnalysisTests\\.PreviewReuseTests|AtlasTests"
+        ],
+        "pid": 38875,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/debug-package-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "debug-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/debug.xcresult",
+          "-only-testing:StructuraTests/BlendOrderRadixTests",
+          "-only-testing:StructuraTests/CursorPreviewCacheTests",
+          "-only-testing:StructuraTests/EntityIdlePreviewTests",
+          "-only-testing:StructuraTests/MetalSurfaceTests",
+          "-only-testing:StructuraTests/PreparedRenderModelTests",
+          "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+          "-only-testing:StructuraTests/SurfaceOrderRenderingTests",
+          "-only-testing:StructuraTests/WorkbenchFeedbackTests",
+          "-only-testing:StructuraTests/WorldAtlasPresentationTests",
+          "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+          "test"
+        ],
+        "pid": 39006,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/debug-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 56,
+          "passedTests": 56,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "asan-package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "AnalysisTests\\.PreviewReuseTests|AtlasTests",
+          "--sanitize",
+          "address"
+        ],
+        "pid": 39107,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/asan-package-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "asan-tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BlendOrderRadixTests",
+          "-only-testing:StructuraTests/CursorPreviewCacheTests",
+          "-only-testing:StructuraTests/EntityIdlePreviewTests",
+          "-only-testing:StructuraTests/MetalSurfaceTests",
+          "-only-testing:StructuraTests/PreparedRenderModelTests",
+          "-only-testing:StructuraTests/SelectionPreviewRegressionTests",
+          "-only-testing:StructuraTests/SurfaceOrderRenderingTests",
+          "-only-testing:StructuraTests/WorkbenchFeedbackTests",
+          "-only-testing:StructuraTests/WorldAtlasPresentationTests",
+          "-only-testing:StructuraTests/WorldAtlasWorkflowTests",
+          "test"
+        ],
+        "pid": 39232,
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261102T163359.518375Z-516e4b/asan-tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 56,
+          "passedTests": 56,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "804d32b32c5e2f5f92dadbaa7d65a7be6c9f38cffde8ac45fe2e861187d3d7f6",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "43c6ae65d371fe5bfe1ae641e0e2b587edbbc3b8571ed094f3e2551542a2df85",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "c940c628b03c27dfe96f53a7716de7d410ba4bac0945b132943a63122441f1b0",
+    "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "c85c5f6d3d1d36764d01ba58ac46c3e94abacb2ce6809301587417bbd3608f75",
+    "Modules/Features/Atlas/Sources/WorldAtlasPixels.swift": "1d2c438a717425920daff1c14908c6abc37350adccecc27f9fe649990f3e2401",
+    "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "b31630e932b86e083ae1b0ee547473c156b559b8ec31274a3f58c2c25f45077d",
+    "Modules/Features/Atlas/Sources/WorldAtlasTilePlan.swift": "7dd05b4fdbbd40269f7dd57b7f87bfbc4e2484029a15e5ea318fecbd478148c9",
+    "Modules/Features/Inspection/Composition/TargetModelView.swift": "6bf11551dc8999155281d6f0893a5f09a07b2566f594ed969d7c8899dcd623a4",
+    "Modules/Features/Inspection/Sources/CursorPreview.swift": "d386185d76cae840943eddb6cc8659886286031a704f4857cd223d2216359e10",
+    "Modules/Features/Maps/Composition/WorldAtlasRaster.swift": "55384cf1b85d042e8ca2d07bfdfc1f7aa99440f8f662b6561262a72b446bdb23",
+    "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "ed3452d095813cd479883f0167080019206a131bbc301fd0529edac175f20d8f",
+    "Modules/Shell/Sources/App/ModelFrameKey.swift": "a560a4b7674fcd6468774d5f43a821a6a9f151fac57c67a9c81f16d886aaff82",
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "dbc74622ddf2bfae67315772cedb895d0c1818e0b7f6653540ced55d21d7e0a1",
+    "tools/check-architecture.py": "2d02764a0cd182c2279358e622848132c1f7d9bd12df9e9142ab50b87b4d7921",
+    "tools/check-format.py": "0960182e6c7c2b1eb8d5b3fa6097d5c358d434079aafa81ab23f2426242d49fa"
+  },
+  "limits": [
+    "One Release process per sort version, 3 warmup and 24 measured camera directions; descriptive CPU cost, no paired confidence interval or FPS claim",
+    "Main-scene live input-to-present, visual equivalence of 30/60 Hz and energy are not measured by these offscreen checks",
+    "At 131072 faces: static ordering adds about 528 KiB retained payload; temporary sorting arrays use about 3 MiB versus about 1 MiB before",
+    "Atlas images are bounded to 64 ready and 128 during replacement; bitmap payload is up to 32 MiB, transiently up to 64 MiB during a simultaneous appearance change"
+  ],
+  "current_sources_match": true,
+  "resources": {
+    "parallel_build_jobs": 2,
+    "shared_runner": true,
+    "free_bytes_after": 270336000000,
+    "build_kib_after": 11823096
+  },
+  "measurement_environment": {
+    "STRUCTURA_PERFORMANCE": "1",
+    "TEST_RUNNER_STRUCTURA_PERFORMANCE": "1",
+    "TEST_RUNNER_STRUCTURA_RAILS_OUTPUT": "/tmp/structura-preview-sort-accepted.json"
+  },
+  "verification_files_sha256": {
+    "Modules/Features/Analysis/Tests/PreviewReuseTests.swift": "3de786ced21b2fd1b5d6f0dc09f10cf965fd97c22ebc5d9f5277dd3f1617a2b0",
+    "Modules/Features/Atlas/Tests/WorldAtlasPixelsTests.swift": "502349aa9303b72095d2b35ae6c680d82dabd57a03e3eec7856279295b1c779f",
+    "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "a1b89465e13ed6f27a3d419ebeee293718bfb3cfeac0fa4e338fa08a25d9d422",
+    "Modules/Features/Atlas/Tests/WorldAtlasTilePlanTests.swift": "c5c50aaf9aa4a553523809f795dae94fc8e06cd218c8f25dca41524ac31657d2",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "226a6a4bee14b87444ae484c68ff45fad4c3a8a598989f7411e180c7b2597bb2",
+    "Modules/Shell/Tests/CursorPreviewCacheTests.swift": "d396bbe06ba842f45bb066002708d4754c4a1ade4b2ab27bf98b53f8b8fe2c45",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "fe140e1e3f3bff16ccab03d65653e32ca1a13f8573ad198e92e137acd405e6f9",
+    "Modules/Shell/Tests/MetalSurfaceTests.swift": "494896f51e4fbea47d384b6451670bb16992229c8bf830ab814d11f53b97ceb9",
+    "Modules/Shell/Tests/PreparedRenderModelTests.swift": "c302c59f334f7488fbd66784cdcd5ddb30b9b3dafdf6ea0c4fe557348056e12c",
+    "Modules/Shell/Tests/PreviewSortMeasurementsTests.swift": "cf60990210f2836c107fa0c17c3e0ca624b47161c6a67addfc83402f00a6a0e9",
+    "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift": "ad0bb19bcbc4bed769ba4c499cb01d855471a32af90c1e5042b754b1f336fafd",
+    "Modules/Shell/Tests/WorkbenchFeedbackTests.swift": "d1f215ec0eeb5f6ce917ce96310c084c558e23ed3541e249c1e61c2f46002d6d",
+    "Modules/Shell/Tests/WorldAtlasPresentationTests.swift": "eed86b282a1bef352a997ad5c5a376815b30311b38eee085483fd00bb8d132b9",
+    "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "992619cd01f2fb95d431c23a0fd0bb0a6b589e8afe184a4d02d8c4cff4b09d9f"
+  }
+}

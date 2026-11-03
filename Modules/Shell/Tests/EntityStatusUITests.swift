@@ -2,212 +2,319 @@ import AppKit
 import Assets
 import DataUI
 import Diagnostics
+import Document
+import Formats
 import MapsCore
+import Meshing
+import Minecraft
 import PixelUI
 import SwiftUI
-import WorldModel
-import Formats
-import Meshing
 import TestSupport
+import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class EntityStatusUITests: XCTestCase {
+    func testEveryNewNativeCreatureHasHealthInTheSharedStatusCard() throws {
+        let guide = try XCTUnwrap(TestResources.java1211Materials().guide)
+        let creatures = guide.entries.filter { $0.kinds.contains("entity") && CreatureFamily.isCreature($0.id) }
+        XCTAssertGreaterThan(creatures.count, 70)
+        for entry in creatures {
+            let value = try IndividualTemplate.create(kind: .entity, identifier: entry.id, dataVersion: 3955).clipboard()
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, value.entities ?? [])).first)
+            let status = EntityStatus(entity: entity, name: entry.name, guide: guide)
+            XCTAssertGreaterThan(try XCTUnwrap(status.health, entry.id), 0, entry.id)
+            XCTAssertEqual(entity.data["Health"]?.number, status.health, entry.id)
+        }
+    }
+
+    func testSelectedCaptionStaysAnchoredWhilePointingAtBlocksPaintingAndFlying() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        session.choosePointerTool(.select)
+        session.input.prefersLook = false
+        editing.select(entity)
+        await editing.waitForSelection()
+        session.maps.shown = false
+        session.camera.position = entity.position + SIMD3(0, 1, -7)
+        session.camera.yaw = 0
+        session.camera.pitch = 0
+        func caption(_ phase: String) throws -> CGRect {
+            let view = SceneTargetLabels(session: session, editing: editing)
+            return try XCTUnwrap(view.captions(size: CGSize(width: 1400, height: 900)).first { $0.selected }, phase).rect
+        }
+        let original = try caption("Before block hover")
+        for point in [SIMD3<Double>(0.5, 8, 0.5), SIMD3(3.5, 8, 3.5), SIMD3(7.5, 8, 7.5)] {
+            session.inspection.update(BlockRay(origin: point, direction: SIMD3(0, -1, 0)), entities: false)
+            await session.inspection.waitUntilIdle()
+            XCTAssertNotNil(session.inspection.block)
+            let rect = try caption("Hover at \(point)")
+            XCTAssertEqual(rect, original)
+        }
+        editing.choosePointerTool(.paint, keepingSelection: true)
+        let painting = try caption("Paint with retained selection")
+        XCTAssertEqual(painting, original)
+        session.input.prefersLook = true
+        let flying = try caption("Fly")
+        XCTAssertEqual(flying, original)
+        XCTAssertEqual(editing.selectedEntity?.data, entity.data)
+        await session.shutdown()
+    }
+
     func testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         var value = fixture.value
         guard case .compound(var fields) = try XCTUnwrap(value.entities?.first) else { return XCTFail("Expected entity") }
         fields["Health"] = .float(40)
         fields["CustomName"] = .string(#"{"text":"Status Cow"}"#)
-        fields["active_effects"] = .list(type: 10,[effect("speed",1)])
+        fields["active_effects"] = .list(type: 10, [effect("speed", 1)])
         value.entities = [.compound(fields)]
-        try StructureFormat.write(value,to: fixture.file)
+        try StructureFormat.write(value, to: fixture.file)
         let bytes = try Data(contentsOf: fixture.file)
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,try XCTUnwrap(value.entities))).first)
-        session.choosePointerTool(.select); session.input.prefersLook = false
-        editing.select(entity); await editing.waitForSelection()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, try XCTUnwrap(value.entities))).first)
+        session.choosePointerTool(.select)
+        session.input.prefersLook = false
+        editing.select(entity)
+        await editing.waitForSelection()
         session.maps.shown = false
-        session.camera.position = entity.position+SIMD3(0,1,-7)
-        session.camera.yaw = 0; session.camera.pitch = 0
-        let history = await editing.document.history(),revision = await editing.document.revision
-        let scene = NSHostingView(rootView: SceneTargetLabels(session: session,editing: editing).frame(width: 1400,height: 900).hoverHints())
-        scene.frame = CGRect(x: 0,y: 0,width: 1400,height: 900)
-        scene.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(150)); scene.layoutSubtreeIfNeeded()
+        session.camera.position = entity.position + SIMD3(0, 1, -7)
+        session.camera.yaw = 0
+        session.camera.pitch = 0
+        let history = await editing.document.history()
+        let revision = await editing.document.revision
+        let scene = NSHostingView(rootView: SceneTargetLabels(session: session, editing: editing).frame(width: 1400, height: 900).hoverHints())
+        scene.frame = CGRect(x: 0, y: 0, width: 1400, height: 900)
+        scene.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        scene.layoutSubtreeIfNeeded()
         let sceneHealth = targets(scene).filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
-        XCTAssertEqual(sceneHealth.count,1)
+        XCTAssertEqual(sceneHealth.count, 1)
         let sceneValue = sceneHealth.first?.accessibilityHelp()
         XCTAssertTrue(sceneValue?.contains("20 hearts · 40 HP") == true)
-        try snapshot(scene,name: "entity-status-scene")
+        try snapshot(scene, name: "entity-status-scene")
         let coordinator = try XCTUnwrap(session.coordinator)
         for _ in 0..<100 {
             if await coordinator.statistics().active == 0 { break }
             try await Task.sleep(for: .milliseconds(20))
         }
         let prepared = await coordinator.statistics()
-        XCTAssertEqual(prepared.active,0)
+        XCTAssertEqual(prepared.active, 0)
         for index in 0..<24 {
-            session.camera.yaw = index%2 == 0 ? 1 : 0
-            scene.layoutSubtreeIfNeeded(); await Task.yield()
+            session.camera.yaw = index % 2 == 0 ? 1 : 0
+            scene.layoutSubtreeIfNeeded()
+            await Task.yield()
         }
         let rotated = await coordinator.statistics()
-        XCTAssertEqual(rotated.readCount,prepared.readCount)
-        XCTAssertEqual(rotated.products.decodes,prepared.products.decodes)
-        session.maps.shown = true; session.maps.names = false; session.maps.radius = 1.5
-        session.maps.pinnedCenter = SIMD3(16,0,16)
-        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 64,pixels: Data(count: 64*64*4),loaded: 1,total: 1,
-            entities: [MapEntity(name: "Status Cow",position: .init(x: 2,y: 1,z: 2),entity: entity)])
-        let map = NSHostingView(rootView: MapCanvas(session: session,frame: frame,image: nil,projection: .top,usesMetal: false)
-            .frame(width: 700,height: 700).hoverHints())
-        map.frame = CGRect(x: 0,y: 0,width: 700,height: 700)
-        map.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(150)); map.layoutSubtreeIfNeeded()
+        XCTAssertEqual(rotated.readCount, prepared.readCount)
+        XCTAssertEqual(rotated.products.decodes, prepared.products.decodes)
+        session.maps.shown = true
+        session.maps.names = false
+        session.maps.radius = 1.5
+        session.maps.pinnedCenter = SIMD3(16, 0, 16)
+        let frame = MapFrame(
+            origin: .init(x: 0, z: 0), width: 64, pixels: Data(count: 64 * 64 * 4), loaded: 1, total: 1,
+            entities: [MapEntity(name: "Status Cow", position: .init(x: 2, y: 1, z: 2), entity: entity)])
+        let map = NSHostingView(
+            rootView: MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false)
+                .frame(width: 700, height: 700).hoverHints())
+        map.frame = CGRect(x: 0, y: 0, width: 700, height: 700)
+        map.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        map.layoutSubtreeIfNeeded()
         let mapHealth = targets(map).filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
-        XCTAssertEqual(mapHealth.count,1)
-        XCTAssertEqual(sceneValue,mapHealth.first?.accessibilityHelp())
-        try snapshot(map,name: "entity-status-map")
-        let afterHistory = await editing.document.history(),afterRevision = await editing.document.revision
-        XCTAssertEqual(afterHistory.cursor,history.cursor); XCTAssertEqual(afterRevision,revision)
-        XCTAssertEqual(editing.selectedEntity?.data,entity.data)
-        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        XCTAssertEqual(mapHealth.count, 1)
+        XCTAssertEqual(sceneValue, mapHealth.first?.accessibilityHelp())
+        try snapshot(map, name: "entity-status-map")
+        let afterHistory = await editing.document.history()
+        let afterRevision = await editing.document.revision
+        XCTAssertEqual(afterHistory.cursor, history.cursor)
+        XCTAssertEqual(afterRevision, revision)
+        XCTAssertEqual(editing.selectedEntity?.data, entity.data)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
     }
 
     func testDensePreparedMarkerStatusCostAndRetentionAreBounded() throws {
-        let effects = (0..<1000).map { NBT.compound(["id":.string("example:effect_\($0)"),"duration":.int(200)]) }
+        let effects = (0..<1000).map { NBT.compound(["id": .string("example:effect_\($0)"), "duration": .int(200)]) }
         let entities = (0..<20000).map { index in
-            let position = BlockPosition(x: index%200,y: 1,z: index/200)
-            let entity = WorldEntity(id: "minecraft:cow",position: position.vector,yaw: 0,
-                data: .compound(["UUID":.ints([1,2,3,Int32(index)]),"Health":.float(40),"active_effects":.list(type: 10,effects)]))
-            return MapEntity(name: "Saved cow \(index)",position: position,entity: entity)
+            let position = BlockPosition(x: index % 200, y: 1, z: index / 200)
+            let entity = WorldEntity(
+                id: "minecraft:cow", position: position.vector, yaw: 0,
+                data: .compound(["UUID": .ints([1, 2, 3, Int32(index)]), "Health": .float(40), "active_effects": .list(type: 10, effects)]))
+            return MapEntity(name: "Saved cow \(index)", position: position, entity: entity)
         }
-        let size = CGSize(width: 640,height: 640)
-        var baseline: [Double] = [],withStatus: [Double] = [],counts: [Int] = []
-        var before: ProcessMemory?,after: ProcessMemory?
+        let size = CGSize(width: 640, height: 640)
+        var baseline: [Double] = []
+        var withStatus: [Double] = []
+        var counts: [Int] = []
+        var before: ProcessMemory?
+        var after: ProcessMemory?
         for index in 0..<65 {
-            let selected = try XCTUnwrap(entities[10000+index].entity)
-            let region = MapViewRegion(center: SIMD3(100,0,50),span: 240-Double(index)*0.5,projection: .top)
-            for enabled in index%2 == 0 ? [false,true] : [true,false] {
+            let selected = try XCTUnwrap(entities[10000 + index].entity)
+            let region = MapViewRegion(center: SIMD3(100, 0, 50), span: 240 - Double(index) * 0.5, projection: .top)
+            for enabled in index % 2 == 0 ? [false, true] : [true, false] {
                 let milliseconds = autoreleasepool {
                     let start = ProcessInfo.processInfo.systemUptime
-                    let markers = MapMarkerLayout.visible(entities,region: region,size: size,icons: true,selected: selected)
+                    let markers = MapMarkerLayout.visible(entities, region: region, size: size, icons: true, selected: selected)
                     if enabled {
-                        let status = EntityStatus(entity: selected,name: "Saved cow")
-                        XCTAssertEqual(status.effects.count,32); XCTAssertEqual(status.unpreparedEffects,968)
-                        let target = CGRect(x: 300,y: 300,width: 28,height: 28)
-                        let occupied = markers.map { CGRect(x: $0.point.x-14,y: $0.point.y-14,width: 28,height: 28) }
-                        _ = EntityStatusPlacement.frame(target: target,status: status,in: CGRect(origin: .zero,size: size),excluding: occupied)
+                        let status = EntityStatus(entity: selected, name: "Saved cow")
+                        XCTAssertEqual(status.effects.count, 32)
+                        XCTAssertEqual(status.unpreparedEffects, 968)
+                        let target = CGRect(x: 300, y: 300, width: 28, height: 28)
+                        let occupied = markers.map { CGRect(x: $0.point.x - 14, y: $0.point.y - 14, width: 28, height: 28) }
+                        _ = EntityStatusPlacement.frame(target: target, status: status, in: CGRect(origin: .zero, size: size), excluding: occupied)
                     }
-                    if enabled,index >= 5 { counts.append(markers.count) }
-                    return (ProcessInfo.processInfo.systemUptime-start)*1000
+                    if enabled, index >= 5 { counts.append(markers.count) }
+                    return (ProcessInfo.processInfo.systemUptime - start) * 1000
                 }
                 if index >= 5 { if enabled { withStatus.append(milliseconds) } else { baseline.append(milliseconds) } }
             }
             if index == 4 { before = ProcessMemory.read() }
         }
         after = ProcessMemory.read()
-        XCTAssertEqual(baseline.count,60); XCTAssertEqual(withStatus.count,60)
+        XCTAssertEqual(baseline.count, 60)
+        XCTAssertEqual(withStatus.count, 60)
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-            let report: [String:Any] = ["entities":entities.count,"effect_entries_per_entity":1000,"prepared_effect_limit":32,
-                "baseline_layout_ms":baseline,"layout_and_status_ms":withStatus,"visible_markers":counts,
-                "memory_after_warmup":before?.fields ?? [:],"memory_after_60_pairs":after?.fields ?? [:],
-                "scope":"Prepared marker grouping and one status/placement; excludes world I/O, SwiftUI presentation and GPU rendering."]
-            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])
+            let report: [String: Any] = [
+                "entities": entities.count, "effect_entries_per_entity": 1000, "prepared_effect_limit": 32,
+                "baseline_layout_ms": baseline, "layout_and_status_ms": withStatus, "visible_markers": counts,
+                "memory_after_warmup": before?.fields ?? [:], "memory_after_60_pairs": after?.fields ?? [:],
+                "scope": "Prepared marker grouping and one status/placement; excludes world I/O, SwiftUI presentation and GPU rendering.",
+            ]
+            try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
                 .write(to: URL(fileURLWithPath: folder).appendingPathComponent("entity-status-dense.json"))
         }
     }
 
     func testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection() async throws {
-        let guide = ResourceGuide(entries: ["speed","poison","glowing"].map {
-            .init(id: "minecraft:"+$0,name: $0.capitalized,kinds: ["effect"],description: "",tags: [],properties: [:])
-        })
-        let data: NBT = .compound(["Health":.float(40),"Fire":.short(20),"NoAI":.byte(1),"Invulnerable":.byte(1),
-            "active_effects":.list(type: 10,[effect("speed",1),effect("poison",0),effect("glowing",0)])])
-        let entity = WorldEntity(id: "minecraft:sheep",position: .zero,yaw: 0,data: data)
-        let status = EntityStatus(entity: entity,name: "A named sheep",guide: guide)
-        for selected in [false,true] {
-            let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: selected).hoverHints())
-            host.frame = CGRect(x: 0,y: 0,width: 480,height: EntityStatusCard.height(status))
-            host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(120)); host.layoutSubtreeIfNeeded()
+        let guide = ResourceGuide(
+            entries: ["speed", "poison", "glowing"].map {
+                .init(id: "minecraft:" + $0, name: $0.capitalized, kinds: ["effect"], description: "", tags: [], properties: [:])
+            })
+        let data: NBT = .compound([
+            "Health": .float(40), "Fire": .short(20), "NoAI": .byte(1), "Invulnerable": .byte(1),
+            "active_effects": .list(type: 10, [effect("speed", 1), effect("poison", 0), effect("glowing", 0)]),
+        ])
+        let entity = WorldEntity(id: "minecraft:sheep", position: .zero, yaw: 0, data: data)
+        let status = EntityStatus(entity: entity, name: "A named sheep", guide: guide)
+        for selected in [false, true] {
+            let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: selected).hoverHints())
+            host.frame = CGRect(x: 0, y: 0, width: 480, height: EntityStatusCard.height(status))
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(120))
+            host.layoutSubtreeIfNeeded()
             let hints = targets(host)
             let health = hints.filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
-            XCTAssertEqual(health.count,1)
+            XCTAssertEqual(health.count, 1)
             XCTAssertTrue(health.first?.accessibilityHelp()?.contains("20 hearts · 40 HP") == true)
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Speed 2\n") == true })
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Poison\n") == true })
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glowing\n") == true })
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
             for hint in hints where !hint.visibleRect.isEmpty {
-                let rect = hint.convert(hint.bounds,to: host)
-                XCTAssertGreaterThanOrEqual(rect.minX,0); XCTAssertLessThanOrEqual(rect.maxX,480)
-                XCTAssertLessThanOrEqual(rect.maxY,EntityStatusCard.height(status)+0.5)
+                let rect = hint.convert(hint.bounds, to: host)
+                XCTAssertGreaterThanOrEqual(rect.minX, 0)
+                XCTAssertLessThanOrEqual(rect.maxX, 480)
+                XCTAssertLessThanOrEqual(rect.maxY, EntityStatusCard.height(status) + 0.5)
             }
-            try snapshot(host,name: selected ? "entity-status-selected" : "entity-status-hover")
+            try snapshot(host, name: selected ? "entity-status-selected" : "entity-status-hover")
         }
-        XCTAssertEqual(entity.data,data)
+        XCTAssertEqual(entity.data, data)
     }
 
     func testMissingPlayerHealthDoesNotBecomeTwentyAndModMaximumDoesNotBecomeNative() async throws {
-        for fields in [[String:NBT](),["attributes":.list(type: 10,[.compound(["id":.string("example:max_health"),"base":.double(100)])])]] {
-            let entity = WorldEntity(id: "minecraft:player",position: .zero,yaw: 0,data: .compound(fields))
-            let status = EntityStatus(entity: entity,name: "ExampleUser")
-            XCTAssertNil(status.health); XCTAssertNil(status.maximumHealth)
-            let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true,availableWidth: 208).hoverHints())
-            host.frame = CGRect(x: 0,y: 0,width: 208,height: 100)
-            host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+        for fields in [[String: NBT](), ["attributes": .list(type: 10, [.compound(["id": .string("example:max_health"), "base": .double(100)])])]] {
+            let entity = WorldEntity(id: "minecraft:player", position: .zero, yaw: 0, data: .compound(fields))
+            let status = EntityStatus(entity: entity, name: "ExampleUser")
+            XCTAssertNil(status.health)
+            XCTAssertNil(status.maximumHealth)
+            let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: true, availableWidth: 208).hoverHints())
+            host.frame = CGRect(x: 0, y: 0, width: 208, height: 100)
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+            host.layoutSubtreeIfNeeded()
             XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Health\n") == true })
         }
     }
 
     func testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard() async throws {
-        let entity = WorldEntity(id: "workshop:cloud_sheep",position: .zero,yaw: 0,data: .compound([
-            "Health":.float(40),"Fire":.short(20),"NoAI":.byte(1),
-            "active_effects":.list(type: 10,(0..<1000).map { .compound(["id":.string("workshop:cloud_effect_\($0)"),"duration":.int(200)]) })]))
-        let status = EntityStatus(entity: entity,name: "A very long custom creature name with a preserved unknown namespace")
+        let entity = WorldEntity(
+            id: "workshop:cloud_sheep", position: .zero, yaw: 0,
+            data: .compound([
+                "Health": .float(40), "Fire": .short(20), "NoAI": .byte(1),
+                "active_effects": .list(type: 10, (0..<1000).map { .compound(["id": .string("workshop:cloud_effect_\($0)"), "duration": .int(200)]) }),
+            ]))
+        let status = EntityStatus(entity: entity, name: "A very long custom creature name with a preserved unknown namespace")
         XCTAssertTrue(status.name.contains("workshop:cloud_sheep"))
-        let host = NSHostingView(rootView: EntityStatusCard(status: status,materials: nil,selected: true,availableWidth: 208).hoverHints())
-        host.frame = CGRect(x: 0,y: 0,width: 208,height: EntityStatusCard.height(status,width: 208))
-        host.layoutSubtreeIfNeeded(); try await Task.sleep(for: .milliseconds(120)); host.layoutSubtreeIfNeeded()
+        let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: true, availableWidth: 208).hoverHints())
+        host.frame = CGRect(x: 0, y: 0, width: 208, height: EntityStatusCard.height(status, width: 208))
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(120))
+        host.layoutSubtreeIfNeeded()
         XCTAssertTrue(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
         for hint in targets(host) where !hint.visibleRect.isEmpty {
-            let rect = hint.convert(hint.bounds,to: host)
-            XCTAssertGreaterThanOrEqual(rect.minX,0); XCTAssertLessThanOrEqual(rect.maxX,208)
-            XCTAssertGreaterThanOrEqual(rect.minY,0); XCTAssertLessThanOrEqual(rect.maxY,EntityStatusCard.height(status,width: 208)+0.5)
+            let rect = hint.convert(hint.bounds, to: host)
+            XCTAssertGreaterThanOrEqual(rect.minX, 0)
+            XCTAssertLessThanOrEqual(rect.maxX, 208)
+            XCTAssertGreaterThanOrEqual(rect.minY, 0)
+            XCTAssertLessThanOrEqual(rect.maxY, EntityStatusCard.height(status, width: 208) + 0.5)
         }
-        try snapshot(host,name: "entity-status-long-mod-name")
+        try snapshot(host, name: "entity-status-long-mod-name")
     }
 
     func testPlacementAvoidsTheTargetAndControlsAndFallsBackWhenThereIsNoRoom() {
-        let status = EntityStatus(entity: WorldEntity(id: "minecraft:sheep",position: .zero,yaw: 0,data: .compound(["Health":.float(40)])),name: "Sheep")
-        let bounds = CGRect(x: 0,y: 0,width: 712,height: 652),target = CGRect(x: 280,y: 260,width: 100,height: 120)
-        let controls = CGRect(x: 0,y: 0,width: 712,height: 120)
-        let frame = EntityStatusPlacement.frame(target: target,status: status,in: bounds,excluding: [controls])
+        let status = EntityStatus(entity: WorldEntity(id: "minecraft:sheep", position: .zero, yaw: 0, data: .compound(["Health": .float(40)])), name: "Sheep")
+        let bounds = CGRect(x: 0, y: 0, width: 712, height: 652)
+        let target = CGRect(x: 280, y: 260, width: 100, height: 120)
+        let controls = CGRect(x: 0, y: 0, width: 712, height: 120)
+        let frame = EntityStatusPlacement.frame(target: target, status: status, in: bounds, excluding: [controls])
         XCTAssertNotNil(frame)
-        if let frame { XCTAssertTrue(bounds.contains(frame)); XCTAssertFalse(frame.intersects(target)); XCTAssertFalse(frame.intersects(controls)) }
-        for point in [CGPoint(x: 0,y: 0),CGPoint(x: 700,y: 0),CGPoint(x: 0,y: 640),CGPoint(x: 700,y: 640)] {
-            let edge = EntityStatusPlacement.frame(target: CGRect(origin: point,size: CGSize(width: 12,height: 12)),status: status,in: bounds,excluding: [controls])
-            XCTAssertNotNil(edge); if let edge { XCTAssertTrue(bounds.contains(edge)); XCTAssertFalse(edge.intersects(controls)) }
+        if let frame {
+            XCTAssertTrue(bounds.contains(frame))
+            XCTAssertFalse(frame.intersects(target))
+            XCTAssertFalse(frame.intersects(controls))
         }
-        XCTAssertNil(EntityStatusPlacement.frame(target: bounds,status: status,in: bounds))
-        XCTAssertNil(EntityStatusPlacement.frame(target: target,status: status,in: CGRect(x: 0,y: 0,width: 160,height: 140)))
+        for point in [CGPoint(x: 0, y: 0), CGPoint(x: 700, y: 0), CGPoint(x: 0, y: 640), CGPoint(x: 700, y: 640)] {
+            let edge = EntityStatusPlacement.frame(
+                target: CGRect(origin: point, size: CGSize(width: 12, height: 12)), status: status, in: bounds, excluding: [controls])
+            XCTAssertNotNil(edge)
+            if let edge {
+                XCTAssertTrue(bounds.contains(edge))
+                XCTAssertFalse(edge.intersects(controls))
+            }
+        }
+        XCTAssertNil(EntityStatusPlacement.frame(target: bounds, status: status, in: bounds))
+        XCTAssertNil(EntityStatusPlacement.frame(target: target, status: status, in: CGRect(x: 0, y: 0, width: 160, height: 140)))
     }
 
-    private func effect(_ id: String,_ amplifier: Int8) -> NBT {
-        .compound(["id":.string("minecraft:"+id),"amplifier":.byte(amplifier),"duration":.int(400)])
+    private func effect(_ id: String, _ amplifier: Int8) -> NBT {
+        .compound(["id": .string("minecraft:" + id), "amplifier": .byte(amplifier), "duration": .int(400)])
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
     }
 
-    private func snapshot(_ host: NSView,name: String) throws {
+    private func snapshot(_ host: NSView, name: String) throws {
         guard let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
-        for scale in [1,2] {
-            let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil,pixelsWide: Int(host.bounds.width)*scale,pixelsHigh: Int(host.bounds.height)*scale,
-                bitsPerSample: 8,samplesPerPixel: 4,hasAlpha: true,isPlanar: false,colorSpaceName: .deviceRGB,bytesPerRow: 0,bitsPerPixel: 0))
-            bitmap.size = host.bounds.size; host.cacheDisplay(in: host.bounds,to: bitmap)
-            try XCTUnwrap(bitmap.representation(using: .png,properties: [:]))
-                .write(to: URL(fileURLWithPath: folder).appendingPathComponent(name+"-\(scale)x.png"))
+        for scale in [1, 2] {
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width) * scale, pixelsHigh: Int(host.bounds.height) * scale,
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = host.bounds.size
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+                .write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + "-\(scale)x.png"))
         }
     }
 }

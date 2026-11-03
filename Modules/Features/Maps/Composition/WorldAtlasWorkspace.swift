@@ -1,16 +1,22 @@
 import AppKit
 import Atlas
 import AtlasCore
+import Concurrency
+import Observation
 import PixelUI
 import SwiftUI
 
+extension EnvironmentValues {
+    fileprivate var atlasPaper: Color.Resolved { Appearance.paper.resolve(in: self) }
+}
+
 struct WorldAtlasWorkspace: View {
-    @Environment(\.self) private var environment
+    @Environment(\.atlasPaper) private var paper
     @Environment(\.displayScale) private var displayScale
     @Bindable var session: DocumentSession
     let embedded: Bool
     let controlsHeight: CGFloat
-    @State private var pointer: CGPoint?
+    @State private var pointer: WorldAtlasPointer
     @State private var canvasSize = CGSize(width: 720, height: 480)
     @State private var drawables: [WorldAtlasDrawable] = []
     @State private var footprintBitmap: CGImage?
@@ -19,13 +25,16 @@ struct WorldAtlasWorkspace: View {
     static let instructions =
         "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain."
 
-    init(session: DocumentSession,embedded: Bool = false,controlsHeight: CGFloat = 0) {
+    init(session: DocumentSession, embedded: Bool = false, controlsHeight: CGFloat = 0, pointer: WorldAtlasPointer = WorldAtlasPointer()) {
         self.session = session
         self.embedded = embedded
         self.controlsHeight = controlsHeight
+        _pointer = State(initialValue: pointer)
         _footprintBitmap = State(initialValue: session.atlas.footprint.flatMap(Self.footprint))
-        _overviewBitmaps = State(initialValue: Dictionary(uniqueKeysWithValues:
-            session.atlas.overviews.compactMap { value in Self.overview(value).map { (value.step, $0) } }))
+        _overviewBitmaps = State(
+            initialValue: Dictionary(
+                uniqueKeysWithValues:
+                    session.atlas.overviews.compactMap { value in Self.overview(value).map { (value.step, $0) } }))
     }
 
     private var atlas: WorldAtlasSession { session.atlas }
@@ -35,42 +44,46 @@ struct WorldAtlasWorkspace: View {
         let paper: SIMD4<Float>
     }
     private var rasterRequest: RasterRequest {
-        let paper = Appearance.paper.resolve(in: environment)
-        return RasterRequest(owner: ObjectIdentifier(atlas), revision: atlas.imageRevision,
+        return RasterRequest(
+            owner: ObjectIdentifier(atlas), revision: atlas.imageRevision,
             paper: SIMD4(paper.linearRed, paper.linearGreen, paper.linearBlue, paper.opacity))
     }
     var body: some View {
         Group {
             if embedded {
                 canvas
-                    .overlay(alignment: .topLeading) { status.padding(8).background(Appearance.paper).padding(.top,controlsHeight) }
-                    .overlay(alignment: .bottomLeading) { footer.background(Appearance.paper) }
+                    .overlay(alignment: .topLeading) { WorldAtlasStatus(atlas: atlas).padding(8).background(Appearance.paper).padding(.top, controlsHeight) }
+                    .overlay(alignment: .bottomLeading) {
+                        WorldAtlasFooter(atlas: atlas, pointer: pointer, canvasSize: canvasSize).background(Appearance.paper)
+                    }
             } else {
                 VStack(spacing: 0) {
                     PixelActionLayout {
                         PixelActionGroup {
-                            IconActionButton("arrow.left",title: "Back · Esc",detail: "Return to 3D. Atlas progress and position are kept.") { session.closeAtlas() }
+                            IconActionButton("arrow.left", title: "Back · Esc", detail: "Return to 3D. Atlas progress and position are kept.") {
+                                session.closeAtlas()
+                            }
                         }
                         WorldAtlasNavigation(session: session)
                         PixelActionGroup {
-                            IconActionButton("info.circle",title: "Atlas help",detail: Self.instructions) { helpShown.toggle() }
+                            IconActionButton("info.circle", title: "Atlas help", detail: Self.instructions) { helpShown.toggle() }
                                 .hintPopover(isPresented: $helpShown) {
                                     Text(Self.instructions).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper)
                                 }
                         }
                     }.padding(8)
-                    status.padding(.horizontal,8).padding(.bottom,8)
+                    WorldAtlasStatus(atlas: atlas).padding(.horizontal, 8).padding(.bottom, 8)
                     canvas
-                    footer
+                    WorldAtlasFooter(atlas: atlas, pointer: pointer, canvasSize: canvasSize)
                 }
             }
-        }.background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
-            .onAppear { if embedded,session.atlasShown { atlas.resume() } }
+        }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear { if embedded, session.atlasShown { atlas.resume() } }
             .onDisappear { if embedded { atlas.pause() } }
             .task(id: rasterRequest) { await prepareImages(rasterRequest) }
-            .onChange(of: atlas.imageRevision) { _,_ in if atlas.images.isEmpty { drawables = [] } }
-            .onChange(of: atlas.footprint,initial: true) { _,value in footprintBitmap = value.flatMap(Self.footprint) }
-            .onChange(of: atlas.overviews,initial: true) { _,values in
+            .onChange(of: atlas.imageRevision) { _, _ in if atlas.images.isEmpty { drawables = [] } }
+            .onChange(of: atlas.footprint, initial: true) { _, value in footprintBitmap = value.flatMap(Self.footprint) }
+            .onChange(of: atlas.overviews, initial: true) { _, values in
                 overviewBitmaps = Dictionary(uniqueKeysWithValues: values.compactMap { value in Self.overview(value).map { (value.step, $0) } })
             }
     }
@@ -78,28 +91,62 @@ struct WorldAtlasWorkspace: View {
     private func prepareImages(_ request: RasterRequest) async {
         let images = Array(atlas.images.values)
         let cached = Dictionary(uniqueKeysWithValues: drawables.filter { $0.paper == request.paper }.map { ($0.image.id, $0) })
-        let task = Task.detached(priority: .utility) {
-            try images.map { image in
-                try Task.checkCancellation()
-                return cached[image.id] ?? WorldAtlasDrawable(image: image, paper: request.paper, bitmap: WorldAtlasRaster.bitmap(image, paper: request.paper))
-            }
-        }
         do {
-            let result = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            let result = try await WorldAtlasRaster.work.runCancellable { check in
+                try images.map { image in
+                    try check()
+                    return try cached[image.id]
+                        ?? WorldAtlasDrawable(image: image, paper: request.paper, bitmap: WorldAtlasRaster.bitmap(image, paper: request.paper, check: check))
+                }
+            }
             guard !Task.isCancelled, rasterRequest == request else { return }
             drawables = result.sorted { $0.image.key.level > $1.image.key.level }
-        } catch {}
+        } catch is CancellationError {
+        } catch {
+            guard !Task.isCancelled, rasterRequest == request else { return }
+            session.issues.report("Unable to prepare atlas images: " + error.localizedDescription)
+        }
     }
 
     private var canvas: some View {
+        WorldAtlasCanvas(
+            session: session, drawables: drawables, footprintBitmap: footprintBitmap,
+            overviewBitmaps: overviewBitmaps, pointer: pointer, canvasSize: $canvasSize)
+    }
+
+    private static func footprint(_ value: AtlasFootprint) -> CGImage? {
+        let pixels = Data(value.density.flatMap { [UInt8(100), 126, 145, $0 == 0 ? 0 : 96 + $0 / 2] })
+        guard let provider = CGDataProvider(data: pixels as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CGImage(
+            width: value.width, height: value.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: value.width * 4,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider, decode: nil, shouldInterpolate: false,
+            intent: .defaultIntent)
+    }
+    private static func overview(_ value: AtlasOverview) -> CGImage? {
+        guard let provider = CGDataProvider(data: value.rgba as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CGImage(
+            width: value.width, height: value.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: value.width * 4,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider, decode: nil, shouldInterpolate: false,
+            intent: .defaultIntent)
+    }
+}
+
+@Observable @MainActor final class WorldAtlasPointer {
+    var point: CGPoint?
+}
+
+private struct WorldAtlasCanvas: View {
+    @Environment(\.displayScale) private var displayScale
+    let session: DocumentSession
+    let drawables: [WorldAtlasDrawable]
+    let footprintBitmap: CGImage?
+    let overviewBitmaps: [Int: CGImage]
+    let pointer: WorldAtlasPointer
+    @Binding var canvasSize: CGSize
+    private var atlas: WorldAtlasSession { session.atlas }
+    var body: some View {
         GeometryReader { geometry in
             Canvas { context, size in
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Appearance.paper))
-                for y in stride(from: 0.0, to: size.height, by: 24) {
-                    for x in stride(from: 0.0, to: size.width, by: 24) where Int(x / 24 + y / 24) & 1 == 0 {
-                        context.fill(Path(CGRect(x: x, y: y, width: 24, height: 24)), with: .color(Appearance.ink.opacity(0.06)))
-                    }
-                }
                 if atlas.running || atlas.stopped, let footprint = atlas.footprint, let bitmap = footprintBitmap {
                     let scale = atlas.viewport.blocksPerPoint
                     let rect = CGRect(
@@ -112,10 +159,11 @@ struct WorldAtlasWorkspace: View {
                     for overview in atlas.overviews {
                         guard let bitmap = overviewBitmaps[overview.step] else { continue }
                         let scale = atlas.viewport.blocksPerPoint
-                        let rect = CGRect(x: size.width/2+(Double(overview.origin[0])-atlas.viewport.center.x)/scale,
-                            y: size.height/2+(Double(overview.origin[1])-atlas.viewport.center.y)/scale,
-                            width: Double(overview.width*overview.step)/scale,height: Double(overview.height*overview.step)/scale)
-                        context.draw(Image(decorative: bitmap,scale: 1).interpolation(.low),in: rect)
+                        let rect = CGRect(
+                            x: size.width / 2 + (Double(overview.origin[0]) - atlas.viewport.center.x) / scale,
+                            y: size.height / 2 + (Double(overview.origin[1]) - atlas.viewport.center.y) / scale,
+                            width: Double(overview.width * overview.step) / scale, height: Double(overview.height * overview.step) / scale)
+                        context.draw(Image(decorative: bitmap, scale: 1).interpolation(.low), in: rect)
                     }
                 }
                 for drawable in atlas.images.isEmpty ? [] : drawables {
@@ -129,26 +177,46 @@ struct WorldAtlasWorkspace: View {
                     let interpolation: Image.Interpolation = Double(key.step) / scale * displayScale >= 4 ? .none : .low
                     if let bitmap = drawable.bitmap { context.draw(Image(decorative: bitmap, scale: 1).interpolation(interpolation), in: rect) }
                 }
-            }.overlay {
+            }.background(WorldAtlasBackground()).overlay {
                 WorldAtlasInput(
                     pan: { atlas.pan($0) }, zoom: { factor, point in atlas.zoom(factor, at: SIMD2(Double(point.x), Double(point.y))) },
-                    navigate: { session.goToAtlasPoint(SIMD2(Double($0.x), Double($0.y))) }, hover: { pointer = $0 }, back: { session.closeAtlas() })
+                    navigate: { session.goToAtlasPoint(SIMD2(Double($0.x), Double($0.y))) }, hover: { pointer.point = $0 }, back: { session.closeAtlas() })
             }
             .onChange(of: geometry.size, initial: true) { _, value in
                 canvasSize = value
                 atlas.resize(SIMD2(Double(value.width), Double(value.height)), displayScale: displayScale)
             }
-            .onChange(of: displayScale) { _,value in atlas.resize(SIMD2(Double(canvasSize.width), Double(canvasSize.height)), displayScale: value) }
+            .onChange(of: displayScale) { _, value in atlas.resize(SIMD2(Double(canvasSize.width), Double(canvasSize.height)), displayScale: value) }
         }
     }
+}
 
-    private var status: some View {
+private struct WorldAtlasBackground: View {
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Appearance.paper))
+            var checks = Path()
+            for y in stride(from: 0.0, to: size.height, by: 24) {
+                for x in stride(from: 0.0, to: size.width, by: 24) where Int(x / 24 + y / 24) & 1 == 0 {
+                    checks.addRect(CGRect(x: x, y: y, width: 24, height: 24))
+                }
+            }
+            context.fill(checks, with: .color(Appearance.ink.opacity(0.06)))
+        }
+    }
+}
+
+private struct WorldAtlasStatus: View {
+    let atlas: WorldAtlasSession
+    var body: some View {
         HStack(spacing: 8) {
             Text(statusTitle).font(Appearance.note).lineLimit(3)
-            if atlas.running,let progress = atlas.progress,let total = progress.total,total > 0 {
-                ProgressView(value: Double(progress.completed),total: Double(total)).frame(width: 80)
-                Text(Double(progress.completed)/Double(total),format: .percent.precision(.fractionLength(0))).font(Appearance.note).monospacedDigit()
-            } else if atlas.running,!atlas.paused { ProgressView().controlSize(.small) }
+            if atlas.running, let progress = atlas.progress, let total = progress.total, total > 0 {
+                ProgressView(value: Double(progress.completed), total: Double(total)).frame(width: 80)
+                Text(Double(progress.completed) / Double(total), format: .percent.precision(.fractionLength(0))).font(Appearance.note).monospacedDigit()
+            } else if atlas.running, !atlas.paused {
+                ProgressView().controlSize(.small)
+            }
         }.hoverHint(atlas.status).accessibilityLabel(atlas.status)
     }
 
@@ -156,7 +224,7 @@ struct WorldAtlasWorkspace: View {
         if let failure = atlas.failure { return failure }
         if atlas.paused { return "Map paused" }
         if atlas.stopped { return "Map stopped" }
-        guard atlas.running,let progress = atlas.progress else { return atlas.manifest == nil ? "World atlas" : "Saved world overview" }
+        guard atlas.running, let progress = atlas.progress else { return atlas.manifest == nil ? "World atlas" : "Saved world overview" }
         switch progress.phase {
         case .checking: return "Checking saved world"
         case .resources: return "Loading map colors"
@@ -165,32 +233,29 @@ struct WorldAtlasWorkspace: View {
         case .finishing: return "Finishing overview"
         }
     }
+}
 
-    private var footer: some View {
+private struct WorldAtlasFooter: View {
+    let atlas: WorldAtlasSession
+    let pointer: WorldAtlasPointer
+    let canvasSize: CGSize
+    var body: some View {
         HStack(spacing: 8) {
-            if let message = atlas.pointFailure { Text(message).lineLimit(2) }
-            else {
-                Text((atlas.running || atlas.stopped) && atlas.overview != nil ? "Partial coarse colors · detail is loading" : atlas.footprint != nil && (atlas.running || atlas.stopped) ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
-                if let pointer {
-                    let point = atlas.viewport.world(at: SIMD2(Double(pointer.x),Double(pointer.y)),size: SIMD2(Double(canvasSize.width),Double(canvasSize.height)))
-                    Text("X \(Int(floor(point.x)))  Z \(Int(floor(point.y)))").monospacedDigit()
-                }
+            if let message = atlas.pointFailure {
+                Text(message).lineLimit(2)
+            } else {
+                Text(
+                    (atlas.running || atlas.stopped) && atlas.overview != nil
+                        ? "Partial coarse colors · detail is loading"
+                        : atlas.footprint != nil && (atlas.running || atlas.stopped)
+                            ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
+            }
+            if let point = pointer.point {
+                let point = atlas.viewport.world(
+                    at: SIMD2(Double(point.x), Double(point.y)), size: SIMD2(Double(canvasSize.width), Double(canvasSize.height)))
+                Text("X \(Int(floor(point.x)))  Z \(Int(floor(point.y)))").monospacedDigit().fixedSize()
             }
         }.font(Appearance.note).padding(8).lineLimit(2)
-    }
-
-    private static func footprint(_ value: AtlasFootprint) -> CGImage? {
-        let pixels = Data(value.density.flatMap { [UInt8(100), 126, 145, $0 == 0 ? 0 : 96 + $0 / 2] })
-        guard let provider = CGDataProvider(data: pixels as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        return CGImage(
-            width: value.width, height: value.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: value.width * 4,
-            space: space, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider, decode: nil, shouldInterpolate: false,
-            intent: .defaultIntent)
-    }
-    private static func overview(_ value: AtlasOverview) -> CGImage? {
-        guard let provider = CGDataProvider(data: value.rgba as CFData),let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        return CGImage(width: value.width,height: value.height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: value.width*4,
-            space: space,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
     }
 }
 
@@ -199,17 +264,25 @@ struct WorldAtlasNavigation: View {
     private var atlas: WorldAtlasSession { session.atlas }
     var body: some View {
         PixelActionGroup {
-            IconActionButton("arrow.clockwise",title: "Refresh saved world",detail: "Read new saved terrain. Returning to the globe continues the existing overview.",
-                disabledReason: atlas.running ? "Finish the current overview before refreshing saved terrain" : nil) { atlas.refresh() }
-            IconActionButton(atlas.paused ? "play.fill" : "pause.fill",title: atlas.paused ? "Resume atlas" : "Pause atlas",
-                detail: "Keep the current progress and continue from the same point.",selected: atlas.paused,
-                disabledReason: atlas.running ? nil : "No atlas preparation is running") { if atlas.paused { atlas.resume() } else { atlas.pause() } }
-            IconActionButton("minus.magnifyingglass",title: "Zoom atlas out",detail: "Show a wider part of the saved world.") { atlas.zoom(0.5) }
-            IconActionButton("plus.magnifyingglass",title: "Zoom atlas in",detail: "Inspect the saved overview at a larger scale.") { atlas.zoom(2) }
-            IconActionButton("viewfinder",title: "Fit saved world",detail: "Fit all saved areas without moving the scene camera.",
-                disabledReason: atlas.index == nil && atlas.footprint == nil ? "Wait for the saved area index" : nil) { atlas.fit() }
-            IconActionButton("trash",title: "Clear atlas cache",detail: "Remove the derived overview. The saved world, edits and history stay unchanged.",
-                disabledReason: atlas.running && !atlas.paused ? "Pause atlas preparation before clearing its cache" : nil) { atlas.clearCache() }
+            IconActionButton(
+                "arrow.clockwise", title: "Refresh saved world", detail: "Read new saved terrain. Returning to the globe continues the existing overview.",
+                disabledReason: atlas.running ? "Finish the current overview before refreshing saved terrain" : nil
+            ) { atlas.refresh() }
+            IconActionButton(
+                atlas.paused ? "play.fill" : "pause.fill", title: atlas.paused ? "Resume atlas" : "Pause atlas",
+                detail: "Keep the current progress and continue from the same point.", selected: atlas.paused,
+                disabledReason: atlas.running ? nil : "No atlas preparation is running"
+            ) { if atlas.paused { atlas.resume() } else { atlas.pause() } }
+            IconActionButton("minus.magnifyingglass", title: "Zoom atlas out", detail: "Show a wider part of the saved world.") { atlas.zoom(0.5) }
+            IconActionButton("plus.magnifyingglass", title: "Zoom atlas in", detail: "Inspect the saved overview at a larger scale.") { atlas.zoom(2) }
+            IconActionButton(
+                "viewfinder", title: "Fit saved world", detail: "Fit all saved areas without moving the scene camera.",
+                disabledReason: atlas.index == nil && atlas.footprint == nil ? "Wait for the saved area index" : nil
+            ) { atlas.fit() }
+            IconActionButton(
+                "trash", title: "Clear atlas cache", detail: "Remove the derived overview. The saved world, edits and history stay unchanged.",
+                disabledReason: atlas.running && !atlas.paused ? "Pause atlas preparation before clearing its cache" : nil
+            ) { atlas.clearCache() }
         }
     }
 }
@@ -237,7 +310,7 @@ private struct WorldAtlasInput: NSViewRepresentable {
     }
 }
 
-private final class WorldAtlasPointerView: NSView {
+final class WorldAtlasPointerView: NSView {
     var pan: ((SIMD2<Double>) -> Void)?
     var zoom: ((Double, CGPoint) -> Void)?
     var navigate: ((CGPoint) -> Void)?
@@ -246,8 +319,9 @@ private final class WorldAtlasPointerView: NSView {
     private var previous: CGPoint?
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    override func resetCursorRects() { addCursorRect(bounds,cursor: .crosshair) }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -257,14 +331,20 @@ private final class WorldAtlasPointerView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
+        hover?(point)
         if event.clickCount == 2 { navigate?(point) } else { previous = point }
     }
     override func mouseDragged(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
+        hover?(point)
         if let previous { pan?(SIMD2(Double(point.x - previous.x), Double(point.y - previous.y))) }
         previous = point
     }
-    override func mouseUp(with event: NSEvent) { previous = nil }
+    override func mouseUp(with event: NSEvent) {
+        previous = nil
+        hover?(convert(event.locationInWindow, from: nil))
+    }
+    override func mouseEntered(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }
     override func mouseMoved(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }
     override func mouseExited(with event: NSEvent) { hover?(nil) }
     override func scrollWheel(with event: NSEvent) { zoom?(pow(1.02, -event.scrollingDeltaY), convert(event.locationInWindow, from: nil)) }

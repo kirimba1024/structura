@@ -1,6 +1,7 @@
 # Rendering
 
 Metal-показ, upload/replace/retire и ресурсы шейдеров. Получает готовую геометрию, не читает Minecraft и не меняет документ.
+Preview/Apply и ожидание установки мешей не переключают сохранённый свет чанка на Editor; пересчётом после Save распоряжается Minecraft ([0404](../../../docs/decisions/0404-saved-light-and-complete-move-preview.md)).
 
 Исходники — [Modules/Engine/Rendering/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.

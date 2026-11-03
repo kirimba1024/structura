@@ -1,7 +1,7 @@
-import Voxel
 import Concurrency
-import WorldModel
 import Foundation
+import Voxel
+import WorldModel
 
 package actor WorldDocument {
     package typealias Reader = @Sendable (ColumnAddress) async throws -> DocumentSource?
@@ -9,13 +9,13 @@ package actor WorldDocument {
     package var bounds: BlockSelection? { view.extent ?? initialBounds }
     package let read: Reader
     let preparationIdentity = UUID()
-    package let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
-    package let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
+    package let compute = WorkPool(name: "Edit preparation", count: 1, priority: .interactive)
+    package let files = WorkPool(name: "Document saving", count: 1, priority: .interactive)
     package var archive: DocumentState { didSet { cachedHistory = nil } }
     package var savedFiles: [SavedFileChange] = []
     package var view = DocumentView() { didSet { cachedContent = nil } }
     var cachedHistory: DocumentHistory?
-    private var cachedContent: (digest: Data,pages: Int)?
+    private var cachedContent: (digest: Data, pages: Int)?
     private static let emptyDigest = DocumentView().stateDigest
     package var operation: UUID?
     package var committing = false
@@ -24,31 +24,37 @@ package actor WorldDocument {
 
     package var context: (any DocumentContext)?
     package var persistence: (any DocumentBacking)?
-    package let sourcesChanged: @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void
+    package let sourcesChanged: @Sendable (any DocumentBacking, Set<ColumnAddress>) async -> Void
     package var saving = false
     package var saveBarrier = false
     package var savingCursor: Int?
-    package var idleWaiters: [CheckedContinuation<Void,Never>] = []
+    package var idleWaiters: [CheckedContinuation<Void, Never>] = []
 
-    package init(world: URL,bounds: BlockSelection? = nil,context: (any DocumentContext)? = nil,persistence: (any DocumentBacking)? = nil,
-         sourcesChanged: @escaping @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
-        self.persistence = persistence; self.sourcesChanged = sourcesChanged
+    package init(
+        world: URL, bounds: BlockSelection? = nil, context: (any DocumentContext)? = nil, persistence: (any DocumentBacking)? = nil,
+        sourcesChanged: @escaping @Sendable (any DocumentBacking, Set<ColumnAddress>) async -> Void = { _, _ in }, read: @escaping Reader
+    ) {
+        self.persistence = persistence
+        self.sourcesChanged = sourcesChanged
         self.context = context ?? persistence
-        self.read = read; self.initialBounds = bounds
-        archive = DocumentState(world: world.standardizedFileURL.path,initialBounds: bounds)
+        self.read = read
+        self.initialBounds = bounds
+        archive = DocumentState(world: world.standardizedFileURL.path, initialBounds: bounds)
         view.initialExtent = bounds
     }
 
     package func snapshot() -> DocumentView { view }
     package var revision: UInt64 { view.revision }
     package func status() -> DocumentStatus {
-        if cachedContent == nil { cachedContent = (view.stateDigest,view.pageCount) }
+        if cachedContent == nil { cachedContent = (view.stateDigest, view.pageCount) }
         let content = cachedContent!
-        return DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
-                       editedPages: content.pages,busy: operation != nil,isDirty: archive.incompleteSave || content.digest != (archive.savedDigest ?? Self.emptyDigest),saving: saving)
+        return DocumentStatus(
+            revision: view.revision, canUndo: archive.cursor > 0, canRedo: archive.cursor < archive.commands.count,
+            editedPages: content.pages, busy: operation != nil, isDirty: archive.incompleteSave || content.digest != (archive.savedDigest ?? Self.emptyDigest),
+            saving: saving)
     }
 
-    package func column(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {
+    package func column(_ address: ColumnAddress, view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {
         guard let source = try await source(address) else { return nil }
         return (snapshot ?? view).column(source.column)
     }
@@ -63,60 +69,67 @@ package actor WorldDocument {
         if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
     }
 
-    package func copy(_ selection: BlockSelection,id: UUID,check: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
+    package func copy(_ selection: BlockSelection, id: UUID, check: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
         try begin(id)
         defer { finishOperation(id) }
-        return try await capture(selection,operation: id,check: check)
+        return try await capture(selection, operation: id, check: check)
     }
 
     package func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
-        return try await capture(selection,operation: nil)
+        return try await capture(selection, operation: nil)
     }
 
-    private func capture(_ selection: BlockSelection,operation id: UUID?,check additionalCheck: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
+    private func capture(_ selection: BlockSelection, operation id: UUID?, check additionalCheck: @escaping @Sendable () throws -> Void = {}) async throws
+        -> BlockClipboard
+    {
         try selection.validateEdit()
         let snapshot = view
         let dependencies = snapshot.dependencies(in: selection)
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in selection.columns {
-            try checkReading(id,selection: selection,dependencies: dependencies)
+            try checkReading(id, selection: selection, dependencies: dependencies)
             guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
-            try checkReading(id,selection: selection,dependencies: dependencies)
+            try checkReading(id, selection: selection, dependencies: dependencies)
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
         let result = try await compute.runCancellable { check in
-            try ClipboardCapture.read(selection,columns: captured,check: { try check(); try additionalCheck() })
+            try ClipboardCapture.read(
+                selection, columns: captured,
+                check: {
+                    try check()
+                    try additionalCheck()
+                })
         }
-        try checkReading(id,selection: selection,dependencies: dependencies)
+        try checkReading(id, selection: selection, dependencies: dependencies)
         return result
     }
 
-    private func checkReading(_ id: UUID?,selection: BlockSelection,dependencies: DocumentDependencies) throws {
+    private func checkReading(_ id: UUID?, selection: BlockSelection, dependencies: DocumentDependencies) throws {
         try Task.checkCancellation()
-        if let id { try check(id) }
-        else if saveBarrier { throw CancellationError() }
+        if let id { try check(id) } else if saveBarrier { throw CancellationError() }
         guard view.dependencies(in: selection) == dependencies else { throw CancellationError() }
     }
 
-    package func fill(_ selection: BlockSelection,with state: BlockState,id: UUID) async throws -> DocumentChange {
-        try await edit([RegionEdit(selection: selection,state: state)],label: state.isAir ? "Erase" : "Fill",id: id)
+    package func fill(_ selection: BlockSelection, with state: BlockState, id: UUID) async throws -> DocumentChange {
+        try await edit([RegionEdit(selection: selection, state: state)], label: state.isAir ? "Erase" : "Fill", id: id)
     }
 
     package func undo(id: UUID) async throws -> DocumentChange {
         guard archive.cursor > 0 else { throw WorldError.invalid("Nothing to undo") }
-        return try await travel(to: archive.cursor-1,id: id)
+        return try await travel(to: archive.cursor - 1, id: id)
     }
 
     package func redo(id: UUID) async throws -> DocumentChange {
         guard archive.cursor < archive.commands.count else { throw WorldError.invalid("Nothing to redo") }
-        return try await travel(to: archive.cursor+1,id: id)
+        return try await travel(to: archive.cursor + 1, id: id)
     }
 
     package func begin(_ id: UUID) throws {
         try Task.checkCancellation()
-        guard operation == nil,!saveBarrier else { throw WorldError.invalid("Another edit or save checkpoint is still being accepted") }
-        operation = id; cancelled = false
+        guard operation == nil, !saveBarrier else { throw WorldError.invalid("Another edit or save checkpoint is still being accepted") }
+        operation = id
+        cancelled = false
     }
 
     package func check(_ id: UUID) throws {
@@ -124,31 +137,34 @@ package actor WorldDocument {
         guard operation == id, !cancelled else { throw CancellationError() }
     }
 
-    package func append(_ command: DocumentCommand,to next: inout DocumentState) {
-        if let savingCursor,savingCursor > next.cursor { self.savingCursor = nil }
+    package func append(_ command: DocumentCommand, to next: inout DocumentState) {
+        if let savingCursor, savingCursor > next.cursor { self.savingCursor = nil }
         next.append(command)
     }
 
-    package func commit(_ next: DocumentState,command: DocumentCommand,id: UUID) async throws -> DocumentChange {
-        try await commit(next,commands: [command],forward: true,label: command.label,id: id)
+    package func commit(_ next: DocumentState, command: DocumentCommand, id: UUID) async throws -> DocumentChange {
+        try await commit(next, commands: [command], forward: true, label: command.label, id: id)
     }
 
-    package func commit(_ next: DocumentState,commands: [DocumentCommand],forward: Bool,label: String,id: UUID) async throws -> DocumentChange {
-        guard next.commands.count <= DocumentHistory.maximumWorldActions else { throw WorldError.invalid("Undo history is full. Clear history to keep editing; current changes will stay. This action was not applied") }
+    package func commit(_ next: DocumentState, commands: [DocumentCommand], forward: Bool, label: String, id: UUID) async throws -> DocumentChange {
+        guard next.commands.count <= DocumentHistory.maximumWorldActions else {
+            throw WorldError.invalid("Undo history is full. Clear history to keep editing; current changes will stay. This action was not applied")
+        }
         let previous = view
         let replacement = try await compute.run {
             var value = previous
-            for command in commands { try value.apply(command,forward: forward) }
+            for command in commands { try value.apply(command, forward: forward) }
             value.revision += 1
             return value
         }
         try check(id)
         committing = true
-        archive = next; view = replacement
+        archive = next
+        view = replacement
         let columns = commands.reduce(into: Set<ColumnAddress>()) { $0.formUnion($1.columns) }
         let affected = columns.union(columns.flatMap(\.neighbors))
-        let lightChanged = affected.filter { previous.invalidatesSavedLight(at: $0) != replacement.invalidatesSavedLight(at: $0) }
-        return DocumentChange(view: view,affected: affected.union(lightChanged.flatMap(\.neighbors)),
-                              changedBlocks: commands.reduce(0) { $0+$1.changedBlocks },label: label)
+        return DocumentChange(
+            view: view, affected: affected,
+            changedBlocks: commands.reduce(0) { $0 + $1.changedBlocks }, label: label)
     }
 }

@@ -446,7 +446,7 @@ Pig входы пусты; показывается отсутствие тек�
 Компилировался настоящий PixelChoiceMenu.swift без изменений. Для изолированного
 запуска подставлены только четыре константы Appearance; сам выбор пунктов,
 NSPopUpButton и NSHostingView — настоящие. Проба не создаёт окно и не управляет
-приложением. [Исходник пробы](evidence/picker-probe.swift),
+приложением. Исходник пробы (`docs/research/2026-10-26-ui-audit/evidence/picker-probe.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)),
 [команда, PID, снимок и результаты](evidence/picker-probe.json).
 
 | Вход | Наблюдение |

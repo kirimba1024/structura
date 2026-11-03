@@ -56,6 +56,10 @@ def check_map(root=ROOT):
         problems.append("Root AGENTS.md exceeds 120 lines")
     if len((root / "docs/plan.md").read_text().splitlines()) > 60:
         problems.append("docs/plan.md exceeds 60 lines; keep results in commits and dev run reports")
+    for name, limit in [("docs/plan.md", 12 * 1024), ("docs/ui.md", 24 * 1024)]:
+        path = root / name
+        if path.exists() and path.stat().st_size > limit:
+            problems.append(f"{name} exceeds {limit // 1024} KiB; keep current rules and link their history")
     for target in targets.values():
         if target["test"]:
             continue

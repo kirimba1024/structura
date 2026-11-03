@@ -192,6 +192,21 @@ class ArchitectureTests(unittest.TestCase):
         }, {"observableObjects": {"Shell/Models.swift": ["Old"]}})
         self.assertEqual(problems, [self.relative("Shell/Models.swift")+" adds ObservableObject: New"])
 
+    def test_detached_tasks_and_main_dispatch_cannot_bypass_the_scheduler_ratchet(self):
+        sources = {"Shell/Jobs.swift": "Task.detached {}\nTask <Void, Never> . detached {}\nDispatchQueue . main . async {}"}
+        problems = self.check(sources, {"detachedTasks": {"Shell/Jobs.swift": 1}})
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(any("creates 2 detached tasks (baseline: 1)" in item for item in problems))
+        self.assertTrue(any("creates 1 main queue dispatches" in item for item in problems))
+        self.assertEqual(self.check({"Shell/Jobs.swift": 'let text = "Task.detached {}"\n// DispatchQueue.main.async {}'}), [])
+
+    def test_metal_surface_setup_has_one_owner_and_whole_environment_is_rejected(self):
+        self.assertEqual(self.check({"PixelUI/MetalSurface.swift": "let layer = CAMetalLayer()\nlet link = CAMetalDisplayLink(metalLayer: layer)"}), [])
+        problems = self.check({"Shell/Canvas.swift": r"let layer = CAMetalLayer(); @Environment(\.self) var environment"})
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(any("Metal surface setup belongs" in item for item in problems))
+        self.assertTrue(any("specific environment values" in item for item in problems))
+
     def test_multiline_conformance_and_scoped_extension_are_checked(self):
         problems = self.check({
             "WorldModel/Page.swift": "struct Page {}",

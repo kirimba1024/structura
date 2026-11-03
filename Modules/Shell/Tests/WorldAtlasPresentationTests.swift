@@ -1,14 +1,69 @@
 import AppKit
 import Atlas
 import AtlasCore
+import Observation
 import PixelUI
 import SwiftUI
+import Synchronization
 import WorldModel
 import XCTest
 
 @testable import Shell
 
 @MainActor final class WorldAtlasPresentationTests: XCTestCase {
+    func testAtlasPointerKeepsHoverCoordinatesDuringPanAndPassesTheDoubleClickPosition() throws {
+        let view = WorldAtlasPointerView(frame: CGRect(x: 0, y: 0, width: 720, height: 480))
+        view.wantsLayer = true
+        var hover: CGPoint?
+        var destination: CGPoint?
+        var pan: SIMD2<Double>?
+        view.hover = { hover = $0 }
+        view.navigate = { destination = $0 }
+        view.pan = { pan = $0 }
+        func event(_ type: NSEvent.EventType, at point: CGPoint, clicks: Int = 1) throws -> NSEvent {
+            let point = view.convert(point, to: nil)
+            if type == .mouseEntered || type == .mouseExited {
+                return try XCTUnwrap(
+                    NSEvent.enterExitEvent(
+                        with: type, location: point, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 1, trackingNumber: 0,
+                        userData: nil))
+            }
+            return try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 1, clickCount: clicks, pressure: 1
+                ))
+        }
+        for scale: CGFloat in [1, 2] {
+            view.layer?.contentsScale = scale
+            view.mouseEntered(with: try event(.mouseEntered, at: .init(x: 100, y: 120)))
+            XCTAssertEqual(hover, .init(x: 100, y: 120))
+            view.mouseDown(with: try event(.leftMouseDown, at: .init(x: 100, y: 120)))
+            view.mouseDragged(with: try event(.leftMouseDragged, at: .init(x: 130, y: 140)))
+            XCTAssertEqual(hover, .init(x: 130, y: 140))
+            XCTAssertEqual(pan, .init(30, 20))
+            view.mouseUp(with: try event(.leftMouseUp, at: .init(x: 130, y: 140)))
+            view.mouseDown(with: try event(.leftMouseDown, at: .init(x: 330, y: 220), clicks: 2))
+            XCTAssertEqual(destination, .init(x: 330, y: 220))
+            XCTAssertTrue(view.acceptsFirstMouse(for: nil))
+            view.mouseExited(with: try event(.mouseExited, at: .zero))
+            XCTAssertNil(hover)
+        }
+    }
+
+    func testPointerUpdatesDoNotInvalidateTheMapWorkspace() {
+        let session = DocumentSession(options: try! LaunchOptions(["--no-cache", "--diagnostics", "off"]))
+        let pointer = WorldAtlasPointer()
+        let workspace = WorldAtlasWorkspace(session: session, embedded: true, pointer: pointer)
+        let changes = Mutex(0)
+        withObservationTracking {
+            _ = workspace.body
+        } onChange: {
+            changes.withLock { $0 += 1 }
+        }
+        for index in 0..<100 { pointer.point = CGPoint(x: index, y: index) }
+        XCTAssertEqual(changes.withLock { $0 }, 0)
+    }
+
     func testPartialCoverageBlendsOnceAndKnownEmptyClearsThePreviousImage() throws {
         let image = try terrain()
         XCTAssertEqual(image.known[0], 128)

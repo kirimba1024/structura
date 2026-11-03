@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from dev_runs import latest_run, run_steps
+from affected_tests import TEST_CLASS
 from package_targets import read_targets, source_files
 
 
@@ -26,6 +27,8 @@ GROUPS = {
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
     "save": ["SaveTests", "SaveRetryTests", "FirstSaveWorkflowTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
     "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],
+    "chrome": ["IsolatedWorkspaceChromeTests", "WorkspaceNavigationTests", "WorkspaceToolDockTests", "InspectorPresentationTests",
+               "CommandAvailabilityTests", "SaveOwnerRoutingTests"],
 }
 
 
@@ -54,7 +57,10 @@ def route_tests(names):
     classes = {}
     for name, target in targets.items():
         for path in source_files(target, ROOT):
-            classes.setdefault(path.stem, set()).add(name)
+            for test_class in TEST_CLASS.findall(path.read_text()):
+                classes.setdefault(test_class, set()).add(name)
+    hosted_classes = {name for path in (ROOT / "Modules/Shell/Tests").rglob("*.swift")
+                      for name in TEST_CLASS.findall(path.read_text())}
     package, hosted = [], []
     for name in names:
         for selected in GROUPS.get(name, [name]):
@@ -64,18 +70,27 @@ def route_tests(names):
             parts = selected.split("/")
             test_class = parts[1] if parts[0] == "StructuraTests" else parts[0]
             method = parts[2:] if parts[0] == "StructuraTests" else parts[1:]
+            if parts[0] == "StructuraTests":
+                if test_class not in hosted_classes:
+                    raise ValueError(f"Unknown test group or class: {name}")
+                hosted.append(selected)
+                continue
             owners = classes.get(test_class, set())
+            qualified = "." in test_class
             if "." in test_class:
                 owner, test_class = test_class.split(".", 1)
                 if owner not in classes.get(test_class, set()):
                     raise ValueError(f"Unknown test group or class: {name}")
                 owners = {owner}
-            if len(owners) > 1:
-                choices = ", ".join(name + "." + test_class for name in sorted(owners))
+            if len(owners) > 1 or owners and test_class in hosted_classes and not qualified:
+                choices = [name + "." + test_class for name in sorted(owners)]
+                if test_class in hosted_classes:
+                    choices.append("StructuraTests/" + test_class)
+                choices = ", ".join(choices)
                 raise ValueError(f"Ambiguous test class: {selected}; use {choices}")
             if owners:
                 package.append(next(iter(owners)) + "." + test_class + ("/" + "/".join(method) if method else ""))
-            elif (ROOT / "Modules/Shell/Tests" / f"{test_class}.swift").exists():
+            elif test_class in hosted_classes:
                 hosted.append(selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected)
             else:
                 raise ValueError(f"Unknown test group or class: {name}")
@@ -100,6 +115,8 @@ def steps_for(args, run_dir):
     if args.command == "test":
         package, hosted, all_tests = route_tests(args.groups)
         steps = []
+        if getattr(args, "affected_tool_checks", False):
+            steps.append(("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], []))
         if package or all_tests:
             steps.append(("package-tests", package_test_command(args.configuration, package, args.asan), []))
         if all_tests or "contracts" in args.groups:
@@ -120,6 +137,7 @@ def steps_for(args, run_dir):
     if not args.quick:
         architecture.append("--typecheck")
     steps = [("repository-policy", [sys.executable, str(TOOLS / "repository_policy.py")], []),
+             ("swift-format", [sys.executable, str(TOOLS / "check-format.py")], []),
              ("architecture", architecture, []),
              ("module-map", [sys.executable, str(TOOLS / "agent-map.py"), "--check"], []),
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
@@ -200,7 +218,9 @@ def main():
     package = sub.add_parser("package")
     package.add_argument("--dry-run", action="store_true")
     test = sub.add_parser("test")
-    test.add_argument("groups", nargs="*", default=["all"], help="all, opening, maps, save, editing, or a test class/method")
+    test.add_argument("groups", nargs="*", help="all, opening, maps, save, editing, chrome, or a test class/method")
+    test.add_argument("--affected", action="store_true", help="Select owner tests and textual consumers of changed sources; inspect with --dry-run")
+    test.add_argument("--since", default="HEAD", help="Base commit for --affected, including working and untracked changes")
     test.add_argument("--configuration", choices=["Debug", "Release"], default="Debug")
     test.add_argument("--asan", action="store_true")
     test.add_argument("--dry-run", action="store_true")
@@ -237,15 +257,36 @@ def main():
             print(json.dumps(summary, indent=2, ensure_ascii=False))
             return 0
         if args.command == "test":
+            if args.affected:
+                from affected_tests import changed_sources, select_tests
+                changed, previous, revision = changed_sources(ROOT, args.since)
+                selection = select_tests(ROOT, changed, previous)
+                selection.update(base=revision, changed=changed)
+                if selection["unmapped_swift"]:
+                    raise ValueError("No test owner for: " + ", ".join(selection["unmapped_swift"]) + "; select explicit test classes instead")
+                args.groups = sorted(set(args.groups + selection["selection"]))
+                args.affected_tool_checks = selection["tool_changes"]
+                if not args.groups and not args.affected_tool_checks:
+                    raise ValueError("No affected Swift tests or tools; use ./dev check --quick for documentation")
+                args.affected_selection = selection
+            else:
+                if args.since != "HEAD":
+                    raise ValueError("--since requires --affected")
+                args.groups = args.groups or ["all"]
             for key in ("STRUCTURA_PERFORMANCE", "STRUCTURA_PERFORMANCE_OUTPUT", "STRUCTURA_PERFORMANCE_REPETITIONS",
                         "STRUCTURA_PERFORMANCE_EXTENDED", "STRUCTURA_DIAGNOSTICS"):
                 if key in os.environ:
                     os.environ["TEST_RUNNER_" + key] = os.environ[key]
         planned = steps_for(args, ROOT / "build/dev/planned-run")
         if getattr(args, "dry_run", False):
-            print(json.dumps(planned, indent=2))
+            value = {"affected": args.affected_selection, "steps": planned} if getattr(args, "affected_selection", None) else planned
+            print(json.dumps(value, indent=2))
             return 0
-        return run_steps(ROOT, " ".join(sys.argv[1:]), lambda run_dir: steps_for(args, run_dir))
+        def prepare(run_dir):
+            if getattr(args, "affected_selection", None):
+                (run_dir / "selected-tests.json").write_text(json.dumps(args.affected_selection, indent=2) + "\n")
+            return steps_for(args, run_dir)
+        return run_steps(ROOT, " ".join(sys.argv[1:]), prepare)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

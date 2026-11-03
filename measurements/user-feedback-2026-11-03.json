@@ -1,0 +1,466 @@
+{
+  "date": "2026-11-03",
+  "feedback": "docs/research/2026-11-03-user-interface-feedback.md",
+  "scope": [
+    "UI03-01",
+    "UI03-02",
+    "UI03-03",
+    "UI03-04",
+    "UI03-10: collapsed results"
+  ],
+  "source_sha256": "284a06d422b5d38a900aa0d04fe1f3e04fcfe2054db288fbd8352b698a61e2b6",
+  "passed_without_skips": {
+    "Debug": 82,
+    "Release": 82
+  },
+  "move_surface_pixel_differences": {
+    "preview_to_final": 0,
+    "accepted_to_final": 0,
+    "partial_to_final": 0,
+    "installed_to_reference": 0,
+    "undo": 0,
+    "redo": 0
+  },
+  "checks": [
+    {
+      "report": "build/dev/runs/20261102T221052.881056Z-20ce76/run.json",
+      "command": "./dev test WorkspaceEditorModeTests NavigationRegressionTests ResourceCatalogDensityTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests/testMixedSelectionTiltsWithValidStatesAndUndoRestoresTheOriginal BlockRotationWorkflowTests/testPortalFramesKeepAllRotationAxesAndChangingTheSelectionRejectsOldCapabilities",
+      "pid": 60388,
+      "configuration": "Debug",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T221052.881056Z-20ce76/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPortalFramesKeepAllRotationAxesAndChangingTheSelectionRejectsOldCapabilities",
+            "-only-testing:StructuraTests/CatalogRotationTests/testMixedSelectionTiltsWithValidStatesAndUndoRestoresTheOriginal",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "pid": 60399,
+          "status": "passed",
+          "seconds": 21.958,
+          "log": "<PROJECT>/build/dev/runs/20261102T221052.881056Z-20ce76/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261102T221352.380553Z-83ce34/run.json",
+      "command": "./dev test LossyRotationTests BlockStateTransformTests RotationExpectationTests DocumentLightingCacheTests PreparedEditTests SavedLightingDataTests SaveLightingCompatibilityTests WorkspaceEditorModeTests NavigationRegressionTests ResourceCatalogDensityTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests/testMixedSelectionTiltsWithValidStatesAndUndoRestoresTheOriginal BlockRotationWorkflowTests/testPortalFramesKeepAllRotationAxesAndChangingTheSelectionRejectsOldCapabilities --configuration Release",
+      "pid": 60506,
+      "configuration": "Release",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.PreparedEditTests|StreamingTests\\.DocumentLightingCacheTests|VoxelTests\\.BlockStateTransformTests|VoxelTests\\.LossyRotationTests|VoxelTests\\.RotationExpectationTests|WorldFilesTests\\.SaveLightingCompatibilityTests|WorldFilesTests\\.SavedLightingDataTests"
+          ],
+          "pid": 60517,
+          "status": "passed",
+          "seconds": 199.873,
+          "log": "<PROJECT>/build/dev/runs/20261102T221352.380553Z-83ce34/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 36,
+            "passedTests": 36,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T221352.380553Z-83ce34/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests/testPortalFramesKeepAllRotationAxesAndChangingTheSelectionRejectsOldCapabilities",
+            "-only-testing:StructuraTests/CatalogRotationTests/testMixedSelectionTiltsWithValidStatesAndUndoRestoresTheOriginal",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+            "-only-testing:StructuraTests/WorkspaceEditorModeTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "pid": 61285,
+          "status": "passed",
+          "seconds": 289.184,
+          "log": "<PROJECT>/build/dev/runs/20261102T221352.380553Z-83ce34/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 43,
+            "passedTests": 43,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261102T222622.294517Z-48e1ff/run.json",
+      "command": "./dev test LossyRotationTests BlockStateTransformTests RotationExpectationTests DocumentLightingCacheTests PreparedEditTests SavedLightingDataTests SaveLightingCompatibilityTests PreviewSurfaceContextTests LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+      "pid": 61814,
+      "configuration": "Debug",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.PreparedEditTests|MeshingTests\\.PreviewSurfaceContextTests|StreamingTests\\.DocumentLightingCacheTests|VoxelTests\\.BlockStateTransformTests|VoxelTests\\.LossyRotationTests|VoxelTests\\.RotationExpectationTests|WorldFilesTests\\.SaveLightingCompatibilityTests|WorldFilesTests\\.SavedLightingDataTests"
+          ],
+          "pid": 61825,
+          "status": "passed",
+          "seconds": 15.534,
+          "log": "<PROJECT>/build/dev/runs/20261102T222622.294517Z-48e1ff/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T222622.294517Z-48e1ff/debug.xcresult",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+            "test"
+          ],
+          "pid": 61976,
+          "status": "passed",
+          "seconds": 10.815,
+          "log": "<PROJECT>/build/dev/runs/20261102T222622.294517Z-48e1ff/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261102T222835.450845Z-78e73e/run.json",
+      "command": "./dev test PreviewSurfaceContextTests LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable --configuration Release",
+      "pid": 62030,
+      "configuration": "Release",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "MeshingTests\\.PreviewSurfaceContextTests"
+          ],
+          "pid": 62041,
+          "status": "passed",
+          "seconds": 6.947,
+          "log": "<PROJECT>/build/dev/runs/20261102T222835.450845Z-78e73e/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261102T222835.450845Z-78e73e/release.xcresult",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+            "test"
+          ],
+          "pid": 62169,
+          "status": "passed",
+          "seconds": 4.622,
+          "log": "<PROJECT>/build/dev/runs/20261102T222835.450845Z-78e73e/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Headless/offscreen validation; live native input not exercised.",
+    "Other feedback remains queued; search design is under discussion."
+  ],
+  "quick_check": {
+    "report": "build/dev/runs/20261102T223149.719832Z-ddb122/run.json",
+    "command": "./dev check --quick",
+    "pid": 62238,
+    "status": "passed"
+  },
+  "initial_failure_resolved": "NavigationRegressionTests exposed an unfinished corner-picking mode when entering Fly; startLooking now cancels it. The final Debug and Release runs pass.",
+  "native_spider_capture": {
+    "command_name": "native-spider-rest 1.21.1",
+    "run_id": "20261103T090254.596391Z-373bb1",
+    "pid": 97166,
+    "status": "passed",
+    "seconds": 2.722,
+    "compiler": {
+      "pid": 97170,
+      "seconds": 0.532
+    },
+    "capture": {
+      "pid": 97174,
+      "seconds": 2.023
+    },
+    "fixture": "Modules/Engine/Meshing/Tests/Fixtures/NativeSpiderPose.json",
+    "fixture_sha256": "3f5d5a5f37a427564b98967dd1796ca098d25e75fc134bfeef34471da03e0add",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source": "tools/minecraft/ExtractSpiderPose.java",
+    "retention": "Successful native log pruned by five-run policy; exact transforms, source and client hashes retained in fixture. No native rerun was needed."
+  },
+  "combined_acceptance": {
+    "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+    "passed_without_skips": {
+      "Debug": 293,
+      "Release": 293
+    },
+    "checks": [
+      {
+        "command": "test StructureSpaceTests IsolateProjectionTests IsolateRoomRenderingTests IsolateWorkspaceTests IsolateAnimationEntryTests EntityStatusUITests ResourceReferenceTextureTests ResourceSearchTests ResourceBrowserWorkflowTests ResourceCatalogDensityTests IsolatedWorkspaceChromeTests TextComponentTests PreparedEditWorkflowTests HistoryInspectionTests PatternExpansionTests BlockRotationWorkflowTests ObjectTests SaveOwnerRoutingTests CommandAvailabilityTests PlayerSaveRecoveryTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu EntityIdleMotionTests NamedEntityPoseTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests EntityCreationTests SpiderPoseTests WorldAtlasPresentationTests WorldAtlasWorkflowTests AtlasCoreTests/testBoundedBuilderAndWarmReusePreserveSource AtlasCoreTests/testWarmReuseRebuildsAnIncompleteParentWhileKeepingItsCompleteChildren GridTransformTests LossyRotationTests TransformPreviewTests SelectionSceneControlsTests RotationGizmoTests SelectionHandlePriorityTests CursorPreviewCacheTests WorkspaceEditorModeTests NavigationRegressionTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged",
+        "pid": 8175,
+        "seconds": 146.357,
+        "status": "passed",
+        "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261103T103830.738203Z-8483b5/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 8186,
+            "seconds": 18.363,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 37,
+              "passedTests": 37,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261103T103830.738203Z-8483b5/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "pid": 8314,
+            "seconds": 127.481,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 256,
+              "passedTests": 256,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261103T103830.738203Z-8483b5/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test StructureSpaceTests IsolateProjectionTests IsolateRoomRenderingTests IsolateWorkspaceTests IsolateAnimationEntryTests EntityStatusUITests ResourceReferenceTextureTests ResourceSearchTests ResourceBrowserWorkflowTests ResourceCatalogDensityTests IsolatedWorkspaceChromeTests TextComponentTests PreparedEditWorkflowTests HistoryInspectionTests PatternExpansionTests BlockRotationWorkflowTests ObjectTests SaveOwnerRoutingTests CommandAvailabilityTests PlayerSaveRecoveryTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu EntityIdleMotionTests NamedEntityPoseTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests EntityCreationTests SpiderPoseTests WorldAtlasPresentationTests WorldAtlasWorkflowTests AtlasCoreTests/testBoundedBuilderAndWarmReusePreserveSource AtlasCoreTests/testWarmReuseRebuildsAnIncompleteParentWhileKeepingItsCompleteChildren GridTransformTests LossyRotationTests TransformPreviewTests SelectionSceneControlsTests RotationGizmoTests SelectionHandlePriorityTests CursorPreviewCacheTests WorkspaceEditorModeTests NavigationRegressionTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged --configuration Release",
+        "pid": 8492,
+        "seconds": 642.658,
+        "status": "passed",
+        "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+        "sources_unchanged": true,
+        "report": "build/dev/runs/20261103T104238.171708Z-9ce900/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 8502,
+            "seconds": 247.09,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 37,
+              "passedTests": 37,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261103T104238.171708Z-9ce900/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "pid": 9318,
+            "seconds": 395.151,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 256,
+              "passedTests": 256,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261103T104238.171708Z-9ce900/tests.log"
+          }
+        ]
+      }
+    ],
+    "quick": {
+      "report": "build/dev/runs/20261103T102153.511120Z-87b5b0/run.json",
+      "pid": 5450,
+      "status": "passed",
+      "source_sha256": "dc31899b4c5fb101bca7fd9164cff766f72109ede37125381cdd8d992bc041d2",
+      "note": "Then only two test input expectations were adjusted; strict lint passed again."
+    },
+    "source_files_sha256": {
+      "Modules/Engine/Minecraft/Sources/EntityDefaults.swift": "94108d8f8ef5f848011893c3cb705e843085083a0b94418dce623fd9eb8f4888",
+      "Modules/Engine/Document/Sources/EntityCreation.swift": "6a88d8bda194d5a72eb918bf73a34f6767d9450d9245dbd0c2a19aa40e222702",
+      "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "c7575ca64c1cdb6038dcb7ddaea46a7babb254939a22c617b2dbe007f1ced333",
+      "Modules/Engine/Assets/Sources/CreativeCatalog.swift": "8d82a05f673d16383c72fc16d506585d5c6e4f839f4f0866ac56dccc2bfaa636",
+      "Modules/Engine/Assets/Sources/ResourceGuide.swift": "c487579307c98a319ced220849ca5b94457beb31fe5ee5d300df685d969a577c",
+      "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "64844537dabe737d3261af711fb41e9cc0a3e0533bc6dd1ec32e2a77c917630b",
+      "Modules/Features/Analysis/Sources/SelectionProjections.swift": "b5c3d7a97fc9b6deab6652a6cc6437149d1c26b398c0738940b45b815facf744",
+      "Modules/Features/Analysis/Composition/IsolateProjectionPanel.swift": "f23e9af341b2e587d91f14af36216ea137fbb615dd20a6ef1a4e720b479848f8",
+      "Modules/Features/Analysis/Composition/IsolateProjectionCanvas.swift": "c6323893513452436f50a8b0628ea0a0712353ba2df0a2bb028b518a7bbd36e7",
+      "Modules/Features/Inspection/Composition/SceneTargetLabels.swift": "c4ffd9afc30747f415d1317fa29ae3ed9311a9911c6dd620778e0e562f6f413d",
+      "Modules/UI/DataUI/Sources/ResourceTexturesPanel.swift": "02d13aa7a19d5d706ffe7abd250f30c5b36e03280e6090bb88797d8b3b00dd94",
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "9395cfb2f7be8301c691bf5a8003a35e6e0eaaaf72698da519e0f14a3c4342ad",
+      "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "0a9266b13ca58347bcb77207200d71b28190d46590330406d83eff5a1188f4cd"
+    },
+    "verified_scope": [
+      "UI03-01/02/03/04/05/06/07/08/09/10",
+      "ATLAS03-01/02: warm disk reuse, AppKit pointer and verified navigation",
+      "SEARCH03-01: global index, explicit tags, properties, aliases and Wiki facts",
+      "ENTITY03-02: native Spider/Cave Spider standing pose",
+      "ENTITY03-03: new empty native templates in DataVersion 3955",
+      "AN2/AN3 first native Idle group; broader animation coverage remains open",
+      "UI03-11: on-scene A/B, contextual transforms, baseline/local Undo",
+      "ACC03-01/14/24: Save routing, literal Mix prompt, stale Fly expectation",
+      "Prepared preview publication, typed TextComponent and cleanup tools"
+    ],
+    "limits": [
+      "No visible app windows or Computer Use; offscreen tests do not prove real interactive comfort.",
+      "Other Claude UX observations remain explicit candidates.",
+      "Imported Health/custom SNBT stay unchanged; default Health confirmed only for Java 1.21.1 DataVersion 3955.",
+      "Atlas unknown or unverified coverage does not move the camera.",
+      "Walk/Death and unsupported animation species remain in AN1-AN6."
+    ]
+  }
+}

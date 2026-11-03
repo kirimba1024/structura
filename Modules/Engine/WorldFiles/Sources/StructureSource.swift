@@ -1,9 +1,9 @@
-import Voxel
+import CryptoKit
 import FileIO
 import Formats
-import WorldModel
 import Foundation
-import CryptoKit
+import Voxel
+import WorldModel
 
 package struct StructureSource: Sendable {
     package let file: URL
@@ -18,152 +18,196 @@ package struct StructureSource: Sendable {
     package let region: String?
     package let paletteIndex: Int
 
-    package init(file: URL,region: String? = nil,paletteIndex: Int = 0) throws {
-        let bytes = try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Structure file exceeds 64 MiB")
-        try self.init(file: file,data: bytes,region: region,paletteIndex: paletteIndex)
+    private static func structureSpace(_ value: BlockClipboard) -> BlockClipboard {
+        guard value.isEntityOnly, value.objects.isEmpty else { return value }
+        return BlockClipboard(
+            dataVersion: value.dataVersion, size: value.size, palette: [.air],
+            indices: Array(repeating: 0, count: value.indices.count), objects: [], entities: value.entities, entityScope: value.anchorScope)
     }
 
-    package init(file: URL,data: Data,region: String? = nil,paletteIndex: Int = 0) throws {
+    package init(file: URL, region: String? = nil, paletteIndex: Int = 0) throws {
+        let bytes = try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
+        try self.init(file: file, data: bytes, region: region, paletteIndex: paletteIndex)
+    }
+
+    package init(file: URL, data: Data, region: String? = nil, paletteIndex: Int = 0) throws {
         guard data.count <= IOLimits.structureBytes else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
-        self.region = region; self.paletteIndex = paletteIndex; isStored = true
-        self.file = file; digest = Data(SHA256.hash(data: data))
-        (root,blocks) = try StructureFormat.load(data,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
-        clipboard = try StructureFormat.read(root,blocks: blocks,region: region,paletteIndex: paletteIndex)
+        self.region = region
+        self.paletteIndex = paletteIndex
+        isStored = true
+        self.file = file
+        digest = Data(SHA256.hash(data: data))
+        (root, blocks) = try StructureFormat.load(
+            data, text: file.pathExtension.lowercased() == "snbt", bedrock: file.pathExtension.lowercased() == "mcstructure")
+        clipboard = Self.structureSpace(try StructureFormat.read(root, blocks: blocks, region: region, paletteIndex: paletteIndex))
         let origin: BlockPosition
-        if case .ints(let stored)? = root["StructuraOrigin"],stored.count == 3 { origin = BlockPosition(x: Int(stored[0]),y: Int(stored[1]),z: Int(stored[2])) }
-        else { origin = BlockPosition(x: 0,y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0,z: 0) }
+        if case .ints(let stored)? = root["StructuraOrigin"], stored.count == 3 {
+            origin = BlockPosition(x: Int(stored[0]), y: Int(stored[1]), z: Int(stored[2]))
+        } else {
+            origin = BlockPosition(x: 0, y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0, z: 0)
+        }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
         try bounds.validateDocument()
-        columns = try ClipboardColumns.build(clipboard,at: origin)
+        columns = try ClipboardColumns.build(clipboard, at: origin)
     }
 
-    package init(value: BlockClipboard,file: URL) throws {
+    package init(value: BlockClipboard, file: URL) throws {
+        let value = Self.structureSpace(value)
         try value.validate()
         self.file = file
         isStored = false
-        root = try StructureFormat.root(value,spongeVersion: nil)
-        digest = Data(SHA256.hash(data: try StructureFormat.encodedRoot(root,extension: "nbt")))
+        root = try StructureFormat.root(value, spongeVersion: nil)
+        digest = Data(SHA256.hash(data: try StructureFormat.encodedRoot(root, extension: "nbt")))
         blocks = nil
         clipboard = value
         bounds = value.selection(at: .zero)
         try bounds.validateDocument()
-        columns = try ClipboardColumns.build(value,at: .zero)
-        region = nil; paletteIndex = 0
+        columns = try ClipboardColumns.build(value, at: .zero)
+        region = nil
+        paletteIndex = 0
     }
 
     package var location: WorldLocation {
-        let center = (bounds.lower.vector+bounds.upper.vector)/2
-        let distance = Double(max(clipboard.size.x,clipboard.size.y,clipboard.size.z))+12
-        return WorldLocation(position: center+SIMD3(distance*0.65,distance*0.65,distance*0.65),yaw: 135,pitch: 35,name: file.lastPathComponent)
+        let center = (bounds.lower.vector + bounds.upper.vector) / 2
+        let distance = Double(max(clipboard.size.x, clipboard.size.y, clipboard.size.z)) + 12
+        return WorldLocation(position: center + SIMD3(distance * 0.65, distance * 0.65, distance * 0.65), yaw: 135, pitch: 35, name: file.lastPathComponent)
     }
 
     package func source(_ address: ColumnAddress) -> ChunkSource? {
         guard columns[address] != nil else { return nil }
-        return ChunkSource(compression: 0,payload: digest+Data("\(address.x),\(address.z):\(region ?? "*"):\(paletteIndex)".utf8))
+        return ChunkSource(compression: 0, payload: digest + Data("\(address.x),\(address.z):\(region ?? "*"):\(paletteIndex)".utf8))
     }
 
-    package func export(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil) throws {
-        guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else { throw WorldError.invalid("Choose a new file for Export") }
-        try DurableFile.write(encoded(value,to: destination,extent: extent,output: .game),to: destination)
+    package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil) throws {
+        guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else {
+            throw WorldError.invalid("Choose a new file for Export")
+        }
+        try DurableFile.write(encoded(value, to: destination, extent: extent, output: .game), to: destination)
     }
 
-    package func encoded(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil,output: StructureOutput = .document) throws -> Data {
+    package func encoded(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, output: StructureOutput = .document) throws -> Data {
         try extent?.validateDocument()
-        let updated = try updatedRoot(value,to: destination,extent: extent)
-        let root = StructureMetadata.applying(to: updated,origin: extent?.lower,output: output)
-        return try StructureFormat.encodedRoot(root,extension: destination.pathExtension)
+        let updated = try updatedRoot(value, to: destination, extent: extent)
+        let root = StructureMetadata.applying(to: updated, origin: extent?.lower, output: output)
+        return try StructureFormat.encodedRoot(root, extension: destination.pathExtension)
     }
 
-    private func updatedRoot(_ value: BlockClipboard,to destination: URL,extent: BlockSelection?) throws -> NBT {
+    private func updatedRoot(_ value: BlockClipboard, to destination: URL, extent: BlockSelection?) throws -> NBT {
         guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
         if isStored {
-            guard try DurableFile.digest(file) == digest else { throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving") }
+            guard try DurableFile.digest(file) == digest else {
+                throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving")
+            }
         }
         if root["format_version"] != nil {
-            guard destination.pathExtension.lowercased() == "mcstructure" else { throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure") }
+            guard destination.pathExtension.lowercased() == "mcstructure" else {
+                throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure")
+            }
             let generated = try BedrockDocument.root(value)
-            func merge(_ old: NBT,_ fresh: NBT) -> NBT {
-                guard case .compound(var fields) = old,case .compound(let new) = fresh else { return fresh }
-                for (key,item) in new {
-                    if key == "block_palette",let previous = fields[key]?.items {
+            func merge(_ old: NBT, _ fresh: NBT) -> NBT {
+                guard case .compound(var fields) = old, case .compound(let new) = fresh else { return fresh }
+                for (key, item) in new {
+                    if key == "block_palette", let previous = fields[key]?.items {
                         var entries = item.items.map { entry in
                             previous.first { $0["name"] == entry["name"] && $0["states"] == entry["states"] } ?? entry
                         }
                         entries += previous.filter { !entries.contains($0) }
-                        fields[key] = .list(type: 10,entries)
-                    } else { fields[key] = fields[key].map { merge($0,item) } ?? item }
+                        fields[key] = .list(type: 10, entries)
+                    } else {
+                        fields[key] = fields[key].map { merge($0, item) } ?? item
+                    }
                 }
                 return .compound(fields)
             }
-            guard case .compound(var fields) = merge(root,generated) else { throw WorldError.invalid("Invalid Bedrock root") }
+            guard case .compound(var fields) = merge(root, generated) else { throw WorldError.invalid("Invalid Bedrock root") }
             fields["structure_world_origin"] = root["structure_world_origin"]
             _ = try BedrockDocument(.compound(fields))
             return .compound(fields)
         }
         if root["Materials"] != nil {
-            guard ["nbt","snbt","schem","litematic","schematic"].contains(destination.pathExtension.lowercased()) else { throw WorldError.invalid("Legacy structure copies require .nbt, .schem or .litematic") }
+            guard ["nbt", "snbt", "schem", "litematic", "schematic"].contains(destination.pathExtension.lowercased()) else {
+                throw WorldError.invalid("Legacy structure copies require .nbt, .schem or .litematic")
+            }
             switch destination.pathExtension.lowercased() {
             case "schematic":
-                guard case .compound(var fields) = root,case .compound(let fresh) = try LegacySchematic.root(value) else {
+                guard case .compound(var fields) = root, case .compound(let fresh) = try LegacySchematic.root(value) else {
                     throw WorldError.invalid("Invalid legacy structure root")
                 }
-                fields.merge(fresh) { _,new in new }
+                fields.merge(fresh) { _, new in new }
                 return .compound(fields)
             case "litematic": return try LitematicFormat.root(value)
-            default: return try StructureFormat.root(value,spongeVersion: destination.pathExtension.lowercased() == "schem" ? 3 : nil)
+            default: return try StructureFormat.root(value, spongeVersion: destination.pathExtension.lowercased() == "schem" ? 3 : nil)
             }
         }
         if root["Regions"] != nil {
-            guard destination.pathExtension.lowercased() == "litematic" else { throw WorldError.invalid("Export preserves Litematic regions and metadata; choose .litematic") }
-            return try LitematicFormat.updating(root,with: value,region: region,offset: SIMD3((extent?.lower.x ?? bounds.lower.x)-bounds.lower.x,(extent?.lower.y ?? bounds.lower.y)-bounds.lower.y,(extent?.lower.z ?? bounds.lower.z)-bounds.lower.z))
+            guard destination.pathExtension.lowercased() == "litematic" else {
+                throw WorldError.invalid("Export preserves Litematic regions and metadata; choose .litematic")
+            }
+            return try LitematicFormat.updating(
+                root, with: value, region: region,
+                offset: SIMD3(
+                    (extent?.lower.x ?? bounds.lower.x) - bounds.lower.x, (extent?.lower.y ?? bounds.lower.y) - bounds.lower.y,
+                    (extent?.lower.z ?? bounds.lower.z) - bounds.lower.z))
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
         guard destination.pathExtension.lowercased() == "snbt" || originalSponge == (destination.pathExtension.lowercased() == "schem") else {
             throw WorldError.invalid("Export preserves the original format. Use Copy and Export to convert selected blocks")
         }
-        let generated = try StructureFormat.root(value,spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
-        func merge(_ old: NBT,_ new: NBT) -> NBT {
-            guard case .compound(var fields) = old,case .compound(let replacements) = new else { return new }
-            fields.merge(replacements) { _,new in new }; return .compound(fields)
+        let generated = try StructureFormat.root(value, spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
+        func merge(_ old: NBT, _ new: NBT) -> NBT {
+            guard case .compound(var fields) = old, case .compound(let replacements) = new else { return new }
+            fields.merge(replacements) { _, new in new }
+            return .compound(fields)
         }
         var output: NBT
         if originalSponge {
             let original = root["Schematic"] ?? root
-            let fresh = try SpongeRecordWrite.preserving(generated["Schematic"] ?? generated,from: original,offset: bounds.lower.vector-(extent?.lower ?? bounds.lower).vector)
-            var merged = merge(original,fresh)
-            if case .compound(var fields) = merged,let blocks = original["Blocks"],let updated = fresh["Blocks"] {
-                fields["Blocks"] = merge(blocks,updated); merged = .compound(fields)
+            let fresh = try SpongeRecordWrite.preserving(
+                generated["Schematic"] ?? generated, from: original, offset: bounds.lower.vector - (extent?.lower ?? bounds.lower).vector)
+            var merged = merge(original, fresh)
+            if case .compound(var fields) = merged, let blocks = original["Blocks"], let updated = fresh["Blocks"] {
+                fields["Blocks"] = merge(blocks, updated)
+                merged = .compound(fields)
             }
             if case .compound(var fields) = merged {
-                fields["Offset"] = original["Offset"] ?? fields["Offset"]; merged = .compound(fields)
+                fields["Offset"] = original["Offset"] ?? fields["Offset"]
+                merged = .compound(fields)
             }
-            if case .compound(var fields) = root,root["Schematic"] != nil { fields["Schematic"] = merged; output = .compound(fields) }
-            else { output = merged }
+            if case .compound(var fields) = root, root["Schematic"] != nil {
+                fields["Schematic"] = merged
+                output = .compound(fields)
+            } else {
+                output = merged
+            }
         } else {
-            output = merge(root,generated)
+            output = merge(root, generated)
             var originalBlocks: [String: NBT] = [:]
-            let records = blocks.map { stored in
-                (0..<stored.count).filter { root["palettes"] != nil || stored.extras[$0] != nil }.map(stored.record)
-            } ?? (root["blocks"]?.items ?? [])
+            let records =
+                blocks.map { stored in
+                    (0..<stored.count).filter { root["palettes"] != nil || stored.extras[$0] != nil }.map(stored.record)
+                } ?? (root["blocks"]?.items ?? [])
             for block in records {
                 let p = block["pos"]?.items.compactMap(\.integer) ?? []
                 guard p.count == 3 else { throw WorldError.invalid("Invalid original block record") }
                 let low = extent?.lower ?? bounds.lower
-                let offset = [bounds.lower.x-low.x,bounds.lower.y-low.y,bounds.lower.z-low.z]
-                originalBlocks[zip(p,offset).map { String($0+$1) }.joined(separator: ",")] = block
+                let offset = [bounds.lower.x - low.x, bounds.lower.y - low.y, bounds.lower.z - low.z]
+                originalBlocks[zip(p, offset).map { String($0 + $1) }.joined(separator: ",")] = block
             }
             if case .compound(var fields) = output {
-                fields["blocks"] = .list(type: 10,(generated["blocks"]?.items ?? []).map { block in
-                    let key = block["pos"]?.items.compactMap(\.integer).map(String.init).joined(separator: ",") ?? ""
-                    guard case .compound(var old)? = originalBlocks[key] else { return block }
-                    old["nbt"] = nil
-                    return merge(.compound(old),block)
-                }); output = .compound(fields)
+                fields["blocks"] = .list(
+                    type: 10,
+                    (generated["blocks"]?.items ?? []).map { block in
+                        let key = block["pos"]?.items.compactMap(\.integer).map(String.init).joined(separator: ",") ?? ""
+                        guard case .compound(var old)? = originalBlocks[key] else { return block }
+                        old["nbt"] = nil
+                        return merge(.compound(old), block)
+                    })
+                output = .compound(fields)
             }
-            output = try JavaPaletteWrite.preservingVariants(output,original: root,originalBlocks: originalBlocks,paletteIndex: paletteIndex)
+            output = try JavaPaletteWrite.preservingVariants(output, original: root, originalBlocks: originalBlocks, paletteIndex: paletteIndex)
             let low = extent?.lower ?? bounds.lower
-            output = try JavaEntityRecords.preserving(output,from: root,offset: bounds.lower.vector-low.vector)
+            output = try JavaEntityRecords.preserving(output, from: root, offset: bounds.lower.vector - low.vector)
         }
         return output
     }

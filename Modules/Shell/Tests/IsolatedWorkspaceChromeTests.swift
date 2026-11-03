@@ -8,52 +8,58 @@ import SwiftUI
 import Voxel
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class IsolatedWorkspaceChromeTests: XCTestCase {
     func testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts() async throws {
-        for entityOnly in [false,true] {
+        for entityOnly in [false, true] {
             let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
             defer { fixture.remove() }
             await fixture.open()
-            let parent = fixture.session,source = try XCTUnwrap(parent.editing)
+            let parent = fixture.session
+            let source = try XCTUnwrap(parent.editing)
             if !entityOnly {
-                try await layout(parent,size: CGSize(width: 1040,height: 480),name: "source-world-chrome") { host in
-                    let controls = self.descendants(host),hints = self.hints(host)
-                    XCTAssertEqual(controls.filter { $0 is MapScrollInput.Control }.count,3)
-                    XCTAssertEqual(hints.filter { $0.hasPrefix("Camera ") }.count,5)
+                try await layout(parent, size: CGSize(width: 1040, height: 480), name: "source-world-chrome") { host in
+                    let controls = self.descendants(host)
+                    let hints = self.hints(host)
+                    XCTAssertEqual(controls.filter { $0 is MapScrollInput.Control }.count, 3)
+                    XCTAssertEqual(hints.filter { $0.hasPrefix("Camera ") }.count, 5)
                     XCTAssertTrue(hints.contains { $0.hasPrefix("Fly · Tab\n") })
                 }
-                source.select(.init(.zero,.init(x: 7,y: 2,z: 7)))
+                source.select(.init(.zero, .init(x: 7, y: 2, z: 7)))
             } else {
-                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
                 source.select(entity)
                 await source.waitForSelection()
             }
             parent.isolateSelection()
             await parent.workshop.waitUntilReady()
-            let child = try XCTUnwrap(parent.workshop.activeEditor),editing = try XCTUnwrap(child.editing)
+            let child = try XCTUnwrap(parent.workshop.activeEditor)
+            let editing = try XCTUnwrap(child.editing)
             XCTAssertTrue(child.isIsolatedWorkspace)
             XCTAssertFalse(child === parent)
-            for size in [CGSize(width: 1040,height: 480),CGSize(width: 1440,height: 900)] {
-                for tool in [PointerTool.select,.paint] {
+            for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+                for tool in [PointerTool.select, .paint] {
                     child.chooseIsolateTool(tool)
-                    try await layout(child,size: size,name: "isolated-\(entityOnly ? "entity" : "region")-\(Int(size.width))-\(tool)") { host in
-                        let controls = self.descendants(host),hints = self.hints(host)
+                    try await layout(child, size: size, name: "isolated-\(entityOnly ? "entity" : "region")-\(Int(size.width))-\(tool)") { host in
+                        let controls = self.descendants(host)
+                        let hints = self.hints(host)
                         XCTAssertFalse(controls.contains { $0 is MapScrollInput.Control || $0 is MapMetalView })
-                        for prefix in ["Camera ","Fly · Tab\n","Cursor · Tab\n","Dimension\n","Lighting\n","World lighting\n"] {
-                            XCTAssertFalse(hints.contains { $0.hasPrefix(prefix) },prefix)
+                        XCTAssertTrue(hints.contains { $0.hasPrefix("Fly · Tab\n") })
+                        for prefix in ["Camera ", "Dimension\n", "Lighting\n", "World lighting\n"] {
+                            XCTAssertFalse(hints.contains { $0.hasPrefix(prefix) }, prefix)
                         }
-                        for prefix in ["Save structure","Undo","Select\n","Paint\n","Erase\n","Isolate\n","Jigsaw\n"] {
+                        for prefix in ["Save structure", "Undo", "Select\n", "Paint\n", "Erase\n", "Isolate\n", "Jigsaw\n"] {
                             let matches = controls.compactMap { $0 as? HoverHintTarget }.filter { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
-                            XCTAssertFalse(matches.isEmpty,prefix)
+                            XCTAssertFalse(matches.isEmpty, prefix)
                             for target in matches {
-                                XCTAssertTrue(host.bounds.contains(target.convert(target.bounds,to: host)),prefix)
+                                XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)), prefix)
                             }
                         }
-                        XCTAssertFalse(WorkspaceDocumentContext(session: child,editing: editing).subtitle.contains("Same document"))
+                        XCTAssertFalse(WorkspaceDocumentContext(session: child, editing: editing).subtitle.contains("Same document"))
                     }
-                    XCTAssertEqual(child.sceneRightPanelWidth,Appearance.panelWidth)
+                    XCTAssertEqual(child.sceneRightPanelWidth, Appearance.panelWidth)
                     XCTAssertFalse(child.maps.shown)
                     XCTAssertTrue(parent.editing === source)
                 }
@@ -66,8 +72,9 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let parent = fixture.session,source = try XCTUnwrap(parent.editing)
-        source.select(.init(.zero,.init(x: 7,y: 2,z: 7)))
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
+        source.select(.init(.zero, .init(x: 7, y: 2, z: 7)))
         parent.isolateSelection()
         await parent.workshop.waitUntilReady()
         let child = try XCTUnwrap(parent.workshop.activeEditor)
@@ -78,26 +85,29 @@ import XCTest
         XCTAssertFalse(child.maps.shown)
         child.showWorkspace(.map(.top))
         XCTAssertFalse(child.maps.shown)
-        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,characters: "m",charactersIgnoringModifiers: "m",isARepeat: false,keyCode: ViewportKey.map))
+        let event = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, characters: "m",
+                charactersIgnoringModifiers: "m", isARepeat: false, keyCode: ViewportKey.map))
         _ = viewport.handleWorkspaceKey(with: event)
         XCTAssertFalse(child.maps.shown)
         XCTAssertTrue(child.showsScene)
         XCTAssertTrue(parent.workshop.activeEditor === child)
-        for offset in [SIMD3<Double>(100,30,-100),SIMD3<Double>(-300,20,250)] {
+        for offset in [SIMD3<Double>(100, 30, -100), SIMD3<Double>(-300, 20, 250)] {
             child.camera.position += offset
             child.updateMap(force: true)
             child.toggleSidePanels()
         }
         await child.maps.waitUntilIdle()
         let data = try await child.maps.diagnostics()
-        let maps = try JSONDecoder().decode(MapDiagnostics.self,from: data)
+        let maps = try JSONDecoder().decode(MapDiagnostics.self, from: data)
         XCTAssertNil(maps.surface)
         XCTAssertNil(maps.north)
         XCTAssertNil(maps.east)
         XCTAssertNil(maps.expanded)
         XCTAssertNil(maps.history)
-        XCTAssertEqual(maps.retainedSources,0)
-        XCTAssertEqual(maps.volumeDecodes,0)
+        XCTAssertEqual(maps.retainedSources, 0)
+        XCTAssertEqual(maps.volumeDecodes, 0)
         await parent.shutdown()
     }
 
@@ -105,52 +115,56 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let parent = fixture.session,source = try XCTUnwrap(parent.editing),menus = ApplicationMenu(session: parent)
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
+        let menus = ApplicationMenu(session: parent)
         let view = try XCTUnwrap(menus.root.item(withTitle: "View")?.submenu)
         let world = try XCTUnwrap(menus.root.item(withTitle: "World")?.submenu)
         let blocks = try XCTUnwrap(menus.root.item(withTitle: "Blocks")?.submenu)
-        let previous = try XCTUnwrap(view.item(withTitle: "Open map (M)")),previousAction = try XCTUnwrap(previous.action)
-        source.select(.init(.zero,.init(x: 7,y: 2,z: 7)))
+        let previous = try XCTUnwrap(view.item(withTitle: "Open map (M)"))
+        let previousAction = try XCTUnwrap(previous.action)
+        source.select(.init(.zero, .init(x: 7, y: 2, z: 7)))
         parent.isolateSelection()
         await parent.workshop.waitUntilReady()
         let child = try XCTUnwrap(parent.workshop.activeEditor)
         XCTAssertFalse(try XCTUnwrap(previous.target as? NSMenuItemValidation).validateMenuItem(previous))
-        _ = previous.target?.perform(previousAction,with: previous)
+        _ = previous.target?.perform(previousAction, with: previous)
         XCTAssertFalse(parent.maps.shown)
         XCTAssertFalse(child.maps.shown)
-        for menu in [view,world,blocks] { menus.refresh(menu) }
-        for title in ["Open map (M)","Go to coordinates…","Lighting…","Water and lava fog","Chunk columns","Section grid"] {
-            XCTAssertNil(view.item(withTitle: title),title)
+        for menu in [view, world, blocks] { menus.refresh(menu) }
+        for title in ["Open map (M)", "Go to coordinates…", "Lighting…", "Water and lava fog", "Chunk columns", "Section grid"] {
+            XCTAssertNil(view.item(withTitle: title), title)
         }
-        XCTAssertEqual(world.items.map(\.title),[child.returnDocumentTitle])
+        XCTAssertEqual(world.items.map(\.title), [child.returnDocumentTitle])
         XCTAssertNotNil(view.item(withTitle: "Frame selection (F)"))
-        let paint = try XCTUnwrap(blocks.item(withTitle: PointerTool.paint.rawValue)),paintAction = try XCTUnwrap(paint.action)
+        let paint = try XCTUnwrap(blocks.item(withTitle: PointerTool.paint.rawValue))
+        let paintAction = try XCTUnwrap(paint.action)
         XCTAssertTrue(try XCTUnwrap(paint.target as? NSMenuItemValidation).validateMenuItem(paint))
-        _ = paint.target?.perform(paintAction,with: paint)
+        _ = paint.target?.perform(paintAction, with: paint)
         XCTAssertTrue(parent.workshop.activeEditor === child)
-        XCTAssertEqual(child.selectedPointerTool,.paint)
+        XCTAssertEqual(child.selectedPointerTool, .paint)
         XCTAssertTrue(parent.editing === source)
         XCTAssertNil(source.preview)
         await parent.shutdown()
     }
 
-    private func descendants(_ view: NSView) -> [NSView] { [view]+view.subviews.flatMap(descendants) }
+    private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func hints(_ view: NSView) -> [String] { descendants(view).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() } }
 
-    private func layout(_ session: DocumentSession,size: CGSize,name: String,inspect: (NSView) throws -> Void) async throws {
-        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
-        let host = NSHostingView(rootView: WorkspaceView(session: session).frame(width: size.width,height: size.height))
+    private func layout(_ session: DocumentSession, size: CGSize, name: String, inspect: (NSView) throws -> Void) async throws {
+        if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
+        let host = NSHostingView(rootView: WorkspaceView(session: session).frame(width: size.width, height: size.height))
         host.appearance = NSAppearance(named: .aqua)
-        host.frame = CGRect(origin: .zero,size: size)
+        host.frame = CGRect(origin: .zero, size: size)
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(400))
         host.layoutSubtreeIfNeeded()
         try inspect(host)
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds,to: bitmap)
-            let data = try XCTUnwrap(bitmap.representation(using: .png,properties: [:]))
-            try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name+".png"))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+            try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name + ".png"))
         }
     }
 }

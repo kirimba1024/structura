@@ -80,6 +80,11 @@ IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import(?:\s+(?:class|enum|func|let|protoco
 EXTENSION = re.compile(r"^(?:(?:private|fileprivate|public|internal|package|nonisolated)\s+)*extension\s+(\w+(?:\.\w+)*)", re.MULTILINE)
 STRING = re.compile(r'(#+)?("""|")')
 OBSERVABLE = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated)\s+)*(?:class|struct)\s+(\w+)[^{}]*:\s*[^{}]*\bObservableObject\b", re.MULTILINE)
+COUNTED_SITES = {
+    "workPools": r"\bWorkPool\s*\(",
+    "detachedTasks": r"\bTask\s*(?:<[^{}\n]+>)?\s*\.\s*detached\b",
+    "mainDispatches": r"\bDispatchQueue\s*\.\s*main\s*\.\s*async\b",
+}
 
 
 def code_only(text):
@@ -174,21 +179,24 @@ def analyze(sources, targets, root=ROOT):
             "extensions": foreign,
             "cache": cache,
             "cacheReferences": cache_references,
-            "workPools": len(re.findall(r"\bWorkPool\s*\(", code)) if owner != "Concurrency" else 0,
+            **{field: len(re.findall(pattern, code)) if field != "workPools" or owner != "Concurrency" else 0
+               for field, pattern in COUNTED_SITES.items()},
+            "metalSurfaceSites": bool(re.search(r"\b(?:CAMetalLayer|CAMetalDisplayLink|CAFrameRateRange)\s*\(", code)),
+            "wholeEnvironment": bool(re.search(r"@Environment\s*\(\s*\\\s*\.\s*self\s*\)", code)),
             "observableObjects": sorted(OBSERVABLE.findall(code)),
         }
     return files
 
 
 def exceptions(files, targets):
-    result = {"schema": 2, "dependencies": {}, "extensions": {}, "workPools": {}, "observableObjects": {}}
+    result = {"schema": 2, **{field: {} for field in ["dependencies", "extensions", "observableObjects", *COUNTED_SITES]}}
     for path, item in sorted(files.items()):
         owner = item["owner"]
         allowed = set(targets.get(owner, {}).get("dependencies", []))
         references = sorted(f"{target}.{name}" for target, names in item["references"].items() if target not in allowed for name in names)
         if references:
             result["dependencies"][path] = references
-        for field in ["extensions", "workPools", "observableObjects"]:
+        for field in ["extensions", "observableObjects", *COUNTED_SITES]:
             if item[field]:
                 result[field][path] = item[field]
     return result
@@ -241,9 +249,14 @@ def violations(sources, baseline=None, targets=None, root=ROOT):
         for name in item["extensions"]:
             if name not in known_extensions:
                 problems.append(f"{path} extends foreign type: {name}")
-        known_pools = baseline.get("workPools", {}).get(path, 0)
-        if item["workPools"] > known_pools:
-            problems.append(f"{path} creates {item['workPools']} WorkPool instances (baseline: {known_pools})")
+        for field, label in [("workPools", "WorkPool instances"), ("detachedTasks", "detached tasks"), ("mainDispatches", "main queue dispatches")]:
+            known = baseline.get(field, {}).get(path, 0)
+            if item[field] > known:
+                problems.append(f"{path} creates {item[field]} {label} (baseline: {known})")
+        if item["metalSurfaceSites"] and not (owner == "PixelUI" and Path(path).name == "MetalSurface.swift"):
+            problems.append(f"{path}: Metal surface setup belongs to PixelUI.MetalSurface")
+        if item["wholeEnvironment"]:
+            problems.append(f"{path}: read specific environment values instead of the whole environment")
         known_models = baseline.get("observableObjects", {}).get(path, [])
         for name in item["observableObjects"]:
             if name not in known_models:
@@ -295,11 +308,11 @@ def report(files, targets):
 
 def prune(baseline, current):
     result = {"schema": 2}
-    for field in ["dependencies", "extensions", "workPools", "observableObjects"]:
+    for field in ["dependencies", "extensions", "observableObjects", *COUNTED_SITES]:
         result[field] = {}
         for path, known in baseline.get(field, {}).items():
-            actual = current[field].get(path, 0 if field == "workPools" else [])
-            retained = min(known, actual) if field == "workPools" else sorted(set(known).intersection(actual))
+            actual = current[field].get(path, 0 if field in COUNTED_SITES else [])
+            retained = min(known, actual) if field in COUNTED_SITES else sorted(set(known).intersection(actual))
             if retained:
                 result[field][path] = retained
     return result

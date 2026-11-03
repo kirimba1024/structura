@@ -1,0 +1,257 @@
+import AppKit
+import Editing
+import PixelUI
+import Rendering
+import SwiftUI
+import Voxel
+import WorldModel
+
+@MainActor package final class SelectionCornerLabels: NSView {
+    private struct Label {
+        let second: Bool
+        let point: BlockPosition
+        let marker: CGRect
+        let edges: [(CGPoint, CGPoint)]
+        let host: NSHostingView<SelectionCornerReadout>
+    }
+    package var blocked: ((CGPoint) -> Bool)?
+    private var labels: [Label] = []
+    private var activations = [0, 0]
+    private weak var editing: EditingSession?
+    private var releaseInput: (() -> Void)?
+    private struct LayoutKey: Equatable {
+        let position: SIMD3<Double>
+        let forward: SIMD3<Float>
+        let aspect: Float
+        let span: Float?
+        let bounds: CGRect
+        let area: CGRect
+        let exclusions: [CGRect]
+        let points: [BlockPosition]
+        let document: ObjectIdentifier
+        let selection: UInt64
+        let preview: UInt64
+        let busy: Bool
+    }
+    private var layoutKey: LayoutKey?
+    package override var isOpaque: Bool { false }
+    package var controlRects: [CGRect] { labels.map { $0.host.frame } }
+
+    package func update(
+        camera: CameraSnapshot, editing: EditingSession?, enabled: Bool, controlBounds: CGRect, excluding: [CGRect], releaseInput: @escaping () -> Void
+    ) {
+        self.editing = editing
+        self.releaseInput = releaseInput
+        guard enabled, let editing, let a = editing.cornerA, editing.selectedEntity == nil else {
+            layoutKey = nil
+            if !labels.isEmpty {
+                for label in labels { label.host.removeFromSuperview() }
+                labels = []
+                needsDisplay = true
+            }
+            return
+        }
+        let placed = editing.preview?.placement
+        let points: [BlockPosition]
+        if let placed {
+            points = placed.selection.volume == 1 ? [placed.selection.lower] : [placed.selection.lower, placed.selection.upper]
+        } else {
+            points = editing.cornerB.map { $0 != a ? [a, $0] : [a] } ?? [a]
+        }
+        let key = LayoutKey(
+            position: camera.position, forward: camera.forward, aspect: camera.aspect, span: camera.orthographicSpan,
+            bounds: bounds, area: controlBounds, exclusions: excluding, points: points, document: ObjectIdentifier(editing),
+            selection: editing.selectionModel.targetVersion, preview: editing.previewTicket, busy: editing.busy)
+        guard key != layoutKey else { return }
+        layoutKey = key
+        var occupied = excluding
+        var next: [Label] = []
+        for (index, point) in points.enumerated() {
+            let low = point.vector
+            let high = low + 1
+            func project(_ p: SIMD3<Double>) -> CGPoint? {
+                guard let v = camera.project(p), v.x.isFinite, v.y.isFinite else { return nil }
+                return CGPoint(x: (Double(v.x) + 1) * bounds.width / 2, y: (Double(v.y) + 1) * bounds.height / 2)
+            }
+            var marker = CGRect.null
+            var edges: [(CGPoint, CGPoint)] = []
+            for axis in 0..<3 {
+                for s in [0, 1] {
+                    for t in [0, 1] {
+                        let other = (0..<3).filter { $0 != axis }
+                        var a = low
+                        a[other[0]] = s == 0 ? low[other[0]] : high[other[0]]
+                        a[other[1]] = t == 0 ? low[other[1]] : high[other[1]]
+                        var b = a
+                        b[axis] = high[axis]
+                        if let a = project(a), let b = project(b) {
+                            edges.append((a, b))
+                            marker = marker.union(CGRect(origin: a, size: .zero)).union(CGRect(origin: b, size: .zero))
+                        }
+                    }
+                }
+            }
+            guard !marker.isNull, marker.intersects(bounds) else { continue }
+            let width = SelectionCornerReadout.width(point)
+            guard let rect = Self.labelRect(marker: marker, width: width, in: controlBounds, excluding: occupied) else { continue }
+            let second = index == 1
+            let root = SelectionCornerReadout(editing: editing, point: point, second: second, activation: activations[index], releaseInput: releaseInput)
+            let host: NSHostingView<SelectionCornerReadout>
+            if let previous = labels.first(where: { $0.second == second }) {
+                host = previous.host
+                if previous.point != point || host.rootView.editing !== editing || host.rootView.activation != activations[index]
+                    || host.rootView.editable != (editing.preview == nil && !editing.busy)
+                {
+                    host.rootView = root
+                }
+            } else {
+                host = NSHostingView(rootView: root)
+                addSubview(host)
+            }
+            host.frame = rect
+            next.append(Label(second: second, point: point, marker: marker, edges: edges, host: host))
+            occupied.append(rect.insetBy(dx: -4, dy: -4))
+        }
+        for previous in labels where !next.contains(where: { $0.host === previous.host }) { previous.host.removeFromSuperview() }
+        labels = next
+        needsDisplay = true
+    }
+
+    package static func labelRect(marker: CGRect, width: CGFloat, in area: CGRect, excluding: [CGRect]) -> CGRect? {
+        let area = area.insetBy(dx: 8, dy: 8)
+        let height: CGFloat = 28
+        guard area.width >= width, area.height >= height else { return nil }
+        let candidates = [
+            CGPoint(x: marker.midX - width / 2, y: marker.maxY + 12),
+            CGPoint(x: marker.maxX + 12, y: marker.midY - height / 2),
+            CGPoint(x: marker.minX - width - 12, y: marker.midY - height / 2),
+            CGPoint(x: marker.midX - width / 2, y: marker.minY - height - 12),
+        ]
+        return candidates.map { point in
+            CGRect(
+                x: max(area.minX, min(area.maxX - width, point.x)).rounded(), y: max(area.minY, min(area.maxY - height, point.y)).rounded(), width: width,
+                height: height)
+        }.first { rect in !rect.intersects(marker.insetBy(dx: -4, dy: -4)) && !excluding.contains(where: { rect.intersects($0) }) }
+    }
+
+    package override func hitTest(_ point: NSPoint) -> NSView? {
+        let point = convert(point, from: superview)
+        if labels.contains(where: { $0.host.frame.contains(point) }) { return super.hitTest(convert(point, to: superview)) }
+        guard editing?.preview == nil, editing?.busy == false, blocked?(point) != true else { return nil }
+        return labels.contains(where: { $0.marker.contains(point) }) ? self : nil
+    }
+
+    package override func mouseDown(with event: NSEvent) {
+        guard let index = labels.firstIndex(where: { $0.marker.contains(convert(event.locationInWindow, from: nil)) }), let editing else { return }
+        let label = labels[index]
+        let slot = label.second ? 1 : 0
+        releaseInput?()
+        activations[slot] += 1
+        label.host.rootView = SelectionCornerReadout(
+            editing: editing, point: label.point, second: label.second, activation: activations[slot], releaseInput: releaseInput ?? {})
+    }
+
+    package override func draw(_ dirtyRect: NSRect) {
+        for label in labels {
+            let path = NSBezierPath()
+            for (a, b) in label.edges {
+                path.move(to: a)
+                path.line(to: b)
+            }
+            NSColor.black.withAlphaComponent(0.7).setStroke()
+            path.lineWidth = 2.5
+            path.stroke()
+            NSColor.white.withAlphaComponent(0.6).setStroke()
+            path.lineWidth = 1
+            path.stroke()
+        }
+    }
+}
+
+private struct SelectionCornerReadout: View {
+    private struct InputIdentity: Equatable {
+        let document: ObjectIdentifier
+        let selection: UInt64
+    }
+    @Bindable var editing: EditingSession
+    let point: BlockPosition
+    let second: Bool
+    let activation: Int
+    let releaseInput: () -> Void
+    @State private var active: BlockAxis?
+    @State private var text = ""
+    @State private var invalid = false
+    @State private var inputIdentity: InputIdentity?
+    @FocusState private var focused: BlockAxis?
+    var editable: Bool { editing.preview == nil && !editing.busy }
+    private var identity: InputIdentity { InputIdentity(document: ObjectIdentifier(editing), selection: editing.selectionModel.targetVersion) }
+    static func width(_ point: BlockPosition) -> CGFloat {
+        30 + BlockAxis.allCases.reduce(CGFloat.zero) { $0 + max(32, CGFloat(String(point[$1]).count) * 8) + 8 }
+    }
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(second ? "B" : "A") { begin(.x) }.buttonStyle(.plain).fontWeight(.semibold)
+                .frame(width: 18, height: 28).contentShape(Rectangle())
+                .hoverHint("Selection corner \(second ? "B" : "A")\nEdit whole-block coordinates here. White handles resize the boundary.")
+            ForEach(BlockAxis.allCases, id: \.self) { axis in
+                HStack(spacing: 3) {
+                    Rectangle().fill(invalid && active == axis ? Color.red : Appearance.axes[axis.index]).frame(width: 2, height: 12)
+                    if active == axis {
+                        TextField("", text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing).focused($focused, equals: axis)
+                            .onSubmit { commit(axis) }.onExitCommand {
+                                active = nil
+                                focused = nil
+                                invalid = false
+                            }
+                            .accessibilityLabel("Corner \(second ? "B" : "A") \(axis.rawValue)")
+                    } else {
+                        Text(String(point[axis])).contentShape(Rectangle()).onTapGesture { begin(axis) }
+                            .accessibilityLabel("Corner \(second ? "B" : "A") \(axis.rawValue), \(point[axis])")
+                            .accessibilityAction { begin(axis) }
+                    }
+                }.frame(width: max(32, CGFloat(String(point[axis]).count) * 8), height: 28)
+                    .contentShape(Rectangle()).onTapGesture { if active != axis { begin(axis) } }
+                    .hoverHint("\(axis.rawValue) · \(point[axis])\nEnter a whole-block coordinate. Return accepts; Esc cancels. The contents stay in place.")
+            }
+        }.font(Appearance.note.monospacedDigit()).modifier(SceneReadoutAppearance())
+            .disabled(!editable)
+            .onChange(of: activation) { _, _ in begin(.x) }
+            .onChange(of: editing.selectionModel.targetVersion) { _, _ in
+                active = nil
+                focused = nil
+                invalid = false
+            }
+            .onChange(of: focused) { _, value in
+                if value == nil {
+                    active = nil
+                    invalid = false
+                }
+            }
+    }
+    private func begin(_ axis: BlockAxis) {
+        guard editable, ((second ? editing.cornerB : editing.cornerA) ?? editing.cornerA) == point else { return }
+        releaseInput()
+        inputIdentity = identity
+        text = String(point[axis])
+        active = axis
+        invalid = false
+        focused = axis
+    }
+    private func commit(_ axis: BlockAxis) {
+        guard editable, inputIdentity == identity else {
+            active = nil
+            focused = nil
+            invalid = false
+            return
+        }
+        let range = axis == .y ? editing.height.minimum...(editing.height.maximum - 1) : CoordinateLimits.horizontal
+        guard let value = Int(text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "−", with: "-")), range.contains(value) else {
+            invalid = true
+            return
+        }
+        editing.setCornerCoordinate(value, second: second, axis: axis)
+        active = nil
+        focused = nil
+        invalid = false
+    }
+}

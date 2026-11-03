@@ -1,8 +1,8 @@
-import Voxel
+import AppKit
 import Meshing
 import Rendering
+import Voxel
 import WorldModel
-import AppKit
 import simd
 
 @MainActor package final class SelectionBoundsHandles: NSView {
@@ -10,8 +10,8 @@ import simd
         package let grip: SelectionResize.Grip
         package let point: CGPoint
         package let position: SIMD3<Double>
-        package let vectors: [Int:SIMD2<Double>]
-        package let edge: (CGPoint,CGPoint)?
+        package let vectors: [Int: SIMD2<Double>]
+        package let edge: (CGPoint, CGPoint)?
     }
     private struct Layout: Equatable {
         let camera: CameraSnapshot
@@ -21,148 +21,214 @@ import simd
         let a: BlockPosition
         let b: BlockPosition
         let height: ClosedRange<Int>
-        static func == (lhs: Self,rhs: Self) -> Bool {
-            lhs.camera.position == rhs.camera.position && lhs.camera.forward == rhs.camera.forward && lhs.camera.aspect == rhs.camera.aspect && lhs.camera.orthographicSpan == rhs.camera.orthographicSpan && lhs.bounds == rhs.bounds && lhs.controls == rhs.controls && lhs.exclusions == rhs.exclusions && lhs.a == rhs.a && lhs.b == rhs.b && lhs.height == rhs.height
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.camera.position == rhs.camera.position && lhs.camera.forward == rhs.camera.forward && lhs.camera.aspect == rhs.camera.aspect
+                && lhs.camera.orthographicSpan == rhs.camera.orthographicSpan && lhs.bounds == rhs.bounds && lhs.controls == rhs.controls
+                && lhs.exclusions == rhs.exclusions && lhs.a == rhs.a && lhs.b == rhs.b && lhs.height == rhs.height
         }
     }
     private struct Drag {
         let model: SelectionResize
         let point: CGPoint
-        let vectors: [Int:SIMD2<Double>]
+        let vectors: [Int: SIMD2<Double>]
         let constraint: ConstraintDrag
         let camera: CameraSnapshot
         var offset = SIMD3<Int>.zero
     }
-    package var acceptsSelection: ((PlacementGizmo.Target?,BlockPosition,BlockPosition) -> Bool)?
-    package var resized: ((BlockPosition,BlockPosition) -> Void)?
+    package var acceptsSelection: ((PlacementGizmo.Target?, BlockPosition, BlockPosition) -> Bool)?
+    package var resized: ((BlockPosition, BlockPosition) -> Void)?
+    package var edgeSelected: ((BlockAxis, SIMD3<Double>) -> Void)?
     package var started: (() -> Void)?
     package var blocksHit: ((CGPoint) -> Bool)?
     package var blocksEdgeHit: ((CGPoint) -> Bool)?
     package private(set) var handles: [Handle] = []
     package private(set) var active: SelectionResize.Grip?
     private var hovered: SelectionResize.Grip?
-    private var activeVectors: [Int:SIMD2<Double>] = [:]
+    private var activeVectors: [Int: SIMD2<Double>] = [:]
     private var layout: Layout?
     private var drag: Drag?
     private var tracking: NSTrackingArea?
     private var target: PlacementGizmo.Target?
     package var isDragging: Bool { drag != nil }
+    package var controlRects: [CGRect] { handles.map { CGRect(x: $0.point.x - 10, y: $0.point.y - 10, width: 20, height: 20) } }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,a: BlockPosition?,b: BlockPosition?,enabled: Bool,controlBounds: CGRect? = nil,excluding: [CGRect] = [],target: PlacementGizmo.Target? = nil,height: ClosedRange<Int> = -2048...2047) {
+    package func update(
+        camera: CameraSnapshot, a: BlockPosition?, b: BlockPosition?, enabled: Bool, controlBounds: CGRect? = nil, excluding: [CGRect] = [],
+        target: PlacementGizmo.Target? = nil, height: ClosedRange<Int> = -2048...2047
+    ) {
         if self.target != target {
             if !committing { cancelGesture() }
             self.target = target
         }
-        guard enabled,let a,let b else {
-            if layout != nil { cancelGesture(); layout = nil; handles = []; active = nil; needsDisplay = true }
+        guard enabled, let a, let b else {
+            if layout != nil {
+                cancelGesture()
+                layout = nil
+                handles = []
+                active = nil
+                needsDisplay = true
+            }
             return
         }
         if let drag {
-            if drag.model.a != a || drag.model.b != b { cancelGesture(); active = nil }
-            else { return }
+            if drag.model.a != a || drag.model.b != b {
+                cancelGesture()
+                active = nil
+            } else {
+                return
+            }
         }
-        let next = Layout(camera: camera,bounds: bounds,controls: controlBounds ?? bounds,exclusions: excluding,a: a,b: b,height: height)
+        let next = Layout(camera: camera, bounds: bounds, controls: controlBounds ?? bounds, exclusions: excluding, a: a, b: b, height: height)
         guard layout != next else { return }
-        if let layout,(layout.a != a || layout.b != b),!committing { active = nil }
-        committing = false; layout = next
-        let selection = BlockSelection(a,b),low = selection.lower.vector,high = selection.upper.vector+1
-        let center = (low+high)/2
+        if let layout, layout.a != a || layout.b != b, !committing { active = nil }
+        committing = false
+        layout = next
+        let selection = BlockSelection(a, b)
+        let low = selection.lower.vector
+        let high = selection.upper.vector + 1
+        let center = (low + high) / 2
         handles = SelectionResize.Grip.all.compactMap { grip in
             var position = center
             for axis in grip.axes { position[axis] = grip.sides[axis] < 0 ? low[axis] : high[axis] }
-            let toward = camera.orthographicSpan == nil ? camera.position-position : -SIMD3<Double>(camera.forward)
-            guard grip.axes.contains(where: { toward[$0]*Double(grip.sides[$0]) > 0.001 }),
-                  let point = project(position),next.controls.insetBy(dx: 8,dy: 8).contains(point),
-                  !next.exclusions.contains(where: { $0.insetBy(dx: -8,dy: -8).contains(point) }) else { return nil }
-            var vectors: [Int:SIMD2<Double>] = [:]
+            let toward = camera.orthographicSpan == nil ? camera.position - position : -SIMD3<Double>(camera.forward)
+            guard grip.axes.contains(where: { toward[$0] * Double(grip.sides[$0]) > 0.001 }),
+                let point = project(position), next.controls.insetBy(dx: 8, dy: 8).contains(point),
+                !next.exclusions.contains(where: { $0.insetBy(dx: -8, dy: -8).contains(point) })
+            else { return nil }
+            var vectors: [Int: SIMD2<Double>] = [:]
             for axis in grip.axes {
-                var unit = SIMD3<Double>.zero; unit[axis] = 1
-                let direction = camera.orthographicSpan == nil ? simd_normalize(position-camera.position) : SIMD3<Double>(camera.forward)
-                guard ConstraintDrag.visible(axis: axis,facing: direction,previous: handles.contains { $0.grip == grip && $0.vectors[axis] != nil }),
-                      let end = project(position+unit) else { continue }
-                let vector = SIMD2(Double(end.x-point.x),Double(end.y-point.y))
+                var unit = SIMD3<Double>.zero
+                unit[axis] = 1
+                let direction = camera.orthographicSpan == nil ? simd_normalize(position - camera.position) : SIMD3<Double>(camera.forward)
+                guard ConstraintDrag.visible(axis: axis, facing: direction, previous: handles.contains { $0.grip == grip && $0.vectors[axis] != nil }),
+                    let end = project(position + unit)
+                else { continue }
+                let vector = SIMD2(Double(end.x - point.x), Double(end.y - point.y))
                 if simd_length(vector) >= 0.2 { vectors[axis] = vector }
             }
             guard !vectors.isEmpty else { return nil }
             if vectors.count > 2 {
-                let pairs = [(0,1),(0,2),(1,2)].filter { vectors[$0.0] != nil && vectors[$0.1] != nil }
-                if let best = pairs.max(by: { area(vectors[$0.0]!,vectors[$0.1]!) < area(vectors[$1.0]!,vectors[$1.1]!) }) {
+                let pairs = [(0, 1), (0, 2), (1, 2)].filter { vectors[$0.0] != nil && vectors[$0.1] != nil }
+                if let best = pairs.max(by: { area(vectors[$0.0]!, vectors[$0.1]!) < area(vectors[$1.0]!, vectors[$1.1]!) }) {
                     vectors = vectors.filter { $0.key == best.0 || $0.key == best.1 }
                 }
             }
             if vectors.count == 2 {
-                let axes = vectors.keys.sorted(),u = vectors[axes[0]]!,v = vectors[axes[1]]!
-                if area(u,v) < 0.2 { vectors.removeValue(forKey: simd_length(u) < simd_length(v) ? axes[0] : axes[1]) }
+                let axes = vectors.keys.sorted()
+                let u = vectors[axes[0]]!
+                let v = vectors[axes[1]]!
+                if area(u, v) < 0.2 { vectors.removeValue(forKey: simd_length(u) < simd_length(v) ? axes[0] : axes[1]) }
             }
-            var edge: (CGPoint,CGPoint)?
-            if grip.axes.count == 2,let axis = (0..<3).first(where: { grip.sides[$0] == 0 }) {
-                var start = position,end = position; start[axis] = low[axis]; end[axis] = high[axis]
-                if let a = project(start),let b = project(end) { edge = (a,b) }
+            var edge: (CGPoint, CGPoint)?
+            if grip.axes.count == 2, let axis = (0..<3).first(where: { grip.sides[$0] == 0 }) {
+                var start = position
+                var end = position
+                start[axis] = low[axis]
+                end[axis] = high[axis]
+                if let a = project(start), let b = project(end) { edge = (a, b) }
             }
-            return Handle(grip: grip,point: point,position: position,vectors: vectors,edge: edge)
+            return Handle(grip: grip, point: point, position: position, vectors: vectors, edge: edge)
         }
         if let handle = handles.first(where: { $0.grip == active }) { activeVectors = handle.vectors }
         needsDisplay = true
     }
     private var committing = false
-    private func area(_ a: SIMD2<Double>,_ b: SIMD2<Double>) -> Double { abs(a.x*b.y-a.y*b.x)/max(0.0001,simd_length(a)*simd_length(b)) }
+    private func area(_ a: SIMD2<Double>, _ b: SIMD2<Double>) -> Double { abs(a.x * b.y - a.y * b.x) / max(0.0001, simd_length(a) * simd_length(b)) }
     private func project(_ point: SIMD3<Double>) -> CGPoint? {
-        guard let layout,let p = layout.camera.project(point),p.x.isFinite,p.y.isFinite else { return nil }
-        return CGPoint(x: (Double(p.x)+1)*bounds.width/2,y: (Double(p.y)+1)*bounds.height/2)
+        guard let layout, let p = layout.camera.project(point), p.x.isFinite, p.y.isFinite else { return nil }
+        return CGPoint(x: (Double(p.x) + 1) * bounds.width / 2, y: (Double(p.y) + 1) * bounds.height / 2)
     }
     package func handle(at point: CGPoint) -> Handle? {
-        guard blocksHit?(point) != true,layout?.exclusions.contains(where: { $0.insetBy(dx: -4,dy: -4).contains(point) }) != true else { return nil }
-        if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x-point.x,$0.point.y-point.y) <= 8 })
-            .min(by: { hypot($0.point.x-point.x,$0.point.y-point.y) < hypot($1.point.x-point.x,$1.point.y-point.y) })
-        { return direct }
+        guard blocksHit?(point) != true, layout?.exclusions.contains(where: { $0.insetBy(dx: -4, dy: -4).contains(point) }) != true else { return nil }
+        if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x - point.x, $0.point.y - point.y) <= 8 })
+            .min(by: { hypot($0.point.x - point.x, $0.point.y - point.y) < hypot($1.point.x - point.x, $1.point.y - point.y) })
+        {
+            return direct
+        }
         guard blocksEdgeHit?(point) != true else { return nil }
-        return handles.filter { edgeDistance(point,$0) <= 5 }.min { edgeDistance(point,$0) < edgeDistance(point,$1) }
+        return handles.filter { edgeDistance(point, $0) <= 5 }.min { edgeDistance(point, $0) < edgeDistance(point, $1) }
     }
-    private func edgeDistance(_ point: CGPoint,_ handle: Handle) -> Double {
-        guard let (a,b) = handle.edge else { return .infinity }
-        let u = SIMD2(Double(b.x-a.x),Double(b.y-a.y)),v = SIMD2(Double(point.x-a.x),Double(point.y-a.y)),length = simd_length_squared(u)
+    private func edgeDistance(_ point: CGPoint, _ handle: Handle) -> Double {
+        guard let (a, b) = handle.edge else { return .infinity }
+        let u = SIMD2(Double(b.x - a.x), Double(b.y - a.y))
+        let v = SIMD2(Double(point.x - a.x), Double(point.y - a.y))
+        let length = simd_length_squared(u)
         guard length > 1 else { return .infinity }
-        let t = max(0,min(1,simd_dot(u,v)/length))
-        return simd_length(v-u*t)
+        let t = max(0, min(1, simd_dot(u, v) / length))
+        return simd_length(v - u * t)
     }
-    package override func hitTest(_ point: NSPoint) -> NSView? { handle(at: convert(point,from: superview)) == nil ? nil : self }
+    package override func hitTest(_ point: NSPoint) -> NSView? { handle(at: convert(point, from: superview)) == nil ? nil : self }
     package override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
-        let tracking = NSTrackingArea(rect: bounds,options: [.mouseMoved,.mouseEnteredAndExited,.activeInKeyWindow,.inVisibleRect],owner: self)
-        addTrackingArea(tracking); self.tracking = tracking
+        let tracking = NSTrackingArea(rect: bounds, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(tracking)
+        self.tracking = tracking
     }
     package override func mouseMoved(with event: NSEvent) {
         guard drag == nil else { return }
-        let next = handle(at: convert(event.locationInWindow,from: nil))?.grip
-        if next != hovered { hovered = next; needsDisplay = true }
-        toolTip = next == nil ? nil : "Resize selection only\nDrag by blocks. Click, then use arrow keys; Shift moves 10 blocks. Page Up/Down adjusts height. Esc cancels."
+        let next = handle(at: convert(event.locationInWindow, from: nil))?.grip
+        if next != hovered {
+            hovered = next
+            needsDisplay = true
+        }
+        toolTip =
+            next == nil
+            ? nil
+            : next?.axes.count == 2
+                ? "Selection edge\nClick the line to choose a rotation axis. Drag to resize; the white square keeps resize and arrow-key control."
+                : "Resize selection only\nDrag by blocks. Click, then use arrow keys; Shift moves 10 blocks. Page Up/Down adjusts height. Esc cancels."
     }
-    package override func mouseExited(with event: NSEvent) { if hovered != nil { hovered = nil; toolTip = nil; needsDisplay = true } }
+    package override func mouseExited(with event: NSEvent) {
+        if hovered != nil {
+            hovered = nil
+            toolTip = nil
+            needsDisplay = true
+        }
+    }
     package override func mouseDown(with event: NSEvent) {
-        guard let layout,acceptsSelection?(target,layout.a,layout.b) != false,let handle = handle(at: convert(event.locationInWindow,from: nil)) else { return }
+        guard let layout, acceptsSelection?(target, layout.a, layout.b) != false, let handle = handle(at: convert(event.locationInWindow, from: nil)) else {
+            return
+        }
         active = handle.grip
         activeVectors = handle.vectors
-        let point = convert(event.locationInWindow,from: nil),ray = ray(at: point,camera: layout.camera)
-        let facing = layout.camera.orthographicSpan == nil ? layout.camera.position-handle.position : -SIMD3<Double>(layout.camera.forward)
+        let point = convert(event.locationInWindow, from: nil)
+        let ray = ray(at: point, camera: layout.camera)
+        let facing = layout.camera.orthographicSpan == nil ? layout.camera.position - handle.position : -SIMD3<Double>(layout.camera.forward)
         var anchor = handle.position
-        if handle.edge != nil,let axis = (0..<3).first(where: { handle.grip.sides[$0] == 0 }),
-           let edge = ConstraintDrag(anchor: anchor,axes: [axis],facing: facing,rayOrigin: ray.origin,rayDirection: ray.direction) {
+        if handle.edge != nil, let axis = (0..<3).first(where: { handle.grip.sides[$0] == 0 }),
+            let edge = ConstraintDrag(anchor: anchor, axes: [axis], facing: facing, rayOrigin: ray.origin, rayDirection: ray.direction)
+        {
             anchor[axis] = edge.grabbed[axis]
         }
-        guard let constraint = ConstraintDrag(anchor: anchor,axes: handle.vectors.keys.sorted(),facing: facing,rayOrigin: ray.origin,rayDirection: ray.direction) else { return }
-        drag = Drag(model: SelectionResize(a: layout.a,b: layout.b,grip: handle.grip,height: layout.height),point: point,vectors: handle.vectors,constraint: constraint,camera: layout.camera)
-        started?(); window?.makeFirstResponder(superview); needsDisplay = true
+        guard
+            let constraint = ConstraintDrag(
+                anchor: anchor, axes: handle.vectors.keys.sorted(), facing: facing, rayOrigin: ray.origin, rayDirection: ray.direction)
+        else { return }
+        drag = Drag(
+            model: SelectionResize(a: layout.a, b: layout.b, grip: handle.grip, height: layout.height), point: point, vectors: handle.vectors,
+            constraint: constraint, camera: layout.camera)
+        started?()
+        window?.makeFirstResponder(superview)
+        needsDisplay = true
     }
     package override func mouseDragged(with event: NSEvent) {
-        guard var drag,acceptsSelection?(target,drag.model.a,drag.model.b) != false else { cancelGesture(); return }
-        let point = convert(event.locationInWindow,from: nil),ray = ray(at: point,camera: drag.camera)
+        guard var drag, acceptsSelection?(target, drag.model.a, drag.model.b) != false else {
+            cancelGesture()
+            return
+        }
+        let point = convert(event.locationInWindow, from: nil)
+        let ray = ray(at: point, camera: drag.camera)
         let axes = drag.vectors.keys.sorted()
-        guard let values = drag.constraint.offset(origin: ray.origin,direction: ray.direction) else { return }
+        guard let values = drag.constraint.offset(origin: ray.origin, direction: ray.direction) else { return }
         var offset = SIMD3<Int>.zero
-        for axis in axes where values[axis].isFinite { offset[axis] = Int(max(-512,min(512,values[axis])).rounded()) }
-        if offset != drag.offset { drag.offset = offset; self.drag = drag; needsDisplay = true }
+        for axis in axes where values[axis].isFinite { offset[axis] = Int(max(-512, min(512, values[axis])).rounded()) }
+        if offset != drag.offset {
+            drag.offset = offset
+            self.drag = drag
+            needsDisplay = true
+        }
     }
     package override func mouseUp(with event: NSEvent) {
         guard drag != nil else { return }
@@ -170,77 +236,139 @@ import simd
         guard let drag else { return }
         self.drag = nil
         let result = drag.model.resized(by: drag.offset)
-        if result.a != drag.model.a || result.b != drag.model.b { committing = true; resized?(result.a,result.b) }
+        if result.a == drag.model.a, result.b == drag.model.b,
+            hypot(convert(event.locationInWindow, from: nil).x - drag.point.x, convert(event.locationInWindow, from: nil).y - drag.point.y) < 3,
+            let handle = handles.first(where: { $0.grip == active }), handle.edge != nil,
+            hypot(handle.point.x - drag.point.x, handle.point.y - drag.point.y) > 8,
+            let axis = (0..<3).first(where: { handle.grip.sides[$0] == 0 })
+        {
+            active = nil
+            edgeSelected?(BlockAxis.allCases[axis], handle.position)
+        }
+        if result.a != drag.model.a || result.b != drag.model.b {
+            committing = true
+            resized?(result.a, result.b)
+        }
         needsDisplay = true
     }
     @discardableResult package func cancelGesture() -> Bool {
         let changed = drag != nil || active != nil
-        drag = nil; active = nil; activeVectors = [:]; hovered = nil; toolTip = nil
+        drag = nil
+        active = nil
+        activeVectors = [:]
+        hovered = nil
+        toolTip = nil
         if changed { needsDisplay = true }
         return changed
     }
-    package func nudge(direction: SIMD2<Double>?,vertical: Int = 0,step: Int) -> Bool {
-        guard drag == nil,let active,let layout,acceptsSelection?(target,layout.a,layout.b) != false else { return false }
+    package func nudge(direction: SIMD2<Double>?, vertical: Int = 0, step: Int) -> Bool {
+        guard drag == nil, let active, let layout, acceptsSelection?(target, layout.a, layout.b) != false else { return false }
         var offset = SIMD3<Int>.zero
         if vertical != 0 {
             guard active.sides.y != 0 else { return true }
-            offset.y = vertical*step
-        } else if let direction,let axis = activeVectors.keys.max(by: {
-            abs(simd_dot(simd_normalize(activeVectors[$0]!),direction)) < abs(simd_dot(simd_normalize(activeVectors[$1]!),direction))
-        }),let vector = activeVectors[axis] { offset[axis] = simd_dot(vector,direction) < 0 ? -step : step }
-        let result = SelectionResize(a: layout.a,b: layout.b,grip: active,height: layout.height).resized(by: offset)
-        if result.a != layout.a || result.b != layout.b { committing = true; resized?(result.a,result.b) }
+            offset.y = vertical * step
+        } else if let direction,
+            let axis = activeVectors.keys.max(by: {
+                abs(simd_dot(simd_normalize(activeVectors[$0]!), direction)) < abs(simd_dot(simd_normalize(activeVectors[$1]!), direction))
+            }), let vector = activeVectors[axis]
+        {
+            offset[axis] = simd_dot(vector, direction) < 0 ? -step : step
+        }
+        let result = SelectionResize(a: layout.a, b: layout.b, grip: active, height: layout.height).resized(by: offset)
+        if result.a != layout.a || result.b != layout.b {
+            committing = true
+            resized?(result.a, result.b)
+        }
         return true
     }
-    private func ray(at point: CGPoint,camera: CameraSnapshot) -> BlockRay {
-        camera.ray(x: Double((point.x-bounds.minX)*2/bounds.width-1),y: Double((point.y-bounds.minY)*2/bounds.height-1))
+    private func ray(at point: CGPoint, camera: CameraSnapshot) -> BlockRay {
+        camera.ray(x: Double((point.x - bounds.minX) * 2 / bounds.width - 1), y: Double((point.y - bounds.minY) * 2 / bounds.height - 1))
     }
     package override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         let clip = NSBezierPath(rect: bounds)
-        for rect in layout?.exclusions ?? [] { clip.appendRect(rect.insetBy(dx: -2,dy: -2)) }
-        clip.windingRule = .evenOdd; clip.addClip()
+        for rect in layout?.exclusions ?? [] { clip.appendRect(rect.insetBy(dx: -2, dy: -2)) }
+        clip.windingRule = .evenOdd
+        clip.addClip()
         let candidate = drag.map { $0.model.resized(by: $0.offset) }
-        let shown = candidate.map { BlockSelection($0.a,$0.b) }
+        let shown = candidate.map { BlockSelection($0.a, $0.b) }
         func location(_ grip: SelectionResize.Grip) -> SIMD3<Double>? {
             guard let shown else { return nil }
-            let low = shown.lower.vector,high = shown.upper.vector+1
-            var value = (low+high)/2
+            let low = shown.lower.vector
+            let high = shown.upper.vector + 1
+            var value = (low + high) / 2
             for axis in grip.axes { value[axis] = grip.sides[axis] < 0 ? low[axis] : high[axis] }
             return value
         }
-        if let handle = handles.first(where: { $0.grip == hovered || $0.grip == active }),let (a,b) = handle.edge {
-            var first = a,last = b
-            if let point = location(handle.grip),let shown,let axis = (0..<3).first(where: { handle.grip.sides[$0] == 0 }) {
-                var a = point,b = point; a[axis] = shown.lower.vector[axis]; b[axis] = shown.upper.vector[axis]+1
-                first = project(a) ?? first; last = project(b) ?? last
+        if let handle = handles.first(where: { $0.grip == hovered || $0.grip == active }), let (a, b) = handle.edge {
+            var first = a
+            var last = b
+            if let point = location(handle.grip), let shown, let axis = (0..<3).first(where: { handle.grip.sides[$0] == 0 }) {
+                var a = point
+                var b = point
+                a[axis] = shown.lower.vector[axis]
+                b[axis] = shown.upper.vector[axis] + 1
+                first = project(a) ?? first
+                last = project(b) ?? last
             }
-            let path = NSBezierPath(); path.move(to: first); path.line(to: last)
-            NSColor.black.withAlphaComponent(0.8).setStroke(); path.lineWidth = 6; path.stroke()
-            NSColor.white.setStroke(); path.lineWidth = 3; path.stroke()
+            let path = NSBezierPath()
+            path.move(to: first)
+            path.line(to: last)
+            NSColor.black.withAlphaComponent(0.8).setStroke()
+            path.lineWidth = 6
+            path.stroke()
+            NSColor.white.setStroke()
+            path.lineWidth = 3
+            path.stroke()
         }
         for handle in handles where handle.grip.axes.count != 2 || handle.grip == hovered || handle.grip == active {
             let selected = handle.grip == active || handle.grip == hovered
             let size: CGFloat = selected ? 10 : handle.grip.axes.count == 1 ? 7 : 8
             let point = location(handle.grip).flatMap(project) ?? handle.point
-            let rect = CGRect(x: point.x-size/2,y: point.y-size/2,width: size,height: size)
-            NSColor.black.withAlphaComponent(0.85).setStroke(); let outline = NSBezierPath(rect: rect.insetBy(dx: -1,dy: -1)); outline.lineWidth = 2; outline.stroke()
-            (selected ? NSColor.systemYellow : NSColor.white).setFill(); NSBezierPath(rect: rect).fill()
+            let rect = CGRect(x: point.x - size / 2, y: point.y - size / 2, width: size, height: size)
+            NSColor.black.withAlphaComponent(0.85).setStroke()
+            let outline = NSBezierPath(rect: rect.insetBy(dx: -1, dy: -1))
+            outline.lineWidth = 2
+            outline.stroke()
+            (selected ? NSColor.systemYellow : NSColor.white).setFill()
+            NSBezierPath(rect: rect).fill()
         }
         guard let drag else { return }
-        let result = drag.model.resized(by: drag.offset),selection = BlockSelection(result.a,result.b),low = selection.lower.vector,high = selection.upper.vector+1
+        let result = drag.model.resized(by: drag.offset)
+        let selection = BlockSelection(result.a, result.b)
+        let low = selection.lower.vector
+        let high = selection.upper.vector + 1
         let path = NSBezierPath()
-        for axis in 0..<3 { for s in [0,1] { for t in [0,1] {
-            var a = low,b = low; let other = (0..<3).filter { $0 != axis }
-            a[other[0]] = s == 0 ? low[other[0]] : high[other[0]]; a[other[1]] = t == 0 ? low[other[1]] : high[other[1]]
-            b = a; b[axis] = high[axis]
-            if let a = project(a),let b = project(b) { path.move(to: a); path.line(to: b) }
-        } } }
-        NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 4; path.stroke()
-        NSColor.systemYellow.setStroke(); path.lineWidth = 2; path.stroke()
-        let d = selection.dimensions,text = "\(d.x) × \(d.y) × \(d.z) · Selection only"
-        let attrs: [NSAttributedString.Key:Any] = [.font:NSFont.monospacedSystemFont(ofSize: 12,weight: .semibold),.foregroundColor:NSColor.white,.backgroundColor:NSColor.black]
-        (text as NSString).draw(at: CGPoint(x: max(8,min(bounds.width-270,drag.point.x+14)),y: max(8,min(bounds.height-28,drag.point.y+14))),withAttributes: attrs)
+        for axis in 0..<3 {
+            for s in [0, 1] {
+                for t in [0, 1] {
+                    var a = low
+                    var b = low
+                    let other = (0..<3).filter { $0 != axis }
+                    a[other[0]] = s == 0 ? low[other[0]] : high[other[0]]
+                    a[other[1]] = t == 0 ? low[other[1]] : high[other[1]]
+                    b = a
+                    b[axis] = high[axis]
+                    if let a = project(a), let b = project(b) {
+                        path.move(to: a)
+                        path.line(to: b)
+                    }
+                }
+            }
+        }
+        NSColor.black.withAlphaComponent(0.75).setStroke()
+        path.lineWidth = 4
+        path.stroke()
+        NSColor.systemYellow.setStroke()
+        path.lineWidth = 2
+        path.stroke()
+        let d = selection.dimensions
+        let text = "\(d.x) × \(d.y) × \(d.z) · Selection only"
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.white, .backgroundColor: NSColor.black,
+        ]
+        (text as NSString).draw(
+            at: CGPoint(x: max(8, min(bounds.width - 270, drag.point.x + 14)), y: max(8, min(bounds.height - 28, drag.point.y + 14))), withAttributes: attrs)
     }
 }

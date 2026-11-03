@@ -1,79 +1,101 @@
 import Assets
 import Meshing
 import Metal
-import Rendering
 import RenderStyle
+import Rendering
 import WorldModel
 import XCTest
 
 @MainActor final class WorldLightingStabilityTests: XCTestCase {
     func testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths() async throws {
-        let point = BlockPosition(x: 8,y: 8,z: 8),scene = try LightingStabilityScene(focus: point.vector+SIMD3(repeating: 0.5))
-        var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
-        let page = SectionPage(y: 0,palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)
-        let column = ChunkColumn(address: point.column,dataVersion: 3955,sections: [0:page],sourceBytes: 1,fingerprint: 0,
-            light: [0:SavedLightSection(sky: Data(repeating: 0,count: 2048),block: Data(repeating: 0,count: 2048))])
-        try await scene.install(TerrainMesher.build(column,neighbors: [point.column:column],materials: scene.materials,merge: false))
-        let geometry = try PreviewBlocks.build(changed: [point],columns: [point.column:column],origin: point,materials: scene.materials,check: {})
-        let prepared = try await scene.renderer.preparePreview(geometry),preview = try XCTUnwrap(prepared)
+        let point = BlockPosition(x: 8, y: 8, z: 8)
+        let scene = try LightingStabilityScene(focus: point.vector + SIMD3(repeating: 0.5))
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[point.index] = 1
+        let page = SectionPage(y: 0, palette: [.air, BlockState(name: "minecraft:stone", properties: [:])], indices: indices)
+        let column = ChunkColumn(
+            address: point.column, dataVersion: 3955, sections: [0: page], sourceBytes: 1, fingerprint: 0,
+            light: [0: SavedLightSection(sky: Data(repeating: 0, count: 2048), block: Data(repeating: 0, count: 2048))])
+        try await scene.install(TerrainMesher.build(column, neighbors: [point.column: column], materials: scene.materials, merge: false))
+        let geometry = try PreviewBlocks.build(changed: [point], columns: [point.column: column], origin: point, materials: scene.materials, check: {})
+        let prepared = try await scene.renderer.preparePreview(geometry)
+        let preview = try XCTUnwrap(prepared)
         var expected: [[UInt8]] = []
-        for reference in [false,true] { for time in [0,1] {
-            let terrain = try await scene.render(time,reference: reference)
-            expected.append(terrain)
-            let shown = try await scene.render(time,reference: reference,preview: preview)
-            XCTAssertEqual(shown,terrain)
-        } }
-        let editor = try await scene.render(0,editor: true)
-        XCTAssertLessThan(expected[0][0],editor[0])
-        await scene.renderer.commitPreview(preview,revision: 1,addresses: [point.column])
-        for (index,reference) in [false,true].enumerated() { for time in [0,1] {
-            let accepted = try await scene.render(time,reference: reference)
-            XCTAssertEqual(accepted,expected[index*2+time])
-        } }
+        for reference in [false, true] {
+            for time in [0, 1] {
+                let terrain = try await scene.render(time, reference: reference)
+                expected.append(terrain)
+                let shown = try await scene.render(time, reference: reference, preview: preview)
+                XCTAssertEqual(shown, terrain)
+            }
+        }
+        let editor = try await scene.render(0, editor: true)
+        XCTAssertLessThan(expected[0][0], editor[0])
+        await scene.renderer.commitPreview(preview, revision: 1, addresses: [point.column])
+        for (index, reference) in [false, true].enumerated() {
+            for time in [0, 1] {
+                let accepted = try await scene.render(time, reference: reference)
+                XCTAssertEqual(accepted, expected[index * 2 + time])
+            }
+        }
         await scene.renderer.finish()
     }
 
     func testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays() async throws {
-        for overlay in [false,true] {
-            let scene = try LightingStabilityScene(),address = ColumnAddress(x: 0,z: 0)
+        for overlay in [false, true] {
+            let scene = try LightingStabilityScene()
+            let address = ColumnAddress(x: 0, z: 0)
             let quads = (0..<(overlay ? 1 : 2)).map { index in
-                TerrainQuad(position: RenderPackPosition(0,0,UInt32(index)),
+                TerrainQuad(
+                    position: RenderPackPosition(0, 0, UInt32(index)),
                     surface: 1 | 4 << RenderTerrainFaceShift | (overlay ? 5 : 6) << RenderTerrainKindShift,
-                    tint: .max,shape: RenderPackFaceClip(1,15,2,14),light: index == 0 ? 0x7ff08000 : 0xf00f4f20)
+                    tint: .max, shape: RenderPackFaceClip(1, 15, 2, 14), light: index == 0 ? 0x7ff0_8000 : 0xf00f_4f20)
             }
-            let packet = TerrainPacket(address: address,opaque: [],translucent: overlay ? [] : quads,
-                minimumY: 0,maximumY: 1,sourceFingerprint: 0,approximateStates: [],overlays: overlay ? quads : [])
+            let packet = TerrainPacket(
+                address: address, opaque: [], translucent: overlay ? [] : quads,
+                minimumY: 0, maximumY: 1, sourceFingerprint: 0, approximateStates: [], overlays: overlay ? quads : [])
             try await scene.install(packet)
-            let pixel = SIMD2(48,72)
+            let pixel = SIMD2(48, 72)
             var expected: [[UInt8]] = []
-            for reference in [false,true] { for time in [0,1] {
-                expected.append(try await scene.render(time,reference: reference,pixel: pixel))
-            } }
-            for reverse in [false,true] {
+            for reference in [false, true] {
+                for time in [0, 1] {
+                    expected.append(try await scene.render(time, reference: reference, pixel: pixel))
+                }
+            }
+            for reverse in [false, true] {
                 var vertices: [PreviewVertex] = []
                 for quad in reverse ? Array(quads.reversed()) : quads {
-                    let face = try SurfaceMesh.unpack(quad,offset: .zero,models: [])
-                    let flags = RenderPackPreviewFlags(UInt32(face.previewFlags),1,1)
+                    let face = try SurfaceMesh.unpack(quad, offset: .zero, models: [])
+                    let flags = RenderPackPreviewFlags(UInt32(face.previewFlags), 1, 1)
                     for vertex in 0..<RenderPreviewVertexCount {
-                        let corner = Int(RenderPreviewCorner(vertex)),uv = face.uv[corner]
-                        let sample = RenderPreviewVertexLight(quad.light,quad.surface,vertex,1)
-                        let reference = RenderPackPreviewReference(overlay ? RenderPreviewOverlay : 0,0,sample)
-                        vertices.append(PreviewVertex(position: SIMD4(face.points[corner],Float(flags)),
-                            texture: SIMD4(uv.x,uv.y,Float(face.texture),Float(reference)),color: face.color(at: corner)))
+                        let corner = Int(RenderPreviewCorner(vertex))
+                        let uv = face.uv[corner]
+                        let sample = RenderPreviewVertexLight(quad.light, quad.surface, vertex, 1)
+                        let reference = RenderPackPreviewReference(overlay ? RenderPreviewOverlay : 0, 0, sample)
+                        vertices.append(
+                            PreviewVertex(
+                                position: SIMD4(face.points[corner], Float(flags)),
+                                texture: SIMD4(uv.x, uv.y, Float(face.texture), Float(reference)), color: face.color(at: corner)))
                     }
                 }
-                let geometry = PreviewGeometry(vertices: vertices,origin: .zero,changedCells: 0,
-                    replacedBlocks: quads.map { BlockPosition(x: 0,y: 0,z: Int(RenderPositionZ($0.position))) })
-                let prepared = try await scene.renderer.preparePreview(geometry),preview = try XCTUnwrap(prepared)
-                for (index,reference) in [false,true].enumerated() { for time in [0,1] {
-                    let shown = try await scene.render(time,reference: reference,preview: preview,pixel: pixel)
-                    XCTAssertEqual(shown,expected[index*2+time])
-                } }
-                await scene.renderer.commitPreview(preview,revision: 1,addresses: [address])
-                for (index,reference) in [false,true].enumerated() { for time in [0,1] {
-                    let accepted = try await scene.render(time,reference: reference,pixel: pixel)
-                    XCTAssertEqual(accepted,expected[index*2+time])
-                } }
+                let geometry = PreviewGeometry(
+                    vertices: vertices, origin: .zero, changedCells: 0,
+                    replacedBlocks: quads.map { BlockPosition(x: 0, y: 0, z: Int(RenderPositionZ($0.position))) })
+                let prepared = try await scene.renderer.preparePreview(geometry)
+                let preview = try XCTUnwrap(prepared)
+                for (index, reference) in [false, true].enumerated() {
+                    for time in [0, 1] {
+                        let shown = try await scene.render(time, reference: reference, preview: preview, pixel: pixel)
+                        XCTAssertEqual(shown, expected[index * 2 + time])
+                    }
+                }
+                await scene.renderer.commitPreview(preview, revision: 1, addresses: [address])
+                for (index, reference) in [false, true].enumerated() {
+                    for time in [0, 1] {
+                        let accepted = try await scene.render(time, reference: reference, pixel: pixel)
+                        XCTAssertEqual(accepted, expected[index * 2 + time])
+                    }
+                }
             }
             await scene.renderer.finish()
         }
@@ -81,17 +103,22 @@ import XCTest
 
     func testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload() async throws {
         let scene = try LightingStabilityScene()
-        let vertex = PreviewVertex(position: SIMD4(0,0,0,Float(RenderPackPreviewFlags(RenderSurfaceOpaque,1,1))),
-            texture: SIMD4(0,0,1,0),color: SIMD4(repeating: 1))
-        let face = [PreviewVertex](repeating: vertex,count: Int(RenderPreviewVertexCount))
-        var mode = face,flags = face,motion = face,nonfinite = face
-        mode[3] = PreviewVertex(position: vertex.position,texture: SIMD4(0,0,1,Float(RenderPreviewRemoved)),color: vertex.color)
-        flags[4] = PreviewVertex(position: .zero,texture: vertex.texture,color: vertex.color)
-        motion[0] = PreviewVertex(position: vertex.position,texture: SIMD4(0,0,1,Float(RenderPackPreviewReference(0,RenderMotionLimit+1,0))),color: vertex.color)
-        nonfinite[5] = PreviewVertex(position: vertex.position,texture: SIMD4(0,0,1,Float.infinity),color: vertex.color)
-        for vertices in [Array(face.dropLast()),mode,flags,motion,nonfinite] {
+        let vertex = PreviewVertex(
+            position: SIMD4(0, 0, 0, Float(RenderPackPreviewFlags(RenderSurfaceOpaque, 1, 1))),
+            texture: SIMD4(0, 0, 1, 0), color: SIMD4(repeating: 1))
+        let face = [PreviewVertex](repeating: vertex, count: Int(RenderPreviewVertexCount))
+        var mode = face
+        var flags = face
+        var motion = face
+        var nonfinite = face
+        mode[3] = PreviewVertex(position: vertex.position, texture: SIMD4(0, 0, 1, Float(RenderPreviewRemoved)), color: vertex.color)
+        flags[4] = PreviewVertex(position: .zero, texture: vertex.texture, color: vertex.color)
+        motion[0] = PreviewVertex(
+            position: vertex.position, texture: SIMD4(0, 0, 1, Float(RenderPackPreviewReference(0, RenderMotionLimit + 1, 0))), color: vertex.color)
+        nonfinite[5] = PreviewVertex(position: vertex.position, texture: SIMD4(0, 0, 1, Float.infinity), color: vertex.color)
+        for vertices in [Array(face.dropLast()), mode, flags, motion, nonfinite] {
             do {
-                _ = try await scene.renderer.preparePreview(PreviewGeometry(vertices: vertices,origin: .zero,changedCells: 0))
+                _ = try await scene.renderer.preparePreview(PreviewGeometry(vertices: vertices, origin: .zero, changedCells: 0))
                 XCTFail("Invalid preview face was accepted")
             } catch let error as WorldError {
                 guard case .invalid = error else { throw error }
@@ -102,58 +129,86 @@ import XCTest
 
     func testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight() async throws {
         let scene = try LightingStabilityScene()
-        for saved in [false,true] {
-            try await scene.install(lava: true,saved: saved)
-            for reference in [false,true] { for phase in [0,1] {
-                let day = try await scene.render(0,reference: reference,phase: phase),night = try await scene.render(1,reference: reference,phase: phase)
-                XCTAssertEqual(day,night)
-                XCTAssertGreaterThan(Int(night[0]),200)
-            } }
+        for saved in [false, true] {
+            try await scene.install(lava: true, saved: saved)
+            for reference in [false, true] {
+                for phase in [0, 1] {
+                    let day = try await scene.render(0, reference: reference, phase: phase)
+                    let night = try await scene.render(1, reference: reference, phase: phase)
+                    XCTAssertEqual(day, night)
+                    XCTAssertGreaterThan(Int(night[0]), 200)
+                }
+            }
         }
-        try await scene.install(lava: false,saved: true)
-        let day = try await scene.render(0),night = try await scene.render(1)
-        XCTAssertGreaterThan(Int(day[0]),Int(night[0])+40)
+        try await scene.install(lava: false, saved: true)
+        let day = try await scene.render(0)
+        let night = try await scene.render(1)
+        XCTAssertGreaterThan(Int(day[0]), Int(night[0]) + 40)
         await scene.renderer.finish()
     }
 
     func testIncompleteLightWarningDoesNotChangeHealthyFaces() async throws {
         let scene = try LightingStabilityScene()
-        try await scene.install(lava: false,saved: true,blockLight: true)
+        try await scene.install(lava: false, saved: true, blockLight: true)
         let ready = try await scene.render(1)
-        try await scene.install(lava: false,saved: true,blockLight: true,incomplete: true)
+        try await scene.install(lava: false, saved: true, blockLight: true, incomplete: true)
         let incomplete = try await scene.render(1)
-        XCTAssertEqual(ready,incomplete)
+        XCTAssertEqual(ready, incomplete)
+        await scene.renderer.finish()
+    }
+
+    func testPendingAndAcceptedEditsDoNotReplaceSavedChunkLightWithEditorLight() async throws {
+        let scene = try LightingStabilityScene()
+        try await scene.install(lava: false, saved: true)
+        let address = ColumnAddress(x: 0, z: 0)
+        let geometry = PreviewGeometry(
+            vertices: [], origin: .zero, changedCells: 1,
+            replacedBlocks: [.init(x: 15, y: 15, z: 15)], invalidatedLight: [address])
+        let prepared = try await scene.renderer.preparePreview(geometry)
+        let preview = try XCTUnwrap(prepared)
+        for reference in [false, true] {
+            let original = try await scene.render(1, reference: reference)
+            let pending = try await scene.render(1, reference: reference, preview: preview)
+            XCTAssertEqual(pending, original)
+        }
+        await scene.renderer.commitPreview(preview, revision: 1, addresses: [address])
+        for reference in [false, true] {
+            let accepted = try await scene.render(1, reference: reference)
+            let editor = try await scene.render(1, reference: reference, editor: true)
+            XCTAssertNotEqual(accepted, editor)
+        }
         await scene.renderer.finish()
     }
 
     func testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths() async throws {
         let scene = try LightingStabilityScene()
-        try await scene.install(lava: false,saved: false)
-        for reference in [false,true] {
-            let editor = try await scene.render(0,reference: reference,editor: true)
-            for time in [0,1] {
-                let fallback = try await scene.render(time,reference: reference)
-                XCTAssertEqual(fallback,editor)
+        try await scene.install(lava: false, saved: false)
+        for reference in [false, true] {
+            let editor = try await scene.render(0, reference: reference, editor: true)
+            for time in [0, 1] {
+                let fallback = try await scene.render(time, reference: reference)
+                XCTAssertEqual(fallback, editor)
             }
         }
         await scene.renderer.finish()
     }
 
     func testUnknownDimensionFallsBackToEditorWhileExplicitTimePreviewStillDims() async throws {
-        let scene = try LightingStabilityScene(),dimension = "example:unknown_dimension"
-        for saved in [false,true] {
-            try await scene.install(lava: false,saved: saved)
-            for reference in [false,true] {
-                let editor = try await scene.render(0,reference: reference,editor: true,dimension: dimension)
-                for time in [0,1] {
-                    let fallback = try await scene.render(time,reference: reference,dimension: dimension)
-                    XCTAssertEqual(fallback,editor)
+        let scene = try LightingStabilityScene()
+        let dimension = "example:unknown_dimension"
+        for saved in [false, true] {
+            try await scene.install(lava: false, saved: saved)
+            for reference in [false, true] {
+                let editor = try await scene.render(0, reference: reference, editor: true, dimension: dimension)
+                for time in [0, 1] {
+                    let fallback = try await scene.render(time, reference: reference, dimension: dimension)
+                    XCTAssertEqual(fallback, editor)
                 }
             }
         }
-        let day = try await scene.render(0,dimension: dimension,savedLighting: false)
-        let night = try await scene.render(1,dimension: dimension,savedLighting: false)
-        XCTAssertLessThan(night[0],day[0])
+        let day = try await scene.render(0, dimension: dimension, savedLighting: false)
+        let night = try await scene.render(1, dimension: dimension, savedLighting: false)
+        XCTAssertLessThan(night[0], day[0])
         await scene.renderer.finish()
     }
 }
@@ -166,58 +221,75 @@ import XCTest
 
     init(focus: SIMD3<Double> = SIMD3(repeating: 0.5)) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let library = MaterialLibrary(textures: [
-            TexturePixels(name: "lava_still",rgba: Array(repeating: [UInt8(245),130,35,255],count: 256).flatMap { $0 }),
-            TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(220),220,220,255],count: 256).flatMap { $0 }),
-            TexturePixels(name: "lava_still_frame1",rgba: Array(repeating: [UInt8(245),130,35,255],count: 256).flatMap { $0 })
-        ],layers: ["lava_still":0,"stone":1],animations: [TextureAnimation(base: 0,frames: [0,2],durations: [1,1],interpolate: true)])
+        let library = MaterialLibrary(
+            textures: [
+                TexturePixels(name: "lava_still", rgba: Array(repeating: [UInt8(245), 130, 35, 255], count: 256).flatMap { $0 }),
+                TexturePixels(name: "stone", rgba: Array(repeating: [UInt8(220), 220, 220, 255], count: 256).flatMap { $0 }),
+                TexturePixels(name: "lava_still_frame1", rgba: Array(repeating: [UInt8(245), 130, 35, 255], count: 256).flatMap { $0 }),
+            ], layers: ["lava_still": 0, "stone": 1], animations: [TextureAnimation(base: 0, frames: [0, 2], durations: [1, 1], interpolate: true)])
         materials = library
-        renderer = try MetalRenderer(device: device,materials: library,openedAt: 0)
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 128,height: 128,mipmapped: false)
-        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        renderer = try MetalRenderer(device: device, materials: library, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 128, height: 128, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         texture = target
-        frames = [6000,18000].flatMap { time in [false,true].flatMap { reference in [0,1].map { phase in
-            let camera = CameraSnapshot(position: focus+SIMD3(0,0,-3.5),forward: SIMD3(0,0,1),aspect: 1,inputAt: nil,orthographicSpan: 2)
-            var frame = DrawableFrame(texture: target,camera: camera)
-            frame.dimensionID = "minecraft:overworld"
-            frame.view.dayTime = time; frame.view.savedLighting = true; frame.referenceTerrain = reference
-            frame.view.animatedTextures = true; frame.view.clouds = false; frame.view.distanceFog = false
-            frame.time = phase == 0 ? 0 : 0.075
-            return frame
-        } } }
+        frames = [6000, 18000].flatMap { time in
+            [false, true].flatMap { reference in
+                [0, 1].map { phase in
+                    let camera = CameraSnapshot(position: focus + SIMD3(0, 0, -3.5), forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil, orthographicSpan: 2)
+                    var frame = DrawableFrame(texture: target, camera: camera)
+                    frame.dimensionID = "minecraft:overworld"
+                    frame.view.dayTime = time
+                    frame.view.savedLighting = true
+                    frame.referenceTerrain = reference
+                    frame.view.animatedTextures = true
+                    frame.view.clouds = false
+                    frame.view.distanceFog = false
+                    frame.time = phase == 0 ? 0 : 0.075
+                    return frame
+                }
+            }
+        }
     }
 
-    func install(lava: Bool,saved: Bool,blockLight: Bool = false,incomplete: Bool = false) async throws {
-        let address = ColumnAddress(x: 0,z: 0)
-        let light: UInt32? = saved ? blockLight ? 0x0f0f0f0f : 0xf0f0f0f0 : nil
-        var packet = TerrainPacket(address: address,opaque: [
-            TerrainQuad(position: 2048 << 8,surface: (lava ? 0 : 1) | 4 << 16,tint: .max,shape: 0,light: light),
-            TerrainQuad(position: 1 | 2048 << 8,surface: 1 | 4 << 16,tint: .max,shape: 0)
-        ],translucent: [],minimumY: 0,maximumY: 1,sourceFingerprint: 0,approximateStates: [])
+    func install(lava: Bool, saved: Bool, blockLight: Bool = false, incomplete: Bool = false) async throws {
+        let address = ColumnAddress(x: 0, z: 0)
+        let light: UInt32? = saved ? blockLight ? 0x0f0f_0f0f : 0xf0f0_f0f0 : nil
+        var packet = TerrainPacket(
+            address: address,
+            opaque: [
+                TerrainQuad(position: 2048 << 8, surface: (lava ? 0 : 1) | 4 << 16, tint: .max, shape: 0, light: light),
+                TerrainQuad(position: 1 | 2048 << 8, surface: 1 | 4 << 16, tint: .max, shape: 0),
+            ], translucent: [], minimumY: 0, maximumY: 1, sourceFingerprint: 0, approximateStates: [])
         if incomplete { packet.issues.insert(TerrainPacket.missingSavedLightIssue) }
         try await install(packet)
     }
 
     func install(_ packet: TerrainPacket) async throws {
-        _ = await renderer.retain([packet.address],revision: 1)
+        _ = await renderer.retain([packet.address], revision: 1)
         _ = try await renderer.install(packet)
     }
 
-    func render(_ time: Int,reference: Bool = false,phase: Int = 0,editor: Bool = false,dimension: String? = nil,savedLighting: Bool? = nil,
-                preview: RenderPreview? = nil,pixel: SIMD2<Int> = SIMD2(64,64)) async throws -> [UInt8] {
-        var requested = frames[time*4+(reference ? 2 : 0)+phase]
+    func render(
+        _ time: Int, reference: Bool = false, phase: Int = 0, editor: Bool = false, dimension: String? = nil, savedLighting: Bool? = nil,
+        preview: RenderPreview? = nil, pixel: SIMD2<Int> = SIMD2(64, 64)
+    ) async throws -> [UInt8] {
+        var requested = frames[time * 4 + (reference ? 2 : 0) + phase]
         requested.preview = preview
         if let dimension { requested.dimensionID = dimension }
         if let savedLighting { requested.view.savedLighting = savedLighting }
-        if editor { requested.view.dayTime = nil; requested.view.savedLighting = false }
+        if editor {
+            requested.view.dayTime = nil
+            requested.view.savedLighting = false
+        }
         let frame = requested
         let error: String? = await withCheckedContinuation { done in
-            Task { await renderer.draw(frame) { _,error in done.resume(returning: error) } }
+            Task { await renderer.draw(frame) { _, error in done.resume(returning: error) } }
         }
         if let error { throw WorldError.invalid(error) }
-        var color = [UInt8](repeating: 0,count: 4)
-        texture.getBytes(&color,bytesPerRow: 4,from: MTLRegionMake2D(pixel.x,pixel.y,1,1),mipmapLevel: 0)
-        return [color[2],color[1],color[0],color[3]]
+        var color = [UInt8](repeating: 0, count: 4)
+        texture.getBytes(&color, bytesPerRow: 4, from: MTLRegionMake2D(pixel.x, pixel.y, 1, 1), mipmapLevel: 0)
+        return [color[2], color[1], color[0], color[3]]
     }
 }

@@ -46,6 +46,15 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.stage(name, b"x" * (repository_policy.LIMIT + 1))
         self.assertEqual(repository_policy.check(self.root), [])
 
+    def test_historical_code_copies_are_rejected_but_runtime_tools_and_inputs_are_allowed(self):
+        self.stage("docs/research/harness.swift", b"struct OldHarness {}")
+        self.stage("tools/capture.py", b"print('capture')")
+        self.stage("Modules/Engine/Meshing/Tests/Fixtures/native.json", b"{}")
+        self.stage("docs/research/result.md", b"Useful result")
+        problems = repository_policy.check(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("docs/research/harness.swift", problems[0])
+
     def test_existing_large_input_is_not_deleted_or_rejected_when_unchanged(self):
         self.stage("fixtures/valuable.nbt", b"x" * (repository_policy.LIMIT + 1))
         self.git("commit", "-qm", "Existing corpus")

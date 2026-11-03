@@ -51,7 +51,7 @@ import XCTest
         await session.atlas.wait()
         XCTAssertTrue(session.atlas.canNavigate, session.atlas.status)
         session.atlas.zoom(0.5)
-        session.atlas.pan(SIMD2(4,-3))
+        session.atlas.pan(SIMD2(4, -3))
         await session.atlas.wait()
         let atlasView = session.atlas.viewport
         let atlasImages = session.atlas.images.mapValues(\.id)
@@ -65,16 +65,16 @@ import XCTest
         session.toggleMap()
         assertAtlas(session)
         XCTAssertFalse(session.atlas.running)
-        XCTAssertEqual(session.atlas.viewport,atlasView)
-        XCTAssertEqual(session.atlas.images.mapValues(\.id),atlasImages)
-        XCTAssertEqual(session.atlas.manifest?.created,atlasCreated)
+        XCTAssertEqual(session.atlas.viewport, atlasView)
+        XCTAssertEqual(session.atlas.images.mapValues(\.id), atlasImages)
+        XCTAssertEqual(session.atlas.manifest?.created, atlasCreated)
         session.selectLocalMap(.slice)
         let mapMode = session.maps.mode
         session.toggleMap()
         XCTAssertTrue(session.showsScene)
         session.toggleMap()
         XCTAssertTrue(session.maps.shown)
-        XCTAssertEqual(session.maps.mode,mapMode)
+        XCTAssertEqual(session.maps.mode, mapMode)
         session.openAtlas(cache: cache, executable: executable)
         await session.atlas.wait()
         session.escapeWorkspace()
@@ -220,7 +220,11 @@ import XCTest
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertNil(host.window)
-        let paper = try XCTUnwrap(NSColor(Appearance.paper).usingColorSpace(.deviceRGB))
+        var resolvedPaper: NSColor?
+        host.effectiveAppearance.performAsCurrentDrawingAppearance {
+            resolvedPaper = NSColor(Appearance.paper).usingColorSpace(.deviceRGB)
+        }
+        let paper = try XCTUnwrap(resolvedPaper)
         for scale in [1.0, 2.0] {
             let bitmap = try XCTUnwrap(
                 NSBitmapImageRep(

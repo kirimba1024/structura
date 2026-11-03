@@ -1,9 +1,9 @@
-import Voxel
-import Meshing
-import Formats
-import Assets
-import Rendering
 import AppKit
+import Assets
+import Formats
+import Meshing
+import Rendering
+import Voxel
 
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {
     let root = NSMenu()
@@ -15,13 +15,13 @@ import AppKit
         rootSession = session
         super.init()
         section("Structura") { menu in
-            let about = menu.addItem(withTitle: "About Structura",action: #selector(CommandArtworkCredits.show(_:)),keyEquivalent: "")
+            let about = menu.addItem(withTitle: "About Structura", action: #selector(CommandArtworkCredits.show(_:)), keyEquivalent: "")
             about.target = CommandArtworkCredits.shared
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Hide Structura",action: #selector(NSApplication.hide(_:)),keyEquivalent: "h")
-            menu.addItem(withTitle: "Show All",action: #selector(NSApplication.unhideAllApplications(_:)),keyEquivalent: "")
+            menu.addItem(withTitle: "Hide Structura", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+            menu.addItem(withTitle: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
+            menu.addItem(withTitle: "Quit Structura", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         }
         section("File") { [weak self] in self?.file($0) }
         section("Edit") { [weak self] in self?.edit($0) }
@@ -32,15 +32,15 @@ import AppKit
         section("View") { [weak self] in self?.view($0) }
         section("Resources") { [weak self] in self?.resources($0) }
         section("Window") { menu in
-            menu.addItem(withTitle: "Minimize",action: #selector(NSWindow.performMiniaturize(_:)),keyEquivalent: "m")
-            menu.addItem(withTitle: "Zoom",action: #selector(NSWindow.performZoom(_:)),keyEquivalent: "")
+            menu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+            menu.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         }
         section("Help") { [weak self] menu in
             guard let self else { return }
             let session = self.session
-            self.add("Controls and keys…",to: menu,allowInCollection: true) { session.sheet = .controls }
-            self.add("Issues…",to: menu,allowInCollection: true) { session.sheet = .issues }
-            self.add("Copy performance report",to: menu,allowInCollection: true) { session.copyPerformanceReport() }
+            self.add("Controls and keys…", to: menu, allowInCollection: true) { session.sheet = .controls }
+            self.add("Issues…", to: menu, allowInCollection: true) { session.sheet = .issues }
+            self.add("Copy performance report", to: menu, allowInCollection: true) { session.copyPerformanceReport() }
         }
     }
 
@@ -56,50 +56,64 @@ import AppKit
         build(menu)
     }
 
-    private func section(_ title: String,build: @escaping (NSMenu) -> Void) {
+    private func section(_ title: String, build: @escaping (NSMenu) -> Void) {
         let menu = NSMenu(title: title)
         menu.delegate = self
         contents[title] = build
         build(menu)
-        let item = NSMenuItem(title: title,action: nil,keyEquivalent: "")
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.submenu = menu
         root.addItem(item)
     }
 
-    @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",allowInCollection: Bool = false,enabled: @autoclosure @escaping () -> Bool = true,
-                                       disabledReason: @autoclosure @escaping () -> String? = nil,checked: Bool? = nil,action: @escaping () -> Void) -> NSMenuItem {
-        let origin = session,editing = origin.editing,jigsawRoom = origin.workshop.isJigsawRoom
-        let item = CommandMenuItem(title: title,key: key,availability: { [weak self,weak origin,weak editing] in
-            guard let self,let origin else { return (false,"Reopen the menu for the active document") }
-            guard !origin.closing else { return (false,"This document is closing") }
-            guard origin.openingStage == nil else { return (false,"Wait for the document to finish opening") }
-            guard self.session === origin,origin.editing === editing else { return (false,"The active document changed; reopen this menu") }
-            guard origin.workshop.isJigsawRoom == jigsawRoom else { return (false,"The active workspace changed; reopen this menu") }
-            if !allowInCollection,let restriction = origin.workshop.documentCommandRestriction { return (false,restriction) }
-            let allowed = enabled()
-            return (allowed,allowed ? nil : disabledReason())
-        },action: action)
+    @discardableResult private func add(
+        _ title: String, to menu: NSMenu, key: String = "", allowInCollection: Bool = false, enabled: @autoclosure @escaping () -> Bool = true,
+        disabledReason: @autoclosure @escaping () -> String? = nil, checked: Bool? = nil, action: @escaping () -> Void
+    ) -> NSMenuItem {
+        let origin = session
+        let editing = origin.editing
+        let jigsawRoom = origin.workshop.isJigsawRoom
+        let item = CommandMenuItem(
+            title: title, key: key,
+            availability: { [weak self, weak origin, weak editing] in
+                guard let self, let origin else { return (false, "Reopen the menu for the active document") }
+                guard !origin.closing else { return (false, "This document is closing") }
+                guard origin.openingStage == nil else { return (false, "Wait for the document to finish opening") }
+                guard self.session === origin, origin.editing === editing else { return (false, "The active document changed; reopen this menu") }
+                guard origin.workshop.isJigsawRoom == jigsawRoom else { return (false, "The active workspace changed; reopen this menu") }
+                if !allowInCollection, let restriction = origin.workshop.documentCommandRestriction { return (false, restriction) }
+                let allowed = enabled()
+                guard allowed else { return (false, disabledReason()) }
+                guard !origin.exit.busy, origin.sheet != .exit else { return (false, "Finish the pending close or save decision first") }
+                guard origin.sheet == nil else { return (false, "Close the current dialog before using this command") }
+                return (true, nil)
+            }, action: action)
         if let checked { item.state = checked ? .on : .off }
         menu.addItem(item)
         return item
     }
 
-    private func command(_ command: WorkspaceCommand,to menu: NSMenu,title: String? = nil) {
+    private func command(_ command: WorkspaceCommand, to menu: NSMenu, title: String? = nil) {
         let session = session
-        add(title ?? command.title,to: menu,enabled: command.enabled(in: session)) { command.perform(in: session) }
+        add(title ?? command.title, to: menu, enabled: command.enabled(in: session)) { command.perform(in: session) }
     }
 
-    private func command(_ command: EditorCommand,to menu: NSMenu,title: String? = nil,key: String = "") {
-        let origin = session,owner = origin.saveOwner
-        add(title ?? command.title(in: origin),to: menu,key: key,enabled: (command != .save || origin.saveOwner == owner) && command.enabled(in: origin),
-            disabledReason: command == .save && origin.saveOwner != owner ? "The save target changed; reopen this menu" : command.disabledReason(in: origin)) {
-            guard command != .save || origin.saveOwner == owner else { return }
-            command.perform(in: origin)
+    private func command(_ command: EditorCommand, to menu: NSMenu, title: String? = nil, key: String = "", saving requestedOwner: EditorSaveOwner? = nil) {
+        let origin = session
+        let owner = requestedOwner ?? origin.saveOwner
+        add(
+            title ?? command.title(in: origin), to: menu, key: key,
+            enabled: (command != .save || requestedOwner != nil || origin.saveOwner == owner) && command.disabledReason(in: origin, saving: owner) == nil,
+            disabledReason: command == .save && requestedOwner == nil && origin.saveOwner != owner
+                ? "The save target changed; reopen this menu" : command.disabledReason(in: origin, saving: owner)
+        ) {
+            guard command != .save || requestedOwner != nil || origin.saveOwner == owner else { return }
+            command.perform(in: origin, saving: owner)
         }
     }
 
-    private func submenu(_ title: String,in menu: NSMenu,build: (NSMenu) -> Void) {
-        let item = NSMenuItem(title: title,action: nil,keyEquivalent: "")
+    private func submenu(_ title: String, in menu: NSMenu, build: (NSMenu) -> Void) {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let child = NSMenu(title: title)
         build(child)
         item.submenu = child
@@ -107,36 +121,48 @@ import AppKit
     }
 
     private func file(_ menu: NSMenu) {
-        let session = session,rootSession = rootSession
+        let session = session
+        let rootSession = rootSession
         if session.workshop.isJigsawRoom {
-            add("New jigsaw project…",to: menu,key: "n") { session.showNewJigsawProject() }
-            add("Open jigsaw project…",to: menu,key: "o") { session.openJigsawProject() }
-            command(.save,to: menu,key: "s")
+            add("New jigsaw project…", to: menu, key: "n") { session.showNewJigsawProject() }
+            add("Open jigsaw project…", to: menu, key: "o") { session.openJigsawProject() }
+            command(.save, to: menu, key: "s")
             menu.addItem(.separator())
-            add("Import datapack…",to: menu) { session.importJigsawPack() }
-            add("Export datapack…",to: menu,enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: false) }
-            add("Export mod resources…",to: menu,enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: true) }
+            add("Import datapack…", to: menu) { session.importJigsawPack() }
+            add("Export datapack…", to: menu, enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: false) }
+            add("Export mod resources…", to: menu, enabled: session.application.jigsaw.project != nil) { session.exportJigsaw(modResources: true) }
             return
         }
-        add("Open…",to: menu,key: "o",allowInCollection: true) { session.chooseWorld() }
-        add("New structure…",to: menu,key: "n",allowInCollection: true) { rootSession.workshop.createEmpty() }
+        add("Open…", to: menu, key: "o", allowInCollection: true) { session.chooseWorld() }
+        add("New structure…", to: menu, key: "n", allowInCollection: true) { rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
-        command(.save,to: menu,key: "s")
-        add("Review changes…",to: menu,enabled: session.canReviewChanges && (editing?.objectModel.drafts.isDirty == true || session.players.hasUnsavedChanges || editing?.preview != nil || editing?.playerPreview == true)) { session.reviewNBTDrafts() }
-        add("Saved files and fragments…",to: menu,enabled: editing != nil) { session.openTools(.files) }
+        command(.save, to: menu, key: "s")
+        if case .player = session.saveOwner {
+            command(.save, to: menu, title: EditorCommand.save.title(in: editing), saving: .document)
+        }
+        add(
+            "Review changes…", to: menu,
+            enabled: session.canReviewChanges
+                && (editing?.objectModel.drafts.isDirty == true || session.players.hasUnsavedChanges || editing?.preview != nil
+                    || editing?.playerPreview == true)
+        ) { session.reviewNBTDrafts() }
+        add("Saved files and fragments…", to: menu, enabled: editing != nil) { session.openTools(.files) }
         menu.addItem(.separator())
-        add("Import structure…",to: menu,enabled: ready()) { session.importClipboard() }
-        add("Export structure…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
-        add("Export 3D model…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
+        add("Import structure…", to: menu, enabled: ready()) { session.importClipboard() }
+        add("Export structure…", to: menu, enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
+        add("Export 3D model…", to: menu, enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
         menu.addItem(.separator())
 
     }
 
     private func edit(_ menu: NSMenu) {
         if NSApp?.keyWindow?.firstResponder is NSTextView {
-            for (title,selector,key) in [("Undo","undo:","z"),("Redo","redo:","Z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select all","selectAll:","a")] {
-                menu.addItem(withTitle: title,action: NSSelectorFromString(selector),keyEquivalent: key)
+            for (title, selector, key) in [
+                ("Undo", "undo:", "z"), ("Redo", "redo:", "Z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"),
+                ("Select all", "selectAll:", "a"),
+            ] {
+                menu.addItem(withTitle: title, action: NSSelectorFromString(selector), keyEquivalent: key)
             }
             return
         }
@@ -144,138 +170,160 @@ import AppKit
         let ready = { editing != nil && editing?.busy == false }
         let primary = EditorCommand.primary(in: session)
         let origin = session
-        command(primary,to: menu,title: primary == .cancel ? "Cancel preview" : nil,key: "z")
-        command(.redo,to: menu,key: "Z")
-        if session.workshop.isJigsawRoom,!session.editsJigsawPart { return }
+        command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
+        command(.redo, to: menu, key: "Z")
+        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
         menu.addItem(.separator())
-        add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { origin.copySelection() }
-        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
-        add("Paste",to: menu,key: "v",enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
-        command(.delete,to: menu,key: "\u{8}")
-        let deselect = add("Deselect",to: menu,key: "a",enabled: ready() && origin.hasSelection) { origin.clearSelection() }
-        deselect.keyEquivalentModifierMask = [.command,.shift]
+        add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
+            origin.copySelection()
+        }
+        add("Move selection…", to: menu, key: "x", enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
+        add("Paste", to: menu, key: "v", enabled: ready() && editing?.clipboard != nil) { origin.pasteClipboard() }
+        command(.delete, to: menu, key: "\u{8}")
+        let deselect = add("Deselect", to: menu, key: "a", enabled: ready() && origin.hasSelection) { origin.clearSelection() }
+        deselect.keyEquivalentModifierMask = [.command, .shift]
     }
 
     private func world(_ menu: NSMenu) {
         let session = session
         if session.isLocalWorkspace || session.workshop.isJigsawRoom {
-            add(session.returnDocumentTitle,to: menu,enabled: session.canChangeEditorMode,
-                disabledReason: "Finish the current edit or dialog before returning") { session.showWorld() }
+            add(
+                session.returnDocumentTitle, to: menu, enabled: session.canChangeEditorMode,
+                disabledReason: "Finish the current edit or dialog before returning"
+            ) { session.showWorld() }
             return
         }
-        command(.diagnostics,to: menu)
-        command(.players,to: menu)
-        command(.findObjects,to: menu)
+        command(.diagnostics, to: menu)
+        command(.players, to: menu)
+        command(.findObjects, to: menu)
         menu.addItem(.separator())
-        for world in session.catalog.worldShortcuts { add(world.name,to: menu) { session.chooseShortcut(world.url) } }
+        for world in session.catalog.worldShortcuts { add(world.name, to: menu) { session.chooseShortcut(world.url) } }
         if !session.dimensions.isEmpty {
             menu.addItem(.separator())
             for dimension in session.dimensions {
-                add(dimension.name,to: menu,checked: dimension.id == session.dimensionID) { session.chooseShortcut(dimension.storage) }
+                add(dimension.name, to: menu, checked: dimension.id == session.dimensionID) { session.chooseShortcut(dimension.storage) }
             }
         }
         guard let source = session.editing?.structure else { return }
-        if let palettes = source.root["palettes"]?.items,palettes.count > 1 {
-            submenu("Palette",in: menu) { child in
+        if let palettes = source.root["palettes"]?.items, palettes.count > 1 {
+            submenu("Palette", in: menu) { child in
                 for index in palettes.indices {
-                    add("Palette \(index+1)",to: child,checked: index == source.paletteIndex) { session.chooseStructureView(paletteIndex: index) }
+                    add("Palette \(index+1)", to: child, checked: index == source.paletteIndex) { session.chooseStructureView(paletteIndex: index) }
                 }
             }
         }
-        if let regions = try? LitematicFormat.regions(source.root),regions.count > 1 {
-            submenu("Regions",in: menu) { child in
-                add("All regions",to: child,checked: source.region == nil) { session.chooseStructureView() }
-                for region in regions { add(region.name,to: child,checked: source.region == region.name) { session.chooseStructureView(region: region.name) } }
+        if let regions = try? LitematicFormat.regions(source.root), regions.count > 1 {
+            submenu("Regions", in: menu) { child in
+                add("All regions", to: child, checked: source.region == nil) { session.chooseStructureView() }
+                for region in regions {
+                    add(region.name, to: child, checked: source.region == region.name) { session.chooseStructureView(region: region.name) }
+                }
             }
         }
     }
 
     private func blocks(_ menu: NSMenu) {
         let session = session
-        if session.workshop.isJigsawRoom,!session.editsJigsawPart { return }
+        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
         let editing = session.editing
         for tool in PointerTool.allCases {
-            add(tool.rawValue,to: menu,enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing != nil && session.selectedPointerTool == tool) {
-                    if session.editsJigsawPart { session.chooseJigsawTool(tool) }
-                    else if session.isIsolatedWorkspace { session.chooseIsolateTool(tool) }
-                    else { session.choosePointerTool(tool) }
+            add(
+                tool.rawValue, to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
+                checked: editing != nil && session.selectedPointerTool == tool
+            ) {
+                if session.editsJigsawPart {
+                    session.chooseJigsawTool(tool)
+                } else if session.isIsolatedWorkspace {
+                    session.chooseIsolateTool(tool)
+                } else {
+                    session.choosePointerTool(tool)
                 }
+            }
         }
-        add("Replace selected blocks…",to: menu,enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.blocks) }
-        add("Apply immediately",to: menu,enabled: editing?.canChangeApplyMode == true,checked: editing?.brushModel.applyImmediately ?? false) { editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false)) }
+        add("Replace selected blocks…", to: menu, enabled: editing?.selection != nil && editing?.selectedEntity == nil) { session.openTools(.blocks) }
+        add("Apply immediately", to: menu, enabled: editing?.canChangeApplyMode == true, checked: editing?.brushModel.applyImmediately ?? false) {
+            editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false))
+        }
     }
 
     private func objects(_ menu: NSMenu) {
-        if session.workshop.isJigsawRoom,!session.editsJigsawPart { return }
-        command(.structure,to: menu)
+        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        command(.structure, to: menu)
         menu.addItem(.separator())
-        for value in [WorkspaceCommand.findObjects,.editData,.editEntities,.players] { command(value,to: menu) }
+        for value in [WorkspaceCommand.findObjects, .editData, .editEntities, .players] { command(value, to: menu) }
     }
 
     private func history(_ menu: NSMenu) {
         let session = session
         let editing = session.editing
-        command(.undo,to: menu)
-        command(.redo,to: menu)
-        if session.workshop.isJigsawRoom,!session.editsJigsawPart { return }
-        add("Document history…",to: menu,enabled: editing != nil) { session.openTools(.history) }
+        command(.undo, to: menu)
+        command(.redo, to: menu)
+        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        add("Document history…", to: menu, enabled: editing != nil) { session.openTools(.history) }
     }
 
     private func view(_ menu: NSMenu) {
         let session = session
-        if session.workshop.isJigsawRoom,!session.editsJigsawPart {
-            add("Fit graph",to: menu) { session.application.jigsaw.fitGraph() }
+        if session.workshop.isJigsawRoom, !session.editsJigsawPart {
+            add("Fit graph", to: menu) { session.application.jigsaw.fitGraph() }
             return
         }
         let ready = session.editing != nil
-        add(session.sidePanelsShown ? "Hide side panels" : "Show side panels",to: menu,key: "\\",enabled: ready && !session.maps.shown) { session.toggleSidePanels() }
-        command(.studySelection,to: menu)
-        if !session.isLocalWorkspace {
-            add(session.maps.shown || session.atlasShown ? "Close map (M)" : "Open map (M)",to: menu,enabled: ready) { session.toggleMap() }
+        add(session.sidePanelsShown ? "Hide side panels" : "Show side panels", to: menu, key: "\\", enabled: ready && !session.maps.shown) {
+            session.toggleSidePanels()
         }
-        add("Frame selection (F)",to: menu,enabled: ready) { session.frameSelection() }
-        if !session.isLocalWorkspace { add("Go to coordinates…",to: menu,enabled: ready) { session.sheet = .goTo } }
+        command(.studySelection, to: menu)
+        if !session.isLocalWorkspace {
+            add(session.maps.shown || session.atlasShown ? "Close map (M)" : "Open map (M)", to: menu, enabled: ready) { session.toggleMap() }
+        }
+        add("Frame selection (F)", to: menu, enabled: ready) { session.frameSelection() }
+        if !session.isLocalWorkspace { add("Go to coordinates…", to: menu, enabled: ready) { session.sheet = .goTo } }
         menu.addItem(.separator())
         if !session.isLocalWorkspace {
-            add("Lighting…",to: menu,enabled: ready) { session.showScene(); session.lightingShown = true }
-            add("Water and lava fog",to: menu,checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled) {
+            add("Lighting…", to: menu, enabled: ready) {
+                session.showScene()
+                session.lightingShown = true
+            }
+            add("Water and lava fog", to: menu, checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled) {
                 session.viewOptions.setFluidFog(!(session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled))
             }
         }
-        for (title,path) in [("Face shading",\ViewOptions.faceShading),("Ambient occlusion",\.ambientOcclusion),("Animate textures",\.animatedTextures),("Show creatures",\.showsCreatures)] {
-            add(title,to: menu,checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
+        for (title, path) in [
+            ("Face shading", \ViewOptions.faceShading), ("Ambient occlusion", \.ambientOcclusion), ("Animate textures", \.animatedTextures),
+            ("Show creatures", \.showsCreatures),
+        ] {
+            add(title, to: menu, checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
         }
         if !session.isLocalWorkspace {
-            for (title,path) in [("Chunk columns",\ViewOptions.chunkColumns),("Section grid",\.sectionGrid)] {
-                add(title,to: menu,checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
+            for (title, path) in [("Chunk columns", \ViewOptions.chunkColumns), ("Section grid", \.sectionGrid)] {
+                add(title, to: menu, checked: session.viewOptions[keyPath: path]) { session.viewOptions[keyPath: path].toggle() }
             }
         }
-        if session.editing?.structure != nil { add("Structure bounds",to: menu,checked: session.showsBounds) { session.showsBounds.toggle() } }
+        if session.editing?.structure != nil { add("Structure bounds", to: menu, checked: session.showsBounds) { session.showsBounds.toggle() } }
     }
 
     private func resources(_ menu: NSMenu) {
         let session = session
-        add("Minecraft reference…",to: menu,enabled: session.editing?.exportMaterials?.guide != nil) { session.sheet = .reference }
+        add("Minecraft reference…", to: menu, enabled: session.editing?.exportMaterials?.guide != nil) { session.sheet = .reference }
         menu.addItem(.separator())
-        add(session.client.map { "Textures: Minecraft "+MinecraftClient.version(of: $0) } ?? "Minecraft textures not found",to: menu,enabled: false) {}
-        add("Choose Minecraft client…",to: menu) { session.chooseClient() }
-        add("Use installed Minecraft",to: menu,enabled: session.chosenClient != nil) { session.useInstalledClient() }
+        add(session.client.map { "Textures: Minecraft " + MinecraftClient.version(of: $0) } ?? "Minecraft textures not found", to: menu, enabled: false) {}
+        add("Choose Minecraft client…", to: menu) { session.chooseClient() }
+        add("Use installed Minecraft", to: menu, enabled: session.chosenClient != nil) { session.useInstalledClient() }
         menu.addItem(.separator())
-        add("Add resource pack…",to: menu) { session.chooseResourcePack() }
-        for pack in session.resourcePacks { add(pack.lastPathComponent,to: menu,enabled: false) {} }
-        add("Use vanilla resources",to: menu,enabled: !session.resourcePacks.isEmpty) { session.clearResourcePacks() }
+        add("Add resource pack…", to: menu) { session.chooseResourcePack() }
+        for pack in session.resourcePacks { add(pack.lastPathComponent, to: menu, enabled: false) {} }
+        add("Use vanilla resources", to: menu, enabled: !session.resourcePacks.isEmpty) { session.clearResourcePacks() }
     }
 }
 
 @MainActor private final class CommandMenuItem: NSMenuItem, NSMenuItemValidation {
-    private let availability: () -> (enabled: Bool,reason: String?)
+    private let availability: () -> (enabled: Bool, reason: String?)
     private let perform: () -> Void
 
-    init(title: String,key: String,availability: @escaping () -> (enabled: Bool,reason: String?),action: @escaping () -> Void) {
+    init(title: String, key: String, availability: @escaping () -> (enabled: Bool, reason: String?), action: @escaping () -> Void) {
         self.availability = availability
         perform = action
-        super.init(title: title,action: #selector(invoke),keyEquivalent: key)
+        super.init(title: title, action: #selector(invoke), keyEquivalent: key)
         target = self
     }
 

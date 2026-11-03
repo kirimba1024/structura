@@ -13,7 +13,7 @@ constant bool usesOrder = is_function_constant_defined(orderedGeometry) && order
 
 typedef RenderTerrainQuad Quad;
 typedef RenderModelQuad ModelQuad;
-typedef RenderPartMotion PartMotion;
+typedef RenderPartTransform PartMotion;
 typedef RenderCameraFrame CameraFrame;
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
@@ -190,7 +190,7 @@ typedef RenderObjectQuad ObjectQuad;
 float3 animatedEntityPoint(float3 point,uint index,const device PartMotion *motions,constant CameraFrame &camera) {
     if (index == 0 || (camera.flags & RenderEntityAnimation) == 0) { return point; }
     PartMotion motion = motions[index-1];
-    return RenderEntityMotionPoint(float4(point,1),motion.pivot,motion.axis,camera.animationPhase).xyz;
+    return RenderEntityMotionPoint(float4(point,1),motion).xyz;
 }
 
 float3 hurtOverlay(float3 color,float opacity) {

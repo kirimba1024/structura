@@ -155,7 +155,7 @@ nil world. Это неточное объяснение пользователю
 заголовки, длины и ссылки на материал. Первое сравнение byte-array в читателе
 ошибочно ожидало bytes вместо массива знаковых чисел. Сохранены
 [исходный результат](evidence/independent-verification-initial.json) и
-[исправленный проверяющий код](harness/verify_saved.py); повторно читались те же
+исправленный проверяющий код (`docs/research/manual-variety-2026-10-22/harness/verify_saved.py`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)); повторно читались те же
 файлы, приложение для этого не запускалось. `0, -128, -1` правильно сохраняет
 исходные байты `0, 128, 255`.
 
@@ -171,8 +171,8 @@ nil world. Это неточное объяснение пользователю
 Точные команды, PID, логи и summary:
 [основной тур](evidence/run.json), [дополнение](evidence/supplement-run.json),
 [batch](evidence/batch-results.json). Основной test PID 68660, дополнительный
-70664. Исследовательские версии сохранены в [harness](harness/VarietyTourTests.swift);
-основной тур выполнялся версией [main](harness/VarietyTourTests-main.swift).
+70664. Исследовательские версии сохранены в harness (`docs/research/manual-variety-2026-10-22/harness/VarietyTourTests.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md));
+основной тур выполнялся версией main (`docs/research/manual-variety-2026-10-22/harness/VarietyTourTests-main.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)).
 Скрипты run/supplement сохраняют исходные пути и рассчитаны на изолированную копию.
 
 Для batch подготовлена параметризованная версия выполненного скрипта:
@@ -186,7 +186,7 @@ python3 docs/research/manual-variety-2026-10-22/harness/reproduce_batch.py \
 Она создаёт новый каталог, синтетические входы и 12 команд; существующий каталог
 не перезаписывает. Входы и результаты выполненного прохода лежат в `evidence`
 с префиксом `batch-`. Параметризованная копия проверена на синтаксис; сохранённый
-[batch_variety.py](harness/batch_variety.py) — точный выполненный код.
+batch_variety.py (`docs/research/manual-variety-2026-10-22/harness/batch_variety.py`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)) — точный выполненный код.
 
 Сохранён 61 PNG: 50 кадров тура и 11 кадров существующих тестов. Вручную осмотрены
 27 разных кадров; [список](evidence/reviewed-images.json) сохранён. В пакет включены

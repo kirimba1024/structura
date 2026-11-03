@@ -14,16 +14,47 @@ package actor WorldAtlasImages {
 
     package init() {}
 
-    package func loadPinned(_ keys: [AtlasTileKey],root: URL,source: String,world: URL,retaining lease: WorldAtlasCache.Lease? = nil) throws -> (images: [AtlasTileKey:WorldAtlasImage],lease: WorldAtlasCache.Lease?) {
-        let retained = lease.flatMap { $0.protects(root: root,source: source) ? $0 : nil }
-        let lease = try retained ?? WorldAtlasCache.readLease(root: root,source: source,world: world)
-        let images = try load(keys,root: root,source: source,world: world)
+    package func loadPinned(_ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease? = nil) throws -> (
+        images: [AtlasTileKey: WorldAtlasImage], lease: WorldAtlasCache.Lease?
+    ) {
+        let retained = lease.flatMap { $0.protects(root: root, source: source) ? $0 : nil }
+        let lease = try retained ?? WorldAtlasCache.readLease(root: root, source: source, world: world)
+        let images = try load(keys, root: root, source: source, world: world)
         try Task.checkCancellation()
-        return (images,lease)
+        return (images, lease)
+    }
+
+    package func loadProgressively(
+        _ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease?,
+        publish: @MainActor @Sendable ([AtlasTileKey: WorldAtlasImage], WorldAtlasCache.Lease?) throws -> Void
+    ) async throws -> [AtlasTileKey: WorldAtlasImage] {
+        let lease =
+            try lease.flatMap { $0.protects(root: root, source: source) ? $0 : nil }
+            ?? WorldAtlasCache.readLease(root: root, source: source, world: world)
+        let store = try AtlasTileStore(directory: root, sourceKey: source, world: world)
+        var result: [AtlasTileKey: WorldAtlasImage] = [:]
+        var batch: [AtlasTileKey: WorldAtlasImage] = [:]
+        for (index, key) in keys.prefix(128).enumerated() {
+            try Task.checkCancellation()
+            let loaded = try load([key], store: store, source: source)
+            result.merge(loaded) { _, new in new }
+            batch.merge(loaded) { _, new in new }
+            if index == 0 || batch.count == 8 {
+                try await publish(batch, lease)
+                batch.removeAll(keepingCapacity: true)
+            }
+        }
+        if !batch.isEmpty { try await publish(batch, lease) }
+        try Task.checkCancellation()
+        return result
     }
 
     package func load(_ keys: [AtlasTileKey], root: URL, source: String, world: URL) throws -> [AtlasTileKey: WorldAtlasImage] {
         let store = try AtlasTileStore(directory: root, sourceKey: source, world: world)
+        return try load(keys, store: store, source: source)
+    }
+
+    private func load(_ keys: [AtlasTileKey], store: AtlasTileStore, source: String) throws -> [AtlasTileKey: WorldAtlasImage] {
         var result: [AtlasTileKey: WorldAtlasImage] = [:]
         for tile in keys.prefix(64) {
             try Task.checkCancellation()

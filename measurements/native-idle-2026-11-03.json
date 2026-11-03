@@ -1,0 +1,317 @@
+{
+  "date": "2026-11-03",
+  "scope": "AN2/AN3 first idle group; other clips remain open",
+  "decision": "docs/decisions/0405-native-idle-matrices.md",
+  "native": {
+    "command": "python3 tools/minecraft/extract-entity-idle.py --output /tmp/structura-entity-idle/native",
+    "processes": [
+      {
+        "pid": 72637,
+        "seconds": 0.470092459,
+        "exit_code": 0,
+        "log": "compile.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "log_retained_as": "successful compiler output empty"
+      },
+      {
+        "pid": 72638,
+        "seconds": 1.9050353330000003,
+        "exit_code": 0,
+        "log": "capture.log",
+        "log_sha256": "a0daffb3ec528e996afc8184cd93f9cbf3544889ebfc87ae2f62cd694d9fa67b",
+        "log_retained_as": "NativeEntityIdle.json"
+      }
+    ],
+    "version": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": "10cabe0d31acbf1758f5f65f3419b5c4b6cdb1ab64500708bf1e29400bd7fcb8",
+    "model_profiles": 12,
+    "samples": 48,
+    "fixture": "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json",
+    "fixture_bytes": 26080
+  },
+  "validation": {
+    "runs": [
+      {
+        "command": "test EntityIdleMotionTests NamedEntityPoseTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests IsolateAnimationEntryTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests",
+        "pid": 76343,
+        "source_sha256": "e71e39a250f2e18d4b423e3aa02a8f1cdbd33e83ac085e5b48a3efc88eb62c47",
+        "status": "failed",
+        "sources_unchanged": true,
+        "seconds": 110.16,
+        "report": "build/dev/runs/20261103T071209.275492Z-aa4e82/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 11,
+              "passedTests": 11,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "seconds": 11.945,
+            "pid": 76354,
+            "log": "<PROJECT>/build/dev/runs/20261103T071209.275492Z-aa4e82/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "failed",
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "seconds": 97.842,
+            "pid": 76516,
+            "log": "<PROJECT>/build/dev/runs/20261103T071209.275492Z-aa4e82/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests IsolateAnimationEntryTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests",
+        "pid": 77338,
+        "source_sha256": "01411de6d1557e5efb8385954c701e61316eb1fd7ecfaac4abfca9999e47c1d8",
+        "status": "passed",
+        "sources_unchanged": true,
+        "seconds": 45.533,
+        "report": "build/dev/runs/20261103T071703.555361Z-f61f63/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 22,
+              "passedTests": 22,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "seconds": 45.202,
+            "pid": 77348,
+            "log": "<PROJECT>/build/dev/runs/20261103T071703.555361Z-f61f63/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test EntityIdleMotionTests NamedEntityPoseTests EntityIdleMeasurementsTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests IsolateAnimationEntryTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests --configuration Release",
+        "pid": 77928,
+        "source_sha256": "d9e40374428c2ed9ce05eb343888ef505893bb136e3b3163b9ad9985e54d18b6",
+        "status": "changed",
+        "sources_unchanged": false,
+        "seconds": 608.908,
+        "report": "build/dev/runs/20261103T072105.435938Z-b123f5/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 12,
+              "passedTests": 12,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "seconds": 240.21,
+            "pid": 77937,
+            "log": "<PROJECT>/build/dev/runs/20261103T072105.435938Z-b123f5/package-tests.log"
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 22,
+              "passedTests": 22,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "seconds": 368.321,
+            "pid": 79185,
+            "log": "<PROJECT>/build/dev/runs/20261103T072105.435938Z-b123f5/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test EntityIdleMotionTests",
+        "pid": 83982,
+        "source_sha256": "d1ae190cce2d45c67be144fd7576744e3e2810d75e9d95207b9d057e9be88e43",
+        "status": "passed",
+        "sources_unchanged": true,
+        "seconds": 99.46,
+        "report": "build/dev/runs/20261103T074552.312477Z-1b045b/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 5,
+              "passedTests": 5,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "seconds": 99.269,
+            "pid": 83993,
+            "log": "<PROJECT>/build/dev/runs/20261103T074552.312477Z-1b045b/package-tests.log"
+          }
+        ]
+      }
+    ],
+    "animation_files_unchanged_from_release_snapshot": false,
+    "whole_tree_release_changed": true,
+    "combined_acceptance": {
+      "measurement": "measurements/user-feedback-2026-11-03.json",
+      "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+      "Debug": "build/dev/runs/20261103T103830.738203Z-8483b5/run.json",
+      "Release": "build/dev/runs/20261103T104238.171708Z-9ce900/run.json",
+      "passed_without_skips": {
+        "Debug": 293,
+        "Release": 293
+      }
+    },
+    "checks": [
+      "native pose samples",
+      "nested nonuniform transforms",
+      "UUID phase stability",
+      "static world and NBT preservation",
+      "CPU/Metal preview parity",
+      "Isolate movement",
+      "Pause/Still/Reduce Motion",
+      "transparency order and ABI"
+    ],
+    "gallery": "build/dev/reviews/entity-idle-2026-11-03/entity-idle.png",
+    "production_files_unchanged_from_release_snapshot": true,
+    "test_only_change_after_release": "Native reference clientSHA256 uses explicit CodingKeys; formatter and 5/5 current Debug package cases passed"
+  },
+  "performance": {
+    "configuration": "Release",
+    "measurement": "one process, 4 warmup and 32 measured frames per profile; descriptive CPU pose sampling only",
+    "geometry_rebuilt_per_frame": false,
+    "gpu_on_off_delta_measured": false,
+    "profiles": [
+      {
+        "creatures": 256,
+        "definitions_bytes": 172032,
+        "kind": "zombie",
+        "moving_parts": 512,
+        "three_frame_buffers_bytes": 73728,
+        "upload_bytes_per_frame": 24576,
+        "cpu_ms": {
+          "samples": 32,
+          "median": 0.037479,
+          "p95": 0.037917,
+          "maximum": 0.038166,
+          "quantile_method": "nearest rank"
+        }
+      },
+      {
+        "creatures": 256,
+        "definitions_bytes": 1105920,
+        "kind": "blaze",
+        "moving_parts": 3072,
+        "three_frame_buffers_bytes": 442368,
+        "upload_bytes_per_frame": 147456,
+        "cpu_ms": {
+          "samples": 32,
+          "median": 0.230875,
+          "p95": 0.252417,
+          "maximum": 0.261583,
+          "quantile_method": "nearest rank"
+        }
+      },
+      {
+        "creatures": 256,
+        "definitions_bytes": 718848,
+        "kind": "ghast",
+        "moving_parts": 2304,
+        "three_frame_buffers_bytes": 331776,
+        "upload_bytes_per_frame": 110592,
+        "cpu_ms": {
+          "samples": 32,
+          "median": 0.151229,
+          "p95": 0.15225,
+          "maximum": 0.153542,
+          "quantile_method": "nearest rank"
+        }
+      },
+      {
+        "creatures": 256,
+        "definitions_bytes": 79872,
+        "kind": "salmon",
+        "moving_parts": 256,
+        "three_frame_buffers_bytes": 36864,
+        "upload_bytes_per_frame": 12288,
+        "cpu_ms": {
+          "samples": 32,
+          "median": 0.015458,
+          "p95": 0.015708,
+          "maximum": 0.015708,
+          "quantile_method": "nearest rank"
+        }
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "e7bed177d0045201d2a4adc8452dec737e18d6b9539f6344ee54b3f9fdb92626",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "3a056d6658350f6bafd830ffda8a2c4e778fe800b73fa00e361f6958e6602861",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "6c841fe61371b544c7db808e7515a90c7450892f64ab9ab9b96ffa7e7a63129f",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "f8760698ed83a10b9bfb205b4c0e8a54a0e50e027e61abe6028465bac5427bb2",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "a73e044b8e39deb250d9a72bc84f49bb360d36511fe309f567f720403fef501c",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "ef124edf12397f66811c5b4069048c55169628b40cb446ffc365628ba7596876",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "2143daa70e66005694f30d7ed175d7b2e6bdce5fa6c29ca8e8d47d1897c98dff",
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "fffa8acc06affbc87e613d3ee374bc3ece3179f6354e8ee326236c6dbc9f196a",
+    "Modules/Engine/Rendering/Sources/RenderModel.swift": "eef032087b811bccace904fe5348f0f15272250be2615a9b3c2058f2ec31fff5",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "00eee3fa3ce721ab712683470fd5604efdf0b9fd916b5c36caa09a21008dab9a",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "c48dfad54cc0d9f3339f8af8f395e297c9c94eb52596a98e18955ae24715f9b4",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "82cac10a0eb3caa6f10f49deed013ec93f1c6a5d4d55a423325ccad6f4afe8f7",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "dad1e0fce88dbfd8bec0de7bb6023f76c35f71ee5ded1777020296b64c55a1d2",
+    "Modules/Engine/Meshing/Tests/EntityIdleMotionTests.swift": "602f6214576712879ce84cda96dc562f2581fd621ebcdc54f7c1b958c53d0cbc",
+    "Modules/Engine/Meshing/Tests/EntityIdleMeasurementsTests.swift": "c10c25c1d5982042755c60f891d96be4847208fcabe9293faf17cd6ccb800baf",
+    "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "4fccafde236d7c8e84d87aa5628ce8fd96ea7d22e28f1319428974a91552f86e",
+    "Modules/Shell/Tests/ShaderLayoutTests.swift": "95f0b65370479e1591cd83dee0b48bd0e2805ded92315cb1138b1e9d37f1f3df",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "a6d1d602e54e95bfb4df8dd6e7ed1c4aefe1686f6180d88a0ccd3a90d90f9d94",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "06d443f5a9b7ae84c3995c8aef166b312b7fae64566d745f609db67d5100c2b8",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "2be4463308c2a007ace40ffcb9dae4696773766fb892a3b3556b2e7e99ec61b7",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json": "bd5a473173abede7f1b35622bb40beb453a4538361faef8713a80205d38b156f",
+    "tools/minecraft/ExtractEntityIdle.java": "10cabe0d31acbf1758f5f65f3419b5c4b6cdb1ab64500708bf1e29400bd7fcb8",
+    "tools/minecraft/extract-entity-idle.py": "6f59bb39d0426e1a07d6fda43bbc13621bae341188aa7ee34ed6644b7fd35d01"
+  },
+  "final_source_files_sha256": {
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "e7bed177d0045201d2a4adc8452dec737e18d6b9539f6344ee54b3f9fdb92626",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "3a056d6658350f6bafd830ffda8a2c4e778fe800b73fa00e361f6958e6602861",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "6c841fe61371b544c7db808e7515a90c7450892f64ab9ab9b96ffa7e7a63129f",
+    "Modules/Engine/Meshing/Sources/ArticulatedModel.swift": "64844537dabe737d3261af711fb41e9cc0a3e0533bc6dd1ec32e2a77c917630b",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "a73e044b8e39deb250d9a72bc84f49bb360d36511fe309f567f720403fef501c",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "ef124edf12397f66811c5b4069048c55169628b40cb446ffc365628ba7596876",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "2143daa70e66005694f30d7ed175d7b2e6bdce5fa6c29ca8e8d47d1897c98dff",
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "fffa8acc06affbc87e613d3ee374bc3ece3179f6354e8ee326236c6dbc9f196a",
+    "Modules/Engine/Rendering/Sources/RenderModel.swift": "eef032087b811bccace904fe5348f0f15272250be2615a9b3c2058f2ec31fff5",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "00eee3fa3ce721ab712683470fd5604efdf0b9fd916b5c36caa09a21008dab9a",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "c48dfad54cc0d9f3339f8af8f395e297c9c94eb52596a98e18955ae24715f9b4",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "82cac10a0eb3caa6f10f49deed013ec93f1c6a5d4d55a423325ccad6f4afe8f7",
+    "Modules/Shell/Sources/App/ModelPlaybackControls.swift": "dad1e0fce88dbfd8bec0de7bb6023f76c35f71ee5ded1777020296b64c55a1d2",
+    "Modules/Engine/Meshing/Tests/EntityIdleMotionTests.swift": "602f6214576712879ce84cda96dc562f2581fd621ebcdc54f7c1b958c53d0cbc",
+    "Modules/Engine/Meshing/Tests/EntityIdleMeasurementsTests.swift": "c10c25c1d5982042755c60f891d96be4847208fcabe9293faf17cd6ccb800baf",
+    "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "7df8ea96f7a698dd01420ff03673a46bc31cd67ec4c5c07f667e975979d0ed4a",
+    "Modules/Shell/Tests/ShaderLayoutTests.swift": "95f0b65370479e1591cd83dee0b48bd0e2805ded92315cb1138b1e9d37f1f3df",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "a6d1d602e54e95bfb4df8dd6e7ed1c4aefe1686f6180d88a0ccd3a90d90f9d94",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "06d443f5a9b7ae84c3995c8aef166b312b7fae64566d745f609db67d5100c2b8",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "2be4463308c2a007ace40ffcb9dae4696773766fb892a3b3556b2e7e99ec61b7",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeEntityIdle.json": "bd5a473173abede7f1b35622bb40beb453a4538361faef8713a80205d38b156f",
+    "tools/minecraft/ExtractEntityIdle.java": "10cabe0d31acbf1758f5f65f3419b5c4b6cdb1ab64500708bf1e29400bd7fcb8",
+    "tools/minecraft/extract-entity-idle.py": "6f59bb39d0426e1a07d6fda43bbc13621bae341188aa7ee34ed6644b7fd35d01"
+  }
+}

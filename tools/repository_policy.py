@@ -4,6 +4,7 @@ import subprocess
 
 
 LIMIT = 512 * 1024
+CODE_SUFFIXES = {".swift", ".metal", ".py", ".sh", ".c", ".cpp", ".h", ".m", ".mm", ".js", ".ts"}
 KNOWN_INPUTS = {
     "measurements/retired-variants-2026-10-30.patch": 6 * 1024 * 1024,
     "Modules/Engine/Assets/Sources/ObjectModels.json": 8 * 1024 * 1024,
@@ -23,7 +24,9 @@ def check(root, revision=None):
         if kind != "blob":
             continue
         size = int(subprocess.check_output(["git", "cat-file", "-s", key], cwd=root, text=True))
-        if name.startswith(("measurements/", "docs/")) and Path(name).suffix.lower() in {".zip", ".xcresult", ".trace"}:
+        if name.startswith("docs/") and Path(name).suffix.lower() in CODE_SUFFIXES:
+            problems.append(name + ": keep executable code in its module or tools; Git preserves historical harnesses")
+        elif name.startswith(("measurements/", "docs/")) and Path(name).suffix.lower() in {".zip", ".xcresult", ".trace"}:
             problems.append(name + ": generated archives do not belong in Git; preserve the useful compact result")
         elif size > KNOWN_INPUTS.get(name, LIMIT):
             problems.append(f"{name}: {size:,} bytes exceeds its limit; keep a smaller result or document a necessary input in KNOWN_INPUTS")

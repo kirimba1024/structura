@@ -1,9 +1,9 @@
-import Minecraft
-import Formats
 import Concurrency
-import WorldModel
-import Foundation
 import CryptoKit
+import Formats
+import Foundation
+import Minecraft
+import WorldModel
 import simd
 
 package struct ObjectFace: Decodable, Sendable {
@@ -12,7 +12,7 @@ package struct ObjectFace: Decodable, Sendable {
     package let vertices: [[Float]]
     package let tint: [UInt8]?
     package let surface: SurfaceMaterial?
-    package init(texture: String, direction: String, vertices: [[Float]], tint: [UInt8]?,surface: SurfaceMaterial? = nil) {
+    package init(texture: String, direction: String, vertices: [[Float]], tint: [UInt8]?, surface: SurfaceMaterial? = nil) {
         self.texture = texture
         self.direction = direction
         self.vertices = vertices
@@ -33,45 +33,51 @@ package struct CreatureModel: Decodable, Sendable {
 package struct ObjectModels: Sendable {
     private struct Catalog: Decodable {
         let version: String
-        let models: [String:[[[Float]]]]
-        let parts: [String:ModelPart]?
-        let creatures: [String:CreatureModel]
-        let blocks: [String:[String:[ObjectFace]]]
+        let models: [String: [[[Float]]]]
+        let parts: [String: ModelPart]?
+        let creatures: [String: CreatureModel]
+        let blocks: [String: [String: [ObjectFace]]]
     }
     package let glyphs: [UInt32: BitmapGlyph]
     package let atlas: ObjectAtlas
     package let fingerprint: Data
     package let version: String
-    package let creatures: [String:CreatureModel]
-    package let models: [String:[[[Float]]]]
-    package var parts: [String:ModelPart] = [:]
-    package let blocks: [String:[String:[ObjectFace]]]
-    package let bakedBlocks: [String:[String:[ObjectQuad]]]
-    package let properties: [String:Set<String>]
-    package var icons: [String:ObjectIcon] = [:]
+    package let creatures: [String: CreatureModel]
+    package let models: [String: [[[Float]]]]
+    package var parts: [String: ModelPart] = [:]
+    package let blocks: [String: [String: [ObjectFace]]]
+    package let bakedBlocks: [String: [String: [ObjectQuad]]]
+    package let properties: [String: Set<String>]
+    package var icons: [String: ObjectIcon] = [:]
     package var iconIssues: [String] = []
-    package var itemTextures: [String:[String]] = [:]
-    package var itemVisuals: [String:[ItemVisualModel]] = [:]
-    package var villagerHats: [String:VillagerHat] = [:]
+    package var itemTextures: [String: [String]] = [:]
+    package var itemVisuals: [String: [ItemVisualModel]] = [:]
+    package var villagerHats: [String: VillagerHat] = [:]
 
-    package static func load(_ archive: ZipArchive,additionalTextures: [TexturePixels] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
+    package static func load(_ archive: ZipArchive, additionalTextures: [TexturePixels] = [], progress: @Sendable (LoadingStep) throws -> Void = { _ in })
+        throws -> Self
+    {
         try progress(LoadingStep(title: "Creature models"))
-        guard let path = AssetsResources.bundle.url(forResource: "ObjectModels",withExtension: "json") else {
+        guard let path = AssetsResources.bundle.url(forResource: "ObjectModels", withExtension: "json") else {
             throw WorldError.invalid("Object model catalog is missing")
         }
-        let data = try Data(contentsOf: path), catalog = try JSONDecoder().decode(Catalog.self,from: data)
+        let data = try Data(contentsOf: path)
+        let catalog = try JSONDecoder().decode(Catalog.self, from: data)
         let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
         let exactModels = version == catalog.version
-        var atlas = try ObjectAtlas.load(archive,additionalTextures: additionalTextures,progress: progress)
+        var atlas = try ObjectAtlas.load(archive, additionalTextures: additionalTextures, progress: progress)
         try progress(LoadingStep(title: "Fonts"))
-        let glyphs = try BitmapFont.load(archive,atlas: &atlas)
-        let loadedIcons = try ObjectIcons.load(archive,progress: progress)
+        let glyphs = try BitmapFont.load(archive, atlas: &atlas)
+        let loadedIcons = try ObjectIcons.load(archive, progress: progress)
         let icons = loadedIcons.icons
-        let creative = try CreativeCatalog.load(archive,version: version)
-        let items = try ItemTextureModels.load(archive,atlas: atlas,tints: creative?.itemTints ?? [:],progress: progress)
-        let hats = exactModels ? VillagerHat.load(archive) : (hats: [:],issues: [])
+        let creative = try CreativeCatalog.load(archive, version: version)
+        let items = try ItemTextureModels.load(archive, atlas: atlas, tints: creative?.itemTints ?? [:], progress: progress)
+        let hats = exactModels ? VillagerHat.load(archive) : (hats: [:], issues: [])
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("native-entity-head-body-and-textures-36".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256()
+        hash.update(data: Data("native-entity-head-body-and-textures-37".utf8))
+        hash.update(data: data)
+        hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         hash.update(data: items.fingerprint)
         for key in atlas.tiles.keys.sorted() {
@@ -89,44 +95,61 @@ package struct ObjectModels: Sendable {
         var blocks = exactModels ? catalog.blocks : [:]
         if exactModels {
             let pot = try NativePot.load()
-            blocks["decorated_pot"] = ["":pot.faces]
+            blocks["decorated_pot"] = ["": pot.faces]
             hash.update(data: pot.fingerprint)
         }
         blocks.removeValue(forKey: "piston_head")
-        if let single = blocks["ender_chest"]?["type=single"] { blocks["ender_chest"] = ["":single] }
-        var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
-        for (name,variants) in blocks {
+        if let single = blocks["ender_chest"]?["type=single"] { blocks["ender_chest"] = ["": single] }
+        var baked: [String: [String: [ObjectQuad]]] = [:]
+        var properties: [String: Set<String>] = [:]
+        for (name, variants) in blocks {
             properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
-            baked[name] = try variants.mapValues { faces in try faces.map { face in
-                guard atlas.tiles[face.texture] != nil else { throw WorldError.invalid("Object texture is missing: \(face.texture)") }
-                return bake(face,atlas: atlas)
-            } }
+            baked[name] = try variants.mapValues { faces in
+                try faces.map { face in
+                    guard atlas.tiles[face.texture] != nil else { throw WorldError.invalid("Object texture is missing: \(face.texture)") }
+                    return bake(face, atlas: atlas)
+                }
+            }
         }
-        let limitations = exactModels ? [] : ["Minecraft \(version) block textures and models are loaded. Creature and block-entity models require \(catalog.version); their data is preserved."]
-        var result = Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: version,creatures: exactModels ? catalog.creatures : [:],
-                    models: exactModels ? catalog.models : [:],parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
-                    blocks: blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+items.issues+hats.issues+limitations,itemTextures: items.textures)
+        let limitations =
+            exactModels
+            ? []
+            : [
+                "Minecraft \(version) block textures and models are loaded. Creature and block-entity models require \(catalog.version); their data is preserved."
+            ]
+        var result = Self(
+            glyphs: glyphs, atlas: atlas, fingerprint: Data(hash.finalize()), version: version, creatures: exactModels ? catalog.creatures : [:],
+            models: exactModels ? catalog.models : [:], parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
+            blocks: blocks, bakedBlocks: baked, properties: properties, icons: icons, iconIssues: loadedIcons.issues + items.issues + hats.issues + limitations,
+            itemTextures: items.textures)
         result.villagerHats = hats.hats
         result.itemVisuals = items.visuals
         return result
     }
 
-    package static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {
+    package static func bake(_ face: ObjectFace, atlas: ObjectAtlas, texture: String? = nil, tint: UInt32? = nil) -> ObjectQuad {
         let vertices = face.vertices
-        let color = face.tint.map { value in UInt32(value[0]) | UInt32(value[1])<<8 | UInt32(value[2])<<16 | 0xff000000 } ?? 0xffffffff
-        return ObjectQuad(points: vertices.map { SIMD3($0[0],$0[1],$0[2]) },
-            uv: vertices.map { atlas.uv(SIMD2($0[3],$0[4]),texture: texture ?? face.texture) },tint: tint ?? MaterialLibrary.linearTint(color),surface: face.surface)
+        let color = face.tint.map { value in UInt32(value[0]) | UInt32(value[1]) << 8 | UInt32(value[2]) << 16 | 0xff00_0000 } ?? 0xffff_ffff
+        return ObjectQuad(
+            points: vertices.map { SIMD3($0[0], $0[1], $0[2]) },
+            uv: vertices.map { atlas.uv(SIMD2($0[3], $0[4]), texture: texture ?? face.texture) }, tint: tint ?? MaterialLibrary.linearTint(color),
+            surface: face.surface)
     }
 
     package func key(_ state: BlockState) -> String {
         let name = state.name.minecraftPath
-        return (properties[name] ?? []).sorted().compactMap { key in state.properties[key].map { key+"="+$0 } }.joined(separator: ",")
+        return (properties[name] ?? []).sorted().compactMap { key in state.properties[key].map { key + "=" + $0 } }.joined(separator: ",")
     }
     package func block(_ state: BlockState) -> [ObjectQuad]? {
         let name = state.name.minecraftPath
         return bakedBlocks[name]?[key(state)]
     }
-    package init(glyphs: [UInt32: BitmapGlyph], atlas: ObjectAtlas, fingerprint: Data, version: String, creatures: [String:CreatureModel], models: [String:[[[Float]]]], parts: [String:ModelPart] = [:], blocks: [String:[String:[ObjectFace]]], bakedBlocks: [String:[String:[ObjectQuad]]], properties: [String:Set<String>], icons: [String:ObjectIcon] = [:], iconIssues: [String] = [],itemTextures: [String:[String]] = [:]) {
+    package init(
+        glyphs: [UInt32: BitmapGlyph], atlas: ObjectAtlas, fingerprint: Data, version: String, creatures: [String: CreatureModel],
+        models: [String: [[[Float]]]], parts: [String: ModelPart] = [:], blocks: [String: [String: [ObjectFace]]],
+        bakedBlocks: [String: [String: [ObjectQuad]]], properties: [String: Set<String>], icons: [String: ObjectIcon] = [:], iconIssues: [String] = [],
+        itemTextures: [String: [String]] = [:]
+    ) {
         self.glyphs = glyphs
         self.atlas = atlas
         self.fingerprint = fingerprint

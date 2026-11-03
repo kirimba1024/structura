@@ -24,6 +24,20 @@
       "NBT"
     ]
   },
+  "observableObjects": {
+    "Shell/Sources/App/IssueLog.swift": [
+      "IssueLog"
+    ],
+    "Features/Maps/Sources/MapPlaneSession.swift": [
+      "MapPlaneSession"
+    ],
+    "Features/Inspection/Sources/ObjectSearchSession.swift": [
+      "ObjectSearchSession"
+    ],
+    "Features/DataEditing/Sources/PlayerSession.swift": [
+      "PlayerSession"
+    ]
+  },
   "workPools": {
     "Features/Jigsaw/Sources/JigsawWorkspace.swift": 1,
     "Shell/Sources/App/CrashReportPanel.swift": 1,
@@ -49,26 +63,20 @@
     "Shell/Sources/App/DocumentCatalog.swift": 1,
     "Features/DataEditing/Sources/PlayerSession.swift": 1,
     "Shell/Sources/App/DocumentSession.swift": 1,
-    "Features/DataEditing/Composition/ScenePlayerSession.swift": 1
+    "Features/DataEditing/Composition/ScenePlayerSession.swift": 1,
+    "Features/Maps/Composition/WorldAtlasRaster.swift": 1
   },
-  "observableObjects": {
-    "Features/Inspection/Sources/CursorPreview.swift": [
-      "CursorPreview"
-    ],
-    "Shell/Sources/App/IssueLog.swift": [
-      "IssueLog"
-    ],
-    "Features/Maps/Sources/MapPlaneSession.swift": [
-      "MapPlaneSession"
-    ],
-    "Features/Inspection/Sources/ObjectSearchSession.swift": [
-      "ObjectSearchSession"
-    ],
-    "Features/Analysis/Sources/ProjectionSession.swift": [
-      "ProjectionSession"
-    ],
-    "Features/DataEditing/Sources/PlayerSession.swift": [
-      "PlayerSession"
-    ]
+  "detachedTasks": {
+    "Engine/Diagnostics/Sources/ProcessMemoryObservation.swift": 3,
+    "Engine/Document/Sources/DocumentSave.swift": 3,
+    "Features/Atlas/Sources/WorldAtlasProcess.swift": 3,
+    "Features/Atlas/Sources/WorldAtlasSession.swift": 1,
+    "Features/Atlas/Sources/WorldAtlasWorker.swift": 1,
+    "Shell/Sources/App/Launcher.swift": 1,
+    "Shell/Sources/App/PerformanceMonitor.swift": 1
+  },
+  "mainDispatches": {
+    "Engine/Diagnostics/Sources/MainThreadHeartbeat.swift": 1,
+    "UI/PixelUI/Sources/WorkspaceToolFrames.swift": 1
   }
 }

@@ -6,19 +6,22 @@ import Diagnostics
 import Document
 import Editing
 import Formats
-import Meshing
 import Maps
+import Meshing
 import PixelUI
 import SwiftUI
 import TestSupport
 import Voxel
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class IsolateProjectionCaptureTests: XCTestCase {
     private var captures: URL {
-        get throws { try TestResources.repositoryURL("build/investigations/2026-10-28-isolate-projections/captures-\(ProcessInfo.processInfo.processIdentifier)") }
+        get throws {
+            try TestResources.repositoryURL("build/investigations/2026-10-28-isolate-projections/captures-\(ProcessInfo.processInfo.processIdentifier)")
+        }
     }
 
     func testPanelStatesLayersAndTrueProportionsAtBothSizesAndScales() async throws {
@@ -38,9 +41,11 @@ import XCTest
                 try save(host, name: "layers-\(raw)-\(Int(height))", folder: folder)
                 XCTAssertEqual(descendants(host).compactMap { $0 as? IsolateProjectionCanvas }.count, 6)
             }
-            for (name, value) in [("tall", shape(SIMD3(3, 24, 3))), ("flat", shape(SIMD3(24, 1, 12))),
+            for (name, value) in [
+                ("tall", shape(SIMD3(3, 24, 3))), ("flat", shape(SIMD3(24, 1, 12))),
                 ("empty", BlockClipboard(dataVersion: 3955, size: SIMD3(3, 2, 4), palette: [.air], indices: Array(repeating: 0, count: 24), objects: [])),
-                ("entity-long-name", entity()), ("unavailable-model", entity(id: "test:unmodelled"))] {
+                ("entity-long-name", entity()), ("unavailable-model", entity(id: "test:unmodelled")),
+            ] {
                 let projections = try makeProjection(value: value, materials: materials)
                 await projections.waitUntilIdle()
                 let preview = panel(projections, height: height)
@@ -49,7 +54,7 @@ import XCTest
                 try save(preview, name: "\(name)-\(Int(height))", folder: folder)
                 if name == "empty" || name == "entity-long-name" {
                     let help = descendants(preview).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
-                    XCTAssertTrue(help.contains { $0.contains(name == "empty" ? "has no blocks" : "layers require blocks") })
+                    XCTAssertTrue(help.contains { $0.contains("has no blocks") })
                 }
             }
             let refused = try makeProjection(value: shape(SIMD3(2, 2, 2)), materials: materials)
@@ -109,11 +114,13 @@ import XCTest
         source.select(.init(.zero, .init(x: 15, y: 3, z: 7)))
         fixture.session.isolateSelection()
         await fixture.session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(fixture.session.workshop.activeEditor), editing = try XCTUnwrap(child.editing)
+        let child = try XCTUnwrap(fixture.session.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing)
         let projections = try XCTUnwrap(editing.roomProjectionSession())
         projections.shown = true
         await projections.waitUntilIdle()
-        let revision = await editing.document.revision, history = await editing.document.history()
+        let revision = await editing.document.revision
+        let history = await editing.document.history()
         let folder = try captures
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
@@ -123,17 +130,20 @@ import XCTest
             try save(host, name: "workspace-\(Int(size.width))", folder: folder)
             XCTAssertFalse(descendants(host).contains { $0 is MapScrollInput.Control || $0 is MapMetalView })
             let canvas = try XCTUnwrap(descendants(host).compactMap { $0 as? IsolateProjectionCanvas }.first)
-            canvas.viewport.magnify(by: 4, image: SIMD2(canvas.image?.width ?? 1, canvas.image?.height ?? 1),
+            canvas.viewport.magnify(
+                by: 4, image: SIMD2(canvas.image?.width ?? 1, canvas.image?.height ?? 1),
                 in: SIMD2(Double(canvas.bounds.width), Double(canvas.bounds.height)))
-            let reset = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1,
-                windowNumber: 0, context: nil, characters: "0", charactersIgnoringModifiers: "0", isARepeat: false, keyCode: 29))
+            let reset = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1,
+                    windowNumber: 0, context: nil, characters: "0", charactersIgnoringModifiers: "0", isARepeat: false, keyCode: 29))
             canvas.keyDown(with: reset)
             XCTAssertEqual(canvas.viewport, ProjectionViewport())
-            canvas.expand()
-            try await settle(host, canvases: 1)
-            try save(host, name: "expanded-\(Int(size.width))", folder: folder)
+            try await settle(host, canvases: 6)
+            XCTAssertFalse(descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }.contains { $0.hasPrefix("Expand ") })
         }
-        let afterRevision = await editing.document.revision, afterHistory = await editing.document.history()
+        let afterRevision = await editing.document.revision
+        let afterHistory = await editing.document.history()
         XCTAssertEqual(afterRevision, revision)
         XCTAssertEqual(afterHistory, history)
         await fixture.session.shutdown()
@@ -181,9 +191,11 @@ import XCTest
 
     private func save(_ host: NSView, name: String, folder: URL) throws {
         for scale in [1, 2] {
-            let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width) * scale,
-                pixelsHigh: Int(host.bounds.height) * scale, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
-                isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width) * scale,
+                    pixelsHigh: Int(host.bounds.height) * scale, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                    isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
             bitmap.size = host.bounds.size
             host.cacheDisplay(in: host.bounds, to: bitmap)
             let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
@@ -197,15 +209,21 @@ import XCTest
         var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
         for z in 0..<size.z { for x in 0..<size.x { cells[x + z * size.x] = 1 } }
         for y in 1..<size.y { cells[size.x / 2 + (size.z / 2) * size.x + y * size.x * size.z] = 2 }
-        return BlockClipboard(dataVersion: 3955, size: size, palette: [.air, .init(name: "minecraft:grass_block", properties: [:]),
-            .init(name: "minecraft:oak_log", properties: [:])], indices: cells, objects: [])
+        return BlockClipboard(
+            dataVersion: 3955, size: size,
+            palette: [
+                .air, .init(name: "minecraft:grass_block", properties: [:]),
+                .init(name: "minecraft:oak_log", properties: [:]),
+            ], indices: cells, objects: [])
     }
 
     private func entity(id: String = "minecraft:pig") -> BlockClipboard {
         let name = String(repeating: "Long saved entity name ", count: 12)
-        let value = NBT.compound(["id": .string(id), "UUID": .ints([1, 2, 3, 4]),
+        let value = NBT.compound([
+            "id": .string(id), "UUID": .ints([1, 2, 3, 4]),
             "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
-            "Rotation": .list(type: 5, [.float(45), .float(0)]), "CustomName": .string("{\"text\":\"" + name + "\"}")])
+            "Rotation": .list(type: 5, [.float(45), .float(0)]), "CustomName": .string("{\"text\":\"" + name + "\"}"),
+        ])
         return BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [], entities: [value])
     }
 }
@@ -218,7 +236,8 @@ private actor ProjectionCaptureGate {
 
     func read() async {
         entered = true
-        observers.forEach { $0.resume() }; observers.removeAll()
+        for observer in observers { observer.resume() }
+        observers.removeAll()
         if held { await withCheckedContinuation { readers.append($0) } }
     }
 
@@ -228,6 +247,7 @@ private actor ProjectionCaptureGate {
 
     func open() {
         held = false
-        readers.forEach { $0.resume() }; readers.removeAll()
+        for reader in readers { reader.resume() }
+        readers.removeAll()
     }
 }

@@ -8,6 +8,7 @@ import TestSupport
 import Voxel
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class IsolateProjectionTests: XCTestCase {
@@ -15,12 +16,14 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let parent = fixture.session, source = try XCTUnwrap(parent.editing)
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
         let original = try Data(contentsOf: fixture.file)
         source.select(.init(.zero, .init(x: 15, y: 3, z: 7)))
         parent.isolateSelection()
         await parent.workshop.waitUntilReady()
-        let child = try XCTUnwrap(parent.workshop.activeEditor), editing = try XCTUnwrap(child.editing)
+        let child = try XCTUnwrap(parent.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing)
         let projections = try XCTUnwrap(editing.roomProjectionSession())
         projections.shown = true
         await projections.waitUntilIdle()
@@ -61,7 +64,8 @@ import XCTest
         await projections.waitUntilIdle()
         XCTAssertEqual(projections.requestedBounds, editing.documentBounds)
         XCTAssertEqual(projections.requestedBounds?.upper.x, 17)
-        let parentRevision = await source.document.revision, parentHistory = await source.document.history()
+        let parentRevision = await source.document.revision
+        let parentHistory = await source.document.history()
         XCTAssertEqual(parentRevision, revision)
         XCTAssertEqual(parentHistory, history)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
@@ -73,18 +77,20 @@ import XCTest
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:pig")
         defer { fixture.remove() }
         await fixture.open()
-        let parent = fixture.session, source = try XCTUnwrap(parent.editing)
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         source.select(entity)
         await source.waitForSelection()
         parent.isolateSelection()
         await parent.workshop.waitUntilReady()
-        let child = try XCTUnwrap(parent.workshop.activeEditor), editing = try XCTUnwrap(child.editing)
+        let child = try XCTUnwrap(parent.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing)
         let hidden = fixture.root.appendingPathComponent("source-unavailable.nbt")
         try FileManager.default.moveItem(at: fixture.file, to: hidden)
         let before = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
-        XCTAssertTrue(before.isEntityOnly)
-        XCTAssertTrue(before.indices.allSatisfy { $0 == BlockClipboard.omitted })
+        XCTAssertFalse(before.isEntityOnly)
+        XCTAssertTrue(before.indices.allSatisfy { before.palette[Int($0)].isAir })
         let projections = try XCTUnwrap(editing.roomProjectionSession())
         XCTAssertTrue(projections.preservesEntityPose)
         projections.shown = true
@@ -94,9 +100,7 @@ import XCTest
         XCTAssertEqual(projections.composition?.blocks, 0)
         XCTAssertEqual(projections.composition?.entities, 1)
         XCTAssertTrue(projections.sheet?.views.contains { $0.pixelsPerBlock > 1 } == true)
-        XCTAssertEqual(projections.sheet?.entities.count,1)
-        XCTAssertFalse(projections.icons.isEmpty)
-        XCTAssertTrue(projections.sheet?.views.allSatisfy { $0.depths.allSatisfy { $0 < 0 } } == true)
+        XCTAssertGreaterThan(Set(projections.sheet?.views.map { Data($0.pixels) } ?? []).count, 1)
         let after = try await editing.document.readSelection(try XCTUnwrap(editing.documentBounds))
         XCTAssertEqual(after.entities, before.entities)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
@@ -109,15 +113,18 @@ import XCTest
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let parent = fixture.session, source = try XCTUnwrap(parent.editing)
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
         source.select(.init(.init(x: 8, y: 0, z: 0), .init(x: 11, y: 3, z: 3)))
         parent.isolateSelection()
         await parent.workshop.waitUntilReady()
-        let child = try XCTUnwrap(parent.workshop.activeEditor), editing = try XCTUnwrap(child.editing)
+        let child = try XCTUnwrap(parent.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing)
         let projections = try XCTUnwrap(editing.roomProjectionSession())
         projections.shown = true
         await projections.waitUntilIdle()
-        let request = projections.requestedBounds, revision = await editing.document.revision
+        let request = projections.requestedBounds
+        let revision = await editing.document.revision
         for raw in 0..<16 {
             projections.layers = ProjectionLayers(rawValue: raw)
             await projections.waitUntilIdle()
@@ -143,9 +150,12 @@ import XCTest
     }
 
     func testMixedRoomWithUnavailableCellsKeepsAnExplicitFailure() async throws {
-        let entity = NBT.compound(["id": .string("minecraft:pig"), "UUID": .ints([1, 2, 3, 4]),
-            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)])])
-        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air, .init(name: "minecraft:stone", properties: [:])],
+        let entity = NBT.compound([
+            "id": .string("minecraft:pig"), "UUID": .ints([1, 2, 3, 4]),
+            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
+        ])
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air, .init(name: "minecraft:stone", properties: [:])],
             indices: [1, BlockClipboard.omitted], objects: [], entities: [entity])
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/mixed-room")) { _ in nil }
         let projections = ProjectionSession(document: document, scope: .structure)
@@ -159,11 +169,14 @@ import XCTest
         XCTAssertTrue(projections.images.isEmpty)
     }
 
-    func testUnavailableEntityIconKeepsTheSavedSelectableMarkerAndExplainsItsFallback() async throws {
+    func testUnavailableEntityModelKeepsTheSavedDataAndExplainsItsOutline() async throws {
         let materials = try await Task.detached { try TestResources.materials() }.value
-        let saved = NBT.compound(["id": .string("test:unmodelled"), "UUID": .ints([1, 2, 3, 4]),
-            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)])])
-        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air],
+        let saved = NBT.compound([
+            "id": .string("test:unmodelled"), "UUID": .ints([1, 2, 3, 4]),
+            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]),
+        ])
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air],
             indices: [BlockClipboard.omitted], objects: [], entities: [saved], entityScope: .entity)
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/unavailable-model")) { _ in nil }
         let projections = ProjectionSession(document: document, scope: .structure)
@@ -173,14 +186,12 @@ import XCTest
         projections.showVirtual(value)
         await projections.waitUntilIdle()
         let warning = "Entity model unavailable: test:unmodelled. Showing an outline of its bounds."
-        let iconWarning = "Some entity icons are unavailable. Their markers remain selectable."
         XCTAssertNil(projections.failure, projections.status)
         XCTAssertEqual(projections.images.count, 6)
-        XCTAssertTrue(projections.sheet?.limitations.contains(iconWarning) == true)
-        XCTAssertTrue(projections.status.contains("View warning: " + iconWarning), projections.status)
+        XCTAssertTrue(projections.sheet?.limitations.contains(warning) == true)
+        XCTAssertTrue(projections.status.contains("View warning: " + warning), projections.status)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [saved])).first)
-        XCTAssertEqual(projections.sheet?.entities.first?.entity,entity)
-        XCTAssertNil(projections.sheet?.entities.first?.icon)
+        XCTAssertEqual(value.entities, [saved])
         let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
         XCTAssertTrue(mesh.limitations.contains(warning))
     }
@@ -196,8 +207,11 @@ import XCTest
         let points: [SIMD3<Float>] = [SIMD3(0, 0, 0), SIMD3(1000, 0, 0), SIMD3(1000, 1000, 1000), SIMD3(0, 1000, 1000)]
         let face = SurfaceFace(points: points, uv: [SIMD2(0, 0), SIMD2(1, 0), SIMD2(1, 1), SIMD2(0, 1)], texture: 0, color: SIMD4(repeating: 1))
         let mesh = SurfaceMesh(faces: [face], limitations: [])
-        XCTAssertThrowsError(try EntityProjections.render(mesh, origin: .zero, materials: MaterialLibrary(textures: [], layers: [:]),
-            pixelLimit: SelectionProjections.roomPixelLimit)) { error in
+        XCTAssertThrowsError(
+            try EntityProjections.render(
+                mesh, origin: .zero, materials: MaterialLibrary(textures: [], layers: [:]),
+                pixelLimit: SelectionProjections.roomPixelLimit)
+        ) { error in
             XCTAssertTrue(error.localizedDescription.contains("pixel budget"), error.localizedDescription)
         }
     }

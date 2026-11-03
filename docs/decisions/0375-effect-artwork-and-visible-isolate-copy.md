@@ -1,5 +1,7 @@
 # 0375. Двумерные эффекты и видимый Copy to Isolate
 
+Подписанный вход на модели заменён единственной иконкой Select по [0380](0380-selection-preview-controls.md).
+
 01.11.2026. UI31-06/10 и уточнение Jigsaw. Статья эффекта показывает оригинальный
 Minecraft icon; отдельной пустой карточки `3D model / No model` у эффекта нет.
 Явный resource kind сохраняется при Wither effect ↔ creature и Back. Текущий

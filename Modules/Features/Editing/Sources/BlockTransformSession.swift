@@ -1,194 +1,295 @@
-import Analysis
-import Diagnostics
-import DataEditing
-import Document
-import Voxel
-import Meshing
 import Concurrency
-import WorldModel
+import Document
 import Foundation
 import Observation
+import Voxel
+import WorldModel
 
-@Observable @MainActor  package final class BlockTransformSession {
+@Observable @MainActor package final class BlockTransformSession {
     package init() {}
 
-    private struct Motion: Sendable {
-        var position: BlockPosition?
-        var positionRotation = GridRotation.identity
-        var positionAnchored = false
-        var rotation: GridRotation?
-        var turns: Int?
-        var anchored = false
-        var expansion: SIMD2<Int>?
+    private struct Expansion: Sendable {
+        let axis: BlockAxis
+        let distance: Int
     }
-    private let input = InputQueue<Motion>()
-    private var desired = Motion()
+    private struct Request: Sendable {
+        let transform: GridTransform
+        var expansion: Expansion?
+    }
+    private let input = InputQueue<Request>()
     private var original: PlacementPlan?
+    private var initial: PlacementPlan?
+    private var source: SelectionRequest?
+    private var reference: BlockSelection?
+    private var revision: UInt64 = 0
+    private var selectionVersion: UInt64 = 0
     private var candidate: PlacementPlan?
-    private var revision: UInt64?
-    package private(set) var turns = 0
-    package private(set) var rotation = GridRotation.identity
-    private var anchored = false
+    private var rendered: GridTransform?
+    private var requested = GridTransform.identity
+    private var history: [GridTransform] = [.identity]
+    private var cursor = 0
     private var failed = false
     private var released = false
-    private var finishing: Task<Void,Never>?
+    private var expansion: Expansion?
+    private var finishing: Task<Void, Never>?
+    package private(set) var publishing = false
+    package private(set) var turns = 0
+    package var rotation: GridOrientation { requested.orientation }
     package var isRunning: Bool { input.running || released }
-
+    package var canUndo: Bool { reference != nil && expansion == nil && (cursor > 0 || requested != history[cursor]) }
+    package var canRedo: Bool { reference != nil && expansion == nil && requested == history[cursor] && cursor + 1 < history.count }
+    package var active: Bool { reference != nil }
+    package var canApply: Bool { !active || !isRunning && !failed && rendered == requested }
+    package var isUnchanged: Bool { original?.source != nil && requested == .identity && expansion == nil && !isRunning }
+    package var checkpoint: GridTransform? { reference == nil ? nil : requested }
     package var pivot: SIMD3<Double>? {
-        guard let original,let candidate else { return nil }
-        return candidate.origin.vector+rotation.pivot(size: original.clipboard.size)
+        reference.map { requested.point($0.lower.vector + GridOrientation.identity.pivot(size: $0.dimensions)) }
     }
 
     package func relocate(_ value: PlacementPlan) -> PlacementPlan {
-        guard let original else { return value }
-        var placed = value
-        name(&placed,from: original,rotation: rotation,anchored: anchored)
-        candidate = placed
-        failed = false
+        guard let reference else { return value }
         freeze()
-        return placed
+        let current = requested.origin(of: reference)
+        requested = requested.moved(by: SIMD3(value.origin.x - current.x, value.origin.y - current.y, value.origin.z - current.z))
+        candidate = value
+        rendered = requested
+        failed = false
+        return value
     }
 
-    package func move(_ position: BlockPosition,in editing: EditingSession) {
-        update(position: position,in: editing)
-    }
-    package func rotate(_ turns: Int,in editing: EditingSession) {
-        update(rotation: .identity.rotated(around: .y,quarters: turns),turns: turns,anchored: false,in: editing)
-    }
-    package func rotate(around axis: BlockAxis,quarters: Int,from baseline: GridRotation,in editing: EditingSession) {
-        update(rotation: baseline.rotated(around: axis,quarters: quarters),anchored: true,in: editing)
-    }
-    package func rotate(to rotation: GridRotation,in editing: EditingSession) {
-        update(rotation: rotation,anchored: true,in: editing)
-    }
-    package func expand(along axis: BlockAxis,by distance: Int,in editing: EditingSession) {
-        update(expansion: SIMD2(axis.index,distance),in: editing)
+    package func move(_ position: BlockPosition, in editing: EditingSession) {
+        guard begin(in: editing), let reference else { return }
+        let current = requested.origin(of: reference)
+        render(requested.moved(by: SIMD3(position.x - current.x, position.y - current.y, position.z - current.z)), in: editing)
     }
 
-    private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,expansion: SIMD2<Int>? = nil,in editing: EditingSession) {
-        guard !editing.busy,!editing.retired,expansion != nil || editing.selectedEntity == nil || editing.preview?.placement?.clipboard.isEntityOnly == false,
-              !released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
-        if expansion != nil,desired.expansion == nil,editing.preview != nil { return }
-        if expansion != nil,editing.fileBusy { return }
-        if let reason = editing.selectionCaptureUnavailable { editing.statusModel.showActionError(reason); return }
-        if editing.preview == nil,!input.running { cancel() }
-        if let position {
-            desired.position = position; desired.positionRotation = self.rotation; desired.positionAnchored = self.anchored
+    package func rotate(_ turns: Int, in editing: EditingSession) {
+        guard begin(in: editing), let reference else { return }
+        let origin = requested.origin(of: reference)
+        rotate(to: .identity.rotated(around: .y, quarters: turns), in: editing)
+        move(origin, in: editing)
+        self.turns = turns
+    }
+
+    package func rotate(around axis: BlockAxis, quarters: Int, from baseline: GridOrientation, in editing: EditingSession) {
+        rotate(to: baseline.rotated(around: axis, quarters: quarters), in: editing)
+    }
+
+    package func rotate(to orientation: GridOrientation, in editing: EditingSession) {
+        guard begin(in: editing) else { return }
+        change(orientation.composed(with: requested.orientation.inverse), around: pivot, in: editing)
+    }
+
+    package func turn(around axis: BlockAxis, quarters: Int, pivot: SIMD3<Double>? = nil, in editing: EditingSession) {
+        guard begin(in: editing) else { return }
+        change(.identity.rotated(around: axis, quarters: quarters), around: pivot ?? self.pivot, in: editing)
+    }
+
+    package func mirror(around axis: BlockAxis, in editing: EditingSession) {
+        guard begin(in: editing), let reference else { return }
+        let center = requested.point(reference.lower.vector + SIMD3<Double>(reference.dimensions) / 2)
+        change(.identity.mirrored(around: axis), around: center, in: editing)
+    }
+
+    private func change(_ orientation: GridOrientation, around pivot: SIMD3<Double>?, in editing: EditingSession) {
+        guard let pivot else { return }
+        do { render(try requested.applying(orientation, around: pivot), in: editing) } catch { editing.statusModel.showActionError(error.localizedDescription) }
+    }
+
+    package func expand(along axis: BlockAxis, by distance: Int, in editing: EditingSession) {
+        guard expansion != nil || editing.preview == nil && reference == nil, begin(in: editing, expanding: true), !editing.fileBusy else { return }
+        expansion = Expansion(axis: axis, distance: distance)
+        render(requested, in: editing)
+    }
+
+    private func begin(in editing: EditingSession, expanding: Bool = false) -> Bool {
+        guard !editing.busy, !editing.retired, !released, editing.preview == nil || editing.preview?.isPlacement == true else { return false }
+        if let reason = editing.selectionCaptureUnavailable {
+            editing.statusModel.showActionError(reason)
+            return false
         }
-        if let rotation { desired.rotation = rotation }
-        if let anchored { desired.anchored = anchored }
-        if let turns { desired.turns = turns }
-        if let expansion { desired.expansion = expansion }
-        editing.statusModel.message = expansion != nil ? "Preparing expansion…" : position != nil ? "Preparing move…" : "Preparing rotation…"
-        input.send(desired) { [self,weak editing] motion,_,ticket in
-            guard let editing,!editing.busy,!editing.retired else { return }
-            let issues = editing.issues
-            let activity = issues?.beginActivity(command: motion.expansion != nil ? "Expand" : motion.position == nil ? "Rotate" : "Move",screen: editing.structure == nil ? "World" : "Structure",revision: editing.documentRevision)
-            defer { issues?.endActivity(activity) }
+        if let reference {
+            guard revision == editing.documentRevision, selectionVersion == editing.selectionModel.targetVersion else {
+                cancel()
+                editing.statusModel.showActionError("The selection changed; start a new transform")
+                return false
+            }
+            guard history.count < 257 || cursor < history.count - 1 else {
+                editing.statusModel.showActionError("Apply or cancel this preview before adding more transform steps")
+                return false
+            }
+            return reference.volume > 0
+        }
+        initial = editing.preview?.placement
+        source = initial == nil ? editing.selectionRequest : initial?.source
+        let rootBounds = initial.map { BlockSelection($0.origin, $0.origin + ($0.clipboard.size &- SIMD3(repeating: 1))) }
+        guard let bounds = rootBounds ?? source?.selection, expanding || initial?.clipboard.isEntityOnly != true,
+            expanding || source?.entity == nil
+        else { return false }
+        reference = bounds
+        revision = editing.documentRevision
+        selectionVersion = editing.selectionModel.targetVersion
+        return true
+    }
+
+    private func render(_ value: GridTransform, in editing: EditingSession) {
+        requested = value
+        failed = false
+        let expectedRevision = revision
+        let version = selectionVersion
+        let initial = initial
+        let source = source
+        let virtual = editing.virtualStructure
+        editing.statusModel.message = expansion == nil ? "Preparing transform…" : "Preparing expansion…"
+        input.send(Request(transform: value, expansion: expansion)) { [self, weak editing] request, _, ticket in
+            guard let editing, !editing.retired, !editing.busy else { return }
             do {
-                let currentRevision = await editing.document.revision
-                guard input.accepts(ticket) else { return }
-                if editing.preview == nil || currentRevision != revision {
-                    original = nil; candidate = nil; self.turns = 0; self.rotation = .identity; self.anchored = false
-                }
-                if original == nil,let placed = editing.preview?.placement {
-                    original = placed; candidate = placed; revision = currentRevision
+                guard await editing.document.revision == expectedRevision else {
+                    throw WorldError.invalid("The document changed; cancel this preview and select again")
                 }
                 if original == nil {
-                    guard let request = editing.selectionRequest,request.entity == nil || motion.expansion != nil else { return }
-                    if motion.expansion != nil,let virtual = editing.virtualStructure {
-                        original = PlacementPlan(clipboard: virtual.value,origin: virtual.origin ?? request.selection.lower,
-                            blocks: !virtual.value.isEntityOnly,creatures: true)
+                    let captured: PlacementPlan
+                    if let initial {
+                        captured = initial
+                    } else if request.expansion != nil, let virtual, let source {
+                        captured = PlacementPlan(
+                            clipboard: virtual.value, origin: virtual.origin ?? source.selection.lower, blocks: !virtual.value.isEntityOnly)
+                    } else if let source {
+                        let read = try await editing.document.readSelection(source)
+                        guard read.revision == expectedRevision else { throw WorldError.invalid("The document changed while capturing the selection") }
+                        captured = PlacementPlan(
+                            clipboard: read.value, origin: source.selection.lower, source: source,
+                            blocks: source.entity == nil && (request.expansion != nil || editing.placement.blocks),
+                            creatures: request.expansion != nil || source.entity != nil || editing.placement.creatures)
                     } else {
-                        let captured = try await editing.document.readSelection(request)
-                        guard input.accepts(ticket),captured.revision == currentRevision,editing.selectionRequest == request,!editing.retired else { return }
-                        original = PlacementPlan(clipboard: captured.value,origin: request.selection.lower,source: request,
-                            blocks: request.entity == nil && (motion.expansion != nil || editing.placement.blocks),creatures: motion.expansion != nil || request.entity != nil || editing.placement.creatures)
+                        return
                     }
-                    candidate = original; revision = currentRevision
+                    guard input.accepts(ticket), !editing.retired, editing.selectionModel.targetVersion == version else { return }
+                    original = captured
                 }
-                guard let original,var placed = candidate else { return }
-                if let expansion = motion.expansion {
-                    let repeated = try await editing.previewPool.runCancellable { check in
-                        try check()
-                        return try PatternExpansion.placement(from: original,along: BlockAxis.allCases[expansion.x],by: expansion.y,check: check)
+                guard let original, let reference else { return }
+                let allowed = editing.allowedStates
+                let cached = rendered?.orientation == request.transform.orientation ? candidate : nil
+                let placed = try await editing.previewPool.runCancellable { check -> PlacementPlan? in
+                    try check()
+                    if let expansion = request.expansion {
+                        return try PatternExpansion.placement(from: original, along: expansion.axis, by: expansion.distance, check: check)
                     }
-                    guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
-                    candidate = repeated; failed = false
-                    editing.placement.freezePlacement()
-                    editing.keepPlacing = false
-                    editing.preview = repeated.map(EditProposal.placement)
-                    editing.statusModel.message = repeated.map { "Expand · \($0.extent.dimensions[expansion.x]) blocks along "+BlockAxis.allCases[expansion.x].rawValue+" · Release to finish" } ?? "Expand · Drag to add blocks"
-                    return
-                }
-                let nextRotation = motion.rotation ?? self.rotation
-                let nextTurns = motion.turns ?? self.turns
-                if nextRotation != self.rotation {
-                    let allowed = editing.allowedStates
-                    placed = try await editing.previewPool.runCancellable { check in
-                        var plan = original
-                        for axis in nextRotation.steps {
-                            try check()
-                            plan = try plan.transformed(BlockTransform(axis: axis,mirror: false),allowed: allowed)
-                        }
-                        return plan
+                    var plan = cached ?? original
+                    if cached == nil, request.transform.orientation != .identity {
+                        plan = try plan.transformed(BlockTransform(orientation: request.transform.orientation, allowLoss: true), allowed: allowed)
                     }
+                    plan.origin = request.transform.origin(of: reference)
+                    if original.source != nil {
+                        let moved = plan.origin != original.origin + request.transform.orientation.originOffset(size: original.clipboard.size)
+                        plan.actionLabel =
+                            request.transform.orientation.reflected
+                            ? "Mirror" : request.transform.orientation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
+                    }
+                    return plan
                 }
-                let offset = motion.anchored ? nextRotation.originOffset(size: original.clipboard.size) : .zero
-                let reference = motion.positionAnchored ? motion.positionRotation.originOffset(size: original.clipboard.size) : .zero
-                placed.origin = (motion.position ?? original.origin)+(offset &- reference)
-                name(&placed,from: original,rotation: nextRotation,anchored: motion.anchored)
-                let proposal = EditProposal.placement(placed)
-                _ = try proposal.validatedEdits()
-                guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
-                candidate = placed; self.turns = nextTurns; self.rotation = nextRotation; self.anchored = motion.anchored; failed = false
+                guard input.accepts(ticket), !editing.retired, !editing.busy, editing.selectionModel.targetVersion == version,
+                    await editing.document.revision == expectedRevision
+                else { return }
+                if let proposal = placed.map(EditProposal.placement) { _ = try proposal.validatedEdits() }
+                candidate = placed
+                rendered = request.transform
                 editing.placement.freezePlacement()
-                editing.preview = proposal
-                editing.statusModel.message = "Move or rotate blocks · Release to finish"
+                editing.keepPlacing = false
+                publishing = true
+                editing.preview = placed.map(EditProposal.placement)
+                publishing = false
+                editing.statusModel.message = request.expansion == nil ? "Transform preview · Apply to accept · Undo steps back" : "Expand · Release to finish"
             } catch {
-                if input.accepts(ticket),!(error is CancellationError) { failed = true; editing.statusModel.showActionError(error.localizedDescription) }
+                if input.accepts(ticket), !(error is CancellationError) {
+                    failed = true
+                    editing.statusModel.showActionError(error.localizedDescription)
+                }
             }
         }
     }
 
-    private func name(_ placed: inout PlacementPlan,from original: PlacementPlan,rotation: GridRotation,anchored: Bool) {
-        guard original.source != nil else { return }
-        let offset = anchored ? rotation.originOffset(size: original.clipboard.size) : .zero
-        let moved = placed.origin != original.origin+offset
-        placed.actionLabel = rotation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
-    }
-
-    package func finish(in editing: EditingSession,immediately: Bool? = nil) {
+    package func finish(in editing: EditingSession, immediately: Bool? = nil) {
         let immediate = immediately ?? editing.brushModel.applyImmediately
-        if !input.running { accept(in: editing,immediately: immediate); return }
+        if !immediate, expansion == nil {
+            recordStep()
+            return
+        }
+        if !input.running {
+            accept(in: editing, immediately: immediate)
+            return
+        }
         released = true
         finishing = Task { [weak editing] in
             await input.waitUntilIdle()
-            guard !Task.isCancelled,let editing,!editing.retired else { cancel(); return }
-            accept(in: editing,immediately: immediate)
+            guard !Task.isCancelled, let editing, !editing.retired else { return }
+            accept(in: editing, immediately: immediate)
             finishing = nil
         }
     }
 
-    private func accept(in editing: EditingSession,immediately: Bool) {
+    private func accept(in editing: EditingSession, immediately: Bool) {
         released = false
-        guard !failed else { if desired.expansion != nil { cancel() }; return }
-        if desired.expansion != nil {
-            if immediately,candidate?.actionLabel == "Expand",editing.preview?.placement?.actionLabel == "Expand" { editing.apply() }
+        guard !failed else { return }
+        if expansion != nil {
+            if immediately, candidate?.actionLabel == "Expand" { editing.apply() }
             cancel()
             return
         }
-        if original?.source != nil,candidate?.origin == original?.origin,rotation == .identity { editing.preview = nil; cancel(); return }
-        if immediately,original?.source != nil,editing.preview?.isPlacement == true { editing.apply(); cancel() }
+        recordStep()
+        if immediately, original?.source != nil {
+            editing.apply()
+            cancel()
+        }
+    }
+
+    private func recordStep() {
+        if requested != history[cursor] {
+            history.removeSubrange((cursor + 1)..<history.count)
+            history.append(requested)
+            cursor += 1
+        }
+    }
+
+    @discardableResult package func navigate(_ offset: Int, in editing: EditingSession) -> Bool {
+        guard !editing.busy, !editing.retired, offset < 0 ? canUndo : canRedo else { return false }
+        freeze()
+        if requested == history[cursor] || offset > 0 { cursor += offset }
+        render(history[cursor], in: editing)
+        return true
+    }
+
+    package func restore(_ checkpoint: GridTransform, in editing: EditingSession) {
+        guard reference != nil else { return }
+        freeze()
+        render(checkpoint, in: editing)
     }
 
     package func freeze() {
-        finishing?.cancel(); finishing = nil; input.cancel(); released = false
-        desired = Motion(position: candidate?.origin,positionRotation: rotation,positionAnchored: anchored,rotation: rotation,turns: turns,anchored: anchored)
+        finishing?.cancel()
+        finishing = nil
+        input.cancel()
+        released = false
     }
+
     package func cancel() {
         freeze()
-        original = nil; candidate = nil; revision = nil; turns = 0; rotation = .identity; anchored = false; failed = false; desired = Motion()
+        original = nil
+        initial = nil
+        source = nil
+        reference = nil
+        candidate = nil
+        rendered = nil
+        requested = .identity
+        history = [.identity]
+        cursor = 0
+        turns = 0
+        failed = false
+        expansion = nil
     }
-    package func waitUntilIdle() async { await input.waitUntilIdle(); await finishing?.value }
+
+    package func waitUntilIdle() async {
+        await input.waitUntilIdle()
+        await finishing?.value
+    }
 }

@@ -1,4 +1,3 @@
-@testable import Document
 import Formats
 import TestSupport
 import Voxel
@@ -6,12 +5,15 @@ import WorldFiles
 import WorldModel
 import XCTest
 
+@testable import Document
+
 final class SaveLightingCompatibilityTests: XCTestCase {
     func testContainerPreviewApplySaveAndUndoKeepCompatibleLightAcrossARegionSeam() async throws {
         for version in [3465, 3955] {
             let fixture = try SaveLightFixture(name: "metadata-\(version)", version: version)
             defer { fixture.remove() }
-            let document = fixture.document(), files = try fixture.files()
+            let document = fixture.document()
+            let files = try fixture.files()
             XCTAssertEqual(fixture.original[fixture.second]?.savedLight(x: 0, y: 2, z: 8), 0xfe)
             XCTAssertEqual(fixture.original[fixture.first]?.motionBlocking?.count, 256)
             let prepared = try await document.prepareEdit([try await fixture.metadataEdit(document)], label: "Inventory", context: Set(fixture.addresses))
@@ -53,13 +55,16 @@ final class SaveLightingCompatibilityTests: XCTestCase {
         }
     }
 
-    func testBlockChangeInvalidatesItsEditorHaloAndSavedChunkWithoutInventingRelight() async throws {
+    func testBlockChangeKeepsEditorLightAndLeavesRelightingToMinecraftAfterSave() async throws {
         let fixture = try SaveLightFixture(name: "blocks-3955")
         defer { fixture.remove() }
         let document = fixture.document()
-        let prepared = try await document.prepareEdit([RegionEdit(selection: .init(fixture.emitter, fixture.emitter), state: .air)],
+        let prepared = try await document.prepareEdit(
+            [RegionEdit(selection: .init(fixture.emitter, fixture.emitter), state: .air)],
             label: "Remove light source", context: Set(fixture.addresses))
-        for address in [fixture.first, fixture.second] { XCTAssertNil(prepared.after[address]?.light) }
+        for address in [fixture.first, fixture.second] {
+            XCTAssertTrue(prepared.after[address]?.light == fixture.original[address]?.light)
+        }
         XCTAssertNil(prepared.after[fixture.first]?.motionBlocking)
         XCTAssertTrue(prepared.after[fixture.second]?.motionBlocking == fixture.original[fixture.second]?.motionBlocking)
         XCTAssertTrue(prepared.after[fixture.far]?.light == fixture.original[fixture.far]?.light)
@@ -75,7 +80,8 @@ final class SaveLightingCompatibilityTests: XCTestCase {
         XCTAssertTrue(view.invalidatesSavedLight(at: fixture.first))
         XCTAssertTrue(view.invalidatesSavedLight(at: fixture.second))
         XCTAssertFalse(view.invalidatesSavedLight(at: fixture.far))
-        let reopened = fixture.document(), saved = try await reopened.column(fixture.first)
+        let reopened = fixture.document()
+        let saved = try await reopened.column(fixture.first)
         XCTAssertNil(saved?.light)
         _ = try await document.undo(id: UUID())
         try await fixture.assertCompatible(document)
@@ -94,7 +100,8 @@ final class SaveLightingCompatibilityTests: XCTestCase {
             _ = try await document.edit([try await fixture.metadataEdit(document)], label: "Inventory", id: UUID())
             _ = try await document.save()
             try fixture.capture("after-save")
-            let reopened = fixture.document(), loaded = try await reopened.column(fixture.first)
+            let reopened = fixture.document()
+            let loaded = try await reopened.column(fixture.first)
             let after = try XCTUnwrap(loaded)
             XCTAssertNil(after.savedLight(x: fixture.emitter.x, y: fixture.emitter.y, z: fixture.emitter.z))
             XCTAssertEqual(try fixture.root(fixture.first)["isLightOn"], .byte(flag))
@@ -116,36 +123,63 @@ private struct SaveLightFixture {
 
     init(name: String, version: Int = 3955, lightFlag: Int8 = 1, malformed: Bool = false) throws {
         world = try makeTestWorld()
-        output = try TestResources.repositoryURL("build/investigations/2026-10-28-save-light-compatibility/snapshots-\(ProcessInfo.processInfo.processIdentifier)/\(name)")
-        let palette: [BlockState] = [.air, .init(name: "minecraft:stone", properties: [:]),
-            .init(name: "minecraft:chest", properties: [:]), .init(name: "minecraft:glowstone", properties: [:])]
+        output = try TestResources.repositoryURL(
+            "build/investigations/2026-10-28-save-light-compatibility/snapshots-\(ProcessInfo.processInfo.processIdentifier)/\(name)")
+        let palette: [BlockState] = [
+            .air, .init(name: "minecraft:stone", properties: [:]),
+            .init(name: "minecraft:chest", properties: [:]), .init(name: "minecraft:glowstone", properties: [:]),
+        ]
         var values: [ColumnAddress: NBT] = [:]
         for address in [ColumnAddress(x: -1, z: 0), .init(x: 0, z: 0), .init(x: 1, z: 0)] {
             var cells = [UInt16](repeating: 0, count: 4096)
             for z in 0..<16 { for x in 0..<16 { cells[x + z * 16] = 1 } }
             let hasSource = address.x == -1
-            if hasSource { cells[15 + 8 * 16 + 2 * 256] = 3; cells[14 + 8 * 16 + 256] = 2 }
+            if hasSource {
+                cells[15 + 8 * 16 + 2 * 256] = 3
+                cells[14 + 8 * 16 + 256] = 2
+            }
             let page = SectionPage(y: 0, palette: palette, indices: cells)
-            var block = Data(count: 2048), sky = Data(count: 2048)
-            for y in 0..<16 { for z in 0..<16 { for x in 0..<16 {
-                let index = x + z * 16 + y * 256, shift = (index & 1) * 4
-                let level = max(0, 15 - abs(address.x * 16 + x + 1) - abs(y - 2) - abs(z - 8))
-                block[index >> 1] |= UInt8(level) << shift
-                sky[index >> 1] |= UInt8(y == 0 ? 0 : 15) << shift
-            } } }
+            var block = Data(count: 2048)
+            var sky = Data(count: 2048)
+            for y in 0..<16 {
+                for z in 0..<16 {
+                    for x in 0..<16 {
+                        let index = x + z * 16 + y * 256
+                        let shift = (index & 1) * 4
+                        let level = max(0, 15 - abs(address.x * 16 + x + 1) - abs(y - 2) - abs(z - 8))
+                        block[index >> 1] |= UInt8(level) << shift
+                        sky[index >> 1] |= UInt8(y == 0 ? 0 : 15) << shift
+                    }
+                }
+            }
             var heights = [UInt64](repeating: 0, count: 37)
             for index in 0..<256 {
                 let height = hasSource && index == 15 + 8 * 16 ? 3 : hasSource && index == 14 + 8 * 16 ? 2 : 1
                 heights[index / 7] |= UInt64(height + 64) << (index % 7 * 9)
             }
-            let objects: [NBT] = hasSource ? [.compound(["id": .string("minecraft:chest"), "x": .int(-2), "y": .int(1), "z": .int(8),
-                "Items": .list(type: 10, []), "CustomName": .string("{\"text\":\"Original\"}"), "test:container": SaveWorldFixture.typed])] : []
-            values[address] = .compound(["DataVersion": .int(Int32(version)), "Status": .string("minecraft:full"),
+            let objects: [NBT] =
+                hasSource
+                ? [
+                    .compound([
+                        "id": .string("minecraft:chest"), "x": .int(-2), "y": .int(1), "z": .int(8),
+                        "Items": .list(type: 10, []), "CustomName": .string("{\"text\":\"Original\"}"), "test:container": SaveWorldFixture.typed,
+                    ])
+                ] : []
+            values[address] = .compound([
+                "DataVersion": .int(Int32(version)), "Status": .string("minecraft:full"),
                 "xPos": .int(Int32(address.x)), "zPos": .int(0), "yPos": .int(-4), "isLightOn": .byte(lightFlag),
                 "Heightmaps": .compound(["MOTION_BLOCKING": .longs(heights)]), "test:foreign": SaveWorldFixture.typed,
-                "block_entities": .list(type: 10, objects), "sections": .list(type: 10, [.compound(["Y": .byte(0),
-                    "block_states": AnvilWriter.blockStates(page), "biomes": .compound(["palette": .list(type: 8, [.string("minecraft:plains")])]),
-                    "SkyLight": .bytes(sky), "BlockLight": .bytes(malformed ? Data([1, 2, 3]) : block), "test:section": SaveWorldFixture.typed])])])
+                "block_entities": .list(type: 10, objects),
+                "sections": .list(
+                    type: 10,
+                    [
+                        .compound([
+                            "Y": .byte(0),
+                            "block_states": AnvilWriter.blockStates(page), "biomes": .compound(["palette": .list(type: 8, [.string("minecraft:plains")])]),
+                            "SkyLight": .bytes(sky), "BlockLight": .bytes(malformed ? Data([1, 2, 3]) : block), "test:section": SaveWorldFixture.typed,
+                        ])
+                    ]),
+            ])
         }
         roots = values
         try AnvilWriter.write(try values.mapValues { try NBTWriter.encode($0) }, to: world.appendingPathComponent("region"))
@@ -162,13 +196,21 @@ private struct SaveLightFixture {
     }
 
     func metadataEdit(_ document: WorldDocument) async throws -> RegionEdit {
-        let selection = BlockSelection(container, container), copied = try await document.copy(selection, id: UUID())
+        let selection = BlockSelection(container, container)
+        let copied = try await document.copy(selection, id: UUID())
         let object = try XCTUnwrap(copied.objects.first)
         var fields = try SaveWorldFixture.fields(object.data)
         fields["CustomName"] = .string("{\"text\":\"Changed\"}")
-        fields["Items"] = .list(type: 10, [.compound(["Slot": .byte(0), "id": .string("minecraft:diamond"),
-            copied.dataVersion >= 3837 ? "count" : "Count": copied.dataVersion >= 3837 ? .int(7) : .byte(7)])])
-        let value = BlockClipboard(dataVersion: copied.dataVersion, size: copied.size, palette: copied.palette, indices: copied.indices,
+        fields["Items"] = .list(
+            type: 10,
+            [
+                .compound([
+                    "Slot": .byte(0), "id": .string("minecraft:diamond"),
+                    copied.dataVersion >= 3837 ? "count" : "Count": copied.dataVersion >= 3837 ? .int(7) : .byte(7),
+                ])
+            ])
+        let value = BlockClipboard(
+            dataVersion: copied.dataVersion, size: copied.size, palette: copied.palette, indices: copied.indices,
             objects: [BlockEntity(position: object.position, data: .compound(fields))])
         return RegionEdit(selection: selection, state: .air, clipboard: value)
     }
@@ -184,11 +226,15 @@ private struct SaveLightFixture {
     }
 
     func payload(_ address: ColumnAddress) throws -> Data { try AnvilReader.payload(XCTUnwrap(AnvilReader(world: world).source(address))) }
-    func root(_ address: ColumnAddress) throws -> NBT { var reader = NBTReader(try payload(address)); return try reader.read() }
+    func root(_ address: ColumnAddress) throws -> NBT {
+        var reader = NBTReader(try payload(address))
+        return try reader.read()
+    }
     func files() throws -> [String: Data] {
         let directory = world.appendingPathComponent("region")
-        return try Dictionary(uniqueKeysWithValues: FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "mca" }.map { ($0.lastPathComponent, try Data(contentsOf: $0)) })
+        return try Dictionary(
+            uniqueKeysWithValues: FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "mca" }.map { ($0.lastPathComponent, try Data(contentsOf: $0)) })
     }
 
     func capture(_ stage: String) throws {

@@ -74,6 +74,15 @@ class AgentMapTests(unittest.TestCase):
         self.assertTrue(any("Decision index" in problem for problem in agent_map.check_map(self.root)))
         index.write_text(decision_index(self.root))
         self.assertEqual(agent_map.check_map(self.root), [])
+        plan = self.root / "docs/plan.md"
+        plan.write_text("я" * (6 * 1024 + 1))
+        self.assertTrue(any("docs/plan.md exceeds 12 KiB" in problem for problem in agent_map.check_map(self.root)))
+        plan.write_text("# Queue\n")
+        canon = self.root / "docs/ui.md"
+        canon.write_text("я" * (12 * 1024 + 1))
+        self.assertTrue(any("docs/ui.md exceeds 24 KiB" in problem for problem in agent_map.check_map(self.root)))
+        canon.write_text("# Current UI rules\n")
+        self.assertEqual(agent_map.check_map(self.root), [])
         decision.write_text("# 0001. Updated\n")
         self.assertTrue(any("Decision index" in problem for problem in agent_map.check_map(self.root)))
 

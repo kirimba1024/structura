@@ -1,5 +1,5 @@
-import Document
 import Concurrency
+import Document
 import Foundation
 import Meshing
 import Rendering
@@ -16,62 +16,78 @@ extension EditingSession {
     @discardableResult package func closeHistoryInspection() -> Bool {
         let active = inspectedHistoryEntry != nil
         historyInspectionWork.cancel()
-        inspectedHistoryEntry = nil; historyInspection = nil; historyInspectionDetail = ""
+        inspectedHistoryEntry = nil
+        historyInspection = nil
+        historyInspectionDetail = ""
         return active
     }
 
-    package func inspectHistory(_ entry: HistoryEntry,frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
-        guard canNavigateHistory,!retired else { return }
-        guard let identifier = entry.commandID,editHistory.presentation.entries.contains(where: { $0.commandID == identifier }) else {
+    package func inspectHistory(_ entry: HistoryEntry, frame: @escaping @MainActor (BlockSelection) -> Void = { _ in }) {
+        guard canNavigateHistory, !retired else { return }
+        guard let identifier = entry.commandID, editHistory.presentation.entries.contains(where: { $0.commandID == identifier }) else {
             statusModel.message = "This history action is unavailable; choose it again"
             return
         }
         closeHistoryInspection()
-        inspectedHistoryEntry = entry; historyInspectionDetail = "Preparing read-only operation preview…"
-        let revision = documentRevision,materials = exportMaterials
+        inspectedHistoryEntry = entry
+        historyInspectionDetail = "Preparing read-only operation preview…"
+        let revision = documentRevision
+        let materials = exportMaterials
         let world = editHistory.worldCommand(entry)
         historyInspectionWork.start { [weak self] ticket in
             guard let self else { return }
             do {
                 let bounds: BlockSelection
-                var geometry: PreviewGeometry?,detail: String
+                var geometry: PreviewGeometry?
+                var detail: String
                 if let world {
                     let value = try await document.inspectHistory(world)
-                    guard acceptsHistoryInspection(ticket,identifier: identifier,revision: revision),value.revision == revision else { return }
-                    bounds = value.bounds; detail = value.detail
-                    if let before = value.before,let after = value.after,let materials {
+                    guard acceptsHistoryInspection(ticket, identifier: identifier, revision: revision), value.revision == revision else { return }
+                    bounds = value.bounds
+                    detail = value.detail
+                    if let before = value.before, let after = value.after, let materials {
                         do {
                             geometry = try await previewPool.runCancellable { check in
-                                try PreviewGeometry.build(before: before,after: after,origin: bounds.lower,materials: materials,repairNeighbors: false,check: check)
+                                try PreviewGeometry.build(
+                                    before: before, after: after, origin: bounds.lower, materials: materials, repairNeighbors: false, check: check)
                             }
-                        } catch is CancellationError { throw CancellationError() }
-                        catch { detail = "Bounds only · "+error.localizedDescription }
-                    } else if value.before != nil { detail = "Bounds only · model resources are unavailable" }
-                } else if let (before,after) = try await editHistory.inspectPlayer(entry) {
-                    guard before.data["Dimension"] == after.data["Dimension"] else { throw WorldError.invalid("This action changes dimensions. Inspect the player data for its positions") }
-                    let a = try BlockPosition.containing(before.position),b = try BlockPosition.containing(after.position)
-                    bounds = BlockSelection(a+SIMD3(-1,0,-1),a+SIMD3(1,2,1)).union(BlockSelection(b+SIMD3(-1,0,-1),b+SIMD3(1,2,1)))
+                        } catch is CancellationError { throw CancellationError() } catch { detail = "Bounds only · " + error.localizedDescription }
+                    } else if value.before != nil {
+                        detail = "Bounds only · model resources are unavailable"
+                    }
+                } else if let (before, after) = try await editHistory.inspectPlayer(entry) {
+                    guard before.data["Dimension"] == after.data["Dimension"] else {
+                        throw WorldError.invalid("This action changes dimensions. Inspect the player data for its positions")
+                    }
+                    let a = try BlockPosition.containing(before.position)
+                    let b = try BlockPosition.containing(after.position)
+                    bounds = BlockSelection(a + SIMD3(-1, 0, -1), a + SIMD3(1, 2, 1)).union(BlockSelection(b + SIMD3(-1, 0, -1), b + SIMD3(1, 2, 1)))
                     detail = "Read-only player operation · \(a.x), \(a.y), \(a.z) → \(b.x), \(b.y), \(b.z) · Esc closes"
                     if let materials {
-                        geometry = try await previewPool.runCancellable { check in try EntityPreview.build(before: before,after: after,materials: materials,check: check).geometry }
+                        geometry = try await previewPool.runCancellable { check in
+                            try EntityPreview.build(before: before, after: after, materials: materials, check: check).geometry
+                        }
                     }
-                } else { throw WorldError.invalid("This action has no spatial preview") }
-                guard acceptsHistoryInspection(ticket,identifier: identifier,revision: revision) else { return }
+                } else {
+                    throw WorldError.invalid("This action has no spatial preview")
+                }
+                guard acceptsHistoryInspection(ticket, identifier: identifier, revision: revision) else { return }
                 let render = try await showPreview(geometry)
-                guard acceptsHistoryInspection(ticket,identifier: identifier,revision: revision),await document.revision == revision else { return }
-                historyInspection = HistoryInspectionPresentation(entry: entry,revision: revision,bounds: bounds,render: render)
+                let currentRevision = await document.revision
+                guard currentRevision == revision, acceptsHistoryInspection(ticket, identifier: identifier, revision: revision) else { return }
+                historyInspection = HistoryInspectionPresentation(entry: entry, revision: revision, bounds: bounds, render: render)
                 historyInspectionDetail = detail
                 frame(bounds)
             } catch is CancellationError {
             } catch {
-                guard acceptsHistoryInspection(ticket,identifier: identifier,revision: revision) else { return }
+                guard acceptsHistoryInspection(ticket, identifier: identifier, revision: revision) else { return }
                 historyInspectionDetail = error.localizedDescription
                 statusModel.message = error.localizedDescription
             }
         }
     }
 
-    private func acceptsHistoryInspection(_ ticket: LatestTask.Ticket,identifier: UUID,revision: UInt64) -> Bool {
+    private func acceptsHistoryInspection(_ ticket: LatestTask.Ticket, identifier: UUID, revision: UInt64) -> Bool {
         !retired && historyInspectionWork.accepts(ticket) && inspectedHistoryEntry?.commandID == identifier && documentRevision == revision
     }
 }

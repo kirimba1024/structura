@@ -28,13 +28,23 @@ import WorldModel
     @ObservationIgnored private var request: WorldAtlasRequest?
     @ObservationIgnored private var executable: URL?
     @ObservationIgnored private var worker: WorldAtlasProcess.Control?
-    @ObservationIgnored private var available = Set<AtlasTileKey>()
+    @ObservationIgnored private var available = Set<AtlasTileKey>() {
+        didSet { tileLevels = Dictionary(grouping: available, by: \.level).mapValues(Set.init) }
+    }
+    @ObservationIgnored private var tileLevels: [Int: Set<AtlasTileKey>] = [:]
     @ObservationIgnored private var size = SIMD2<Double>(720, 480)
     @ObservationIgnored private var displayScale = 1.0
     @ObservationIgnored private var needsFit = true
     @ObservationIgnored private var demand: UInt64 = 0
     @ObservationIgnored private var imageSource: String?
     @ObservationIgnored private var imageLease: WorldAtlasCache.Lease?
+    @ObservationIgnored private var imageRequest: (source: String, keys: Set<AtlasTileKey>)?
+    @ObservationIgnored private var imageLevel: Int?
+
+    @MainActor private final class ImageDelivery {
+        var values: [AtlasTileKey: WorldAtlasImage]
+        init(_ values: [AtlasTileKey: WorldAtlasImage]) { self.values = values }
+    }
 
     package init() {}
     deinit { worker?.cancel() }
@@ -71,18 +81,19 @@ import WorldModel
 
     package func open(_ request: WorldAtlasRequest, executable: URL) {
         if self.request?.matches(request) == true, self.executable == executable, preparationFailure == nil,
-            manifest != nil || running && worker?.cancelled == false {
+            manifest != nil || running && worker?.cancelled == false
+        {
             resume()
             return
         }
         begin(request, executable: executable)
     }
 
-    package func reopen(world: URL,client: URL,packs: [URL]) -> Bool {
-        guard let request,let executable,
-            request.matches(WorldAtlasRequest(world: world,client: client,packs: packs,cache: request.cache,quotaBytes: request.quotaBytes))
+    package func reopen(world: URL, client: URL, packs: [URL]) -> Bool {
+        guard let request, let executable,
+            request.matches(WorldAtlasRequest(world: world, client: client, packs: packs, cache: request.cache, quotaBytes: request.quotaBytes))
         else { return false }
-        open(request,executable: executable)
+        open(request, executable: executable)
         return true
     }
 
@@ -104,9 +115,7 @@ import WorldModel
         overviews = []
         if changed {
             footprint = nil
-            images = [:]
-            imageRevision &+= 1
-            imageSource = nil
+            publishImages([:], source: nil)
             imageLease = nil
             index = nil
             available = []
@@ -126,7 +135,9 @@ import WorldModel
                         fitIfNeeded()
                         requestImages()
                     }
-                } else { return }
+                } else {
+                    return
+                }
                 for try await event in WorldAtlasProcess.events(request: request, executable: executable, control: control) {
                     guard let self, work.accepts(ticket) else { return }
                     switch event {
@@ -141,11 +152,18 @@ import WorldModel
                         overviews.sort { $0.step > $1.step }
                         if overviews.count > 4 { overviews.remove(at: 1) }
                     case .indexed(let value):
-                        if index?.sourceKey != value.sourceKey { available = [] }
+                        if index?.sourceKey != value.sourceKey {
+                            available = []
+                            imageRequest = nil
+                            imageLevel = nil
+                        }
                         index = value
                         fitIfNeeded()
                     case .tile(let key):
-                        demand &+= 1
+                        if imageRequest?.keys.contains(key) == true {
+                            demand &+= 1
+                            imageRequest = nil
+                        }
                         if let source = index?.sourceKey { await store.invalidate(key, source: source) }
                         guard work.accepts(ticket) else { return }
                         available.insert(key)
@@ -191,6 +209,7 @@ import WorldModel
         guard running, !paused else { return }
         paused = true
         loading.cancel()
+        imageRequest = nil
         demand &+= 1
         worker?.setPaused(true)
     }
@@ -207,15 +226,16 @@ import WorldModel
         worker = nil
         work.cancel()
         loading.cancel()
+        imageRequest = nil
+        imageLevel = nil
+        demand &+= 1
         if running { stopped = true }
         running = false
         paused = false
     }
     package func retire() {
         cancel()
-        images = [:]
-        imageRevision &+= 1
-        imageSource = nil
+        publishImages([:], source: nil)
         imageLease = nil
         available = []
         index = nil
@@ -235,9 +255,7 @@ import WorldModel
         guard let request else { return }
         let imageLoading = loading.task
         cancel()
-        images = [:]
-        imageRevision &+= 1
-        imageSource = nil
+        publishImages([:], source: nil)
         imageLease = nil
         available = []
         index = nil
@@ -308,40 +326,49 @@ import WorldModel
     }
     private func requestImages() {
         guard !paused, let request, let index, !available.isEmpty else { return }
+        let source = index.sourceKey
+        let plan = WorldAtlasTilePlan(available: tileLevels, viewport: viewport, size: size, displayScale: displayScale, previousLevel: imageLevel)
+        imageLevel = plan.level
+        let targetKeys = Set(plan.keys)
+        guard imageRequest?.source != source || imageRequest?.keys != targetKeys else { return }
+        imageRequest = (source, targetKeys)
         demand &+= 1
         let demand = demand
-        let source = index.sourceKey
-        let viewport = viewport
-        let size = size
-        let blocksPerPixel = max(1, min(65536, viewport.blocksPerPoint / displayScale))
-        let desired = max(index.level, Int(floor(log2(blocksPerPixel))))
-        let low = viewport.world(at: .zero, size: size)
-        let high = viewport.world(at: size, size: size)
-        let visible = available.filter { key in
-            Double((key.x + 1) * key.span) > low.x && Double(key.x * key.span) < high.x
-                && Double((key.z + 1) * key.span) > low.y && Double(key.z * key.span) < high.y
-        }
-        let levels = Set(visible.map(\.level)).sorted { (abs($0 - desired), $0) < (abs($1 - desired), $1) }
-        let preferred = levels.first ?? index.level
-        let level = levels.first(where: { level in level >= preferred && visible.lazy.filter { $0.level == level }.count <= 64 }) ?? preferred
-        let keys = visible.filter { $0.level == level }.sorted()
         let lease = imageSource == source ? imageLease : nil
+        let retained =
+            imageSource == source
+            ? Dictionary(uniqueKeysWithValues: images.sorted { $0.key.level > $1.key.level }.prefix(64).map { ($0.key, $0.value) }) : [:]
+        let fallback = retained.isEmpty ? plan.fallback : []
+        let keys = fallback + plan.keys
         loading.start(coalescing: true) { [weak self] ticket in
             guard let self else { return }
+            let delivery = ImageDelivery(retained)
             do {
-                let result = try await store.loadPinned(Array(keys.prefix(64)), root: request.cache, source: source, world: request.world,retaining: lease)
+                let result = try await store.loadProgressively(keys, root: request.cache, source: source, world: request.world, retaining: lease) {
+                    [weak self] batch, lease in
+                    guard let self, self.loading.accepts(ticket), self.demand == demand, self.index?.sourceKey == source else { throw CancellationError() }
+                    delivery.values.merge(batch) { _, new in new }
+                    self.imageLease = lease
+                    self.publishImages(delivery.values, source: source)
+                }
                 guard loading.accepts(ticket), self.demand == demand, self.index?.sourceKey == source else { return }
-                images = result.images
-                imageSource = source
-                imageLease = result.lease
+                publishImages(result.filter { targetKeys.contains($0.key) }, source: source)
                 imageFailure = nil
-                imageRevision &+= 1
             } catch is CancellationError {
             } catch {
                 guard loading.accepts(ticket), self.demand == demand else { return }
+                imageRequest = nil
                 imageFailure = error.localizedDescription
                 issue?(error.localizedDescription)
             }
         }
+    }
+
+    private func publishImages(_ next: [AtlasTileKey: WorldAtlasImage], source: String?) {
+        if images.count != next.count || next.contains(where: { images[$0.key]?.id != $0.value.id }) {
+            images = next
+            imageRevision &+= 1
+        }
+        imageSource = source
     }
 }

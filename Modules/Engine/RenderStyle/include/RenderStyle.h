@@ -32,7 +32,7 @@ enum { RenderHurtOriginalAlpha = 178 };
 typedef struct { unsigned int position; unsigned int surface; unsigned int tint; unsigned int shape; unsigned int light; } RenderTerrainQuad;
 typedef struct { RenderFloat4 positions[4]; RenderFloat2 uvs[4]; } RenderModelQuad;
 typedef struct { RenderModelQuad geometry; RenderUInt4 material; } RenderObjectQuad;
-typedef struct { RenderFloat4 pivot; RenderFloat4 axis; } RenderPartMotion;
+typedef struct { RenderFloat4 x; RenderFloat4 y; RenderFloat4 z; } RenderPartTransform;
 typedef struct { RenderFloat4 position; RenderFloat4 texture; RenderFloat4 color; } RenderPreviewVertex;
 typedef struct { unsigned int cell; float height; float temperature; float altitudeNoise; } RenderWeatherColumn;
 
@@ -105,7 +105,7 @@ STRUCTURA_ASSERT_SIZE(RenderMaterialKind, 4);
 STRUCTURA_ASSERT_SIZE(RenderTerrainQuad, 20);
 STRUCTURA_ASSERT_SIZE(RenderModelQuad, 96);
 STRUCTURA_ASSERT_SIZE(RenderObjectQuad, 112);
-STRUCTURA_ASSERT_SIZE(RenderPartMotion, 32);
+STRUCTURA_ASSERT_SIZE(RenderPartTransform, 48);
 STRUCTURA_ASSERT_SIZE(RenderPreviewVertex, 48);
 STRUCTURA_ASSERT_SIZE(RenderWeatherColumn, 16);
 STRUCTURA_ASSERT_SIZE(RenderCameraFrame, 240);
@@ -371,15 +371,11 @@ static inline float RenderNormalShade(float x,float y,float z) {
 
 typedef struct { float x; float y; float z; } RenderPoint;
 
-static inline RenderFloat4 RenderEntityMotionPoint(RenderFloat4 point,RenderFloat4 pivot,RenderFloat4 axis,unsigned int phase) {
-    float angle = STRUCTURA_SIN((float)phase*(6.28318530718f/65535.0f))*axis.w;
-    float c = STRUCTURA_COS(angle),s = STRUCTURA_SIN(angle);
-    float x = point.x-pivot.x,y = point.y-pivot.y,z = point.z-pivot.z;
-    float dot = axis.x*x+axis.y*y+axis.z*z;
+static inline RenderFloat4 RenderEntityMotionPoint(RenderFloat4 point,RenderPartTransform transform) {
     RenderFloat4 result;
-    result.x = pivot.x+x*c+(axis.y*z-axis.z*y)*s+axis.x*dot*(1-c);
-    result.y = pivot.y+y*c+(axis.z*x-axis.x*z)*s+axis.y*dot*(1-c);
-    result.z = pivot.z+z*c+(axis.x*y-axis.y*x)*s+axis.z*dot*(1-c);
+    result.x = transform.x.x*point.x+transform.x.y*point.y+transform.x.z*point.z+transform.x.w;
+    result.y = transform.y.x*point.x+transform.y.y*point.y+transform.y.z*point.z+transform.y.w;
+    result.z = transform.z.x*point.x+transform.z.y*point.y+transform.z.z*point.z+transform.z.w;
     result.w = point.w;
     return result;
 }

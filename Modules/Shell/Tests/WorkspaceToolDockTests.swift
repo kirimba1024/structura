@@ -1,5 +1,6 @@
 import AppKit
 import Assets
+import Concurrency
 import CoreText
 import CryptoKit
 import DataUI
@@ -7,7 +8,6 @@ import Editing
 import Formats
 import Meshing
 import Metal
-import PixelUI
 import Rendering
 import SwiftUI
 import TestSupport
@@ -16,48 +16,253 @@ import WorldModel
 import XCTest
 import simd
 
+@testable import PixelUI
 @testable import Shell
 
 @MainActor final class WorkspaceToolDockTests: XCTestCase {
     private var windows: [NSWindow] = []
 
-    func testSelectionModelReservesOneTopRowAndKeepsTheAdjacentHUDStable() {
-        for width in [1040.0,1280,1600] { for height in [480.0,900] { for rightInset in [0.0,320] {
-            let shown = WorkspaceSelectionLayout(size: CGSize(width: width,height: height),rightInset: rightInset,selectionShown: true)
-            let hidden = WorkspaceSelectionLayout(size: CGSize(width: width,height: height),rightInset: rightInset,selectionShown: false)
-            let hud = CGRect(x: width-rightInset-8-shown.hudWidth,y: 8,width: shown.hudWidth,height: 112)
-            let toolbar = CGRect(x: 8,y: 8,width: shown.toolbarWidth,height: Appearance.controlHeight+Appearance.grid*2)
-            XCTAssertEqual(shown.hudWidth,hidden.hudWidth)
-            XCTAssertEqual(shown.model,hidden.model)
-            XCTAssertEqual(shown.model.minY,8)
-            XCTAssertGreaterThanOrEqual(shown.model.width,196)
-            XCTAssertLessThanOrEqual(shown.model.width,240)
-            XCTAssertLessThanOrEqual(shown.model.maxX+8,hud.minX)
-            XCTAssertLessThanOrEqual(toolbar.maxX+8,shown.model.minX)
-            XCTAssertFalse(toolbar.intersects(shown.model))
-            XCTAssertLessThanOrEqual(shown.model.maxY,height-8)
-            XCTAssertGreaterThanOrEqual(hidden.toolbarWidth,shown.toolbarWidth)
-        } } }
+    func testFrameDeliveryKeepsOnlyTheLatestGeometryAndCancelsRetiredViews() async {
+        let delivery = WorkspaceToolFrameDelivery()
+        var received: [[String: CGRect]] = []
+        for value in 0..<100 {
+            delivery.send(["control": CGRect(x: value, y: 0, width: 28, height: 28)]) { received.append($0) }
+        }
+        XCTAssertTrue(received.isEmpty)
+        await withCheckedContinuation { done in DispatchQueue.main.async { done.resume() } }
+        XCTAssertEqual(received.count, 1)
+        XCTAssertEqual(received.first?["control"]?.minX, 99)
+        delivery.send(["retired": .zero]) { received.append($0) }
+        delivery.cancel()
+        delivery.send(["current": CGRect(x: 10, y: 0, width: 28, height: 28)]) { received.append($0) }
+        await withCheckedContinuation { done in DispatchQueue.main.async { done.resume() } }
+        XCTAssertEqual(received.count, 2)
+        XCTAssertEqual(Set(received[1].keys), ["current"])
+    }
+
+    func testHoverPictureStaysOnTheRightWhenNamesAndPropertiesChange() async throws {
+        defer { closeHosts() }
+        let host = host(Color.clear, size: CGSize(width: TargetMiniInspector.width, height: 72))
+        var picture: CGRect?
+        for name in ["Birch Log", "A much longer resource name with several words", "Grass Block"] {
+            host.rootView = AnyView(
+                TargetInspectorContent(
+                    name: name, image: nil, status: nil,
+                    facts: [.init(title: "Axis", text: "y")], materials: nil, model: AnyView(TargetPictureProbe())
+                ).hoverHints())
+            await settle(host)
+            let view = try XCTUnwrap(descendants(host).first { $0.identifier?.rawValue == "target-picture-probe" })
+            let frame = view.convert(view.bounds, to: host)
+            XCTAssertEqual(frame.size, CGSize(width: 52, height: 52))
+            XCTAssertEqual(frame.maxX, TargetMiniInspector.width - 6, accuracy: 0.5)
+            if let picture { XCTAssertEqual(frame, picture) } else { picture = frame }
+        }
+    }
+
+    private struct TargetPictureProbe: NSViewRepresentable {
+        func makeNSView(context: Context) -> NSView {
+            let view = NSView()
+            view.identifier = NSUserInterfaceItemIdentifier("target-picture-probe")
+            return view
+        }
+        func updateNSView(_ view: NSView, context: Context) {}
+    }
+
+    func testSelectionModelLeavesTheToolbarVisibleAndSitsBesideTheHUD() {
+        for width in [1040.0, 1280, 1600] {
+            for height in [480.0, 900] {
+                for rightInset in [0.0, 320] {
+                    let shown = WorkspaceSelectionLayout(size: CGSize(width: width, height: height), rightInset: rightInset)
+                    let hud = CGRect(x: width - rightInset - 8 - WorkspaceSelectionLayout.hudWidth, y: 8, width: WorkspaceSelectionLayout.hudWidth, height: 112)
+                    let toolbar = CGRect(x: 8, y: 8, width: shown.toolbarWidth, height: Appearance.controlHeight + Appearance.grid * 2)
+                    XCTAssertEqual(shown.model.minY, 8)
+                    XCTAssertGreaterThanOrEqual(shown.model.width, 196)
+                    XCTAssertLessThanOrEqual(shown.model.width, 240)
+                    XCTAssertLessThanOrEqual(shown.model.maxX + 8, hud.minX)
+                    XCTAssertFalse(toolbar.intersects(shown.model))
+                    XCTAssertLessThanOrEqual(shown.model.maxY, height - 8)
+                }
+            }
+        }
+    }
+
+    func testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let materials = try XCTUnwrap(session.editing?.exportMaterials)
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        for folder in ["DIM-1/region", "DIM1/region"] {
+            try FileManager.default.createDirectory(at: world.appendingPathComponent(folder), withIntermediateDirectories: true)
+        }
+        for worldShown in [false, true] {
+            if worldShown {
+                session.open(world, preparedMaterials: materials)
+                await session.waitForOpening()
+            }
+            let editing = try XCTUnwrap(session.editing)
+            if !session.sidePanelsShown { session.toggleSidePanels() }
+            session.choosePointerTool(.select)
+            editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 7)))
+            await editing.waitForSelection()
+            let progress = LoadingProgress(name: "Save", step: LoadingStep(title: "Writing chunks", completed: 50, total: 100))
+            for width in [1040.0, 1280] {
+                let host = host(WorkspaceSceneControls(session: session, editing: editing), size: CGSize(width: width, height: 480))
+                var model: CGRect?
+                for saving in [false, true] {
+                    editing.statusModel.saveProgress = saving ? progress : nil
+                    await settle(host)
+                    let toolbar = try XCTUnwrap(session.sceneOverlayFrames["overlay.toolbar"])
+                    let selected = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
+                    let rowHeight = Appearance.controlHeight + Appearance.grid * 2
+                    XCTAssertLessThanOrEqual(toolbar.height, width == 1040 ? rowHeight * 2 + Appearance.grid : rowHeight)
+                    XCTAssertFalse(toolbar.intersects(selected))
+                    XCTAssertEqual(selected.minY, 8, accuracy: 0.5)
+                    if let model { XCTAssertEqual(selected, model) } else { model = selected }
+                    let titles =
+                        [
+                            "Undo · ⌘Z", "Redo · ⇧⌘Z", "\(worldShown ? "Save world" : "Save structure") · ⌘S",
+                            "Isolate", "Jigsaw", "Document details", "Frame rate · FPS", "Loading and document status", "Hide side panels · ⌘\\",
+                        ]
+                        + (worldShown ? ["Lighting"] : [])
+                    var controls = try titles.map { try target($0, in: host) }
+                    controls += hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Issues · ") == true }
+                    XCTAssertEqual(controls.count, titles.count + 1)
+                    for control in controls {
+                        let frame = control.convert(control.bounds, to: host)
+                        XCTAssertTrue(toolbar.insetBy(dx: -0.5, dy: -0.5).contains(frame), control.accessibilityHelp() ?? "")
+                        XCTAssertEqual(control.visibleRect.size, control.bounds.size)
+                    }
+                    let status = try target("Loading and document status", in: host)
+                    XCTAssertEqual(status.bounds.height, Appearance.controlHeight, accuracy: 0.5)
+                    if width == 1040 { XCTAssertLessThanOrEqual(status.bounds.width, Appearance.controlHeight) }
+                    if saving { XCTAssertTrue(status.accessibilityHelp()?.contains("Writing chunks") == true) }
+                    try snapshot(host, name: "toolbar-\(worldShown ? "world" : "structure")-\(Int(width))-\(saving ? "saving" : "ready")", scale: 1)
+                }
+                editing.statusModel.saveProgress = nil
+                host.rootView = AnyView(EmptyView())
+            }
+        }
+        await session.shutdown()
     }
 
     func testContextHitFramesKeepGapsAndClippedControlsInTheScene() {
         let frames = WorkspaceToolDock.visibleFrames([
-            "layout.context": CGRect(x: 100,y: 50,width: 200,height: 80),
-            "overlay.context.first": CGRect(x: 108,y: 42,width: 28,height: 28),
-            "overlay.context.second": CGRect(x: 148,y: 50,width: 28,height: 28),
-            "overlay.context.hidden": CGRect(x: 108,y: 140,width: 28,height: 28),
-            "layout.context.scroll": CGRect(x: 100,y: 90,width: 200,height: 40),
-            "overlay.context.scroll.hidden": CGRect(x: 108,y: 60,width: 28,height: 28),
-            "overlay.context.scroll.visible": CGRect(x: 108,y: 82,width: 28,height: 28),
-            "anchor.Select": CGRect(x: 8,y: 52,width: 28,height: 28)
+            "layout.context": CGRect(x: 100, y: 50, width: 200, height: 80),
+            "overlay.context.first": CGRect(x: 108, y: 42, width: 28, height: 28),
+            "overlay.context.second": CGRect(x: 148, y: 50, width: 28, height: 28),
+            "overlay.context.hidden": CGRect(x: 108, y: 140, width: 28, height: 28),
+            "layout.context.scroll": CGRect(x: 100, y: 90, width: 200, height: 40),
+            "overlay.context.scroll.hidden": CGRect(x: 108, y: 60, width: 28, height: 28),
+            "overlay.context.scroll.visible": CGRect(x: 108, y: 82, width: 28, height: 28),
+            "anchor.Select": CGRect(x: 8, y: 52, width: 28, height: 28),
         ])
-        XCTAssertEqual(frames["overlay.context.first"],CGRect(x: 108,y: 50,width: 28,height: 20))
+        XCTAssertEqual(frames["overlay.context.first"], CGRect(x: 108, y: 50, width: 28, height: 20))
         XCTAssertNil(frames["overlay.context.hidden"])
         XCTAssertNil(frames["overlay.context.scroll.hidden"])
-        XCTAssertEqual(frames["overlay.context.scroll.visible"],CGRect(x: 108,y: 90,width: 28,height: 20))
-        XCTAssertEqual(frames["anchor.Select"],CGRect(x: 8,y: 52,width: 28,height: 28))
+        XCTAssertEqual(frames["overlay.context.scroll.visible"], CGRect(x: 108, y: 90, width: 28, height: 20))
+        XCTAssertEqual(frames["anchor.Select"], CGRect(x: 8, y: 52, width: 28, height: 28))
         let controls = frames.filter { $0.key.hasPrefix("overlay.context.") }.map(\.value)
-        XCTAssertFalse(controls.contains { $0.contains(CGPoint(x: 142,y: 60)) })
+        XCTAssertFalse(controls.contains { $0.contains(CGPoint(x: 142, y: 60)) })
+    }
+
+    func testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 7)))
+        await editing.waitForSelection()
+        editing.projections.shown = true
+        await editing.projections.waitUntilIdle()
+        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            session.toolControlsContext = session.activeToolControlsContext
+            session.toolControlsShown = false
+            let host = host(WorkspaceView(session: session), size: size)
+            await settle(host)
+            let initial = hints(host)
+            XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
+            XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.contains("90° around") == true })
+            XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.hasPrefix("More workspace controls\n") == true })
+            let copy = initial.filter { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true }
+            XCTAssertEqual(copy.count, 1)
+            XCTAssertEqual(try XCTUnwrap(copy.first).bounds.size, CGSize(width: 28, height: 28))
+            let canvas = try XCTUnwrap(descendants(host).compactMap { $0 as? SelectionModelCanvas }.first)
+            let model = canvas.convert(canvas.bounds, to: host)
+            let reset = try target("Reset view", in: host)
+            let pause = try target("Pause preview rotation", in: host)
+            let details = try ["Original textures", "About this selection", "Detailed analysis"].map { try target($0, in: host) }
+            let resetFrame = reset.convert(reset.bounds, to: host)
+            for control in [reset, pause] + details {
+                XCTAssertTrue(model.contains(control.convert(control.bounds, to: host)))
+                XCTAssertEqual(control.bounds.size, CGSize(width: 28, height: 28))
+            }
+            let detailFrames = details.map { $0.convert($0.bounds, to: host) }
+            XCTAssertEqual(Set(detailFrames.map(\.minY)).count, 1)
+            for (first, second) in zip(detailFrames, detailFrames.dropFirst()) { XCTAssertEqual(first.maxX + 4, second.minX, accuracy: 0.5) }
+            XCTAssertEqual(detailFrames[0].minY, resetFrame.minY, accuracy: 0.5)
+            let fixedModel = try XCTUnwrap(
+                session.sceneOverlayFrames["overlay.selection.model"], session.sceneOverlayFrames.keys.sorted().joined(separator: ", "))
+            XCTAssertEqual(fixedModel.minY, 8, accuracy: 0.5)
+            XCTAssertEqual(fixedModel.maxX, size.width - session.sceneRightPanelWidth - 16 - WorkspaceSelectionLayout.hudWidth, accuracy: 0.5)
+            for position in [SIMD3<Double>(1, 2, 3), SIMD3(-12345.6, 123.4, -98765.4), SIMD3(12345678.9, -123.4, 9876543.2)] {
+                session.camera.position = position
+                await settle(host)
+                XCTAssertEqual(session.sceneOverlayFrames["overlay.selection.model"], fixedModel)
+            }
+            for title in ["Isolate", "Jigsaw", "Document details", "Frame rate · FPS"] {
+                let control = try target(title, in: host)
+                let frame = control.convert(control.bounds, to: host)
+                XCTAssertGreaterThanOrEqual(frame.minX, 0)
+                XCTAssertLessThanOrEqual(frame.maxX, size.width - session.sceneRightPanelWidth)
+                XCTAssertFalse(frame.intersects(model))
+            }
+            try snapshot(host, name: "select-preview-\(Int(size.width))-closed", scale: 1)
+            session.toggleToolControls()
+            await settle(host)
+            let options = hints(host)
+            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
+            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.contains("90° around") == true })
+            XCTAssertEqual(descendants(host).compactMap { $0 as? SelectionCornerLabels }.count, 1)
+            XCTAssertEqual(descendants(host).compactMap { $0 as? PlacementGizmo }.count, 1)
+            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Selected region · ") == true })
+            XCTAssertEqual(options.filter { $0.accessibilityHelp()?.hasPrefix("Reset view\n") == true }.count, 1)
+            XCTAssertEqual(options.filter { $0.accessibilityHelp()?.hasPrefix("About this selection\n") == true }.count, 1)
+            try snapshot(host, name: "select-preview-\(Int(size.width))-options", scale: 2)
+            session.openSelectionInspector(.info)
+            await settle(host)
+            XCTAssertEqual(session.selectionInspectorPage, .info)
+            XCTAssertTrue(session.toolControlsShown)
+            session.toggleLook()
+            await settle(host)
+            XCTAssertTrue(session.isFlying)
+            XCTAssertTrue(canvas.allowsRotation)
+            canvas.reduceMotion = false
+            editing.projections.rotationPaused = false
+            let orbit = editing.projections.orbit
+            XCTAssertTrue(canvas.advanceMotion(at: 500))
+            XCTAssertTrue(canvas.advanceMotion(at: 500.05))
+            XCTAssertNotEqual(editing.projections.orbit, orbit)
+            editing.projections.rotationPaused = true
+            XCTAssertFalse(canvas.advanceMotion(at: 500.1))
+            session.toggleLook()
+            await settle(host)
+            XCTAssertFalse(session.isFlying)
+            XCTAssertTrue(editing.projections.rotationPaused)
+            editing.projections.rotationPaused = false
+            session.openSelectionInspector(.info)
+            XCTAssertEqual(session.selectionInspectorPage, .model)
+            host.rootView = AnyView(EmptyView())
+        }
+        await session.shutdown()
     }
 
     func testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts() async throws {
@@ -65,9 +270,10 @@ import simd
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         session.chooseFly()
-        let host = host(WorkspaceView(session: session),size: .init(width: 1040,height: 650))
+        let host = host(WorkspaceView(session: session), size: .init(width: 1040, height: 650))
         await settle(host)
         session.choosePointerTool(.select)
         await settle(host)
@@ -75,13 +281,15 @@ import simd
         session.choosePointerTool(.paint)
         editing.retainClipboard(fixture.value)
         session.pasteClipboard()
-        editing.setPlacementCoordinate(.x,to: 3)
+        editing.setPlacementCoordinate(.x, to: 3)
         let placement = try XCTUnwrap(editing.preview?.placement)
-        let selection = editing.selection,camera = session.cameraPresentation
-        let source = try Data(contentsOf: fixture.file),revision = await editing.document.revision
+        let selection = editing.selection
+        let camera = session.cameraPresentation
+        let source = try Data(contentsOf: fixture.file)
+        let revision = await editing.document.revision
         session.toolControlsShown = true
         await settle(host)
-        for select in [false,true] {
+        for select in [false, true] {
             session.chooseFly()
             await settle(host)
             XCTAssertTrue(session.isFlying)
@@ -90,24 +298,24 @@ import simd
             session.choosePointerTool(select ? .select : .paint)
             await settle(host)
             XCTAssertFalse(session.isFlying)
-            XCTAssertEqual(editing.preview?.placement?.origin,placement.origin)
-            XCTAssertEqual(editing.preview?.placement?.clipboard.indices,placement.clipboard.indices)
-            XCTAssertEqual(editing.preview?.placement?.clipboard.palette,placement.clipboard.palette)
-            XCTAssertEqual(editing.selection,selection)
-            XCTAssertEqual(session.selectedPointerTool,select ? .select : .paint)
+            XCTAssertEqual(editing.preview?.placement?.origin, placement.origin)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.indices, placement.clipboard.indices)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.palette, placement.clipboard.palette)
+            XCTAssertEqual(editing.selection, selection)
+            XCTAssertEqual(session.selectedPointerTool, select ? .select : .paint)
             XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             session.toggleLook()
             XCTAssertTrue(session.isFlying)
             session.toggleLook()
             XCTAssertFalse(session.isFlying)
-            XCTAssertEqual(editing.preview?.placement?.origin,placement.origin)
-            XCTAssertEqual(session.cameraPresentation,camera)
+            XCTAssertEqual(editing.preview?.placement?.origin, placement.origin)
+            XCTAssertEqual(session.cameraPresentation, camera)
         }
-        editing.setPlacementCoordinate(.x,to: 4)
-        XCTAssertEqual(editing.preview?.placement?.origin.x,4)
+        editing.setPlacementCoordinate(.x, to: 4)
+        XCTAssertEqual(editing.preview?.placement?.origin.x, 4)
         let after = await editing.document.revision
-        XCTAssertEqual(after,revision)
-        XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        XCTAssertEqual(after, revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         await session.shutdown()
     }
 
@@ -180,13 +388,13 @@ import simd
                     session.toggleToolControls()
                     await settle(host)
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
-                    try verifyControlHit("Selection options",in: host)
+                    try verifyControlHit("Selection options", in: host)
                     session.toggleSidePanels()
                     await settle(host)
                     session.toggleSidePanels()
                     await settle(host)
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close selection controls\n") == true })
-                    try verifyControlHit("Selection options",in: host)
+                    try verifyControlHit("Selection options", in: host)
                 }
                 XCTAssertEqual(session.cameraPresentation, capturedCamera)
                 let targets = hints(host)
@@ -263,10 +471,10 @@ import simd
         let d = options.convert(options.bounds, to: host)
         let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
         for point in [CGPoint(x: a.midX, y: (a.midY + b.midY) / 2), CGPoint(x: c.midX, y: (c.midY + d.midY) / 2), CGPoint(x: 46, y: a.midY)] {
-            let hit = host.hitTest(host.convert(point,to: host.superview))
+            let hit = host.hitTest(host.convert(point, to: host.superview))
             XCTAssertTrue(
                 hit === viewport || hit?.isDescendant(of: viewport) == true, "Tool gaps must reach the scene at \(point); hit: \(String(describing: hit))")
-            XCTAssertTrue(viewport.pointsAtScene(host.convert(point,to: nil)))
+            XCTAssertTrue(viewport.pointsAtScene(host.convert(point, to: nil)))
         }
         let skeleton = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(skeleton)
@@ -283,8 +491,8 @@ import simd
         await settle(host)
         let pending = "{id:'minecraft:chest',CustomChest:101L,Items:[]}"
         editing.objectModel.objectNBT = pending
-        try snapshot(host,name: "tool-dock-1040x650-data-1x",scale: 1)
-        try verifyControlHit("Close data controls", in: host,session: session)
+        try snapshot(host, name: "tool-dock-1040x650-data-1x", scale: 1)
+        try verifyControlHit("Close data controls", in: host, session: session)
         session.closeToolControls()
         await settle(host)
         XCTAssertNil(session.dataEditor)
@@ -316,69 +524,76 @@ import simd
             try assertFits(box, in: size, session: session)
         }
         session.choosePointerTool(.select)
-        let wide = CGSize(width: 1440,height: 480)
-        let layout = WorkspaceSelectionLayout(size: wide,rightInset: 320,selectionShown: true)
-        let options = CGRect(x: 128,y: 84,width: 304,height: 180)
+        let wide = CGSize(width: 1440, height: 480)
+        let layout = WorkspaceSelectionLayout(size: wide, rightInset: 320)
+        let options = CGRect(x: 128, y: 84, width: 304, height: 180)
         let overlays = [
-            "overlay.tools": CGRect(x: 8,y: 52,width: 36,height: 300),
-            "overlay.actions": CGRect(x: 48,y: 84,width: 68,height: 300),
+            "overlay.tools": CGRect(x: 8, y: 52, width: 36, height: 300),
+            "overlay.actions": CGRect(x: 48, y: 84, width: 68, height: 300),
             "overlay.context.options": options,
             "overlay.selection.model": layout.model,
-            "overlay.selection.controls.a": CGRect(x: 624,y: 192,width: 240,height: 28),
-            "overlay.selection.controls.b": CGRect(x: 624,y: 224,width: 240,height: 28),
-            "overlay.selection.controls.rotate": CGRect(x: 624,y: 256,width: 196,height: 36)
+            "overlay.selection.controls.preview": CGRect(x: layout.model.maxX - 72, y: layout.model.minY + 4, width: 68, height: 36),
+            "overlay.selection.controls.details": CGRect(x: layout.model.maxX - 104, y: layout.model.maxY - 40, width: 100, height: 36),
         ]
         session.sceneViewportSize = wide
-        session.toolControlsShown = true; session.toolControlsContext = session.activeToolControlsContext
+        session.toolControlsShown = true
+        session.toolControlsContext = session.activeToolControlsContext
         session.sceneOverlayFrames = overlays
-        session.frameSelection(); await session.waitForFraming()
-        try assertFits(box,in: wide,session: session,left: options.maxX,right: wide.width-layout.model.minX+8)
+        session.frameSelection()
+        await session.waitForFraming()
+        try assertFits(box, in: wide, session: session, left: options.maxX, right: wide.width - layout.model.minX + 8)
         session.camera.position.x += 5
         session.frameSelection()
-        session.sceneOverlayFrames["overlay.target"] = CGRect(x: 872,y: 180,width: 224,height: 72)
+        session.sceneOverlayFrames["overlay.target"] = CGRect(x: 872, y: 180, width: TargetMiniInspector.width, height: 72)
         await session.waitForFraming()
-        try assertFits(box,in: wide,session: session,left: options.maxX,right: wide.width-layout.model.minX+8)
+        try assertFits(box, in: wide, session: session, left: options.maxX, right: wide.width - layout.model.minX + 8)
         let beforeRemoval = session.cameraPresentation
         session.sceneOverlayFrames = overlays.filter { !$0.key.hasPrefix("overlay.selection.") }
-        XCTAssertEqual(session.cameraPresentation,beforeRemoval)
-        session.frameSelection(); await session.waitForFraming()
-        try assertFits(box,in: wide,session: session,left: options.maxX)
+        XCTAssertEqual(session.cameraPresentation, beforeRemoval)
+        session.frameSelection()
+        await session.waitForFraming()
+        try assertFits(box, in: wide, session: session, left: options.maxX)
         session.camera.position.x += 5
         let beforeAppearance = session.cameraPresentation
         session.frameSelection()
         session.sceneOverlayFrames = overlays
         await session.waitForFraming()
-        XCTAssertEqual(session.cameraPresentation,beforeAppearance,"An arriving overlay rejects an in-flight fit for the old free area")
-        let narrow = CGSize(width: 1040,height: 480)
-        let narrowLayout = WorkspaceSelectionLayout(size: narrow,rightInset: 320,selectionShown: true)
+        XCTAssertEqual(session.cameraPresentation, beforeAppearance, "An arriving overlay rejects an in-flight fit for the old free area")
+        let narrow = CGSize(width: 1040, height: 480)
+        let narrowLayout = WorkspaceSelectionLayout(size: narrow, rightInset: 320)
         session.sceneViewportSize = narrow
         session.sceneOverlayFrames["overlay.selection.model"] = narrowLayout.model
-        for (key,rect) in overlays where key.hasPrefix("overlay.selection.controls.") {
-            session.sceneOverlayFrames[key] = CGRect(x: narrowLayout.model.minX,y: rect.minY,width: min(rect.width,narrowLayout.model.width),height: rect.height)
+        for (key, rect) in overlays where key.hasPrefix("overlay.selection.controls.") {
+            session.sceneOverlayFrames[key] = CGRect(
+                x: narrowLayout.model.minX, y: rect.minY, width: min(rect.width, narrowLayout.model.width), height: rect.height)
         }
-        session.sceneOverlayFrames["overlay.context.options"] = CGRect(x: 128,y: 296,width: 304,height: 176)
+        session.sceneOverlayFrames["overlay.context.options"] = CGRect(x: 128, y: 296, width: 304, height: 176)
         let obstructed = session.cameraPresentation
-        session.frameSelection(); await session.waitForFraming()
-        XCTAssertEqual(session.cameraPresentation,obstructed)
-        XCTAssertEqual(editing.selection,box)
-        XCTAssertEqual(session.framingMessage,"Close selection options or hide side panels to frame the selection.")
+        session.frameSelection()
+        await session.waitForFraming()
+        XCTAssertEqual(session.cameraPresentation, obstructed)
+        XCTAssertEqual(editing.selection, box)
+        XCTAssertEqual(session.framingMessage, "Close selection options or hide side panels to frame the selection.")
         session.toolControlsShown = false
-        session.frameSelection(); await session.waitForFraming()
-        try assertFits(box,in: narrow,session: session,left: 124,right: narrow.width-narrowLayout.model.minX+8)
+        session.frameSelection()
+        await session.waitForFraming()
+        try assertFits(box, in: narrow, session: session, left: 124, right: narrow.width - narrowLayout.model.minX + 8)
         let beforeHiding = session.cameraPresentation
         session.toggleSidePanels()
-        XCTAssertEqual(session.cameraPresentation,beforeHiding)
-        session.frameSelection(); await session.waitForFraming()
-        try assertFits(box,in: narrow,session: session,right: 0)
-        session.revealSidePanels(); session.sceneOverlayFrames = [:]
-        let size = CGSize(width: 1440,height: 650)
+        XCTAssertEqual(session.cameraPresentation, beforeHiding)
+        session.frameSelection()
+        await session.waitForFraming()
+        try assertFits(box, in: narrow, session: session, right: 0)
+        session.revealSidePanels()
+        session.sceneOverlayFrames = [:]
+        let size = CGSize(width: 1440, height: 650)
         session.sceneViewportSize = size
-        let host = host(WorkspaceView(session: session),size: size)
+        let host = host(WorkspaceView(session: session), size: size)
         await settle(host)
         let before = session.cameraPresentation
-        session.toggleToolControls()
+        session.openSelectionInspector(.info)
         await settle(host)
-        XCTAssertEqual(session.cameraPresentation,before)
+        XCTAssertEqual(session.cameraPresentation, before)
         let contextFrames = session.sceneOverlayFrames.filter { $0.key.hasPrefix("overlay.context.") }.map(\.value)
         XCTAssertFalse(contextFrames.isEmpty)
         let context = contextFrames.reduce(CGRect.null) { $0.union($1) }
@@ -386,20 +601,20 @@ import simd
         XCTAssertFalse(selection.isNull)
         session.frameSelection()
         await session.waitForFraming()
-        try assertFits(box,in: size,session: session,left: context.maxX,right: size.width-selection.minX+8)
-        XCTAssertEqual(session.scenePanelWidth,0)
+        try assertFits(box, in: size, session: session, left: context.maxX, right: size.width - selection.minX + 8)
+        XCTAssertEqual(session.scenePanelWidth, 0)
         session.camera.position.x += 5
         let pending = session.cameraPresentation
         session.frameSelection()
         session.closeToolControls()
         await session.waitForFraming()
         await settle(host)
-        XCTAssertEqual(session.cameraPresentation,pending,"Closing the context rejects an in-flight fit without moving the camera")
+        XCTAssertEqual(session.cameraPresentation, pending, "Closing the context rejects an in-flight fit without moving the camera")
         XCTAssertFalse(session.sceneOverlayFrames.keys.contains { $0.hasPrefix("overlay.context") })
         await session.shutdown()
     }
 
-    private func assertFits(_ box: BlockSelection, in size: CGSize, session: DocumentSession,left: CGFloat = 0,right: CGFloat = 320) throws {
+    private func assertFits(_ box: BlockSelection, in size: CGSize, session: DocumentSession, left: CGFloat = 0, right: CGFloat = 320) throws {
         let camera = CameraSnapshot(position: session.camera.position, forward: session.camera.forward, aspect: Float(size.width / size.height), inputAt: nil)
         let dimensions = SIMD3<Double>(box.dimensions)
         let center = try XCTUnwrap(camera.project(box.lower.vector + dimensions / 2))
@@ -451,15 +666,16 @@ import simd
         try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
     }
 
-    private func verifyControlHit(_ title: String, in host: NSView,session: DocumentSession? = nil) throws {
+    private func verifyControlHit(_ title: String, in host: NSView, session: DocumentSession? = nil) throws {
         let control = try target(title, in: host)
         let point = control.convert(CGPoint(x: control.bounds.midX, y: control.bounds.midY), to: host)
-        let hit = try XCTUnwrap(host.hitTest(host.convert(point,to: host.superview)), title)
-        let detail = "\(title) · point \(point) · frame \(control.convert(control.bounds,to: host)) · exclusions \(session?.sceneOverlayExclusions ?? []) · hit \(type(of: hit))"
+        let hit = try XCTUnwrap(host.hitTest(host.convert(point, to: host.superview)), title)
+        let detail =
+            "\(title) · point \(point) · frame \(control.convert(control.bounds,to: host)) · exclusions \(session?.sceneOverlayExclusions ?? []) · hit \(type(of: hit))"
         XCTAssertFalse(hit is MetalViewport, detail)
         if let viewport = descendants(host).compactMap({ $0 as? MetalViewport }).first {
             XCTAssertFalse(hit.isDescendant(of: viewport), detail)
-            XCTAssertFalse(viewport.pointsAtScene(host.convert(point,to: nil)),detail)
+            XCTAssertFalse(viewport.pointsAtScene(host.convert(point, to: nil)), detail)
         }
     }
 

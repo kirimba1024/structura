@@ -1,3 +1,4 @@
 #!/bin/sh
 set -eu
+export STRUCTURA_FORMAT_STAGED=1
 exec ./dev check --quick

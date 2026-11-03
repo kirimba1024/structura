@@ -100,7 +100,7 @@
 | 0091 | [Готовность источников и цена открытия мира](0091-world-opening-map-preparation.md) | — |
 | 0092 | [Построение из сцены и устойчивый инспектор](0092-direct-building-and-stable-inspector.md) | — |
 | 0093 | [Короткие async-этапы измерительного сценария](0093-bounded-async-measurement-stages.md) | — |
-| 0094 | [Готовый свет и атмосфера мира](0094-saved-light-and-atmosphere.md) | — |
+| 0094 | [Готовый свет и атмосфера мира](0094-saved-light-and-atmosphere.md) | частично заменено 0404; инвалидация света для показа отменена. |
 | 0095 | [Пачки меток использования terrain-кэша](0095-batched-terrain-cache-use.md) | — |
 | 0096 | [Доступность света — зависимость меша](0096-saved-light-halo-dependency.md) | — |
 | 0097 | [Прямое строительство и понятные свойства объектов](0097-direct-building-and-object-properties.md) | — |
@@ -370,7 +370,7 @@
 | 0368 | [История: просмотр операции и понятные Undo/Redo](0368-history-inspection-and-undo.md) | — |
 | 0369 | [Настройки инструментов поверх сцены](0369-floating-tool-settings.md) | — |
 | 0370 | [Контролы поверх боковых проекций](0370-side-projection-overlays.md) | — |
-| 0371 | [Один свет до и после установки принятой правки](0371-preview-light-invalidation.md) | — |
+| 0371 | [Один свет до и после установки принятой правки](0371-preview-light-invalidation.md) | переключение света на Editor заменено 0404. |
 | 0372 | [Срок жизни временного мира R512](0372-owned-route-copy-finalization.md) | — |
 | 0373 | [Ранние цвета Atlas из уже прочитанной поверхности](0373-coarse-colors-from-read-atlas-samples.md) | — |
 | 0374 | [Осмотр операции и точечная обратная команда](0374-history-operation-inspection-and-inverse.md) | — |
@@ -379,9 +379,11 @@
 | 0377 | [Подготовленные статьи локальной Wiki](0377-prepared-wiki-drafts.md) | — |
 | 0378 | [Нативный масштаб renderer живых моделей](0378-native-renderer-scale.md) | принято 01.11.2026 — AN1, размеры renderer; Debug/Release по 167 пакетных и 97 hosted на одном снимке, quick. |
 | 0379 | [Собственные setupRotations кальмаров и фантома](0379-native-squid-and-phantom-roots.md) | принято 01.11.2026 — AN1, особые ветки renderer; Debug/Release по 170 пакетных и 105 hosted на одном снимке, quick. |
+| 0380 | [Управление выбранной моделью и настройки Select](0380-selection-preview-controls.md) | — |
 | 0381 | [Глубина сущности под кронами](0381-terrain-depth-under-canopies.md) | — |
 | 0382 | [Полный черновой выпуск локальной Wiki](0382-full-local-wiki-draft.md) | — |
 | 0383 | [Чёткие пиксели увеличенной иконки](0383-native-icon-pixel-scaling.md) | — |
+| 0384 | [Геометрия и готовность превью без промежуточных сбросов](0384-preview-layout-and-ready-state.md) | — |
 | 0385 | [Переходы из рецепта и точные оговорки вариантов Wiki](0385-wiki-recipe-navigation.md) | — |
 | 0386 | [Плотная компоновка Wiki](0386-compact-wiki-reading.md) | — |
 | 0387 | [Общая компоновка контекстных панелей](0387-shared-context-panel-layout.md) | — |
@@ -394,7 +396,18 @@
 | 0394 | [Аллокации большого Open/Cancel](0394-open-cycle-allocation-observation.md) | принято 02.11.2026 — текущий большой Release-сценарий прошёл бюджет; |
 | 0395 | [Плавные инструменты с постепенным уточнением](0395-progressive-tool-feedback.md) | принято 02.11.2026 — целевой опыт по прямому уточнению пользователя; |
 | 0396 | [Непрерывное покрытие Atlas и масштаб экрана](0396-atlas-coverage-and-retina.md) | принято 02.11.2026; целевые Debug/Release и offscreen 1×/2× прошли. |
+| 0397 | [Контекст вкладки Select и ввод в полёте](0397-selection-preview-context-and-input.md) | — |
 | 0398 | [Траектория кисти отдельно от точного preview](0398-brush-path-and-preview-cadence.md) | принято 02.11.2026 — первый участок 0395. |
 | 0399 | [Тело копии отдельно от позы и точной команды](0399-placement-body-and-pose.md) | принято 02.11.2026 — следующий участок 0395 после траектории кисти. |
+| 0400 | [Владельцы показа и ограничение повторной работы](0400-presentation-owners-and-work-budgets.md) | — |
 | 0401 | [Путь структуры-кисти и границы принятых правок](0401-structure-path-and-accepted-bounds.md) | принято 02.11.2026; 78 Debug, 78 Release и 19 ASan без пропусков. |
 | 0402 | [Временная поза Follow cursor до точного попадания](0402-follow-cursor-surface-prediction.md) | принято 02.11.2026; 80 Debug, 80 Release и 25 ASan без пропусков. |
+| 0403 | [Поворот геометрии выделения по всем осям](0403-geometry-first-selection-rotation.md) | принято 03.11.2026; 82 Debug и 82 Release без пропусков. |
+| 0404 | [Сохранённый свет и целый контекст Move](0404-saved-light-and-complete-move-preview.md) | принято 03.11.2026; 82 Debug и 82 Release без пропусков; различия пикселей |
+| 0405 | [Матрицы частей и первый ванильный Idle](0405-native-idle-matrices.md) | — |
+| 0406 | [Вся структура в Six sides и устойчивые подписи](0406-whole-room-projections-and-stable-captions.md) | — |
+| 0407 | [Изменения документа доступны при выбранном игроке](0407-independent-save-targets.md) | — |
+| 0408 | [Управление рядом с предметом действия](0408-contextual-scene-editing.md) | принцип принят пользователем 03.11.2026; перестройка выделения выполняется в UI03-11. |
+| 0409 | [Преобразования Preview от исходного снимка](0409-baseline-transform-preview.md) | реализовано по поручению пользователя 03.11.2026; общий неизменный снимок |
+| 0410 | [Здоровье новых существ и исходная поза паука](0410-new-creature-health-and-spider-rest-pose.md) | — |
+| 0411 | [Действующие правила и целевые проверки](0411-current-rules-and-targeted-checks.md) | — |

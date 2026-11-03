@@ -14,7 +14,7 @@ package struct PlacementBodyKey: Equatable {
     let materials: Data
 
     init?(_ plan: PlacementPlan, materials: MaterialLibrary) {
-        guard plan.blocks, !plan.clipboard.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source?.entity == nil,
+        guard plan.blocks, !plan.clipboard.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source == nil,
             case .any = plan.predicate
         else { return nil }
         content = plan.contentID

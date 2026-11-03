@@ -10,6 +10,8 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Запуск / упаковка | `./dev run` / `./dev package` |
 | Debug / Release | `./dev build` / `./dev release` |
 | Конкретный сценарий | `./dev test opening` / `./dev test ClassName` |
+| Оболочка, Isolate и цели Save | `./dev test chrome` |
+| Подбор по изменениям | `./dev test --affected --dry-run` / `./dev test --affected` |
 | Карты / запись / правка | `./dev test maps` / `./dev test save` / `./dev test editing` |
 | Профили, черновики и lifetime | `./dev test players` |
 | Вкладка Search, объекты и инвентари | `./dev test search` |
@@ -42,6 +44,23 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 Успешный лог ограничен хвостом 256 КиБ, успешный xcresult после извлечения сводки удаляется.
 Одновременный dev-прогон блокируется. Отмена останавливает дочерний процесс.
 `perf` код 2 означает недостаточно данных, не зелёную проверку ускорения.
+
+`test --affected` сравнивает рабочие и новые файлы с HEAD; `--since <commit>`
+выбирает другой исходный коммит. Учитываются тесты владельца из Package.swift,
+старые/новые объявления типов и их текстовые употребления. Composition считается
+Shell; изменения Shell/PixelUI/DataUI всегда включают группу chrome. Ресурс или
+свободная функция добавляют тесты, импортирующие владельца; изменённые tools — Python-набор.
+Классы обнаруживаются по объявлениям, включая несколько в одном файле.
+Имена и причины видны в dry-run и сохраняются в selected-tests.json рядом с run.json.
+Список не обрезается; это эвристика, косвенный сценарий добавляется явно:
+`./dev test --affected SaveOwnerRoutingTests`. Неизвестный Swift-владелец даёт отказ.
+При правке только документов используется quick; полный набор выбирается явно через all.
+
+Swift-файл при изменении полностью соответствует .swift-format; legacy-исключения нет.
+Оформление выполняется установленным `xcrun swift-format format --in-place <файлы>`.
+Массовый проход требует окна без параллельной записи исходников; format-only коммиты
+перечисляются в .git-blame-ignore-revs. Локальный blame использует
+`git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Бюджет ресурсов
 
@@ -123,6 +142,8 @@ Hooks подключаются через `git config core.hooksPath tools/hooks
 `./dev map <Владелец>` дополняет карточку живым списком файлов, типов и строк по Package.swift;
 инвентарь ограничен 3 КБ, крупнейшие файлы идут первыми. Карточки не длиннее 40 строк; plan.md — до 60 строк, только очередь и условия.
 `health` даёт кандидаты, требующие чтения кода, а не приказ удалить или объединить.
-Для нового кода настроен swift-format (160/4); массового переоформления нет.
+Swift-format (160/4) входит в quick/pre-commit: новые и прежде отформатированные
+изменённые файлы не могут регрессировать; прежний стиль остаётся до касания владельца.
+Проверка staged-содержимого отдельно — `python3 tools/check-format.py --staged`.
 
 Большие замеры карт запускаются явно в Release: `STRUCTURA_PERFORMANCE=1 ./dev test MapReuseMeasurementsTests MapProjectionPerformanceTests MapInteractionPerformanceTests MapSourceAuditTests/testMeasureInitialSideMapStages MapTextureUpdateTests/testR32ChunkUpdatePreparationAndGPUReadbackMeasurement --configuration Release`. Это отдельные описательные замеры; короткие проверки корректности карт и текстур остаются в обычном наборе.

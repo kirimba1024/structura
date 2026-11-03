@@ -35,11 +35,17 @@ SelectionAnalysis один раз готовит VoxelGrid, признаки п�
 версий и границы этого сравнения — [README](../guide/README.md).
 
 AppSession, DocumentSession, ApplicationExit, StructureWorkshop, EditingSession, PlacementSession, EditingOperations,
-MapSession, SceneInspection и ScenePlayerSession используют Observation. Выбор,
+MapSession, SceneInspection, ScenePlayerSession, ProjectionSession и CursorPreview используют Observation. Выбор,
 кисть/рельеф, грунт, материалы, данные объектов и статус имеют отдельные модели.
 Представления читают фактическую модель; forwarding objectWillChange удалён.
 Изменение карты не уведомляет читателя заголовка окна; изменение выбора не уведомляет
 читателей радиуса кисти и материала. Revision документа наблюдаема для редактора данных.
+
+Показ — [0400](../decisions/0400-presentation-owners-and-work-budgets.md):
+PixelUI.MetalSurface задаёт слой, видимость, размер и политику кадров;
+ModelFrameKey проверяет общие постусловия доставки. Быстрое состояние читается
+в листьях. Ревизия содержимого не меняется при прежнем результате; поколения
+ввода и запросов сохраняют самостоятельную инвалидацию.
 
 ApplicationExit принадлежит корню; мир и мастерская получают тот же экземпляр.
 Одна Phase задаёт editing/saving/finishing/closed. Save захватывает конкретные DocumentSession
@@ -135,9 +141,12 @@ freezePointerInput отменяет оба пути picking, захват drag �
 сохраняя показанную пробу. Look/Tab, временный обзор правой кнопкой, потеря фокуса
 и переход рабочей области используют эту границу; Clear дополнительно сбрасывает
 transform. Смена выбора отменяет прежнюю очередь блокового transform.
-BlockTransformSession передаёт в InputQueue совокупные position/turns: объединение
-событий не теряет вторую часть движения. После freeze запрос начинается от
-показанного candidate; turns меняется только вместе с принятым proposal.
+BlockTransformSession хранит исходный PlacementPlan, точный GridTransform и локальные
+шаги; InputQueue объединяет расчёт результата, завершённые жесты сохраняются отдельно.
+Метаданные преобразуются из исходника для итоговой ориентации. GridOrientation/GridTransform
+принадлежат Voxel; очередь, Preview/Apply и локальный Undo — Editing; проекция и ввод
+A/B, осей и опоры ребра — Composition/Shell. Отмена drag восстанавливает прежнее
+преобразование сессии, сохраняя исходный снимок. Границы — 0409.
 Смена режима карты отменяет MapSession.picking до подготовки нового представления.
 Поколение EntityTransformSession, identity документа и выбранный профиль проверяются
 после Reload; отменённые Apply/Save player не используют черновик повторно открытого мира.

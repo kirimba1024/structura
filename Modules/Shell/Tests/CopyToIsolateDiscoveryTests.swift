@@ -5,31 +5,47 @@ import SwiftUI
 import TestSupport
 import WorldModel
 import XCTest
+
 @testable import Shell
 
 @MainActor final class CopyToIsolateDiscoveryTests: XCTestCase {
-    func testTheSelectedModelHasANamedCopyActionWithTheSameIndependentResultAndRefusal() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+    func testSelectHasOneCopyIconWithTheSameIndependentResultAndRefusal() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
         await fixture.open()
-        let session = fixture.session,editing = try XCTUnwrap(session.editing),bytes = try Data(contentsOf: fixture.file)
-        editing.select(BlockSelection(.zero,.init(x: 7,y: 2,z: 7))); await editing.waitForSelection()
-        let history = editing.statusModel.history,revision = editing.documentRevision
-        let button = SelectionCopyToIsolateButton(session: session,showsTitle: true)
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bytes = try Data(contentsOf: fixture.file)
+        editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 7)))
+        await editing.waitForSelection()
+        let history = editing.statusModel.history
+        let revision = editing.documentRevision
+        let button = SelectionCopyToIsolateButton(session: session)
         XCTAssertNil(button.disabledReason)
-        let host = NSHostingView(rootView: WorkspaceSelectionOverlay(session: session,editing: editing,projections: editing.projections,modelSize: CGSize(width: 240,height: 160)).hoverHints())
-        host.frame = CGRect(x: 0,y: 0,width: 240,height: 360); host.layoutSubtreeIfNeeded()
-        let target = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true })
-        let frame = target.convert(target.bounds,to: host)
-        XCTAssertGreaterThan(frame.width,100); XCTAssertLessThanOrEqual(frame.maxX,240)
+        let host = NSHostingView(
+            rootView: SelectionActions(editing: editing, session: session, columns: 2).environment(\.pixelOverlayControls, true).hoverHints())
+        host.frame = CGRect(x: 0, y: 0, width: 68, height: 260)
+        host.layoutSubtreeIfNeeded()
+        let buttons = targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true }
+        XCTAssertEqual(buttons.count, 1)
+        let target = try XCTUnwrap(buttons.first)
+        let frame = target.convert(target.bounds, to: host)
+        XCTAssertEqual(frame.width, 28)
+        XCTAssertEqual(frame.height, 28)
         XCTAssertTrue(host.bounds.contains(frame))
-        button.perform(); await session.workshop.waitUntilReady()
-        let child = try XCTUnwrap(session.workshop.activeEditor),copy = try XCTUnwrap(child.editing)
-        XCTAssertTrue(child.isIsolatedWorkspace); XCTAssertFalse(copy === editing)
-        XCTAssertEqual(copy.selection,copy.documentBounds)
-        XCTAssertEqual(editing.statusModel.history,history); XCTAssertEqual(editing.documentRevision,revision)
-        XCTAssertEqual(try Data(contentsOf: fixture.file),bytes)
+        button.perform()
+        await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        let copy = try XCTUnwrap(child.editing)
+        XCTAssertTrue(child.isIsolatedWorkspace)
+        XCTAssertFalse(copy === editing)
+        XCTAssertEqual(copy.selection, copy.documentBounds)
+        XCTAssertEqual(editing.statusModel.history, history)
+        XCTAssertEqual(editing.documentRevision, revision)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         child.showWorld()
-        editing.clear(); await editing.waitForSelection()
+        editing.clear()
+        await editing.waitForSelection()
         XCTAssertNotNil(button.disabledReason)
         await session.shutdown()
     }

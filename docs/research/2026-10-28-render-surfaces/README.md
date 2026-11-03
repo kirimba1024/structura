@@ -658,7 +658,7 @@ renderer не создавали окно/контекст OpenGL. Bytecode и s
 
 ### Swift / Metal
 
-[DepthArtifactProbe.swift](probes/DepthArtifactProbe.swift) — исследовательский
+DepthArtifactProbe.swift (`docs/research/2026-10-28-render-surfaces/probes/DepthArtifactProbe.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)) — исследовательский
 capture harness, не новый production-тест, принимающий текущие дефекты за норму.
 Во время исследования он временно находился в Xcode test sources; из общей
 рабочей копии удалён. Для повторения включить его в отдельный неизменный снимок

@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-03",
+  "status": "in-progress",
+  "decision": "docs/decisions/0411-current-rules-and-targeted-checks.md",
+  "stages": {
+    "docs-and-tools": {
+      "check": {
+        "command": "check --quick",
+        "pid": 5450,
+        "source_sha256": "dc31899b4c5fb101bca7fd9164cff766f72109ede37125381cdd8d992bc041d2",
+        "sources_unchanged": true,
+        "status": "passed",
+        "seconds": 21.362,
+        "report": "build/dev/runs/20261103T102153.511120Z-87b5b0/run.json",
+        "steps": [
+          {
+            "name": "repository-policy",
+            "status": "passed",
+            "pid": 5457,
+            "seconds": 0.037,
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/repository_policy.py"
+            ],
+            "log_sha256": "581a846da7c20b8c68615ece84d8cff8597fc00bf0d340c76b49788fcb983d53"
+          },
+          {
+            "name": "swift-format",
+            "status": "passed",
+            "pid": 5459,
+            "seconds": 3.624,
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/check-format.py"
+            ],
+            "log_sha256": "9744ac1ede37349f482cc28b3309aea0dc56b88d346eb0f79f3f10013d9a9c0e"
+          },
+          {
+            "name": "architecture",
+            "status": "passed",
+            "pid": 5611,
+            "seconds": 5.519,
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/check-architecture.py"
+            ],
+            "log_sha256": "3bf4fdce009d2edeecd8bdd83e366c2e0bb93e0653a25162d12ea6b043d3ab78"
+          },
+          {
+            "name": "module-map",
+            "status": "passed",
+            "pid": 5613,
+            "seconds": 0.186,
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "<PROJECT>/tools/agent-map.py",
+              "--check"
+            ],
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "tool-tests",
+            "status": "passed",
+            "pid": 5617,
+            "seconds": 11.557,
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "<PROJECT>/tools",
+              "-p",
+              "test_*.py"
+            ],
+            "log_sha256": "7cbb1761a7051619487dcee74937794a57c2f685db5ce0271b39e52638cd5cf4",
+            "tests_run": 207,
+            "summary": "OK"
+          }
+        ]
+      },
+      "documents": {
+        "docs/plan.md": {
+          "bytes": 6956,
+          "lines": 54
+        },
+        "docs/ui.md": {
+          "bytes": 23070,
+          "lines": 232
+        }
+      },
+      "historical_code": {
+        "removed_files": 114,
+        "removed_bytes": 961461,
+        "source_commit": "e420520629bea684e90b86b3196e63d3963110d0",
+        "remaining_code_under_docs": 0,
+        "fixtures_and_native_json": "retained",
+        "retired_variants_patch": "retained"
+      },
+      "dirty_swift_format": {
+        "checked_files": 145,
+        "automatically_changed_files": 61,
+        "manual_test_lint_adjustments": 2,
+        "clean_swift_corpus": "not yet formatted"
+      }
+    },
+    "shared-ui-baseline": {
+      "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+      "checks": [
+        {
+          "report": "build/dev/runs/20261103T103830.738203Z-8483b5/run.json",
+          "command": "test StructureSpaceTests IsolateProjectionTests IsolateRoomRenderingTests IsolateWorkspaceTests IsolateAnimationEntryTests EntityStatusUITests ResourceReferenceTextureTests ResourceSearchTests ResourceBrowserWorkflowTests ResourceCatalogDensityTests IsolatedWorkspaceChromeTests TextComponentTests PreparedEditWorkflowTests HistoryInspectionTests PatternExpansionTests BlockRotationWorkflowTests ObjectTests SaveOwnerRoutingTests CommandAvailabilityTests PlayerSaveRecoveryTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu EntityIdleMotionTests NamedEntityPoseTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests EntityCreationTests SpiderPoseTests WorldAtlasPresentationTests WorldAtlasWorkflowTests AtlasCoreTests/testBoundedBuilderAndWarmReusePreserveSource AtlasCoreTests/testWarmReuseRebuildsAnIncompleteParentWhileKeepingItsCompleteChildren GridTransformTests LossyRotationTests TransformPreviewTests SelectionSceneControlsTests RotationGizmoTests SelectionHandlePriorityTests CursorPreviewCacheTests WorkspaceEditorModeTests NavigationRegressionTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged",
+          "pid": 8175,
+          "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+          "sources_unchanged": true,
+          "status": "passed",
+          "seconds": 146.357,
+          "tests": [
+            {
+              "totalTestCount": 37,
+              "passedTests": 37,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            {
+              "totalTestCount": 256,
+              "passedTests": 256,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          ]
+        },
+        {
+          "report": "build/dev/runs/20261103T104238.171708Z-9ce900/run.json",
+          "command": "test StructureSpaceTests IsolateProjectionTests IsolateRoomRenderingTests IsolateWorkspaceTests IsolateAnimationEntryTests EntityStatusUITests ResourceReferenceTextureTests ResourceSearchTests ResourceBrowserWorkflowTests ResourceCatalogDensityTests IsolatedWorkspaceChromeTests TextComponentTests PreparedEditWorkflowTests HistoryInspectionTests PatternExpansionTests BlockRotationWorkflowTests ObjectTests SaveOwnerRoutingTests CommandAvailabilityTests PlayerSaveRecoveryTests DataScenarioBoundaryTests DataEntryBoundaryTests/testSavePlayerAvailabilityFollowsOnlyItsProfileInTheListFormAndNativeMenu EntityIdleMotionTests NamedEntityPoseTests ShaderLayoutTests EntityIdlePreviewTests SurfaceOrderRenderingTests ModelPlaybackControlsTests NativeIdleRenderingTests BlendOrderRadixTests EntityCreationTests SpiderPoseTests WorldAtlasPresentationTests WorldAtlasWorkflowTests AtlasCoreTests/testBoundedBuilderAndWarmReusePreserveSource AtlasCoreTests/testWarmReuseRebuildsAnIncompleteParentWhileKeepingItsCompleteChildren GridTransformTests LossyRotationTests TransformPreviewTests SelectionSceneControlsTests RotationGizmoTests SelectionHandlePriorityTests CursorPreviewCacheTests WorkspaceEditorModeTests NavigationRegressionTests WorldLightingStabilityTests PlacementBodyTests CatalogRotationTests IsolateProjectionCaptureTests/testWholeWorkspaceAndNativeImageControlsKeepTheDocumentUnchanged --configuration Release",
+          "pid": 8492,
+          "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+          "sources_unchanged": true,
+          "status": "passed",
+          "seconds": 642.658,
+          "tests": [
+            {
+              "totalTestCount": 37,
+              "passedTests": 37,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            {
+              "totalTestCount": 256,
+              "passedTests": 256,
+              "failedTests": 0,
+              "skippedTests": 0
+            }
+          ]
+        }
+      ],
+      "authoritative_report": "measurements/user-feedback-2026-11-03.json#combined_acceptance"
+    }
+  },
+  "remaining": [
+    "event-driven layout waits",
+    "stable command IDs",
+    "room and Escape policy",
+    "typed overlay frames and shared layout",
+    "catalog fallback semantics",
+    "hot draw stages with Release measurements",
+    "clean-corpus format-only commits and blame ignore"
+  ]
+}

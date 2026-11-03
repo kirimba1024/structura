@@ -419,8 +419,30 @@ class DevelopmentCommandsTests(unittest.TestCase):
                 dev.route_tests(["SharedTests/testOne"])
             self.assertEqual(dev.route_tests(["SecondTests.SharedTests/testOne"]),
                              (["SecondTests.SharedTests/testOne"], [], False))
+            self.assertEqual(dev.route_tests(["StructuraTests/SharedTests/testOne"]),
+                             ([], ["StructuraTests/SharedTests/testOne"], False))
             with self.assertRaisesRegex(ValueError, "Unknown test group or class"):
                 dev.route_tests(["MissingTests.SharedTests/testOne"])
+
+    def test_routing_uses_declared_classes_instead_of_requiring_matching_filenames(self):
+        manifest = self.root / "Modules/Package.swift"
+        manifest.write_text('.testTarget(name: "ExampleTests", path: "Features/Example/Tests")')
+        source = self.root / "Modules/Features/Example/Tests/Combined.swift"
+        source.parent.mkdir(parents=True)
+        source.write_text("final class FirstTests: XCTestCase {}\nfinal class SecondTests: XCTestCase {}")
+        hosted = self.root / "Modules/Shell/Tests/Combined.swift"
+        hosted.parent.mkdir(parents=True)
+        hosted.write_text("final class HostedTests: XCTestCase {}")
+        with patch.object(dev, "ROOT", self.root):
+            self.assertEqual(dev.route_tests(["SecondTests", "HostedTests"]),
+                             (["ExampleTests.SecondTests"], ["StructuraTests/HostedTests"], False))
+
+    def test_chrome_group_keeps_isolate_availability_and_independent_save_targets(self):
+        package, hosted, all_tests = dev.route_tests(["chrome"])
+        self.assertEqual(package, [])
+        self.assertFalse(all_tests)
+        for name in ["IsolatedWorkspaceChromeTests", "CommandAvailabilityTests", "SaveOwnerRoutingTests"]:
+            self.assertIn("StructuraTests/" + name, hosted)
 
     def test_fast_group_keeps_pure_contracts_and_the_save_history_lifecycle(self):
         package, hosted, all_tests = dev.route_tests(["fast"])

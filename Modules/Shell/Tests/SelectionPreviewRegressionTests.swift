@@ -1,0 +1,219 @@
+import Analysis
+import AppKit
+import Assets
+import DataUI
+import Editing
+import Formats
+import PixelUI
+import SwiftUI
+import Voxel
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class SelectionPreviewRegressionTests: XCTestCase {
+    func testVirtualCopyInfoListsItsMaterialsWhileKeepingTheSourceSelection() async throws {
+        let scenario = try SelectionAnalysisScenario()
+        defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        let session = scenario.fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.select(scenario.a)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(2, 2, 2),
+            palette: [BlockState(name: "minecraft:gold_block", properties: [:])], indices: Array(repeating: 0, count: 8), objects: [])
+        editing.showVirtual(value, name: "Clean copy", origin: scenario.a.lower)
+        await editing.projections.waitUntilIdle()
+        XCTAssertEqual(editing.selection, scenario.a)
+        XCTAssertFalse(InspectorPage.available(in: session, editing: editing).contains(.analysis))
+        let host = host(WorkspaceInspector(session: session, editing: editing, height: 900, initialPage: .info), size: CGSize(width: 320, height: 900))
+        await settle(host)
+        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Selection materials\n") == true })
+        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp() == "minecraft:gold_block · 8 blocks" })
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp() == "minecraft:stone · 8 blocks" })
+        host.rootView = AnyView(EmptyView())
+        await session.shutdown()
+    }
+
+    func testSelectionPagesToggleBackToModelAndNewSelectionsDoNotStartAnalysis() async throws {
+        let scenario = try SelectionAnalysisScenario()
+        defer { scenario.fixture.remove() }
+        await scenario.fixture.open()
+        let session = scenario.fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        editing.select(scenario.a)
+        session.openSelectionInspector(.info)
+        XCTAssertEqual(session.selectionInspectorPage, .info)
+        session.closeToolControls()
+        session.openSelectionInspector(.info)
+        XCTAssertEqual(session.selectionInspectorPage, .info)
+        session.openSelectionInspector(.info)
+        XCTAssertEqual(session.selectionInspectorPage, .model)
+        session.openSelectionInspector(.analysis)
+        let panel = WorkspaceInspector(session: session, editing: editing, height: 900, externalModel: true, selectionOverlay: true)
+        let host = host(panel, size: CGSize(width: 320, height: 900))
+        await settle(host)
+        await editing.waitForDataChange()
+        XCTAssertEqual(editing.currentAnalysis?.analysis.structure.occupiedCells, 8)
+        editing.select(scenario.b)
+        XCTAssertEqual(session.selectionInspectorPage, .model)
+        host.rootView = AnyView(EmptyView())
+        await settle(host)
+        host.rootView = AnyView(panel.hoverHints())
+        await settle(host)
+        await editing.waitForDataChange()
+        XCTAssertNil(editing.currentAnalysis)
+        XCTAssertFalse(editing.fileBusy)
+        session.openSelectionInspector(.analysis)
+        await settle(host)
+        await editing.waitForDataChange()
+        XCTAssertEqual(editing.currentAnalysis?.analysis.structure.occupiedCells, 27)
+        editing.showVirtual(scenario.fixture.value, name: "Virtual copy")
+        XCTAssertEqual(session.selectionInspectorPage, .model)
+        host.rootView = AnyView(EmptyView())
+        await session.shutdown()
+    }
+
+    func testFlyingPassesPreviewGesturesThroughAndLeavesItsCameraUnchanged() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let canvas = SelectionModelCanvas(session: session, projections: editing.projections)
+        canvas.frame = CGRect(x: 0, y: 0, width: 240, height: 180)
+        let window = PreviewWindow(contentRect: canvas.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = canvas
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let event = PreviewGesture()
+        event.previewWindow = window
+        for kind: NSEvent.EventType in [.scrollWheel, .magnify] {
+            event.kind = kind
+            let before = editing.projections.orbit
+            XCTAssertNil(canvas.filterGesture(event))
+            XCTAssertNotEqual(editing.projections.orbit, before)
+        }
+        event.clicks = 1
+        editing.projections.mode = .model
+        editing.projections.rotationPaused = false
+        canvas.mouseDown(with: event)
+        XCTAssertFalse(canvas.advanceMotion(at: 500))
+        session.toggleLook()
+        XCTAssertTrue(session.isFlying)
+        XCTAssertTrue(canvas.advanceMotion(at: 500.05))
+        let orbit = editing.projections.orbit
+        for kind: NSEvent.EventType in [.scrollWheel, .magnify] {
+            event.kind = kind
+            XCTAssertTrue(canvas.filterGesture(event) === event)
+        }
+        canvas.scrollWheel(with: event)
+        canvas.magnify(with: event)
+        canvas.mouseDown(with: event)
+        canvas.mouseDragged(with: event)
+        XCTAssertEqual(editing.projections.orbit, orbit)
+        session.toggleLook()
+        XCTAssertTrue(canvas.advanceMotion(at: 500.1))
+        let returnedOrbit = editing.projections.orbit
+        event.kind = .scrollWheel
+        XCTAssertNil(canvas.filterGesture(event))
+        XCTAssertNotEqual(editing.projections.orbit, returnedOrbit)
+        await session.shutdown()
+    }
+
+    func testToolbarKeepsAGapBeforeTheHUDWithoutASelection() {
+        for width in [1040.0, 1280, 1600] {
+            for rightInset in [0.0, 320] {
+                let size = CGSize(width: width, height: 480)
+                let layout = WorkspaceSelectionLayout(size: size, rightInset: rightInset, selectionShown: false)
+                let hudLeft = width - rightInset - 8 - WorkspaceSelectionLayout.hudWidth
+                XCTAssertEqual(8 + layout.toolbarWidth + 8, hudLeft, accuracy: 0.5)
+            }
+        }
+    }
+
+    func testPreparingAndReadyHoverReserveTheSameEquipmentRow() async throws {
+        let stack: (String) -> NBT = { .compound(["id": .string("minecraft:" + $0), "count": .int(1)]) }
+        let entity = WorldEntity(
+            id: "minecraft:skeleton", position: .zero, yaw: 0,
+            data: .compound([
+                "equipment": .compound(["mainhand": stack("bow"), "offhand": stack("shield"), "head": stack("iron_helmet")])
+            ]))
+        let status = EntityStatus(entity: entity, name: "Skeleton", guide: nil)
+        XCTAssertEqual(status.equipment.count, 3)
+        let host = host(Color.clear, size: CGSize(width: TargetMiniInspector.width, height: 72))
+        var firstFrame: CGRect?
+        for preparing in [true, false] {
+            host.rootView = AnyView(
+                TargetInspectorContent(
+                    name: status.name, image: nil, status: status, facts: [], materials: nil,
+                    preparing: preparing, model: preparing ? nil : AnyView(Color.clear)
+                ).hoverHints())
+            await settle(host)
+            let equipment = hints(host).filter { target in status.equipment.contains { $0.detail == target.accessibilityHelp() } }
+            XCTAssertEqual(equipment.count, 1)
+            let target = try XCTUnwrap(equipment.first)
+            let frame = target.convert(target.bounds, to: host)
+            if let firstFrame { XCTAssertEqual(frame, firstFrame) } else { firstFrame = frame }
+        }
+    }
+
+    func testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl() async throws {
+        let log = IssueLog(directory: nil, mode: .off)
+        let host = host(
+            HStack(spacing: 4) {
+                IssuesButton(log: log, open: {})
+                IconActionButton("cube", title: "Next control", detail: "Layout probe") {}
+            }.fixedSize(), size: CGSize(width: 100, height: 36))
+        var initial: CGRect?
+        for count in [0, 1, IssueLog.capacity] {
+            for index in log.issues.count..<count { log.report("Issue \(index)") }
+            await settle(host)
+            let issue = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Issues · ") == true })
+            XCTAssertEqual(issue.bounds.width, 48)
+            let next = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Next control\n") == true })
+            let frame = next.convert(next.bounds, to: host)
+            if let initial { XCTAssertEqual(frame, initial) } else { initial = frame }
+        }
+    }
+
+    private func host(_ content: some View, size: CGSize) -> NSHostingView<AnyView> {
+        let host = NSHostingView(rootView: AnyView(content.font(Appearance.body).buttonStyle(PixelButtonStyle()).hoverHints()))
+        host.frame = CGRect(origin: .zero, size: size)
+        return host
+    }
+
+    private func settle(_ host: NSView) async {
+        host.layoutSubtreeIfNeeded()
+        try? await Task.sleep(for: .milliseconds(150))
+        host.layoutSubtreeIfNeeded()
+    }
+
+    private func hints(_ view: NSView) -> [HoverHintTarget] {
+        (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
+    }
+}
+
+private final class PreviewWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+}
+
+private final class PreviewGesture: NSEvent, @unchecked Sendable {
+    weak var previewWindow: NSWindow?
+    var kind = NSEvent.EventType.scrollWheel
+    var clicks = 2
+    override var type: NSEvent.EventType { kind }
+    override var window: NSWindow? { previewWindow }
+    override var locationInWindow: NSPoint { NSPoint(x: 120, y: 90) }
+    override var scrollingDeltaY: CGFloat { 4 }
+    override var hasPreciseScrollingDeltas: Bool { false }
+    override var magnification: CGFloat { 0.5 }
+    override var clickCount: Int { clicks }
+    override var deltaX: CGFloat { 16 }
+    override var deltaY: CGFloat { 8 }
+}

@@ -6,7 +6,7 @@
 
 - [Исходный план, причины и шаги E0–E10](structura-editor-tour-2026-10-21.md).
 - [Кадры](structura-editor-tour-2026-10-21/shots/) — нумерация 01–32 из отчёта.
-- [Сценарий](structura-editor-tour-2026-10-21/harness/tour.json), [съёмщик](structura-editor-tour-2026-10-21/harness/EditorTourTests.swift) и [патчи изолированной копии](structura-editor-tour-2026-10-21/harness/snapshot-patches.diff).
+- [Сценарий](structura-editor-tour-2026-10-21/harness/tour.json), съёмщик (`docs/research/claude-2026-10-21/structura-editor-tour-2026-10-21/harness/EditorTourTests.swift`, [Git e4205206](../../decisions/0411-current-rules-and-targeted-checks.md)) и [патчи изолированной копии](structura-editor-tour-2026-10-21/harness/snapshot-patches.diff).
 - Логи и скан мира (локально), [скрипты чтения](structura-editor-tour-2026-10-21/tools/).
 
 Это исходное исследование на `f0817fd4`, а не выполненные исправления и не

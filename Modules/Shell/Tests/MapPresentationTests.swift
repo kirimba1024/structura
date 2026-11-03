@@ -1,140 +1,171 @@
-import TestSupport
+import Assets
+import Combine
+import Document
 import Editing
 import Maps
-import PixelUI
-import Voxel
-import Meshing
 import MapsCore
-import WorldModel
-import Assets
-import Document
+import Meshing
+import PixelUI
 import Streaming
-@testable import WorldModel
-import XCTest
 import SwiftUI
-import Combine
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+
 @testable import Shell
+@testable import WorldModel
 
 @MainActor final class MapPresentationTests: XCTestCase {
     func testCursorCoordinatesFollowReadyDepthAndRejectUnknownOrStaleFramesInEveryProjection() async throws {
-        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
-        session.maps.shown = true; session.maps.mode = .projection
-        let size = CGSize(width: 320,height: 180)
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
+        session.maps.shown = true
+        session.maps.mode = .projection
+        let size = CGSize(width: 320, height: 180)
         for projection in MapProjection.allCases {
-            let geometry = MapGeometry(bounds: .init(.init(x: -7,y: -5,z: -3),.init(x: -6,y: -4,z: -2)),projection: projection,mode: .projection,plane: 0)
-            let frame = MapFrame(origin: .init(x: -1,z: -1),width: 2,pixels: Data(repeating: 255,count: 16),loaded: 1,total: 1,
-                geometry: geometry,depths: [1,1,1,1],known: Data(repeating: 255,count: 4),documentRevision: 0)
-            let expected = geometry.position(x: 1,y: 0,depth: 1),unit = frame.coordinates(expected)
-            let point = CGPoint(x: unit.x*size.width,y: unit.y*size.height)
-            let canvas = MapCanvas(session: session,frame: frame,image: nil,projection: projection,usesMetal: false)
-            XCTAssertEqual(canvas.cursorCoordinates(at: point,size: size,region: frame.region),expected,projection.rawValue)
-            var unknown = frame; unknown.known = Data(count: 4)
-            var stale = frame; stale.documentRevision = 1
-            var approximate = frame; approximate.isApproximate = true
-            var transparent = frame; transparent.pixels = Data(count: 16)
-            var future = frame; future.revision = 1
-            for rejected in [unknown,stale,approximate,transparent,future] {
-                let canvas = MapCanvas(session: session,frame: rejected,image: nil,projection: projection,usesMetal: false)
-                XCTAssertNil(canvas.cursorCoordinates(at: point,size: size,region: frame.region),projection.rawValue)
+            let geometry = MapGeometry(
+                bounds: .init(.init(x: -7, y: -5, z: -3), .init(x: -6, y: -4, z: -2)), projection: projection, mode: .projection, plane: 0)
+            let frame = MapFrame(
+                origin: .init(x: -1, z: -1), width: 2, pixels: Data(repeating: 255, count: 16), loaded: 1, total: 1,
+                geometry: geometry, depths: [1, 1, 1, 1], known: Data(repeating: 255, count: 4), documentRevision: 0)
+            let expected = geometry.position(x: 1, y: 0, depth: 1)
+            let unit = frame.coordinates(expected)
+            let point = CGPoint(x: unit.x * size.width, y: unit.y * size.height)
+            let canvas = MapCanvas(session: session, frame: frame, image: nil, projection: projection, usesMetal: false)
+            XCTAssertEqual(canvas.cursorCoordinates(at: point, size: size, region: frame.region), expected, projection.rawValue)
+            var unknown = frame
+            unknown.known = Data(count: 4)
+            var stale = frame
+            stale.documentRevision = 1
+            var approximate = frame
+            approximate.isApproximate = true
+            var transparent = frame
+            transparent.pixels = Data(count: 16)
+            var future = frame
+            future.revision = 1
+            for rejected in [unknown, stale, approximate, transparent, future] {
+                let canvas = MapCanvas(session: session, frame: rejected, image: nil, projection: projection, usesMetal: false)
+                XCTAssertNil(canvas.cursorCoordinates(at: point, size: size, region: frame.region), projection.rawValue)
             }
-            XCTAssertNil(canvas.cursorCoordinates(at: CGPoint(x: size.width,y: 0),size: size,region: frame.region))
+            XCTAssertNil(canvas.cursorCoordinates(at: CGPoint(x: size.width, y: 0), size: size, region: frame.region))
         }
         await session.shutdown()
     }
 
     func testLocalZoomKeepsBroadCoverageAndItsAnchorWithoutShrinkingKnownTerrainToAPoint() {
-        let geometry = MapGeometry(bounds: .init(.init(x: 0,y: -64,z: 0),.init(x: 1023,y: 319,z: 1023)),projection: .top,mode: .surface,plane: 0)
-        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 1024,pixels: Data(),loaded: 1,total: 1,geometry: geometry,
-            coverage: [.init(x: 100,y: 200,width: 128,height: 128),.init(x: 228,y: 200,width: 128,height: 128)])
-        XCTAssertEqual(MapInteraction.boundedSpan(128,frame: frame),128)
-        XCTAssertEqual(MapInteraction.boundedSpan(.infinity,frame: frame),2048)
-        XCTAssertEqual(MapInteraction.boundedSpan(1e9,frame: frame,mini: true),1024)
-        XCTAssertEqual(MapInteraction.boundedSpan(0.01,frame: frame),4)
+        let geometry = MapGeometry(bounds: .init(.init(x: 0, y: -64, z: 0), .init(x: 1023, y: 319, z: 1023)), projection: .top, mode: .surface, plane: 0)
+        let frame = MapFrame(
+            origin: .init(x: 0, z: 0), width: 1024, pixels: Data(), loaded: 1, total: 1, geometry: geometry,
+            coverage: [.init(x: 100, y: 200, width: 128, height: 128), .init(x: 228, y: 200, width: 128, height: 128)])
+        XCTAssertEqual(MapInteraction.boundedSpan(128, frame: frame), 128)
+        XCTAssertEqual(MapInteraction.boundedSpan(.infinity, frame: frame), 2048)
+        XCTAssertEqual(MapInteraction.boundedSpan(1e9, frame: frame, mini: true), 1024)
+        XCTAssertEqual(MapInteraction.boundedSpan(0.01, frame: frame), 4)
         let maps = MapSession()
         maps.shown = true
-        let size = CGSize(width: 640,height: 400),anchor = SIMD2(0.15,0.85)
-        let before = maps.region(.top,size: size).position(anchor)
-        maps.scroll(.zoom(1e-9),size: size,projection: .top,anchor: anchor,frame: frame)
-        let after = maps.region(.top,size: size)
-        XCTAssertEqual(maps.region(.top).span,2048)
-        XCTAssertEqual(after.position(anchor).x,before.x,accuracy: 1e-8)
-        XCTAssertEqual(after.position(anchor).z,before.z,accuracy: 1e-8)
+        let size = CGSize(width: 640, height: 400)
+        let anchor = SIMD2(0.15, 0.85)
+        let before = maps.region(.top, size: size).position(anchor)
+        maps.scroll(.zoom(1e-9), size: size, projection: .top, anchor: anchor, frame: frame)
+        let after = maps.region(.top, size: size)
+        XCTAssertEqual(maps.region(.top).span, 2048)
+        XCTAssertEqual(after.position(anchor).x, before.x, accuracy: 1e-8)
+        XCTAssertEqual(after.position(anchor).z, before.z, accuracy: 1e-8)
         maps.shown = false
-        maps.navigateMini(.zoom(1e-9),at: .zero,projection: .top,size: size,anchor: anchor,frame: frame)
-        XCTAssertEqual(maps.miniRegion(at: .zero,projection: .top,size: size,frame: frame).span,1024)
+        maps.navigateMini(.zoom(1e-9), at: .zero, projection: .top, size: size, anchor: anchor, frame: frame)
+        XCTAssertEqual(maps.miniRegion(at: .zero, projection: .top, size: size, frame: frame).span, 1024)
     }
 
     func testEveryVisibleDotGetsAWhiteTitleAndNamesCanHideAllTitlesWithoutChangingTheFrame() async throws {
-        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
-        session.maps.shown = true; session.maps.radius = 1.5; session.maps.pinnedCenter = SIMD3(32,0,32); session.maps.creatures = .dots
-        let titles = ["Rabbit","Villager","ExampleUser","Chest Minecart"]
-        let markers = titles.enumerated().map { MapEntity(name: $0.element,position: .init(x: 16,y: 13,z: 12+$0.offset*12)) }
-        let geometry = MapGeometry(bounds: .init(.zero,.init(x: 63,y: 95,z: 63)),projection: .top,mode: .surface,plane: 0)
-        let frame = MapFrame(origin: .init(x: 0,z: 0),width: 64,pixels: Data(count: 64*64*4),loaded: 1,total: 1,geometry: geometry,entities: markers)
-        let host = NSHostingView(rootView: MapCanvas(session: session,frame: frame,image: nil,projection: .top,usesMetal: false).frame(width: 320,height: 320))
-        host.frame = CGRect(x: 0,y: 0,width: 320,height: 320)
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
+        session.maps.shown = true
+        session.maps.radius = 1.5
+        session.maps.pinnedCenter = SIMD3(32, 0, 32)
+        session.maps.creatures = .dots
+        let titles = ["Rabbit", "Villager", "ExampleUser", "Chest Minecart"]
+        let markers = titles.enumerated().map { MapEntity(name: $0.element, position: .init(x: 16, y: 13, z: 12 + $0.offset * 12)) }
+        let geometry = MapGeometry(bounds: .init(.zero, .init(x: 63, y: 95, z: 63)), projection: .top, mode: .surface, plane: 0)
+        let frame = MapFrame(origin: .init(x: 0, z: 0), width: 64, pixels: Data(count: 64 * 64 * 4), loaded: 1, total: 1, geometry: geometry, entities: markers)
+        let host = NSHostingView(
+            rootView: MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false).frame(width: 320, height: 320))
+        host.frame = CGRect(x: 0, y: 0, width: 320, height: 320)
         func image(_ name: String) throws -> NSBitmapImageRep {
-            host.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05)); host.layoutSubtreeIfNeeded()
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds)); host.cacheDisplay(in: host.bounds,to: bitmap)
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            host.layoutSubtreeIfNeeded()
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
             if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-                try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: directory).appendingPathComponent(name + ".png"))
             }
             return bitmap
         }
-        let visible = try image("map-short-names"),region = session.maps.region(.top)
+        let visible = try image("map-short-names")
+        let region = session.maps.region(.top)
         session.maps.names = false
         let hidden = try image("map-names-hidden")
-        XCTAssertNotEqual(visible.bitmapData.map { Data(bytes: $0,count: visible.bytesPerRow*visible.pixelsHigh) },hidden.bitmapData.map { Data(bytes: $0,count: hidden.bytesPerRow*hidden.pixelsHigh) })
-        let scale = Double(visible.pixelsWide)/320
+        XCTAssertNotEqual(
+            visible.bitmapData.map { Data(bytes: $0, count: visible.bytesPerRow * visible.pixelsHigh) },
+            hidden.bitmapData.map { Data(bytes: $0, count: hidden.bytesPerRow * hidden.pixelsHigh) })
+        let scale = Double(visible.pixelsWide) / 320
         for marker in markers {
             let point = region.coordinates(marker.position.vector)
-            var white = 0,black = 0,total = 0
-            for y in Int((point.y*320-36)*scale)..<Int((point.y*320-16)*scale) {
-                for x in Int(4*scale)..<Int(200*scale) {
-                    guard let a = visible.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB),let b = hidden.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB) else { continue }
-                    if min(a.redComponent,a.greenComponent,a.blueComponent) > 0.94,min(b.redComponent,b.greenComponent,b.blueComponent) < 0.94 { white += 1 }
-                    if max(a.redComponent,a.greenComponent,a.blueComponent) < 0.1 { black += 1 }
+            var white = 0
+            var black = 0
+            var total = 0
+            for y in Int((point.y * 320 - 36) * scale)..<Int((point.y * 320 - 16) * scale) {
+                for x in Int(4 * scale)..<Int(200 * scale) {
+                    guard let a = visible.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB), let b = hidden.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB)
+                    else { continue }
+                    if min(a.redComponent, a.greenComponent, a.blueComponent) > 0.94, min(b.redComponent, b.greenComponent, b.blueComponent) < 0.94 {
+                        white += 1
+                    }
+                    if max(a.redComponent, a.greenComponent, a.blueComponent) < 0.1 { black += 1 }
                     total += 1
                 }
             }
-            XCTAssertGreaterThan(white,10,marker.name); XCTAssertLessThan(black,total/3,marker.name)
+            XCTAssertGreaterThan(white, 10, marker.name)
+            XCTAssertLessThan(black, total / 3, marker.name)
         }
-        XCTAssertEqual(frame.entities.map(\.name),titles)
+        XCTAssertEqual(frame.entities.map(\.name), titles)
         await session.shutdown()
     }
 
     func testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer() async throws {
-        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
-        let host = NSHostingView(rootView: MapCanvas(session: session,frame: nil,image: nil,projection: .top,usesMetal: false).frame(width: 256,height: 256))
-        host.frame = CGRect(x: 0,y: 0,width: 256,height: 256)
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
+        let host = NSHostingView(
+            rootView: MapCanvas(session: session, frame: nil, image: nil, projection: .top, usesMetal: false).frame(width: 256, height: 256))
+        host.frame = CGRect(x: 0, y: 0, width: 256, height: 256)
         func image() throws -> Data {
             host.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
             host.layoutSubtreeIfNeeded()
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds,to: bitmap)
-            return try XCTUnwrap(bitmap.representation(using: .png,properties: [:]))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            return try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         }
         let initial = try image()
         session.maps.chunkGrid = true
-        XCTAssertNotEqual(try image(),initial)
+        XCTAssertNotEqual(try image(), initial)
         session.maps.chunkGrid = false
-        XCTAssertEqual(try image(),initial)
-        session.maps.marker = BlockPosition(x: 12,y: 100,z: 6)
+        XCTAssertEqual(try image(), initial)
+        session.maps.marker = BlockPosition(x: 12, y: 100, z: 6)
         let marked = try image()
-        XCTAssertNotEqual(marked,initial)
-        session.camera.align(to: .x,time: 1)
+        XCTAssertNotEqual(marked, initial)
+        session.camera.align(to: .x, time: 1)
         let turned = try image()
-        XCTAssertNotEqual(turned,marked)
-        session.camera.inputAt = 2; session.camera.speed *= 2
-        XCTAssertEqual(try image(),turned)
+        XCTAssertNotEqual(turned, marked)
+        session.camera.inputAt = 2
+        session.camera.speed *= 2
+        XCTAssertEqual(try image(), turned)
         await session.shutdown()
     }
 
     func testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom() async throws {
         let fixture = try OpenMapFixture()
         defer { fixture.removeTemporaryWorld() }
-        for radius in [1.0,32.0,1_051_118.283295001] {
+        for radius in [1.0, 32.0, 1_051_118.283295001] {
             try await fixture.show(radius: radius)
         }
     }
@@ -145,69 +176,71 @@ import Combine
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document) { _ in }
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 160,count: 1024))],layers: ["stone":0])
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 160, count: 1024))], layers: ["stone": 0])
         editing.exportMaterials = materials
         editing.projections.mode = .model
         let session = DocumentSession(options: try LaunchOptions([]))
         XCTAssertTrue(session.maps.crossSections.allSatisfy(\.projects))
-        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
-        let host = NSHostingView(rootView: WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704)
-            .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
-        host.frame = CGRect(x: 0,y: 0,width: 1200,height: 704)
+        await session.maps.connect(store: store, materials: materials, height: .overworld, document: document, bounds: nil)
+        let host = NSHostingView(
+            rootView: WorkspaceOverlays(session: session, editing: editing).frame(width: 1200, height: 704)
+                .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
+        host.frame = CGRect(x: 0, y: 0, width: 1200, height: 704)
         _ = try terrainPixels(in: host)
-        let before = descendants(host).filter { $0 is MapScrollInput.Control }.map { host.convert($0.bounds,from: $0) }
-        XCTAssertEqual(before.count,3)
+        let before = descendants(host).filter { $0 is MapScrollInput.Control }.map { host.convert($0.bounds, from: $0) }
+        XCTAssertEqual(before.count, 3)
         let scene = try XCTUnwrap(descendants(host).first { $0 is MetalViewport })
-        let sceneBounds = host.convert(scene.bounds,from: scene)
-        XCTAssertEqual(sceneBounds,host.bounds)
-        session.camera.position = SIMD3(8,70,8)
+        let sceneBounds = host.convert(scene.bounds, from: scene)
+        XCTAssertEqual(sceneBounds, host.bounds)
+        session.camera.position = SIMD3(8, 70, 8)
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
-        editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
+        editing.choose(BlockPosition(x: 1, y: 1, z: 1), extending: false)
         _ = try terrainPixels(in: host)
         await editing.projections.waitUntilIdle()
-        _ = try terrainPixels(in: host,name: "selection-in-sidebar")
+        _ = try terrainPixels(in: host, name: "selection-in-sidebar")
         let model = try XCTUnwrap(descendants(host).first { $0 is SelectionModelCanvas })
-        let modelBounds = host.convert(model.bounds,from: model)
-        XCTAssertLessThanOrEqual(modelBounds.maxX,host.bounds.maxX)
-        XCTAssertGreaterThanOrEqual(modelBounds.minX,0)
-        let layout = WorkspaceSelectionLayout(size: host.bounds.size,rightInset: session.sceneRightPanelWidth,selectionShown: true)
-        XCTAssertEqual(modelBounds.minX,layout.model.minX,accuracy: 0.5)
-        XCTAssertEqual(modelBounds.width,layout.model.width,accuracy: 0.5)
+        let modelBounds = host.convert(model.bounds, from: model)
+        XCTAssertLessThanOrEqual(modelBounds.maxX, host.bounds.maxX)
+        XCTAssertGreaterThanOrEqual(modelBounds.minX, 0)
+        let layout = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.model"])
+        XCTAssertEqual(modelBounds.minX, layout.minX, accuracy: 0.5)
+        XCTAssertEqual(modelBounds.width, layout.width, accuracy: 0.5)
         let maps = descendants(host).filter { $0 is MapScrollInput.Control }
-        XCTAssertEqual(maps.count,3)
-        XCTAssertEqual(maps.map { host.convert($0.bounds,from: $0) },before)
-        _ = try terrainPixels(in: host,name: "map-restored-after-preview")
-        XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count,3)
-        session.camera.position = SIMD3(2,70,3)
+        XCTAssertEqual(maps.count, 3)
+        XCTAssertEqual(maps.map { host.convert($0.bounds, from: $0) }, before)
+        _ = try terrainPixels(in: host, name: "map-restored-after-preview")
+        XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count, 3)
+        session.camera.position = SIMD3(2, 70, 3)
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
-        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode },[.projection,.projection])
-        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane },[3,2])
-        for plane in session.maps.crossSections { session.maps.projectCrossSection(plane.projection,enabled: false) }
+        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode }, [.projection, .projection])
+        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane }, [3, 2])
+        for plane in session.maps.crossSections { session.maps.projectCrossSection(plane.projection, enabled: false) }
         await session.maps.waitUntilIdle()
-        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode },[.slice,.slice])
-        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane },[3,2])
+        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode }, [.slice, .slice])
+        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane }, [3, 2])
         _ = try terrainPixels(in: host)
-        XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count,3)
+        XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count, 3)
         editing.clear()
         _ = try terrainPixels(in: host)
-        XCTAssertEqual(host.convert(scene.bounds,from: scene),sceneBounds)
+        XCTAssertEqual(host.convert(scene.bounds, from: scene), sceneBounds)
         await session.maps.retire().value
         await editing.finish()
     }
 
     func testFlyingPastTheReadySliceKeepsItsEdgesCoveredUntilReplacement() {
-        for projection in [MapProjection.north,.east] {
-            let geometry = LocalMapGeometry.plane(at: SIMD3(8,80,8),height: .overworld,projection: projection)
-            for offset in [-1000.0,0,1000] {
-                var camera = SIMD3<Double>(8,500,8)
+        for projection in [MapProjection.north, .east] {
+            let geometry = LocalMapGeometry.plane(at: SIMD3(8, 80, 8), height: .overworld, projection: projection)
+            for offset in [-1000.0, 0, 1000] {
+                var camera = SIMD3<Double>(8, 500, 8)
                 camera[projection.horizontalAxis] += offset
-                let region = MapPlaneSession.region(at: camera,height: .overworld,projection: projection,readyBounds: geometry.bounds)
-                let left = region.position(.zero)[projection.horizontalAxis],right = region.position(SIMD2(repeating: 1))[projection.horizontalAxis]
-                XCTAssertGreaterThanOrEqual(left,geometry.bounds.lower.vector[projection.horizontalAxis])
-                XCTAssertLessThanOrEqual(right,geometry.bounds.upper.vector[projection.horizontalAxis]+1)
-                XCTAssertEqual(region.height,192)
+                let region = MapPlaneSession.region(at: camera, height: .overworld, projection: projection, readyBounds: geometry.bounds)
+                let left = region.position(.zero)[projection.horizontalAxis]
+                let right = region.position(SIMD2(repeating: 1))[projection.horizontalAxis]
+                XCTAssertGreaterThanOrEqual(left, geometry.bounds.lower.vector[projection.horizontalAxis])
+                XCTAssertLessThanOrEqual(right, geometry.bounds.upper.vector[projection.horizontalAxis] + 1)
+                XCTAssertEqual(region.height, 192)
             }
         }
     }
@@ -216,10 +249,10 @@ import Combine
         let fixture = try SliceReplacementFixture()
         defer { try? FileManager.default.removeItem(at: fixture.world) }
         try await fixture.preload()
-        fixture.start(x: 8,z: 8)
+        fixture.start(x: 8, z: 8)
         await fixture.plane.waitUntilIdle()
         fixture.verifyPlane(8)
-        fixture.start(x: 24,z: 9)
+        fixture.start(x: 24, z: 9)
         await fixture.plane.waitUntilIdle()
         fixture.verifyPlane(9)
         fixture.verifyCompletePublications()
@@ -227,25 +260,25 @@ import Combine
     }
 
     private func descendants(_ view: NSView) -> [NSView] {
-        view.subviews.flatMap { [$0]+descendants($0) }
+        view.subviews.flatMap { [$0] + descendants($0) }
     }
 
 }
 
-@MainActor private func terrainPixels<V: View>(in host: NSHostingView<V>,name: String? = nil) throws -> Int {
+@MainActor private func terrainPixels<V: View>(in host: NSHostingView<V>, name: String? = nil) throws -> Int {
     host.layoutSubtreeIfNeeded()
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
     host.layoutSubtreeIfNeeded()
     let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds,to: bitmap)
-    if let name,let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
-        try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    if let name, let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name + ".png"))
     }
     var count = 0
-    for y in stride(from: 160,to: bitmap.pixelsHigh-40,by: 2) {
-        for x in stride(from: 20,to: bitmap.pixelsWide-20,by: 2) {
-            guard let color = bitmap.colorAt(x: x,y: y)?.usingColorSpace(.deviceRGB) else { continue }
-            if color.greenComponent > color.redComponent*1.15,color.greenComponent > color.blueComponent*1.25 { count += 1 }
+    for y in stride(from: 160, to: bitmap.pixelsHigh - 40, by: 2) {
+        for x in stride(from: 20, to: bitmap.pixelsWide - 20, by: 2) {
+            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+            if color.greenComponent > color.redComponent * 1.15, color.greenComponent > color.blueComponent * 1.25 { count += 1 }
         }
     }
     return count
@@ -267,8 +300,8 @@ import Combine
         let store = WorldStore(world: world)
         self.store = store
         document = WorldDocument(world: world) { try await store.documentSource($0) }
-        let texture = TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(40),160,80,255] })
-        materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : TestResources.materials()
+        let texture = TexturePixels(name: "stone", rgba: (0..<256).flatMap { _ in [UInt8(40), 160, 80, 255] })
+        materials = try temporary ? MaterialLibrary(textures: [texture], layers: ["stone": 0]) : TestResources.materials()
     }
 
     func removeTemporaryWorld() {
@@ -278,9 +311,9 @@ import Combine
     func show(radius: Double) async throws {
         session = DocumentSession(options: try LaunchOptions([]))
         let session = try XCTUnwrap(session)
-        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
+        await session.maps.connect(store: store, materials: materials, height: .overworld, document: document, bounds: nil)
         try openBeforeDelivery(radius: radius)
-        _ = try await store.read(ColumnAddress(x: 0,z: 0))
+        _ = try await store.read(ColumnAddress(x: 0, z: 0))
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
         await session.maps.waitUntilIdle()
@@ -290,7 +323,7 @@ import Combine
         session.maps.radius = 1
         session.maps.centerOnCamera()
         await session.maps.waitUntilIdle()
-        XCTAssertGreaterThan(try terrainPixels(in: makeHost(session)),8,"Returning to a close view must keep the prepared map")
+        XCTAssertGreaterThan(try terrainPixels(in: makeHost(session)), 8, "Returning to a close view must keep the prepared map")
         await session.maps.retire().value
         host = nil
         self.session = nil
@@ -300,33 +333,43 @@ import Combine
         let session = try XCTUnwrap(session)
         session.maps.shown = true
         session.maps.radius = radius
-        session.camera.position = temporary ? SIMD3(8,124,8) : SIMD3(-188,124,190)
+        session.camera.position = temporary ? SIMD3(8, 124, 8) : SIMD3(-188, 124, 190)
         host = makeHost(session)
-        XCTAssertLessThanOrEqual(try terrainPixels(in: XCTUnwrap(host)),8)
+        XCTAssertLessThanOrEqual(try terrainPixels(in: XCTUnwrap(host)), 8)
     }
 
     private func verifyDeliveryAndZoom(radius: Double) throws {
         let session = try XCTUnwrap(session)
-        if temporary { XCTAssertEqual(session.maps.region(.top).span,min((radius*2+1)*16,128)) }
-        else { XCTAssertLessThanOrEqual(session.maps.region(.top).span,(radius*2+1)*16) }
+        if temporary {
+            XCTAssertEqual(session.maps.region(.top).span, min((radius * 2 + 1) * 16, 128))
+        } else {
+            XCTAssertLessThanOrEqual(session.maps.region(.top).span, (radius * 2 + 1) * 16)
+        }
         if radius <= 32 {
-            XCTAssertGreaterThan(try terrainPixels(in: XCTUnwrap(host),name: "map-restored-\(Int(radius))"),8,"Already open M must display the delivered image")
+            XCTAssertGreaterThan(
+                try terrainPixels(in: XCTUnwrap(host), name: "map-restored-\(Int(radius))"), 8, "Already open M must display the delivered image")
         } else {
             XCTAssertFalse(try XCTUnwrap(session.maps.frame).coverage.isEmpty)
         }
-        let anchor = SIMD2(0.3,0.7),beforeZoom = session.maps.region(.top).position(anchor)
-        session.maps.zoom(2,anchor: anchor)
-        for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: 1e-7) }
-        session.maps.zoom(0.00001,anchor: anchor)
-        XCTAssertGreaterThanOrEqual(session.maps.region(.top).span,128)
-        XCTAssertLessThanOrEqual(session.maps.region(.top).span,Double(LocalMapGeometry.span)*2)
-        for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: max(1e-6,session.maps.region(.top).span*Double.ulpOfOne*4)) }
+        let anchor = SIMD2(0.3, 0.7)
+        let beforeZoom = session.maps.region(.top).position(anchor)
+        session.maps.zoom(2, anchor: anchor)
+        for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis], beforeZoom[axis], accuracy: 1e-7) }
+        session.maps.zoom(0.00001, anchor: anchor)
+        XCTAssertGreaterThanOrEqual(session.maps.region(.top).span, 128)
+        XCTAssertLessThanOrEqual(session.maps.region(.top).span, Double(LocalMapGeometry.span) * 2)
+        for axis in 0..<3 {
+            XCTAssertEqual(
+                session.maps.region(.top).position(anchor)[axis], beforeZoom[axis], accuracy: max(1e-6, session.maps.region(.top).span * Double.ulpOfOne * 4))
+        }
     }
 
     private func makeHost(_ session: DocumentSession) -> NSHostingView<AnyView> {
-        let host = NSHostingView(rootView: AnyView(MapWorkspace(session: session,usesMetal: false).frame(width: 800,height: 640)
-            .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())))
-        host.frame = CGRect(x: 0,y: 0,width: 800,height: 640)
+        let host = NSHostingView(
+            rootView: AnyView(
+                MapWorkspace(session: session, usesMetal: false).frame(width: 800, height: 640)
+                    .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())))
+        host.frame = CGRect(x: 0, y: 0, width: 800, height: 640)
         return host
     }
 }
@@ -344,26 +387,26 @@ import Combine
         let store = WorldStore(world: world)
         self.store = store
         document = WorldDocument(world: world) { try await store.documentSource($0) }
-        plane.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document)
+        plane.connect(store: store, materials: MaterialLibrary(textures: [], layers: [:]), height: .overworld, document: document)
         observation = plane.$content.compactMap { $0?.frame }.sink { [weak self] in self?.received.append($0) }
     }
 
     func preload() async throws {
-        _ = try await store.read(ColumnAddress(x: 0,z: 0))
+        _ = try await store.read(ColumnAddress(x: 0, z: 0))
     }
 
-    func start(x: Double,z: Double) {
-        plane.update(LocalMapGeometry.plane(at: SIMD3(x,80,z),height: .overworld,projection: .north),force: true)
+    func start(x: Double, z: Double) {
+        plane.update(LocalMapGeometry.plane(at: SIMD3(x, 80, z), height: .overworld, projection: .north), force: true)
     }
 
     func verifyPlane(_ z: Int) {
-        XCTAssertEqual(plane.frame?.geometry?.plane,z)
+        XCTAssertEqual(plane.frame?.geometry?.plane, z)
         XCTAssertNotNil(plane.image)
     }
 
     func verifyCompletePublications() {
-        XCTAssertGreaterThanOrEqual(received.count,2)
-        XCTAssertTrue(received.allSatisfy(\.isComplete),"Do not replace the last complete slice with partial terrain")
+        XCTAssertGreaterThanOrEqual(received.count, 2)
+        XCTAssertTrue(received.allSatisfy(\.isComplete), "Do not replace the last complete slice with partial terrain")
         observation?.cancel()
     }
 }

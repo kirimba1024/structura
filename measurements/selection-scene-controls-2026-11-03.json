@@ -1,0 +1,174 @@
+{
+  "date": "2026-11-03",
+  "scope": "UI03-11: selection corner readouts, contextual rotation and mirror, baseline transform preview and local undo",
+  "decisions": [
+    "0408",
+    "0409"
+  ],
+  "files_sha256": {
+    "Modules/Engine/Voxel/Sources/GridOrientation.swift": "c654f463dc022119cd7a8db7dd2c065f796b83b85f31935a2229aa41aaac5699",
+    "Modules/Engine/Voxel/Sources/GridTransform.swift": "59f025bb882bae0e016612c5b2adb007c3a6eb53d05142045417c6644018a14d",
+    "Modules/Engine/Voxel/Sources/BlockTransform.swift": "065a9ea8c5e3d6a0d58246187489f8765ab12471023a63dbf61037c01dc77c97",
+    "Modules/Engine/Voxel/Sources/BlockStateTransform.swift": "8a1a4421eed80d7d00d22f84dc7a0be0777ca6f2b5baf65c2e24c5e3dd9f541c",
+    "Modules/Engine/Voxel/Sources/ObjectTransform.swift": "7efd370ccc4d378cbbf411f1055461032490fbf62e174047ec448458e1b8bbe7",
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "bdec60c5ab041bf01e2ebe5938ac808be3bd66d7089327b3c042c1ddf07bba2b",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "047a0f1849feaa1af9b29b83041a4d11899ba001589efd59325791a12a7a44f9",
+    "Modules/Features/Editing/Sources/TrackpadRotationSession.swift": "22b17a5f1125842c393014742b9bca1711eff7217f479232ebfa13f6d4e5e482",
+    "Modules/Features/Editing/Composition/SelectionCornerLabels.swift": "f35c91128412a268df4d7cb0fee70ad729388a1f1f874055f9f9843fd903f5c8",
+    "Modules/Features/Editing/Composition/PlacementGizmo.swift": "4613ea699299082738ef00e67df3c12eaa85765102b87c6e468c89a8ffad09d7",
+    "Modules/Features/Editing/Composition/PlacementGizmoDrawing.swift": "66c3a451ffdedb8272ffe279ccdae3dbfc0e58d5bc434b06792e74f14397d21d",
+    "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "d131cc2360b29df49ad31475cc78d1a39529e51281172c8bf44060ef8d3fef9c",
+    "Modules/Features/Editing/Composition/EntityDragSession.swift": "bb2bd40655eb714bc5f051061837f7491801026f379aebafb6c1f4b4a592c937",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "a1e61d7ca3e1b1fadafd782fcbe37e50873d8af3ba8211e47d7d06163314b77d",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "630f5d4ee96a5677fa7e9f43e3fee6941366a1ce8bc9069fa9920fb9257332c8",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "dc46b8766fd6e66cd5a533f2093d1232c9815117a19ba82fc51924e153b7b7ac",
+    "Modules/Engine/Voxel/Tests/GridTransformTests.swift": "a8abb9946d8b4cfa14987b3b99e906ec93fd2386a29660aa173eade41bff57d2",
+    "Modules/Shell/Tests/TransformPreviewTests.swift": "d59d11892696506087663045678638e4197424ebe4e7a1f7eebd91287a70ba4c",
+    "Modules/Shell/Tests/SelectionSceneControlsTests.swift": "3a8c4bd0420c6f716401862a77793dc5775a08e930e59344e3f62fcf7a3716a6",
+    "Modules/Shell/Tests/RotationGizmoTests.swift": "8e8f5390e77db00bcfd06fd7e1fa53b09923927775574d0621ea0b36011825f1",
+    "Modules/Shell/Tests/BlockRotationWorkflowTests.swift": "9ec7d91270a329e368b249aeea2d7fe26a0d2fcdacbc5e209d30e48c65cafec6"
+  },
+  "debug_phases": [
+    {
+      "run": "build/dev/runs/20261103T083047.230778Z-096c98/run.json",
+      "source_sha256": "e997653d48863e96f55a282e8b1963b754f7bc6210cc06e071334393c7e7568c",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261103T083047.230778Z-096c98/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/PatternExpansionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+            "-only-testing:StructuraTests/SelectionSceneControlsTests",
+            "-only-testing:StructuraTests/TransformPreviewTests",
+            "test"
+          ],
+          "pid": 92991,
+          "log": "<PROJECT>/build/dev/runs/20261103T083047.230778Z-096c98/tests.log",
+          "seconds": 37.739,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 64,
+            "passedTests": 64,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261103T083608.093193Z-7c26fa/run.json",
+      "source_sha256": "5ce3386549e84ed48853cbef2ccb594f472376bd07ad0f4e9cee271115e1fc87",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261103T083608.093193Z-7c26fa/debug.xcresult",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionHandlePriorityTests",
+            "-only-testing:StructuraTests/SelectionSceneControlsTests",
+            "test"
+          ],
+          "pid": 93511,
+          "log": "<PROJECT>/build/dev/runs/20261103T083608.093193Z-7c26fa/tests.log",
+          "seconds": 58.083,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "shared_final_validation": {
+    "status": "pending",
+    "required_classes": [
+      "GridTransformTests",
+      "LossyRotationTests",
+      "TransformPreviewTests",
+      "SelectionSceneControlsTests",
+      "RotationGizmoTests",
+      "SelectionHandlePriorityTests",
+      "BlockRotationWorkflowTests",
+      "PatternExpansionTests"
+    ],
+    "remaining": "Coordinated Debug/Release, including block-grid pivot, stale Return, changing edge pivots inside Preview, and the full Expand-enabled visual capture."
+  },
+  "visual_qa": {
+    "scales": [
+      1,
+      2
+    ],
+    "backgrounds": [
+      "light",
+      "dark"
+    ],
+    "directory": "/private/tmp/structura-ui03-11",
+    "reviewed": "Corner labels avoid movement axes and white grips; background-free SF Symbols and text readouts."
+  },
+  "checks": {
+    "diff_check": "passed",
+    "swift_format": "passed",
+    "architecture": "723 Swift files, 0 cyclic groups"
+  },
+  "boundaries": [
+    "Synthetic/offscreen input; no visible application windows.",
+    "No source worlds saved; test writes use temporary fixtures.",
+    "Manual comfort assessment remains the user choice.",
+    "An active preview keeps at most 256 transform steps; Expand has a separate non-affine boundary."
+  ],
+  "validation": {
+    "combined_acceptance": {
+      "measurement": "measurements/user-feedback-2026-11-03.json",
+      "source_sha256": "811e224f5e8a4fb472df2048ff0910f9fdffa2c64ea27937eb180edae1b5cc29",
+      "Debug": "build/dev/runs/20261103T103830.738203Z-8483b5/run.json",
+      "Release": "build/dev/runs/20261103T104238.171708Z-9ce900/run.json",
+      "passed_without_skips": {
+        "Debug": 293,
+        "Release": 293
+      }
+    }
+  },
+  "final_source_files_sha256": {}
+}

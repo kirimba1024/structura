@@ -1,23 +1,25 @@
-import WorldModel
 import Foundation
+import WorldModel
 
 package struct BlockTransform: Sendable {
     package let axis: BlockAxis
     package let mirror: Bool
-
-    package func vector(_ p: SIMD3<Int>) -> SIMD3<Int> {
-        if mirror { var result = p; result[axis.index] = -result[axis.index]; return result }
-        switch axis {
-        case .x: return SIMD3(p.x,-p.z,p.y)
-        case .y: return SIMD3(-p.z,p.y,p.x)
-        case .z: return SIMD3(-p.y,p.x,p.z)
-        }
+    package let allowLoss: Bool
+    package let orientation: GridOrientation
+    package var keepsVertical: Bool { abs(vector(SIMD3<Int>(0, 1, 0)).y) == 1 }
+    package var keepsUp: Bool { vector(SIMD3<Int>(0, 1, 0)).y == 1 }
+    package var horizontalMirror: Bool {
+        vector(SIMD3<Int>(1, 0, 0)).x * vector(SIMD3<Int>(0, 0, 1)).z - vector(SIMD3<Int>(1, 0, 0)).z * vector(SIMD3<Int>(0, 0, 1)).x < 0
     }
 
-    package func point(_ p: BlockPosition,size: SIMD3<Int>) -> BlockPosition {
+    package func vector(_ p: SIMD3<Int>) -> SIMD3<Int> {
+        orientation.vector(p)
+    }
+
+    package func point(_ p: BlockPosition, size: SIMD3<Int>) -> BlockPosition {
         let end = vector(size &- SIMD3(repeating: 1))
-        let v = vector(SIMD3(p.x,p.y,p.z)) &- SIMD3(min(0,end.x),min(0,end.y),min(0,end.z))
-        return BlockPosition(x: v.x,y: v.y,z: v.z)
+        let v = vector(SIMD3(p.x, p.y, p.z)) &- SIMD3(min(0, end.x), min(0, end.y), min(0, end.z))
+        return BlockPosition(x: v.x, y: v.y, z: v.z)
     }
 
     package func direction(_ name: String) -> String {
@@ -25,62 +27,93 @@ package struct BlockTransform: Sendable {
     }
 
     package func direction(_ value: BlockDirection) -> BlockDirection {
-        if !mirror,axis == .y { return value.rotatedY(1) }
         return BlockDirection(vector: vector(value.vector))!
     }
 
-    package init(axis: BlockAxis, mirror: Bool) {
+    package init(axis: BlockAxis, mirror: Bool, allowLoss: Bool = false) {
         self.axis = axis
         self.mirror = mirror
+        self.allowLoss = allowLoss && !mirror
+        orientation = mirror ? .identity.mirrored(around: axis) : .identity.rotated(around: axis, quarters: 1)
+    }
+
+    package init(orientation: GridOrientation, allowLoss: Bool = false) {
+        self.orientation = orientation
+        axis = .y
+        mirror = orientation.reflected
+        self.allowLoss = allowLoss && !mirror
     }
 
 }
 
 extension BlockClipboard {
-    package func supportedRotationAxes(allowed: [String: [String: Set<String>]],check: @Sendable () throws -> Void = {}) throws -> Set<BlockAxis> {
+    package func supportedRotationAxes(allowed: [String: [String: Set<String>]], allowLoss: Bool = false, check: @Sendable () throws -> Void = {}) throws
+        -> Set<BlockAxis>
+    {
         try check()
         try validate()
         var supported: Set<BlockAxis> = []
         for axis in BlockAxis.allCases {
-            let transform = BlockTransform(axis: axis,mirror: false)
-            var states = palette,objects = objects,entities = entities ?? [],size = size
+            let transform = BlockTransform(axis: axis, mirror: false, allowLoss: allowLoss)
+            var states = palette
+            var objects = objects
+            var entities = entities ?? []
+            var size = size
             do {
                 for _ in 0..<4 {
                     states = try states.map { state in
                         try check()
-                        return try transform.state(state,allowed: allowed[state.name] ?? [:])
+                        return try transform.state(state, allowed: allowed[state.name] ?? [:])
                     }
-                    objects = try objects.map { object in try check(); return try transform.blockEntity(object,size: size,dataVersion: dataVersion) }
-                    entities = try entities.map { entity in try check(); return try transform.entity(entity,size: size,dataVersion: dataVersion,scope: anchorScope) }
+                    objects = try objects.map { object in
+                        try check()
+                        return try transform.blockEntity(object, size: size, dataVersion: dataVersion)
+                    }
+                    entities = try entities.map { entity in
+                        try check()
+                        return try transform.entity(entity, size: size, dataVersion: dataVersion, scope: anchorScope)
+                    }
                     let dimensions = transform.vector(size)
-                    size = SIMD3(abs(dimensions.x),abs(dimensions.y),abs(dimensions.z))
+                    size = SIMD3(abs(dimensions.x), abs(dimensions.y), abs(dimensions.z))
                 }
                 supported.insert(axis)
-            } catch is CancellationError { throw CancellationError() }
-            catch {}
+            } catch is CancellationError { throw CancellationError() } catch {}
         }
         return supported
     }
 
-    package func transformed(_ transform: BlockTransform,allowed: [String: [String: Set<String>]] = [:]) throws -> Self {
+    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:], check: @Sendable () throws -> Void = {}) throws
+        -> Self
+    {
+        try check()
+        if transform.orientation == .identity { return self }
         try validate()
-        let v = transform.vector(size), dimensions = SIMD3(abs(v.x),abs(v.y),abs(v.z))
-        var mapped: [BlockState] = [], paletteMap: [UInt32] = []
+        let v = transform.vector(size)
+        let dimensions = SIMD3(abs(v.x), abs(v.y), abs(v.z))
+        var mapped: [BlockState] = []
+        var paletteMap: [UInt32] = []
         var lookup: [BlockState: UInt32] = [:]
         for state in palette {
-            let next = try transform.state(state,allowed: allowed[state.name] ?? [:])
-            if lookup[next] == nil { lookup[next] = UInt32(mapped.count); mapped.append(next) }
+            try check()
+            let next = try transform.state(state, allowed: allowed[state.name] ?? [:])
+            if lookup[next] == nil {
+                lookup[next] = UInt32(mapped.count)
+                mapped.append(next)
+            }
             paletteMap.append(lookup[next]!)
         }
-        var output = [UInt32](repeating: Self.omitted,count: indices.count)
-        for (i,index) in indices.enumerated() where index != Self.omitted {
-            let p = BlockPosition(x: i%size.x,y: i/(size.x*size.z),z: i/size.x%size.z)
-            let target = transform.point(p,size: size)
-            output[target.x+target.z*dimensions.x+target.y*dimensions.x*dimensions.z] = paletteMap[Int(index)]
+        var output = [UInt32](repeating: Self.omitted, count: indices.count)
+        for (i, index) in indices.enumerated() where index != Self.omitted {
+            if i % 4096 == 0 { try check() }
+            let p = BlockPosition(x: i % size.x, y: i / (size.x * size.z), z: i / size.x % size.z)
+            let target = transform.point(p, size: size)
+            output[target.x + target.z * dimensions.x + target.y * dimensions.x * dimensions.z] = paletteMap[Int(index)]
         }
-        let transformed = try objects.map { try transform.blockEntity($0,size: size,dataVersion: dataVersion) }
-        let nodes = try entities?.map { try transform.entity($0,size: size,dataVersion: dataVersion,scope: anchorScope) }
-        let result = Self(dataVersion: dataVersion,size: dimensions,palette: mapped,indices: output,objects: transformed,entities: nodes,entityScope: anchorScope)
-        try result.validate(); return result
+        let transformed = try objects.map { try transform.blockEntity($0, size: size, dataVersion: dataVersion) }
+        let nodes = try entities?.map { try transform.entity($0, size: size, dataVersion: dataVersion, scope: anchorScope) }
+        let result = Self(
+            dataVersion: dataVersion, size: dimensions, palette: mapped, indices: output, objects: transformed, entities: nodes, entityScope: anchorScope)
+        try result.validate()
+        return result
     }
 }
