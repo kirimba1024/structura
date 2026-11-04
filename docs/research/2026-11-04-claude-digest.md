@@ -142,6 +142,10 @@
    **Сделано**, решение [0415](../decisions/0415-one-map-zoom-owner.md). Тесты
    `MapZoomTests` и переведённые `MapPresentationTests`, `MapSessionTests`.
    Атлас не тронут: у него своя навигация без предпросмотра.
+   MAP04-04 и MAP04-06 сделаны вне очереди: их файлы свободны. Спокойная карта без
+   надписей, временное состояние по центру под кнопками, координаты у курсора на
+   всех плоских картах, нижняя строка атласа убрана. Решение
+   [0416](../decisions/0416-one-place-for-map-status.md).
 5. **После коммита Codex** (Toolbar, Inspector, LoadingStatusBar, ToolWorkspace):
    - остаток HUD05;
    - SEL6, PREV04;

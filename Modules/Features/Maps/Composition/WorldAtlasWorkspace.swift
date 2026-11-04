@@ -23,7 +23,7 @@ struct WorldAtlasWorkspace: View {
     @State private var overviewBitmaps: [Int: CGImage] = [:]
     @State private var helpShown = false
     static let instructions =
-        "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain."
+        "Drag to pan. Scroll or pinch to zoom. Double-click verified saved terrain to move the scene camera. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks areas the overview does not know."
 
     init(session: DocumentSession, embedded: Bool = false, controlsHeight: CGFloat = 0, pointer: WorldAtlasPointer = WorldAtlasPointer()) {
         self.session = session
@@ -51,11 +51,7 @@ struct WorldAtlasWorkspace: View {
     var body: some View {
         Group {
             if embedded {
-                canvas
-                    .overlay(alignment: .topLeading) { WorldAtlasStatus(atlas: atlas).padding(8).background(Appearance.paper).padding(.top, controlsHeight) }
-                    .overlay(alignment: .bottomLeading) {
-                        WorldAtlasFooter(atlas: atlas, pointer: pointer, canvasSize: canvasSize).background(Appearance.paper)
-                    }
+                annotatedCanvas
             } else {
                 VStack(spacing: 0) {
                     PixelActionLayout {
@@ -72,9 +68,7 @@ struct WorldAtlasWorkspace: View {
                                 }
                         }
                     }.padding(8)
-                    WorldAtlasStatus(atlas: atlas).padding(.horizontal, 8).padding(.bottom, 8)
-                    canvas
-                    WorldAtlasFooter(atlas: atlas, pointer: pointer, canvasSize: canvasSize)
+                    annotatedCanvas
                 }
             }
         }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -106,6 +100,16 @@ struct WorldAtlasWorkspace: View {
             guard !Task.isCancelled, rasterRequest == request else { return }
             session.issues.report("Unable to prepare atlas images: " + error.localizedDescription)
         }
+    }
+
+    private var annotatedCanvas: some View {
+        canvas
+            .overlay(alignment: .topLeading) { WorldAtlasCursorReadout(atlas: atlas, pointer: pointer, canvasSize: canvasSize) }
+            .overlay(alignment: .top) {
+                if WorldAtlasStatus.shown(atlas) {
+                    WorldAtlasStatus(atlas: atlas).padding(8).background(Appearance.paper).padding(.top, embedded ? controlsHeight : 8)
+                }
+            }
     }
 
     private var canvas: some View {
@@ -206,18 +210,46 @@ private struct WorldAtlasBackground: View {
     }
 }
 
+private struct WorldAtlasCursorReadout: View {
+    let atlas: WorldAtlasSession
+    let pointer: WorldAtlasPointer
+    let canvasSize: CGSize
+
+    var body: some View {
+        if let point = pointer.point {
+            let world = atlas.viewport.world(at: SIMD2(Double(point.x), Double(point.y)), size: SIMD2(Double(canvasSize.width), Double(canvasSize.height)))
+            let text = "X \(Int(floor(world.x)))  Z \(Int(floor(world.y)))"
+            if let rect = MapCursorReadout.rect(for: text, at: point, in: canvasSize) { MapCursorReadout(text: text, rect: rect) }
+        }
+    }
+}
+
 private struct WorldAtlasStatus: View {
     let atlas: WorldAtlasSession
+
+    static func shown(_ atlas: WorldAtlasSession) -> Bool {
+        atlas.running || atlas.paused || atlas.stopped || atlas.failure != nil || atlas.pointFailure != nil
+    }
+
     var body: some View {
-        HStack(spacing: 8) {
-            Text(statusTitle).font(Appearance.note).lineLimit(3)
-            if atlas.running, let progress = atlas.progress, let total = progress.total, total > 0 {
-                ProgressView(value: Double(progress.completed), total: Double(total)).frame(width: 80)
-                Text(Double(progress.completed) / Double(total), format: .percent.precision(.fractionLength(0))).font(Appearance.note).monospacedDigit()
-            } else if atlas.running, !atlas.paused {
-                ProgressView().controlSize(.small)
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Text(statusTitle).font(Appearance.note).lineLimit(3)
+                if atlas.running, let progress = atlas.progress, let total = progress.total, total > 0 {
+                    ProgressView(value: Double(progress.completed), total: Double(total)).frame(width: 80)
+                    Text(Double(progress.completed) / Double(total), format: .percent.precision(.fractionLength(0))).font(Appearance.note).monospacedDigit()
+                } else if atlas.running, !atlas.paused {
+                    ProgressView().controlSize(.small)
+                }
             }
-        }.hoverHint(atlas.status).accessibilityLabel(atlas.status)
+            if let message = atlas.pointFailure { Text(message).font(Appearance.note).foregroundStyle(.red).lineLimit(2) }
+        }.hoverHint(atlas.status + "\n" + coverage).accessibilityLabel(atlas.status)
+    }
+
+    private var coverage: String {
+        if (atlas.running || atlas.stopped) && atlas.overview != nil { return "Partial coarse colors · detail is loading" }
+        if atlas.footprint != nil && (atlas.running || atlas.stopped) { return "Saved areas · map colors are loading" }
+        return "Saved overview · checkerboard is unknown"
     }
 
     private var statusTitle: String {
@@ -232,30 +264,6 @@ private struct WorldAtlasStatus: View {
         case .building: return "Drawing map"
         case .finishing: return "Finishing overview"
         }
-    }
-}
-
-private struct WorldAtlasFooter: View {
-    let atlas: WorldAtlasSession
-    let pointer: WorldAtlasPointer
-    let canvasSize: CGSize
-    var body: some View {
-        HStack(spacing: 8) {
-            if let message = atlas.pointFailure {
-                Text(message).lineLimit(2)
-            } else {
-                Text(
-                    (atlas.running || atlas.stopped) && atlas.overview != nil
-                        ? "Partial coarse colors · detail is loading"
-                        : atlas.footprint != nil && (atlas.running || atlas.stopped)
-                            ? "Saved areas · map colors are loading" : "Saved overview · checkerboard is unknown")
-            }
-            if let point = pointer.point {
-                let point = atlas.viewport.world(
-                    at: SIMD2(Double(point.x), Double(point.y)), size: SIMD2(Double(canvasSize.width), Double(canvasSize.height)))
-                Text("X \(Int(floor(point.x)))  Z \(Int(floor(point.y)))").monospacedDigit().fixedSize()
-            }
-        }.font(Appearance.note).padding(8).lineLimit(2)
     }
 }
 

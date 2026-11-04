@@ -71,12 +71,7 @@ struct MapCanvas: View {
                         )
                         .frame(width: hud.rect.width, height: hud.rect.height, alignment: .topLeading).position(x: hud.rect.midX, y: hud.rect.midY)
                     }
-                    if let readout {
-                        Text(readout.text).font(.system(size: 11, design: .monospaced)).foregroundStyle(Appearance.ink).lineLimit(1).minimumScaleFactor(0.8)
-                            .padding(.horizontal, 4).frame(width: readout.rect.width, height: readout.rect.height)
-                            .background(Appearance.paper.opacity(0.94)).allowsHitTesting(false).accessibilityHidden(true)
-                            .position(x: readout.rect.midX, y: readout.rect.midY)
-                    }
+                    if let readout { MapCursorReadout(text: readout.text, rect: readout.rect) }
                 }.frame(width: size.width, height: size.height, alignment: .topLeading)
             }.background {
                 if gpu, let frame {
@@ -170,13 +165,7 @@ struct MapCanvas: View {
     private func cursorReadout(size: CGSize, region: MapViewRegion) -> (text: String, rect: CGRect)? {
         guard let cursorPoint, let position = cursorCoordinates(at: cursorPoint, size: size, region: region) else { return nil }
         let text = "X \(position.x)  Y \(position.y)  Z \(position.z)"
-        let width = min(
-            size.width - 8, ceil((text as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)]).width) + 8)
-        guard width > 0, size.height >= 24 else { return nil }
-        return (
-            text,
-            CGRect(x: max(4, min(size.width - width - 4, cursorPoint.x + 8)), y: max(4, min(size.height - 22, cursorPoint.y + 14)), width: width, height: 18)
-        )
+        return MapCursorReadout.rect(for: text, at: cursorPoint, in: size).map { (text, $0) }
     }
 
     private func visibleRegion(_ size: CGSize, camera: CameraPresentation) -> MapViewRegion {

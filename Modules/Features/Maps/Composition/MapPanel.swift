@@ -212,17 +212,19 @@ struct MapWorkspace: View {
                     image: session.maps.contents[session.maps.projection]?.image, projection: session.maps.projection, usesMetal: usesMetal,
                     labelExclusions: [statusFrame, legendFrame] + controlFrames.values
                 )
-                .overlay(alignment: .topLeading) {
-                    let status = session.maps.status(session.maps.projection)
-                    Text(status).lineLimit(3).frame(maxWidth: session.maps.pointFailure == nil ? nil : 440, alignment: .leading)
-                        .hoverHint(status)
-                        .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
-                        .onGeometryChange(for: CGRect.self) {
-                            $0.frame(in: .named("map workspace"))
-                        } action: {
-                            statusFrame = $0
-                        }
-                        .padding(.top, controlsFrame.height)
+                .overlay(alignment: .top) {
+                    if let status = session.maps.status(session.maps.projection) {
+                        Text(status).lineLimit(3).frame(maxWidth: 440)
+                            .hoverHint(status)
+                            .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                            .onGeometryChange(for: CGRect.self) {
+                                $0.frame(in: .named("map workspace"))
+                            } action: {
+                                statusFrame = $0
+                            }
+                            .onDisappear { statusFrame = .zero }
+                            .padding(.top, controlsFrame.height)
+                    }
                 }
                 .overlay(alignment: .topTrailing) {
                     if session.maps.mode == .surface, session.maps.colorStyle.coloring == .height {

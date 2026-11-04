@@ -101,7 +101,7 @@ import XCTest
         XCTAssertTrue(session.maps.frame?.depths?.contains { $0 >= 0 } == true)
         session.maps.setPlane(2000)
         await session.maps.waitUntilIdle()
-        XCTAssertTrue(session.maps.status(.top).contains("No blocks on this plane"))
+        XCTAssertTrue(session.maps.status(.top)?.contains("No blocks on this plane") == true)
         let after = await store.statistics()
         XCTAssertEqual(after.reads, before.reads)
         await session.maps.retire().value

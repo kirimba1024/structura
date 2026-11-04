@@ -238,11 +238,10 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         return !frame.isComplete || (mode != .surface && frame.revision != mapTicket)
     }
 
-    package func status(_ projection: MapProjection) -> String {
+    package func status(_ projection: MapProjection) -> String? {
         if let pointFailure { return pointFailure }
         let plane = effectivePlane
-        let view = mode == .surface ? mode.title : "\(mode == .cave ? "Caves" : mode.title) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
-        let title = view
+        let title = mode == .surface ? mode.title : "\(mode == .cave ? "Caves" : mode.title) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
         let frame = contents[projection]?.frame
         if isUpdating(projection) {
             let count = frame.map { " · \($0.loaded) / \($0.total) chunks" } ?? ""
@@ -256,7 +255,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         if mode != .surface, let frame, frame.depths?.contains(where: { $0 >= 0 }) == false {
             return "\(title) · \(mode == .slice ? "No blocks on this plane" : "No blocks in this area")"
         }
-        return title
+        return nil
     }
 
     package func exactPosition(in frame: MapFrame, x: Double, z: Double) -> BlockPosition? {
