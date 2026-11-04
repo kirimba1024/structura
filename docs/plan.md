@@ -50,7 +50,7 @@
 13. **Поверхности:** [пересекающийся BLEND и остальные native-семейства](research/2026-10-28-render-surfaces/README.md).
     Принятые B–E не повторять; OIT и массовое удаление совпадающих граней не приняты.
 14. **UX04 — от пользователя 04.11, цитаты дословно; первым ICE04:** [лёд, «тени» и 30–60 FPS](research/2026-11-04-claude-ice-blend-fps.md): ключ и повтор порядка — [0414](decisions/0414-terrain-blend-order-reuse.md), открыты склейка BLEND, этап замера и живые 120 FPS;
-    [масштаб, шапка и подписи карт](research/2026-11-04-claude-maps-feedback.md), [выделение, Preview в Undo/Redo и метки A/B](research/2026-11-04-claude-selection-history.md).
+    [масштаб, шапка и подписи карт](research/2026-11-04-claude-maps-feedback.md), [выделение, Preview в Undo/Redo и метки A/B](research/2026-11-04-claude-selection-history.md), [опции Paint/Erase](research/2026-11-04-claude-tool-options-ux.md).
 
 ## Сопровождение и условия принятия
 
