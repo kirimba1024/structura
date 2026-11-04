@@ -1,15 +1,15 @@
-import Foundation
-import XCTest
-import Synchronization
-import TestSupport
-import MapsCore
-import Meshing
-import WorldModel
-import Formats
 import Assets
 import Document
-import WorldFiles
+import Formats
+import Foundation
+import MapsCore
+import Meshing
 import Streaming
+import Synchronization
+import TestSupport
+import WorldFiles
+import WorldModel
+import XCTest
 
 final class MapCachedTerrainTests: XCTestCase {
     func testRepeatedTeleportRestoresExactSurfaceAndEntityMarkersWithoutPreparingOrReadingAgain() async throws {
@@ -44,10 +44,10 @@ final class MapCachedTerrainTests: XCTestCase {
         let prepared = expectation(description: "Terrain delivered")
         let gate = DispatchSemaphore(value: 0)
         defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
-        try await fixture.verifyIndependentPreparation(occupied: occupied,prepared: prepared,gate: gate) {
-            await self.fulfillment(of: [occupied],timeout: 3)
+        try await fixture.verifyIndependentPreparation(occupied: occupied, prepared: prepared, gate: gate) {
+            await self.fulfillment(of: [occupied], timeout: 3)
         } delivered: {
-            await self.fulfillment(of: [prepared],timeout: 3)
+            await self.fulfillment(of: [prepared], timeout: 3)
         }
     }
 
@@ -57,8 +57,8 @@ final class MapCachedTerrainTests: XCTestCase {
         let occupied = expectation(description: "Map worker occupied")
         let gate = DispatchSemaphore(value: 0)
         defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
-        try await fixture.verifyLatestView(occupied: occupied,gate: gate) {
-            await self.fulfillment(of: [occupied],timeout: 3)
+        try await fixture.verifyLatestView(occupied: occupied, gate: gate) {
+            await self.fulfillment(of: [occupied], timeout: 3)
         }
     }
 
@@ -68,8 +68,8 @@ final class MapCachedTerrainTests: XCTestCase {
         let occupied = expectation(description: "Map worker occupied")
         let gate = DispatchSemaphore(value: 0)
         defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
-        try await fixture.verifyBoundedStop(occupied: occupied,gate: gate) {
-            await self.fulfillment(of: [occupied],timeout: 3)
+        try await fixture.verifyBoundedStop(occupied: occupied, gate: gate) {
+            await self.fulfillment(of: [occupied], timeout: 3)
         }
     }
 }
@@ -77,19 +77,20 @@ final class MapCachedTerrainTests: XCTestCase {
 private final class CachedTerrainMapFixture: Sendable {
     let world: URL
     let cache: URL
-    let address = ColumnAddress(x: 0,z: 0)
-    let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(90),120,150,255],count: 256).flatMap { $0 })],layers: ["stone":0])
+    let address = ColumnAddress(x: 0, z: 0)
+    let materials = MaterialLibrary(
+        textures: [TexturePixels(name: "stone", rgba: Array(repeating: [UInt8(90), 120, 150, 255], count: 256).flatMap { $0 })], layers: ["stone": 0])
 
     init() throws {
         world = try makeTestWorld()
         cache = world.appendingPathComponent("terrain-cache")
-        let entity: NBT = .compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(8),.double(17),.double(8)])])
-        let data = try NBTWriter.encode(.compound(["DataVersion":.int(3955),"Position":.ints([0,0]),"Entities":.list(type: 10,[entity])]))
-        try AnvilWriter.write([address:data],to: world.appendingPathComponent("entities"))
+        let entity: NBT = .compound(["id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(8), .double(17), .double(8)])])
+        let data = try NBTWriter.encode(.compound(["DataVersion": .int(3955), "Position": .ints([0, 0]), "Entities": .list(type: 10, [entity])]))
+        try AnvilWriter.write([address: data], to: world.appendingPathComponent("entities"))
     }
 
     func prepareCache() async throws {
-        let products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: cache))
+        let products = TerrainProducts(world: world, materials: materials, cache: TerrainCache(directory: cache))
         let prepared = try await products.prepare(address)
         XCTAssertFalse(try XCTUnwrap(prepared).reused)
         await products.finish()
@@ -97,138 +98,147 @@ private final class CachedTerrainMapFixture: Sendable {
 
     func verifyTeleportReuse() async throws {
         let store = WorldStore(world: world)
-        let overview = MapOverview(store: store,materials: materials)
-        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        let overview = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView())
         _ = try await store.read(address)
         await overview.waitUntilIdle()
-        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0,y: -64,z: 0),.init(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
-        let first = await overview.project(geometry,view: DocumentView(),revision: 1)
+        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0, y: -64, z: 0), .init(x: 15, y: 319, z: 15)), projection: .top, mode: .surface, plane: 0)
+        let first = await overview.project(geometry, view: DocumentView(), revision: 1)
         let expected = try XCTUnwrap(first)
-        let before = await overview.statistics(),reads = await store.statistics()
+        let before = await overview.statistics()
+        let reads = await store.statistics()
         let snapshotRevision = await overview.historyTiles[address]?.revision
         for _ in 0..<3 {
-            await store.setCartographyCenter(address.offset(80,80))
-            let away = await overview.project(geometry,view: DocumentView(),revision: 2)
-            XCTAssertEqual(away?.total,0)
+            await store.setCartographyCenter(address.offset(80, 80))
+            let away = await overview.project(geometry, view: DocumentView(), revision: 2)
+            XCTAssertEqual(away?.total, 0)
             XCTAssertTrue(away?.known?.allSatisfy { $0 == 0 } == true)
             await store.setCartographyCenter(address)
             await overview.waitUntilIdle()
-            let restored = await overview.project(geometry,view: DocumentView(),revision: 3)
-            XCTAssertEqual(restored?.pixels,expected.pixels)
-            XCTAssertEqual(restored?.depths,expected.depths)
-            XCTAssertEqual(restored?.known,expected.known)
-            XCTAssertEqual(restored?.textures?.indices,expected.textures?.indices)
-            XCTAssertEqual(restored?.textures?.tiles.map(\.pixels),expected.textures?.tiles.map(\.pixels))
-            let entities = await store.cartographyEntities([address],view: DocumentView())
-            XCTAssertEqual(entities.map(\.id),["minecraft:pig"])
+            let restored = await overview.project(geometry, view: DocumentView(), revision: 3)
+            XCTAssertEqual(restored?.pixels, expected.pixels)
+            XCTAssertEqual(restored?.depths, expected.depths)
+            XCTAssertEqual(restored?.known, expected.known)
+            XCTAssertEqual(restored?.textures?.indices, expected.textures?.indices)
+            XCTAssertEqual(restored?.textures?.tiles.map(\.pixels), expected.textures?.tiles.map(\.pixels))
+            let entities = await store.cartographyEntities([address], view: DocumentView())
+            XCTAssertEqual(entities.map(\.id), ["minecraft:pig"])
         }
-        let after = await overview.statistics(),finalReads = await store.statistics()
+        let after = await overview.statistics()
+        let finalReads = await store.statistics()
         let finalRevision = await overview.historyTiles[address]?.revision
-        XCTAssertEqual(finalRevision,snapshotRevision)
-        XCTAssertEqual(after.source.prepared,before.source.prepared)
-        XCTAssertEqual(after.source.pending,0)
-        XCTAssertEqual(after.raster?.builds,before.raster?.builds)
-        XCTAssertEqual(after.retained?.hits,3)
-        XCTAssertLessThanOrEqual(after.retained?.bytes ?? Int.max,256 << 20)
-        XCTAssertEqual(finalReads.reads,reads.reads)
-        XCTAssertEqual(finalReads.decodes,reads.decodes)
+        XCTAssertEqual(finalRevision, snapshotRevision)
+        XCTAssertEqual(after.source.prepared, before.source.prepared)
+        XCTAssertEqual(after.source.pending, 0)
+        XCTAssertEqual(after.raster?.builds, before.raster?.builds)
+        XCTAssertEqual(after.retained?.hits, 3)
+        XCTAssertLessThanOrEqual(after.retained?.bytes ?? Int.max, 256 << 20)
+        XCTAssertEqual(finalReads.reads, reads.reads)
+        XCTAssertEqual(finalReads.decodes, reads.decodes)
         await overview.stop()
         let stopped = await overview.statistics()
-        XCTAssertEqual(stopped.retained?.bytes,0)
+        XCTAssertEqual(stopped.retained?.bytes, 0)
     }
 
     func verifyTeleportReuseAfterEdit() async throws {
         let store = WorldStore(world: world)
-        let overview = MapOverview(store: store,materials: materials)
-        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        let overview = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView())
         let source = try await store.documentSource(address)
         await overview.waitUntilIdle()
         let document = WorldDocument(world: world) { _ in source }
-                await store.setCartographyCenter(address.offset(80,80))
-        let point = BlockPosition(x: 1,y: 15,z: 1)
-        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
-        await store.updateCartography(view: change.view,affected: change.affected)
+        await store.setCartographyCenter(address.offset(80, 80))
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        let change = try await document.fill(BlockSelection(point, point), with: BlockState.air, id: UUID())
+        await store.updateCartography(view: change.view, affected: change.affected)
         let before = await overview.statistics()
         await store.setCartographyCenter(address)
         await overview.waitUntilIdle()
         let height = await overview.historyTiles[address]?.tile.heights?[17]
         let after = await overview.statistics()
-        XCTAssertEqual(height,14)
-        XCTAssertEqual(after.source.prepared,before.source.prepared+1)
-        XCTAssertEqual(after.retained?.hits,0)
+        XCTAssertEqual(height, 14)
+        XCTAssertEqual(after.source.prepared, before.source.prepared + 1)
+        XCTAssertEqual(after.retained?.hits, 0)
         await overview.stop()
     }
 
     func verifyCenterRecovery() async throws {
         let store = WorldStore(world: world)
-        let overview = MapOverview(store: store,materials: materials)
-        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
-        await store.setCartographyCenter(address.offset(-40,0))
-        await overview.setLocalCenter(address.offset(-40,0))
+        let overview = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView())
+        await store.setCartographyCenter(address.offset(-40, 0))
+        await overview.setLocalCenter(address.offset(-40, 0))
         _ = try await store.read(address)
         let empty = await overview.historyTiles.isEmpty
         XCTAssertTrue(empty)
         let before = await store.statistics()
         await store.setCartographyCenter(address)
         await overview.waitUntilIdle()
-        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0,y: -64,z: 0),.init(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
-        let frame = await overview.project(geometry,view: DocumentView(),revision: 1)
-        XCTAssertEqual(frame?.known?.filter { $0 == 255 }.count,256)
+        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0, y: -64, z: 0), .init(x: 15, y: 319, z: 15)), projection: .top, mode: .surface, plane: 0)
+        let frame = await overview.project(geometry, view: DocumentView(), revision: 1)
+        XCTAssertEqual(frame?.known?.filter { $0 == 255 }.count, 256)
         XCTAssertTrue(frame?.pixels.contains { $0 != 0 } == true)
-        let after = await store.statistics(),metrics = await overview.cachedSurfaceStatistics()
-        XCTAssertEqual(after.reads,before.reads); XCTAssertEqual(after.decodes,before.decodes)
-        XCTAssertEqual(metrics.reusedVolumes,1); XCTAssertEqual(metrics.pending,0)
+        let after = await store.statistics()
+        let metrics = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(after.reads, before.reads)
+        XCTAssertEqual(after.decodes, before.decodes)
+        XCTAssertEqual(metrics.reusedVolumes, 1)
+        XCTAssertEqual(metrics.pending, 0)
         await overview.stop()
     }
 
     func verifySurface() async throws {
         let store = WorldStore(world: world)
-        let history = MapOverview(store: store,materials: materials)
-        await store.configureCartography(materials: materials,history: history,view: DocumentView())
-        let products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: cache),store: store)
+        let history = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: history, view: DocumentView())
+        let products = TerrainProducts(world: world, materials: materials, cache: TerrainCache(directory: cache), store: store)
         let prepared = try await products.prepare(address)
         XCTAssertTrue(try XCTUnwrap(prepared).reused)
         let before = await store.statistics()
-        XCTAssertEqual(before.decodes,0)
+        XCTAssertEqual(before.decodes, 0)
         let productStats = await products.statistics()
-        XCTAssertEqual(productStats.meshBuilds,0)
+        XCTAssertEqual(productStats.meshBuilds, 0)
         await history.waitUntilIdle()
-        let retained = await store.cachedColumns([address]),decoded = await store.statistics()
+        let retained = await store.cachedColumns([address])
+        let decoded = await store.statistics()
         XCTAssertNotNil(retained[address])
         _ = try await store.read(address)
         let reused = await store.statistics()
-        XCTAssertEqual(reused.decodes,decoded.decodes)
-        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: -64,z: 0),BlockPosition(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
-        let frame = await history.project(geometry,view: DocumentView(),revision: 1)
-        XCTAssertEqual(frame?.total,1)
+        XCTAssertEqual(reused.decodes, decoded.decodes)
+        let geometry = MapGeometry(
+            bounds: BlockSelection(BlockPosition(x: 0, y: -64, z: 0), BlockPosition(x: 15, y: 319, z: 15)), projection: .top, mode: .surface, plane: 0)
+        let frame = await history.project(geometry, view: DocumentView(), revision: 1)
+        XCTAssertEqual(frame?.total, 1)
         XCTAssertTrue(frame?.pixels.contains { $0 != 0 } == true)
         let after = await store.statistics()
-        XCTAssertEqual(after.reads,before.reads)
-        let entities = await store.cartographyEntities([address],view: DocumentView())
-        XCTAssertEqual(entities.map(\.id),["minecraft:pig"])
+        XCTAssertEqual(after.reads, before.reads)
+        let entities = await store.cartographyEntities([address], view: DocumentView())
+        XCTAssertEqual(entities.map(\.id), ["minecraft:pig"])
         let output = Mutex<MapFrame?>(nil)
-        let map = WorldMap(store: store,materials: materials,localPresentation: true) { frame in output.withLock { $0 = frame } }
+        let map = WorldMap(store: store, materials: materials, localPresentation: true) { frame in output.withLock { $0 = frame } }
         await map.useOverview(history)
-        await map.update(geometry: geometry,view: DocumentView(),revision: 1)
+        await map.update(geometry: geometry, view: DocumentView(), revision: 1)
         await map.waitUntilIdle()
         XCTAssertTrue(output.withLock { $0?.hasEntityMarkers == true && $0?.entities.count == 1 })
         await map.finish()
         let stats = await history.cachedSurfaceStatistics()
-        XCTAssertEqual(stats.prepared,1)
-        XCTAssertEqual(stats.failed,0)
-        XCTAssertEqual(stats.pendingBytes,0)
+        XCTAssertEqual(stats.prepared, 1)
+        XCTAssertEqual(stats.failed, 0)
+        XCTAssertEqual(stats.pendingBytes, 0)
         await history.stop()
         await products.finish()
     }
 
-    func verifyIndependentPreparation(occupied: XCTestExpectation,prepared: XCTestExpectation,gate: DispatchSemaphore,
-                                     started: () async -> Void,delivered: () async -> Void) async throws {
+    func verifyIndependentPreparation(
+        occupied: XCTestExpectation, prepared: XCTestExpectation, gate: DispatchSemaphore,
+        started: () async -> Void, delivered: () async -> Void
+    ) async throws {
         let store = WorldStore(world: world)
-        let history = MapOverview(store: store,materials: materials)
-        await store.configureCartography(materials: materials,history: history,view: DocumentView())
-        let busy = holdWorkers(history,occupied: occupied,gate: gate)
+        let history = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: history, view: DocumentView())
+        let busy = holdWorkers(history, occupied: occupied, gate: gate)
         await started()
-        let products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: cache),store: store)
+        let products = TerrainProducts(world: world, materials: materials, cache: TerrainCache(directory: cache), store: store)
         let work = Task {
             let value = try await products.prepare(address)
             prepared.fulfill()
@@ -237,44 +247,45 @@ private final class CachedTerrainMapFixture: Sendable {
         await delivered()
         releaseWorkers(gate)
         let reused = try await work.value
-        XCTAssertEqual(reused,true)
+        XCTAssertEqual(reused, true)
         _ = try await busy.value
         await history.waitUntilIdle()
         let stats = await history.cachedSurfaceStatistics()
-        XCTAssertEqual(stats.prepared,1)
-        await history.stop(); await products.finish()
+        XCTAssertEqual(stats.prepared, 1)
+        await history.stop()
+        await products.finish()
     }
 
-    func verifyLatestView(occupied: XCTestExpectation,gate: DispatchSemaphore,started: () async -> Void) async throws {
+    func verifyLatestView(occupied: XCTestExpectation, gate: DispatchSemaphore, started: () async -> Void) async throws {
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
-        let history = MapOverview(store: store,materials: materials)
-        let busy = holdWorkers(history,occupied: occupied,gate: gate)
+        let history = MapOverview(store: store, materials: materials)
+        let busy = holdWorkers(history, occupied: occupied, gate: gate)
         await started()
         let source = try XCTUnwrap(AnvilReader(world: world).source(address))
-        await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: DocumentView()))
-        let point = BlockPosition(x: 1,y: 15,z: 1)
-        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
+        await history.offerCachedSource(MapSurfaceSource(address: address, source: source, view: DocumentView()))
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        let change = try await document.fill(BlockSelection(point, point), with: BlockState.air, id: UUID())
         await history.invalidateSurfaceSources(in: [address])
-        await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: change.view))
+        await history.offerCachedSource(MapSurfaceSource(address: address, source: source, view: change.view))
         releaseWorkers(gate)
         _ = try await busy.value
         await history.waitUntilIdle()
         let height = await history.historyTiles[address]?.tile.heights?[17]
-        XCTAssertEqual(height,14)
+        XCTAssertEqual(height, 14)
         await history.stop()
     }
 
-    func verifyBoundedStop(occupied: XCTestExpectation,gate: DispatchSemaphore,started: () async -> Void) async throws {
-        let history = MapOverview(store: WorldStore(world: world),materials: materials)
-        let busy = holdWorkers(history,occupied: occupied,gate: gate)
+    func verifyBoundedStop(occupied: XCTestExpectation, gate: DispatchSemaphore, started: () async -> Void) async throws {
+        let history = MapOverview(store: WorldStore(world: world), materials: materials)
+        let busy = holdWorkers(history, occupied: occupied, gate: gate)
         await started()
-        let source = ChunkSource(compression: 3,payload: Data(repeating: 0,count: 20 << 20))
-        for x in 0..<10 { await history.offerCachedSource(MapSurfaceSource(address: address.offset(x,0),source: source,view: DocumentView())) }
+        let source = ChunkSource(compression: 3, payload: Data(repeating: 0, count: 20 << 20))
+        for x in 0..<10 { await history.offerCachedSource(MapSurfaceSource(address: address.offset(x, 0), source: source, view: DocumentView())) }
         let stats = await history.cachedSurfaceStatistics()
-        XCTAssertLessThanOrEqual(stats.pendingBytes,64 << 20)
-        XCTAssertLessThanOrEqual(stats.peakPendingBytes,64 << 20)
-        XCTAssertGreaterThan(stats.dropped,0)
+        XCTAssertLessThanOrEqual(stats.pendingBytes, 64 << 20)
+        XCTAssertLessThanOrEqual(stats.peakPendingBytes, 64 << 20)
+        XCTAssertGreaterThan(stats.dropped, 0)
         await history.stop()
         releaseWorkers(gate)
         _ = try await busy.value
@@ -282,15 +293,20 @@ private final class CachedTerrainMapFixture: Sendable {
         let tiles = await history.historyTiles
         XCTAssertTrue(tiles.isEmpty)
         let after = await history.cachedSurfaceStatistics()
-        XCTAssertEqual(after.pendingBytes,0)
+        XCTAssertEqual(after.pendingBytes, 0)
     }
 
-    private func holdWorkers(_ history: MapOverview,occupied: XCTestExpectation,gate: DispatchSemaphore) -> Task<Void,Error> {
+    private func holdWorkers(_ history: MapOverview, occupied: XCTestExpectation, gate: DispatchSemaphore) -> Task<Void, Error> {
         occupied.expectedFulfillmentCount = MapOverview.surfacePreparationConcurrency
         return Task {
             try await withThrowingTaskGroup(of: Void.self) { group in
                 for _ in 0..<MapOverview.surfacePreparationConcurrency {
-                    group.addTask { try await history.compute.run { occupied.fulfill(); gate.wait() } }
+                    group.addTask {
+                        try await history.compute.run {
+                            occupied.fulfill()
+                            gate.wait()
+                        }
+                    }
                 }
                 try await group.waitForAll()
             }
