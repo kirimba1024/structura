@@ -217,7 +217,7 @@ extension MapOverview {
             await store.acceptCartographyEntities(result.3, at: request.address, terrain: signature.digest, entities: signature.entities, quarantined: result.5)
             await store.acceptCartographyVolume(result.4, terrain: signature.digest)
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
-            record(result.0, signature: signature, entities: result.3, sourceFingerprint: result.4.fingerprint)
+            record(result.0, source: (signature, result.4.fingerprint), entities: result.3)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
             if case WorldError.notGenerated = error {

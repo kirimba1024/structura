@@ -208,7 +208,7 @@ package actor WorldStore {
                 let signature = MapSurfaceSource.Signature(
                     digest: source.digest, entities: entities?.digest,
                     version: view.version(at: address, entities: false))
-                await cartography?.record(tile, signature: signature, entities: column.entities)
+                await cartography?.record(tile, source: (signature, column.fingerprint), entities: column.entities)
             }
         } else {
             await updateCartography(view: mapView, affected: [address])
@@ -448,7 +448,7 @@ package actor WorldStore {
                     digest: $0.terrain.digest, entities: $0.entities?.digest,
                     version: view.version(at: column.address, entities: false))
             }
-            await cartography.record(result.tile, signature: signature, entities: source?.entityValues ?? column.entities)
+            await cartography.record(result.tile, source: signature.map { ($0, base.fingerprint) }, entities: source?.entityValues ?? column.entities)
         }
     }
 

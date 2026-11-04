@@ -29,6 +29,13 @@ final class MapCachedTerrainTests: XCTestCase {
         defer { fixture.remove() }
         try await fixture.verifyCenterRecovery()
     }
+
+    func testReturningCameraKeepsSideProjectionColumnsAfterTheReadCacheIsEvicted() async throws {
+        let fixture = try CachedTerrainMapFixture()
+        defer { fixture.remove() }
+        try await fixture.verifySideProjectionAfterReturn()
+    }
+
     func testWarmTerrainCacheStillPopulatesTheLocalSurfaceWithoutMeshingAgain() async throws {
         let fixture = try CachedTerrainMapFixture()
         defer { fixture.remove() }
@@ -184,6 +191,31 @@ private final class CachedTerrainMapFixture: Sendable {
         XCTAssertEqual(after.decodes, before.decodes)
         XCTAssertEqual(metrics.reusedVolumes, 1)
         XCTAssertEqual(metrics.pending, 0)
+        await overview.stop()
+    }
+
+    func verifySideProjectionAfterReturn() async throws {
+        let store = WorldStore(world: world, byteLimit: 0)
+        let overview = MapOverview(store: store, materials: materials)
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView())
+        _ = try await store.read(address)
+        await store.setCartographyCenter(address.offset(80, 80))
+        await store.setCartographyCenter(address)
+        let read = try await store.inputs(address)
+        let inputs = try XCTUnwrap(read)
+        await store.prepareCachedCartography(inputs)
+        await overview.waitUntilIdle()
+        let output = Mutex<MapFrame?>(nil)
+        let map = WorldMap(store: store, materials: materials, localPresentation: true) { frame in output.withLock { $0 = frame } }
+        let side = MapGeometry(bounds: BlockSelection(.init(x: 0, y: -64, z: 0), .init(x: 15, y: 319, z: 15)), projection: .north, mode: .projection, plane: 0)
+        await map.update(geometry: side, view: DocumentView(), revision: 1)
+        await map.waitUntilIdle()
+        let frame = try XCTUnwrap(output.withLock { $0 })
+        XCTAssertEqual(frame.loaded, frame.total)
+        XCTAssertTrue(frame.known?.contains(255) == true)
+        let metrics = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(metrics.prepared, 0)
+        await map.finish()
         await overview.stop()
     }
 
