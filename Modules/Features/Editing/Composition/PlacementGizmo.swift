@@ -738,5 +738,8 @@ import simd
         self.press = press
         super.init()
     }
-    override func accessibilityPerformPress() -> Bool { press() }
+    override func accessibilityPerformPress() -> Bool {
+        let press = press
+        return MainActor.assumeIsolated { press() }
+    }
 }
