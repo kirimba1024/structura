@@ -71,7 +71,7 @@ import XCTest
         for plane in session.maps.crossSections {
             let frame = try XCTUnwrap(plane.frame)
             XCTAssertNotNil(frame.occupiedHeight)
-            let region = plane.region(at: session.camera.position, height: .overworld, aspect: 0.625)
+            let region = session.maps.miniRegion(at: session.camera.position, projection: plane.projection, size: CGSize(width: 320, height: 200), frame: frame)
             XCTAssertLessThan(region.center.y, session.camera.position.y)
             XCTAssertGreaterThan(
                 try render(

@@ -57,10 +57,10 @@ import XCTest
         let frame = MapFrame(
             origin: .init(x: 0, z: 0), width: 1024, pixels: Data(), loaded: 1, total: 1, geometry: geometry,
             coverage: [.init(x: 100, y: 200, width: 128, height: 128), .init(x: 228, y: 200, width: 128, height: 128)])
-        XCTAssertEqual(MapInteraction.boundedSpan(128, frame: frame), 128)
-        XCTAssertEqual(MapInteraction.boundedSpan(.infinity, frame: frame), 2048)
-        XCTAssertEqual(MapInteraction.boundedSpan(1e9, frame: frame, mini: true), 1024)
-        XCTAssertEqual(MapInteraction.boundedSpan(0.01, frame: frame), 4)
+        XCTAssertEqual(MapInteraction.boundedSpan(128, extent: 1024), 128)
+        XCTAssertEqual(MapInteraction.boundedSpan(.infinity, extent: 1024), 1024)
+        XCTAssertEqual(MapInteraction.boundedSpan(1e9, extent: 1024, mini: true), 1024)
+        XCTAssertEqual(MapInteraction.boundedSpan(0.01, extent: 1024), 4)
         let maps = MapSession()
         maps.shown = true
         let size = CGSize(width: 640, height: 400)
@@ -68,7 +68,7 @@ import XCTest
         let before = maps.region(.top, size: size).position(anchor)
         maps.scroll(.zoom(1e-9), size: size, projection: .top, anchor: anchor, frame: frame)
         let after = maps.region(.top, size: size)
-        XCTAssertEqual(maps.region(.top).span, 2048)
+        XCTAssertEqual(maps.region(.top).span, 1024, accuracy: 1e-9)
         XCTAssertEqual(after.position(anchor).x, before.x, accuracy: 1e-8)
         XCTAssertEqual(after.position(anchor).z, before.z, accuracy: 1e-8)
         maps.shown = false
@@ -341,7 +341,7 @@ import XCTest
     private func verifyDeliveryAndZoom(radius: Double) throws {
         let session = try XCTUnwrap(session)
         if temporary {
-            XCTAssertEqual(session.maps.region(.top).span, min((radius * 2 + 1) * 16, 128))
+            XCTAssertEqual(session.maps.region(.top).span, min((radius * 2 + 1) * 16, LocalMapGeometry.span), accuracy: 1e-9)
         } else {
             XCTAssertLessThanOrEqual(session.maps.region(.top).span, (radius * 2 + 1) * 16)
         }

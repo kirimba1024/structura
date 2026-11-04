@@ -1,5 +1,4 @@
 import Foundation
-import MapsCore
 import Meshing
 
 package enum MapScrollMotion: Sendable {
@@ -8,28 +7,16 @@ package enum MapScrollMotion: Sendable {
 }
 
 package enum MapInteraction {
-    package static func boundedSpan(_ span: Double, frame: MapFrame?, mini: Bool = false) -> Double {
-        var source = LocalMapGeometry.span
-        if let frame, frame.width > 0, frame.height > 0 {
-            let region = frame.region
-            var coverage = CGRect.null
-            for rect in frame.coverage where rect.width > 0 && rect.height > 0 {
-                coverage = coverage.union(CGRect(x: Double(rect.x), y: Double(rect.y), width: Double(rect.width), height: Double(rect.height)))
-            }
-            source =
-                coverage.isNull
-                ? max(region.span, region.height)
-                : max(Double(coverage.width) / Double(frame.width) * region.span, Double(coverage.height) / Double(frame.height) * region.height)
-        }
+    package static func boundedSpan(_ span: Double, extent: Double, mini: Bool = false) -> Double {
         let minimum = mini ? 16.0 : 4.0
-        let maximum = max(minimum, source * (mini ? 4 : 8))
+        let maximum = max(minimum, extent)
         return span.isFinite ? min(maximum, max(minimum, span)) : maximum
     }
 
-    package static func scroll(_ delta: SIMD2<Double>, precise: Bool, zoom: Bool) -> MapScrollMotion? {
+    package static func scroll(_ delta: SIMD2<Double>, precise: Bool, zoom: Bool, momentum: Bool = false) -> MapScrollMotion? {
         guard delta.x.isFinite, delta.y.isFinite, delta != .zero else { return nil }
         if precise, !zoom { return .pan(delta) }
-        guard delta.y != 0 else { return nil }
+        guard delta.y != 0, !momentum else { return nil }
         let exponent = min(2, max(-2, delta.y * (precise ? 0.01 : 0.12)))
         return .zoom(exp(exponent))
     }

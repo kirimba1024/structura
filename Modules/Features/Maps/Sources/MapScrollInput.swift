@@ -74,11 +74,13 @@ package struct MapScrollInput: NSViewRepresentable {
                     mouseEvent(event, at: CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY))
                     return event
                 }
-                guard accepts(CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY)),
+                guard accepts(CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY)) else { return event }
+                let momentum = !event.momentumPhase.isEmpty
+                guard
                     let motion = MapInteraction.scroll(
                         SIMD2(Double(event.scrollingDeltaX), Double(event.scrollingDeltaY)),
-                        precise: event.hasPreciseScrollingDeltas, zoom: zoomOnly || event.modifierFlags.contains(.command))
-                else { return event }
+                        precise: event.hasPreciseScrollingDeltas, zoom: zoomOnly || event.modifierFlags.contains(.command), momentum: momentum)
+                else { return momentum ? nil : event }
                 receive?(motion, CGPoint(x: point.x - bounds.minX, y: point.y - bounds.minY), bounds.size)
                 return nil
             }

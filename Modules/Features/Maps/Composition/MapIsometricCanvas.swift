@@ -20,8 +20,7 @@ struct MapIsometricCanvas: View {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            let base = session.maps.isometricRegion(size: size)
-            let zoomed = base.zoomed(by: magnification, at: SIMD2(anchor.x, anchor.y))
+            let zoomed = session.maps.zoomedIsometricRegion(size: size, by: magnification, at: SIMD2(anchor.x, anchor.y))
             let region = IsometricMapRegion(
                 center: zoomed.panned(SIMD2(translation.width / max(1, size.width), translation.height / max(1, size.height))),
                 span: zoomed.span, turn: zoomed.turn, aspect: zoomed.aspect)

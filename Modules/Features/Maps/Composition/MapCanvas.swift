@@ -180,11 +180,11 @@ struct MapCanvas: View {
     }
 
     private func visibleRegion(_ size: CGSize, camera: CameraPresentation) -> MapViewRegion {
-        let base =
+        let point = SIMD2<Double>(anchor.x, anchor.y)
+        let zoomed =
             session.maps.shown
-            ? session.maps.region(projection, size: size)
-            : session.maps.miniRegion(at: camera.position, projection: projection, size: size, frame: presentedFrame)
-        let zoomed = base.zoomed(by: magnification, at: SIMD2(anchor.x, anchor.y))
+            ? session.maps.zoomedRegion(projection, size: size, by: magnification, at: point).region
+            : session.maps.zoomedMiniRegion(at: camera.position, projection: projection, size: size, by: magnification, at: point, frame: presentedFrame)
         return MapViewRegion(
             center: zoomed.panned(SIMD2(translation.width / size.width, translation.height / size.height)), span: zoomed.span, projection: projection,
             verticalSpan: zoomed.verticalSpan)

@@ -176,12 +176,15 @@ struct MapCrossSection: View {
             control("zoom-out") {
                 IconActionButton(
                     "minus.magnifyingglass", title: "Zoom map out",
-                    detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged."
+                    detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.",
+                    disabledReason: session.maps.canZoomCrossSection(direction, factor: 0.5) ? nil : "The whole cross-section is already in view."
                 ) { session.maps.zoomCrossSection(direction, factor: 0.5) }
             }
             control("zoom-in") {
                 IconActionButton(
-                    "plus.magnifyingglass", title: "Zoom map in", detail: "Show more detail in this cross-section. Camera and document contents stay unchanged."
+                    "plus.magnifyingglass", title: "Zoom map in",
+                    detail: "Show more detail in this cross-section. Camera and document contents stay unchanged.",
+                    disabledReason: session.maps.canZoomCrossSection(direction, factor: 2) ? nil : "This is the closest zoom."
                 ) { session.maps.zoomCrossSection(direction, factor: 2) }
             }
         }.font(Appearance.note).padding(4)

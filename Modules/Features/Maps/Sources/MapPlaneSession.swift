@@ -22,7 +22,6 @@ import WorldModel
     package var frame: MapFrame? { content?.frame }
     package var image: CGImage? { content?.image }
     @Published package var projects = true
-    @Published package private(set) var span = 192.0
     @Published package private(set) var updating = false
     private var map: WorldMap?
     private var document: WorldDocument?
@@ -121,25 +120,12 @@ import WorldModel
             && geometry.startsAtPlane == desired.startsAtPlane
     }
 
-    package func zoom(_ factor: Double) {
-        guard factor.isFinite, factor > 0 else { return }
-        let next = max(16, span / factor)
-        if next.isFinite { span = next }
-    }
-
-    package func region(at position: SIMD3<Double>, height: WorldHeight, aspect: Double) -> MapViewRegion {
-        Self.region(
-            at: position, height: height, projection: projection, readyBounds: frame?.geometry?.bounds,
-            occupiedHeight: frame?.occupiedHeight(around: position, span: span), span: span, aspect: aspect)
-    }
-
     package static func region(
         at position: SIMD3<Double>, height: WorldHeight, projection: MapProjection, readyBounds: BlockSelection? = nil,
         occupiedHeight: WorldHeight? = nil, span: Double = 192, aspect: Double = 1
     ) -> MapViewRegion {
         var center = position
-        let horizontal = readyBounds.map { min(span, Double($0.dimensions[projection.horizontalAxis])) } ?? span
-        let vertical = horizontal * aspect
+        let vertical = span * aspect
         if let occupiedHeight {
             let lower = Double(occupiedHeight.minimum)
             let upper = Double(occupiedHeight.maximum)
@@ -155,9 +141,11 @@ import WorldModel
         }
         if let readyBounds {
             let axis = projection.horizontalAxis
-            center[axis] = min(readyBounds.upper.vector[axis] + 1 - horizontal / 2, max(readyBounds.lower.vector[axis] + horizontal / 2, center[axis]))
+            let lower = readyBounds.lower.vector[axis]
+            let upper = readyBounds.upper.vector[axis] + 1
+            center[axis] = span >= upper - lower ? (lower + upper) / 2 : min(upper - span / 2, max(lower + span / 2, center[axis]))
         }
-        return MapViewRegion(center: center, span: horizontal, projection: projection, verticalSpan: vertical)
+        return MapViewRegion(center: center, span: span, projection: projection, verticalSpan: vertical)
     }
 
 }

@@ -275,10 +275,16 @@ struct MapWorkspace: View {
             WorldAtlasNavigation(session: session)
         } else {
             PixelActionGroup {
-                IconActionButton("minus.magnifyingglass", title: "Zoom map out", detail: "Show twice as much map without moving the camera.") {
+                IconActionButton(
+                    "minus.magnifyingglass", title: "Zoom map out", detail: "Show twice as much map without moving the camera.",
+                    disabledReason: session.maps.canZoom(0.5) ? nil : "The whole map area is already in view."
+                ) {
                     session.maps.zoom(0.5)
                 }
-                IconActionButton("plus.magnifyingglass", title: "Zoom map in", detail: "Show the map at twice the scale without moving the camera.") {
+                IconActionButton(
+                    "plus.magnifyingglass", title: "Zoom map in", detail: "Show the map at twice the scale without moving the camera.",
+                    disabledReason: session.maps.canZoom(2) ? nil : "This is the closest zoom."
+                ) {
                     session.maps.zoom(2)
                 }
                 IconActionButton("camera", title: "Center map on camera", detail: "Move the map to the camera without changing zoom or document data.") {

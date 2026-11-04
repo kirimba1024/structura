@@ -251,7 +251,7 @@ import XCTest
             for plane in maps.crossSections {
                 let value = try XCTUnwrap(plane.frame)
                 XCTAssertTrue(value.depths?.contains(where: { $0 >= 0 }) == true)
-                let region = plane.region(at: position, height: .overworld, aspect: 0.625)
+                let region = maps.miniRegion(at: position, projection: plane.projection, size: CGSize(width: 640, height: 400), frame: value)
                 let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
                 let image = try renderer.snapshot(frame: value, region: region, width: 640, height: 400)
                 try ExportImages.png(image.pixels, width: image.width, height: image.height)

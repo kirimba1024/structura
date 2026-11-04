@@ -52,7 +52,7 @@ import XCTest
         maps.chooseMode(.slice)
         XCTAssertEqual(maps.projection, .north)
         XCTAssertEqual(maps.effectivePlane, 94)
-        XCTAssertEqual(maps.region(.north).span, maps.crossSections[0].span)
+        XCTAssertEqual(maps.region(.north).span, maps.miniSpan(.north))
         maps.setPlane(90)
         let span = maps.region(.north).span
         for direction in [MapProjection.south, .west, .east, .top, .bottom, .north] {
@@ -104,7 +104,7 @@ import XCTest
         XCTAssertEqual(geometry.plane, 8)
         XCTAssertEqual(geometry.bounds.lower.y, -64)
         XCTAssertEqual(geometry.bounds.upper.y, 319)
-        let viewport = maps.crossSectionRegion(at: SIMD3(8, 366, 8))
+        let viewport = maps.miniRegion(at: SIMD3(8, 366, 8), projection: .north, size: CGSize(width: 1, height: 1), frame: frame)
         XCTAssertGreaterThanOrEqual(frame.region.height, viewport.height)
         XCTAssertLessThanOrEqual(viewport.position(.zero).y, Double(geometry.bounds.upper.y + 1))
         XCTAssertTrue(frame.pixels.contains { $0 != 0 })
@@ -308,7 +308,7 @@ import XCTest
         await maps.retire().value
     }
 
-    func testCavesAndSlicesKeepTheChosenZoomBeyondLocalDataCoverage() {
+    func testCavesAndSlicesKeepTheChosenZoomIndependentOfLoadedCoverage() {
         let maps = MapSession()
         let camera = SIMD3<Double>(-100, 70, 200)
         maps.update(position: camera, sideVisible: false)
@@ -319,7 +319,7 @@ import XCTest
             XCTAssertEqual(maps.region(.top).center, camera)
             XCTAssertGreaterThanOrEqual(maps.region(.top).span, 16)
             maps.zoom(0.00001)
-            XCTAssertGreaterThan(maps.region(.top).span, Double(TerrainRange.blocks * 2 + 16))
+            XCTAssertEqual(maps.region(.top).span, LocalMapGeometry.span)
             let zoomed = maps.region(.top)
             maps.update(position: camera, sideVisible: false, force: true)
             XCTAssertEqual(maps.region(.top), zoomed)
@@ -337,8 +337,8 @@ import XCTest
         let anchor = SIMD2(0.2, 0.8)
         let before = maps.region(.top).position(anchor)
         let span = maps.region(.top).span
-        maps.zoom(0.125, anchor: anchor)
-        XCTAssertEqual(maps.region(.top).span, span * 8)
+        maps.zoom(0.5, anchor: anchor)
+        XCTAssertEqual(maps.region(.top).span, span * 2, accuracy: 1e-9)
         for axis in 0..<3 { XCTAssertEqual(maps.region(.top).position(anchor)[axis], before[axis], accuracy: 0.00001) }
         maps.centerOnCamera()
         XCTAssertEqual(maps.region(.top).center, SIMD3(-320, 70, 546))

@@ -366,22 +366,27 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         plane.update(LocalMapGeometry.plane(at: cameraPosition, height: mapHeightRange, projection: projection, projects: enabled), force: true)
     }
 
-    package func zoomCrossSection(_ projection: MapProjection, factor: Double) {
-        guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
-        guard factor.isFinite, factor > 0 else { return }
-        let span = miniSpans[projection] ?? plane.span
-        let next = MapInteraction.boundedSpan(span / factor, frame: plane.frame, mini: true)
-        miniSpans[projection] = next
-        plane.zoom(plane.span / next)
+    func zoomExtent(_ projection: MapProjection) -> Double {
+        guard let bounds = structureBounds else { return LocalMapGeometry.span }
+        return Double(max(bounds.dimensions[projection.horizontalAxis], bounds.dimensions[projection.verticalAxis]))
     }
 
-    package func crossSectionRegion(at position: SIMD3<Double>, projection: MapProjection = .north, aspect: Double = 1) -> MapViewRegion {
-        crossSections.first { $0.projection == projection }?.region(at: position, height: mapHeightRange, aspect: aspect)
-            ?? MapViewRegion(center: position, span: 192, projection: projection, verticalSpan: 192 * aspect)
+    func boundedSpan(_ span: Double, projection: MapProjection, mini: Bool = false) -> Double {
+        MapInteraction.boundedSpan(span, extent: zoomExtent(projection), mini: mini)
+    }
+
+    package func zoomCrossSection(_ projection: MapProjection, factor: Double) {
+        guard factor.isFinite, factor > 0 else { return }
+        miniSpans[projection] = boundedSpan(miniSpan(projection) / factor, projection: projection, mini: true)
+    }
+
+    package func canZoomCrossSection(_ projection: MapProjection, factor: Double) -> Bool {
+        let span = miniSpan(projection)
+        return boundedSpan(span / factor, projection: projection, mini: true) != span
     }
 
     package func region(_ projection: MapProjection) -> MapViewRegion {
-        let span = MapInteraction.boundedSpan((radius * 2 + 1) * 16, frame: contents[projection]?.frame)
+        let span = boundedSpan((radius * 2 + 1) * 16, projection: projection)
         if mode == .isometric { return MapViewRegion(center: pinnedCenter ?? cameraPosition, span: span, projection: .top) }
         if projection.depthAxis != 1, mode == .slice || mode == .projection {
             if let pinnedCenter { return MapViewRegion(center: pinnedCenter, span: span, projection: projection) }
@@ -426,14 +431,12 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 pinnedCenter = region.panned(SIMD2(pixels.x / size.width, pixels.y / size.height))
             case .zoom(let scale):
                 guard scale.isFinite, scale > 0 else { return }
-                let span = MapInteraction.boundedSpan(region.span / scale, frame: frame ?? contents[projection]?.frame)
-                let next = region.zoomed(by: region.span / span, at: anchor)
+                let next = zoomedIsometricRegion(size: size, by: scale, at: anchor)
                 radius = (next.span / 16 - 1) / 2
                 pinnedCenter = next.center
             }
             return
         }
-        let base = self.region(projection)
         let region = self.region(projection, size: size)
         switch motion {
         case .pan(let pixels):
@@ -443,12 +446,25 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)), SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite, scale > 0 else { return }
-            let expansion = region.span / base.span
-            let span = MapInteraction.boundedSpan(base.span / scale, frame: frame ?? contents[projection]?.frame)
-            let next = region.zoomed(by: base.span / span, at: anchor, minimumSpan: 4 * expansion)
-            radius = (next.span / expansion / 16 - 1) / 2
-            pinnedCenter = next.center
+            let next = zoomedRegion(projection, size: size, by: scale, at: anchor)
+            radius = (next.span / 16 - 1) / 2
+            pinnedCenter = next.region.center
         }
+    }
+
+    package func zoomedRegion(_ projection: MapProjection, size: CGSize, by scale: Double, at anchor: SIMD2<Double>) -> (region: MapViewRegion, span: Double) {
+        let base = region(projection)
+        let region = region(projection, size: size)
+        guard scale.isFinite, scale > 0, scale != 1 else { return (region, base.span) }
+        let expansion = region.span / base.span
+        let span = boundedSpan(base.span / scale, projection: projection)
+        return (region.zoomed(by: base.span / span, at: anchor, minimumSpan: 4 * expansion), span)
+    }
+
+    package func zoomedIsometricRegion(size: CGSize, by scale: Double, at anchor: SIMD2<Double>) -> IsometricMapRegion {
+        let region = isometricRegion(size: size)
+        guard scale.isFinite, scale > 0, scale != 1 else { return region }
+        return region.zoomed(by: region.span / boundedSpan(region.span / scale, projection: .top), at: anchor)
     }
 
     package func pan(_ translation: CGSize, size: CGSize, frame: MapFrame? = nil, projection: MapProjection? = nil) {
@@ -474,7 +490,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func isometricRegion(size: CGSize) -> IsometricMapRegion {
         IsometricMapRegion(
-            center: pinnedCenter ?? cameraPosition, span: MapInteraction.boundedSpan((radius * 2 + 1) * 16, frame: contents[.top]?.frame), turn: isometricTurn,
+            center: pinnedCenter ?? cameraPosition, span: boundedSpan((radius * 2 + 1) * 16, projection: .top), turn: isometricTurn,
             aspect: size.width / max(1, size.height))
     }
 
@@ -487,12 +503,14 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func zoom(_ magnification: Double, projection: MapProjection? = nil, anchor: SIMD2<Double> = SIMD2(repeating: 0.5)) {
         guard shown, magnification.isFinite, magnification > 0 else { return }
-        let direction = projection ?? self.projection
-        let current = self.region(direction)
-        let span = MapInteraction.boundedSpan(current.span / magnification, frame: contents[direction]?.frame)
-        let region = current.zoomed(by: current.span / span, at: anchor)
-        radius = (region.span / 16 - 1) / 2
-        pinnedCenter = region.center
+        let next = zoomedRegion(projection ?? self.projection, size: CGSize(width: 1, height: 1), by: magnification, at: anchor)
+        radius = (next.span / 16 - 1) / 2
+        pinnedCenter = next.region.center
+    }
+
+    package func canZoom(_ magnification: Double) -> Bool {
+        let span = region(projection).span
+        return boundedSpan(span / magnification, projection: projection) != span
     }
 
     package func focus(_ projection: MapProjection?) {
@@ -542,7 +560,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         if mode == .slice || mode == .projection {
             if previous != .slice && previous != .projection {
                 projection = .north
-                radius = (crossSections[0].span / 16 - 1) / 2
+                radius = (miniSpan(crossSections[0].projection) / 16 - 1) / 2
                 slice = nil
             }
             pinnedCenter = nil
