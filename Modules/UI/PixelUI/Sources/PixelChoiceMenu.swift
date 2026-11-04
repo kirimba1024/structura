@@ -1,48 +1,52 @@
 import SwiftUI
 
 package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
-    @Binding  package var selection: Value
+    @Binding package var selection: Value
     package let values: [Value]
     package let label: (Value) -> String
     package let prominent: Bool
     @Environment(\.isEnabled) private var enabled
 
-    package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
+    package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, values: values) }
 
     package func makeNSView(context: Context) -> PixelPopUpButton {
-        let button = PixelPopUpButton(frame: .zero,pullsDown: false)
-        button.target = context.coordinator; button.action = #selector(Coordinator.choose(_:))
-        button.setContentHuggingPriority(.defaultLow,for: .horizontal)
-        button.setContentCompressionResistancePriority(.defaultLow,for: .horizontal)
-        updateNSView(button,context: context)
+        let button = PixelPopUpButton(frame: .zero, pullsDown: false)
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.choose(_:))
+        button.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        updateNSView(button, context: context)
         return button
     }
 
-    package func sizeThatFits(_ proposal: ProposedViewSize,nsView: PixelPopUpButton,context: Context) -> CGSize? {
+    package func sizeThatFits(_ proposal: ProposedViewSize, nsView: PixelPopUpButton, context: Context) -> CGSize? {
         let natural = nsView.intrinsicContentSize.width
-        let width = proposal.width.flatMap { $0.isFinite ? min(natural,max(0,$0)) : nil } ?? natural
-        return CGSize(width: width,height: Appearance.controlHeight)
+        let width = proposal.width.flatMap { $0.isFinite ? min(natural, max(0, $0)) : nil } ?? natural
+        return CGSize(width: width, height: Appearance.controlHeight)
     }
 
-    package func updateNSView(_ button: PixelPopUpButton,context: Context) {
+    package func updateNSView(_ button: PixelPopUpButton, context: Context) {
         let selected = values.firstIndex(of: selection)
-        let entries = selected == nil ? values+[selection] : values
+        let entries = selected == nil ? values + [selection] : values
         context.coordinator.selection = $selection
         context.coordinator.values = entries
         let titles = entries.map(label)
         if button.itemTitles != titles {
             let menu = NSMenu()
             menu.autoenablesItems = false
-            for title in titles { menu.addItem(NSMenuItem(title: title,action: nil,keyEquivalent: "")) }
+            for title in titles { menu.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: "")) }
             button.menu = menu
             button.invalidateIntrinsicContentSize()
         }
-        for (index,item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
+        for (index, item) in button.itemArray.enumerated() { item.isEnabled = index < values.count }
         button.selectItem(at: selected ?? values.count)
         button.updateCheckmark()
         button.isEnabled = enabled && !values.isEmpty
-        if button.prominent != prominent { button.prominent = prominent; button.invalidateIntrinsicContentSize() }
-        button.font = .systemFont(ofSize: Appearance.bodySize,weight: prominent ? .semibold : .regular)
+        if button.prominent != prominent {
+            button.prominent = prominent
+            button.invalidateIntrinsicContentSize()
+        }
+        button.font = .systemFont(ofSize: Appearance.bodySize, weight: prominent ? .semibold : .regular)
         button.bezelStyle = .rounded
         button.controlSize = .regular
         button.isBordered = true
@@ -50,17 +54,20 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         button.needsDisplay = true
     }
 
-    @MainActor  package final class Coordinator: NSObject {
+    @MainActor package final class Coordinator: NSObject {
         package var selection: Binding<Value>
         package var values: [Value]
-        package init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
-        @objc  package func choose(_ sender: PixelPopUpButton) {
-            guard sender.isEnabled,sender.selectedItem?.isEnabled == true,values.indices.contains(sender.indexOfSelectedItem) else { return }
+        package init(selection: Binding<Value>, values: [Value]) {
+            self.selection = selection
+            self.values = values
+        }
+        @objc package func choose(_ sender: PixelPopUpButton) {
+            guard sender.isEnabled, sender.selectedItem?.isEnabled == true, values.indices.contains(sender.indexOfSelectedItem) else { return }
             selection.wrappedValue = values[sender.indexOfSelectedItem]
             sender.updateCheckmark()
         }
     }
-    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String,prominent: Bool = false) {
+    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false) {
         self._selection = selection
         self.values = values
         self.label = label
@@ -68,9 +75,9 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     }
 }
 
-extension PixelChoiceMenu where Value: RawRepresentable,Value.RawValue == String {
-    package init(selection: Binding<Value>,values: [Value]) {
-        self.init(selection: selection,values: values,label: { $0.rawValue })
+extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == String {
+    package init(selection: Binding<Value>, values: [Value]) {
+        self.init(selection: selection, values: values, label: { $0.rawValue })
     }
 }
 
@@ -78,10 +85,10 @@ package final class PixelPopUpButton: NSPopUpButton {
     package var prominent = false
     package override var intrinsicContentSize: NSSize {
         let titleFont = font ?? .systemFont(ofSize: Appearance.bodySize)
-        let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font:titleFont]).width }.max() ?? 0
-        return NSSize(width: max(Appearance.controlHeight,ceil(width)+32),height: Appearance.controlHeight)
+        let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font: titleFont]).width }.max() ?? 0
+        return NSSize(width: max(Appearance.controlHeight, ceil(width) + 32), height: Appearance.controlHeight)
     }
     package func updateCheckmark() {
-        for (index,item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
+        for (index, item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
     }
 }
