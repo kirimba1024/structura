@@ -1381,7 +1381,7 @@ package actor MetalRenderer: TerrainDestination {
                     } : nil
                 if let sorted = order.ordered(
                     slot: slot, origin: SIMD3(origin.x, origin.y, origin.z), camera: frame, visible: visible, hurt: hurt,
-                    transforms: kind == 1 && submission.animatedEntities ? geometry.motions?.transforms(slot: slot) : nil)
+                    transforms: kind == 1 && submission.animatedEntities ? geometry.motions?.transforms(slot: slot) : nil, reuse: kind == 0)
                 {
                     blends.append((kind, column.address, geometry, sorted))
                     lastTransparencySortCPU += sorted.cpuMilliseconds

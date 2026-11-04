@@ -51,4 +51,37 @@ import XCTest
             }
         }
     }
+
+    func testTerrainOrderIgnoresRotationAndIsReusedUntilTheCameraMoves() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let count = 96
+        let geometry = try XCTUnwrap(device.makeBuffer(length: count * 8, options: .storageModeShared))
+        let centers = (0..<count).map { SIMD4<Float>(Float($0 % 16), Float($0 / 16), Float($0 * 7 % 16), 0) }
+        func prepared() throws -> BlendOrder {
+            try XCTUnwrap(BlendOrder.prepare(centers: centers, sources: (0..<count).map(UInt32.init), geometry: geometry, stride: 8, slots: 3, device: device))
+        }
+        let order = try prepared()
+        let reference = try prepared()
+        func camera(_ forward: SIMD4<Float>, parallel: Bool = false) -> CameraFrame {
+            var camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: forward, projection: .init(1, 1, 0.05, 0))
+            if parallel { camera.flags |= RenderOrthographicProjection }
+            return camera
+        }
+        func indices(_ draw: BlendDraw?) throws -> [UInt32] {
+            let draw = try XCTUnwrap(draw)
+            return Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
+        }
+        let origin = SIMD3<Float>(-6, -3, 9)
+        let first = try indices(order.ordered(slot: 0, origin: origin, camera: camera(.init(0, 0, 1, 0)), reuse: true))
+        XCTAssertEqual(try indices(reference.ordered(slot: 0, origin: origin, camera: camera(.init(1, 0, 0, 0)))), first)
+        XCTAssertEqual(try indices(order.ordered(slot: 1, origin: origin, camera: camera(.init(1, 0, 0, 0)), reuse: true)), first)
+        XCTAssertEqual(try indices(order.ordered(slot: 2, origin: origin + .init(0.5, 0, 0), camera: camera(.init(0, -1, 0, 0)), reuse: true)), first)
+        let moved = origin + SIMD3(3, 0, -2)
+        XCTAssertEqual(
+            try indices(order.ordered(slot: 0, origin: moved, camera: camera(.init(0, 0, 1, 0)), reuse: true)),
+            try indices(reference.ordered(slot: 1, origin: moved, camera: camera(.init(0, 0, 1, 0)))))
+        XCTAssertEqual(
+            try indices(order.ordered(slot: 1, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true), reuse: true)),
+            try indices(reference.ordered(slot: 2, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true))))
+    }
 }

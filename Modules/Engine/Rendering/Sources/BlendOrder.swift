@@ -14,7 +14,17 @@ struct BlendDraw {
     let runs: [(range: Range<Int>, hurt: Bool)]
 }
 
+final class BlendOrderCache: @unchecked Sendable {
+    var eye: SIMD3<Float>?
+    var count = 0
+    var depth = Double(0)
+    var version = 0
+    var latest = 0
+    var slots: [Int] = []
+}
+
 struct BlendOrder: @unchecked Sendable {
+    let cache = BlendOrderCache()
     let centers: [SIMD4<Float>]
     let sources: [UInt32]
     let geometry: any MTLBuffer
@@ -93,9 +103,25 @@ struct BlendOrder: @unchecked Sendable {
 
     func ordered(
         slot: Int, origin: SIMD3<Float>, camera: CameraFrame, visible: ((Int) -> Bool)? = nil, hurt: Range<Int>? = nil,
-        transforms: UnsafeBufferPointer<EntityPartTransform>? = nil
+        transforms: UnsafeBufferPointer<EntityPartTransform>? = nil, reuse: Bool = false
     ) -> BlendDraw? {
         let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        let parallel = camera.flags & RenderOrthographicProjection != 0
+        let reusable =
+            reuse && !parallel && visible == nil && hurt == nil && transforms == nil && motionCount == 0
+            && camera.previewRotation.z == 1 && camera.previewRotation.w == 0
+        if reusable, let eye = cache.eye, cache.slots.count == buffers.count,
+            simd_distance(eye, origin) <= max(1, simd_length(SIMD2(origin.x + 8, origin.z + 8)) / 16)
+        {
+            let buffer = buffers[slot]
+            if cache.slots[slot] != cache.version {
+                memcpy(buffer.contents(), buffers[cache.latest].contents(), cache.count * 4)
+                cache.slots[slot] = cache.version
+            }
+            return BlendDraw(
+                buffer: buffer, count: cache.count, depth: cache.depth,
+                cpuMilliseconds: Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1_000_000, runs: [(0..<cache.count, false)])
+        }
         var selected =
             stableOrder.isEmpty
             ? sources.indices.compactMap { visible?(Int(sources[$0])) == false ? nil : UInt32($0) }
@@ -118,7 +144,7 @@ struct BlendOrder: @unchecked Sendable {
                 relative.x = camera.previewRotation.x + x * camera.previewRotation.z + z * camera.previewRotation.w
                 relative.z = camera.previewRotation.y - x * camera.previewRotation.w + z * camera.previewRotation.z
             }
-            depths[index] = simd_dot(relative, SIMD3(camera.forward.x, camera.forward.y, camera.forward.z))
+            depths[index] = parallel ? simd_dot(relative, SIMD3(camera.forward.x, camera.forward.y, camera.forward.z)) : simd_length_squared(relative)
         }
         let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
         let width = stride / 4
@@ -143,7 +169,7 @@ struct BlendOrder: @unchecked Sendable {
             let source = sources[Int(entry)]
             let isHurt = hurt?.contains(Int(source)) == true
             output[index] = source
-            depth += Double(depths[Int(entry)])
+            depth += Double(parallel ? depths[Int(entry)] : depths[Int(entry)].squareRoot())
             if isHurt != wasHurt {
                 runs.append((first..<index, wasHurt))
                 first = index
@@ -151,6 +177,15 @@ struct BlendOrder: @unchecked Sendable {
             }
         }
         runs.append((first..<selected.count, wasHurt))
+        if reusable {
+            if cache.slots.count != buffers.count { cache.slots = Array(repeating: -1, count: buffers.count) }
+            cache.version &+= 1
+            cache.slots[slot] = cache.version
+            cache.latest = slot
+            cache.eye = origin
+            cache.count = selected.count
+            cache.depth = depth / Double(selected.count)
+        }
         return BlendDraw(
             buffer: buffer, count: selected.count, depth: depth / Double(selected.count),
             cpuMilliseconds: Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1_000_000, runs: runs)
