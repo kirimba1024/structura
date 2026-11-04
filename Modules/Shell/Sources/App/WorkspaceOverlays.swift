@@ -156,9 +156,10 @@ struct MapCrossSection: View {
             let coordinate = plane.frame?.geometry?.plane ?? current
             control("coordinate") {
                 Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)")
-                    .font(.system(size: 11, design: .monospaced)).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 4).frame(height: Appearance.controlHeight).background(Appearance.paper.opacity(0.94))
+                    .font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(.white).modifier(SceneOutline())
+                    .lineLimit(1).fixedSize().padding(.horizontal, 4).frame(height: Appearance.controlHeight)
             }
+            Spacer(minLength: 0)
             control("projection") {
                 Button {
                     session.maps.projectCrossSection(direction, enabled: !plane.projects)
@@ -172,7 +173,6 @@ struct MapCrossSection: View {
                     )
                     .accessibilityLabel(plane.projects ? "Projection" : "Slice")
             }
-            Spacer(minLength: 0)
             control("zoom-out") {
                 IconActionButton(
                     "minus.magnifyingglass", title: "Zoom map out",
