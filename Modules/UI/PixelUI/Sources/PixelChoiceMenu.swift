@@ -11,6 +11,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
 
     package func makeNSView(context: Context) -> PixelPopUpButton {
         let button = PixelPopUpButton(frame: .zero, pullsDown: false)
+        (button.cell as? NSPopUpButtonCell)?.arrowPosition = .noArrow
         button.target = context.coordinator
         button.action = #selector(Coordinator.choose(_:))
         button.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -21,7 +22,8 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
 
     package func sizeThatFits(_ proposal: ProposedViewSize, nsView: PixelPopUpButton, context: Context) -> CGSize? {
         let natural = nsView.intrinsicContentSize.width
-        let width = proposal.width.flatMap { $0.isFinite ? min(natural, max(0, $0)) : nil } ?? natural
+        let chosen = nsView.width(fitting: [nsView.titleOfSelectedItem ?? ""])
+        let width = proposal.width.flatMap { $0.isFinite ? min(natural, max(chosen, $0)) : nil } ?? natural
         return CGSize(width: width, height: Appearance.controlHeight)
     }
 
@@ -83,10 +85,11 @@ extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == Strin
 
 package final class PixelPopUpButton: NSPopUpButton {
     package var prominent = false
-    package override var intrinsicContentSize: NSSize {
+    package override var intrinsicContentSize: NSSize { NSSize(width: width(fitting: itemTitles), height: Appearance.controlHeight) }
+    package func width(fitting titles: [String]) -> CGFloat {
         let titleFont = font ?? .systemFont(ofSize: Appearance.bodySize)
-        let width = itemTitles.map { ($0 as NSString).size(withAttributes: [.font: titleFont]).width }.max() ?? 0
-        return NSSize(width: max(Appearance.controlHeight, ceil(width) + 32), height: Appearance.controlHeight)
+        let text = titles.map { ($0 as NSString).size(withAttributes: [.font: titleFont]).width }.max() ?? 0
+        return max(Appearance.controlHeight, ceil(text) + 24)
     }
     package func updateCheckmark() {
         for (index, item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }

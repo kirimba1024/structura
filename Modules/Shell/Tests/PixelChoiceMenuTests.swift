@@ -30,6 +30,23 @@ import XCTest
         XCTAssertLessThanOrEqual(button.bounds.width, 64)
     }
 
+    func testMenusShowNoArrowsAndNeverCutTheChosenLabel() async throws {
+        let values = ChoiceValues(selection: "Icons", options: ["Auto", "Icons", "Names", "Hidden"])
+        var widths: [CGFloat] = []
+        var labels: [Int] = []
+        for room in [nil, 24] as [CGFloat?] {
+            let host = NSHostingView(rootView: ChoiceView(values: values, label: { $0 }).frame(width: room))
+            host.appearance = NSAppearance(named: .aqua)
+            let button = try await popup(host)
+            XCTAssertEqual((button.cell as? NSPopUpButtonCell)?.arrowPosition, .noArrow)
+            widths.append(button.bounds.width)
+            labels.append(try labelColumns(host))
+        }
+        XCTAssertLessThan(widths[1], widths[0])
+        XCTAssertGreaterThan(labels[0], 20)
+        XCTAssertEqual(labels[1], labels[0], accuracy: 2)
+    }
+
     func testMenuCheckmarkFollowsNativeAndExternalWeatherChoices() async throws {
         let values = ChoiceValues(selection: "World", options: ["World", "Clear", "Rain", "Thunder"])
         let host = NSHostingView(rootView: ChoiceView(values: values, label: { $0 }))
@@ -131,6 +148,17 @@ import XCTest
             XCTAssertEqual(passenger["mod:keep"], .long(Int64(index + 11)))
             XCTAssertEqual(passenger["UUID"], .ints([0, 0, 0, Int32(index + 11)]))
         }
+    }
+
+    private func labelColumns(_ view: NSView) throws -> Int {
+        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return (0..<bitmap.pixelsWide).filter { x in
+            (0..<bitmap.pixelsHigh).contains { y in
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                return color.alphaComponent > 0.5 && color.redComponent + color.greenComponent + color.blueComponent < 1.2
+            }
+        }.count
     }
 
     private func popup<V: View>(_ host: NSHostingView<V>) async throws -> NSPopUpButton {
