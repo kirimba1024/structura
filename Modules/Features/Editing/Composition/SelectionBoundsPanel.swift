@@ -28,9 +28,11 @@ struct SelectionBoundsPanel: View {
         VStack(spacing: 4) {
             ForEach(editing.cornerA == editing.cornerB || editing.cornerB == nil ? [false] : [false, true], id: \.self) { corner in
                 HStack(spacing: 4) {
-                    Button(corner ? "B" : "A") {
+                    Button {
                         editing.selectionModel.pickingCorner = corner
                         pick?()
+                    } label: {
+                        Text(corner ? "B" : "A").foregroundStyle(Appearance.axes[corner ? 2 : 0])
                     }
                     .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
                     ForEach(BlockAxis.allCases, id: \.self) { axis in

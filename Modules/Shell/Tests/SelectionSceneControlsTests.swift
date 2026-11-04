@@ -1,6 +1,7 @@
 import AppKit
 import Editing
 import Rendering
+import SwiftUI
 import Voxel
 import WorldModel
 import XCTest
@@ -73,6 +74,13 @@ import simd
         XCTAssertTrue(area.contains(first))
         XCTAssertTrue(area.contains(second))
         XCTAssertNil(SelectionCornerLabels.labelRect(marker: marker, width: 900, in: area, excluding: []))
+    }
+
+    func testCornerReadoutFieldsFitTheirWholeNumbers() {
+        for value in [0, -5, 65, 2943, -578, -30_000_000] {
+            let text = NSHostingView(rootView: Text(String(value)).font(Font(SelectionCornerLabels.readoutFont)).fixedSize())
+            XCTAssertLessThanOrEqual(text.fittingSize.width, SelectionCornerLabels.fieldWidth(value) - 5, "\(value)")
+        }
     }
 
     func testMixedParityRotationExposesItsActualBlockGridPivot() throws {

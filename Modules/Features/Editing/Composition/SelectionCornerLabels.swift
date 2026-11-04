@@ -36,6 +36,9 @@ import WorldModel
     private var layoutKey: LayoutKey?
     package override var isOpaque: Bool { false }
     package var controlRects: [CGRect] { labels.map { $0.host.frame } }
+    package static let readoutFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+    package static func fieldWidth(_ value: Int) -> CGFloat { 5 + ceil((String(value) as NSString).size(withAttributes: [.font: readoutFont]).width) }
+    package static func readoutWidth(_ point: BlockPosition) -> CGFloat { 18 + BlockAxis.allCases.reduce(CGFloat.zero) { $0 + 4 + fieldWidth(point[$1]) } }
 
     package func update(
         camera: CameraSnapshot, editing: EditingSession?, enabled: Bool, controlBounds: CGRect, excluding: [CGRect], releaseInput: @escaping () -> Void
@@ -92,7 +95,7 @@ import WorldModel
                 }
             }
             guard !marker.isNull, marker.intersects(bounds) else { continue }
-            let width = SelectionCornerReadout.width(point)
+            let width = Self.readoutWidth(point)
             guard let rect = Self.labelRect(marker: marker, width: width, in: controlBounds, excluding: occupied) else { continue }
             let second = index == 1
             let root = SelectionCornerReadout(editing: editing, point: point, second: second, activation: activations[index], releaseInput: releaseInput)
@@ -185,12 +188,10 @@ private struct SelectionCornerReadout: View {
     @FocusState private var focused: BlockAxis?
     var editable: Bool { editing.preview == nil && !editing.busy }
     private var identity: InputIdentity { InputIdentity(document: ObjectIdentifier(editing), selection: editing.selectionModel.targetVersion) }
-    static func width(_ point: BlockPosition) -> CGFloat {
-        30 + BlockAxis.allCases.reduce(CGFloat.zero) { $0 + max(32, CGFloat(String(point[$1]).count) * 8) + 8 }
-    }
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             Button(second ? "B" : "A") { begin(.x) }.buttonStyle(.plain).fontWeight(.semibold)
+                .foregroundStyle(Appearance.axes[second ? 2 : 0])
                 .frame(width: 18, height: 28).contentShape(Rectangle())
                 .hoverHint("Selection corner \(second ? "B" : "A")\nEdit whole-block coordinates here. White handles resize the boundary.")
             ForEach(BlockAxis.allCases, id: \.self) { axis in
@@ -209,11 +210,11 @@ private struct SelectionCornerReadout: View {
                             .accessibilityLabel("Corner \(second ? "B" : "A") \(axis.rawValue), \(point[axis])")
                             .accessibilityAction { begin(axis) }
                     }
-                }.frame(width: max(32, CGFloat(String(point[axis]).count) * 8), height: 28)
+                }.frame(width: SelectionCornerLabels.fieldWidth(point[axis]), height: 28)
                     .contentShape(Rectangle()).onTapGesture { if active != axis { begin(axis) } }
                     .hoverHint("\(axis.rawValue) · \(point[axis])\nEnter a whole-block coordinate. Return accepts; Esc cancels. The contents stay in place.")
             }
-        }.font(Appearance.note.monospacedDigit()).modifier(SceneReadoutAppearance())
+        }.font(Font(SelectionCornerLabels.readoutFont)).modifier(SceneReadoutAppearance())
             .disabled(!editable)
             .onChange(of: activation) { _, _ in begin(.x) }
             .onChange(of: editing.selectionModel.targetVersion) { _, _ in
