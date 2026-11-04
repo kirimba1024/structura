@@ -38,17 +38,7 @@ struct WorkspaceSelectionOverlay: View {
                     .fixedSize(horizontal: false, vertical: true).padding(8).background(Appearance.paper.opacity(0.9))
             }
         }.frame(width: modelSize.width, height: modelSize.height)
-            .background {
-                Rectangle().fill(
-                    LinearGradient(
-                        colors: [Color(white: 0.88).opacity(0.60), Color(white: 0.10).opacity(0.52)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-                .mask(
-                    RadialGradient(
-                        stops: [.init(color: .white, location: 0.82), .init(color: .clear, location: 1)],
-                        center: .center, startRadius: 0, endRadius: max(modelSize.width, modelSize.height) * 0.7))
-            }.clipped().accessibilityLabel("Selected object model")
+            .modifier(HUDSurface()).accessibilityLabel("Selected object model")
             .workspaceToolFrame("overlay.selection.model")
             .hoverHint(projections.status)
             .overlay(alignment: .topTrailing) {
