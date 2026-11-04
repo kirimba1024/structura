@@ -15,6 +15,9 @@ package final class MapSurfaceSource: Sendable {
             self.entities = entities
             self.version = version
         }
+        package init(terrain: ChunkSource, entities: ChunkSource?, view: DocumentView, at address: ColumnAddress) {
+            self.init(digest: terrain.digest, entities: entities?.digest, version: view.version(at: address, entities: false))
+        }
     }
     package let address: ColumnAddress
     package let source: ChunkSource
@@ -33,7 +36,7 @@ package final class MapSurfaceSource: Sendable {
         self.volume = volume
         self.column = column
     }
-    package var signature: Signature { Signature(digest: source.digest, entities: entities?.digest, version: view.version(at: address, entities: false)) }
+    package var signature: Signature { Signature(terrain: source, entities: entities, view: view, at: address) }
     package var byteCount: Int { source.payload.count + (entities?.payload.count ?? 0) + (volume?.byteCount ?? 0) + (column?.byteCount ?? 0) + 128 }
 }
 
@@ -203,7 +206,8 @@ extension MapOverview {
                 let tile = MapOverviewColumn.build(request.view.column(column), materials: materials, colors: &colors, includeVolume: false)
                 try check()
                 return (
-                    tile, (decoded - started) * 1000, (ProcessInfo.processInfo.systemUptime - decoded) * 1000, column.entities, volume, entities?.quarantined
+                    tile: tile, decodeMilliseconds: (decoded - started) * 1000, surfaceMilliseconds: (ProcessInfo.processInfo.systemUptime - decoded) * 1000,
+                    entities: column.entities, volume: volume, quarantined: entities?.quarantined
                 )
             }
             guard !Task.isCancelled, surfaceRequestsAllowed, containsLocally(request.address),
@@ -211,13 +215,14 @@ extension MapOverview {
             else { return }
             surfaceSourceMetrics.prepared += 1
             if request.volume != nil { surfaceSourceMetrics.reusedVolumes += 1 }
-            surfaceSourceMetrics.decodeMilliseconds += result.1
-            surfaceSourceMetrics.surfaceMilliseconds += result.2
-            surfaceSourceMetrics.lastPreparationMilliseconds = result.1 + result.2
-            await store.acceptCartographyEntities(result.3, at: request.address, terrain: signature.digest, entities: signature.entities, quarantined: result.5)
-            await store.acceptCartographyVolume(result.4, terrain: signature.digest)
+            surfaceSourceMetrics.decodeMilliseconds += result.decodeMilliseconds
+            surfaceSourceMetrics.surfaceMilliseconds += result.surfaceMilliseconds
+            surfaceSourceMetrics.lastPreparationMilliseconds = result.decodeMilliseconds + result.surfaceMilliseconds
+            await store.acceptCartographyEntities(
+                result.entities, at: request.address, terrain: signature.digest, entities: signature.entities, quarantined: result.quarantined)
+            await store.acceptCartographyVolume(result.volume, terrain: signature.digest)
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
-            record(result.0, source: (signature, result.4.fingerprint), entities: result.3)
+            record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
             if case WorldError.notGenerated = error {

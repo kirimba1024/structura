@@ -205,9 +205,7 @@ package actor WorldStore {
         }
         if mapView.revision == view.revision {
             if let tile = result.map {
-                let signature = MapSurfaceSource.Signature(
-                    digest: source.digest, entities: entities?.digest,
-                    version: view.version(at: address, entities: false))
+                let signature = MapSurfaceSource.Signature(terrain: source, entities: entities, view: view, at: address)
                 await cartography?.record(tile, source: (signature, column.fingerprint), entities: column.entities)
             }
         } else {
@@ -443,11 +441,7 @@ package actor WorldStore {
             guard generation == epoch, mapView.revision == view.revision else { return }
             guard scope.valid, cartographySources[column.address]?.revision == source?.revision else { continue }
             if let volume = result.volume, let digest { acceptCartographyVolume(volume, terrain: digest) }
-            let signature = source.map {
-                MapSurfaceSource.Signature(
-                    digest: $0.terrain.digest, entities: $0.entities?.digest,
-                    version: view.version(at: column.address, entities: false))
-            }
+            let signature = source.map { MapSurfaceSource.Signature(terrain: $0.terrain, entities: $0.entities, view: view, at: column.address) }
             await cartography.record(result.tile, source: signature.map { ($0, base.fingerprint) }, entities: source?.entityValues ?? column.entities)
         }
     }

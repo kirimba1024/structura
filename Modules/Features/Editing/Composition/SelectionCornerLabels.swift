@@ -37,8 +37,16 @@ import WorldModel
     package override var isOpaque: Bool { false }
     package var controlRects: [CGRect] { labels.map { $0.host.frame } }
     package static let readoutFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-    package static func fieldWidth(_ value: Int) -> CGFloat { 5 + ceil((String(value) as NSString).size(withAttributes: [.font: readoutFont]).width) }
-    package static func readoutWidth(_ point: BlockPosition) -> CGFloat { 18 + BlockAxis.allCases.reduce(CGFloat.zero) { $0 + 4 + fieldWidth(point[$1]) } }
+    fileprivate static let letterWidth: CGFloat = 18
+    fileprivate static let fieldSpacing: CGFloat = 4
+    fileprivate static let barWidth: CGFloat = 2
+    fileprivate static let barGap: CGFloat = 3
+    package static func fieldWidth(_ value: Int) -> CGFloat {
+        barWidth + barGap + ceil((String(value) as NSString).size(withAttributes: [.font: readoutFont]).width)
+    }
+    package static func readoutWidth(_ point: BlockPosition) -> CGFloat {
+        letterWidth + BlockAxis.allCases.reduce(CGFloat.zero) { $0 + fieldSpacing + fieldWidth(point[$1]) }
+    }
 
     package func update(
         camera: CameraSnapshot, editing: EditingSession?, enabled: Bool, controlBounds: CGRect, excluding: [CGRect], releaseInput: @escaping () -> Void
@@ -189,14 +197,15 @@ private struct SelectionCornerReadout: View {
     var editable: Bool { editing.preview == nil && !editing.busy }
     private var identity: InputIdentity { InputIdentity(document: ObjectIdentifier(editing), selection: editing.selectionModel.targetVersion) }
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: SelectionCornerLabels.fieldSpacing) {
             Button(second ? "B" : "A") { begin(.x) }.buttonStyle(.plain).fontWeight(.semibold)
                 .foregroundStyle(Appearance.axes[second ? 2 : 0])
-                .frame(width: 18, height: 28).contentShape(Rectangle())
+                .frame(width: SelectionCornerLabels.letterWidth, height: 28).contentShape(Rectangle())
                 .hoverHint("Selection corner \(second ? "B" : "A")\nEdit whole-block coordinates here. White handles resize the boundary.")
             ForEach(BlockAxis.allCases, id: \.self) { axis in
-                HStack(spacing: 3) {
-                    Rectangle().fill(invalid && active == axis ? Color.red : Appearance.axes[axis.index]).frame(width: 2, height: 12)
+                HStack(spacing: SelectionCornerLabels.barGap) {
+                    Rectangle().fill(invalid && active == axis ? Color.red : Appearance.axes[axis.index])
+                        .frame(width: SelectionCornerLabels.barWidth, height: 12)
                     if active == axis {
                         TextField("", text: $text).textFieldStyle(.plain).multilineTextAlignment(.trailing).focused($focused, equals: axis)
                             .onSubmit { commit(axis) }.onExitCommand {

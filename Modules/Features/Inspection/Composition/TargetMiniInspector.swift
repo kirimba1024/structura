@@ -80,17 +80,13 @@ struct TargetInspectorContent: View {
                 .modifier(SceneReadoutAppearance())
             if let model {
                 model.frame(width: 52, height: 52).background {
-                    Circle().fill(
-                        LinearGradient(
-                            colors: [Color(white: 0.88).opacity(0.60), Color(white: 0.10).opacity(0.52)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
-                    .mask(
-                        RadialGradient(
-                            stops: [.init(color: .white, location: 0.82), .init(color: .clear, location: 1)],
-                            center: .center, startRadius: 0, endRadius: 26)
-                    )
-                    .allowsHitTesting(false).accessibilityHidden(true)
+                    Circle().fill(HUDSurface.fill)
+                        .mask(
+                            RadialGradient(
+                                stops: [.init(color: .white, location: 0.82), .init(color: .clear, location: 1)],
+                                center: .center, startRadius: 0, endRadius: 26)
+                        )
+                        .allowsHitTesting(false).accessibilityHidden(true)
                 }.accessibilityLabel("Rotating target model")
             } else if let image {
                 Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit().frame(width: 52, height: 52).accessibilityLabel("Target icon")

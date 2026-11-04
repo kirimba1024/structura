@@ -84,12 +84,13 @@ extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == Strin
 }
 
 package final class PixelPopUpButton: NSPopUpButton {
+    private static let titleInsets: CGFloat = 24
     package var prominent = false
     package override var intrinsicContentSize: NSSize { NSSize(width: width(fitting: itemTitles), height: Appearance.controlHeight) }
     package func width(fitting titles: [String]) -> CGFloat {
         let titleFont = font ?? .systemFont(ofSize: Appearance.bodySize)
         let text = titles.map { ($0 as NSString).size(withAttributes: [.font: titleFont]).width }.max() ?? 0
-        return max(Appearance.controlHeight, ceil(text) + 24)
+        return max(Appearance.controlHeight, ceil(text) + Self.titleInsets)
     }
     package func updateCheckmark() {
         for (index, item) in itemArray.enumerated() { item.state = index == indexOfSelectedItem ? .on : .off }
