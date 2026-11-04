@@ -87,7 +87,7 @@ import XCTest
         await overview.stop()
     }
 
-    func testNotGeneratedColumnRemainsUnknownWithoutAnIssue() async throws {
+    func testNotGeneratedColumnRemainsUnknownWithoutAnIssueOrRetry() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
         var fields = try SaveWorldFixture.fields(fixture.root())
@@ -98,7 +98,18 @@ import XCTest
         let materials = MaterialLibrary(textures: [], layers: [:])
         let overview = MapOverview(store: store, materials: materials)
         await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
-        _ = try await store.source(SaveWorldFixture.first)
+        let read = try await store.inputs(SaveWorldFixture.first)
+        let inputs = try XCTUnwrap(read)
+        for _ in 0..<3 {
+            await store.prepareCartographySurface([SaveWorldFixture.first])
+            await store.prepareCachedCartography(inputs)
+            await overview.waitUntilIdle()
+        }
+        let statistics = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(statistics.notGenerated, 1)
+        XCTAssertEqual(statistics.failed, 0)
+        let known = await store.knownCartographySources([SaveWorldFixture.first])
+        XCTAssertEqual(known, 0)
         let columns = try await store.cartographyColumns([SaveWorldFixture.first])
         XCTAssertTrue(columns.isEmpty)
         XCTAssertTrue(received.issues.isEmpty)

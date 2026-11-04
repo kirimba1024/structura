@@ -189,6 +189,11 @@ extension WorldStore {
         }
     }
 
+    package func markCartographyUnavailable(at address: ColumnAddress, terrain: Data) {
+        guard let source = cartographySources[address], source.terrain.digest == terrain else { return }
+        cartographySources.markUnavailable(at: address, revision: source.revision)
+    }
+
     package func acceptCartographyFingerprint(_ fingerprint: UInt32, at address: ColumnAddress, terrain: Data) {
         guard let source = cartographySources[address], source.terrain.digest == terrain else { return }
         if mapMaterials != nil, cartographySources.contains(address) { cartographyKnowledge[address] = fingerprint }

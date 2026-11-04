@@ -40,6 +40,7 @@ package final class MapSurfaceSource: Sendable {
 package struct MapSurfaceSourceMetrics: Codable, Sendable {
     package var prepared = 0
     package var failed = 0
+    package var notGenerated = 0
     package var dropped = 0
     package var pending = 0
     package var pendingBytes = 0
@@ -50,12 +51,13 @@ package struct MapSurfaceSourceMetrics: Codable, Sendable {
     package var lastQueueMilliseconds: Double? = nil
     package var lastPreparationMilliseconds: Double? = nil
     package init(
-        prepared: Int = 0, failed: Int = 0, dropped: Int = 0, pending: Int = 0, pendingBytes: Int = 0, peakPendingBytes: Int = 0,
+        prepared: Int = 0, failed: Int = 0, notGenerated: Int = 0, dropped: Int = 0, pending: Int = 0, pendingBytes: Int = 0, peakPendingBytes: Int = 0,
         decodeMilliseconds: Double = 0.0, surfaceMilliseconds: Double = 0.0, reusedVolumes: Int = 0, lastQueueMilliseconds: Double? = nil,
         lastPreparationMilliseconds: Double? = nil
     ) {
         self.prepared = prepared
         self.failed = failed
+        self.notGenerated = notGenerated
         self.dropped = dropped
         self.pending = pending
         self.pendingBytes = pendingBytes
@@ -218,6 +220,11 @@ extension MapOverview {
             record(result.0, signature: signature, entities: result.3, sourceFingerprint: result.4.fingerprint)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
+            if case WorldError.notGenerated = error {
+                surfaceSourceMetrics.notGenerated += 1
+                await store.markCartographyUnavailable(at: request.address, terrain: signature.digest)
+                return
+            }
             surfaceSourceSignatures[request.address] = nil
             surfaceSourceMetrics.failed += 1
             await store.reportMapIssue(MapIssue(error, at: request.address))
