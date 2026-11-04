@@ -222,7 +222,6 @@ private struct HoverHintHost: NSViewRepresentable {
 
 private struct HoverHintScope: ViewModifier {
     @State private var presenter = HoverHintPresenter()
-    @State private var cardHeight: CGFloat = 100
     init(presenter: HoverHintPresenter? = nil) {
         if let presenter { _presenter = State(initialValue: presenter) }
     }
@@ -230,25 +229,35 @@ private struct HoverHintScope: ViewModifier {
         content.environment(\.hoverHintPresenter, presenter)
             .background(HoverHintHost(presenter: presenter))
             .overlay(alignment: .topLeading) {
-                GeometryReader { geometry in
-                    if let hint = presenter.hint {
-                        let parts = hint.text.split(separator: "\n", maxSplits: 1).map(String.init)
-                        let width = min(300, max(1, geometry.size.width - 16))
+                if let hint = presenter.hint {
+                    let parts = hint.text.split(separator: "\n", maxSplits: 1).map(String.init)
+                    HoverHintPlacement(target: hint.rect) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(parts.first ?? "").font(Appearance.body)
                             if parts.count > 1 { Text(parts[1]).font(Appearance.note) }
-                        }.foregroundStyle(Appearance.ink).padding(10).frame(width: width, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true).background(Appearance.input)
+                        }.foregroundStyle(Appearance.ink).padding(10).background(Appearance.input)
                             .border(Appearance.muted).shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { cardHeight = $0 })
-                            .offset(
-                                x: max(8, min(geometry.size.width - width - 8, hint.rect.midX - width / 2)),
-                                y: hint.rect.maxY + cardHeight + 8 <= geometry.size.height ? hint.rect.maxY + 8 : max(8, hint.rect.minY - cardHeight - 8)
-                            )
                             .accessibilityElement(children: .combine)
-                    }
-                }.allowsHitTesting(false)
+                    }.allowsHitTesting(false)
+                }
             }
+    }
+}
+
+private struct HoverHintPlacement: Layout {
+    let target: CGRect
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let card = subviews.first else { return }
+        let width = min(card.sizeThatFits(.unspecified).width, 300, max(1, bounds.width - 16))
+        let size = card.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        let x = max(8, min(bounds.width - size.width - 8, target.midX - size.width / 2))
+        let y = target.maxY + size.height + 8 <= bounds.height ? target.maxY + 8 : max(8, target.minY - size.height - 8)
+        card.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), proposal: ProposedViewSize(width: width, height: size.height))
     }
 }
 
