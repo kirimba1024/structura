@@ -1,9 +1,9 @@
 import Editing
-import PixelUI
-import Voxel
 import Meshing
-import WorldModel
+import PixelUI
 import SwiftUI
+import Voxel
+import WorldModel
 
 struct SelectionBoundsPanel: View {
     @Bindable var editing: EditingSession
@@ -26,26 +26,42 @@ struct SelectionBoundsPanel: View {
 
     private var coordinates: some View {
         VStack(spacing: 4) {
-            ForEach(editing.cornerA == editing.cornerB || editing.cornerB == nil ? [false] : [false,true],id: \.self) { corner in
+            ForEach(editing.cornerA == editing.cornerB || editing.cornerB == nil ? [false] : [false, true], id: \.self) { corner in
                 HStack(spacing: 4) {
-                    Button(corner ? "B" : "A") { editing.selectionModel.pickingCorner = corner; pick?() }
-                        .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
-                    ForEach(BlockAxis.allCases,id: \.self) { axis in
-                        PixelCommittedIntegerField("Corner \(corner ? "B" : "A") "+axis.rawValue,value: coordinate(axis,corner: corner),
-                            range: axis == .y ? editing.height.minimum...editing.height.maximum-1 : CoordinateLimits.horizontal,
-                            identity: { AnyHashable(InputTarget(editing: ObjectIdentifier(editing),selection: editing.selectionModel.targetVersion,corner: corner,axis: axis)) })
-                            .modifier(PixelTextFieldAppearance(axis: axis.index,title: "Corner \(corner ? "B" : "A")",detail: "Set the selection boundary in whole blocks with Return. Esc or leaving the field restores its current coordinate. Contents stay in place."))
-                            .font(compact ? Appearance.note.monospaced() : Appearance.body)
+                    Button(corner ? "B" : "A") {
+                        editing.selectionModel.pickingCorner = corner
+                        pick?()
+                    }
+                    .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
+                    ForEach(BlockAxis.allCases, id: \.self) { axis in
+                        PixelCommittedIntegerField(
+                            "Corner \(corner ? "B" : "A") " + axis.rawValue, value: coordinate(axis, corner: corner),
+                            range: axis == .y ? editing.height.minimum...editing.height.maximum - 1 : CoordinateLimits.horizontal,
+                            identity: {
+                                AnyHashable(
+                                    InputTarget(editing: ObjectIdentifier(editing), selection: editing.selectionModel.targetVersion, corner: corner, axis: axis)
+                                )
+                            }
+                        )
+                        .modifier(
+                            PixelTextFieldAppearance(
+                                axis: axis.index, title: "Corner \(corner ? "B" : "A")",
+                                detail:
+                                    "Set the selection boundary in whole blocks with Return. Esc or leaving the field restores its current coordinate. Contents stay in place."
+                            )
+                        )
+                        .font(compact ? Appearance.note.monospaced() : Appearance.body)
                     }
                 }
             }
         }
     }
 
-    private func coordinate(_ axis: BlockAxis,corner: Bool) -> Binding<Int> {
-        Binding(get: {
-            let point = (corner ? editing.cornerB : editing.cornerA) ?? editing.cornerA ?? BlockPosition.zero
-            return point[axis]
-        },set: { editing.setCornerCoordinate($0,second: corner,axis: axis) })
+    private func coordinate(_ axis: BlockAxis, corner: Bool) -> Binding<Int> {
+        Binding(
+            get: {
+                let point = (corner ? editing.cornerB : editing.cornerA) ?? editing.cornerA ?? BlockPosition.zero
+                return point[axis]
+            }, set: { editing.setCornerCoordinate($0, second: corner, axis: axis) })
     }
 }
