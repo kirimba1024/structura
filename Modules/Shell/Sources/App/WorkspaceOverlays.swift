@@ -62,6 +62,10 @@ struct WorkspaceSceneControls: View {
                     .allowsHitTesting(session.sidePanelsShown).accessibilityHidden(!session.sidePanelsShown)
                 VStack(alignment: .center, spacing: 4) {
                     WorkspaceCompass(session: session).frame(width: compassSize, height: compassSize)
+                        .overlay(alignment: .trailing) {
+                            TerrainLoadingColumn(session: session)
+                                .offset(x: ((WorkspaceSelectionLayout.hudWidth - compassSize) / 2 + 8 + TerrainLoadingColumn.width) / 2)
+                        }
                     CameraCoordinates(session: session).frame(width: WorkspaceSelectionLayout.hudWidth)
                     TargetMiniInspector(session: session, inspection: session.inspection, preview: session.inspection.preview)
                         .workspaceToolFrame("overlay.target")
