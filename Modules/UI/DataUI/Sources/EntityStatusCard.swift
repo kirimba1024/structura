@@ -51,14 +51,11 @@ package struct EntityHealthRow: View {
     }
     private static func depthWidth(_ status: EntityStatus) -> CGFloat { status.belowSurface.map { textWidth("↓\($0)") } ?? 0 }
     private static func symbolsWidth(_ count: Int) -> CGFloat { CGFloat(count * 20 - (count > 0 ? 4 : 0)) }
-    private static func detailsWidth(_ status: EntityStatus, omitted: Int) -> CGFloat {
-        guard omitted > 0 || !status.effects.isEmpty || !status.equipment.isEmpty || status.unpreparedEffects > 0 else { return 0 }
-        return max(16, omitted > 0 ? textWidth("+\(omitted)") : 16)
-    }
+    private static func detailsWidth(omitted: Int) -> CGFloat { omitted > 0 ? max(16, textWidth("+\(omitted)")) : 0 }
     private static func naturalWidth(_ status: EntityStatus) -> CGFloat {
         let symbols = min(3, status.effects.count) + status.equipment.count + (status.states.contains { $0.symbol != "arrow.down" } ? 1 : 0)
         let omitted = max(0, status.states.filter { $0.symbol != "arrow.down" }.count - 1) + max(0, status.effects.count - 3) + status.unpreparedEffects
-        let details = detailsWidth(status, omitted: omitted)
+        let details = detailsWidth(omitted: omitted)
         let components = 1 + (status.health == nil ? 0 : 1) + (status.belowSurface == nil ? 0 : 1) + (symbols > 0 ? 1 : 0) + (details > 0 ? 1 : 0)
         return preferredName(status) + savedHealthWidth(status) + depthWidth(status) + symbolsWidth(symbols) + details + CGFloat(components - 1) * 4
     }
@@ -66,7 +63,7 @@ package struct EntityHealthRow: View {
     package static func minimumWidth(_ status: EntityStatus) -> CGFloat {
         let omitted =
             max(0, status.states.filter { $0.symbol != "arrow.down" }.count - 1) + status.effects.count + status.equipment.count + status.unpreparedEffects
-        let details = detailsWidth(status, omitted: omitted)
+        let details = detailsWidth(omitted: omitted)
         let components = 1 + (status.health == nil ? 0 : 1) + (status.belowSurface == nil ? 0 : 1) + (details > 0 ? 1 : 0)
         return preferredName(status) + savedHealthWidth(status) + depthWidth(status) + details + CGFloat(components - 1) * 4
     }
@@ -81,7 +78,7 @@ package struct EntityHealthRow: View {
         equipment = min(status.equipment.count, max(0, capacity - (state == nil ? 0 : 1) - effects))
         let otherStates = status.states.filter { $0.symbol != "arrow.down" }.count - (state == nil ? 0 : 1)
         omitted = otherStates + status.effects.count - effects + status.unpreparedEffects + status.equipment.count - equipment
-        detailsWidth = Self.detailsWidth(status, omitted: omitted)
+        detailsWidth = Self.detailsWidth(omitted: omitted)
         let components =
             1 + (status.health == nil ? 0 : 1) + (status.belowSurface == nil ? 0 : 1) + (inline && symbols > 0 ? 1 : 0) + (detailsWidth > 0 ? 1 : 0)
         let other = Self.depthWidth(status) + detailsWidth + CGFloat(components - 1) * 4 + (inline ? Self.symbolsWidth(symbols) : 0)
@@ -124,9 +121,7 @@ package struct EntityStatusCard: View {
                     Button {
                         details = true
                     } label: {
-                        Group {
-                            if layout.omitted > 0 { Text("+\(layout.omitted)").font(Appearance.note).monospacedDigit() } else { Image(systemName: "ellipsis") }
-                        }.frame(width: layout.detailsWidth, height: 20)
+                        Text("+\(layout.omitted)").font(Appearance.note).monospacedDigit().frame(width: layout.detailsWidth, height: 20)
                     }
                     .buttonStyle(.plain).hoverHint("Saved entity details\n" + status.detail)
                     .accessibilityLabel("Saved entity details")

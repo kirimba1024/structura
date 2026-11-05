@@ -150,6 +150,8 @@
    без подложки — белый жирный моноширинный текст с контуром `PixelUI/SceneOutline`.
    Две старые копии контура (`SceneTargetLabels`, `EntityStatusCard`) перевести на
    модификатор после коммита Codex: эти файлы сейчас у него.
+   MAP04-05 сделан 05.11: `•••` убрано, кнопка подробностей только у `+N` —
+   на картах и в 3D.
 5. **После коммита Codex** (Toolbar, Inspector, LoadingStatusBar, ToolWorkspace):
    - остаток HUD05;
    - SEL6, PREV04;

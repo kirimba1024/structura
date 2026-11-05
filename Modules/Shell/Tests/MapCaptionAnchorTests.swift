@@ -57,7 +57,7 @@ import XCTest
                 maximumGap: 32))
     }
 
-    func testHealthAndDepthAloneDoNotAddAnEmptyDetailsActionButSavedEffectsHaveDetails() {
+    func testDetailsActionAppearsOnlyForHiddenStatusAndCountsIt() {
         let cow = WorldEntity(id: "minecraft:cow", position: .zero, yaw: 0, data: .compound(["Health": .float(10)]))
         for depth in [nil, 12] as [Int?] {
             let status = EntityStatus(entity: cow, name: "Cow", belowSurface: depth)
@@ -65,14 +65,28 @@ import XCTest
             XCTAssertEqual(layout.detailsWidth, 0)
             XCTAssertEqual(layout.omitted, 0)
         }
-        let affected = WorldEntity(
-            id: cow.id, position: cow.position, yaw: 0,
-            data: .compound([
-                "Health": .float(10), "active_effects": .list(type: 10, [.compound(["id": .string("minecraft:poison"), "duration": .int(200)])]),
-            ]))
-        let layout = EntityStatusLayout(EntityStatus(entity: affected, name: "Cow"), width: 304)
-        XCTAssertGreaterThan(layout.detailsWidth, 0)
-        XCTAssertEqual(layout.omitted, 0)
+        let skeleton = WorldEntity(
+            id: "minecraft:skeleton", position: .zero, yaw: 0,
+            data: .compound(["Health": .float(20), "equipment": .compound(["mainhand": .compound(["id": .string("minecraft:bow"), "count": .int(1)])])]))
+        let armed = EntityStatusLayout(EntityStatus(entity: skeleton, name: "Skeleton", belowSurface: 127), width: 304)
+        XCTAssertEqual(armed.equipment, 1)
+        XCTAssertEqual(armed.detailsWidth, 0)
+        for (count, hidden) in [(1, 0), (3, 0), (4, 1)] {
+            let affected = WorldEntity(
+                id: cow.id, position: cow.position, yaw: 0,
+                data: .compound([
+                    "Health": .float(10),
+                    "active_effects": .list(
+                        type: 10,
+                        ["poison", "speed", "glowing", "regeneration"].prefix(count).map {
+                            .compound(["id": .string("minecraft:" + $0), "duration": .int(200)])
+                        }),
+                ]))
+            let layout = EntityStatusLayout(EntityStatus(entity: affected, name: "Cow"), width: 304)
+            XCTAssertEqual(layout.effects, count - hidden, "\(count) effects")
+            XCTAssertEqual(layout.omitted, hidden, "\(count) effects")
+            XCTAssertEqual(layout.detailsWidth > 0, hidden > 0, "\(count) effects")
+        }
     }
 
     func testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity() async throws {
