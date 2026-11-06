@@ -172,7 +172,7 @@ import Voxel
         let origin = session
         command(primary, to: menu, title: primary == .cancel ? "Cancel preview" : nil, key: "z")
         command(.redo, to: menu, key: "Z")
-        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        if session.commandContext == .jigsawProject { return }
         menu.addItem(.separator())
         add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
             origin.copySelection()
@@ -224,7 +224,7 @@ import Voxel
 
     private func blocks(_ menu: NSMenu) {
         let session = session
-        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        if session.commandContext == .jigsawProject { return }
         let editing = session.editing
         for tool in PointerTool.allCases {
             add(
@@ -247,7 +247,7 @@ import Voxel
     }
 
     private func objects(_ menu: NSMenu) {
-        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        if session.commandContext == .jigsawProject { return }
         command(.structure, to: menu)
         menu.addItem(.separator())
         for value in [WorkspaceCommand.findObjects, .editData, .editEntities, .players] { command(value, to: menu) }
@@ -258,13 +258,13 @@ import Voxel
         let editing = session.editing
         command(.undo, to: menu)
         command(.redo, to: menu)
-        if session.workshop.isJigsawRoom, !session.editsJigsawPart { return }
+        if session.commandContext == .jigsawProject { return }
         add("Document history…", to: menu, enabled: editing != nil) { session.openTools(.history) }
     }
 
     private func view(_ menu: NSMenu) {
         let session = session
-        if session.workshop.isJigsawRoom, !session.editsJigsawPart {
+        if session.commandContext == .jigsawProject {
             add("Fit graph", to: menu) { session.application.jigsaw.fitGraph() }
             return
         }

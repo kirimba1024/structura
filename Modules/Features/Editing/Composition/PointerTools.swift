@@ -1,11 +1,11 @@
-import Editing
 import DataUI
-import PixelUI
-import Voxel
-import Meshing
-import WorldModel
 import Document
+import Editing
+import Meshing
+import PixelUI
 import SwiftUI
+import Voxel
+import WorldModel
 
 struct PointerTools: View {
     @Bindable var editing: EditingSession
@@ -14,34 +14,52 @@ struct PointerTools: View {
     var activated: (() -> Void)? = nil
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             if settingsTool != .select {
-                if settingsTool == .paint,!editing.usesTerrainBrush {
-                    HStack(alignment: .top,spacing: 4) {
-                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                if settingsTool == .paint, !editing.usesTerrainBrush {
+                    HStack(alignment: .top, spacing: 4) {
+                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], materials: editing.exportMaterials, kind: "block")
                         if let bounds = editing.editingBounds {
-                            PixelIntegerField("Build plane Y",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),range: editing.height.minimum...editing.height.maximum-1,detail: "Placement height in empty space. This guide is not saved as blocks.").frame(width: 56)
+                            PixelIntegerField(
+                                "Build plane Y", value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y }, set: { editing.brushModel.planeY = $0 }),
+                                range: editing.height.minimum...editing.height.maximum - 1,
+                                detail: "Placement height in empty space. This guide is not saved as blocks."
+                            ).frame(width: 56)
                                 .disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                         }
                     }
                 }
                 if settingsTool == .erase {
                     HStack(spacing: 4) {
-                        PixelIntegerField("Brush size",value: $editing[dynamicMember: \.brushModel.brushSize],range: 1...17,detail: "1 affects one block. Each step adds one layer around the center.").frame(width: 64)
-                        PixelIconToggle("cube",title: "Erase blocks",detail: "Remove blocks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
-                        PixelIconToggle("pawprint",title: "Erase creatures",detail: "Remove creatures touched by the eraser. Players are kept.",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
-                        PixelIconToggle("structura.items",title: "Erase dropped items",detail: "Remove dropped item stacks touched by the eraser.",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
+                        PixelIntegerField(
+                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushSize], range: 1...17,
+                            detail: "1 affects one block. Each step adds one layer around the center."
+                        ).frame(width: 64)
+                        PixelIconToggle(
+                            "cube", title: "Erase blocks", detail: "Remove blocks touched by the eraser.",
+                            isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
+                        PixelIconToggle(
+                            "pawprint", title: "Erase creatures", detail: "Remove creatures touched by the eraser. Players are kept.",
+                            isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
+                        PixelIconToggle(
+                            "structura.items", title: "Erase dropped items", detail: "Remove dropped item stacks touched by the eraser.",
+                            isOn: $editing[dynamicMember: \.brushModel.eraseItems])
                     }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
                 }
-                VStack(alignment: .leading,spacing: 4) {
-                    if editing.usesTerrainBrush { terrainSettings }
-                    else {
+                VStack(alignment: .leading, spacing: 4) {
+                    if editing.usesTerrainBrush {
+                        terrainSettings
+                    } else {
                         HStack(spacing: 4) {
-                            PixelPicker(title: "Brush shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases)
-                            if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
-                            PixelPicker(title: "Brush axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases)
+                            PixelPicker(title: "Brush shape", selection: $editing[dynamicMember: \.brushModel.brushShape], values: BrushShape.allCases)
+                            if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square
+                            {
+                                PixelPicker(title: "Brush axis", selection: $editing[dynamicMember: \.brushModel.brushAxis], values: BlockAxis.allCases)
                                 if editing.brushModel.brushShape == .cylinder {
-                                    PixelIntegerField("Brush height",value: $editing[dynamicMember: \.brushModel.brushHeight],range: 1...33,detail: "Cylinder height in blocks along the selected axis.").frame(width: 56)
+                                    PixelIntegerField(
+                                        "Brush height", value: $editing[dynamicMember: \.brushModel.brushHeight], range: 1...33,
+                                        detail: "Cylinder height in blocks along the selected axis."
+                                    ).frame(width: 56)
                                 }
                             }
                         }
@@ -70,40 +88,64 @@ struct PointerTools: View {
     }
 
     private var sceneToolUnavailable: String? {
-        if let session,session.workshop.isJigsawRoom,!session.editsJigsawPart { return "Open a structure part to edit its contents" }
+        if let session, session.commandContext == .jigsawProject { return "Open a structure part to edit its contents" }
         return toolUnavailable
     }
 
     @ViewBuilder var buttons: some View {
         WorkspaceInlineToolModes {
-        PixelActionGroup(columns: columns) {
-                ForEach(PointerTool.allCases,id: \.self) { tool in
-                    IconActionButton(tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser",title: tool.rawValue,
-                        detail: tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
-                        selected: selected(tool),disabledReason: sceneToolUnavailable) {
+            PixelActionGroup(columns: columns) {
+                ForEach(PointerTool.allCases, id: \.self) { tool in
+                    IconActionButton(
+                        tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser", title: tool.rawValue,
+                        detail: tool == .select
+                            ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection."
+                            : tool == .paint
+                                ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
+                                : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
+                        selected: selected(tool), disabledReason: sceneToolUnavailable
+                    ) {
                         let wasFlying = session?.isFlying == true
-                        if let session { session.choosePointerTool(tool) }
-                        else { editing.choosePointerTool(tool) }
+                        if let session { session.choosePointerTool(tool) } else { editing.choosePointerTool(tool) }
                         if !wasFlying { activated?() }
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
-                        .workspaceToolFrame("anchor."+tool.rawValue)
+                        .workspaceToolFrame("anchor." + tool.rawValue)
                 }
-                IconActionButton("mountain.2",title: "Terrain",detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",selected: session.map { !$0.isFlying && $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,disabledReason: sceneToolUnavailable) {
+                IconActionButton(
+                    "mountain.2", title: "Terrain", detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",
+                    selected: session.map { !$0.isFlying && $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,
+                    disabledReason: sceneToolUnavailable
+                ) {
                     let wasFlying = session?.isFlying == true
-                    if let session { session.choosePointerTool(.paint,terrain: true) }
-                    else { editing.choosePointerTool(.paint,terrain: true) }
+                    if let session { session.choosePointerTool(.paint, terrain: true) } else { editing.choosePointerTool(.paint, terrain: true) }
                     if !wasFlying { activated?() }
-                }.accessibilityLabel("Terrain").accessibilityAddTraits((session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : [])
-                    .workspaceToolFrame("anchor.Terrain")
+                }.accessibilityLabel("Terrain").accessibilityAddTraits(
+                    (session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : []
+                )
+                .workspaceToolFrame("anchor.Terrain")
                 if let session {
-                    IconActionButton("magnifyingglass",title: "Search",detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",selected: !session.isFlying && session.editorMode == .search,disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)) { session.openSearch(); session.startSelecting(); activated?() }
-                        .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
-                        .workspaceToolFrame("anchor.Search")
-                    IconActionButton("book",title: "Wiki",detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",selected: !session.isFlying && session.editorMode == .wiki) { session.openWiki(); session.startSelecting(); activated?() }
-                        .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
-                        .workspaceToolFrame("anchor.Wiki")
+                    IconActionButton(
+                        "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
+                        selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
+                    ) {
+                        session.openSearch()
+                        session.startSelecting()
+                        activated?()
+                    }
+                    .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
+                    .workspaceToolFrame("anchor.Search")
+                    IconActionButton(
+                        "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
+                        selected: !session.isFlying && session.editorMode == .wiki
+                    ) {
+                        session.openWiki()
+                        session.startSelecting()
+                        activated?()
+                    }
+                    .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
+                    .workspaceToolFrame("anchor.Wiki")
                 }
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity,alignment: .leading)
+            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

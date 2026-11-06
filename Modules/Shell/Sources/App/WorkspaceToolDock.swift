@@ -66,7 +66,7 @@ struct WorkspaceCancelAction: View {
 extension DocumentSession {
     var activeToolControlsContext: String {
         if let context = dataEditor { return "data.\(context.id)" }
-        if workshop.isJigsawRoom, !editsJigsawPart { return "Jigsaw Project" }
+        if commandContext == .jigsawProject { return "Jigsaw Project" }
         if let section = toolWorkspace { return section.rawValue }
         return editing?.usesTerrainBrush == true && selectedPointerTool == .paint ? "Terrain" : selectedPointerTool?.rawValue ?? "Select"
     }
@@ -129,7 +129,7 @@ struct WorkspaceToolDock: View {
     @State private var frames: [String: CGRect] = [:]
 
     private var hasSelection: Bool { editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil }
-    private var jigsaw: Bool { session.workshop.isJigsawRoom && !session.editsJigsawPart }
+    private var jigsaw: Bool { session.commandContext == .jigsawProject }
     private var sceneTool: Bool { session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw && !session.isFlying }
     private var secondaryShown: Bool {
         sceneTool
