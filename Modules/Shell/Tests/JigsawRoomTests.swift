@@ -273,7 +273,15 @@ import XCTest
                 for prefix in ["Fit graph\n", "Zoom graph in\n", "Focus neighbours\n", "Save jigsaw project"] {
                     let targets = hints.filter { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
                     XCTAssertFalse(targets.isEmpty, prefix)
-                    for target in targets { XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)), prefix) }
+                    for target in targets {
+                        let frame = target.convert(target.bounds, to: host)
+                        XCTAssertTrue(host.bounds.contains(frame), prefix)
+                        if !opened, !prefix.hasPrefix("Save") {
+                            for (name, overlay) in root.sceneOverlayFrames {
+                                XCTAssertFalse(frame.intersects(overlay), "\(prefix) is covered by \(name) at \(size)")
+                            }
+                        }
+                    }
                 }
                 for scale in [1, 2] {
                     let bitmap = try XCTUnwrap(

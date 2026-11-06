@@ -20,7 +20,7 @@
 
 1. **UI03 — в работе:** [все жалобы и аналогичные ошибки](research/2026-11-03-user-interface-feedback.md),
    включая [UI03-11: A/B, поворот и Mirror в сцене](research/2026-11-03-user-interface-feedback.md#ui03-11--ab-поворот-и-зеркалирование-в-сцене).
-   [Текущий срез](../measurements/user-feedback-2026-11-03.json): по 293 Debug/Release без пропусков, один снимок. Весь открытый объём отзыва сохраняется.
+   [Текущий срез](../measurements/user-feedback-2026-11-03.json): по 293 Debug/Release без пропусков, один снимок. [ACC03-02 закрыт: старт Jigsaw](decisions/0443-unobstructed-jigsaw-start.md); остальной объём отзыва сохраняется.
    Новое поручение: [UI03-12 — общий Preview/Immediate у Save](research/2026-11-03-user-interface-feedback.md#ui03-12--общий-preview-рядом-с-save)
    и [UI03-13 — мини-кнопка анимации в 3D](research/2026-11-03-user-interface-feedback.md#ui03-13--мини-кнопка-анимации-сущности-в-общей-3d-сцене); цитаты сохранены, реализация начата.
 2. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),

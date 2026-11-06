@@ -1,0 +1,153 @@
+{
+  "date": "2026-11-06",
+  "item": "ACC03-02",
+  "status": "passed",
+  "scope": "Jigsaw start and first-part pages have one unobstructed set of actions; expanded graph leaves space for the dock and room header; preparation cancel stays available on the start page.",
+  "files": {
+    "Modules/Features/Jigsaw/Composition/JigsawRoomView.swift": "bc12224334fdd3931821bedcfd359bb4453f0ed0773c3d95044be7e677db2324",
+    "Modules/Features/Jigsaw/Composition/JigsawStartView.swift": "a6a4660da9b1cd86071e5c259a772a9d2f3dd659638a6241673017f8da630047",
+    "Modules/Shell/Tests/JigsawRoomTests.swift": "2ee136d316964d81802302d624eae5b7c78ec632eece42c27958afcaa775bda3",
+    "Modules/Shell/Tests/JigsawStartTests.swift": "cf89ce8bd02604914d75a43fefb8955dc025e88ab8c36c45e18876120e4ebdc2"
+  },
+  "checks": [
+    {
+      "command": "test JigsawStartTests/testNamedCreationAndFirstStructureCardsFitBothRasterScales",
+      "pid": 22162,
+      "status": "failed",
+      "source_sha256": "15f9a52082940c92d35f51260e59f0d61344ef2ce7cbfaddbbd9e05eb129d40a",
+      "sources_unchanged": true,
+      "seconds": 22.587,
+      "report": "build/dev/runs/20261106T181913.255687Z-d46d05/run.json",
+      "reason": "Regression before the fix: the project dock covers start cards and duplicates start commands.",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 22170,
+          "status": "failed",
+          "seconds": 22.103,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "log": "build/dev/runs/20261106T181913.255687Z-d46d05/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "ACC03-02: JigsawStartTests JigsawRoomTests JigsawWorkflowTests WorkspaceToolDockTests; Debug/Release and quick",
+      "pid": 22721,
+      "status": "passed",
+      "head": "0bfdc169c374ecaee357abc4fc364ae175535bd1",
+      "source_sha256": "b476dcb963934925f8e846531fb5a12d88404571e01e61ace7e0cc2617fba6b2",
+      "sources_unchanged": true,
+      "seconds": 336.754,
+      "report": "build/dev/runs/20261106T182711.423179Z-551607/run.json",
+      "steps": [
+        {
+          "name": "debug",
+          "pid": 22726,
+          "status": "passed",
+          "seconds": 87.245,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/debug.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        },
+        {
+          "name": "release",
+          "pid": 22802,
+          "status": "passed",
+          "seconds": 221.518,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/release.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        },
+        {
+          "name": "quick-repository-policy",
+          "pid": 22908,
+          "status": "passed",
+          "seconds": 0.033,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/quick-repository-policy.log"
+        },
+        {
+          "name": "quick-swift-format",
+          "pid": 22910,
+          "status": "passed",
+          "seconds": 5.87,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/quick-swift-format.log"
+        },
+        {
+          "name": "quick-architecture",
+          "pid": 23177,
+          "status": "passed",
+          "seconds": 5.999,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/quick-architecture.log"
+        },
+        {
+          "name": "quick-module-map",
+          "pid": 23179,
+          "status": "passed",
+          "seconds": 0.163,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/quick-module-map.log"
+        },
+        {
+          "name": "quick-tool-tests",
+          "pid": 23181,
+          "status": "passed",
+          "seconds": 15.66,
+          "log": "build/dev/runs/20261106T182711.423179Z-551607/quick-tool-tests.log"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Offscreen UI, 1040x480 and 1440x900, raster scales 1 and 2.",
+    "No visible windows, physical input, downloads or Minecraft runtime.",
+    "Source fixtures remain unchanged; writes are confined to temporary test data.",
+    "No ASan: only view composition and its regression checks changed.",
+    "Verification covers the existing working tree identified by source_sha256; unrelated pre-existing changes are outside this block."
+  ],
+  "source_sha256": "b476dcb963934925f8e846531fb5a12d88404571e01e61ace7e0cc2617fba6b2",
+  "resources": {
+    "free_bytes_after": 265830400000,
+    "build_bytes_after": 12766642176,
+    "parallel_build_jobs": 2,
+    "shared_runner": true
+  },
+  "rendering": {
+    "start_and_first_part": {
+      "sizes": [
+        [
+          1040,
+          480
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "scales": [
+        1,
+        2
+      ],
+      "cards_clear_of_dock": true,
+      "name_pixels_visible": true
+    },
+    "expanded_graph": {
+      "room_header_and_dock_clear_of_graph_controls": true
+    },
+    "screenshots": "Fixed existing offscreen output paths are reused; no archive or project copy was created."
+  }
+}

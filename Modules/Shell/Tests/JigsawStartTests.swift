@@ -75,6 +75,30 @@ import XCTest
         workspace.refreshGraph()
         await workspace.waitForGraph()
         XCTAssertGreaterThan(try XCTUnwrap(workspace.graph).nodes.count, 5)
+        await settle(host)
+        let project = workspace.identifier
+        let panel = try XCTUnwrap(root.sceneOverlayFrames["overlay.context"])
+        for title in ["Connection graph", "Focus neighbours", "Fit graph", "Zoom graph out", "Zoom graph in"] {
+            let target = try XCTUnwrap(
+                descendants(host).compactMap { $0 as? HoverHintTarget }.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
+            let frame = target.convert(target.bounds, to: host)
+            XCTAssertTrue(host.bounds.contains(frame), title)
+            XCTAssertFalse(frame.intersects(panel), title)
+            XCTAssertGreaterThanOrEqual(frame.minY, WorkspaceDocumentContext.height, title)
+        }
+        root.closeToolControls()
+        await settle(host)
+        XCTAssertNil(root.sceneOverlayFrames["overlay.context"])
+        root.showNewJigsawProject()
+        await settle(host)
+        XCTAssertTrue(workspace.creatingProject)
+        try card("Create project", in: host)
+        XCTAssertTrue(root.sceneOverlayFrames.isEmpty)
+        workspace.creatingProject = false
+        await settle(host)
+        XCTAssertEqual(workspace.identifier, project)
+        XCTAssertFalse(workspace.showsStart)
+        XCTAssertNotNil(root.sceneOverlayFrames["overlay.tools"])
         await root.shutdown()
     }
 
@@ -84,6 +108,9 @@ import XCTest
         await fixture.open()
         let root = fixture.session
         let workspace = root.application.jigsaw
+        let editing = try XCTUnwrap(root.editing)
+        editing.select(.init(.zero, .init(x: 2, y: 0, z: 2)))
+        await editing.waitForSelection()
         root.showJigsaw()
         if let font = PixelUI.bundle.url(forResource: "Monocraft", withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil) }
         for creating in [true, false] {
@@ -94,6 +121,35 @@ import XCTest
                 let labels = Set(descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp()?.components(separatedBy: "\n").first })
                 XCTAssertTrue(labels.contains(creating ? "Create project" : "Import a template…"))
                 XCTAssertFalse(labels.contains("New project ID"))
+                XCTAssertFalse(labels.contains("New jigsaw project"), "Start commands belong to the start page")
+                for title in creating ? ["Create project", "Try a ready example", "Minecraft examples"] : ["Import a template…", "Use this selection"] {
+                    let target = try card(title, in: host)
+                    for (name, overlay) in root.sceneOverlayFrames {
+                        XCTAssertFalse(target.intersects(overlay), "\(title) is covered by \(name) at \(size)")
+                    }
+                    XCTAssertGreaterThanOrEqual(target.minY, WorkspaceDocumentContext.height)
+                }
+                let field = try XCTUnwrap(descendants(host).compactMap { $0 as? NSTextField }.first { $0.isEditable })
+                let nameFrame = field.convert(field.bounds, to: host)
+                XCTAssertTrue(host.bounds.contains(nameFrame))
+                XCTAssertGreaterThanOrEqual(nameFrame.minY, WorkspaceDocumentContext.height)
+                await waitForLayout(
+                    host,
+                    until: { bitmap in
+                        let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+                        let text = nameFrame.insetBy(dx: 6, dy: 4)
+                        var dark = 0
+                        for y in Int(text.minY * scale)..<Int(text.maxY * scale) {
+                            for x in Int(text.minX * scale)..<Int(text.maxX * scale) {
+                                if let pixel = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                                    max(pixel.redComponent, pixel.greenComponent, pixel.blueComponent) < 0.5
+                                {
+                                    dark += 1
+                                }
+                            }
+                        }
+                        return dark > 10
+                    })
                 for scale in [1, 2] {
                     let bitmap = try XCTUnwrap(
                         NSBitmapImageRep(
@@ -123,21 +179,17 @@ import XCTest
 
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
 
-    private func card(_ title: String, in host: NSView) throws {
+    @discardableResult private func card(_ title: String, in host: NSView) throws -> CGRect {
         let target = try XCTUnwrap(
             descendants(host).compactMap { $0 as? HoverHintTarget }.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
         let frame = target.convert(target.bounds, to: host)
-        XCTAssertTrue(host.bounds.contains(frame))
+        XCTAssertTrue(host.bounds.contains(frame), "\(title): \(frame) in \(host.bounds)")
         XCTAssertGreaterThan(frame.width, 200)
         XCTAssertGreaterThanOrEqual(frame.height, 140)
+        return frame
     }
 
     private func settle(_ host: NSView) async {
-        for _ in 0..<5 {
-            await Task.yield()
-            host.layoutSubtreeIfNeeded()
-            host.displayIfNeeded()
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        await waitForLayout(host)
     }
 }

@@ -25,8 +25,7 @@ struct JigsawStartView: View {
     }
 
     var body: some View {
-        if workspace.browsingMinecraftExamples { JigsawMinecraftExamplesView(session: session) }
-        else { start }
+        if workspace.browsingMinecraftExamples { JigsawMinecraftExamplesView(session: session) } else { start }
     }
 
     private var start: some View {
@@ -45,7 +44,9 @@ struct JigsawStartView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 4) {
                             Text(creating ? "Project name" : "Part name").font(Appearance.body)
-                            PanelHelp("Template: one Minecraft NBT file. Part: a named template used in this project. Building: the result assembled from parts. Jigsaw Project: the Structura working file with parts, pools and generation rules. Datapack: the Minecraft resources exported from the project.")
+                            PanelHelp(
+                                "Template: one Minecraft NBT file. Part: a named template used in this project. Building: the result assembled from parts. Jigsaw Project: the Structura working file with parts, pools and generation rules. Datapack: the Minecraft resources exported from the project."
+                            )
                         }
                         TextField(
                             "", text: creating ? $workspace.newProjectName : $workspace.newPartName,
@@ -53,8 +54,9 @@ struct JigsawStartView: View {
                         )
                         .modifier(PixelTextFieldAppearance()).accessibilityLabel(creating ? "Project name" : "Part name")
                         .onSubmit { if creating { session.newJigsawProject(name: workspace.newProjectName) } }
+                        .disabled(busy)
                     }.frame(maxWidth: 400)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
                         if creating {
                             card("Create project", detail: "Start with your own buildings.", picture: .building) {
                                 session.newJigsawProject(name: workspace.newProjectName)
@@ -79,7 +81,7 @@ struct JigsawStartView: View {
                                 }
                             }
                         }
-                    }
+                    }.disabled(busy)
                     HStack(spacing: 4) {
                         if creating {
                             action("Open a project…", symbol: "folder") { session.openJigsawProject() }
@@ -88,19 +90,24 @@ struct JigsawStartView: View {
                             action("New project", symbol: "plus") { session.showNewJigsawProject() }
                             action("Open a project…", symbol: "folder") { session.openJigsawProject() }
                         }
-                    }.font(Appearance.body).buttonStyle(PixelButtonStyle()).frame(maxWidth: .infinity, alignment: .center)
+                    }.font(Appearance.body).buttonStyle(PixelButtonStyle()).frame(maxWidth: .infinity, alignment: .center).disabled(busy)
                     if workspace.creatingProject, workspace.project != nil {
-                        Button("Keep current project") { workspace.creatingProject = false }.buttonStyle(PixelButtonStyle())
+                        Button("Keep current project") { workspace.creatingProject = false }.buttonStyle(PixelButtonStyle()).disabled(busy)
                     }
                     if busy {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small)
                             Text(workspace.message.isEmpty ? "Preparing your structure…" : workspace.message).font(Appearance.note)
+                            if workspace.busy {
+                                IconActionButton("stop", title: "Stop operation", detail: "Cancel preparation. Accepted file writes finish first.") {
+                                    workspace.cancel()
+                                }.disabled(workspace.writing)
+                            }
                         }
                     }
                     if !workspace.error.isEmpty { PanelNote(workspace.error).foregroundStyle(.red).textSelection(.enabled) }
-                }.padding(24).frame(maxWidth: 760).frame(maxWidth: .infinity, minHeight: geometry.size.height,alignment: .top)
-            }.background(Appearance.paper).foregroundStyle(Appearance.ink).disabled(busy)
+                }.padding(24).frame(maxWidth: 760).frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .top)
+            }.background(Appearance.paper).foregroundStyle(Appearance.ink)
                 .accessibilityElement(children: .contain).accessibilityLabel("Jigsaw start")
         }
     }
@@ -136,7 +143,9 @@ struct JigsawStartCardStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.foregroundStyle(enabled ? Appearance.ink : Appearance.secondaryInk)
             .offset(y: enabled && configuration.isPressed ? 1 : 0)
-            .background(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : enabled ? Appearance.input : Appearance.paper)
+            .background(
+                enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : enabled ? Appearance.input : Appearance.paper
+            )
             .border(enabled && hovered ? Appearance.accent : Appearance.muted, width: enabled && hovered ? 2 : 1)
             .onHover { hovered = enabled && $0 }
     }
