@@ -144,6 +144,17 @@ extension RenderCameraFrame {
 }
 
 package actor MetalRenderer: TerrainDestination {
+    private enum GeometryPass: Int {
+        case terrain = 0
+        case overlays = 1
+        case objects = 2
+    }
+    private enum BlendSource: Int {
+        case terrain = 0
+        case objects = 1
+        case sceneObjects = 2
+        case preview = 3
+    }
     private static let quadsPerDraw = 16_384
     private static let quadIndexData: Data = {
         let corners: [UInt16] = [0, 1, 2, 0, 2, 3]
@@ -1300,9 +1311,9 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setFragmentBuffer(uniforms[slot], offset: 0, index: 1)
             encoder.setFragmentTexture(texture, index: 1)
         }
-        for passIndex in 0..<3 {
-            let overlay = passIndex == 1
-            let objects = passIndex == 2
+        for passIndex in GeometryPass.terrain.rawValue..<(GeometryPass.objects.rawValue + 1) {
+            let overlay = passIndex == GeometryPass.overlays.rawValue
+            let objects = passIndex == GeometryPass.objects.rawValue
             if objects, let actor = sceneObjects, submission.isolation == nil || submission.isolatesSceneObjects {
                 encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
                 encoder.setRenderPipelineState(compactObjects ? compactObjectPipeline : objectPipeline)
@@ -1365,25 +1376,25 @@ package actor MetalRenderer: TerrainDestination {
         }
         drawPreview()
         stage(.preview)
-        var blends: [(kind: Int, address: ColumnAddress, part: Geometry?, order: BlendDraw)] = []
+        var blends: [(source: BlendSource, address: ColumnAddress, part: Geometry?, order: BlendDraw)] = []
         for column in ordered {
             let geometry = column.part
             let origin = columnOrigin(column.address)
-            for (kind, order) in [(0, geometry.terrainOrder), (1, geometry.objectOrder)] {
+            for (source, order) in [(BlendSource.terrain, geometry.terrainOrder), (.objects, geometry.objectOrder)] {
                 guard let order else { continue }
-                let ranges = kind == 1 ? visibleRanges(geometry, count: geometry.objects?.count ?? 0) : nil
-                let quads = kind == 1 ? geometry.objects?.buffer.contents().assumingMemoryBound(to: ObjectQuad.self) : nil
-                let hurt = kind == 1 ? hurtKey.flatMap { key in geometry.entityRanges.first { $0.key == key }?.quads } : nil
+                let ranges = source == .objects ? visibleRanges(geometry, count: geometry.objects?.count ?? 0) : nil
+                let quads = source == .objects ? geometry.objects?.buffer.contents().assumingMemoryBound(to: ObjectQuad.self) : nil
+                let hurt = source == .objects ? hurtKey.flatMap { key in geometry.entityRanges.first { $0.key == key }?.quads } : nil
                 let visible: ((Int) -> Bool)? =
-                    kind == 1
+                    source == .objects
                     ? { index in
                         (submission.view.showsCreatures || quads?[index].isCreature != true) && (ranges?.contains { $0.contains(index) } ?? true)
                     } : nil
                 if let sorted = order.ordered(
                     slot: slot, origin: SIMD3(origin.x, origin.y, origin.z), camera: frame, visible: visible, hurt: hurt,
-                    transforms: kind == 1 && submission.animatedEntities ? geometry.motions?.transforms(slot: slot) : nil, reuse: kind == 0)
+                    transforms: source == .objects && submission.animatedEntities ? geometry.motions?.transforms(slot: slot) : nil, reuse: source == .terrain)
                 {
-                    blends.append((kind, column.address, geometry, sorted))
+                    blends.append((source, column.address, geometry, sorted))
                     lastTransparencySortCPU += sorted.cpuMilliseconds
                 }
             }
@@ -1391,25 +1402,25 @@ package actor MetalRenderer: TerrainDestination {
         if let actor = sceneObjects, submission.isolation == nil || submission.isolatesSceneObjects,
             let sorted = actor.order?.ordered(slot: slot, origin: SIMD3<Float>(actor.origin.vector - camera.position), camera: frame)
         {
-            blends.append((2, actor.origin.column, nil, sorted))
+            blends.append((.sceneObjects, actor.origin.column, nil, sorted))
             lastTransparencySortCPU += sorted.cpuMilliseconds
         }
         if let sorted = preview?.blendOrder?.ordered(slot: slot, origin: SIMD3(previewOrigin.x, previewOrigin.y, previewOrigin.z), camera: previewCamera) {
-            blends.append((3, preview?.origin.column ?? .init(x: 0, z: 0), nil, sorted))
+            blends.append((.preview, preview?.origin.column ?? .init(x: 0, z: 0), nil, sorted))
             lastTransparencySortCPU += sorted.cpuMilliseconds
         }
         blends.sort {
             if $0.order.depth != $1.order.depth { return $0.order.depth > $1.order.depth }
             if $0.address != $1.address { return $0.address < $1.address }
-            return $0.kind < $1.kind
+            return $0.source.rawValue < $1.source.rawValue
         }
         for blend in blends {
-            if blend.kind == 3 {
+            if blend.source == .preview {
                 drawPreview(order: blend.order)
                 stage(.preview)
                 continue
             }
-            let objects = blend.kind != 0
+            let objects = blend.source != .terrain
             encoder.setDepthStencilState(blendDepthRead)
             encoder.setDepthBias(0, slopeScale: 0, clamp: 0)
             encoder.setCullMode(objects ? .none : .back)
@@ -1426,7 +1437,7 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.setFragmentBytes(&maskSize, length: MemoryLayout<UInt32>.size, index: 3)
                 var maskOffset = SIMD4<Float>(Float(blend.address.x * 16 - maskOrigin.x), Float(-maskOrigin.y), Float(blend.address.z * 16 - maskOrigin.z), 0)
                 encoder.setVertexBytes(&maskOffset, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
-            } else if let actor = sceneObjects, blend.kind == 2 {
+            } else if let actor = sceneObjects, blend.source == .sceneObjects {
                 encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
                 buffer = actor.buffer
                 encoder.setRenderPipelineState(compactObjects ? compactObjectBlendPipeline : objectBlendPipeline)

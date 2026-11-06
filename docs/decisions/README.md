@@ -416,3 +416,4 @@
 | 0416 | [Одно место для временного состояния карты](0416-one-place-for-map-status.md) | принято 04.11.2026 по MAP04-04 и MAP04-06. |
 | 0422 | [Один контекст маршрутизации команд](0422-workspace-command-context.md) | — |
 | 0424 | [Явная публикация показанного Preview](0424-explicit-preview-presentation.md) | — |
+| 0425 | [Именованные проходы и источники прозрачности](0425-named-render-passes-and-blend-sources.md) | — |
