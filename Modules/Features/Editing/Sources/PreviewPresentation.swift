@@ -1,9 +1,9 @@
 import Document
-import Voxel
+import Foundation
 import Meshing
 import Rendering
+import Voxel
 import WorldModel
-import Foundation
 
 package struct PreviewPresentation {
     package let proposal: EditProposal
@@ -14,8 +14,11 @@ package struct PreviewPresentation {
     package var pivot: SIMD3<Double>? = nil
     package let inspection: BlockClipboard?
     package let isPlacementBody: Bool
-    package var awaitingSurface = false
-    package init(proposal: EditProposal, shape: EntityShape?, render: RenderPreview?, pivot: SIMD3<Double>? = nil,edit: PreparedDocumentEdit? = nil,generation: UInt64? = nil,inspection: BlockClipboard? = nil,isPlacementBody: Bool = false) {
+    package let awaitingSurface: Bool
+    package init(
+        proposal: EditProposal, shape: EntityShape?, render: RenderPreview?, pivot: SIMD3<Double>? = nil, edit: PreparedDocumentEdit? = nil,
+        generation: UInt64? = nil, inspection: BlockClipboard? = nil, isPlacementBody: Bool = false, awaitingSurface: Bool = false
+    ) {
         self.proposal = proposal
         self.shape = shape
         self.render = render
@@ -24,5 +27,6 @@ package struct PreviewPresentation {
         self.generation = generation
         self.inspection = inspection
         self.isPlacementBody = isPlacementBody
+        self.awaitingSurface = awaitingSurface
     }
 }

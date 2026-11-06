@@ -24,7 +24,7 @@ extension EditingSession {
             clearPlacementBody()
             previewWork.cancel()
             closeHistoryInspection()
-            presentedPreview = proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) }
+            presentPreview(proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) })
             previewFailure = nil
             previewDetail = "Structure stroke bounds · Release to prepare exact preview"
             return
@@ -34,8 +34,9 @@ extension EditingSession {
             previewWork.cancel()
             previewFailure = nil
             previewDetail = placement.isProvisional ? "Approximate placement · Checking surface…" : "Checking placement surface…"
-            if placementBody == nil { presentedPreview = PreviewPresentation(proposal: proposal, shape: nil, render: nil, generation: generation) }
-            presentedPreview?.awaitingSurface = true
+            if placementBody == nil {
+                presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, generation: generation, awaitingSurface: true))
+            }
             return
         }
         if !reusedBody || rotationRevision != documentRevision { updateRotationAxes() }
@@ -45,9 +46,9 @@ extension EditingSession {
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
         if let proposal, proposal.displayedEntity == nil, !reusedBody { projections.preparePreview(matching: proposal.placement?.clipboard) }
         if proposal == nil {
-            presentedPreview = nil
+            presentPreview(nil)
         } else if materials == nil, let proposal {
-            presentedPreview = PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot)
+            presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot))
         }
         previewWork.start(coalescing: proposal?.brush == true || reusedBody) { [self] request in
             guard let proposal else {
@@ -182,7 +183,7 @@ extension EditingSession {
     @discardableResult
     func publishPreview(_ presentation: PreviewPresentation, detail: String, failure: String? = nil, request: LatestTask.Ticket) -> Bool {
         guard !retired, previewWork.accepts(request), presentation.generation == previewGeneration else { return false }
-        presentedPreview = presentation
+        presentPreview(presentation)
         previewDetail = detail
         previewFailure = failure
         return true

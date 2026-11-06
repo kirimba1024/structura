@@ -39,7 +39,7 @@ extension EditingSession {
     package func updatePlacementBody(_ proposal: EditProposal?, materials: MaterialLibrary?, generation: UInt64) -> Bool {
         guard let plan = proposal?.placement, let materials, let key = PlacementBodyKey(plan, materials: materials) else {
             if presentedPreview?.isPlacementBody == true {
-                presentedPreview = proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) }
+                presentPreview(proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) })
             }
             clearPlacementBody()
             return false
@@ -78,10 +78,11 @@ extension EditingSession {
     }
 
     private func presentPlacementBody(_ plan: PlacementPlan, generation: UInt64, edit: PreparedDocumentEdit? = nil) {
-        presentedPreview = PreviewPresentation(
-            proposal: .placement(plan), shape: nil, render: placementBody?.body?.placed(at: plan.origin, invalidatedLight: edit?.invalidatedLightColumns ?? []),
-            pivot: blockTransform.pivot, edit: edit, generation: generation, isPlacementBody: true)
-        presentedPreview?.awaitingSurface = placement.pendingCursor != nil
+        presentPreview(
+            PreviewPresentation(
+                proposal: .placement(plan), shape: nil,
+                render: placementBody?.body?.placed(at: plan.origin, invalidatedLight: edit?.invalidatedLightColumns ?? []),
+                pivot: blockTransform.pivot, edit: edit, generation: generation, isPlacementBody: true, awaitingSurface: placement.pendingCursor != nil))
     }
 
     package func hasPlacementBody(generation: UInt64?) -> Bool {

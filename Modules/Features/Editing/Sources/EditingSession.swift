@@ -52,16 +52,16 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var isStamping: Bool { placement.isStamping }
     package var previewDetail = ""
     package var previewFailure: String?
-    package var presentedPreview: PreviewPresentation? {
-        didSet {
-            if presentedPreview != nil { terrainStrokeOutline = nil }
-            if let entity = presentedPreview?.proposal.displayedEntity {
-                projections.showEntity(entity)
-            } else if let presentedPreview, let inspection = presentedPreview.inspection {
-                projections.showVirtual(inspection, at: presentedPreview.proposal.extent.lower, reveal: false)
-            } else if presentedPreview == nil {
-                projections.update(selectionRequest)
-            }
+    package private(set) var presentedPreview: PreviewPresentation?
+    func presentPreview(_ presentation: PreviewPresentation?) {
+        presentedPreview = presentation
+        if presentedPreview != nil { terrainStrokeOutline = nil }
+        if let entity = presentedPreview?.proposal.displayedEntity {
+            projections.showEntity(entity)
+        } else if let presentedPreview, let inspection = presentedPreview.inspection {
+            projections.showVirtual(inspection, at: presentedPreview.proposal.extent.lower, reveal: false)
+        } else if presentedPreview == nil {
+            projections.update(selectionRequest)
         }
     }
     package var previewShape: EntityShape? { presentedPreview?.shape }
