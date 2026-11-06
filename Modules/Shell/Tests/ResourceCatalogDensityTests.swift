@@ -27,6 +27,14 @@ import XCTest
                     $0.accessibilityHelp()?.split(separator: "\n").contains(where: { $0.hasPrefix("minecraft:") }) == true && !$0.visibleRect.isEmpty
                 }
                 let whole = cells.filter { $0.visibleRect.width >= $0.bounds.width - 0.5 && $0.visibleRect.height >= $0.bounds.height - 0.5 }
+                let lastVisibleEdge = try XCTUnwrap(cells.map { $0.convert($0.visibleRect, to: host).maxY }.max())
+                XCTAssertLessThanOrEqual(CGFloat(height) - lastVisibleEdge, 16, "The grid must use the available height")
+                if width == 416, height == 650 {
+                    XCTAssertGreaterThan(whole.count, 36, "A tall panel must not stop after a fixed 36-item page")
+                    XCTAssertGreaterThan(browser.pageSize, 36)
+                }
+                let previous = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Previous page\n") == true })
+                XCTAssertLessThanOrEqual(previous.convert(previous.bounds, to: host).maxY, 48, "Navigation belongs beside Search")
                 let maximum = try XCTUnwrap(cells.map(\.bounds.height).max())
                 let minimumHeight = try XCTUnwrap(cells.map(\.bounds.height).min())
                 XCTAssertLessThanOrEqual(maximum - minimumHeight, 0.5, "Cards in the same grid must keep aligned edges")
@@ -42,6 +50,7 @@ import XCTest
                 metrics.append([
                     "width": width, "height": height, "whole_cells": whole.count, "partly_visible_cells": cells.count, "maximum_cell_height": maximum,
                     "minimum_cell_height": minimumHeight,
+                    "page_size": browser.pageSize, "bottom_gap": CGFloat(height) - lastVisibleEdge,
                 ])
                 if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                     for scale in [1, 2] {
@@ -86,6 +95,9 @@ import XCTest
             view.frame.size = view.fittingSize
             view.layoutSubtreeIfNeeded()
             XCTAssertEqual(browser.content?.total, total)
+            if total <= 1 {
+                XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.hasPrefix("Previous page\n") == true })
+            }
             XCTAssertLessThanOrEqual(view.fittingSize.height, 496.5)
             heights.append(view.fittingSize.height)
             for target in targets(view) where !target.visibleRect.isEmpty {

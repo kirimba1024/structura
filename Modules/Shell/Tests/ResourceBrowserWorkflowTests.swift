@@ -21,7 +21,7 @@ import XCTest
         let blocks = Set(guide.entries.filter { $0.kinds.contains("block") }.map(\.id))
         for (actual, native) in zip(tabs, catalog.tabs) {
             XCTAssertEqual(actual.name, native.name)
-            XCTAssertEqual(actual.entries, native.entries.filter { blocks.contains($0) })
+            XCTAssertEqual(actual.entries.filter { native.entries.contains($0) }, native.entries.filter { blocks.contains($0) })
         }
         for query in ["dirt", "portal", "frame", "#leaves"] {
             let page = ResourceCatalogPage(guide: guide, kind: "block", request: .init(search: query, category: nil, page: 0), catalog: catalog)

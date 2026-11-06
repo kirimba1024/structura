@@ -1,0 +1,414 @@
+{
+  "date": "2026-11-06",
+  "scope": "Shared resource catalog: native placed-block categories, compact viewport-sized pages and bounded in-memory preparation",
+  "initial_validation": {
+    "run": "20261106T112206.473507Z-aa17f4",
+    "pid": 44239,
+    "source_sha256": "ee1cecaf295c7d7309f7c35650365f09668b0a26b66921eab2b68b0a22f8f988",
+    "sources_unchanged": true,
+    "seconds": 95.872,
+    "package": {
+      "passed": 20,
+      "failed": 0,
+      "pid": 44245
+    },
+    "hosted": {
+      "passed": 39,
+      "failed": 2,
+      "pid": 45509
+    },
+    "failures": [
+      "ResourceCatalogBrowsingTests/testBrowsingReusesItsFilterAndCategoryIconsWhileKeepingOnlyOnePageOfImages: assertion incorrectly expected one fuzzy-search result; corrected to the current page, at most 36 images",
+      "InventoryItemWorkflowTests/testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest: expected no NBT preview, actual Edit NBT preview; does not open the resource catalog"
+    ],
+    "logs": "Shared runner retains only its last five runs; compact summary preserved here"
+  },
+  "coverage": {
+    "version": "1.21.1",
+    "blocks": 1060,
+    "items": 1333,
+    "entities": 130,
+    "effects": 39,
+    "placed_blocks_reclassified": 75,
+    "remaining_other_blocks": 74,
+    "creative_profiles_checked": [
+      "1.21.1",
+      "26.3"
+    ],
+    "limits": "Exact registry coverage is verified for 1.21.1. Creative ID coverage is verified for the two prepared profiles. Arbitrary mod registries and all NBT variants are not claimed."
+  },
+  "registry_fixture_sha256": "ed5ec89c3c2148ec21f4e02088948e36638d4caf9c0d6517849441959aaa5f58",
+  "environment": {
+    "configuration": "Debug",
+    "developer_dir": "/Applications/Xcode.app/Contents/Developer",
+    "sdkroot": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "build_jobs": 2,
+    "runner": "Shared tools/dev.py steps_for + tools/dev_runs.py execute under the existing build/dev/runner.lock",
+    "new_source_copies": false,
+    "downloaded": false,
+    "game_window_opened": false
+  },
+  "measurement_limits": "Descriptive Debug timing in one process, client resources already loaded, typing debounce disabled. Not a Release speedup or full application opening benchmark.",
+  "bounded_storage": "One prepared catalog, latest query, category icons and one viewport-sized page. Hard cap: 256 resource images per browser; no disk catalog cache.",
+  "pre_compact_validation": {
+    "pid": 54346,
+    "status": "passed",
+    "sources_unchanged": true,
+    "source_sha256": "606015fea4f3ed14a73c1174b96d67b10d1d3c5334e832f50778f84f18a64195",
+    "seconds": 36.385,
+    "run": "20261106T114948.155892Z-c3b0ab",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 59066,
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/debug.xcresult",
+          "-only-testing:StructuraTests/NativeResourceCatalogTests/testBrowserShowsRealCreativeIconsAndReadableLabelsAt304And416Points",
+          "-only-testing:StructuraTests/ResourceCatalogBrowsingTests",
+          "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+          "test"
+        ],
+        "status": "passed",
+        "seconds": 13.927,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/tests.log"
+      },
+      {
+        "name": "repository-policy",
+        "pid": 59123,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "seconds": 0.032,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/repository-policy.log"
+      },
+      {
+        "name": "swift-format",
+        "pid": 59125,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "seconds": 4.491,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/swift-format.log"
+      },
+      {
+        "name": "architecture",
+        "pid": 59312,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "seconds": 6.143,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "pid": 59326,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "seconds": 0.121,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "pid": 59328,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "seconds": 11.351,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T114948.155892Z-c3b0ab/tool-tests.log"
+      }
+    ],
+    "catalog_sources_unchanged": true
+  },
+  "final_validation": {
+    "command": "compact resource catalog: targeted Debug + quick",
+    "pid": 97163,
+    "status": "passed",
+    "sources_unchanged": true,
+    "source_sha256": "32a16e430407212fc957ef0200dd77e44e007e0b76638e42c365486eec922e17",
+    "head": "a926caebe3fb06a8fdc626871508f827017f6b61",
+    "seconds": 42.189,
+    "run": "20261106T151808.486988Z-241ff5",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 97227,
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/debug.xcresult",
+          "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+          "-only-testing:StructuraTests/NativeResourceCatalogTests",
+          "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+          "-only-testing:StructuraTests/ResourceCatalogBrowsingTests",
+          "-only-testing:StructuraTests/ResourceCatalogDensityTests",
+          "-only-testing:StructuraTests/ResourceSearchTests",
+          "-only-testing:StructuraTests/WikiCatalogIconTests",
+          "test"
+        ],
+        "status": "passed",
+        "seconds": 18.226,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 37,
+          "passedTests": 37,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/tests.log"
+      },
+      {
+        "name": "repository-policy",
+        "pid": 97288,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "seconds": 0.033,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/repository-policy.log"
+      },
+      {
+        "name": "swift-format",
+        "pid": 97290,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "seconds": 4.964,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/swift-format.log"
+      },
+      {
+        "name": "architecture",
+        "pid": 97524,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "seconds": 5.718,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "pid": 97526,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "seconds": 0.114,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "pid": 97528,
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "seconds": 12.821,
+        "tests": null,
+        "log": "<PROJECT>/build/dev/runs/20261106T151808.486988Z-241ff5/tool-tests.log"
+      }
+    ]
+  },
+  "compact_layout": {
+    "footer": false,
+    "total_visible": false,
+    "generic_type_and_category_captions": false,
+    "page_controls": "Search row, only when more than one page",
+    "page_capacity": "Viewport width and height; bounded at 256",
+    "minecraft_reference": "Installed 26.3 CreativeModeInventoryScreen: scrollOffs, mouseScrolled, insideScrollbar, SCROLLER_WIDTH=12; no game window opened"
+  },
+  "pre_compact_catalog_sources_sha256": {
+    "Modules/Engine/Assets/Sources/CreativeCatalog.swift": "1245955f7796a5ef6272492f39629f46ed80cc60a5c4b8139d9a55eaaa06163a",
+    "Modules/Engine/Assets/Sources/CreativeResourceGroup.swift": "75ef577ea8ef7704cccdf3b7140cc587c0ba076826b9381d1a0c570f971b212f",
+    "Modules/Engine/Assets/Sources/ResourceCatalogIndex.swift": "53cf372993f3ffc6e52500540236f6a197236c6171b75ce1568ccad87a4b150b",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "8a35fbd016a6bacdd3b7394e63775f0ddb0cea33d211e3a1aea6155fdd1a87a5",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "9f05c21e3688b2d1f99658bbdde4770f5d84571d990c5f7d96d14556827f9931"
+  },
+  "pre_compact_visual_qa": [
+    "304 x 480: 20 fully visible cells",
+    "416 x 650: all 36 page cells visible; superseded by the compact layout"
+  ],
+  "pre_compact_browsing_ms": {
+    "category_ms": 26.435017585754395,
+    "filtered_search_ms": 7.122039794921875,
+    "next_page_ms": 32.626986503601074,
+    "open_ms": 59.4940185546875,
+    "search_ms": 7.133007049560547
+  },
+  "compact_sources_sha256": {
+    "Modules/Engine/Assets/Sources/CreativeCatalog.swift": "1245955f7796a5ef6272492f39629f46ed80cc60a5c4b8139d9a55eaaa06163a",
+    "Modules/Engine/Assets/Sources/CreativeResourceGroup.swift": "75ef577ea8ef7704cccdf3b7140cc587c0ba076826b9381d1a0c570f971b212f",
+    "Modules/Engine/Assets/Sources/ResourceCatalogIndex.swift": "53cf372993f3ffc6e52500540236f6a197236c6171b75ce1568ccad87a4b150b",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "9403e280b573bccaba82e537117a2fe9846e10b4c7cd3b6c69778834ba0d5d43",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "7379e7955b5c8db841b68d5503dad2e59d83226de94ace6131ddd90760f22561",
+    "Modules/Engine/Assets/Tests/ResourceCatalogIndexTests.swift": "7fe0a24f047495bbda31adb0014b7b9a08033d10959c093b7af221de94310fda",
+    "Modules/Shell/Tests/NativeResourceCatalogTests.swift": "b5d774daa71af9338a8db316095fa5de04c15ecc5e62882ccbf4833a88173adf",
+    "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "611eb6a7a51a074c050270518f39cde2e38bbc5e369d03e3ead9cd4d745f1cbb",
+    "Modules/Shell/Tests/ResourceCatalogDensityTests.swift": "e2bf89ebbd0e4fa605d85e9d7e724f0c1ea7a1705b5a42ae2f7904b543ef94c7",
+    "Modules/Shell/Tests/ResourceCatalogBrowsingTests.swift": "922b3ca7a482c57acb57480eb6892e997ccf3af63dfebe3c690047adbafbf97a"
+  },
+  "pre_compact_browsing_page_size": 36,
+  "browsing_page_size": 56,
+  "browsing_ms": {
+    "category_ms": 37.312984466552734,
+    "filtered_search_ms": 6.716012954711914,
+    "next_page_ms": 47.46806621551514,
+    "open_ms": 65.61493873596191,
+    "search_ms": 6.6519975662231445
+  },
+  "density": [
+    {
+      "bottom_gap": 8,
+      "height": 480,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 25,
+      "partly_visible_cells": 25,
+      "whole_cells": 20,
+      "width": 304
+    },
+    {
+      "bottom_gap": 8,
+      "height": 650,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 40,
+      "partly_visible_cells": 40,
+      "whole_cells": 35,
+      "width": 304
+    },
+    {
+      "bottom_gap": 8,
+      "height": 480,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 25,
+      "partly_visible_cells": 25,
+      "whole_cells": 20,
+      "width": 320
+    },
+    {
+      "bottom_gap": 8,
+      "height": 650,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 40,
+      "partly_visible_cells": 40,
+      "whole_cells": 35,
+      "width": 320
+    },
+    {
+      "bottom_gap": 8,
+      "height": 480,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 42,
+      "partly_visible_cells": 42,
+      "whole_cells": 35,
+      "width": 416
+    },
+    {
+      "bottom_gap": 8,
+      "height": 650,
+      "maximum_cell_height": 62,
+      "minimum_cell_height": 62,
+      "page_size": 56,
+      "partly_visible_cells": 56,
+      "whole_cells": 49,
+      "width": 416
+    }
+  ],
+  "artifacts": [
+    "build/reviews/resource-catalog/catalog-density-304x480-1x.png",
+    "build/reviews/resource-catalog/catalog-density-416x650-2x.png",
+    "build/reviews/resource-catalog/resource-popover-1.png",
+    "build/reviews/resource-catalog/catalog-density.json",
+    "build/reviews/resource-catalog/catalog-browsing.json"
+  ],
+  "visual_qa": [
+    "416 x 650: 49 whole cells plus a partly visible final row; page capacity 56",
+    "304 x 480: 20 whole cells plus a partly visible final row; page capacity 25",
+    "The grid reaches the 8 pt bottom padding in all six tested geometries",
+    "Page arrows and 1/N share the Search row; absent with zero or one page",
+    "The one-result popover shrinks around its content"
+  ],
+  "artifact_bytes": 265292
+}

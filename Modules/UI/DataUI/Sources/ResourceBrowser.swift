@@ -59,6 +59,17 @@ package struct ResourceBrowser: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 8) {
+            header
+            if let maximumContentHeight = maximumContentHeight ?? (embedded ? nil : popupHeight) {
+                ContentSizedScrollView(maximumHeight: maximumContentHeight) { results }
+            } else {
+                ScrollView { results }.frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity).background(viewport)
+            }
+        }.padding(embedded ? 8 : 12)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
             if showsHeader {
                 HStack {
                     Text(browser.title).font(Appearance.body)
@@ -92,6 +103,7 @@ package struct ResourceBrowser: View {
                         enabled: canChoose && browser.search.contains(":")
                     ) { customIdentifier(browser.search) }
                 }
+                if let content = browser.content, content.count > 1 { pageNavigation }
             }
             if let notice = browser.catalogNotice {
                 Text(notice).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
@@ -118,21 +130,28 @@ package struct ResourceBrowser: View {
                             }
                         }.buttonStyle(PixelButtonStyle(expands: true, selected: browser.category == category.id, horizontalPadding: 0))
                             .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
-                            .hoverHint(category.name + " · \(category.count)").accessibilityLabel(category.name)
+                            .hoverHint(category.name + " · \(category.count)" + (category.count == 0 ? "\nNo resources of this type in this category." : ""))
+                            .accessibilityLabel(category.name).accessibilityAddTraits(browser.category == category.id ? .isSelected : [])
+                            .disabled(category.count == 0)
                     }
                 }
             }
-            if let maximumContentHeight = maximumContentHeight ?? (embedded ? nil : popupHeight) {
-                ContentSizedScrollView(maximumHeight: maximumContentHeight) { results }
-            } else {
-                ScrollView { results }.frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        }.background {
+            GeometryReader { geometry in
+                Color.clear.onChange(of: geometry.size, initial: true) { _, size in
+                    guard !embedded || maximumContentHeight != nil else { return }
+                    let height = maximumContentHeight ?? max(1, popupHeight - size.height - 24 - 8)
+                    browser.resizePage(to: capacity(for: CGSize(width: size.width, height: height)))
+                }
             }
-            footer
-        }.padding(embedded ? 8 : 12)
+        }
     }
 
     private var results: some View {
         VStack(alignment: .leading, spacing: 4) {
+            if !browser.error.isEmpty {
+                Text(browser.error).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+            }
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(browser.content?.choices ?? []) { entry in
                     Button {
@@ -182,29 +201,37 @@ package struct ResourceBrowser: View {
         }
     }
 
-    private var footer: some View {
-        HStack(spacing: 4) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let entry = browser.content?.choices.first(where: { $0.identifier == (hovered ?? selected) }) {
-                    Text(entry.name).lineLimit(1)
-                    Text(entry.identifier).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
-                } else {
-                    Text(browser.loading ? "Loading resources…" : browser.error.isEmpty ? categoryName : browser.error).lineLimit(2)
-                }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 4) {
-                IconActionButton(
-                    "chevron.left", title: "Previous page", detail: "Show the previous page of resources in this category and search.",
-                    disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page == 0 ? "This is the first page." : nil
-                ) { browser.turnPage(-1) }
-                Text("\(browser.content?.total ?? 0) · \((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)").lineLimit(1)
-                IconActionButton(
-                    "chevron.right", title: "Next page", detail: "Show the next page of resources in this category and search.",
-                    disabledReason: !browser.isCurrent
-                        ? "Wait for the current resource query." : browser.page + 1 >= (browser.content?.count ?? 1) ? "This is the last page." : nil
-                ) { browser.turnPage(1) }
-            }.buttonStyle(PixelButtonStyle())
-        }.frame(height: 34)
+    private var pageNavigation: some View {
+        HStack(spacing: 2) {
+            IconActionButton(
+                "chevron.left", title: "Previous page", detail: "Show the previous page of resources in this category and search.",
+                disabledReason: !browser.isCurrent ? "Wait for the current resource query." : browser.page == 0 ? "This is the first page." : nil
+            ) { browser.turnPage(-1) }
+            Text("\((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)")
+                .font(.system(size: 10)).monospacedDigit().lineLimit(1).fixedSize()
+                .accessibilityLabel("Page \((browser.content?.index ?? 0)+1) of \(browser.content?.count ?? 1)")
+            IconActionButton(
+                "chevron.right", title: "Next page", detail: "Show the next page of resources in this category and search.",
+                disabledReason: !browser.isCurrent
+                    ? "Wait for the current resource query." : browser.page + 1 >= (browser.content?.count ?? 1) ? "This is the last page." : nil
+            ) { browser.turnPage(1) }
+        }.fixedSize()
+    }
+
+    private var viewport: some View {
+        GeometryReader { geometry in
+            Color.clear.onChange(of: geometry.size, initial: true) { _, size in
+                browser.resizePage(to: capacity(for: size))
+            }
+        }
+    }
+
+    private func capacity(for size: CGSize) -> Int {
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return ResourceCatalogPage.size }
+        let limit = CGFloat(ResourceCatalogPage.maximumSize)
+        let columns = max(1, Int(min(limit, (size.width + 4) / 52)))
+        let rows = max(1, Int(min(limit, ceil((size.height + 4) / (showsNames ? 66 : 52)))))
+        return min(ResourceCatalogPage.maximumSize, columns * rows)
     }
 
     private func select(_ entry: CatalogChoice) {
@@ -215,17 +242,6 @@ package struct ResourceBrowser: View {
 
     private func selectFirst() {
         if let first = browser.content?.choices.first { select(first) }
-    }
-
-    private var categoryName: String {
-        browser.category == nil
-            ? (browser.kind == "player"
-                ? "Saved players"
-                : browser.kind == "effect"
-                    ? "Status effects"
-                    : browser.kind == "item"
-                        ? "All items" : browser.kind == "block" ? "All blocks" : browser.kind == "entity" ? "All entities" : "All resources")
-            : browser.categoryName
     }
 
     package init(

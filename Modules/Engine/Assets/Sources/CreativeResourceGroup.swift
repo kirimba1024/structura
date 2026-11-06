@@ -1,13 +1,28 @@
-import Minecraft
 import Foundation
+import Minecraft
 
-package enum CreativeResourceGroup: String,CaseIterable,Sendable {
-    case building = "Building Blocks",colored = "Colored Blocks",natural = "Natural Blocks"
-    case functional = "Functional Blocks",redstone = "Redstone Blocks"
-    case tools = "Tools & Utilities",combat = "Combat",food = "Food & Drinks",ingredients = "Ingredients",spawnEggs = "Spawn Eggs",creatures = "Creatures"
-    case effects = "Status effects",other = "Other resources",technical = "Operator Utilities"
-    case vehicles = "Vehicles",decorations = "Decorations",projectiles = "Projectiles",displays = "Displays"
-    case worldEffects = "World effects",technicalEntities = "Technical entities",otherEntities = "Other entities"
+package enum CreativeResourceGroup: String, CaseIterable, Sendable {
+    case building = "Building Blocks"
+    case colored = "Colored Blocks"
+    case natural = "Natural Blocks"
+    case functional = "Functional Blocks"
+    case redstone = "Redstone Blocks"
+    case tools = "Tools & Utilities"
+    case combat = "Combat"
+    case food = "Food & Drinks"
+    case ingredients = "Ingredients"
+    case spawnEggs = "Spawn Eggs"
+    case creatures = "Creatures"
+    case effects = "Status effects"
+    case other = "Other resources"
+    case technical = "Operator Utilities"
+    case vehicles = "Vehicles"
+    case decorations = "Decorations"
+    case projectiles = "Projectiles"
+    case displays = "Displays"
+    case worldEffects = "World effects"
+    case technicalEntities = "Technical entities"
+    case otherEntities = "Other entities"
 
     private static let catalog = try? CreativeCatalog.bundled(version: MinecraftClient.preferredVersion)
 
@@ -28,8 +43,12 @@ package enum CreativeResourceGroup: String,CaseIterable,Sendable {
     }
 
     package static func groups(_ entry: ResourceGuide.Entry) -> Set<Self> {
-        var result = Set((catalog?.tabs ?? []).filter { !entry.kinds.isDisjoint(with: ["block","item"]) && $0.entries.contains(entry.id) }.compactMap { Self(rawValue: $0.name) })
-        if entry.kinds.contains("entity"),let group = Self(rawValue: EntityCatalogGroup.group(entry.id).rawValue) { result.insert(group) }
+        let identifier = entry.kinds.contains("block") ? catalog?.blockItems?[entry.id] ?? entry.id : entry.id
+        var result = Set(
+            (catalog?.tabs ?? []).filter { !entry.kinds.isDisjoint(with: ["block", "item"]) && $0.entries.contains(identifier) }.compactMap {
+                Self(rawValue: $0.name)
+            })
+        if entry.kinds.contains("entity"), let group = Self(rawValue: EntityCatalogGroup.group(entry.id).rawValue) { result.insert(group) }
         if entry.kinds.contains("effect") { result.insert(.effects) }
         return result.isEmpty ? [.other] : result
     }

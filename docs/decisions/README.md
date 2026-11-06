@@ -417,3 +417,4 @@
 | 0422 | [Один контекст маршрутизации команд](0422-workspace-command-context.md) | — |
 | 0424 | [Явная публикация показанного Preview](0424-explicit-preview-presentation.md) | — |
 | 0425 | [Именованные проходы и источники прозрачности](0425-named-render-passes-and-blend-sources.md) | — |
+| 0429 | [игровой каталог и варианты размещённых блоков](0429-shared-resource-catalog.md) | — |
