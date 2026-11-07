@@ -17,7 +17,7 @@ import XCTest
         for projection in [MapProjection.top, .north, .east] {
             for step in 0..<12 {
                 switch step % 4 {
-                case 0: maps.zoomCrossSection(projection, factor: 0.5)
+                case 0: maps.zoomCrossSection(projection, factor: 0.5, region: maps.miniRegion(at: camera, projection: projection, size: size))
                 case 1: maps.scroll(wheel, size: size, projection: projection, anchor: SIMD2(0.3, 0.6))
                 case 2: maps.scroll(trackpad, size: size, projection: projection, anchor: SIMD2(0.7, 0.2))
                 default:
@@ -42,13 +42,13 @@ import XCTest
     func testOneZoomInAtTheOutwardLimitChangesTheViewAtOnce() {
         let maps = MapSession()
         maps.update(position: camera, sideVisible: true)
-        for _ in 0..<12 { maps.zoomCrossSection(.north, factor: 0.5) }
+        for _ in 0..<12 { maps.zoomCrossSection(.north, factor: 0.5, region: maps.miniRegion(at: camera, projection: .north, size: size)) }
         XCTAssertEqual(maps.miniRegion(at: camera, projection: .north, size: size).span, LocalMapGeometry.span)
         XCTAssertFalse(maps.canZoomCrossSection(.north, factor: 0.5))
-        maps.zoomCrossSection(.north, factor: 2)
+        maps.zoomCrossSection(.north, factor: 2, region: maps.miniRegion(at: camera, projection: .north, size: size))
         XCTAssertEqual(maps.miniRegion(at: camera, projection: .north, size: size).span, LocalMapGeometry.span / 2)
         XCTAssertTrue(maps.canZoomCrossSection(.north, factor: 0.5))
-        for _ in 0..<12 { maps.zoomCrossSection(.north, factor: 2) }
+        for _ in 0..<12 { maps.zoomCrossSection(.north, factor: 2, region: maps.miniRegion(at: camera, projection: .north, size: size)) }
         XCTAssertEqual(maps.miniRegion(at: camera, projection: .north, size: size).span, 16)
         XCTAssertFalse(maps.canZoomCrossSection(.north, factor: 2))
     }

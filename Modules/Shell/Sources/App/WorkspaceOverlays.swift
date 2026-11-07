@@ -142,14 +142,14 @@ struct MapCrossSection: View {
     var body: some View {
         MapCanvas(
             session: session, frame: plane.frame, image: plane.image, projection: plane.projection,
-            labelExclusions: controlFrames.keys.sorted().compactMap { controlFrames[$0] }
+            labelExclusions: controlFrames.keys.sorted().compactMap { controlFrames[$0] },
+            navigationControls: { region in AnyView(controls(region: region)) }
         )
         .frame(height: imageHeight)
-        .overlay(alignment: .topLeading) { controls }
         .frame(width: Appearance.mapWidth).coordinateSpace(name: coordinateSpace)
     }
 
-    private var controls: some View {
+    private func controls(region: MapViewRegion) -> some View {
         HStack(spacing: 4) {
             let direction = plane.projection
             let current = Int(floor(session.camera.position[direction.depthAxis]))
@@ -162,7 +162,7 @@ struct MapCrossSection: View {
             Spacer(minLength: 0)
             control("projection") {
                 Button {
-                    session.maps.projectCrossSection(direction, enabled: !plane.projects)
+                    session.maps.projectCrossSection(direction, enabled: !plane.projects, region: region)
                 } label: {
                     Text(plane.projects ? "P" : "S").frame(width: 20, height: 20)
                 }.buttonStyle(PixelButtonStyle(horizontalPadding: 4)).frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
@@ -173,19 +173,20 @@ struct MapCrossSection: View {
                     )
                     .accessibilityLabel(plane.projects ? "Projection" : "Slice")
             }
+            control("center") { MapCenterButton(maps: session.maps, projection: direction) }
             control("zoom-out") {
                 IconActionButton(
                     "minus.magnifyingglass", title: "Zoom map out",
                     detail: "Show a wider area in this cross-section. Camera and document contents stay unchanged.",
                     disabledReason: session.maps.canZoomCrossSection(direction, factor: 0.5) ? nil : "The whole cross-section is already in view."
-                ) { session.maps.zoomCrossSection(direction, factor: 0.5) }
+                ) { session.maps.zoomCrossSection(direction, factor: 0.5, region: region) }
             }
             control("zoom-in") {
                 IconActionButton(
                     "plus.magnifyingglass", title: "Zoom map in",
                     detail: "Show more detail in this cross-section. Camera and document contents stay unchanged.",
                     disabledReason: session.maps.canZoomCrossSection(direction, factor: 2) ? nil : "This is the closest zoom."
-                ) { session.maps.zoomCrossSection(direction, factor: 2) }
+                ) { session.maps.zoomCrossSection(direction, factor: 2, region: region) }
             }
         }.font(Appearance.note).padding(4)
     }

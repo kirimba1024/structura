@@ -226,7 +226,12 @@ import XCTest
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode }, [.projection, .projection])
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane }, [3, 2])
-        for plane in session.maps.crossSections { session.maps.projectCrossSection(plane.projection, enabled: false) }
+        for plane in session.maps.crossSections {
+            let region = session.maps.miniRegion(
+                at: session.camera.position, projection: plane.projection,
+                size: CGSize(width: Appearance.mapWidth, height: WorkspaceMapLayout(height: 704).slice), frame: plane.frame)
+            session.maps.projectCrossSection(plane.projection, enabled: false, region: region)
+        }
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode }, [.slice, .slice])
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane }, [3, 2])

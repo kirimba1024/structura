@@ -16,6 +16,9 @@ extension MapSession {
         if let center = miniCenters[projection] {
             return MapViewRegion(center: center, span: span, projection: projection, verticalSpan: span * aspect)
         }
+        if let offset = miniFollowOffsets[projection] {
+            return MapViewRegion(center: position + offset, span: span, projection: projection, verticalSpan: span * aspect)
+        }
         if projection.depthAxis != 1 {
             return MapPlaneSession.region(
                 at: position, height: mapHeightRange, projection: projection,
@@ -36,16 +39,20 @@ extension MapSession {
     package func navigateMini(
         _ motion: MapScrollMotion, at position: SIMD3<Double>, projection: MapProjection, size: CGSize, anchor: SIMD2<Double>, frame: MapFrame?
     ) {
+        guard MapInteraction.valid(point: CGPoint(x: anchor.x, y: anchor.y), size: size),
+            (0...1).contains(anchor.x), (0...1).contains(anchor.y)
+        else { return }
         switch motion {
         case .pan(let pixels):
-            guard pixels.x.isFinite, pixels.y.isFinite else { return }
+            guard pixels.x.isFinite, pixels.y.isFinite, pixels != .zero else { return }
             let region = miniRegion(at: position, projection: projection, size: size, frame: frame)
             miniCenters[projection] = simd_clamp(
                 region.panned(SIMD2(pixels.x / size.width, pixels.y / size.height)),
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)), SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
-            guard scale.isFinite, scale > 0 else { return }
+            guard scale.isFinite, scale > 0, scale != 1 else { return }
             let next = zoomedMiniRegion(at: position, projection: projection, size: size, by: scale, at: anchor, frame: frame)
+            guard next.span != miniSpan(projection, frame: frame) else { return }
             miniSpans[projection] = next.span
             miniCenters[projection] = next.center
         }

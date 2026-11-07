@@ -15,6 +15,7 @@ struct MapPanel: View {
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
                     PixelActionGroup {
+                        MapCenterButton(maps: session.maps, projection: .top)
                         IconActionButton(
                             "arrow.up.left.and.arrow.down.right", title: "Expand map · M",
                             detail: "Open this document's map with its view and zoom. M or Esc returns to the scene."
@@ -289,9 +290,7 @@ struct MapWorkspace: View {
                 ) {
                     session.maps.zoom(2)
                 }
-                IconActionButton("camera", title: "Center map on camera", detail: "Move the map to the camera without changing zoom or document data.") {
-                    session.maps.centerOnCamera()
-                }
+                MapCenterButton(maps: session.maps)
                 IconActionButton(
                     "viewfinder", title: "Fit local map", detail: "Show the current 32-chunk radius.",
                     disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil
@@ -309,5 +308,18 @@ struct WorldAtlasButton: View {
             "globe", title: "World atlas", detail: "Show all saved terrain in this dimension. Progress, position and zoom are kept when changing map views.",
             selected: session.atlasShown, disabledReason: session.atlasDisabledReason
         ) { session.openAtlas() }
+    }
+}
+
+struct MapCenterButton: View {
+    let maps: MapSession
+    var projection: MapProjection? = nil
+
+    var body: some View {
+        IconActionButton(
+            "location", title: "Center on current position",
+            detail: "Put your current position (the red marker) at the center, keeping this map's zoom and view. The minimap follows your next movement."
+        ) { maps.centerOnCamera(projection) }
+        .accessibilityIdentifier("map.center.\(projection?.rawValue.lowercased() ?? "workspace")")
     }
 }

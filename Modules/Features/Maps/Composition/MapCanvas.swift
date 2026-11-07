@@ -17,6 +17,7 @@ struct MapCanvas: View {
     let projection: MapProjection
     var usesMetal = true
     var labelExclusions: [CGRect] = []
+    var navigationControls: ((MapViewRegion) -> AnyView)? = nil
     @Environment(\.displayScale) private var displayScale
     @GestureState private var magnification = 1.0
     @GestureState private var anchor = UnitPoint.center
@@ -143,6 +144,9 @@ struct MapCanvas: View {
                 .onDisappear {
                     hoverPoint = nil
                     cursorPoint = nil
+                }
+                .overlay(alignment: .topLeading) {
+                    if let navigationControls { navigationControls(region) }
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height).background(Appearance.highlight).clipped()
         }

@@ -42,6 +42,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package var slice: Int?
     package var miniCenters: [MapProjection: SIMD3<Double>] = [:]
     package var miniSpans: [MapProjection: Double] = [:]
+    var miniFollowOffsets: [MapProjection: SIMD3<Double>] = [:]
     package var isometricTurn = 0
     package var entityFilter = MapEntityFilter()
     package var colorStyle = MapColorStyle() {
@@ -204,6 +205,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         pinnedCenter = nil
         miniCenters = [:]
         miniSpans = [:]
+        miniFollowOffsets = [:]
         marker = nil
         slice = nil
         displayedContent = nil
@@ -359,8 +361,13 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package var isStructureMap: Bool { structureBounds != nil }
 
-    package func projectCrossSection(_ projection: MapProjection, enabled: Bool) {
-        guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
+    package func projectCrossSection(_ projection: MapProjection, enabled: Bool, region: MapViewRegion) {
+        guard region.projection == projection, let plane = crossSections.first(where: { $0.projection == projection }), plane.projects != enabled else {
+            return
+        }
+        miniCenters[projection] = region.center
+        miniSpans[projection] = boundedSpan(region.span, projection: projection, mini: true)
+        miniFollowOffsets[projection] = region.center - cameraPosition
         plane.projects = enabled
         plane.update(LocalMapGeometry.plane(at: cameraPosition, height: mapHeightRange, projection: projection, projects: enabled), force: true)
     }
@@ -374,9 +381,13 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         MapInteraction.boundedSpan(span, extent: zoomExtent(projection), mini: mini)
     }
 
-    package func zoomCrossSection(_ projection: MapProjection, factor: Double) {
-        guard factor.isFinite, factor > 0 else { return }
-        miniSpans[projection] = boundedSpan(miniSpan(projection) / factor, projection: projection, mini: true)
+    package func zoomCrossSection(_ projection: MapProjection, factor: Double, region: MapViewRegion) {
+        guard region.projection == projection, factor.isFinite, factor > 0 else { return }
+        let span = boundedSpan(region.span / factor, projection: projection, mini: true)
+        guard span != region.span else { return }
+        miniCenters[projection] = region.center
+        miniSpans[projection] = span
+        miniFollowOffsets[projection] = region.center - cameraPosition
     }
 
     package func canZoomCrossSection(_ projection: MapProjection, factor: Double) -> Bool {
@@ -485,7 +496,14 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
             center, SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)), SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
     }
 
-    package func centerOnCamera() { pinnedCenter = nil }
+    package func centerOnCamera(_ projection: MapProjection? = nil) {
+        if let projection {
+            miniCenters.removeValue(forKey: projection)
+            miniFollowOffsets[projection] = .zero
+        } else {
+            pinnedCenter = cameraPosition
+        }
+    }
 
     package func isometricRegion(size: CGSize) -> IsometricMapRegion {
         IsometricMapRegion(
@@ -524,10 +542,11 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func selectProjection(_ direction: MapProjection) {
         guard direction != projection, mode == .slice || mode == .projection else { return }
+        let center = direction.depthAxis == projection.depthAxis ? region(projection).center : nil
         if direction.depthAxis != projection.depthAxis { slice = nil }
         projection = direction
         focused = direction
-        pinnedCenter = nil
+        pinnedCenter = center
         cancelPicking()
         request(force: true)
     }
@@ -554,16 +573,17 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package func chooseMode(_ mode: MapMode) {
         cancelPicking()
         let previous = self.mode
+        let center = previous == .slice || previous == .projection ? region(projection).center : nil
         self.mode = mode
-        if mode != .surface { pinnedCenter = cameraPosition }
         if mode == .slice || mode == .projection {
             if previous != .slice && previous != .projection {
                 projection = .north
                 radius = (miniSpan(crossSections[0].projection) / 16 - 1) / 2
                 slice = nil
             }
-            pinnedCenter = nil
+            pinnedCenter = center
         } else {
+            if mode != .surface { pinnedCenter = cameraPosition }
             projection = .top
         }
         focused = projection

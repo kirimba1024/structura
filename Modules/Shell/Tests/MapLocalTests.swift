@@ -217,7 +217,9 @@ import XCTest
             let start = ProcessInfo.processInfo.systemUptime
             maps.zoom(i % 2 == 0 ? 1.2 : 1 / 1.2)
             maps.pan(CGSize(width: i % 2 == 0 ? 4 : -4, height: 1), size: CGSize(width: 640, height: 640))
-            maps.zoomCrossSection(.north, factor: i % 2 == 0 ? 1.2 : 1 / 1.2)
+            maps.zoomCrossSection(
+                .north, factor: i % 2 == 0 ? 1.2 : 1 / 1.2,
+                region: maps.miniRegion(at: position, projection: .north, size: CGSize(width: 320, height: 200), frame: planes[0]))
             _ = try renderer.snapshot(frame: ready, region: maps.region(.top), width: 640, height: 640)
             samples.append((ProcessInfo.processInfo.systemUptime - start) * 1000)
         }
