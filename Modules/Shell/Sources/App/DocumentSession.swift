@@ -123,6 +123,7 @@ struct DocumentOpenFailure {
     var input = ViewportInput()
     var lookMode: Bool { input.looking }
     var cursorMode: Bool { input.cursorMode && showsScene }
+    @ObservationIgnored weak var inputViewport: MetalViewport?
     @ObservationIgnored var focusScene: (() -> Void)?
     @ObservationIgnored var cancelSceneGesture: (() -> Void)?
     @ObservationIgnored private var stopped = false

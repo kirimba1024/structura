@@ -9,6 +9,52 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WorkspaceEditorModeTests: XCTestCase {
+    func testReplacingTheViewportKeepsFlightPointerReleaseBoundToTheCurrentView() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.startSelecting()
+        let frame = CGRect(x: 0, y: 0, width: 1040, height: 650)
+        let window = ModeTestWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let container = NSView(frame: frame)
+        window.contentView = container
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let previous = MetalViewport(session: session)
+        previous.frame = frame
+        container.addSubview(previous)
+        window.makeFirstResponder(previous)
+        session.chooseFly()
+        XCTAssertTrue(previous.captured)
+        let current = MetalViewport(session: session)
+        current.frame = frame
+        container.addSubview(current)
+        XCTAssertFalse(previous.captured)
+        previous.removeFromSuperview()
+        window.makeFirstResponder(current)
+        session.chooseFly()
+        previous.updateInput(modifiers: [])
+        XCTAssertTrue(session.lookMode)
+        XCTAssertTrue(current.captured)
+        session.toggleMap()
+        XCTAssertTrue(session.maps.shown)
+        XCTAssertEqual(current.frameActivity, .paused)
+        XCTAssertFalse(current.captured)
+        session.toggleMap()
+        XCTAssertTrue(session.lookMode)
+        XCTAssertTrue(current.captured)
+        session.camera.keys.insert(ViewportKey.w)
+        current.removeFromSuperview()
+        XCTAssertFalse(current.captured)
+        XCTAssertFalse(session.input.active)
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        await session.shutdown()
+    }
+
     func testOpeningTheMapReleasesTheFlightPointerWithoutAnotherSceneFrame() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

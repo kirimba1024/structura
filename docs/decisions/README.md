@@ -419,3 +419,4 @@
 | 0425 | [Именованные проходы и источники прозрачности](0425-named-render-passes-and-blend-sources.md) | — |
 | 0429 | [игровой каталог и варианты размещённых блоков](0429-shared-resource-catalog.md) | — |
 | 0443 | [Доступный старт Jigsaw и команды графа](0443-unobstructed-jigsaw-start.md) | — |
+| 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |

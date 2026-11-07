@@ -110,6 +110,7 @@ private struct SceneBackdropState: Equatable {
         }
     }
     private var aiming: Bool { session.lookMode }
+    private var ownsInput: Bool { session.inputViewport === self }
     override var acceptsFirstResponder: Bool { true }
 
     init(session: DocumentSession) {
@@ -253,6 +254,8 @@ private struct SceneBackdropState: Equatable {
         lastFrame = 0
         surface.disconnect()
         guard let window else { return }
+        session.inputViewport?.capturePointer(false)
+        session.inputViewport = self
         session.focusScene = { [weak self] in
             guard let self, let window = self.window else { return }
             window.makeFirstResponder(self)
@@ -263,7 +266,7 @@ private struct SceneBackdropState: Equatable {
             self?.capturePointer(false)
         }
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-            guard let self, let window = self.window else { return event }
+            guard let self, self.ownsInput, let window = self.window else { return event }
             let workspaceKey = event.keyCode == ViewportKey.tab || event.keyCode == ViewportKey.escape
             let belongs =
                 event.window === window
@@ -281,12 +284,13 @@ private struct SceneBackdropState: Equatable {
             notifications.append(
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                     Task { @MainActor in
-                        self?.clearViewportHover()
-                        self?.session.releaseInput()
-                        self?.trackpadRotation.cancel()
-                        self?.gizmo.cancelGesture()
-                        self?.selectionHandles.cancelGesture()
-                        self?.capturePointer(false)
+                        guard let self, self.ownsInput else { return }
+                        self.clearViewportHover()
+                        self.session.releaseInput()
+                        self.trackpadRotation.cancel()
+                        self.gizmo.cancelGesture()
+                        self.selectionHandles.cancelGesture()
+                        self.capturePointer(false)
                     }
                 })
         }
@@ -295,15 +299,16 @@ private struct SceneBackdropState: Equatable {
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                     let active = note.name == NSMenu.didBeginTrackingNotification
                     Task { @MainActor in
-                        self?.menuActive = active
-                        if active { self?.clearViewportHover() }
-                        self?.updateInput()
+                        guard let self, self.ownsInput else { return }
+                        self.menuActive = active
+                        if active { self.clearViewportHover() }
+                        self.updateInput()
                     }
                 })
         }
         window.acceptsMouseMovedEvents = true
         Task { @MainActor [weak self, weak window] in
-            guard let self, let window, self.window === window else { return }
+            guard let self, self.ownsInput, let window, self.window === window else { return }
             window.makeFirstResponder(self)
         }
         surface.connect(activity: { [weak self] in self?.frameActivity ?? .paused }, draw: { [weak self] in self?.displayFrame($0) })
@@ -630,6 +635,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func updateInput(modifiers: NSEvent.ModifierFlags = NSEvent.modifierFlags) {
+        guard ownsInput else { return }
         if inputRevision != session.sceneInputRevision {
             inputRevision = session.sceneInputRevision
             gizmo.cancelGesture()
@@ -673,9 +679,12 @@ private struct SceneBackdropState: Equatable {
             gizmo.cancelGesture()
             selectionHandles.cancelGesture()
             capturePointer(false)
-            session.focusScene = nil
-            session.cancelSceneGesture = nil
-            scheduleInputUpdate()
+            if ownsInput {
+                session.releaseInput(preservingPreview: true)
+                session.inputViewport = nil
+                session.focusScene = nil
+                session.cancelSceneGesture = nil
+            }
             if let eventMonitor {
                 NSEvent.removeMonitor(eventMonitor)
                 self.eventMonitor = nil
