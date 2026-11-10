@@ -114,7 +114,7 @@ import XCTest
             showPreview: { geometry in
                 if geometry != nil, probe.prepare() == heldUpload, let uploadGate { await uploadGate.wait() }
                 return try await renderer.preparePreview(geometry)
-            }, acceptPreview: { render, change in probe.accept(render, change: change) }
+            }, acceptPreview: { render, change, _ in probe.accept(render, change: change) }
         ) { change in
             probe.change(change)
             changed?.fulfill()

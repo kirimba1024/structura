@@ -422,3 +422,4 @@
 | 0447 | [Ввод принадлежит текущему виду сцены](0447-viewport-input-ownership.md) | — |
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
 | 0541 | [Захват Isolate проверяет ввод, а не загрузку чистого инспектора](0541-isolate-captured-input-freshness.md) | принято; проверки — \[отчёт\](../../measurements/isolate-capture-freshness-2026-11-10.json). |
+| 0542 | [Принятый Erase сохраняет контур удаления до установки мешей](0542-erase-keeps-removal-feedback-until-mesh-install.md) | в проверке; \[результат\](../../measurements/erase-pending-feedback-2026-11-11.json). |

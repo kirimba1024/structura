@@ -1,10 +1,14 @@
 import WorldModel
 
 package struct PreviewHandoffs {
+    package enum Tone: Equatable, Sendable {
+        case change, removal, mixed
+    }
     package static let capacity = 16
     private struct Entry {
         let newestRevision: UInt64
         let bounds: [BlockSelection]
+        let tone: Tone
         var required: [ColumnAddress: UInt64]
     }
     private var entries: [Entry] = []
@@ -14,7 +18,8 @@ package struct PreviewHandoffs {
     package init() {}
 
     @discardableResult package mutating func append(
-        _ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, retained: Set<ColumnAddress>, installed: [ColumnAddress: UInt64]
+        _ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, retained: Set<ColumnAddress>, installed: [ColumnAddress: UInt64],
+        tone: Tone = .change
     ) -> Bool {
         guard revision > latestRevision else { return false }
         latestRevision = revision
@@ -22,14 +27,15 @@ package struct PreviewHandoffs {
         if let previous = entries.firstIndex(where: { $0.bounds == bounds }) {
             required = entries.remove(at: previous).required.merging(required, uniquingKeysWith: max)
         }
-        if !required.isEmpty, !bounds.isEmpty { entries.append(Entry(newestRevision: revision, bounds: bounds, required: required)) }
+        if !required.isEmpty, !bounds.isEmpty { entries.append(Entry(newestRevision: revision, bounds: bounds, tone: tone, required: required)) }
         while entries.count > Self.capacity {
             let first = entries.removeFirst()
             let second = entries.removeFirst()
             let boxes = first.bounds + second.bounds
             let bounds = boxes.dropFirst().reduce(boxes[0]) { $0.union($1) }
             let merged = Entry(
-                newestRevision: second.newestRevision, bounds: [bounds], required: first.required.merging(second.required, uniquingKeysWith: max))
+                newestRevision: second.newestRevision, bounds: [bounds], tone: first.tone == second.tone ? second.tone : .mixed,
+                required: first.required.merging(second.required, uniquingKeysWith: max))
             entries.insert(merged, at: 0)
         }
         return true
@@ -42,7 +48,7 @@ package struct PreviewHandoffs {
         entries.removeAll { $0.required.isEmpty }
     }
 
-    package func bounds(excluding revision: UInt64? = nil) -> [BlockSelection] {
-        entries.filter { $0.newestRevision != revision }.flatMap(\.bounds)
+    package func bounds(excluding revision: UInt64? = nil, tone: Tone? = nil) -> [BlockSelection] {
+        entries.filter { $0.newestRevision != revision && (tone == nil || $0.tone == tone) }.flatMap(\.bounds)
     }
 }

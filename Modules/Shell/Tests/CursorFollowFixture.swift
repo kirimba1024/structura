@@ -42,8 +42,8 @@ import XCTest
         }
         editing = EditingSession(
             document: document, showPreview: { try await renderer.preparePreview($0) },
-            acceptPreview: { render, change in
-                await renderer.commitPreview(render, revision: change.revision, addresses: change.affected)
+            acceptPreview: { render, change, erasing in
+                await renderer.commitPreview(render, revision: change.revision, addresses: change.affected, erasing: erasing)
             }
         ) { _ in }
         editing.exportMaterials = materials

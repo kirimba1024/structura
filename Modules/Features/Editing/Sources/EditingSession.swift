@@ -87,7 +87,8 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool: WorkPool
     package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
-    package let acceptPreview: @Sendable (RenderPreview, DocumentChange) async -> Void
+    package let acceptPreview: @Sendable (RenderPreview, DocumentChange, Bool) async -> Void
+    package let acceptBounds: @Sendable ([BlockSelection], DocumentChange, Bool) async -> Void
     package var busy: Bool { operations.busy || historyOperation != nil }
     package var fileBusy: Bool { operations.fileBusy }
     package var preparingFile: Bool { operations.preparingFile }
@@ -266,7 +267,8 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },
         showPreview: @escaping @Sendable (PreviewGeometry?) async throws -> RenderPreview? = { _ in nil },
         showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },
-        acceptPreview: @escaping @Sendable (RenderPreview, DocumentChange) async -> Void = { _, _ in },
+        acceptPreview: @escaping @Sendable (RenderPreview, DocumentChange, Bool) async -> Void = { _, _, _ in },
+        acceptBounds: @escaping @Sendable ([BlockSelection], DocumentChange, Bool) async -> Void = { _, _, _ in },
         changed: @escaping @Sendable (DocumentChange) async -> Void
     ) {
         self.document = document
@@ -277,6 +279,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         self.height = structure == nil ? height : WorldHeight(minimum: -2048, height: 4096)
         self.showIsolation = showIsolation
         self.acceptPreview = acceptPreview
+        self.acceptBounds = acceptBounds
         self.worldDataVersion = worldDataVersion
         self.chooseFile = chooseFile
         self.cancelFileChoice = cancelFileChoice
@@ -531,6 +534,7 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
     private func commit(_ proposal: EditProposal, edits: [RegionEdit], preparation generation: UInt64?) {
         let draft = pendingNBTDraft
+        let bounds = edits.filter { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }.map(\.selection)
         if preview == nil { pendingNBTDraft = nil }
         let work: @Sendable (WorldDocument, UUID) async throws -> DocumentChange = { [weak self] document, id in
             let prepared = await self?.preparedEdit(generation: generation)
@@ -562,12 +566,12 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
         case .placement(let plan):
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
             let entity = proposal.displayedEntity
-            perform(label: proposal.label, retaining: retained, selecting: entity, selectingBlocks: entity == nil ? plan.selection : nil, work)
+            perform(label: proposal.label, retaining: retained, selecting: entity, selectingBlocks: entity == nil ? plan.selection : nil, showing: bounds, work)
         case .stamps:
-            perform(label: proposal.label, work)
+            perform(label: proposal.label, showing: bounds, work)
         case .edit(let edit, _, _):
             let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
-            perform(label: proposal.label, selecting: entity, accepting: draft, work)
+            perform(label: proposal.label, selecting: entity, accepting: draft, showing: bounds, erasing: proposal.erase, work)
         }
     }
 
@@ -1071,7 +1075,8 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
 
     package func perform(
         label: String? = nil, retaining retained: EditProposal? = nil, selecting entity: WorldEntity? = nil, selectingBlocks blocks: BlockSelection? = nil,
-        accepting draft: NBTDraftSession.Draft? = nil, _ work: @escaping @Sendable (WorldDocument, UUID) async throws -> DocumentChange
+        accepting draft: NBTDraftSession.Draft? = nil, showing bounds: [BlockSelection] = [], erasing: Bool = false,
+        _ work: @escaping @Sendable (WorldDocument, UUID) async throws -> DocumentChange
     ) {
         guard !busy else { return }
         let clipboardGeneration = clipboardTicket
@@ -1098,7 +1103,9 @@ package enum CopyIntent { case copy, move, duplicate, stamp }
                 if let command = change.commandID, let presentation = presentedPreview,
                     presentation.edit?.identifier == command, let render = presentation.render
                 {
-                    await acceptPreview(render, change)
+                    await acceptPreview(render, change, erasing)
+                } else if !bounds.isEmpty {
+                    await acceptBounds(bounds, change, erasing)
                 }
                 if let draft {
                     objectModel.drafts.accept(draft)

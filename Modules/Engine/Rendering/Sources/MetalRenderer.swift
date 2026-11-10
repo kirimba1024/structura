@@ -974,12 +974,24 @@ package actor MetalRenderer: TerrainDestination {
         return result
     }
 
-    package func commitPreview(_ preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>) {
+    package func commitPreview(_ preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
         guard !stopped,
             previewHandoffs.append(
-                preview.bounds, revision: revision, addresses: addresses.union(preview.invalidatedLight), retained: retained, installed: installedRevision)
+                preview.bounds, revision: revision, addresses: addresses.union(preview.remeshColumns), retained: retained, installed: installedRevision,
+                tone: erasing ? .removal : .change)
         else { return }
-        committedPreview = (preview, revision, addresses.union(preview.invalidatedLight).intersection(Set(geometry.keys)))
+        committedPreview = (preview, revision, addresses.union(preview.remeshColumns).intersection(Set(geometry.keys)))
+        retireCommittedPreview()
+    }
+
+    package func commitPreviewBounds(_ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
+        guard !stopped,
+            previewHandoffs.append(
+                bounds, revision: revision, addresses: addresses, retained: retained, installed: installedRevision, tone: erasing ? .removal : .change)
+        else {
+            return
+        }
+        committedPreview = nil
         retireCommittedPreview()
     }
 
@@ -1547,10 +1559,17 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setCullMode(.none)
             drawOutline(outline)
         }
-        let acceptedBounds = submission.showsPendingEdits ? previewHandoffs.bounds(excluding: submission.preview == nil ? committedPreview?.revision : nil) : []
-        for bounds in acceptedBounds {
-            encoder.setCullMode(.none)
-            drawOutline(SelectionUniforms(box: OutlineBox(bounds), camera: camera.position, color: SIMD4(0.1, 0.8, 1, 0.8)))
+        if submission.showsPendingEdits {
+            let excluded = submission.preview == nil ? committedPreview?.revision : nil
+            let tones: [(PreviewHandoffs.Tone, SIMD4<Float>)] = [
+                (.change, SIMD4(0.1, 0.8, 1, 0.8)), (.removal, SIMD4(1, 0.2, 0.15, 0.8)), (.mixed, SIMD4(0.9, 0.9, 0.9, 0.8)),
+            ]
+            for (tone, color) in tones {
+                for bounds in previewHandoffs.bounds(excluding: excluded, tone: tone) {
+                    encoder.setCullMode(.none)
+                    drawOutline(SelectionUniforms(box: OutlineBox(bounds), camera: camera.position, color: color))
+                }
+            }
         }
         for bounds in submission.stampBounds.prefix(64) {
             encoder.setCullMode(.none)

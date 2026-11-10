@@ -2,8 +2,8 @@ import Assets
 import Document
 import Editing
 import Meshing
-import Rendering
 import Metal
+import Rendering
 import Voxel
 import WorldModel
 import XCTest
@@ -11,7 +11,7 @@ import XCTest
 @MainActor final class AcceptedPreviewHandoffTests: XCTestCase {
     private let point = BlockPosition(x: 1, y: 1, z: 1)
     private let dirt = BlockState(name: "minecraft:dirt", properties: [:])
-    private func fixture() throws -> (EditingSession, AcceptedPreviewProbe) {
+    private func fixture(previewReady: Bool = true) throws -> (EditingSession, AcceptedPreviewProbe) {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let buffer = try XCTUnwrap(device.makeBuffer(length: 16, options: .storageModeShared))
         let render = RenderPreview(geometry: nil, overlays: nil, origin: point, entities: [], maskedColumns: [], mask: (buffer, 1, point))
@@ -23,8 +23,9 @@ import XCTest
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/accepted-preview")) { $0 == source.column.address ? source : nil }
         let probe = AcceptedPreviewProbe()
         let editing = EditingSession(
-            document: document, showPreview: { $0 == nil ? nil : render },
-            acceptPreview: { _, change in await probe.accept(change) }
+            document: document, showPreview: { $0 == nil || !previewReady ? nil : render },
+            acceptPreview: { _, change, erasing in await probe.accept(change, erasing: erasing) },
+            acceptBounds: { _, _, erasing in await probe.acceptBounds(erasing: erasing) }
         ) { change in await probe.changed(change) }
         probe.editing = editing
         editing.exportMaterials = MaterialLibrary(
@@ -32,6 +33,24 @@ import XCTest
             layers: ["stone": 0, "dirt": 1])
         return (editing, probe)
     }
+    func testErasePreservesItsIntentWithAndWithoutThePreparedGPUPreview() async throws {
+        for ready in [false, true] {
+            let (editing, probe) = try fixture(previewReady: ready)
+            let selection = editing.selectionRequest
+            editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Erase stroke", brush: true)
+            await editing.previewWork.wait()
+            editing.apply()
+            await editing.waitForAction()
+            XCTAssertEqual(probe.removals, [true])
+            XCTAssertEqual(editing.selectionRequest, selection)
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            let value = try await editing.document.readSelection(BlockSelection(point, point))
+            XCTAssertEqual(value.state(.zero), BlockState.air)
+            await editing.finish()
+        }
+    }
+
     func testOnlyTheActualAcceptedCommandIsPublishedBeforeStatusRefresh() async throws {
         let (editing, probe) = try fixture()
         editing.preview = .edit(RegionEdit(selection: BlockSelection(point, point), state: dirt))
@@ -97,11 +116,14 @@ import XCTest
     var commands: [UUID] = []
     var visibleRevisions: [UInt64] = []
     var changes: [DocumentChange] = []
-    func accept(_ change: DocumentChange) {
+    var removals: [Bool] = []
+    func accept(_ change: DocumentChange, erasing: Bool) {
+        removals.append(erasing)
         events.append("accepted")
         if let command = change.commandID { commands.append(command) }
         if let editing { visibleRevisions.append(editing.documentRevision) }
     }
+    func acceptBounds(erasing: Bool) { removals.append(erasing) }
     func changed(_ change: DocumentChange) {
         events.append("changed")
         changes.append(change)

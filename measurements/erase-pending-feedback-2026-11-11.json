@@ -1,0 +1,18 @@
+{
+  "status": "in_progress",
+  "scope": "LIVE10-11: retain removal feedback across accepted preview handoff; no new selection or data/history changes.",
+  "baseline_head": "13c37886c1578ce693669703d8f8c216f884da47",
+  "baseline_working_source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
+  "mechanism": "The accepted-bounds queue discarded removal intent and painted every queued bounds box cyan when another hover preview was active.",
+  "requirements": [
+    "Removal stays red until its own mesh revision is installed, with or without a prepared GPU preview.",
+    "The current tool and cursor preview do not reclassify accepted operations.",
+    "Capacity 16, revision/dependency retirement and no new Select or history entries are preserved.",
+    "Mixed compaction uses a neutral marker; identical bounds retain dependencies and newest intent."
+  ],
+  "validation_plan": "One targeted Debug run: PreviewHandoffBoundsTests, PreviewHandoffRenderingTests, AcceptedPreviewHandoffTests, CurrentEraseTests (17 hosted tests); CPU queue and real offscreen pixels. Local presentation metadata, no shader/buffer layout or write/lifetime changes.",
+  "remaining_goal": "Other LIVE10 items and the broader authorized plan remain open.",
+  "working_source_sha256": "4673e55d7844317e4822de2c258f6d70f07fefe9fa444202ed25628ce892701c",
+  "verification_source": "The isolated publishable commit, using the shared Debug cache; no full working-tree build before it.",
+  "published_api_compatibility": "The published editor uses RenderPreview; the preserved pending editor uses PreparedPreview. Both carry the captured removal Boolean and the same bounds queue. The published editor also receives the existing bounds-only handoff so both regression paths are reviewable."
+}

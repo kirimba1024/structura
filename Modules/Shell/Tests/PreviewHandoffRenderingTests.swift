@@ -8,6 +8,37 @@ import XCTest
 import simd
 
 @MainActor final class PreviewHandoffRenderingTests: XCTestCase {
+    func testAcceptedEraseKeepsARedMarkerWhileAnotherCursorPreviewIsVisible() async throws {
+        let fixture = try await HandoffRenderFixture()
+        let hover = fixture.body.placed(at: .init(x: 8, y: 0, z: 0))
+        let base = await fixture.pixels(preview: hover)
+        for prepared in [false, true] {
+            let revision: UInt64 = prepared ? 2 : 1
+            if prepared {
+                await fixture.renderer.commitPreview(fixture.body.placed(at: .zero), revision: revision, addresses: [.init(x: 0, z: 0)], erasing: true)
+            } else {
+                await fixture.renderer.commitPreviewBounds([BlockSelection(.zero, .zero)], revision: revision, addresses: [.init(x: 0, z: 0)], erasing: true)
+            }
+            let marked = await fixture.pixels(preview: hover)
+            var red = 0
+            var cyan = 0
+            for offset in stride(from: 0, to: marked.count, by: 4) {
+                guard (0..<3).contains(where: { abs(Int(marked[offset + $0]) - Int(base[offset + $0])) > 8 }) else { continue }
+                let b = Int(marked[offset])
+                let g = Int(marked[offset + 1])
+                let r = Int(marked[offset + 2])
+                if r > g + 20 && r > b + 20 { red += 1 }
+                if g > r + 20 && b > r + 20 { cyan += 1 }
+            }
+            XCTAssertGreaterThan(red, 8)
+            XCTAssertEqual(cyan, 0)
+            _ = try await fixture.renderer.install([fixture.packet([])], documentRevision: revision)
+            let ready = await fixture.pixels(preview: hover)
+            XCTAssertEqual(fixture.difference(base, ready), 0)
+        }
+        await fixture.renderer.finish()
+    }
+
     func testEarlierCopiesStayVisibleAsBoundsWhileTheNextCopyIsActive() async throws {
         let fixture = try await HandoffRenderFixture()
         let a = BlockPosition.zero

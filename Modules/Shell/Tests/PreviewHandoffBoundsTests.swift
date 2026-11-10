@@ -56,4 +56,39 @@ final class PreviewHandoffBoundsTests: XCTestCase {
         handoffs.retire(retained: [a, b], installed: [a: 1, b: 2])
         XCTAssertTrue(handoffs.bounds().isEmpty)
     }
+    func testRemovalToneSurvivesCompactionAndMixedEditsHaveANeutralMark() {
+        var removals = PreviewHandoffs()
+        for revision in 1...100 {
+            removals.append([box(revision)], revision: UInt64(revision), addresses: [a], retained: [a], installed: [:], tone: .removal)
+        }
+        XCTAssertLessThanOrEqual(removals.count, PreviewHandoffs.capacity)
+        XCTAssertEqual(removals.bounds(tone: .removal), removals.bounds())
+        XCTAssertTrue(removals.bounds(tone: .change).isEmpty)
+        XCTAssertTrue(removals.bounds(tone: .mixed).isEmpty)
+        removals.retire(retained: [a], installed: [a: 100])
+        XCTAssertTrue(removals.bounds().isEmpty)
+
+        var mixed = PreviewHandoffs()
+        for revision in 1...17 {
+            mixed.append(
+                [box(revision)], revision: UInt64(revision), addresses: [a], retained: [a], installed: [:],
+                tone: revision.isMultiple(of: 2) ? .removal : .change)
+        }
+        XCTAssertEqual(mixed.bounds(tone: .mixed), [box(1).union(box(2))])
+        XCTAssertFalse(mixed.bounds(tone: .removal).contains(box(1).union(box(2))))
+        XCTAssertFalse(mixed.bounds(tone: .change).contains(box(1).union(box(2))))
+    }
+
+    func testTheLatestIntentReplacesAnIdenticalMarkWithoutLosingDependencies() {
+        var handoffs = PreviewHandoffs()
+        handoffs.append([box(0)], revision: 1, addresses: [a], retained: [a, b], installed: [:], tone: .removal)
+        handoffs.append([box(0)], revision: 2, addresses: [b], retained: [a, b], installed: [:])
+        XCTAssertTrue(handoffs.bounds(tone: .removal).isEmpty)
+        XCTAssertEqual(handoffs.bounds(tone: .change), [box(0)])
+        handoffs.retire(retained: [a, b], installed: [a: 1, b: 1])
+        XCTAssertEqual(handoffs.bounds(), [box(0)])
+        handoffs.retire(retained: [a, b], installed: [a: 1, b: 2])
+        XCTAssertTrue(handoffs.bounds().isEmpty)
+    }
+
 }
