@@ -977,10 +977,10 @@ package actor MetalRenderer: TerrainDestination {
     package func commitPreview(_ preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
         guard !stopped,
             previewHandoffs.append(
-                preview.bounds, revision: revision, addresses: addresses.union(preview.remeshColumns), retained: retained, installed: installedRevision,
+                preview.bounds, revision: revision, addresses: addresses, retained: retained, installed: installedRevision,
                 tone: erasing ? .removal : .change)
         else { return }
-        committedPreview = (preview, revision, addresses.union(preview.remeshColumns).intersection(Set(geometry.keys)))
+        committedPreview = (preview, revision, addresses.intersection(Set(geometry.keys)))
         retireCommittedPreview()
     }
 

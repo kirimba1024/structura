@@ -1,5 +1,5 @@
 {
-  "status": "in_progress",
+  "status": "verified",
   "scope": "LIVE10-11: retain removal feedback across accepted preview handoff; no new selection or data/history changes.",
   "baseline_head": "13c37886c1578ce693669703d8f8c216f884da47",
   "baseline_working_source_sha256": "6e4b2179f5780bd62f69cf9a8603580775430936093c30bd9f6f02d72eb9d876",
@@ -10,9 +10,89 @@
     "Capacity 16, revision/dependency retirement and no new Select or history entries are preserved.",
     "Mixed compaction uses a neutral marker; identical bounds retain dependencies and newest intent."
   ],
-  "validation_plan": "One targeted Debug run: PreviewHandoffBoundsTests, PreviewHandoffRenderingTests, AcceptedPreviewHandoffTests, CurrentEraseTests (17 hosted tests); CPU queue and real offscreen pixels. Local presentation metadata, no shader/buffer layout or write/lifetime changes.",
+  "validation_plan": "One targeted Debug scenario set: PreviewHandoffBoundsTests, PreviewHandoffRenderingTests, AcceptedPreviewHandoffTests, CurrentEraseTests; record actual count for the published source. CPU queue and real offscreen pixels; no shader/buffer-layout, write or lifetime changes.",
   "remaining_goal": "Other LIVE10 items and the broader authorized plan remain open.",
   "working_source_sha256": "4673e55d7844317e4822de2c258f6d70f07fefe9fa444202ed25628ce892701c",
   "verification_source": "The isolated publishable commit, using the shared Debug cache; no full working-tree build before it.",
-  "published_api_compatibility": "The published editor uses RenderPreview; the preserved pending editor uses PreparedPreview. Both carry the captured removal Boolean and the same bounds queue. The published editor also receives the existing bounds-only handoff so both regression paths are reviewable."
+  "published_api_compatibility": "The published editor uses RenderPreview; the preserved pending editor uses PreparedPreview. Both carry the captured removal Boolean and the same bounds queue. The published editor also receives the existing bounds-only handoff so both regression paths are reviewable.",
+  "initial_publication_compile": {
+    "command": "test PreviewHandoffBoundsTests PreviewHandoffRenderingTests AcceptedPreviewHandoffTests CurrentEraseTests",
+    "status": "failed",
+    "seconds": 23.55,
+    "source_sha256": "03e8df7b6a8a293123663b1af8505dbafd3e70c5a95eb0c4b54a201b5c9d2fed",
+    "directory": "<PROJECT>/build/dev/runs/20261110T232358.040365Z-a1b153",
+    "pid": 71726,
+    "sources_unchanged": true,
+    "reason": "Two remeshColumns references were copied from the pending RenderPreview adapter; that field is absent in the published type. Keep the published revision/address behavior and add only the captured tone. Tests did not run."
+  },
+  "verification": {
+    "command": "test PreviewHandoffBoundsTests PreviewHandoffRenderingTests AcceptedPreviewHandoffTests CurrentEraseTests",
+    "status": "passed",
+    "seconds": 108.493,
+    "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2",
+    "directory": "<PROJECT>/build/dev/runs/20261110T232554.849479Z-2282a3",
+    "pid": 72487,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261110T232554.849479Z-2282a3/debug.xcresult",
+          "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+          "-only-testing:StructuraTests/CurrentEraseTests",
+          "-only-testing:StructuraTests/PreviewHandoffBoundsTests",
+          "-only-testing:StructuraTests/PreviewHandoffRenderingTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261110T232554.849479Z-2282a3/tests.log",
+        "storage": {
+          "free_bytes": 187108261888,
+          "build_bytes": 14369034240,
+          "minimum_free_bytes": 32212254720,
+          "maximum_build_bytes": 21474836480
+        },
+        "pid": 72499,
+        "seconds": 108.163,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 15,
+          "passedTests": 15,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "result_bundle_removed": "<PROJECT>/build/dev/runs/20261110T232554.849479Z-2282a3/debug.xcresult"
+      }
+    ]
+  },
+  "publication": {
+    "status": "ready_to_push",
+    "source_copy": false,
+    "source_sha256": "78454f5a1b5b852552f3e4e85156858a2c7b22a372d83afd20b4e59bfecf96a2"
+  },
+  "results": [
+    "15 hosted tests passed with zero skips on the exact scoped source.",
+    "Accepted Erase forwards removal intent with and without a ready GPU preview; document selection remains unchanged and one content-history entry is created.",
+    "The real offscreen frame with another cursor preview contains red marker pixels and zero new cyan pixels; the marker disappears when its mesh revision is installed.",
+    "Removal tone survives bounded compaction; mixed operations use neutral tone, repeated bounds retain dependencies and newest intent."
+  ],
+  "limits": "No new live input-to-present claim. A targeted Debug CPU/offscreen test set was sufficient for presentation metadata; shader/buffer layout, document writes and operation lifetime were unchanged."
 }
