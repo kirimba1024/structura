@@ -8,5 +8,7 @@ __pycache__/
 
 # Xcode derived data and packaged app.
 build/
+/.build/
+/Modules/.build/
 xcuserdata/
 *.xcuserstate

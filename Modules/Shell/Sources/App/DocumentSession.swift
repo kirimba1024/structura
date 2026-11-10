@@ -1521,6 +1521,7 @@ struct DocumentOpenFailure {
         await opening?.value
         await retirement?.value
         await current?.value
+        await players.waitForSaving()
         await releaseJigsawFile()
         guard drainRendering else { return }
         await cache?.flush()
